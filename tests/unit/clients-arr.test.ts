@@ -5,11 +5,12 @@ vi.mock("@/lib/integrations/http", () => mockHttp());
 vi.mock("@/lib/integrations/registry", () => mockClientsRegistry());
 vi.mock("@/lib/env", () => mockEnv());
 
-import { fetchJson } from "@/lib/integrations/http";
+import { fetchJson, fetchRaw } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
 import { clearCache, arrQueue, arrHistory, arrHealth, arrDiskSpace, arrCalendar, gatusHealth } from "@/lib/integrations/clients";
 
 const mockJson = vi.mocked(fetchJson);
+const mockRaw = vi.mocked(fetchRaw);
 const mockCreds = vi.mocked(getServiceCredentials);
 
 beforeEach(() => {
@@ -76,5 +77,46 @@ describe("gatusHealth", () => {
     const [h] = await gatusHealth();
     expect(h).toMatchObject({ key: "plex", name: "Plex", status: "down", uptime: 50, ms: 2, lastIncidentAt: "t2" });
     expect(h.beats).toEqual([1, 0]);
+  });
+
+  // Gatus resolves [STATUS] to 0 when the connection fails, so `[STATUS] < 400` "passes" on a
+  // refused connection. Results carrying transport errors must count as failures regardless.
+  it("treats a result with transport errors as down even when Gatus marks it success", async () => {
+    mockCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "", insecureTls: false } as never);
+    mockJson.mockResolvedValue([
+      { name: "sonarr.example", key: "c_sonarr", results: [
+        { status: 302, success: true, duration: 1_000_000, timestamp: "t1" },
+        { success: true, duration: 1_000_000, timestamp: "t2", errors: ["dial tcp: connect: connection refused"] },
+      ] },
+    ] as never);
+    // Gatus's own aggregates are fooled too: 100% for both windows.
+    mockRaw.mockImplementation(async () => new Response("1.000000") as never);
+    const [h] = await gatusHealth();
+    expect(h.status).toBe("down");
+    expect(h.beats).toEqual([1, 0]);
+    expect(h.lastIncidentAt).toBe("t2");
+    // Aggregates are capped at the honest recent-window figure instead of a false 100%.
+    expect(h.uptime).toBe(50);
+    expect(h.uptime24h).toBe(50);
+  });
+
+  it("trusts Gatus's uptime aggregates when no failures are masked", async () => {
+    mockCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "", insecureTls: false } as never);
+    mockJson.mockResolvedValue([
+      { name: "ok", key: "c_ok", results: [{ status: 200, success: true, duration: 1_000_000, timestamp: "t1" }] },
+    ] as never);
+    mockRaw.mockImplementation(async () => new Response("0.990000") as never);
+    const [h] = await gatusHealth();
+    expect(h.status).toBe("up");
+    expect(h.uptime).toBeCloseTo(99);
+    expect(h.uptime24h).toBeCloseTo(99);
+  });
+
+  it("reports an endpoint with no results as unknown, not up", async () => {
+    mockCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "", insecureTls: false } as never);
+    mockJson.mockResolvedValue([{ name: "fresh", results: [] }] as never);
+    const [h] = await gatusHealth();
+    expect(h.status).toBe("unknown");
+    expect(h.beats).toEqual([]);
   });
 });
