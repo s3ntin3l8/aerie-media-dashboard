@@ -24,10 +24,21 @@ export interface ServiceHealth {
 }
 
 interface GatusResult {
-  status: number;
+  status?: number;
   success: boolean;
   duration: number; // ns
   timestamp: string;
+  /** Transport-level failures (connection refused, DNS, TLS, timeout). */
+  errors?: string[];
+}
+
+/** Whether a Gatus result really passed. Gatus sets `success` purely from the endpoint's
+ *  conditions, and with no response `[STATUS]` resolves to 0, so a check like
+ *  `[STATUS] < 400` still "passes" when the host refuses the connection outright. A result
+ *  that carries transport errors never reached the service, so count it as a failure
+ *  whatever `success` says. */
+function passed(r: GatusResult): boolean {
+  return r.success && !(r.errors && r.errors.length > 0);
 }
 interface GatusEndpoint {
   name: string;
@@ -76,24 +87,34 @@ export async function gatusHealth(): Promise<ServiceHealth[]> {
   return Promise.all(data.map(async (ep) => {
     const results = ep.results ?? [];
     const last = results[results.length - 1];
-    const beats = results.slice(-30).map((r) => (r.success ? 1 : 0));
+    const beats = results.slice(-30).map((r) => (passed(r) ? 1 : 0));
     const msHistory = results.slice(-30).map((r) => Math.round(r.duration / 1e6));
-    const okCount = results.filter((r) => r.success).length;
+    const okCount = results.filter(passed).length;
     // Recent-window uptime from the (short) results array — only a fallback now.
-    const windowUptime = results.length ? (okCount / results.length) * 100 : 100;
+    // No results → no evidence; 0 rather than a fabricated 100 (status below is "unknown").
+    const windowUptime = results.length ? (okCount / results.length) * 100 : 0;
     // Real 30-day + 24-hour uptime from the dedicated APIs (fetched in parallel); fall back to
     // the recent window for the 30d figure if unavailable. 24h is left undefined on failure.
     const [real, real24h] = ep.key
       ? await Promise.all([gatusUptime30d(svc, ep.key), gatusUptime24h(svc, ep.key)])
       : [null, null];
-    const uptime = real ?? windowUptime;
-    const uptime24h = real24h ?? undefined;
+    // Gatus's own uptime aggregates count error results that "passed" their conditions as up.
+    // When the recent window shows such masked failures, the aggregates can't be trusted to be
+    // high, so cap them at the window figure rather than report a false 100%.
+    // Blind spot: with `ui.hide-errors: true` Gatus strips `errors` from results, so masked
+    // failures look clean again and neither passed() nor this cap can see them. The real fix
+    // is config-side — every HTTP check should also assert `[CONNECTED] == true`.
+    const masked = results.some((r) => r.success && !passed(r));
+    const cap = (v: number) => (masked ? Math.min(v, windowUptime) : v);
+    const uptime = real != null ? cap(real) : windowUptime;
+    const uptime24h = real24h != null ? cap(real24h) : undefined;
     const ms = last ? Math.round(last.duration / 1e6) : 0;
-    const status: ServiceStatus = !last ? "up" : last.success ? "up" : "down";
+    // No results yet → no evidence either way; never claim "up" without a reading.
+    const status: ServiceStatus = !last ? "unknown" : passed(last) ? "up" : "down";
     // Most recent failure in the window → "last incident" age. Undefined when all-clear.
     let lastIncidentAt: string | undefined;
     for (let i = results.length - 1; i >= 0; i--) {
-      if (!results[i].success) { lastIncidentAt = results[i].timestamp; break; }
+      if (!passed(results[i])) { lastIncidentAt = results[i].timestamp; break; }
     }
     return { key: ep.name.toLowerCase(), name: ep.name, group: ep.group, status, ms, uptime, uptime24h, beats, msHistory, lastIncidentAt };
   }));
