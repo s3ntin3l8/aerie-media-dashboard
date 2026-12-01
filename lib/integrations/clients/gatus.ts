@@ -91,7 +91,8 @@ export async function gatusHealth(): Promise<ServiceHealth[]> {
     const msHistory = results.slice(-30).map((r) => Math.round(r.duration / 1e6));
     const okCount = results.filter(passed).length;
     // Recent-window uptime from the (short) results array — only a fallback now.
-    const windowUptime = results.length ? (okCount / results.length) * 100 : 100;
+    // No results → no evidence; 0 rather than a fabricated 100 (status below is "unknown").
+    const windowUptime = results.length ? (okCount / results.length) * 100 : 0;
     // Real 30-day + 24-hour uptime from the dedicated APIs (fetched in parallel); fall back to
     // the recent window for the 30d figure if unavailable. 24h is left undefined on failure.
     const [real, real24h] = ep.key
@@ -100,6 +101,9 @@ export async function gatusHealth(): Promise<ServiceHealth[]> {
     // Gatus's own uptime aggregates count error results that "passed" their conditions as up.
     // When the recent window shows such masked failures, the aggregates can't be trusted to be
     // high, so cap them at the window figure rather than report a false 100%.
+    // Blind spot: with `ui.hide-errors: true` Gatus strips `errors` from results, so masked
+    // failures look clean again and neither passed() nor this cap can see them. The real fix
+    // is config-side — every HTTP check should also assert `[CONNECTED] == true`.
     const masked = results.some((r) => r.success && !passed(r));
     const cap = (v: number) => (masked ? Math.min(v, windowUptime) : v);
     const uptime = real != null ? cap(real) : windowUptime;

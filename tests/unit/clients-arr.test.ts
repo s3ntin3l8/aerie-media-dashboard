@@ -100,6 +100,20 @@ describe("gatusHealth", () => {
     expect(h.uptime24h).toBe(50);
   });
 
+  it("keeps Gatus's aggregate when it is already below the window figure", async () => {
+    mockCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "", insecureTls: false } as never);
+    // 4 of 5 recent results pass (window 80%), one masked failure present.
+    const ok = { status: 200, success: true, duration: 1_000_000, timestamp: "t" };
+    mockJson.mockResolvedValue([
+      { name: "lossy", key: "c_lossy", results: [ok, ok, ok, ok, { success: true, duration: 1_000_000, timestamp: "t5", errors: ["EOF"] }] },
+    ] as never);
+    mockRaw.mockImplementation(async () => new Response("0.700000") as never);
+    const [h] = await gatusHealth();
+    // Math.min keeps the lower real figure (70) rather than replacing it with the window (80).
+    expect(h.uptime).toBeCloseTo(70);
+    expect(h.uptime24h).toBeCloseTo(70);
+  });
+
   it("trusts Gatus's uptime aggregates when no failures are masked", async () => {
     mockCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "", insecureTls: false } as never);
     mockJson.mockResolvedValue([
@@ -118,5 +132,7 @@ describe("gatusHealth", () => {
     const [h] = await gatusHealth();
     expect(h.status).toBe("unknown");
     expect(h.beats).toEqual([]);
+    // No fabricated 100% for an endpoint with no readings.
+    expect(h.uptime).toBe(0);
   });
 });
