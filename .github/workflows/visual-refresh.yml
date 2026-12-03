@@ -7,6 +7,10 @@ name: Visual refresh
 # net for a UI PR that moved a baseline scene and forgot `/update-baselines`. The mechanics, the tolerance and the
 # self-approval of the PR's held checks live in the shared workflow in s3ntin3l8/.github (visual-refresh.yml);
 # `workflow_dispatch` runs it on demand.
+#
+# Both targets run in one `make`, screenshots first: when `screenshots` fails the baselines are not refreshed either,
+# and the run goes red. That keeps the two in step (one pull request moves both); the baselines safety net then waits
+# for a working screenshots render, which a red weekly run asks for anyway.
 on:
   schedule:
     - cron: "41 5 * * 1"
