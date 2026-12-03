@@ -79,7 +79,7 @@ the deltas (axe, console errors, overflow, unnamed controls): a diff is intended
 the demo or mask it, never raise the threshold). The PR description gets a **Visual check** section: routes, what
 changed and why, axe delta. A new route or state needs a scene in `visual/scenes.json`. After changing the demo or a
 scene, run `make visual-check REPEAT=2`: it must report no determinism failure. The same check runs on UI PRs in
-CI (advisory); `/update-baselines` on a PR regenerates `visual/baselines/`, and a weekly job refreshes the README
+CI (advisory); `/update-baselines` on a PR regenerates `visual/baselines/` (a Dependabot visual-kit bump runs it on itself), and a weekly job refreshes the README
 screenshots and the baselines together in one pull request (`bot/refresh-visuals`). Put
 `<!-- visual-expect: scene-a, scene-b -->` (scene names from `visual/scenes.json`) in the PR description or the issue
 it closes: the CI comment then sorts changed scenes into expected, unexpected and expected-but-unchanged, and an
