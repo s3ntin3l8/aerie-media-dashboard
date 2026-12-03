@@ -80,7 +80,11 @@ the demo or mask it, never raise the threshold). The PR description gets a **Vis
 changed and why, axe delta. A new route or state needs a scene in `visual/scenes.json`. After changing the demo or a
 scene, run `make visual-check REPEAT=2`: it must report no determinism failure. The same check runs on UI PRs in
 CI (advisory); `/update-baselines` on a PR regenerates `visual/baselines/`, and a weekly job refreshes the README
-screenshots and the baselines. `make demo` is what visual-kit starts: keep its `DEMO_READY` line and the session
+screenshots and the baselines together in one pull request (`bot/refresh-visuals`). Put
+`<!-- visual-expect: scene-a, scene-b -->` (scene names from `visual/scenes.json`) in the PR description or the issue
+it closes: the CI comment then sorts changed scenes into expected, unexpected and expected-but-unchanged, and an
+unexpected change needs a reason or a fix. Every push to `main` renders that commit as the base and caches it, so a
+PR whose merge base is cached renders only its own side. `make demo` is what visual-kit starts: keep its `DEMO_READY` line and the session
 file it writes for `$DEMO_STORAGE_STATE` working when you change `scripts/demo/instance.mjs`.
 
 ## Architecture notes
