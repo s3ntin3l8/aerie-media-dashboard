@@ -41,8 +41,9 @@ updates:
           - "*"
 
   # The visual-kit image `make screenshots` / `make visual-check` render in (visual/Dockerfile). A bump moves the
-  # browser and fonts, so it recaptures the check's base: read the visual-check comment on the bump PR (and its
-  # report on GitHub Pages) to see whether any shot moved.
+  # browser and fonts. The visual check cannot show that: it renders both sides with the new image, so the bump PR
+  # reports 0 changed by construction. A shift the new image causes shows up in the next weekly screenshot refresh
+  # PR (`bot/refresh-visuals`, or run the refresh on demand): review that one with the bump in mind.
   - package-ecosystem: "docker"
     directory: "/visual"
     schedule:
