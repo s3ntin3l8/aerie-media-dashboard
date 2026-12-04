@@ -19,14 +19,12 @@
       "name": "home",
       "path": "/",
       "tags": ["presentation", "check", "audit"],
-      "baseline": true,
       "settle": "text=Brightwater Station"
     },
     {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],
-      "baseline": true,
       "settle": "text=The Lantern Archive"
     },
     {
