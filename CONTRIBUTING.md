@@ -79,8 +79,10 @@ the deltas (axe, console errors, overflow, unnamed controls): a diff is intended
 the demo or mask it, never raise the threshold). The PR description gets a **Visual check** section: routes, what
 changed and why, axe delta. A new route or state needs a scene in `visual/scenes.json`. After changing the demo or a
 scene, run `make visual-check REPEAT=2`: it must report no determinism failure. The same check runs on UI PRs in
-CI (advisory); `/update-baselines` on a PR regenerates `visual/baselines/`, and a weekly job refreshes the README
-screenshots and the baselines together in one pull request (`bot/refresh-visuals`). Put
+CI (advisory) and posts a comment with the changed shots; there are no committed baselines, so review a PR's
+visual change in that comment, not in the Files tab. A weekly job refreshes the README and manifest screenshots in
+one pull request (`bot/refresh-visuals`). A bump of the visual-kit image renders both sides of the check with the
+new browser and fonts, so its PR shows no change by construction: a shift it causes appears in that refresh PR. Put
 `<!-- visual-expect: scene-a, scene-b -->` (scene names from `visual/scenes.json`) in the PR description or the issue
 it closes: the CI comment then sorts changed scenes into expected, unexpected and expected-but-unchanged, and an
 unexpected change needs a reason or a fix. Every push to `main` renders that commit as the base and caches it, so a

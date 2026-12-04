@@ -100,7 +100,6 @@ what each waits for are in `visual/scenes.json` and `visual/hooks.mjs`.
 | `make screenshots-landing OUT=…`     | 3200x2000 and 1170x2532 dark stills plus the live-dashboard loop (webm/mp4/poster) for a project page.   |
 | `make screenshots-audit AUDIT=…`     | Audit evidence (phone, tablet, desktop, dark and light, with axe) into `docs/audit/assets/`.             |
 | `make visual-check ROUTES=/streams`  | Before/after of the routes a change touches against the merge base; `REPEAT=2` also checks the head is deterministic. |
-| `make visual-baseline`               | Regenerates the committed baselines in `visual/baselines/`.                                              |
 
 `DEMO_NOW` (an ISO instant, set to the scenes' `clock` by `visual/scenes.json`) fixes the clock: the Next
 server (`scripts/demo/freeze-time.mjs`; its greeting is server-rendered) and the fake upstream both start at
