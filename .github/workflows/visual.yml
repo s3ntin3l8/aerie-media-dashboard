@@ -1,38 +1,10 @@
-name: Visual check
+name: Visual check (narrow canary)
 
-# Before/after screenshots of the scenes in visual/scenes.json, posted as a sticky comment. Advisory: it never
-# blocks a merge. `health-gate` adds a second, separate check (`visual / health`, not required) for new console
-# errors and serious axe nodes.
-# The runner and report format live in visual-kit (https://github.com/s3ntin3l8/visual-kit); the reusable workflow
-# in s3ntin3l8/.github runs `make visual-check BASE=origin/<base>` and posts the report.
 on:
   pull_request:
-    # ready_for_review: a PR opened as a draft is skipped below, and marking it ready is the event that should
-    # start the check.
-    types: [opened, synchronize, reopened, ready_for_review]
-    paths:
-      - "app/**"
-      - "components/**"
-      - "lib/**"
-      - "styles/**"
-      - "public/**"
-      - "scripts/demo/**"
-      - "visual/**"
-      - "package-lock.json"
-      - "Makefile"
-      - ".github/workflows/visual.yml"
-      - ".github/visual-setup.sh"
-  # Every commit on main renders once and caches that render as the base, so a pull request branching from it renders
-  # only its own side. No `paths:` filter here: a pull request's merge base can be any main commit. A main run compares
-  # the commit with its parent (drift-check), fills the cache and publishes the main report.
+    branches: [canary/narrow-base]
   push:
-    branches: [main]
-
-# A newer push to a pull request cancels its running check; a run on main is never cancelled (each one renders a base
-# that pull requests branching from that commit will look for).
-concurrency:
-  group: visual-${{ github.event.pull_request.number || github.sha }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+    branches: [canary/narrow-base]
 
 permissions:
   contents: read
@@ -40,21 +12,14 @@ permissions:
 
 jobs:
   visual:
-    if: ${{ github.event_name == 'push' || github.event.pull_request.draft == false }}
-    # The shared workflow's publish job (report pages on GitHub Pages) needs contents and pages write; the job
-    # that runs the PR's code keeps a read-only token.
     permissions:
       contents: write
       pages: write
       pull-requests: write
-    uses: s3ntin3l8/.github/.github/workflows/visual-check.yml@main
+    uses: s3ntin3l8/.github/.github/workflows/visual-check.yml@canary/narrow-217
     with:
-      # Each push to main is checked against its parent: a change the merged PR did not show is drift.
       drift-check: true
-      # drift-check needs the base cache; explicit so that turning it off cannot drop drift silently.
-      base-cache: true
-      pages: true
+      narrow-prs: true
+      smoke-routes: status
       node-version: "24"
-      timeout-minutes: 45
-      # A main run judges drift (the PR it merged was health-gated already): the health gate is for pull requests.
-      health-gate: ${{ github.event_name == 'pull_request' }}
+      timeout-minutes: 30
