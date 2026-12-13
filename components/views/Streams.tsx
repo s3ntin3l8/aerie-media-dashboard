@@ -50,7 +50,7 @@ export function Streams() {
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
       <PageHeader
         eyebrow={isAdmin ? "Tautulli / Plex · streams" : "Your streams"}
-        title={isAdmin ? "Streams" : "Your Streams"}
+        title={isAdmin ? "Live Streams" : "Your Streams"}
         icon="play_circle"
         accent="var(--primary)"
         back={{ href: "/", label: "Dashboard" }}
