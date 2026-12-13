@@ -61,6 +61,7 @@ Only run `db:generate` when you change `lib/db/schema.ts`.
   - `codeql.yml` → CodeQL security scan (weekly + on push/PR to main)
   - `release-please.yml` → Release Please (changelog + versioning on push to main, or a manual `workflow_dispatch` run) + `docker-publish` of the versioned image (`:X.Y.Z`, `:X.Y`, `:latest`) when a release is cut
   - `ghcr-cleanup.yml` → GHCR untagged image cleanup (weekly)
+  - `actions-cache-prune.yml` → keeps the Actions cache under 10 GB (weekly, on PR close, and manual dry run)
 - **pre-commit** (Husky + lint-staged): `eslint --fix` on staged `*.{ts,tsx,js,mjs}`, then `scripts/detect-secrets-staged.sh` (detect-secrets over the staged files; skips with a notice if `detect-secrets` isn't installed — CI's strict step is the hard gate).
 - **pre-push** (Husky): the full `npm run typecheck && npm run lint && npm run test && npm run build`.
   A push will be rejected locally if any of these fail.

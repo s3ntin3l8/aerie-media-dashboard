@@ -1,8 +1,10 @@
 name: Actions cache prune
 
-# Keeps the repository under GitHub's 10 GB Actions-cache limit: drops a closed pull request's caches, and all but
-# the newest visual-check base renders per ref. The mechanics live in s3ntin3l8/.github (actions-cache-prune.yml).
+# Keeps the repository under GitHub's 10 GB Actions-cache limit: drops a closed pull request's caches, any cache
+# idle for more than 7 days (the shared `max-age-days` default; GitHub evicts those anyway), and all but the newest
+# visual-check base renders per ref. The mechanics live in s3ntin3l8/.github (actions-cache-prune.yml).
 # Do not add `buildkit-blob` to the prefixes: those entries are the individual layers of the Docker build cache.
+# The weekly and PR-close runs delete for real; a manual dispatch is a dry run unless the box is unticked.
 on:
   schedule:
     - cron: '17 3 * * 1'
