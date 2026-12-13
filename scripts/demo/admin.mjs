@@ -1,6 +1,5 @@
 import { chmod } from "node:fs/promises";
 import { chromium } from "playwright";
-import { playwrightBrowsersPath } from "./env.mjs";
 
 /**
  * Creates the demo's throwaway admin through the app's own first-run setup form on /login
@@ -9,7 +8,8 @@ import { playwrightBrowsersPath } from "./env.mjs";
  * written there (mode 0600), for a caller that drives its own browser (the audit capture).
  *
  * The browser runs in this process with the real HOME, where Playwright keeps its browsers;
- * only the demo's server processes get the scratch one.
+ * only the demo's server processes get the scratch one. Playwright reads PLAYWRIGHT_BROWSERS_PATH when it is
+ * imported, so a non-default location has to be exported before the demo starts (visual/scenes.json does).
  *
  * `onSessionWritten` fires right after the file is written, before anything that can still fail
  * (the chmod, closing the browser), so a caller that owns cleanup of that file knows when it exists.
@@ -17,7 +17,6 @@ import { playwrightBrowsersPath } from "./env.mjs";
  * @param {{ webUrl: string, login: { name: string, email: string, password: string }, storageStatePath?: string, onSessionWritten?: () => void }} options
  */
 export async function createDemoAdmin({ webUrl, login, storageStatePath, onSessionWritten }) {
-  process.env.PLAYWRIGHT_BROWSERS_PATH ??= playwrightBrowsersPath();
   const browser = await chromium.launch();
   try {
     const context = await browser.newContext();

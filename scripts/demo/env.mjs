@@ -1,6 +1,5 @@
 import { existsSync, readFileSync } from "node:fs";
 import net from "node:net";
-import os from "node:os";
 import path from "node:path";
 
 /**
@@ -27,11 +26,6 @@ const PATH_KEY = /(_DIR|_PATH|_FILE)$/;
 const URL_KEY = /(_URL|_ISSUER)$/;
 /** Path-ish keys that legitimately point outside the scratch dir. */
 const PATH_ALLOW = new Set(["PLAYWRIGHT_BROWSERS_PATH", "SCREENSHOTS_OUT_DIR"]);
-
-/** Where Playwright keeps its browsers, resolved before HOME is redirected. */
-export function playwrightBrowsersPath(parent = process.env) {
-  return parent.PLAYWRIGHT_BROWSERS_PATH ?? path.join(os.homedir(), ".cache", "ms-playwright");
-}
 
 /**
  * A clean environment for a demo child process. HOME and TMPDIR point into the
