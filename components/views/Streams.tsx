@@ -1,4 +1,5 @@
 "use client";
+// Throwaway: measures a narrowed visual check. Never merge.
 // ============================================================
 // AERIE — Streams view (desktop)
 // Full-width now-playing panel; the mobile shell renders
