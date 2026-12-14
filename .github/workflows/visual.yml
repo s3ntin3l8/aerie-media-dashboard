@@ -61,7 +61,11 @@ jobs:
       # home: the app shell and navigation, the landing panels, and a phone shot.
       # streams: the main list with each live session's detail cards, and a phone shot.
       # requests: the other main list (posters, request states), in the desktop table layout.
-      smoke-routes: home,streams,requests
+      # status: here only until #337 is fixed. Until then drift on main is mostly not judged, and `visual / health`
+      # (console errors, axe) reads only rendered shots, so a status regression a marker missed would go unnoticed.
+      # That makes narrowing render all four `check` scenes today; it starts to save once status is dropped or a
+      # further `check` scene is added.
+      smoke-routes: home,streams,requests,status
       node-version: "24"
       timeout-minutes: 45
       # A main run judges drift (the PR it merged was health-gated already): the health gate is for pull requests.

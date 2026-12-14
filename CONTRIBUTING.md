@@ -84,7 +84,9 @@ visual change in that comment, not in the Files tab. **Every PR or issue that ca
 `visual-expect` marker** (below), naming the scenes it should move, or `none`. A PR's CI check renders only those
 scenes plus the `smoke-routes` of `.github/workflows/visual.yml`. It renders everything when there is no marker (PR
 body, else the closing issue), when a name is not a `check`-tagged scene of `visual/scenes.json`, or when the PR
-changes the render harness. Pushes to `main` always render everything. A weekly job refreshes the README and manifest screenshots in
+changes the render harness, or comes from a fork. Pushes to `main` always render everything. The check, and so
+the marker, only applies to pull requests touching the `paths:` of that workflow.
+A weekly job refreshes the README and manifest screenshots in
 one pull request (`bot/refresh-visuals`). A bump of the visual-kit image renders both sides of the check with the
 new browser and fonts, so its PR shows no change by construction: a shift it causes appears in that refresh PR. Put
 `<!-- visual-expect: scene-a, scene-b -->` (scene names from `visual/scenes.json`) in the PR description or the issue
