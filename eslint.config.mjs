@@ -26,6 +26,10 @@ const eslintConfig = defineConfig([
     // Local agent state — may contain git worktrees with full repo copies and
     // built .next output, which would otherwise be linted as false errors.
     ".claude/**",
+    // Developer worktrees (`.wt/<name>/`, gitignored): flat-config ignores are
+    // relative to the repo root, so without this every worktree copy and its
+    // built .next is linted when ESLint runs from the main checkout.
+    ".wt/**",
   ]),
 ]);
 
