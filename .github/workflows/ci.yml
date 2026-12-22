@@ -27,6 +27,17 @@ jobs:
       strict-checks: true
     secrets: inherit  # pragma: allowlist secret
 
+  # File-size ratchet: no tracked source file may exceed 1200 code lines. On a
+  # pull request the shared workflow passes -base, so a PR cannot grow a
+  # baselined file or raise its baseline entry.
+  file-length:
+    name: File length
+    permissions:
+      contents: read
+    uses: s3ntin3l8/.github/.github/workflows/file-length.yml@main
+    with:
+      version: v0.3.0
+
   docker:
     needs: ci
     if: github.event_name == 'push' && github.ref == 'refs/heads/main'

@@ -274,3 +274,7 @@ The portal is behind **Authentik SSO**, so the agent can't drive the authenticat
 sign in in the browser first, then Chrome MCP can interact. The LAN dev server on `:3939`
 hot-reloads the working tree but its OIDC callback isn't registered, which is why a Docker image
 (pulled edge or a local build) is the way to test auth'd pages.
+
+## File size
+
+No tracked source file (tests included) may exceed 1200 code lines (blank and comment-only lines excluded). The shared [`filelength`](https://github.com/s3ntin3l8/filelength) tool enforces it as a ratchet in the `File length` CI job: a file already over the limit is recorded in `.filelength-baseline.json` at its current size and may only shrink, and a baseline entry is never raised. New code goes in a sibling file instead of growing a large one. `drizzle/` is excluded (`.filelength.json`).
