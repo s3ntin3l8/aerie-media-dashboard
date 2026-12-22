@@ -57,7 +57,7 @@ Only run `db:generate` when you change `lib/db/schema.ts`.
 ## Quality gates (enforced, not optional)
 
 - **CI** (`.github/workflows/`): calls org reusable workflows from `s3ntin3l8/.github`:
-  - `ci.yml` → `ci-node` (lint, typecheck, test with coverage, Codecov upload, build) + `docker-publish` (edge image push to GHCR on main)
+  - `ci.yml` → `ci-node` (lint, typecheck, test with coverage, Codecov upload, build) + `File length` (the filelength ratchet) + `docker-publish` (edge image push to GHCR on main)
   - `codeql.yml` → CodeQL security scan (weekly + on push/PR to main)
   - `release-please.yml` → Release Please (changelog + versioning on push to main, or a manual `workflow_dispatch` run) + `docker-publish` of the versioned image (`:X.Y.Z`, `:X.Y`, `:latest`) when a release is cut
   - `ghcr-cleanup.yml` → GHCR untagged image cleanup (weekly)
@@ -277,4 +277,4 @@ hot-reloads the working tree but its OIDC callback isn't registered, which is wh
 
 ## File size
 
-No tracked source file (tests included) may exceed 1200 code lines (blank and comment-only lines excluded). The shared [`filelength`](https://github.com/s3ntin3l8/filelength) tool enforces it as a ratchet in the `File length` CI job: a file already over the limit is recorded in `.filelength-baseline.json` at its current size and may only shrink, and a baseline entry is never raised. New code goes in a sibling file instead of growing a large one. `drizzle/` is excluded (`.filelength.json`).
+No tracked source file (tests included) may exceed 1200 code lines (blank and comment-only lines excluded). The shared [`filelength`](https://github.com/s3ntin3l8/filelength) tool enforces it as a ratchet in the `File length` CI job: a file already over the limit is recorded in `.filelength-baseline.json` at its current size and may only shrink, and a baseline entry is never raised. New code goes in a sibling file instead of growing a large one. The check is CI-only (no Husky hook): `filelength` is a Go binary the workflow downloads. `drizzle/` is excluded (`.filelength.json`).

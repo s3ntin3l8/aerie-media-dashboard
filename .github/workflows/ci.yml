@@ -29,7 +29,8 @@ jobs:
 
   # File-size ratchet: no tracked source file may exceed 1200 code lines. On a
   # pull request the shared workflow passes -base, so a PR cannot grow a
-  # baselined file or raise its baseline entry.
+  # baselined file or raise its baseline entry (enforced once strict is on and
+  # the base branch carries a baseline).
   file-length:
     name: File length
     permissions:

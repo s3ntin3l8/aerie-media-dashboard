@@ -1,4 +1,4 @@
 {
   "limit": 1200,
-  "exclude": ["drizzle/", ".wt/", ".next/"]
+  "exclude": ["drizzle/"]
 }
