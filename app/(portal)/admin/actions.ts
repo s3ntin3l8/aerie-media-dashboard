@@ -8,15 +8,11 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { encrypt } from "@/lib/crypto";
 import { parseForwardAuthConfig, getForwardAuthConfig, type ForwardAuthConfig } from "@/lib/integrations/forwardAuth";
-import { getSessionUser } from "@/lib/session";
+import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { runOperation } from "@/lib/admin/operations";
 import { setDeploymentSetting, getDeploymentSetting, invalidateRegistryCache, getServiceConfigs, getServiceSecret, configMatchesLogo } from "@/lib/integrations/registry";
 import { prometheusInstances, beszelSystems, detectVersion, probeVersion, overseerrUsers, overseerrUpdateUserQuota, matchOverseerrUserId, portainerEndpoints, portainerContainers, portainerRestartContainer } from "@/lib/integrations/clients";
 import type { OverseerrQuotaSettings } from "@/lib/integrations/clients";
-
-async function requireAdmin() {
-  const user = await getSessionUser();
-  if (user.role !== "admin") throw new Error("forbidden");
-}
 
 /** Toggle whether a group can see a service. */
 export async function setVisibility(serviceId: string, groupName: string, visible: boolean) {
@@ -232,7 +228,11 @@ export async function deleteService(id: string) {
  * surface it in a toast.
  */
 export async function restartServiceContainer(serviceId: string): Promise<void> {
-  await requireAdmin();
+  await runOperation({ action: "Restart container", serviceId }, () => restartContainer(serviceId));
+}
+
+// Not exported: every "use server" export is callable from the client, unlogged.
+async function restartContainer(serviceId: string): Promise<void> {
   const configs = await getServiceConfigs();
   const target = configs.find((c) => c.id === serviceId);
   if (!target) throw new Error("Service not found");

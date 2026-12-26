@@ -111,6 +111,20 @@ export const deploymentSettings = sqliteTable("deployment_settings", {
   value: text("value").notNull(),
 });
 
+// Operations that changed another service, and who ran them. No foreign keys, so entries
+// outlive deleted users and services. Trimmed to the newest 1000 rows on write.
+export const actionLog = sqliteTable("action_log", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  at: integer("at", { mode: "timestamp" }).notNull(),
+  userId: text("user_id").notNull(),
+  userName: text("user_name").notNull(),
+  action: text("action").notNull(),
+  serviceId: text("service_id").notNull(),
+  target: text("target"),
+  ok: integer("ok", { mode: "boolean" }).notNull(),
+  error: text("error"),
+});
+
 export type ServiceRow = typeof services.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type AccountLinkRow = typeof accountLinks.$inferSelect;

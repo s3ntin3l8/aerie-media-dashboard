@@ -18,6 +18,7 @@ const actions = vi.hoisted(() => ({
   setUserOverseerrQuota: vi.fn(),
 }));
 
+vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
 vi.mock("@/app/(portal)/admin/plex-actions", () => ({ getPlexPanelData: vi.fn(async () => ({ configured: false, hasToken: false, sections: [], tasks: [] })), scanSectionAction: vi.fn(), analyzeSectionAction: vi.fn(), emptyTrashAction: vi.fn(), cleanBundlesAction: vi.fn(), optimizeDbAction: vi.fn(), runButlerTaskAction: vi.fn() }));

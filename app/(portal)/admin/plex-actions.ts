@@ -6,7 +6,8 @@
 // polls every 3–12s for every user. Mutations are fire-and-forget; the panel
 // re-reads itself, so there's nothing in the Next cache to revalidate.
 // ============================================================
-import { getSessionUser } from "@/lib/session";
+import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { runOperation, type Operation } from "@/lib/admin/operations";
 import { isConfigured, getServiceSecret } from "@/lib/integrations/registry";
 import {
   plexSections,
@@ -21,11 +22,6 @@ import {
   type PlexButlerTask,
 } from "@/lib/integrations/clients";
 
-async function requireAdmin() {
-  const user = await getSessionUser();
-  if (user.role !== "admin") throw new Error("forbidden");
-}
-
 export interface PlexPanelData {
   configured: boolean;
   hasToken: boolean;
@@ -36,10 +32,11 @@ export interface PlexPanelData {
 
 export type PlexActionResult = { ok: boolean; message: string };
 
-async function run(fn: () => Promise<void>, started: string): Promise<PlexActionResult> {
+async function run(op: Omit<Operation, "serviceId">, fn: () => Promise<void>, started: string): Promise<PlexActionResult> {
+  // Outside the try: a non-admin gets a thrown `forbidden`, not an `ok: false` result.
   await requireAdmin();
   try {
-    await fn();
+    await runOperation({ ...op, serviceId: "plex" }, fn);
     return { ok: true, message: started };
   } catch (e) {
     return { ok: false, message: e instanceof Error ? e.message : "Action failed" };
@@ -68,25 +65,33 @@ export async function getPlexPanelData(): Promise<PlexPanelData> {
 }
 
 export async function scanSectionAction(id: string, force = false): Promise<PlexActionResult> {
-  return run(() => plexScanSection(id, force), force ? "Metadata refresh started" : "Library scan started");
+  return run(
+    { action: force ? "Refresh metadata" : "Scan library", target: `Library ${id}` },
+    () => plexScanSection(id, force),
+    force ? "Metadata refresh started" : "Library scan started",
+  );
 }
 
 export async function analyzeSectionAction(id: string): Promise<PlexActionResult> {
-  return run(() => plexAnalyzeSection(id), "Analysis started");
+  return run({ action: "Analyze library", target: `Library ${id}` }, () => plexAnalyzeSection(id), "Analysis started");
 }
 
 export async function emptyTrashAction(id?: string): Promise<PlexActionResult> {
-  return run(() => plexEmptyTrash(id), id ? "Emptying trash" : "Emptying trash for all libraries");
+  return run(
+    { action: "Empty trash", target: id ? `Library ${id}` : "All libraries" },
+    () => plexEmptyTrash(id),
+    id ? "Emptying trash" : "Emptying trash for all libraries",
+  );
 }
 
 export async function cleanBundlesAction(): Promise<PlexActionResult> {
-  return run(() => plexCleanBundles(), "Clean bundles started");
+  return run({ action: "Clean bundles" }, () => plexCleanBundles(), "Clean bundles started");
 }
 
 export async function optimizeDbAction(): Promise<PlexActionResult> {
-  return run(() => plexOptimizeDb(), "Database optimization started");
+  return run({ action: "Optimize database" }, () => plexOptimizeDb(), "Database optimization started");
 }
 
 export async function runButlerTaskAction(name: string): Promise<PlexActionResult> {
-  return run(() => plexRunButlerTask(name), "Task started");
+  return run({ action: "Run scheduled task", target: name }, () => plexRunButlerTask(name), "Task started");
 }
