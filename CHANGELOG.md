@@ -1,5 +1,36 @@
 # Changelog
 
+## [1.4.0](https://github.com/s3ntin3l8/aerie-media-dashboard/compare/aerie-v1.3.0...aerie-v1.4.0) (2026-12-26)
+
+
+### Features
+
+* **admin:** record operations that change other services ([2aa1a85](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/2aa1a858b1244d99628c5070005b5363a570b758))
+* **artwork:** small posters and backgrounds from Radarr and Sonarr ([ebbcb5e](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/ebbcb5ef8181869df88217052a8b53015819659c))
+* **demo:** create the admin automatically; follow the audit demo contract ([#273](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/273)) ([7121f8a](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/7121f8a87e7a5c6aa571dc4f8c73de2dde6c43e4))
+* **demo:** drawn covers and the titles from the mockups ([#445](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/445)) ([01d9231](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/01d923151aa765ae607a97ff2a3978b034f9ce91))
+* **demo:** reproducible screenshot pipeline (make screenshots-landing) ([#268](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/268)) ([febc62f](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/febc62f2d531d84cd4c5116a27e3c0d498b477fd))
+* **pwa:** iOS splash screens and manifest screenshots; opt in to detect-secrets ([#285](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/285)) ([8f004a8](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/8f004a87b5254d2b104328829322e605f6c1f658))
+
+
+### Bug Fixes
+
+* **a11y:** audit backlog: palette, focus, motion, landmarks, admin table, mobile 404, phone polish ([#283](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/283)) ([9efecf3](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/9efecf343385abc6b3a307d2e5e9ecc8a49696ce))
+* **a11y:** portal UI/UX audit: P1 fixes, report, axe in the capture ([#282](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/282)) ([25b97c2](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/25b97c2436013c87e618b5c1d284d5a3d0022d1d))
+* dev CSP allows eval for React; Sparkline draws no path for &lt;2 points ([#269](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/269)) ([2d0e626](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/2d0e626bdb83d3672bf002af10f611371fbb10a2))
+* **eslint:** ignore .wt/ worktrees ([#360](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/360)) ([e6a7a56](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/e6a7a56c5733ac432748a074db5bb076eb7abf18)), refs [#359](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/359)
+* **gatus:** count errored results as down instead of trusting Gatus's success flag ([#318](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/318)) ([11e05f7](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/11e05f78ed2a1c44cc70f469728c83b5bf2b2558))
+* **portal:** send members only their own streams and requests ([bfe124e](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/bfe124e3a1a6c0af2e89a82b4caa5e4f934022f7))
+* **requests:** a member's cancelled last request stays on screen ([27a087b](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/27a087b9558469ee98fa15d72edf8d1993e048b2))
+* **requests:** cancelling a request reports an error after it succeeded ([1a9c7ae](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/1a9c7ae0c86f7eb4ce5e5e817c579642407c7fbb))
+* **tests:** pin Date.now in the demo-upstream history test ([#293](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/293)) ([e041d35](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/e041d35b5eb12d39f748c2a9d3d8e6c5daee02fe))
+
+
+### Documentation
+
+* **mockups:** add reference pictures for the new interface ([#444](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/444)) ([b3914d7](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b3914d787238fe2f1ee52d308cdb001deb5dbc4e))
+* state copyright and the AGPL "or any later version" grant in the README ([#265](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/265)) ([b844b1c](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b844b1cbc68e8914b2a0bf13f29eaeda2614588c))
+
 ## [1.3.0](https://github.com/s3ntin3l8/aerie-media-dashboard/compare/aerie-v1.2.1...aerie-v1.3.0) (2026-10-12)
 
 
