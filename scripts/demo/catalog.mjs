@@ -2,33 +2,35 @@
  * The fictional media catalogue behind the demo's fake upstream. Every panel
  * (now playing, requests, calendar, queue, history, leaderboard) draws its
  * titles and people from here, so they agree with each other, and nothing is a
- * real title or person. Posters are generated from `palette` (see ./posters.mjs).
+ * real title or person. The mockups in docs/mockups/ use the same ones. Covers are
+ * drawn in ./artwork.mjs over the two colours of `palette` (see ./posters.mjs).
  */
 
 /** @typedef {{ tmdbId: number, type: "movie" | "tv", title: string, year: number, genres: string[], overview: string, palette: [string, string], rating: number, runtime: number, studio: string }} Title */
 
 /** @type {Title[]} */
 export const CATALOG = [
-  { tmdbId: 9101, type: "movie", title: "The Lantern Archive", year: 2024, genres: ["Mystery", "Drama"], overview: "A night-shift archivist finds a ledger that lists lamps lit in a city that was never built.", palette: ["#f2b36b", "#4a2a63"], rating: 7.8, runtime: 118, studio: "Northlight Pictures" },
-  { tmdbId: 9102, type: "movie", title: "Salt Meridian", year: 2023, genres: ["Adventure"], overview: "Two surveyors race a rising tide to map the last dry road across a salt flat.", palette: ["#7fd1c7", "#16384a"], rating: 7.1, runtime: 126, studio: "Tidewater Films" },
-  { tmdbId: 9103, type: "movie", title: "Hollow Orchard", year: 2022, genres: ["Thriller"], overview: "The apple trees on a family farm start blooming out of season, one row per night.", palette: ["#9bd36b", "#2b3a1f"], rating: 6.9, runtime: 104, studio: "Greywood" },
-  { tmdbId: 9104, type: "movie", title: "Night Tram to Veldt", year: 2025, genres: ["Drama", "Romance"], overview: "Strangers share a sleeper tram across a continent with no timetable.", palette: ["#ff8a80", "#2d1b4e"], rating: 8.0, runtime: 131, studio: "Parallel Rail" },
-  { tmdbId: 9105, type: "movie", title: "Cobalt Harvest", year: 2021, genres: ["Sci-Fi"], overview: "Miners on a blue moon discover the ore is listening.", palette: ["#5b8dff", "#0b1d4d"], rating: 7.4, runtime: 112, studio: "Deepfield" },
-  { tmdbId: 9106, type: "movie", title: "The Cartographer's Daughter", year: 2024, genres: ["Adventure", "Family"], overview: "A girl inherits a half-finished atlas whose coastlines keep changing.", palette: ["#e8c27a", "#6a3b1f"], rating: 7.6, runtime: 109, studio: "Quillbird" },
-  { tmdbId: 9107, type: "movie", title: "Ember & Static", year: 2025, genres: ["Sci-Fi", "Thriller"], overview: "A radio engineer decodes a signal that arrives three seconds before it is sent.", palette: ["#ff7a45", "#1a1a2e"], rating: 7.9, runtime: 122, studio: "Static Lane" },
-  { tmdbId: 9108, type: "movie", title: "Quiet Machines", year: 2023, genres: ["Drama", "Sci-Fi"], overview: "A repair technician befriends the last factory robot on a retired assembly line.", palette: ["#b0bec5", "#263238"], rating: 7.3, runtime: 99, studio: "Ironwood" },
-  { tmdbId: 9109, type: "movie", title: "Glasswing", year: 2022, genres: ["Fantasy"], overview: "A glassblower's apprentice breathes life into a moth that can carry messages.", palette: ["#c4a1ff", "#2a1b5c"], rating: 6.8, runtime: 107, studio: "Lowtide" },
-  { tmdbId: 9110, type: "movie", title: "Under the Tin Moon", year: 2026, genres: ["Comedy"], overview: "A failing roadside diner hires a fortune-teller who is only ever right about breakfast.", palette: ["#ffd54f", "#5d4037"], rating: 0, runtime: 96, studio: "Sunday Ruckus" },
-  { tmdbId: 9201, type: "tv", title: "Harbor Lights", year: 2024, genres: ["Drama"], overview: "A fishing town's lighthouse keepers keep each other's secrets through three stormy winters.", palette: ["#4fc3f7", "#0d2b45"], rating: 8.3, runtime: 52, studio: "Seagate" },
-  { tmdbId: 9202, type: "tv", title: "The Long Thaw", year: 2023, genres: ["Mystery", "Drama"], overview: "When the lake ice finally melts, a village learns what winter was hiding.", palette: ["#cfe9f1", "#33505e"], rating: 8.1, runtime: 48, studio: "Arctic Row" },
-  { tmdbId: 9203, type: "tv", title: "Paper Cranes", year: 2025, genres: ["Comedy"], overview: "A struggling origami studio becomes the unlikely center of a small city's gossip.", palette: ["#f48fb1", "#4a1942"], rating: 7.5, runtime: 28, studio: "Foldline" },
-  { tmdbId: 9204, type: "tv", title: "Signal Fire", year: 2022, genres: ["Action", "Drama"], overview: "Mountain rescue volunteers fight weather, budget cuts and each other.", palette: ["#ff7043", "#3e1f1a"], rating: 7.7, runtime: 55, studio: "Ridgeline" },
-  { tmdbId: 9205, type: "tv", title: "Little Orbit", year: 2024, genres: ["Animation", "Family"], overview: "A tiny satellite and its ground-crew pals explore the quiet corners of the solar system.", palette: ["#80deea", "#1c2b6b"], rating: 8.0, runtime: 22, studio: "Moonbean" },
-  { tmdbId: 9206, type: "tv", title: "Midnight Ledger", year: 2023, genres: ["Crime"], overview: "A forensic accountant audits a city whose books only balance after dark.", palette: ["#90a4ae", "#101820"], rating: 8.4, runtime: 50, studio: "Blackpage" },
-  { tmdbId: 9207, type: "tv", title: "Brightwater Station", year: 2025, genres: ["Sci-Fi"], overview: "Eight engineers keep an ocean research station alive after the supply ships stop coming.", palette: ["#26c6da", "#012a36"], rating: 7.9, runtime: 46, studio: "Deepfield" },
-  { tmdbId: 9208, type: "tv", title: "Dust & Honey", year: 2021, genres: ["Drama", "Western"], overview: "Beekeepers and cattle ranchers share one drought-stricken valley.", palette: ["#ffca28", "#6d4c41"], rating: 7.2, runtime: 54, studio: "Highmesa" },
-  { tmdbId: 9209, type: "tv", title: "Copper Hollow", year: 2024, genres: ["Fantasy"], overview: "A mining town's lanterns burn a different color for every lie told underground.", palette: ["#d7855a", "#23140f"], rating: 7.6, runtime: 51, studio: "Ashen" },
-  { tmdbId: 9210, type: "tv", title: "The Understudies", year: 2025, genres: ["Comedy", "Drama"], overview: "The backup cast of a touring theatre company keeps the show alive when the stars fall ill.", palette: ["#ba68c8", "#311b44"], rating: 7.8, runtime: 42, studio: "Footlight" },
+  { tmdbId: 9101, type: "movie", title: "Lantern Street", year: 2026, genres: ["Mystery", "Drama"], overview: "The lamps on one street stay lit all night, and nobody admits to paying for them.", palette: ["#f0a35e", "#2a1420"], rating: 7.8, runtime: 118, studio: "Northlight Pictures" },
+  { tmdbId: 9102, type: "movie", title: "Salt Meridian", year: 2023, genres: ["Adventure"], overview: "Two surveyors race a rising tide to map the last dry road across a salt flat.", palette: ["#69bfae", "#0d2622"], rating: 7.1, runtime: 126, studio: "Tidewater Films" },
+  { tmdbId: 9103, type: "movie", title: "Fourth Ferry", year: 2022, genres: ["Thriller"], overview: "Three ferries cross the strait each day. One foggy evening, a fourth one docks.", palette: ["#8fb58a", "#142414"], rating: 6.9, runtime: 104, studio: "Greywood" },
+  { tmdbId: 9104, type: "movie", title: "Night Tram to Veldt", year: 2025, genres: ["Drama", "Romance"], overview: "Strangers share a sleeper tram across a continent with no timetable.", palette: ["#f2837a", "#3b1220"], rating: 8.0, runtime: 131, studio: "Parallel Rail" },
+  { tmdbId: 9105, type: "movie", title: "Second Harvest", year: 2025, genres: ["Drama"], overview: "Two sisters return to their father's farm for one last season and stay for another.", palette: ["#d98f3d", "#2a1606"], rating: 7.4, runtime: 112, studio: "Deepfield" },
+  { tmdbId: 9106, type: "movie", title: "The Cartographer's Daughter", year: 2024, genres: ["Adventure", "Family"], overview: "A girl inherits a half-finished atlas whose coastlines keep changing.", palette: ["#d9ac66", "#2c1e0c"], rating: 7.6, runtime: 109, studio: "Quillbird" },
+  { tmdbId: 9107, type: "movie", title: "Ember & Static", year: 2025, genres: ["Sci-Fi", "Thriller"], overview: "A radio engineer decodes a signal that arrives three seconds before it is sent.", palette: ["#e9683a", "#1d0f0c"], rating: 7.9, runtime: 122, studio: "Static Lane" },
+  { tmdbId: 9108, type: "movie", title: "The Far Quay", year: 2023, genres: ["Drama", "Mystery"], overview: "A harbour pilot retires to the one pier that no ship is allowed to use.", palette: ["#69bfae", "#0d2622"], rating: 7.3, runtime: 99, studio: "Ironwood" },
+  { tmdbId: 9109, type: "movie", title: "Glasswing", year: 2022, genres: ["Fantasy"], overview: "A glassblower's apprentice breathes life into a moth that can carry messages.", palette: ["#a98bf0", "#1a1036"], rating: 6.8, runtime: 107, studio: "Lowtide" },
+  { tmdbId: 9110, type: "movie", title: "Under the Tin Moon", year: 2026, genres: ["Comedy"], overview: "A failing roadside diner hires a fortune-teller who is only ever right about breakfast.", palette: ["#e8b93c", "#33220a"], rating: 0, runtime: 96, studio: "Sunday Ruckus" },
+  { tmdbId: 9201, type: "tv", title: "Harbour Lights", year: 2024, genres: ["Drama"], overview: "A fishing town's lighthouse keepers keep each other's secrets through three stormy winters.", palette: ["#4f8fe0", "#0b1a3a"], rating: 8.3, runtime: 52, studio: "Seagate" },
+  { tmdbId: 9202, type: "tv", title: "The Long Thaw", year: 2023, genres: ["Mystery", "Drama"], overview: "When the lake ice finally melts, a village learns what winter was hiding.", palette: ["#a9c7d6", "#1a2a33"], rating: 8.1, runtime: 48, studio: "Arctic Row" },
+  { tmdbId: 9203, type: "tv", title: "Paper Cranes", year: 2025, genres: ["Comedy"], overview: "A struggling origami studio becomes the unlikely center of a small city's gossip.", palette: ["#e87fa6", "#2c0f1e"], rating: 7.5, runtime: 28, studio: "Foldline" },
+  { tmdbId: 9204, type: "tv", title: "Saltwater Kin", year: 2025, genres: ["Drama", "Family"], overview: "Four cousins inherit a swimming school and one very old boat.", palette: ["#5fa8d3", "#0c2030"], rating: 7.7, runtime: 55, studio: "Ridgeline" },
+  { tmdbId: 9205, type: "tv", title: "Little Orbit", year: 2024, genres: ["Animation", "Family"], overview: "A tiny satellite and its ground-crew pals explore the quiet corners of the solar system.", palette: ["#6fc7d8", "#10252d"], rating: 8.0, runtime: 22, studio: "Moonbean" },
+  { tmdbId: 9206, type: "tv", title: "Midnight Ledger", year: 2023, genres: ["Crime"], overview: "A forensic accountant audits a city whose books only balance after dark.", palette: ["#7f8c96", "#12171b"], rating: 8.4, runtime: 50, studio: "Blackpage" },
+  { tmdbId: 9207, type: "tv", title: "Brightwater Station", year: 2025, genres: ["Sci-Fi"], overview: "Eight engineers keep an ocean research station alive after the supply ships stop coming.", palette: ["#2bb3c5", "#05242b"], rating: 7.9, runtime: 46, studio: "Deepfield" },
+  { tmdbId: 9208, type: "tv", title: "The Paper Harbour", year: 2011, genres: ["Drama", "Comedy"], overview: "A family of boat builders folds, floats and argues its way through eleven seasons.", palette: ["#d98a8a", "#2a1018"], rating: 7.2, runtime: 54, studio: "Highmesa" },
+  { tmdbId: 9209, type: "tv", title: "Copper Hollow", year: 2024, genres: ["Fantasy"], overview: "A mining town's lanterns burn a different color for every lie told underground.", palette: ["#c7774a", "#2b1208"], rating: 7.6, runtime: 51, studio: "Ashen" },
+  { tmdbId: 9210, type: "tv", title: "The Understudies", year: 2025, genres: ["Comedy", "Drama"], overview: "The backup cast of a touring theatre company keeps the show alive when the stars fall ill.", palette: ["#a65bc0", "#1c0b26"], rating: 7.8, runtime: 42, studio: "Footlight" },
+  { tmdbId: 9111, type: "movie", title: "Winter Signal", year: 2019, genres: ["Drama"], overview: "Two radio operators share a mountain hut, a stove and one working microphone.", palette: ["#9fb4e8", "#141b36"], rating: 7.2, runtime: 101, studio: "Arctic Row" },
 ];
 
 /** Look a title up by its (fake) TMDB id. */
@@ -39,12 +41,12 @@ export const titleById = (tmdbId) => CATALOG.find((t) => t.tmdbId === Number(tmd
  * request or stream to a portal member. `color` tints the generated avatar.
  */
 export const USERS = [
-  { id: 2, name: "Ada Quill", username: "ada", email: "ada@aerie.example", color: "#5b8dff" },
-  { id: 3, name: "Ben Marlow", username: "ben", email: "ben@aerie.example", color: "#ff8a65" },
-  { id: 4, name: "Cleo Hart", username: "cleo", email: "cleo@aerie.example", color: "#4db6ac" },
-  { id: 5, name: "Dev Rao", username: "dev", email: "dev@aerie.example", color: "#ba68c8" },
-  { id: 6, name: "Esme Vale", username: "esme", email: "esme@aerie.example", color: "#ffd54f" },
-  { id: 7, name: "Finn Okafor", username: "finn", email: "finn@aerie.example", color: "#81c784" },
+  { id: 2, name: "Ada Lind", username: "ada", email: "ada@aerie.example", color: "#7a6a2c" },
+  { id: 3, name: "Milo Brandt", username: "milo", email: "milo@aerie.example", color: "#2f7f8f" },
+  { id: 4, name: "Cleo Hart", username: "cleo", email: "cleo@aerie.example", color: "#b4447a" },
+  { id: 5, name: "Noah Reyes", username: "noah", email: "noah@aerie.example", color: "#a8553a" },
+  { id: 6, name: "Jonas Weir", username: "jonas", email: "jonas@aerie.example", color: "#8a6a2f" },
+  { id: 7, name: "Finn Okafor", username: "finn", email: "finn@aerie.example", color: "#4a7f52" },
 ];
 
 /**

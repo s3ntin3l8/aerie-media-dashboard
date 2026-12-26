@@ -346,12 +346,12 @@ function overseerr(parts, q, ctx) {
 const QUEUE = {
   sonarr: [
     { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", size: 1.9 * GiB, base: 22, rate: 0.55 },
-    { title: "Signal.Fire.S03E02.2160p.WEB-DL.DDP5.1.HEVC-DEMO", size: 6.4 * GiB, base: 58, rate: 0.35 },
+    { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", size: 6.4 * GiB, base: 58, rate: 0.35 },
     { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", size: 0.8 * GiB, base: 81, rate: 0.7 },
   ],
   radarr: [
     { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", size: 18.2 * GiB, base: 37, rate: 0.25 },
-    { title: "Cobalt.Harvest.2021.1080p.BluRay.x264-DEMO", size: 9.6 * GiB, base: 66, rate: 0.4 },
+    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", size: 9.6 * GiB, base: 66, rate: 0.4 },
   ],
 };
 
@@ -374,7 +374,7 @@ function sonarrCalendar(now) {
   const rows = [
     [9203, 4, 5, "The Origami Audit", 0.2],
     [9201, 3, 1, "Slack Water", 1],
-    [9204, 3, 3, "Whiteout", 1.6],
+    [9204, 1, 8, "Spring Tide", 1.6],
     [9205, 2, 10, "Perihelion", 2.4],
     [9210, 1, 6, "Understudy's Understudy", 3.3],
     [9202, 2, 1, "First Crack", 4.5],
@@ -483,7 +483,7 @@ function nzbget(method, ctx) {
     case "listgroups":
       return [
         { NZBName: "Brightwater.Station.S01E08.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
-        { NZBName: "Dust.and.Honey.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
+        { NZBName: "The.Paper.Harbour.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
       ];
     case "status":
       return {

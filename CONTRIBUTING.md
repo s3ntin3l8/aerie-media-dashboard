@@ -71,6 +71,8 @@ against an isolated throwaway instance in the pinned [visual-kit](https://github
 image; see "Demo and screenshots" in the README. If you add or change a view or an upstream client, extend
 `scripts/demo/upstream.mjs` so its panel is populated in the demo; `tests/unit/demo-upstream.test.ts`
 runs the real clients against the fake and fails when the two drift apart.
+Demo titles and people live in `scripts/demo/catalog.mjs`, the same invented ones as in `docs/mockups/`. A new title
+needs a drawn cover in `scripts/demo/artwork.mjs`; the test fails without one.
 
 **Look at every UI change before calling it done.** Run `make visual-check ROUTES=<the routes you touched>`
 (Docker; routes are scene names or paths from `visual/scenes.json`): it renders the merge base and your working
