@@ -21,7 +21,7 @@ export default async function PortalLayout({ children }: { children: React.React
   // Don't block first paint on a cold upstream: getSnapshotFast serves the last good
   // snapshot if a fresh one would be slow, and refreshes in the background.
   const [user, { snapshot, stale }] = await Promise.all([getSessionUser(), getSnapshotFast()]);
-  const seed = user.role === "admin" ? snapshot : scrubForMember(snapshot);
+  const seed = user.role === "admin" ? snapshot : scrubForMember(snapshot, user.id);
   // Both prefs are per-user; the dashboards seed drives desktop Home *and* the mobile
   // dashboard from one source (the mobile shell never renders the page that fetched it).
   const [favorites, dashboards] = await Promise.all([

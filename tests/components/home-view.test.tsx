@@ -9,9 +9,10 @@ import type { Service } from "@/lib/types";
 // exercises Home's own chrome and the #101 width-tier contract directly.
 
 const push = vi.fn();
-const data: { services: Service[]; nowPlaying: unknown[]; plays24h: unknown[]; bandwidth: unknown } = {
+const data: { services: Service[]; nowPlaying: unknown[]; activeStreams: number; plays24h: unknown[]; bandwidth: unknown } = {
   services: [],
   nowPlaying: [],
+  activeStreams: 0,
   plays24h: [],
   bandwidth: null,
 };
@@ -40,6 +41,7 @@ beforeEach(() => {
   push.mockClear();
   data.services = [];
   data.nowPlaying = [];
+  data.activeStreams = 0;
   data.bandwidth = null;
   dash.editing = false;
 });
@@ -75,6 +77,28 @@ describe("Home view", () => {
     expect(screen.getByText("All systems operational")).toBeInTheDocument();
     // empty state is suppressed once services exist
     expect(screen.queryByText("No services configured yet")).not.toBeInTheDocument();
+  });
+
+  // A member's snapshot: the total is known, the other people's sessions are not sent.
+  it("counts streams from activeStreams and omits a bitrate it cannot add up", () => {
+    data.activeStreams = 3;
+    render(<Home />);
+    expect(screen.getByText("3 streams")).toBeInTheDocument();
+    expect(screen.queryByText(/Mbps/)).not.toBeInTheDocument();
+  });
+
+  it("shows the aggregate bandwidth alongside the count when it is reported", () => {
+    data.activeStreams = 3;
+    data.bandwidth = { totalMbps: 12, wanMbps: 0 };
+    render(<Home />);
+    expect(screen.getByText("3 streams · 12.0 Mbps")).toBeInTheDocument();
+  });
+
+  it("adds up session bitrates when every stream is visible", () => {
+    data.activeStreams = 1;
+    data.nowPlaying = [{ bitrate: "4.5 Mbps" }];
+    render(<Home />);
+    expect(screen.getByText("1 streams · 4.5 Mbps")).toBeInTheDocument();
   });
 
   it("surfaces a down service in the ticker", () => {

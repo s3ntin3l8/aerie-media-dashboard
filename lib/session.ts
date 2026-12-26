@@ -6,6 +6,7 @@
 // ============================================================
 import "server-only";
 import { auth } from "@/auth";
+import { portalUserId } from "@/lib/auth/portalUserId";
 import { mirrorUser } from "@/lib/integrations/registry";
 import type { AppUser } from "@/lib/types";
 
@@ -17,7 +18,7 @@ export async function getSessionUser(): Promise<AppUser> {
     return { id: "anon", name: "Guest", email: "", role: "user", groups: [] };
   }
   const appUser: AppUser = {
-    id: (session.user.id || session.user.email || session.user.name || "user") as string,
+    id: portalUserId(session.user),
     name: session.user.name || session.user.email || "Member",
     email: session.user.email || "",
     role: session.user.role ?? "user",
