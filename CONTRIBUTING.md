@@ -89,8 +89,8 @@ body, else the closing issue), when a name is not a `check`-tagged scene of `vis
 changes the render harness, or comes from a fork. Pushes to `main` always render everything. The check, and so
 the marker, only applies to pull requests touching the `paths:` of that workflow.
 A weekly job refreshes the README and manifest screenshots in
-one pull request (`bot/refresh-visuals`); to run it now, comment `/refresh-screenshots` on any pull request (write
-access needed). A bump of the visual-kit image renders both sides of the check with the
+one pull request (`bot/refresh-visuals`); to run it now, comment `/refresh-screenshots` on any pull request, at the
+very start of the comment (write access needed). A bump of the visual-kit image renders both sides of the check with the
 new browser and fonts, so its PR shows no change by construction: a shift it causes appears in that refresh PR. Put
 `<!-- visual-expect: scene-a, scene-b -->` (scene names from `visual/scenes.json`) in the PR description or the issue
 it closes: the CI comment then sorts changed scenes into expected, unexpected and expected-but-unchanged, and an
