@@ -18,6 +18,8 @@ export class IntegrationError extends Error {
     public service: string,
     message: string,
     public status?: number,
+    /** The upstream's own explanation of a non-2xx response, when it gave one. */
+    public detail?: string,
   ) {
     super(`[${service}] ${message}`);
     this.name = "IntegrationError";
@@ -63,6 +65,23 @@ export async function fetchRaw(url: string, opts: HttpOpts): Promise<Response> {
   }
 }
 
+const DETAIL_MAX = 300;
+
+/** Overseerr answers `{ message }`, the *arrs also `[{ errorMessage }]`. Best effort: never throws. */
+async function errorDetail(res: { json(): Promise<unknown> }): Promise<string | undefined> {
+  try {
+    const body = (await res.json()) as { message?: unknown } | { errorMessage?: unknown }[] | null;
+    const detail = Array.isArray(body) ? body[0]?.errorMessage : body?.message;
+    return typeof detail === "string" && detail ? detail.slice(0, DETAIL_MAX) : undefined;
+  } catch {
+    return undefined;
+  }
+}
+
+/**
+ * Fetch and parse a JSON response. A successful response with an empty body (a 204, or the
+ * empty 200 the *arrs send) resolves to `undefined`.
+ */
 export async function fetchJson<T>(url: string, opts: HttpOpts): Promise<T> {
   const { service, timeoutMs = 5000, headers = {}, method = "GET", body, insecureTls = false } = opts;
   const ctrl = new AbortController();
@@ -80,8 +99,9 @@ export async function fetchJson<T>(url: string, opts: HttpOpts): Promise<T> {
     const res = insecureTls
       ? await undiciFetch(url, { ...init, dispatcher: getInsecureAgent() }) // lgtm[js/request-forgery]
       : await fetch(url, init);
-    if (!res.ok) throw new IntegrationError(service, `HTTP ${res.status} for ${url}`, res.status);
-    return (await res.json()) as T;
+    if (!res.ok) throw new IntegrationError(service, `HTTP ${res.status} for ${url}`, res.status, await errorDetail(res));
+    const text = await res.text();
+    return (text ? JSON.parse(text) : undefined) as T;
   } catch (e) {
     if (e instanceof IntegrationError) throw e;
     throw new IntegrationError(service, e instanceof Error ? e.message : String(e));

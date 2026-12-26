@@ -31,10 +31,7 @@ describe("fetchJson", () => {
   });
 
   it("makes a GET request and returns parsed JSON", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ status: "up" }),
-    });
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ status: "up" }));
 
     const result = await fetchJson<{ status: string }>("http://svc/api", { service: "svc" });
     expect(result).toEqual({ status: "up" });
@@ -45,10 +42,7 @@ describe("fetchJson", () => {
   });
 
   it("merges custom headers with Accept", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({}),
-    });
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({}));
 
     await fetchJson("http://svc/api", {
       service: "svc",
@@ -65,10 +59,7 @@ describe("fetchJson", () => {
   });
 
   it("sends POST with JSON body", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({}),
-    });
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({}));
 
     await fetchJson("http://svc/api", {
       service: "svc",
@@ -82,10 +73,7 @@ describe("fetchJson", () => {
   });
 
   it("does not send body when body is null/undefined", async () => {
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({}),
-    });
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({}));
 
     await fetchJson("http://svc/api", { service: "svc" });
 
@@ -142,7 +130,7 @@ describe("fetchJson", () => {
           reject(new DOMException("The operation was aborted.", "AbortError"));
         });
       });
-      return { ok: true, json: () => Promise.resolve({}) };
+      return Response.json({});
     });
 
     const promise = fetchJson("http://svc/api", { service: "svc", timeoutMs: 50 });
@@ -150,12 +138,39 @@ describe("fetchJson", () => {
     expect(abortSignal?.aborted ?? false).toBe(true);
   });
 
+  it.each([200, 204])("resolves to undefined for an empty %i", async (status) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response(null, { status }));
+    await expect(fetchJson("http://svc/api", { service: "svc", method: "DELETE" })).resolves.toBeUndefined();
+  });
+
+  it("throws IntegrationError for a non-empty body that is not JSON", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response("<html>nope</html>"));
+    await expect(fetchJson("http://svc/api", { service: "svc" })).rejects.toBeInstanceOf(IntegrationError);
+  });
+
+  it.each([
+    ["message", { message: "Request not found" }, "Request not found"],
+    ["errorMessage array", [{ errorMessage: "Path is in use" }, { errorMessage: "other" }], "Path is in use"],
+    ["over-long message", { message: "x".repeat(500) }, "x".repeat(300)],
+    ["unrecognized JSON", { error: "nope" }, undefined],
+    ["null", null, undefined],
+  ])("reads the error detail from a %s body", async (_name, body, detail) => {
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json(body, { status: 409 }));
+    await expect(fetchJson("http://svc/api", { service: "svc" })).rejects.toMatchObject({
+      status: 409,
+      message: "[svc] HTTP 409 for http://svc/api",
+      detail,
+    });
+  });
+
+  it("leaves detail unset when the error body is not JSON", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue(new Response("Bad Gateway", { status: 502 }));
+    await expect(fetchJson("http://svc/api", { service: "svc" })).rejects.toMatchObject({ status: 502, detail: undefined });
+  });
+
   it("clears the timeout on success", async () => {
     const clearTimeoutSpy = vi.spyOn(globalThis, "clearTimeout");
-    globalThis.fetch = vi.fn().mockResolvedValue({
-      ok: true,
-      json: () => Promise.resolve({ ok: true }),
-    });
+    globalThis.fetch = vi.fn().mockResolvedValue(Response.json({ ok: true }));
 
     await fetchJson("http://svc/api", { service: "svc" });
     expect(clearTimeoutSpy).toHaveBeenCalled();
