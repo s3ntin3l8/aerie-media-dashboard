@@ -85,7 +85,7 @@ describe("MediaDetailBody — compact variant", () => {
         footer={<button>Cancel</button>}
       />,
     );
-    expect(screen.getByText("The Bear")).toBeInTheDocument();
+    expect(screen.getAllByText("The Bear")[0]).toBeInTheDocument();
     expect(screen.getByText("Series · 2023")).toBeInTheDocument();
     expect(screen.getByText("PENDING")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();

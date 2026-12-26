@@ -637,14 +637,18 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
     try {
       const now = clock();
       const ctx = { now, elapsedSec: (now - startedAt) / 1000 };
-      // Artwork first: Tautulli's image proxy and the *arr MediaCover paths.
+      // Artwork first: Tautulli's image proxy and the *arr mediacover API.
       if (svc === "tautulli" && q.get("cmd") === "pms_image_proxy") {
         const img = q.get("img") ?? "";
         const kind = q.get("fallback") === "art" ? "backdrop" : "poster";
         const avatar = /^\/users\/(\d+)\/avatar/.exec(img);
         return image(avatar ? avatarForUser(avatar[1]) : posterForRef(img, kind));
       }
+      // The web-UI path stays for the visual check's base capture, which runs older app code on this harness.
       if ((svc === "sonarr" || svc === "radarr") && parts[0] === "MediaCover") return image(posterForRef(parts.join("/")));
+      if ((svc === "sonarr" || svc === "radarr") && parts.slice(0, 3).join("/") === "api/v3/mediacover") {
+        return image(posterForRef(parts[3] ?? "", parts[4]?.startsWith("fanart") ? "backdrop" : "poster"));
+      }
       if (svc === "overseerr" && parts[0] === "images") return image(posterForRef(parts.join("/")));
 
       let data;

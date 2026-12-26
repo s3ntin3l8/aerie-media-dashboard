@@ -874,9 +874,9 @@ export function RecentlyAdded({ fill, limit, mediaKind, title, source, onSelect 
               onClick={canOpen ? () => onSelect!({ kind: r.kind, tmdbId: r.tmdbId, grandparentRatingKey: r.grandparentRatingKey }) : undefined}
               style={{ width: 76, flexShrink: 0, cursor: canOpen ? "pointer" : "default" }}
             >
-              <PosterTile title={r.title} kind={r.kind} cat={r.cat} w={76} art={r.art} />
-              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{r.title}</div>
-              <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{r.year}</div>
+              <PosterTile title={r.title} kind={r.kind} cat={r.cat} w={76} art={r.art} showTitle>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{r.year}</div>
+              </PosterTile>
             </div>
             );
           };
@@ -1064,11 +1064,11 @@ export function UpcomingPanel({ fill, limit, window: windowDays, title, onSelect
               onClick={() => onSelect?.(u)}
               title={u.title}
             >
-              <PosterTile title={u.title} kind={u.kind} cat="request" w={76} art={u.art} />
-              <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{u.title}</div>
-              <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", ...TRUNCATE }} title={u.ep || ""}>
-                {fmtDay(u.when)}{u.ep ? ` · ${u.ep}` : ""}
-              </div>
+              <PosterTile title={u.title} kind={u.kind} cat="request" w={76} art={u.art} showTitle>
+                <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", ...TRUNCATE }} title={u.ep || ""}>
+                  {fmtDay(u.when)}{u.ep ? ` · ${u.ep}` : ""}
+                </div>
+              </PosterTile>
             </div>
           );
           return fill ? <FlowGrid items={list} itemW={76} itemH={150} render={renderItem} /> : <PosterStrip>{list.map(renderItem)}</PosterStrip>;
@@ -1113,9 +1113,9 @@ export function LeaderboardPanel({ fill, limit, title }: { fill?: boolean; limit
           (() => {
             const renderItem = (m: (typeof topStats.media)[number], i: number) => (
               <div key={`${m.title}-${i}`} style={{ width: 76, flexShrink: 0 }}>
-                <PosterTile title={m.title} kind="movie" cat="stream" w={76} art={m.art} />
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{m.title}</div>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{m.plays} plays</div>
+                <PosterTile title={m.title} kind="movie" cat="stream" w={76} art={m.art} showTitle>
+                  <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{m.plays} plays</div>
+                </PosterTile>
               </div>
             );
             return (
@@ -1269,7 +1269,12 @@ export function DiscoverPanel({
                 title={d.title}
               >
                 <div style={{ position: "relative" }}>
-                  <PosterTile title={d.title} kind={d.kind} cat="request" w={76} art={d.art} />
+                  <PosterTile title={d.title} kind={d.kind} cat="request" w={76} art={d.art} showTitle>
+                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{d.year || ""}</div>
+                    {tone && label && (
+                      <Pill tone={tone} style={{ fontSize: 8.5, padding: "1px 5px", marginTop: 3, width: "100%", textAlign: "center", display: "block" }}>{label}</Pill>
+                    )}
+                  </PosterTile>
                   {onRequest && !d.state && (
                     <div style={{ position: "absolute", top: 3, right: 3, background: "color-mix(in srgb, var(--surface-container) 75%, transparent)", borderRadius: "50%", width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>
                       <Icon name="add" size={15} color="var(--originator-court)" />
@@ -1281,11 +1286,6 @@ export function DiscoverPanel({
                     </div>
                   )}
                 </div>
-                <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{d.title}</div>
-                <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{d.year || ""}</div>
-                {tone && label && (
-                  <Pill tone={tone} style={{ fontSize: 8.5, padding: "1px 5px", marginTop: 3, width: "100%", textAlign: "center", display: "block" }}>{label}</Pill>
-                )}
               </div>
             );
           };

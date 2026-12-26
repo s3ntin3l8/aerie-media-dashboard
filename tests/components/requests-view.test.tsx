@@ -45,7 +45,7 @@ describe("Requests view", () => {
 
   it("renders the member's request card with status and resolution badge", () => {
     render(<Requests />);
-    expect(screen.getByText("Dune")).toBeInTheDocument();
+    expect(screen.getAllByText("Dune")[0]).toBeInTheDocument();
     // available movie shows its downloaded resolution badge
     expect(screen.getByText("2160p")).toBeInTheDocument();
   });
@@ -57,12 +57,12 @@ describe("Requests view", () => {
     // The status Pill sits in the same dedicated badges row as the quality badge…
     expect(badgeRow.textContent).toContain("Available");
     // …which is not the title element's container, so a long title can't clip them.
-    expect(screen.getByText("Dune").parentElement).not.toBe(badgeRow);
+    expect(screen.getAllByText("Dune")[0].parentElement).not.toBe(badgeRow);
   });
 
   it("opens the read-only detail modal when a member clicks their card", async () => {
     render(<Requests />);
-    fireEvent.click(screen.getByText("Dune"));
+    fireEvent.click(screen.getAllByText("Dune")[0]);
     expect(await screen.findByRole("heading", { name: "Request details" })).toBeInTheDocument();
   });
 });
