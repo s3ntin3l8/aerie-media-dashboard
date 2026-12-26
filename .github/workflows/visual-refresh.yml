@@ -3,12 +3,16 @@ name: Visual refresh
 # Weekly: regenerate the README and web app manifest screenshots (`make screenshots`) and, only when an image changed
 # by more than the pixel tolerance, open or update one rolling pull request from `bot/refresh-visuals`. The mechanics,
 # the tolerance and the self-approval of the PR's held checks live in the shared workflow in s3ntin3l8/.github
-# (visual-refresh.yml); `workflow_dispatch` runs it on demand. There are no committed visual baselines: the visual
-# check compares every PR with its merge base, and the drift check on `main` compares each push with its parent.
+# (visual-refresh.yml). On demand: `workflow_dispatch`, or a `/refresh-screenshots` comment on a pull request by
+# someone with write access (GitHub runs that trigger from the default branch's copy of this file).
+# There are no committed visual baselines: the visual check compares every PR with its merge base, and the drift check
+# on `main` compares each push with its parent.
 on:
   schedule:
     - cron: "41 5 * * 1"
   workflow_dispatch:
+  issue_comment:
+    types: [created]
 
 permissions:
   contents: write
@@ -17,7 +21,12 @@ permissions:
 
 jobs:
   refresh:
-    if: ${{ !github.event.repository.fork }}
+    # `issue_comment` fires for every comment in the repo, so only the command on a pull request gets through. The
+    # association test only filters noise: the shared workflow itself refuses a commenter without write access.
+    if: >-
+      ${{ !github.event.repository.fork && (github.event_name != 'issue_comment' ||
+      (github.event.issue.pull_request && startsWith(github.event.comment.body, '/refresh-screenshots') &&
+      contains(fromJSON('["OWNER","MEMBER","COLLABORATOR"]'), github.event.comment.author_association))) }}
     uses: s3ntin3l8/.github/.github/workflows/visual-refresh.yml@main
     with:
       node-version: "24"
@@ -25,3 +34,4 @@ jobs:
       paths: "docs/screenshots public/pwa/screenshots"
       branch: bot/refresh-visuals
       title: "chore(ui): refresh screenshots"
+      footer: "Out of date? Comment `/refresh-screenshots` on this pull request to regenerate it now (repository writers only)."
