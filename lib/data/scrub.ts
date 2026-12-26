@@ -29,6 +29,7 @@ export function scrubForMember(s: Snapshot, portalUserId: string): Snapshot {
     requests: s.requests
       .filter((r) => r.portalUser === portalUserId)
       .map(({ requesterEmail: _email, ...r }) => r),
+    requestsOk: s.requestsOk,
     library: s.library,
     libraryAll: s.libraryAll,
     recent: s.recent,

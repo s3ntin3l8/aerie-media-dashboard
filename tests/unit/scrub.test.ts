@@ -49,6 +49,7 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     nowPlaying: [],
     activeStreams: 0,
     requests: [],
+    requestsOk: true,
     users: [{ id: "u1", name: "Admin", email: "admin@x", role: "admin", groups: ["admins"] }],
     library: [],
     libraryAll: [],
@@ -101,6 +102,10 @@ const makeRequest = (over: Partial<MediaRequest>) => ({ title: "Dune", status: "
 const makeStream = (id: string, user: string) => ({ id, user }) as NowPlaying;
 
 describe("scrubForMember", () => {
+  it.each([true, false])("keeps requestsOk=%s", (requestsOk) => {
+    expect(scrubForMember(makeSnapshot({ requestsOk }), "u2").requestsOk).toBe(requestsOk);
+  });
+
   it("strips admin-only top-level fields", () => {
     const s = makeSnapshot();
     const scrubbed = scrubForMember(s, "u2");

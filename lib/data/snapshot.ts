@@ -80,6 +80,8 @@ export interface Snapshot {
   /** total live streams, also for members (whose `nowPlaying` holds only their own) */
   activeStreams: number;
   requests: MediaRequest[];
+  /** false when the request read failed, so an empty `requests` says nothing about the real list */
+  requestsOk: boolean;
   users: User[];
   /** Auto-resolved library cards (Tautulli/Plex wins for media; books appended). */
   library: LibraryStat[];
@@ -595,6 +597,8 @@ export async function getSnapshot(): Promise<Snapshot> {
     (email ? avatarByEmail.get(email.trim().toLowerCase()) : undefined) ??
     (name ? avatarByName.get(name.trim().toLowerCase()) : undefined);
 
+  // An unconfigured Overseerr is not a failed read: its empty list is the real one.
+  const requestsOk = !osOn || osReq !== null;
   const requests: MediaRequest[] = (osReq ?? []).map((r) => ({
     ...r,
     portalUser: r.requesterEmail ? emailToPortalId.get(r.requesterEmail.trim().toLowerCase()) : undefined,
@@ -683,7 +687,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   const metricsBySource = buildMetricsBySource(metricsSource, metricsResult ?? null, altMetricsResult ?? null);
 
   const snapshot: Snapshot = {
-    services, nowPlaying, activeStreams: nowPlaying.length, requests, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
+    services, nowPlaying, activeStreams: nowPlaying.length, requests, requestsOk, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
     storage, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
     groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null, metricsBySource,
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,

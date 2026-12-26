@@ -93,10 +93,9 @@ export function DataProvider({ initial, initialStale = false, children }: { init
       if (res.status === 401) { scheduleNext(dataRef.current); return; }
       if (!res.ok) { scheduleNext(dataRef.current); return; }
       const next = (await res.json()) as Snapshot;
-      const merged =
-        next.requests.length === 0 && dataRef.current.requests.length > 0
-          ? { ...next, requests: dataRef.current.requests }
-          : next;
+      // A failed request read arrives as an empty list; keep what we have. A successful
+      // empty read is the real list (e.g. a member cancelled their only request).
+      const merged = next.requestsOk ? next : { ...next, requests: dataRef.current.requests };
       setData(merged);
       setFetchedAt(Date.now());
       scheduleNext(merged);

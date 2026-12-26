@@ -91,8 +91,51 @@ vi.mock("@/lib/integrations/http", () => ({
 }));
 
 import { getSnapshot, getSnapshotFast } from "@/lib/data/snapshot";
+import { clearTtlCache } from "@/lib/integrations/clients/cache";
 
 beforeEach(() => vi.clearAllMocks());
+
+describe("getSnapshot — request read status", () => {
+  const isRequestList = (url: string) => url.includes("/api/v1/request?");
+
+  async function readWith(requestList: () => Promise<unknown>) {
+    const http = await import("@/lib/integrations/http");
+    const original = vi.mocked(http.fetchJson).getMockImplementation()!;
+    vi.mocked(http.fetchJson).mockImplementation((async (url: string, opts: never) =>
+      isRequestList(url) ? requestList() : original(url, opts)) as typeof http.fetchJson);
+    clearTtlCache(); // the request list is cached; force a cold read
+    try {
+      return await getSnapshot();
+    } finally {
+      vi.mocked(http.fetchJson).mockImplementation(original);
+      clearTtlCache();
+    }
+  }
+
+  it("reports a throwing Overseerr request read as failed", async () => {
+    const snap = await readWith(async () => { throw new Error("overseerr down"); });
+    expect(snap.requests).toEqual([]);
+    expect(snap.requestsOk).toBe(false);
+  });
+
+  it("reports an empty result as successful", async () => {
+    const snap = await readWith(async () => ({ results: [] }));
+    expect(snap.requests).toEqual([]);
+    expect(snap.requestsOk).toBe(true);
+  });
+
+  it("reports an unconfigured Overseerr as successful", async () => {
+    const registry = await import("@/lib/integrations/registry");
+    vi.mocked(registry.getAllServiceSecrets).mockImplementation(async (kind?: string) =>
+      kind === "forwardAuth" ? new Map() : new Map(CONFIGS.filter((c) => c.id !== "overseerr").map((c) => [c.id, "key"])),
+    );
+    try {
+      expect((await getSnapshot()).requestsOk).toBe(true);
+    } finally {
+      vi.mocked(registry.getAllServiceSecrets).mockImplementation(async (kind?: string) => (kind === "forwardAuth" ? new Map() : allKeysMap()));
+    }
+  });
+});
 
 describe("getSnapshot — facade aggregation", () => {
   it("maps configured services and reflects live Gatus health", async () => {
