@@ -1,0 +1,53 @@
+# Mockups
+
+Reference pictures for the new interface. The issues that build a page show the matching ones. Where a picture and an issue differ, the issue counts.
+
+Titles, people and addresses are invented, and the posters are drawn placeholders. The app shows real artwork.
+
+## Desktop
+
+| File | Shows |
+|---|---|
+| [permissions.png](permissions.png) | Permissions |
+| [announcement.png](announcement.png) | Write an announcement |
+| [embedded-app.png](embedded-app.png) | Radarr open in Aerie, with the app bar on the left |
+| [discover.png](discover.png) | Discover, as a friend sees it |
+| [approvals.png](approvals.png) | Requests and problem reports, for the admin |
+| [library.png](library.png) | Library |
+| [downloads.png](downloads.png) | Downloads |
+| [my-requests.png](my-requests.png) | Requests, as a friend sees them |
+| [approval-per-person.png](approval-per-person.png) | Approval for each person |
+| [choose-release.png](choose-release.png) | Choose a release |
+| [optimize-files.png](optimize-files.png) | Optimize files |
+| [space-per-person.png](space-per-person.png) | Space per person |
+| [simple-status.png](simple-status.png) | Discover with the simple status open |
+| [whos-watching.png](whos-watching.png) | Who's watching |
+| [system.png](system.png) | System, for the admin |
+| [title-admin.png](title-admin.png) | Title page, for the admin |
+| [title-friend.png](title-friend.png) | Title page, as a friend sees it |
+
+## Phone
+
+Rendered at 390 × 844 with double pixel density.
+
+| File | Shows |
+|---|---|
+| [phone-remove-download.png](phone-remove-download.png) | Remove a download |
+| [phone-approve.png](phone-approve.png) | Approve a request |
+| [phone-apps.png](phone-apps.png) | Switch apps |
+| [phone-ask-series.png](phone-ask-series.png) | Ask for a series |
+| [phone-discover.png](phone-discover.png) | Discover |
+| [phone-downloads.png](phone-downloads.png) | Downloads |
+| [phone-approvals.png](phone-approvals.png) | Requests and problem reports, for the admin |
+| [phone-library.png](phone-library.png) | Library |
+| [phone-notifications.png](phone-notifications.png) | Notifications |
+| [phone-report-problem.png](phone-report-problem.png) | Report a problem |
+| [phone-my-requests.png](phone-my-requests.png) | Requests, as a friend sees them |
+| [phone-search.png](phone-search.png) | Search |
+| [phone-optimize-files.png](phone-optimize-files.png) | Choose a smaller file |
+| [phone-space-per-person.png](phone-space-per-person.png) | Space per person |
+| [phone-simple-status.png](phone-simple-status.png) | Simple status when Plex is down |
+| [phone-stream-details.png](phone-stream-details.png) | Stream details |
+| [phone-whos-watching.png](phone-whos-watching.png) | Who's watching |
+| [phone-system.png](phone-system.png) | System |
+| [phone-title.png](phone-title.png) | Title page |
