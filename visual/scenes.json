@@ -26,7 +26,7 @@
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],
-      "settle": "text=The Lantern Archive"
+      "settle": "text=Lantern Street"
     },
     {
       "name": "requests",

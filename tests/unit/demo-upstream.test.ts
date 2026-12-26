@@ -3,6 +3,8 @@
 // credential lookup stubbed (so no DB is pulled in). If a client starts reading a field or
 // endpoint the fake doesn't serve, the matching assertion here fails before the screenshots do.
 import { describe, it, expect, vi, beforeAll, afterAll, beforeEach, afterEach } from "vitest";
+// @ts-expect-error jsdom ships no types; it only parses the SVG here.
+import { JSDOM } from "jsdom";
 import { parse } from "yaml";
 import { mockClientsRegistry, mockEnv } from "./clientsMocks";
 
@@ -47,7 +49,8 @@ import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
 import { CATALOG, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
-import { posterForRef, posterSvg } from "../../scripts/demo/posters.mjs";
+import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
+import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
 let now = Date.parse("2026-10-26T12:00:00Z");
 let upstream: { url: string; close: () => Promise<void> };
@@ -86,14 +89,42 @@ describe("catalogue", () => {
     expect(SETTLE_TITLES).toHaveLength(3);
   });
 
-  it("renders every poster kind as SVG without any network", () => {
-    for (const kind of ["poster", "backdrop", "avatar"]) {
-      const svg = posterSvg({ title: "A & B <T>", year: 2024, palette: ["#111111", "#eeeeee"], kind });
-      expect(svg).toContain("<svg");
-      // Avatars show the initial only; posters and backdrops show the escaped title.
-      expect(svg).toContain(kind === "avatar" ? ">A<" : "A &amp; B &lt;T&gt;");
+  it("has a drawn cover and a backdrop for every title, and for nothing else", () => {
+    const ids = CATALOG.map((t: { tmdbId: number }) => String(t.tmdbId)).sort();
+    expect(Object.keys(COVERS).sort()).toEqual(ids);
+    expect(Object.keys(BACKDROP_TOP).concat(Object.keys(BACKDROPS)).sort()).toEqual(ids);
+  });
+
+  it("draws posters and backdrops that parse as SVG, in their own shape, without text or network", () => {
+    const svgDoc = (svg: string) => new JSDOM(svg, { contentType: "image/svg+xml" }).window.document;
+    for (const t of CATALOG as { tmdbId: number }[]) {
+      for (const [kind, width, height] of [["poster", "300", "450"], ["backdrop", "960", "540"]]) {
+        const { contentType, body } = posterForTitle(t.tmdbId, kind);
+        expect(contentType).toBe("image/svg+xml");
+        const doc = svgDoc(body);
+        expect(doc.documentElement.getAttribute("width")).toBe(width);
+        expect(doc.documentElement.getAttribute("height")).toBe(height);
+        expect(doc.querySelector("text, image, use")).toBeNull();
+        // More than the background: the title's own shapes are in it.
+        expect(doc.querySelectorAll("path, circle").length).toBeGreaterThan(1);
+      }
     }
-    expect(posterForRef("/demo-9101.jpg").contentType).toBe("image/svg+xml");
+  });
+
+  it("finds the cover for every kind of ref and falls back for unknown ones", () => {
+    const own = posterForTitle(9102).body;
+    for (const ref of ["/demo-9102.jpg", "/MediaCover/9102/poster.jpg", "/library/metadata/9102/thumb/1"]) {
+      expect(posterForRef(ref).body).toBe(own);
+    }
+    expect(posterForRef("/nothing.jpg").body).toBe(posterForTitle(CATALOG[0].tmdbId).body);
+    // An id outside the catalogue gets the plain grey card.
+    expect(posterForTitle(9999).body).toContain("#546e7a");
+    expect(posterForTitle(9999, "backdrop").body).toContain("#546e7a");
+  });
+
+  it("shows a person's initial, escaped, on their colour", () => {
+    expect(avatarForUser(4).body).toContain(">C<");
+    expect(avatarSvg({ name: "<b>", color: "#111111" })).toContain("&lt;");
   });
 });
 
@@ -140,7 +171,7 @@ describe("tautulli", () => {
   it("serves artwork for refs and avatars, and 404s unknown paths", async () => {
     const poster = await fetch(`${demo.url}/tautulli/api/v2?cmd=pms_image_proxy&img=${encodeURIComponent("/library/metadata/9101/thumb/1")}`);
     expect(poster.headers.get("content-type")).toBe("image/svg+xml");
-    expect(await poster.text()).toContain("Lantern");
+    expect(await poster.text()).toBe(posterForTitle(9101).body);
     const avatar = await fetch(`${demo.url}/tautulli/api/v2?cmd=pms_image_proxy&img=${encodeURIComponent("/users/2/avatar")}`);
     expect(avatar.status).toBe(200);
     expect((await fetch(`${demo.url}/tautulli/api/v2?cmd=nope`)).status).toBe(404);
