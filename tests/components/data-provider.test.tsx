@@ -21,6 +21,7 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
     nowPlaying: [],
     activeStreams: 0,
     requests: [],
+    requestsOk: true,
     ...over,
   } as unknown as Snapshot;
 }
@@ -212,9 +213,12 @@ describe("DataProvider", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("keeps the last-good requests when a poll returns an empty requests array", async () => {
+  it.each([
+    ["replaces the list on a successful empty read", true, "0"],
+    ["keeps the last-good requests on a failed read", false, "1"],
+  ])("%s", async (_name, requestsOk, expected) => {
     // seed with one request, then a poll comes back with zero requests
-    fetchMock.mockResolvedValue(jsonRes(snap({ requests: [] })));
+    fetchMock.mockResolvedValue(jsonRes(snap({ requests: [], requestsOk })));
     render(
       <DataProvider initial={snap({ requests: [{ id: "keep" }] as never })}>
         <Probe />
@@ -224,9 +228,8 @@ describe("DataProvider", () => {
     await act(async () => {
       screen.getByText("refresh").click();
     });
-    // empty requests in the response are ignored — the last-known list is preserved
-    await act(async () => {});
-    expect(screen.getByTestId("req").textContent).toBe("1");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect(screen.getByTestId("req").textContent).toBe(expected);
   });
 
   it("keeps the last-good snapshot on a failed (non-ok) response", async () => {
