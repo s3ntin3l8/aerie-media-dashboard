@@ -9,6 +9,7 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getSessionUser } from "@/lib/session";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUsers, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrWatchlist, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, matchOverseerrUserId, bustCache } from "@/lib/integrations/clients";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, RequestStatus, SeasonQuality } from "@/lib/types";
@@ -159,6 +160,7 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
     bustCache("overseerr:requestCounts");
     return { ok: true, message: "Request cancelled" };
   } catch (e) {
+    if (e instanceof IntegrationError && e.detail) return { ok: false, message: e.detail };
     return { ok: false, message: e instanceof Error ? e.message : "Could not cancel" };
   }
 }
