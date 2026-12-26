@@ -180,8 +180,9 @@ when unconfigured), and surface it on the `Snapshot` type.
 ### Persistence (`lib/db/`, Drizzle + libSQL/SQLite)
 
 - `schema.ts` — stores **config only** (services, encrypted secrets, groups, visibility matrix,
-  mirrored users, account links, prefs). Runtime health/stats are read live and **never**
-  stored. Default DB is `file:./data/aerie.db` (gitignored).
+  mirrored users, account links, prefs) plus `action_log`, the newest 1000 operations that
+  changed another service (written by `runOperation()` in `lib/admin/operations.ts`; wrap new
+  such actions in it). Runtime health/stats are read live and **never** stored. Default DB is `file:./data/aerie.db` (gitignored).
 - `client.ts` — Drizzle client + `schema` re-export. `bootstrap.ts` — lazy migrate, then apply
   the optional config file, then seed (`ensureDb()`, cached per process). `seed.ts` — seeds only
   the minimal structural defaults (visibility groups, from `defaults.ts`); services and users

@@ -16,6 +16,7 @@ import { AdminServices } from "@/components/views/admin/AdminServices";
 import { AdminMembers } from "@/components/views/admin/AdminMembers";
 import { AdminVisibility } from "@/components/views/admin/AdminVisibility";
 import { AdminPlex } from "@/components/views/admin/AdminPlex";
+import { AdminOperations } from "@/components/views/admin/AdminOperations";
 
 // Optimistic (non-secret) forward-auth config for the local snapshot after a save, mirroring what
 // the server stores. "remove" clears it; an unset method keeps the prior value (server keeps it too).
@@ -53,6 +54,7 @@ export function Admin() {
     ["members", "Members", "Members", "group"],
     ["visibility", "Visibility", "Visibility", "visibility"],
     ...(plexConfigured ? ([["plex", "Plex Maintenance", "Plex", "smart_display"]] as [string, string, string, string][]) : []),
+    ["operations", "Operations", "Operations", "history"],
   ];
   const openService = (s: Service) => router.push(`/s/${s.id}`);
   const flash = (msg: string) => {
@@ -201,7 +203,7 @@ export function Admin() {
           <Icon name="add" size={15} /> Add service
         </button>
       </PageHeader>
-      <div style={{ display: "flex", gap: 4, padding: `12px ${isMobile ? 16 : 32}px 0`, borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
+      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: `12px ${isMobile ? 16 : 32}px 0`, borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
         {tabs.map(([id, desktopLabel, mobileLabel, icon]) => (
           <button
             key={id}
@@ -234,6 +236,7 @@ export function Admin() {
           {tab === "members" && <AdminMembers isMobile={isMobile} />}
           {tab === "visibility" && <AdminVisibility isMobile={isMobile} />}
           {tab === "plex" && <AdminPlex isMobile={isMobile} flash={flash} />}
+          {tab === "operations" && <AdminOperations isMobile={isMobile} />}
         </div>
       </div>
 

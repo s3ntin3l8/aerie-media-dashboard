@@ -54,7 +54,7 @@
     {
       "name": "admin",
       "path": "/admin",
-      "tags": ["audit"]
+      "tags": ["check", "audit"]
     },
     {
       "name": "services",

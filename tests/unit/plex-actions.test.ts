@@ -18,7 +18,7 @@ import { isConfigured, getServiceSecret } from "@/lib/integrations/registry";
 import { plexSections, plexButlerTasks, plexScanSection, plexCleanBundles } from "@/lib/integrations/clients";
 import { getPlexPanelData, scanSectionAction, cleanBundlesAction } from "@/app/(portal)/admin/plex-actions";
 
-const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "admin" } as never);
+const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin" } as never);
 const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user" } as never);
 
 beforeEach(() => {

@@ -31,7 +31,7 @@ import {
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
 } from "@/app/(portal)/admin/actions";
 
-const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "admin" } as never);
+const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin" } as never);
 const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user" } as never);
 
 beforeAll(async () => {
