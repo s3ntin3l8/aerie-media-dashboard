@@ -34,6 +34,8 @@ export interface HttpOpts {
   body?: unknown;
   /** skip TLS cert verification (self-signed/internal hosts). Off by default. */
   insecureTls?: boolean;
+  /** fetchRaw only: "manual" returns a 30x as is instead of following it. */
+  redirect?: "manual";
 }
 
 /**
@@ -43,12 +45,13 @@ export interface HttpOpts {
  * Does NOT throw on non-2xx — the caller must inspect res.status / res.ok.
  */
 export async function fetchRaw(url: string, opts: HttpOpts): Promise<Response> {
-  const { service, timeoutMs = 5000, headers = {}, method = "GET", body, insecureTls = false } = opts;
+  const { service, timeoutMs = 5000, headers = {}, method = "GET", body, insecureTls = false, redirect } = opts;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
   try {
     const init = {
       method,
+      redirect,
       headers: { ...headers },
       body: body != null ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
       signal: ctrl.signal,

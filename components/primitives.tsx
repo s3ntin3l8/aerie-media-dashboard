@@ -5,7 +5,7 @@
 // StatusDot, Heartbeat, Sparkline, Equalizer, ProgressBar,
 // PosterTile, CatBadge, Avatar, SearchField, RailTip
 // ============================================================
-import React, { useId, useMemo, useState } from "react";
+import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
 import { CAT, catColor } from "@/lib/categories";
 
@@ -403,6 +403,8 @@ export function PosterTile({
   ratio = 1.5,
   rounded = 8,
   art,
+  showTitle = false,
+  children,
 }: {
   title?: string;
   kind?: MediaKind;
@@ -412,12 +414,26 @@ export function PosterTile({
   rounded?: number;
   /** real cover-art URL; falls back to the tinted block on error */
   art?: string;
+  /** write the title (then `children`) below the picture, for poster rows */
+  showTitle?: boolean;
+  children?: React.ReactNode;
 }) {
   const c = catColor(cat);
   const glyph = kind === "series" ? "live_tv" : kind === "track" ? "album" : "movie";
-  const [imgOk, setImgOk] = useState(true);
-  return (
+  // Remember which URL failed, so a new one gets its own attempt.
+  const [failedArt, setFailedArt] = useState<string>();
+  const showImg = Boolean(art) && art !== failedArt;
+  // A server-rendered image can fail before React listens for it: ask again so onError fires.
+  const imgRef = useRef<HTMLImageElement>(null);
+  useEffect(() => {
+    const el = imgRef.current;
+    if (el?.complete && !el.naturalWidth) el.setAttribute("src", el.getAttribute("src") ?? "");
+  }, [art]);
+  // Tiny thumbnails have no room for text; their rows name the title beside them.
+  const tileTitle = !showImg && w >= 56 ? title : undefined;
+  const tile = (
     <div
+      title={showImg || w >= 56 ? undefined : title}
       style={{
         width: w,
         height: w * ratio,
@@ -428,24 +444,43 @@ export function PosterTile({
         background: `linear-gradient(160deg, color-mix(in srgb, ${c} 26%, var(--surface-container)) 0%, var(--surface-container-high) 100%)`,
         border: "1px solid color-mix(in srgb, var(--outline-variant) 70%, transparent)",
         display: "flex",
+        flexDirection: "column",
+        gap: 6,
         alignItems: "center",
         justifyContent: "center",
       }}
     >
       {/* placeholder glyph (also the fallback when art fails to load) */}
-      <Icon name={glyph} size={Math.round(w * 0.42)} color={`color-mix(in srgb, ${c} 75%, var(--on-surface-variant))`} />
-      {art && imgOk && (
+      <Icon name={glyph} size={Math.round(w * (tileTitle ? 0.3 : 0.42))} color={`color-mix(in srgb, ${c} 75%, var(--on-surface-variant))`} />
+      {tileTitle && (
+        <span
+          aria-hidden={showTitle || undefined}
+          style={{ padding: "0 6px", fontSize: 10, fontWeight: 700, lineHeight: 1.25, textAlign: "center", overflowWrap: "anywhere", color: "var(--on-surface)", display: "-webkit-box", WebkitBoxOrient: "vertical", WebkitLineClamp: 3, overflow: "hidden" }}
+        >
+          {tileTitle}
+        </span>
+      )}
+      {showImg && (
         // eslint-disable-next-line @next/next/no-img-element
         <img
+          ref={imgRef}
           src={art}
           alt={title || ""}
           loading="lazy"
-          onError={() => setImgOk(false)}
+          onError={() => setFailedArt(art)}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
         />
       )}
       <span style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3, background: c, zIndex: 1 }} />
     </div>
+  );
+  if (!showTitle) return tile;
+  return (
+    <>
+      {tile}
+      <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{title}</div>
+      {children}
+    </>
   );
 }
 

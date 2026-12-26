@@ -81,7 +81,8 @@ describe("WIDGET_CATALOG.render — changed/new entries", () => {
     const entry = WIDGET_CATALOG[type];
     expect(entry).toBeDefined();
     render(<div>{entry.render(ctx, resolveSettings(type, {}))}</div>);
-    expect(screen.getByText(expected)).toBeInTheDocument();
+    // A poster without art names its title twice (tile and caption).
+    expect(screen.getAllByText(expected).length).toBeGreaterThan(0);
   });
 
   it("honours an explicit per-tile source setting (indexers → nzbhydra)", () => {

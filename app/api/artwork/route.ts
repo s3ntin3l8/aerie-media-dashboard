@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { getServiceCredentials } from "@/lib/integrations/registry";
+import { authedFetchRaw } from "@/lib/integrations/forwardAuth";
 import { auth } from "@/auth";
 
 // Server-side cover-art proxy. Resolves the upstream image URL with the
@@ -48,7 +49,29 @@ export function isTautulliRef(ref: string): boolean {
   }
 }
 
-function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: string, kind: Kind): string | null {
+type Size = "small" | "medium" | "original";
+
+// Height suffix of the smaller poster copies Radarr/Sonarr keep beside the original.
+const ARR_POSTER_SUFFIX: Record<Size, string> = { small: "-250", medium: "-500", original: "" };
+
+// The only part of an *arr `ref` that is used: a numeric id and a known cover file name. Whatever
+// precedes /MediaCover/ (a URL base) and the query string (a cache buster) are not sent upstream.
+const ARR_COVER = /^(?:\/[^/]+)*\/MediaCover\/(\d+)\/(poster|fanart|banner|screenshot|headshot|clearlogo)\.(jpg|jpeg|png|gif|webp)$/i;
+
+function arrCoverPath(ref: string, kind: Kind, size: Size): string | null {
+  if (!isPlainPath(ref)) return null;
+  const path = ref.split(/[?#]/)[0];
+  if (path.includes("..")) return null;
+  const match = ARR_COVER.exec(path);
+  if (!match) return null;
+  const [, id, name, ext] = match;
+  // The small fanart copies are only 360px high, so a backdrop takes the original.
+  if (kind === "backdrop") return `/api/v3/mediacover/${id}/fanart.jpg`;
+  const suffix = name.toLowerCase() === "poster" ? ARR_POSTER_SUFFIX[size] : "";
+  return `/api/v3/mediacover/${id}/${name}${suffix}.${ext}`;
+}
+
+function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: string, kind: Kind, size: Size): string | null {
   const base = baseUrl.replace(/\/$/, "");
   const { w, h } = DIMS[kind];
   switch (svc) {
@@ -78,11 +101,12 @@ function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: s
       if (!isPlainPath(ref)) return null;
       return `https://image.tmdb.org/t/p/w342${ref}`;
     case "sonarr":
-    case "radarr":
-      // ref must be a local path (/MediaCover/…); remoteUrl CDN links are used
-      // directly by arrPoster() and never flow through this proxy.
-      if (!isPlainPath(ref)) return null;
-      return `${base}${ref}?apikey=${apiKey ?? ""}`;
+    case "radarr": {
+      // /MediaCover/ belongs to their web UI and needs a browser sign-in; the same files are
+      // served by the API, which takes the key (sent as a header in GET()).
+      const path = arrCoverPath(ref, kind, size);
+      return path ? `${base}${path}` : null;
+    }
     default:
       return null;
   }
@@ -99,12 +123,14 @@ export async function GET(req: NextRequest) {
   const ref = req.nextUrl.searchParams.get("ref") || "";
   const kindParam = req.nextUrl.searchParams.get("kind") || "poster";
   const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" ? kindParam : "poster";
+  const sizeParam = req.nextUrl.searchParams.get("size");
+  const size: Size = sizeParam === "small" || sizeParam === "original" ? sizeParam : "medium";
   if (!svc || !ref) return new NextResponse("missing svc/ref", { status: 400 });
 
   const creds = await getServiceCredentials(svc);
   if (!creds) return new NextResponse("unknown service", { status: 404 });
 
-  const url = upstreamUrl(svc, creds.baseUrl, creds.apiKey, ref, kind);
+  const url = upstreamUrl(svc, creds.baseUrl, creds.apiKey, ref, kind, size);
   if (!url) return new NextResponse("unsupported", { status: 400 });
 
   // SSRF guard: pin the upstream host to the service's own host (tautulli/jellyfin/abs/*arr) or
@@ -126,7 +152,17 @@ export async function GET(req: NextRequest) {
     // a 30x would let a compromised/malicious upstream bounce this credential-bearing fetch to an
     // arbitrary host. Manual redirects surface as res.ok === false, which the guard below turns into
     // a 502 (fails closed). Legitimate image endpoints all serve bytes at 200, so nothing real breaks.
-    const res = await fetch(target, { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(6000) });
+    // Radarr/Sonarr are reached like their data calls: key in a header, plus the service's
+    // self-signed-TLS preference and forward-auth.
+    const res = svc === "sonarr" || svc === "radarr"
+      ? await authedFetchRaw(svc, target.href, {
+          service: svc,
+          headers: { "X-Api-Key": creds.apiKey ?? "" },
+          insecureTls: creds.insecureTls,
+          redirect: "manual",
+          timeoutMs: 6000,
+        })
+      : await fetch(target, { cache: "no-store", redirect: "manual", signal: AbortSignal.timeout(6000) });
     if (!res.ok || !res.body) return new NextResponse("upstream error", { status: 502 });
     return new NextResponse(res.body, {
       status: 200,

@@ -505,15 +505,26 @@ describe("arrCalendar poster URL", () => {
     mockGetCreds.mockResolvedValue({ baseUrl: "http://radarr:7878", apiKey: "key", insecureTls: false });
   });
 
-  it("uses remoteUrl directly when present", async () => {
+  it("uses remoteUrl when the local url is not under /MediaCover/<id>/", async () => {
     mockFetchJson.mockResolvedValue([{
       id: 1,
       title: "Movie",
       inCinemas: "2025-01-01T00:00:00Z",
-      images: [{ coverType: "poster", remoteUrl: "https://cdn.tvdb.com/poster.jpg", url: "/MediaCover/1/poster.jpg" }],
+      images: [{ coverType: "poster", remoteUrl: "https://cdn.tvdb.com/poster.jpg", url: "/MediaCoverProxy/abc/poster.jpg" }],
     }]);
     const items = await arrCalendar("radarr");
     expect(items[0].art).toBe("https://cdn.tvdb.com/poster.jpg");
+  });
+
+  it("prefers the local cover over remoteUrl, keeping URL base and query string", async () => {
+    mockFetchJson.mockResolvedValue([{
+      id: 4,
+      title: "Movie",
+      inCinemas: "2025-01-01T00:00:00Z",
+      images: [{ coverType: "poster", remoteUrl: "https://cdn.tvdb.com/poster.jpg", url: "/radarr/MediaCover/4/poster.jpg?h=abc" }],
+    }]);
+    const items = await arrCalendar("radarr");
+    expect(items[0].art).toBe("/api/artwork?svc=radarr&ref=" + encodeURIComponent("/radarr/MediaCover/4/poster.jpg?h=abc"));
   });
 
   it("proxies local url path when no remoteUrl", async () => {

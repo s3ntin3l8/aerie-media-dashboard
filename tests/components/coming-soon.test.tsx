@@ -56,7 +56,7 @@ describe("RecentlyAdded — onSelect", () => {
     } as never);
     const onSelect = vi.fn();
     render(<RecentlyAdded onSelect={onSelect} />);
-    fireEvent.click(screen.getByText("Fight Club"));
+    fireEvent.click(screen.getAllByText("Fight Club")[0]);
     expect(onSelect).toHaveBeenCalledWith(expect.objectContaining({ kind: "movie", tmdbId: 550 }));
   });
 });
@@ -64,7 +64,7 @@ describe("RecentlyAdded — onSelect", () => {
 describe("UpcomingDetailModal", () => {
   it("renders the rich detail fields", () => {
     render(<UpcomingDetailModal item={movie} onClose={vi.fn()} onOpenService={vi.fn()} />);
-    expect(screen.getByText("Dune: Part Two")).toBeInTheDocument();
+    expect(screen.getAllByText("Dune: Part Two")[0]).toBeInTheDocument();
     expect(screen.getByText("Sci-Fi")).toBeInTheDocument();
     expect(screen.getByText(/Paul Atreides/)).toBeInTheDocument();
     expect(screen.getByText(/Movie · 2024 · 166 min/)).toBeInTheDocument();

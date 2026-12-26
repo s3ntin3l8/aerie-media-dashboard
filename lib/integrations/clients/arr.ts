@@ -122,10 +122,12 @@ function arrPoster(serviceId: string, rec: ArrCalendarRecord): string | undefine
   const imgs = (rec.series?.images?.length ? rec.series.images : rec.images) ?? [];
   const img = imgs.find((i) => i.coverType === "poster") ?? imgs[0];
   if (!img) return undefined;
-  // remoteUrl is a public CDN URL (no auth needed) — use directly so it never
-  // flows through the artwork proxy as a user-controlled URL (SSRF mitigation).
-  if (img.remoteUrl) return img.remoteUrl;
-  return img.url ? `/api/artwork?svc=${serviceId}&ref=${encodeURIComponent(img.url)}` : undefined;
+  // The service's own copy comes in smaller sizes, so prefer it. The whole url (query
+  // string included) is the ref: a new poster gets a new browser cache entry.
+  if (img.url && /\/MediaCover\/\d+\//.test(img.url)) return `/api/artwork?svc=${serviceId}&ref=${encodeURIComponent(img.url)}`;
+  // Otherwise (e.g. /MediaCoverProxy/ for a title not in the library) the public CDN copy,
+  // used directly so it never flows through the artwork proxy.
+  return img.remoteUrl;
 }
 
 function arrRating(r?: ArrRatings): number | undefined {
