@@ -140,6 +140,7 @@ describe("getSnapshot — facade aggregation", () => {
     for (const key of ["library", "libraryAll", "recent", "recentAll", "queue", "upcoming", "downloads", "nowPlaying", "requests"] as const) {
       expect(Array.isArray(snap[key])).toBe(true);
     }
+    expect(snap.activeStreams).toBe(snap.nowPlaying.length);
     expect(snap.metricsSource).toBe("prometheus"); // promOn, no beszel
     expect(snap.metricsBySource).toHaveProperty("prometheus");
     expect(snap.queueSource).toBe("arr"); // sonarr/radarr active

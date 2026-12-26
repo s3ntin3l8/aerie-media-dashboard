@@ -13,13 +13,22 @@ import type { Service } from "@/lib/types";
  * Return a snapshot suitable for a non-admin member: only the fields
  * explicitly listed here are forwarded; every other field defaults to
  * empty/null/false so future additions fail-safe instead of leaking.
+ *
+ * `portalUserId` must come from the server-side session, never from the request:
+ * it selects which streams and requests the member receives.
  */
-export function scrubForMember(s: Snapshot): Snapshot {
+export function scrubForMember(s: Snapshot, portalUserId: string): Snapshot {
   return {
     // ── Member-visible fields ──
     services: s.services.map(stripServiceForMember),
-    nowPlaying: s.nowPlaying,
-    requests: s.requests,
+    // `user` is the media server's user name, not a portal id, so this normally
+    // matches nothing until the two accounts can be linked.
+    nowPlaying: s.nowPlaying.filter((np) => np.user === portalUserId),
+    // Server-wide total: a count only, no session details.
+    activeStreams: s.activeStreams,
+    requests: s.requests
+      .filter((r) => r.portalUser === portalUserId)
+      .map(({ requesterEmail: _email, ...r }) => r),
     library: s.library,
     libraryAll: s.libraryAll,
     recent: s.recent,

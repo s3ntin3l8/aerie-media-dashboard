@@ -77,7 +77,7 @@ export function DataProvider({ initial, initialStale = false, children }: { init
 
   const scheduleNext = useCallback((snapshot: Snapshot) => {
     if (timerRef.current != null) clearTimeout(timerRef.current);
-    const delay = snapshot.nowPlaying.length > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
+    const delay = snapshot.activeStreams > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
     timerRef.current = setTimeout(() => {
       if (!document.hidden) void fetchRef.current();
     }, delay);

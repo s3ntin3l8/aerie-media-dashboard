@@ -19,6 +19,7 @@ function snap(over: Partial<Snapshot> = {}): Snapshot {
       { id: "old", active: false, name: "Old" },
     ],
     nowPlaying: [],
+    activeStreams: 0,
     requests: [],
     ...over,
   } as unknown as Snapshot;
@@ -115,9 +116,9 @@ describe("DataProvider", () => {
     expect(screen.getByTestId("np").textContent).toBe("1");
   });
 
-  it("uses the fast (3s) active interval once a stream is playing", async () => {
+  it("uses the fast (3s) active interval when streams are active, even with none visible in nowPlaying", async () => {
     render(
-      <DataProvider initial={snap({ nowPlaying: [{ id: "p1" }] as never })}>
+      <DataProvider initial={snap({ activeStreams: 1 })}>
         <Probe />
       </DataProvider>
     );

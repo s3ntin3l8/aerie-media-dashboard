@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn(async () => ({ services: [] })) }));
+vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn(async () => ({ services: [], nowPlaying: [], requests: [] })) }));
 vi.mock("@/lib/integrations/clients", () => ({ overseerrSearch: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));

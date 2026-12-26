@@ -77,6 +77,8 @@ import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/asse
 export interface Snapshot {
   services: Service[];
   nowPlaying: NowPlaying[];
+  /** total live streams, also for members (whose `nowPlaying` holds only their own) */
+  activeStreams: number;
   requests: MediaRequest[];
   users: User[];
   /** Auto-resolved library cards (Tautulli/Plex wins for media; books appended). */
@@ -681,7 +683,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   const metricsBySource = buildMetricsBySource(metricsSource, metricsResult ?? null, altMetricsResult ?? null);
 
   const snapshot: Snapshot = {
-    services, nowPlaying, requests, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
+    services, nowPlaying, activeStreams: nowPlaying.length, requests, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
     storage, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
     groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null, metricsBySource,
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,

@@ -10,31 +10,46 @@ vi.mock("next/server", () => ({
 }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn() }));
-vi.mock("@/lib/data/scrub", () => ({ scrubForMember: vi.fn((s: unknown) => s) }));
 
 import { auth } from "@/auth";
 import { getSnapshot } from "@/lib/data/snapshot";
-import { scrubForMember } from "@/lib/data/scrub";
 import { GET } from "@/app/api/snapshot/route";
 
 beforeEach(() => vi.clearAllMocks());
 
+// Sessions carry no `id` (auth.ts never sets one), so the portal id is the email.
+const member = { user: { name: "Mia", email: "mia@x", role: "user" } };
+const admin = { user: { name: "Admin", email: "admin@x", role: "admin" } };
+const snap = {
+  services: [],
+  activeStreams: 2,
+  nowPlaying: [{ id: "s1", user: "Sam Other" }, { id: "s2", user: "Ada Other" }],
+  requests: [
+    { id: "mine", portalUser: "mia@x", requesterName: "Mia", requesterEmail: "mia@x" },
+    { id: "theirs", portalUser: "sam@x", requesterName: "Sam Other", requesterEmail: "sam@x", user: "Sam Other" },
+    { id: "nobody", requesterName: "Ghost", requesterEmail: "ghost@x", user: "Ghost" },
+  ],
+};
+
 describe("GET /api/snapshot", () => {
   it("returns the full snapshot for admins", async () => {
-    vi.mocked(auth).mockResolvedValue({ user: { id: "u1", name: "Admin", email: "a@x", role: "admin" } } as never);
-    const snap = { services: [{ id: "sonarr" }], nowPlaying: [], plays24h: [1, 2, 3] };
+    vi.mocked(auth).mockResolvedValue(admin as never);
     vi.mocked(getSnapshot).mockResolvedValue(snap as never);
 
     const res = await GET();
-    expect(scrubForMember).not.toHaveBeenCalled();
     expect(await res.json()).toEqual(snap);
   });
 
-  it("scrubs the snapshot for non-admin members", async () => {
-    vi.mocked(auth).mockResolvedValue({ user: { id: "u2", name: "User", email: "u@x", role: "user" } } as never);
-    vi.mocked(getSnapshot).mockResolvedValue({ services: [] } as never);
+  it("sends a member only their own requests and nobody else's name or email", async () => {
+    vi.mocked(auth).mockResolvedValue(member as never);
+    vi.mocked(getSnapshot).mockResolvedValue(snap as never);
+
     const res = await GET();
-    expect(scrubForMember).toHaveBeenCalledTimes(1);
+    const body = await res.json();
+    expect(body.requests).toEqual([{ id: "mine", portalUser: "mia@x", requesterName: "Mia" }]);
+    expect(body.nowPlaying).toEqual([]);
+    expect(body.activeStreams).toBe(2);
+    expect(JSON.stringify([body.requests, body.nowPlaying])).not.toMatch(/Sam|Ada|Ghost|sam@|ghost@/);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });
 
