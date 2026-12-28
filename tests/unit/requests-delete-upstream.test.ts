@@ -4,7 +4,7 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 // lookups are stubbed. Mocking overseerrDeleteRequest would hide the empty-204 handling.
 vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
-vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => ({ id: "a", email: "a@x", role: "admin" })) }));
+vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => ({ id: "a", email: "a@x", role: "admin", levels: { requests: "write" } })) }));
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceSecret: vi.fn(async () => "key"),
   getServiceCredentials: vi.fn(async () => ({ baseUrl: "http://overseerr:5055", apiKey: "key", insecureTls: false })),

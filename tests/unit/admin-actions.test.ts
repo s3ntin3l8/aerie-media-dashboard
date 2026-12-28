@@ -22,6 +22,7 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getDeploymentSetting } from "@/lib/integrations/registry";
 import { getSessionUser } from "@/lib/session";
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { revalidatePath } from "next/cache";
 import * as C from "@/lib/integrations/clients";
 import {
@@ -31,8 +32,8 @@ import {
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
 } from "@/app/(portal)/admin/actions";
 
-const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin" } as never);
-const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user" } as never);
+const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin", levels: ADMIN_LEVELS } as never);
+const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user", levels: NO_LEVELS } as never);
 
 beforeAll(async () => {
   // Runs migrations (incl. 0010 keep_alive) against the in-memory DB from server.env.ts.

@@ -30,6 +30,8 @@ vi.mock("@/lib/integrations/clients", () => ({
 }));
 
 import { getSessionUser } from "@/lib/session";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import * as C from "@/lib/integrations/clients";
 import { submitRequest, reviewRequest, deleteRequest, editRequest, getQualityProfiles } from "@/app/(portal)/requests/actions";
@@ -37,8 +39,8 @@ import { submitRequest, reviewRequest, deleteRequest, editRequest, getQualityPro
 const session = vi.mocked(getSessionUser);
 const secret = vi.mocked(getServiceSecret);
 const movie = { id: "603", title: "The Matrix", kind: "movie" } as never;
-const admin = { id: "a", email: "a@x", role: "admin" } as never;
-const member = { id: "m", email: "m@x", role: "user" } as never;
+const admin = { id: "a", email: "a@x", role: "admin", levels: ADMIN_LEVELS } as never;
+const member = { id: "m", email: "m@x", role: "user", levels: DEFAULT_SECTION_LEVELS.friends } as never;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -81,7 +83,8 @@ describe("submitRequest", () => {
 
 describe("reviewRequest", () => {
   it("forbids non-admins", async () => {
-    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "forbidden" });
+    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
+    expect(C.overseerrReview).not.toHaveBeenCalled();
   });
 
   it("approves and posts a note when given a media id", async () => {

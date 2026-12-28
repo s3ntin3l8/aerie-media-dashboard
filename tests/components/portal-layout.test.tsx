@@ -7,7 +7,10 @@ const req = vi.hoisted(() => ({ ua: "" as string | null }));
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => ({ get: (k: string) => (k === "user-agent" ? req.ua : null) })),
 }));
-vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => ({ id: "u1" })) }));
+const session = vi.hoisted(() => ({ role: "user" }));
+vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => ({ id: "u1", role: session.role })) }));
+const getSectionLevels = vi.hoisted(() => vi.fn(async () => ({ requests: "write" })));
+vi.mock("@/lib/auth/permissions", () => ({ getSectionLevels }));
 vi.mock("@/lib/data/snapshot", () => ({
   getSnapshotFast: vi.fn(async () => ({ snapshot: {}, stale: false })),
 }));
@@ -25,6 +28,7 @@ vi.mock("@/components/mobile/MobileShell", () => ({ MobileShell: () => null }));
 vi.mock("@/components/mobile/MobileProvider", () => ({ MobileProvider: () => null }));
 
 import PortalLayout from "@/app/(portal)/layout";
+import { PortalProvider } from "@/components/portal/PortalProvider";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
 
 // Depth-first search for the first element whose type matches `type`.
@@ -67,5 +71,24 @@ describe("PortalLayout — mobile seed from User-Agent", () => {
 
   it("seeds MobileProvider false when no User-Agent header is present", async () => {
     expect(await seedFor(null)).toBe(false);
+  });
+});
+
+describe("PortalLayout — preview levels", () => {
+  const previewFor = async (role: string) => {
+    session.role = role;
+    getSectionLevels.mockClear();
+    const tree = await PortalLayout({ children: React.createElement("div") });
+    return (findElement(tree, PortalProvider)!.props as { previewLevels?: unknown }).previewLevels;
+  };
+
+  it("passes the levels of `friends` for an admin", async () => {
+    expect(await previewFor("admin")).toEqual({ requests: "write" });
+    expect(getSectionLevels).toHaveBeenCalledWith({ role: "user", groups: ["friends"] });
+  });
+
+  it("passes none for a member", async () => {
+    expect(await previewFor("user")).toBeUndefined();
+    expect(getSectionLevels).not.toHaveBeenCalled();
   });
 });

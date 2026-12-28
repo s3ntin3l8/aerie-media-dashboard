@@ -28,6 +28,8 @@ vi.mock("@/lib/integrations/registry", () => ({
   getDashboards: vi.fn(async () => null),
 }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
+vi.mock("@/lib/auth/sectionLevels", () => ({ getSectionLevels: vi.fn(async () => ({})) }));
+vi.mock("@/lib/auth/permissions", () => ({ getSectionLevels: vi.fn(async () => ({})) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ PortalProvider: () => null }));
 vi.mock("@/components/portal/DataProvider", () => ({ DataProvider: () => null }));
 vi.mock("@/components/mobile/MobileShell", () => ({ MobileShell: () => null }));

@@ -83,6 +83,39 @@ AERIE_ADMIN_GROUP=admins              # any IdP group name, e.g. "Plex admins" (
 
 ---
 
+## Sections and permission levels
+
+Besides the `admin` / `user` role, each group has one level per section: `none`, `read` or
+`write`. The server checks it in every action it guards; hiding a button is never the protection.
+
+| Section | Read | Write | `friends` | `guests` |
+|---|---|---|---|---|
+| `requests` | See own requests | Ask for titles, change or cancel own requests, report a problem | write | none |
+| `approvals` | See everyone's requests and reports | Approve, decline, answer reports | none | none |
+| `library` | See what's here and in which quality | Monitor, search, replace, add, delete | read | none |
+| `downloads` | See the queue | Pause, remove, block, import | none | none |
+| `streams` | See who's watching what | (same as read) | none | none |
+| `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
+
+The table describes what each level is for. Not every operation listed exists yet, and editing
+or cancelling **another person's** request stays admin-only at any level.
+
+- **Admins** always have `write` everywhere.
+- **Which groups count.** The names in the groups claim are compared (exactly, case-sensitively)
+  with the groups AERIE knows: `admins`, `friends`, `guests` and any declared under `groups:` in
+  the config file. Someone in several gets the highest level of each section. A group added after
+  the first start has no levels, so `none` everywhere.
+- **Fallback group.** Someone in none of those groups gets the levels of the group named in the
+  deployment setting `fallbackGroup`, or `none` everywhere if it isn't set.
+- **New installations** leave the fallback unset: put your members into a `friends` group in your
+  IdP (and emit the groups claim, see above).
+- **Upgrades.** If AERIE already had a non-admin user when the levels were first created,
+  `fallbackGroup` is set to `friends`, and `guests` and your own groups get the levels of
+  `friends`, so nobody loses the ability to request. Later starts never overwrite stored levels.
+- **Levels need OIDC.** Without it there are only local accounts, and those are admins.
+
+---
+
 ## Local admin (no OIDC)
 
 Leave the `OIDC_*` vars unset. On first run, any route redirects to `/login`, which shows a
