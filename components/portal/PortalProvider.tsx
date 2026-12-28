@@ -42,9 +42,9 @@ interface PortalState {
   reorderFavorites: (order: string[]) => Promise<boolean>;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
-  /** ids of keep-alive embeds currently mounted/live in EmbedHost (phones add none, but keep those already mounted) */
+  /** ids of the app iframes EmbedHost holds right now (a phone holds one) */
   keptAliveIds: string[];
-  /** EmbedHost writes the live keep-alive set here so the rail / status / launcher can read it */
+  /** EmbedHost writes what it holds here so the rail, status list and apps sheet can read it */
   setKeptAliveIds: React.Dispatch<React.SetStateAction<string[]>>;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;

@@ -1,6 +1,6 @@
 "use client";
 // ============================================================
-// AERIE — all apps: a dialog on desktop, a bottom sheet on phones
+// AERIE — all apps: the desktop dialog (phones have AppsSheet)
 // Lists the apps this person may see; each opens at /s/<id>.
 // ============================================================
 import React, { useEffect, useRef } from "react";
@@ -10,10 +10,10 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 
-export function AllApps({ onClose }: { onClose: () => void }) {
+/** What makes the apps panel a modal dialog: focus moves in and stays in, Escape closes,
+ *  and focus returns to what opened it. */
+export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
   const { setModalOpen } = usePortal();
-  const apps = useVisibleServices("launcher");
-  const panelRef = useRef<HTMLDivElement>(null);
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -46,7 +46,13 @@ export function AllApps({ onClose }: { onClose: () => void }) {
       setModalOpen(false);
       opener?.focus?.();
     };
-  }, [setModalOpen]);
+  }, [setModalOpen, panelRef]);
+}
+
+export function AllApps({ onClose }: { onClose: () => void }) {
+  const apps = useVisibleServices("launcher");
+  const panelRef = useRef<HTMLDivElement>(null);
+  useDialogFocus(panelRef, onClose);
 
   return (
     <div className="aerie-apps-scrim" onClick={onClose}>

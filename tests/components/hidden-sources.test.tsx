@@ -16,12 +16,10 @@ const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshotTime: () => Date.now() }));
-vi.mock("@/components/mobile/screens/MobileServiceView", () => ({ MobileServiceView: () => <div>app view</div> }));
 
 import { NowPlayingPanel } from "@/components/panels/streams";
 import { QueuePanel } from "@/components/panels";
 import { ServiceViewById } from "@/components/views/Launcher";
-import { MobilePortal } from "@/components/mobile/MobilePortal";
 
 const stream = {
   id: "s7-1", src: "s7", user: "u1", title: "Big Film", kind: "movie", device: "TV", res: "—", play: "direct",
@@ -49,13 +47,6 @@ describe("an admin previewing as a member", () => {
     preview();
     render(<ServiceViewById serviceId="sonarr" />);
     expect(screen.getByText("Page not found.")).toBeInTheDocument();
-  });
-
-  it("doesn't get the phone's app view for it either", () => {
-    preview();
-    render(<MobilePortal phone><div>the page</div></MobilePortal>);
-    expect(screen.getByText("the page")).toBeInTheDocument();
-    expect(screen.queryByText("app view")).toBeNull();
   });
 });
 

@@ -4,10 +4,9 @@
 // The browse+launch grid formerly here (Launcher/LauncherCard)
 // has moved to components/views/Status.tsx (merged Services page
 // at /status). This file now only hosts the /s/[id] embed host.
-// It draws no bar: the app's name and tools are in the top bar.
+// It draws no bar: the app's name and tools are in the shell's top bar.
 // ============================================================
-import { useEffect } from "react";
-import { useSearchParams } from "next/navigation";
+import { useEffect, useSyncExternalStore } from "react";
 import { catColor } from "@/lib/categories";
 import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -16,7 +15,6 @@ import { PortalNotFound } from "@/components/views/NotFound";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
-import { PhoneAppHeader } from "@/components/portal/AppTools";
 import { onAppReload } from "@/components/portal/appReload";
 import { useDeepLink } from "@/components/portal/useDeepLink";
 
@@ -29,24 +27,24 @@ export function ServiceViewById({ serviceId }: { serviceId: string }) {
   const s = useVisibleServices("bare").find((x) => x.id === serviceId);
   // The server answers 404 first; this covers a service that disappears while open.
   if (!s) return <PortalNotFound />;
-  // Keep-alive embeds are owned by the persistent EmbedHost (mounted in the shell) so their
-  // iframe survives navigation; the page renders nothing for them and lets EmbedHost overlay.
-  if (s.embeddable && s.keepAlive) return null;
-  return <PageApp key={s.id} s={s} />;
-}
-
-// An app that isn't kept. The deep link is read from the address, not passed by the server
-// page: useDeepLink takes it out of the address, and a repeat of it has to show up again.
-function PageApp({ s }: { s: Service }) {
-  return <ServiceView s={s} deepPath={useSearchParams().get("at") ?? undefined} />;
+  // Embeds are owned by the persistent EmbedHost (mounted in the shell); the page renders
+  // nothing for them and lets EmbedHost overlay.
+  if (s.embeddable) return null;
+  return <ServiceView s={s} />;
 }
 
 // EMBED_LOAD_TIMEOUT_MS and EMBED_BADGE constants live in
 // components/hooks/useEmbedProbe.ts (source of truth).
-// ServiceView consumes the hook; mobile MobileServiceView does the same.
+// ServiceView consumes the hook.
 
-export function ServiceView({ s, deepPath, phone = false }: { s: Service; deepPath?: string; phone?: boolean }) {
+// False on the server and while hydrating. A server-rendered iframe can finish loading before
+// React listens for `load`; it would then count as never loaded and end in the sign-in message.
+const noSubscription = () => () => {};
+const useInBrowser = () => useSyncExternalStore(noSubscription, () => true, () => false);
+
+export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) {
   const { paletteOpen, modalOpen } = usePortal();
+  const inBrowser = useInBrowser();
   const c = catColor(s.cat);
   const url = `${s.scheme}://${s.host}`;
   // The iframe src: base origin, or a deep path when one is supplied. A plain re-render
@@ -79,8 +77,6 @@ export function ServiceView({ s, deepPath, phone = false }: { s: Service; deepPa
 
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
-      {phone && <PhoneAppHeader s={s} />}
-
       {s.embeddable ? (
         <div className="aerie-app-frame">
           {!loaded && !embedFailed && (
@@ -111,23 +107,25 @@ export function ServiceView({ s, deepPath, phone = false }: { s: Service; deepPa
           )}
           {/* Real embed. Traefik must serve this host with a frame-ancestors
               CSP allowing the portal origin + forward-auth (see docs/EMBEDDING.md). */}
-          <iframe
-            ref={frameRef}
-            key={reloadKey}
-            src={frameSrc}
-            title={`${s.name} (embedded)`}
-            // Delegate the Permissions-Policy features the embedded player needs —
-            // without these a cross-origin iframe can't enter fullscreen, PiP, etc.
-            // (e.g. Plex's fullscreen button silently no-ops). allowFullScreen covers
-            // older Safari that predates the `allow` attribute.
-            allow="fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write"
-            allowFullScreen
-            onLoad={onLoad}
-            // onError rarely fires for cross-origin frame blocks, but when it
-            // does, resolve immediately instead of waiting out the timeout.
-            onError={onError}
-            style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
-          />
+          {inBrowser && (
+            <iframe
+              ref={frameRef}
+              key={reloadKey}
+              src={frameSrc}
+              title={`${s.name} (embedded)`}
+              // Delegate the Permissions-Policy features the embedded player needs —
+              // without these a cross-origin iframe can't enter fullscreen, PiP, etc.
+              // (e.g. Plex's fullscreen button silently no-ops). allowFullScreen covers
+              // older Safari that predates the `allow` attribute.
+              allow="fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write"
+              allowFullScreen
+              onLoad={onLoad}
+              // onError rarely fires for cross-origin frame blocks, but when it
+              // does, resolve immediately instead of waiting out the timeout.
+              onError={onError}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
+            />
+          )}
           {/* Iframes paint in their own compositing layer and ignore z-index from the
               parent document. This transparent div sits in the parent stacking context
               so it covers the iframe when any portal overlay is open, letting the

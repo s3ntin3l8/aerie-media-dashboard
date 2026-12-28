@@ -293,13 +293,31 @@ describe("aerieYaml", () => {
     expect(new Set(file.services.map((s) => s.id)).size).toBe(file.services.length);
     for (const s of file.services) {
       expect(s.internalUrl).toBe(`http://127.0.0.1:3931/${s.id}`);
-      expect(s.baseUrl).toBeUndefined(); // so Aerie never builds a URL from the display host
-      expect(s.host).toMatch(/\.aerie\.example$/);
-      expect(s.embeddable).toBe(false);
+      // Only an embedded app has one: it makes the frame's scheme http.
+      expect(s.baseUrl).toBe(s.embeddable ? `http://127.0.0.1:3931/stand-in/${s.id}` : undefined);
+      if (!s.embeddable) expect(s.host).toMatch(/\.aerie\.example$/);
+      else expect(s.host).toBe(`127.0.0.1:3931/stand-in/${s.id}`);
       expect(s.apiKey ?? "").not.toContain("${");
     }
+    const embedded = file.services.filter((s) => s.embeddable);
+    expect(embedded.map((s) => [s.id, s.keepAlive])).toEqual([["sonarr", true], ["radarr", false]]);
     expect(file.services.filter((s) => s.central).length).toBeGreaterThanOrEqual(3);
     expect(text).not.toMatch(/https?:\/\/(?!127\.0\.0\.1)/);
+  });
+});
+
+describe("stand-in apps", () => {
+  it("serves a page that says what it is, only for the embedded apps", async () => {
+    const { startUpstream } = await import("../../scripts/demo/upstream.mjs");
+    const upstream = await startUpstream({ port: 0 });
+    try {
+      const res = await fetch(`${upstream.url}/stand-in/sonarr/series/x`);
+      expect(res.headers.get("content-type")).toContain("text/html");
+      expect(await res.text()).toContain("This is not the real app");
+      expect((await fetch(`${upstream.url}/stand-in/plex`)).status).toBe(404);
+    } finally {
+      await upstream.close();
+    }
   });
 });
 

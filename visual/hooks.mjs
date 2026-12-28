@@ -31,6 +31,7 @@ function pending() {
   if (placeholder) reasons.push(`unenriched "${placeholder[0]}" still shown`);
   const portal = document.querySelector("nextjs-portal")?.shadowRoot;
   if (/Compiling|Building/.test(portal?.textContent ?? "")) reasons.push("dev server compiling");
+  if (document.body.innerText.includes("Loading embedded session")) reasons.push("embedded app still loading");
   // Only what is in view: lazy images below the fold never load until scrolled to.
   const inView = (img) => {
     const r = img.getBoundingClientRect();

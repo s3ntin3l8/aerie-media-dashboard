@@ -73,6 +73,13 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "apps-sheet",
+      "path": "/s/sonarr",
+      "tags": ["check", "audit"],
+      "viewports": ["phone"],
+      "steps": [{ "click": "role=button[name=\"Apps\"]" }, { "waitFor": "role=dialog[name=\"Apps\"]" }]
+    },
+    {
       "name": "not-found",
       "path": "/does-not-exist",
       "tags": ["audit"]

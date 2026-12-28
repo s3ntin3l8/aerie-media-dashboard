@@ -71,10 +71,6 @@
   flex: 1; position: relative; overflow: hidden;
   background: var(--surface-container-low); border-top-left-radius: 16px;
 }
-.aerie-app-phone-bar {
-  flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 6px 8px;
-  border-bottom: 1px solid var(--outline-variant); background: var(--surface-container-lowest);
-}
 .aerie-top-actions { min-width: 0; max-width: 100%; }
 /* The chip gives up room before the buttons do. */
 .aerie-top-playing { display: flex; min-width: 0; overflow: hidden; }
@@ -199,6 +195,46 @@
     width: 100%; border-radius: 20px 20px 0 0; border-bottom: none;
     padding-bottom: env(safe-area-inset-bottom, 0px);
   }
+}
+
+/* ── Phone: the open app and the apps sheet ──────────────── */
+.aerie-phone-bar--app { gap: 8px; }
+.aerie-phone-bar--app h1 {
+  flex: 1; margin: 0; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-headline); font-weight: 800; font-size: 16px; line-height: 44px; color: var(--on-surface);
+}
+.aerie-sheet-body { overflow-y: auto; padding: 4px 16px 16px; display: flex; flex-direction: column; gap: 14px; }
+.aerie-sheet-current {
+  display: flex; align-items: center; gap: 4px; padding-right: 6px; border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--primary) 12%, transparent);
+}
+.aerie-sheet-current > a:first-child { flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; padding: 12px; color: var(--on-surface); }
+.aerie-sheet-current strong, .aerie-sheet-current small { display: block; }
+.aerie-sheet-current small { font-size: 12px; color: var(--on-surface-variant); }
+.aerie-sheet-grid {
+  list-style: none; margin: 0; padding: 0;
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(72px, 1fr)); gap: 6px;
+}
+.aerie-sheet-grid a {
+  position: relative; display: flex; flex-direction: column; align-items: center; gap: 6px; min-height: 44px; padding: 8px 2px;
+  border-radius: var(--radius-md); font-size: 12px; font-weight: 600; text-align: center;
+  color: var(--on-surface); overflow-wrap: anywhere;
+}
+.aerie-sheet-logo { position: relative; display: inline-flex; }
+.aerie-sheet-logo[data-down]::after {
+  content: ""; position: absolute; top: -4px; right: -4px; width: 12px; height: 12px; border-radius: 9999px;
+  background: var(--error); border: 2px solid var(--surface-container-lowest);
+}
+.aerie-sheet-note { font-size: 10.5px; font-weight: 500; color: var(--on-surface-variant); }
+.aerie-sheet-note[data-down] { color: var(--error); }
+.aerie-sheet-btn {
+  display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 48px; width: 100%;
+  border: none; border-radius: 9999px; background: var(--surface-container-high);
+  color: var(--on-surface); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
+}
+@media (max-width: 768px) {
+  .aerie-app-frame { border-top-left-radius: 0; }
+  .aerie-app-frame .btn { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
