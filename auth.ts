@@ -12,7 +12,7 @@ import Credentials from "next-auth/providers/credentials";
 import { env, authConfigured } from "@/lib/env";
 import { normalizeGroups, deriveRole } from "@/lib/auth/role";
 // Brute-force rate limiter (keyed by client IP). Pure module — safe in the
-// edge-middleware bundle that imports this file.
+// proxy.ts bundle, which imports this file.
 import { isRateLimited, recordFailedAttempt, clearAttempts, clientIp } from "@/lib/auth/rateLimit";
 
 type OidcProfile = Record<string, unknown> & {
@@ -57,8 +57,8 @@ const providers: NextAuthConfig["providers"] = authConfigured
           // account owner (email-keyed locking).
           const ip = clientIp(request);
           if (isRateLimited(ip)) return null;
-          // Lazy import so the Node-only DB/crypto code stays out of the edge
-          // (middleware) bundle — authorize only runs in the Node API route.
+          // Lazy import: the DB/crypto code is only needed to sign in, not by proxy.ts,
+          // which loads this file for every request.
           const { getUserByEmail } = await import("@/lib/integrations/registry");
           const { verifyPassword } = await import("@/lib/auth/password");
           const user = await getUserByEmail(email);

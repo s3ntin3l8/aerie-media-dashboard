@@ -4,10 +4,10 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 // route-protection handler directly with a synthetic request.
 vi.mock("@/auth", () => ({ auth: (handler: unknown) => handler }));
 
-import middleware from "@/middleware";
+import proxy from "@/proxy";
 
 type Auth = { user?: { role?: string } } | null;
-const handler = middleware as unknown as (req: unknown) => Response;
+const handler = proxy as unknown as (req: unknown) => Response;
 const ORIGIN = "http://localhost:3000";
 const run = (pathname: string, auth: Auth = null) =>
   handler({ nextUrl: { pathname, origin: ORIGIN }, auth });

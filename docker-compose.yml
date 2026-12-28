@@ -35,7 +35,7 @@ services:
       - traefik.http.routers.aerie.entrypoints=websecure
       - traefik.http.routers.aerie.tls.certresolver=le
       # Attach HSTS so browsers only ever reach the portal over HTTPS. The app
-      # deliberately delegates HSTS to the proxy (see middleware.ts). Without this
+      # deliberately delegates HSTS to the proxy (see proxy.ts). Without this
       # a default deploy ships with no HSTS — a silent downgrade.
       - traefik.http.routers.aerie.middlewares=aerie-hsts@docker
       - traefik.http.services.aerie.loadbalancer.server.port=3000

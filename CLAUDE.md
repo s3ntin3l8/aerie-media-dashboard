@@ -100,7 +100,7 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
 - `auth.ts` — Auth.js v5 config. When `authConfigured`, a **provider-agnostic OIDC** provider is
   registered (`id`/`name`/`scopes`/groups-claim all from env). Otherwise a **Credentials**
   provider authenticates local accounts (password verified via `lib/auth/password.ts`, loaded by
-  lazy import so DB code stays out of the edge bundle). Role = membership in `AERIE_ADMIN_GROUP`
+  lazy import so DB code is only loaded at sign-in). Role = membership in `AERIE_ADMIN_GROUP`
   **or** email in `AERIE_ADMIN_EMAILS` → `admin`, else `user`. JWT strategy; role/groups are
   threaded through the `jwt` (from `profile` for OIDC, `user` for credentials) and `session`
   callbacks. The `groups` scope is non-default and may need an IdP scope mapping (see `docs/AUTH.md`).
@@ -109,7 +109,7 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
   `actions.ts` has `signInWithPassword` and `createInitialAdmin` (the latter guarded: only when
   `!authConfigured` and no admin exists). Registry helpers: `getUserByEmail`, `localAdminExists`,
   `createLocalAdmin`.
-- `middleware.ts` — route protection (Next.js middleware). Auth is **always** required: redirects
+- `proxy.ts` — route protection (Next.js proxy, formerly middleware; runs on Node.js). Auth is **always** required: redirects
   unauthenticated requests to `/login` (except `/login` + `/api/auth`) and blocks non-admins from
   `/admin` (defence in depth; also re-checked in the page).
 - `lib/session.ts` — `getSessionUser()` is the server-side entry point. Always reads the real
