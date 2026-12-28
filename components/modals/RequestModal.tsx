@@ -384,8 +384,8 @@ function ReviewBody({ req, note, setNote, requester, serviceLinks, readOnly }: {
       </div>
       <ArrQuality kind={req.kind} detail={detail} fileInfoHint={req.fileInfo} available={req.status === "available"} />
       {!readOnly && (
-        <Field label="Note to requester" hint="posted as an Overseerr comment">
-          <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Add a comment visible in Overseerr…" style={{ ...fieldInput, resize: "vertical", fontFamily: "var(--font-body)", lineHeight: 1.5 }} />
+        <Field label="Note to requester" hint="posted as a comment on the request">
+          <textarea className="input" value={note} onChange={(e) => setNote(e.target.value)} rows={2} placeholder="Add a comment to the request…" style={{ ...fieldInput, resize: "vertical", fontFamily: "var(--font-body)", lineHeight: 1.5 }} />
         </Field>
       )}
     </div>

@@ -10,6 +10,7 @@ import { Toast } from "@/components/modals/Toast";
 import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
 import type { DiscoverItem, MediaRequest, RequestStatus } from "@/lib/types";
 import { atLeast } from "@/lib/auth/sections";
+import { UNLINKED_ACCOUNT } from "@/lib/display";
 
 type Filter = "all" | RequestStatus;
 type SortOrder = "added" | "modified";
@@ -127,7 +128,7 @@ export function MobileRequests() {
       {/* Header */}
       <div>
         <Eyebrow color="var(--originator-court)">
-          {everyone ? "Overseerr · All members" : "Overseerr · Your library"}
+          {everyone ? "All members" : "Your library"}
         </Eyebrow>
         <h1
           style={{
@@ -144,12 +145,12 @@ export function MobileRequests() {
         </h1>
       </div>
 
-      {/* Account-link warning (non-admin, unlinked Overseerr account) */}
+      {/* Account-link warning (own requests only, no linked account) */}
       {!everyone && me && !me.linked && (
         <div style={{ padding: "11px 14px", borderRadius: 12, display: "flex", alignItems: "center", gap: 10, background: "color-mix(in srgb, var(--amber) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--amber) 30%, transparent)" }}>
           <Icon name="link_off" size={17} color="var(--amber)" />
           <div style={{ flex: 1, fontSize: 12, color: "var(--on-surface)" }}>
-            Your Overseerr account isn’t linked yet — requests may not show your full history.
+            {UNLINKED_ACCOUNT}
           </div>
         </div>
       )}

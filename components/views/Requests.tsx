@@ -16,6 +16,8 @@ import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
 import { Toast } from "@/components/modals/Toast";
 import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
+import { UNLINKED_ACCOUNT } from "@/lib/display";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 
 type RequestStatusFilter = "all" | "pending" | "approved" | "available" | "processing" | "failed";
 type SortOrder = "added" | "modified";
@@ -102,6 +104,7 @@ export function Requests() {
   const { requests, users, issues, requestCounts } = useData();
   const everyone = atLeast(levels, "approvals", "read");
   const canApprove = atLeast(levels, "approvals", "write");
+  const canOpenOverseerr = useVisibleServices("bare").some((s) => s.id === "overseerr");
   const me = users.find((u) => u.id === user.id) ?? users[0];
   const [filter, setFilter] = useState<RequestStatusFilter>("all");
   const [sort, setSort] = useState<SortOrder>("added");
@@ -160,24 +163,25 @@ export function Requests() {
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
       <PageHeader
-        eyebrow={everyone ? "Overseerr · all members" : "Overseerr · your library"}
+        eyebrow={everyone ? "All members" : "Your library"}
         title={canApprove ? "Requests & Approvals" : everyone ? "All Requests" : "My Requests"}
         icon="playlist_add"
         accent="var(--originator-court)"
         sub={canApprove ? "Approve incoming requests and track fulfilment across all members." : everyone ? "Track requests and fulfilment across all members." : "Track what you’ve asked for and what’s ready to watch."}
       >
         <SearchField asButton onClick={() => setReqModal({ mode: "request" })} placeholder="Search movies & shows to request…" width={300} />
-        <button onClick={() => router.push("/s/overseerr")} className="btn btn-secondary btn-sm">
-          <Icon name="open_in_full" size={15} /> Open Overseerr
-        </button>
+        {canOpenOverseerr && (
+          <button onClick={() => router.push("/s/overseerr")} className="btn btn-secondary btn-sm">
+            <Icon name="open_in_full" size={15} /> Open Overseerr
+          </button>
+        )}
       </PageHeader>
 
       {!everyone && me && !me.linked && (
         <div style={{ margin: "16px 32px 0", padding: "12px 16px", borderRadius: 12, display: "flex", alignItems: "center", gap: 12, background: "color-mix(in srgb, var(--amber) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--amber) 30%, transparent)" }}>
           <Icon name="link_off" size={18} color="var(--amber)" />
           <div style={{ flex: 1, fontSize: 12.5, color: "var(--on-surface)" }}>
-            Your Overseerr account isn’t linked yet — requests may not show your full history.{" "}
-            <a style={{ color: "var(--amber)", fontWeight: 600, cursor: "pointer" }}>Link account →</a>
+            {UNLINKED_ACCOUNT}
           </div>
         </div>
       )}
