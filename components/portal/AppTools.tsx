@@ -1,16 +1,14 @@
 "use client";
 // ============================================================
 // AERIE — the open app's name and tools
-// On desktop they live in the top bar. ServiceView has no bar of its own,
-// except where a phone shows a kept app: it needs a way back there.
+// Desktop only: they live in the top bar. A phone has its own slim bar
+// (MobileAppBar) and the apps sheet.
 // ============================================================
 import React from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { reloadApp } from "@/components/portal/appReload";
-import { canOpen } from "@/lib/nav";
 import type { Service } from "@/lib/types";
 
 export function AppTools({ s }: { s: Service }) {
@@ -32,22 +30,6 @@ export function AppTools({ s }: { s: Service }) {
       <button type="button" className="aerie-shell-btn aerie-app-pin" aria-label={pinLabel} title={pinLabel} data-pinned={pinned || undefined} onClick={() => toggleFavorite(s.id)}>
         <Icon name="push_pin" size={20} fill={pinned} />
       </button>
-    </div>
-  );
-}
-
-/** For an app that is already open when the window narrows to phone size. */
-export function PhoneAppHeader({ s }: { s: Service }) {
-  const router = useRouter();
-  const { levels } = usePortal();
-  // The way back never leads to a page this person can't open.
-  const back = canOpen("/status", levels) ? { href: "/status", label: "Services" } : { href: "/", label: "Discover" };
-  return (
-    <div className="aerie-app-phone-bar">
-      <button type="button" className="aerie-shell-btn" aria-label={`Back to ${back.label}`} onClick={() => router.push(back.href)}>
-        <Icon name="arrow_back" size={22} />
-      </button>
-      <AppTools s={s} />
     </div>
   );
 }

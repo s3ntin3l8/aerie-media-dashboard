@@ -21,7 +21,6 @@ import { TopBar } from "@/components/portal/TopBar";
 import { Rail } from "@/components/portal/Rail";
 import { useReorder } from "@/components/portal/useReorder";
 import { EmbedHost } from "@/components/portal/EmbedHost";
-import { ServiceViewById } from "@/components/views/Launcher";
 
 const service = (id: string, name: string, over: Record<string, unknown> = {}) => ({
   id, name, cat: "automation", icon: "dns", host: `${id}.test`, scheme: "https", embeddable: true,
@@ -124,20 +123,6 @@ describe("the bar around an open app", () => {
     app();
     expect(screen.getByText("Salt Meridian")).toBeInTheDocument();
   });
-
-  it("gives a kept app its own header on a phone, without remounting it", () => {
-    const tree = (phone: boolean) => (
-      <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role: "admin", levels: ADMIN_LEVELS } as never}>
-        <EmbedHost phone={phone} />
-      </PortalProvider>
-    );
-    const view = render(tree(false));
-    const node = frame("Radarr");
-    view.rerender(tree(true));
-    expect(frame("Radarr")).toBe(node);
-    fireEvent.click(screen.getByRole("button", { name: "Back to Services" }));
-    expect(nav.push).toHaveBeenCalledWith("/status");
-  });
 });
 
 describe("a deep link into an open app", () => {
@@ -173,11 +158,7 @@ describe("a deep link into an open app", () => {
   it("works for an app that isn't kept", () => {
     snap.value = { ...snap.value, services: [service("radarr", "Radarr", { keepAlive: false })] };
     nav.search = "at=/movie/dune";
-    render(
-      <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role: "admin", levels: ADMIN_LEVELS } as never}>
-        <ServiceViewById serviceId="radarr" />
-      </PortalProvider>,
-    );
+    app();
     expect(frame("Radarr").getAttribute("src")).toBe("https://radarr.test/movie/dune");
   });
 });

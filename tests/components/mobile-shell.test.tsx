@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
@@ -30,7 +30,6 @@ vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard:
 vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => <div data-testid="m-streams" /> }));
 vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="m-requests" /> }));
 vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
-vi.mock("@/components/mobile/screens/MobileServiceView", () => ({ MobileServiceView: () => <div data-testid="m-app" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -136,12 +135,13 @@ describe("shell", () => {
     expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
   });
 
-  it("opens all apps from the bar and closes it again", () => {
+  it("opens all apps from the bar and closes it again", async () => {
     shell({ phone: true });
     fireEvent.click(screen.getByRole("button", { name: "Apps" }));
-    expect(screen.getByRole("dialog", { name: "All apps" })).toBeInTheDocument();
+    expect(screen.getByRole("dialog", { name: "Apps" })).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Close" }));
-    expect(screen.queryByRole("dialog")).toBeNull();
+    // The sheet goes with its history entry, a tick later.
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
   });
 
   it("keeps the same iframe across navigation and resizing", () => {
@@ -157,16 +157,18 @@ describe("shell", () => {
     go("/s/sonarr");
     // The phone shows the kept app itself, not a second copy, and drops its own bars.
     expect(container.querySelectorAll("iframe")).toHaveLength(1);
-    expect(screen.queryByTestId("m-app")).toBeNull();
     expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
     resize(false);
     expect(container.querySelector("iframe")).toBe(frame);
   });
 
-  it("opens an app that isn't mounted yet in the phone's own view", () => {
+  it("opens an app on a phone below its slim bar", () => {
     nav.path = "/s/sonarr";
     const { container } = shell({ phone: true });
-    expect(screen.getByTestId("m-app")).toBeInTheDocument();
-    expect(container.querySelector("iframe")).toBeNull();
+    expect(container.querySelectorAll("iframe")).toHaveLength(1);
+    expect(screen.getByRole("heading", { level: 1, name: "Sonarr" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Reload Sonarr" })).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Apps" })).toBeInTheDocument();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
   });
 });

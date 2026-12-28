@@ -20,9 +20,9 @@ import { ServiceViewById } from "@/components/views/Launcher";
 describe("ServiceViewById — keep-alive deferral", () => {
   beforeEach(() => vi.mocked(useData).mockReset());
 
-  it("renders nothing for a keep-alive embeddable service (EmbedHost owns it)", () => {
+  it("renders nothing for an embeddable service (EmbedHost owns it)", () => {
     vi.mocked(useData).mockReturnValue({
-      services: [{ id: "sonarr", embeddable: true, keepAlive: true }],
+      services: [{ id: "sonarr", embeddable: true, keepAlive: false }],
     } as never);
     const { container } = render(<ServiceViewById serviceId="sonarr" />);
     expect(container).toBeEmptyDOMElement();

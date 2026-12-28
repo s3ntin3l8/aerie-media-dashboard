@@ -3,9 +3,8 @@
 // AERIE — useEmbedProbe
 // ------------------------------------------------------------
 // Extracted from ServiceView (components/views/Launcher.tsx).
-// Drives the iframe load-state / timeout logic so both the
-// desktop ServiceView and the mobile MobileServiceView can use
-// the same probe without duplicating the timing constants.
+// Drives the iframe load-state / timeout logic of ServiceView,
+// on desktop and phone.
 //
 // How it works:
 // • Resets state on every service change (s.id / s.embeddable).

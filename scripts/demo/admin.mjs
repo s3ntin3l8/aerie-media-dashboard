@@ -1,5 +1,6 @@
 import { chmod } from "node:fs/promises";
 import { chromium } from "playwright";
+import { PINNED } from "./config.mjs";
 
 /**
  * Creates the demo's throwaway admin through the app's own first-run setup form on /login
@@ -51,12 +52,30 @@ export async function createDemoAdmin({ webUrl, login, storageStatePath, onSessi
         if (attempt === attempts) throw err;
       }
     }
+    await pinApps(page, webUrl);
     const state = await context.storageState(storageStatePath ? { path: storageStatePath } : undefined);
     if (storageStatePath) onSessionWritten?.();
     if (storageStatePath) await chmod(storageStatePath, 0o600);
     return state;
   } finally {
     await browser.close();
+  }
+}
+
+/**
+ * Pins a few apps through the app's own pin button, so the rail and the apps sheet have content.
+ * A visual check also runs this harness against older app code: a missing button is only a warning.
+ */
+async function pinApps(page, webUrl) {
+  for (const id of PINNED) {
+    try {
+      await page.goto(`${webUrl}/s/${id}`, { waitUntil: "networkidle" });
+      const saved = page.waitForResponse((res) => res.request().method() === "POST", { timeout: 30_000 });
+      await page.getByRole("button", { name: /^Pin / }).click({ timeout: 30_000 });
+      await saved;
+    } catch (err) {
+      console.warn(`[demo] could not pin ${id}: ${String(err?.message ?? err).split("\n")[0]}`);
+    }
   }
 }
 

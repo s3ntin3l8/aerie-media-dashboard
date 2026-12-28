@@ -600,6 +600,16 @@ function prometheus(parts, q, ctx) {
   return undefined;
 }
 
+// ── Embedded apps ───────────────────────────────────────────────────────────
+
+/** What an embedded app's frame shows: plainly a stand-in, nothing like the real product. */
+function standInPage(name) {
+  const rows = Array.from({ length: 6 }, () => "<li></li>").join("");
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} stand-in</title>
+<style>body{margin:0;padding:24px;background:#1b1f2a;color:#e6e8ef;font:15px/1.5 sans-serif}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 20px;color:#aeb4c4}ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{height:52px;border:1px dashed #4a5168;border-radius:8px}</style>
+<h1>Demo stand-in for ${name}</h1><p>This is not the real app. The demo frames this page in its place.</p><ul>${rows}</ul></html>`;
+}
+
 // ── Server ──────────────────────────────────────────────────────────────────
 
 const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
@@ -643,6 +653,13 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       } catch (err) {
         return json({ error: err.message }, 400);
       }
+    }
+
+    if (svc === "stand-in") {
+      const app = SERVICES.find((s) => s.id === parts[0] && s.embed);
+      if (!app) return notFound();
+      res.writeHead(200, { "Content-Type": "text/html; charset=utf-8", "Cache-Control": "no-store" });
+      return res.end(standInPage(app.name));
     }
 
     // image.tmdb.org stand-in: fetch-hook.mjs rewrites the app's server-side TMDB poster fetches here.
