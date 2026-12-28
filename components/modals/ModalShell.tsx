@@ -114,7 +114,7 @@ export function ModalShell({
         position: "fixed",
         inset: 0,
         zIndex: 320,
-        background: "color-mix(in srgb, var(--inverse-surface) 48%, transparent)",
+        background: "var(--scrim)",
         backdropFilter: "blur(4px)",
         display: "flex",
         alignItems: "flex-start",

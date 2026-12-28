@@ -107,7 +107,7 @@
 /* ── All apps ────────────────────────────────────────────── */
 .aerie-apps-scrim {
   position: fixed; inset: 0; z-index: 300; display: flex; align-items: center; justify-content: center;
-  background: color-mix(in srgb, var(--inverse-surface) 45%, transparent); backdrop-filter: blur(4px);
+  background: var(--scrim); backdrop-filter: blur(4px);
 }
 .aerie-apps-panel {
   width: min(560px, calc(100vw - 32px)); max-height: 80dvh; display: flex; flex-direction: column;

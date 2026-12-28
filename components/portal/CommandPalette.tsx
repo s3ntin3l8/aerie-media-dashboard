@@ -150,7 +150,7 @@ export function CommandPalette() {
         position: "fixed",
         inset: 0,
         zIndex: 300,
-        background: "color-mix(in srgb, var(--inverse-surface) 45%, transparent)",
+        background: "var(--scrim)",
         backdropFilter: "blur(4px)",
         display: "flex",
         alignItems: "flex-start",
