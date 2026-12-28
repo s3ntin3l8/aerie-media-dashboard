@@ -48,7 +48,7 @@ describe("GET /api/snapshot", () => {
     vi.mocked(getSnapshot).mockResolvedValue(snap as never);
 
     const res = await GET();
-    expect(await res.json()).toEqual(snap);
+    expect(await res.json()).toEqual({ ...snap, viewer: { role: "admin", levels: levelsFor("admin") } });
   });
 
   it("sends a member only their own requests and nobody else's name or email", async () => {
@@ -62,6 +62,15 @@ describe("GET /api/snapshot", () => {
     expect(body.activeStreams).toBe(0);
     expect(JSON.stringify([body.requests, body.nowPlaying])).not.toMatch(/Sam|Ada|Ghost|sam@|ghost@/);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
+  });
+
+  it("sends the person's own current role and levels, and nothing else about them", async () => {
+    vi.mocked(auth).mockResolvedValue(member as never);
+    vi.mocked(getSnapshot).mockResolvedValue(snap as never);
+    const levels = { ...levelsFor("user"), requests: "read" as const };
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "mia@x", name: "Mia", email: "mia@x", role: "user", groups: ["guests"], levels });
+
+    expect((await (await GET()).json()).viewer).toEqual({ role: "user", levels });
   });
 
   it("401s for anonymous guests", async () => {

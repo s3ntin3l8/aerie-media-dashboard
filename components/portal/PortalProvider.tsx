@@ -4,13 +4,14 @@
 // keyboard shortcuts). Real role comes from auth later; the
 // admin "preview as member" toggle flips it client-side.
 // ============================================================
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
+import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
 
 type Theme = "dark" | "light";
 
@@ -65,12 +66,23 @@ export function usePortal(): PortalState {
 export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const realRole = user.role;
+  // The person's own role and levels: from the server render, then from every snapshot poll.
+  const [access, setAccess] = useState<ViewerAccess>(user);
+  const [renderedUser, setRenderedUser] = useState(user);
+  if (renderedUser !== user) {
+    // The server rendered the layout again, so its answer is the newest.
+    setRenderedUser(user);
+    setAccess(user);
+  }
+  // An unchanged answer keeps the old object, so a poll doesn't re-render the whole shell.
+  const reportAccess = useCallback((next: ViewerAccess) => setAccess((prev) => (sameAccess(prev, next) ? prev : next)), []);
+  const realRole = access.role;
   // SSR-safe default; the persisted theme is adopted on mount (see effect below), so the first
   // client render matches the server and the Rail's theme toggle doesn't hydrate-mismatch (React
   // #418). The inline pre-paint script (app/layout.tsx) owns the real <html> class, so no flash.
   const [theme, setTheme] = useState<Theme>("dark");
-  const [role, setRole] = useState<Role>(realRole);
+  const [previewing, setPreviewing] = useState(false);
+  const role: Role = realRole === "admin" && !previewing ? "admin" : "user";
   const [favorites, setFavorites] = useState<string[]>(initialFavorites);
   // What the server holds, to go back to when a new order can't be saved.
   const savedFavorites = useRef(initialFavorites);
@@ -132,7 +144,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     }
   }, [pathname]);
 
-  const levels = realRole === "admin" && role === "user" ? (previewLevels ?? NO_LEVELS) : user.levels;
+  const levels = realRole === "admin" && role === "user" ? (previewLevels ?? NO_LEVELS) : access.levels;
   // Same ref mirror for what the g-key shortcuts may open.
   const destinationsRef = useRef(destinationsFor(levels, role));
   useEffect(() => {
@@ -142,7 +154,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // Only a real admin may preview the member experience; members can't elevate.
   const toggleRole = () => {
     if (realRole !== "admin") return;
-    setRole((r) => (r === "admin" ? "user" : "admin"));
+    setPreviewing((p) => !p);
   };
   const signOut = () => {
     void signOutAction();
@@ -213,7 +225,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
 
   return (
     <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
-      {children}
+      <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );
 }

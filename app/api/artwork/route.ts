@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServiceCredentials } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials } from "@/lib/integrations/registry";
 import { authedFetchRaw } from "@/lib/integrations/forwardAuth";
 import { auth } from "@/auth";
-import { sourceFromAlias } from "@/lib/sourceAlias";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { isAlias, sourceFromAlias } from "@/lib/sourceAlias";
 
 // Server-side cover-art proxy. Resolves the upstream image URL with the
 // service's stored credentials (never exposed to the client) and streams
@@ -121,13 +122,25 @@ export async function GET(req: NextRequest) {
   if (!session?.user) return new NextResponse("unauthorized", { status: 401 });
 
   // Non-admins get neutral aliases in place of the service id (lib/sourceAlias.ts).
-  const svc = sourceFromAlias(req.nextUrl.searchParams.get("svc") || "");
+  const tag = req.nextUrl.searchParams.get("svc") || "";
+  const svc = sourceFromAlias(tag);
   const ref = req.nextUrl.searchParams.get("ref") || "";
   const kindParam = req.nextUrl.searchParams.get("kind") || "poster";
   const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" ? kindParam : "poster";
   const sizeParam = req.nextUrl.searchParams.get("size");
   const size: Size = sizeParam === "small" || sizeParam === "original" ? sizeParam : "medium";
   if (!svc || !ref) return new NextResponse("missing svc/ref", { status: 400 });
+
+  // A service the person may not see answers like one that doesn't exist. An alias is let through:
+  // titles from a hidden service stay in the data, and their pictures are linked that way.
+  if (session.user.role !== "admin" && !isAlias(tag)) {
+    const [sees, configs] = await Promise.all([
+      getServiceAccess({ role: "user", groups: session.user.groups ?? [] }),
+      getServiceConfigs(),
+    ]);
+    const config = configs.find((c) => c.id === svc);
+    if (!config || !sees(config)) return new NextResponse("unknown service", { status: 404 });
+  }
 
   const creds = await getServiceCredentials(svc);
   if (!creds) return new NextResponse("unknown service", { status: 404 });

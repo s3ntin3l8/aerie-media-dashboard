@@ -173,7 +173,8 @@ describe("GET /api/snapshot with hidden services", () => {
 
   it("sends an admin everything, unchanged", async () => {
     who.role = "admin";
-    expect(await send()).toEqual(JSON.parse(JSON.stringify(snapshot())));
+    const { viewer: _viewer, ...data } = (await send()) as Snapshot & { viewer: unknown };
+    expect(data).toEqual(JSON.parse(JSON.stringify(snapshot())));
   });
 });
 

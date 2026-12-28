@@ -162,6 +162,7 @@ describe.each([["GET /api/snapshot", fromRoute], ["the portal layout", fromLayou
 
   it("leaves the admin's data as it was", async () => {
     state.role = "admin";
-    expect(await send()).toEqual(JSON.parse(JSON.stringify(full)));
+    const { viewer: _viewer, ...data } = (await send()) as Snapshot & { viewer: unknown };
+    expect(data).toEqual(JSON.parse(JSON.stringify(full)));
   });
 });

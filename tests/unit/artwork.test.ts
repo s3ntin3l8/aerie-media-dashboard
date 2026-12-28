@@ -5,7 +5,9 @@ import type { NextRequest } from "next/server";
 // test exercises only URL construction + the SSRF origin guard, with no DB.
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceSecret: vi.fn(), getServiceCredentials: vi.fn(),
+  getServiceConfigs: vi.fn(async () => ["tautulli", "jellyfin", "overseerr", "sonarr", "radarr"].map((id) => ({ id, cat: "stream" }))),
 }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 // The route now gates on a live session; stub auth() so most tests run "authenticated".
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 

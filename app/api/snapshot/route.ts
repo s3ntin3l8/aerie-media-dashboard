@@ -13,5 +13,7 @@ export async function GET() {
   // Levels and visibility are read on every poll, so a change applies on the next.
   const [user, snapshot] = await Promise.all([getSessionUser(), getSnapshot()]);
   const data = scrubForMember(snapshot, user, await getServiceAccess(user));
-  return NextResponse.json(data, { headers: { "Cache-Control": "no-store" } });
+  // The browser's navigation follows these, so it changes together with the data.
+  const viewer = { role: user.role, levels: user.levels };
+  return NextResponse.json({ ...data, viewer }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -64,9 +64,10 @@ jobs:
       # scenes tagged `check` count here (an entry that matches none is ignored).
       narrow-prs: true
       # discover: the app shell and navigation, the start page, and a phone shot.
+      # dashboard: the admins' widget dashboard.
       # streams: the main list with each live session's detail cards, and a phone shot.
       # requests: the other main list (posters, request states), in the desktop table layout.
-      smoke-routes: discover,streams,requests
+      smoke-routes: discover,dashboard,streams,requests
       node-version: "24"
       timeout-minutes: 45
       # A main run judges drift (the PR it merged was health-gated already): the health gate is for pull requests.

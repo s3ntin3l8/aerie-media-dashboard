@@ -3,11 +3,14 @@ import type { NextRequest } from "next/server";
 
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceSecret: vi.fn(), getServiceCredentials: vi.fn(),
+  getServiceConfigs: vi.fn(async () => ["tautulli", "jellyfin", "overseerr", "sonarr", "radarr"].map((id) => ({ id, cat: "stream" }))),
 }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
 import { GET } from "@/app/api/artwork/route";
 import { getServiceCredentials, getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { auth } from "@/auth";
 
 const originalFetch = globalThis.fetch;
@@ -119,5 +122,34 @@ describe("GET /api/artwork with a neutral alias", () => {
   it("still refuses redirects", async () => {
     await get("s6", "/MediaCover/15/poster.jpg");
     expect(called()[1].redirect).toBe("manual");
+  });
+});
+
+describe("GET /api/artwork for a service hidden from the person", () => {
+  const cover = "/MediaCover/15/poster.jpg";
+  beforeEach(() => {
+    vi.mocked(getServiceAccess).mockResolvedValue((s) => s.id !== "sonarr");
+  });
+  afterEach(() => {
+    vi.mocked(getServiceAccess).mockResolvedValue(() => true);
+  });
+
+  it("answers exactly like an unknown service, without calling upstream", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { role: "user", groups: ["friends"] } } as never);
+    const [hidden, unknown] = [await get("sonarr", cover), await get("nope", cover)];
+    expect(getServiceAccess).toHaveBeenCalledWith({ role: "user", groups: ["friends"] });
+    expect([hidden.status, await hidden.text()]).toEqual([404, "unknown service"]);
+    expect([unknown.status, await unknown.text()]).toEqual([404, "unknown service"]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still serves a visible service, and the neutral links the data carries", async () => {
+    expect((await get("radarr", cover)).status).toBe(200);
+    expect((await get("s5", cover)).status).toBe(200);
+  });
+
+  it("doesn't restrict an admin", async () => {
+    vi.mocked(auth).mockResolvedValue({ user: { role: "admin" } } as never);
+    expect((await get("sonarr", cover)).status).toBe(200);
   });
 });
