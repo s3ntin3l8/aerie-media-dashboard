@@ -57,6 +57,12 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "admin-permissions",
+      "path": "/admin?tab=permissions",
+      "tags": ["check", "audit"],
+      "settle": "text=People in none of these groups"
+    },
+    {
       "name": "services",
       "path": "/services",
       "tags": ["audit"]
