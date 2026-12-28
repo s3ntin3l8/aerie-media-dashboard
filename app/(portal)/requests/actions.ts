@@ -7,7 +7,8 @@
 import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
-import { getSessionUser } from "@/lib/session";
+import { requireSection } from "@/lib/auth/permissions";
+import type { Level, Section } from "@/lib/auth/sections";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUsers, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrWatchlist, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, matchOverseerrUserId, bustCache } from "@/lib/integrations/clients";
@@ -16,6 +17,16 @@ import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, 
 
 async function overseerrOn(): Promise<boolean> {
   return (await getServiceSecret("overseerr")) != null;
+}
+
+/** The signed-in user, or null when their level on `section` is too low. */
+async function permitted(section: Section, level: Level): Promise<AppUser | null> {
+  try {
+    return await requireSection(section, level);
+  } catch (e) {
+    if (e instanceof Error && e.message === "forbidden") return null;
+    throw e;
+  }
 }
 
 /** Look up the explicit accountLinks override for a portal user (manual link wins). Throws if unreadable. */
@@ -77,6 +88,7 @@ export interface SubmitResult {
 
 /** Return live quality profiles for the request modal. Falls back to static list when Overseerr is not configured. */
 export async function getQualityProfiles(mediaType: "movie" | "tv"): Promise<QualityProfile[]> {
+  if (!(await permitted("requests", "write"))) return [];
   if (!(await overseerrOn())) return QUALITY_PROFILES;
   const profiles = mediaType === "movie"
     ? await overseerrMovieProfiles().catch(() => [])
@@ -86,7 +98,8 @@ export async function getQualityProfiles(mediaType: "movie" | "tv"): Promise<Qua
 
 /** Create an Overseerr request for the signed-in user. */
 export async function submitRequest(pick: DiscoverItem, seasons: number[], quality?: string): Promise<SubmitResult> {
-  const user = await getSessionUser();
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to request titles." };
   if (!(await overseerrOn())) {
     // Dev/mock: nothing to persist; the modal shows its own success panel.
     return { ok: true, message: `Requested "${pick.title}" — pending approval` };
@@ -138,10 +151,9 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
   }
 }
 
-/** Approve or decline a request (admin). `id` is the snapshot's `os-<n>` id. */
+/** Approve or decline a request (`approvals` write). `id` is the snapshot's `os-<n>` id. */
 export async function reviewRequest(id: string, action: "approve" | "decline", note?: string, mediaOverseerrId?: number): Promise<SubmitResult> {
-  const user = await getSessionUser();
-  if (user.role !== "admin") return { ok: false, message: "forbidden" };
+  if (!(await permitted("approvals", "write"))) return { ok: false, message: "You don't have permission to approve or decline requests." };
   if (!(await overseerrOn())) return { ok: true, message: action === "approve" ? "Approved" : "Declined" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Updated" }; // mock id → no upstream
@@ -161,11 +173,12 @@ export async function reviewRequest(id: string, action: "approve" | "decline", n
 
 /** Cancel/delete a request. Server-side ownership is enforced before using the shared Overseerr mutation path. */
 export async function deleteRequest(id: string): Promise<SubmitResult> {
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to cancel requests." };
   if (!(await overseerrOn())) return { ok: true, message: "Deleted" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Deleted" };
   try {
-    const user = await getSessionUser();
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
     if (allowed.status !== "pending" && allowed.status !== "approved") {
@@ -183,11 +196,12 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
 
 /** Edit an existing pending request (seasons + quality profile). */
 export async function editRequest(id: string, seasons: number[], quality?: string): Promise<SubmitResult> {
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to change requests." };
   if (!(await overseerrOn())) return { ok: true, message: "Updated" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Updated" };
   try {
-    const user = await getSessionUser();
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
     if (allowed.status !== "pending") return { ok: false, message: "Only pending requests can be edited" };
@@ -206,6 +220,7 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
  * (MediaRequest.arrId). Lazy-loaded by the detail modal; empty on missing config.
  */
 export async function getSeasonQuality(seriesArrId: number): Promise<SeasonQuality[]> {
+  if (!(await permitted("library", "read"))) return [];
   if (!seriesArrId || !(await getServiceSecret("sonarr"))) return [];
   return sonarrSeasonQuality(seriesArrId).catch(() => []);
 }
@@ -219,6 +234,7 @@ export async function getSeasonQuality(seriesArrId: number): Promise<SeasonQuali
  */
 export async function getMediaDetail(input: { tmdbId?: number; kind: MediaKind; arrId?: number }): Promise<MediaArrDetail> {
   try {
+    if (!(await permitted("library", "read"))) return {};
     if (input.kind === "movie") {
       if (!input.tmdbId || !(await getServiceSecret("radarr"))) return {};
       return await radarrMovieMeta(input.tmdbId);

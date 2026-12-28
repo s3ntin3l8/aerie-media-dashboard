@@ -7,6 +7,7 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
+import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { NAV_ITEMS } from "@/lib/nav";
 
@@ -25,6 +26,9 @@ interface PortalState {
   /** effective role after admin "preview as member" toggle */
   role: Role;
   toggleRole: () => void;
+  /** effective section levels: the user's own, or a friend's while an admin previews as member.
+   *  Display only — the server checks every route and action itself. */
+  levels: Readonly<SectionLevels>;
   /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
    *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
   initialDashboards: DashboardStore | null;
@@ -59,7 +63,7 @@ const NAV: Record<string, string> = Object.fromEntries(
   NAV_ITEMS.filter((item) => item.gKey).map((item) => [item.gKey!, item.href])
 );
 
-export function PortalProvider({ user, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   const realRole = user.role;
@@ -127,6 +131,7 @@ export function PortalProvider({ user, oidc = false, favorites: initialFavorites
     }
   }, [pathname]);
 
+  const levels = realRole === "admin" && role === "user" ? (previewLevels ?? NO_LEVELS) : user.levels;
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
   // Only a real admin may preview the member experience; members can't elevate.
   const toggleRole = () => {
@@ -191,7 +196,7 @@ export function PortalProvider({ user, oidc = false, favorites: initialFavorites
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, initialDashboards, favorites, toggleFavorite, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       {children}
     </Ctx.Provider>
   );

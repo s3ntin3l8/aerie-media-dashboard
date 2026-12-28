@@ -19,13 +19,15 @@ vi.mock("@/lib/integrations/registry", () => ({
 }));
 
 import { getSessionUser } from "@/lib/session";
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 import { overseerrUsers } from "@/lib/integrations/clients";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
-import { submitRequest, deleteRequest } from "@/app/(portal)/requests/actions";
+import { submitRequest, reviewRequest, editRequest, deleteRequest, getQualityProfiles } from "@/app/(portal)/requests/actions";
 
 const movie = { id: "603", title: "The Matrix", kind: "movie" } as never;
-const member = { id: "m", email: "Member@x", role: "user" } as never;
-const admin = { id: "a", email: "admin@nowhere", role: "admin" } as never;
+const member = { id: "m", email: "Member@x", role: "user", levels: DEFAULT_SECTION_LEVELS.friends } as never;
+const admin = { id: "a", email: "admin@nowhere", role: "admin", levels: ADMIN_LEVELS } as never;
 const NO_ACCOUNT = { ok: false, message: "No request account is linked to you. Please ask the administrator." };
 const UNREACHABLE = { ok: false, message: "Your request account could not be checked. Please try again." };
 
@@ -141,5 +143,30 @@ describe("overseerrUsers paging", () => {
   it("gives up on a list that never ends", async () => {
     fetchMock.mockImplementation(async () => json({ results: [{ id: 1 }] }));
     await expect(overseerrUsers()).rejects.toThrow("did not end");
+  });
+});
+
+describe("without the section level", () => {
+  const nobody = { id: "g", email: "member@x", role: "user", levels: NO_LEVELS } as never;
+
+  it("refuses every request and review action and sends nothing upstream", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(nobody);
+    expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "You don't have permission to request titles." });
+    expect(await reviewRequest("os-9", "approve", "note", 1)).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
+    expect(await editRequest("os-9", [1])).toEqual({ ok: false, message: "You don't have permission to change requests." });
+    expect(await deleteRequest("os-9")).toEqual({ ok: false, message: "You don't have permission to cancel requests." });
+    expect(await getQualityProfiles("movie")).toEqual([]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("does not let `requests` write approve", async () => {
+    expect(await reviewRequest("os-9", "approve")).toMatchObject({ ok: false });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("lets a member with `approvals` write approve", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "m", role: "user", levels: { ...NO_LEVELS, approvals: "write" } } as never);
+    expect(await reviewRequest("os-9", "approve")).toEqual({ ok: true, message: "Request approved" });
+    expect(posts()).toHaveLength(1);
   });
 });

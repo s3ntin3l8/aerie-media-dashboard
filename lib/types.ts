@@ -2,6 +2,8 @@
 // AERIE — shared domain types
 // ============================================================
 
+import type { SectionLevels } from "./auth/sections";
+
 export type Category = "stream" | "request" | "automation" | "monitor" | "infra";
 export type ServiceStatus = "up" | "degraded" | "down" | "unknown";
 export type Role = "admin" | "user";
@@ -630,6 +632,8 @@ export interface AppUser {
   email: string;
   role: Role;
   groups: string[];
+  /** Effective level per section (lib/auth/sectionLevels.ts). */
+  levels: SectionLevels;
 }
 
 /** A widget placed on the modular homescreen grid (12-col, fixed row height). */

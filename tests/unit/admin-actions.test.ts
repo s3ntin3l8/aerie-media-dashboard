@@ -22,6 +22,7 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getDeploymentSetting } from "@/lib/integrations/registry";
 import { getSessionUser } from "@/lib/session";
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { revalidatePath } from "next/cache";
 import * as C from "@/lib/integrations/clients";
 import {
@@ -31,8 +32,8 @@ import {
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
 } from "@/app/(portal)/admin/actions";
 
-const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin" } as never);
-const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user" } as never);
+const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin", levels: ADMIN_LEVELS } as never);
+const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ role: "user", levels: NO_LEVELS } as never);
 
 beforeAll(async () => {
   // Runs migrations (incl. 0010 keep_alive) against the in-memory DB from server.env.ts.
@@ -265,6 +266,17 @@ describe("restartServiceContainer", () => {
   it("rejects a non-admin (defence in depth)", async () => {
     asUser();
     await expect(restartServiceContainer("jellyfin")).rejects.toThrow("forbidden");
+  });
+
+  it("lets a member with `system` write restart", async () => {
+    asAdmin();
+    await seed({ containerName: "jellyfin", portainerEndpointId: "3" });
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", levels: { ...NO_LEVELS, system: "write" } } as never);
+    vi.mocked(C.portainerRestartContainer).mockResolvedValue(undefined as never);
+
+    await restartServiceContainer("jellyfin");
+
+    expect(C.portainerRestartContainer).toHaveBeenCalledWith("portainer", "3", "jellyfin");
   });
 
   it("takes the direct fast path when both an explicit name and the endpoint are pinned", async () => {

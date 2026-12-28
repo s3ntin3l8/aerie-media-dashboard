@@ -16,6 +16,7 @@ vi.mock("@/lib/integrations/clients", () => ({
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getSessionUser } from "@/lib/session";
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { portainerRestartContainer, plexCleanBundles } from "@/lib/integrations/clients";
 import { runOperation, recentOperations, safeErrorText } from "@/lib/admin/operations";
@@ -25,8 +26,8 @@ import {
 } from "@/app/(portal)/admin/plex-actions";
 import { getOperations } from "@/app/(portal)/admin/operations-actions";
 
-const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin" } as never);
-const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user" } as never);
+const asAdmin = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", name: "Ada", role: "admin", levels: ADMIN_LEVELS } as never);
+const asUser = () => vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", levels: NO_LEVELS } as never);
 const rows = () => db.select().from(schema.actionLog).orderBy(schema.actionLog.id);
 const op = { action: "Scan library", serviceId: "plex", target: "Library 1" };
 
@@ -45,6 +46,23 @@ describe("runOperation", () => {
     await expect(runOperation(op, fn)).rejects.toThrow("forbidden");
     expect(fn).not.toHaveBeenCalled();
     expect(await rows()).toEqual([]);
+  });
+
+  it("with a section, needs `write` on it", async () => {
+    const withSection = { ...op, section: "system" } as const;
+    const member = (system: "read" | "write") =>
+      vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", levels: { ...NO_LEVELS, system } } as never);
+    const fn = vi.fn(async () => undefined);
+    member("read");
+    await expect(runOperation(withSection, fn)).rejects.toThrow("forbidden");
+    expect(fn).not.toHaveBeenCalled();
+    expect(await rows()).toEqual([]);
+    member("write");
+    await runOperation(withSection, fn);
+    expect(fn).toHaveBeenCalledOnce();
+    expect(await rows()).toMatchObject([{ userId: "u2", ok: true }]);
+    // The same member stays refused without a section.
+    await expect(runOperation(op, fn)).rejects.toThrow("forbidden");
   });
 
   it("returns fn's result and records a success", async () => {

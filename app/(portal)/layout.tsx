@@ -5,6 +5,7 @@ import { DataProvider } from "@/components/portal/DataProvider";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
 import { getSessionUser } from "@/lib/session";
+import { getSectionLevels } from "@/lib/auth/permissions";
 import { getSnapshotFast } from "@/lib/data/snapshot";
 import { scrubForMember } from "@/lib/data/scrub";
 import { getFavorites, getDashboards } from "@/lib/integrations/registry";
@@ -28,11 +29,13 @@ export default async function PortalLayout({ children }: { children: React.React
     getFavorites(user.id),
     user.id !== "anon" ? getDashboards(user.id) : Promise.resolve(null),
   ]);
+  // An admin's "preview as member" shows what a friend would see.
+  const previewLevels = user.role === "admin" ? await getSectionLevels({ role: "user", groups: ["friends"] }) : undefined;
   // Seed the mobile/desktop shell from the request UA so the first paint is
   // device-correct (matchMedia refines it after mount). See lib/viewport.ts.
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
-    <PortalProvider user={user} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
+    <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
       <DataProvider initial={seed} initialStale={stale}>
         <MobileProvider initialIsMobile={initialIsMobile}>
           <MobileShell>{children}</MobileShell>

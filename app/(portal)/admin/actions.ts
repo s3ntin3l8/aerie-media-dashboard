@@ -212,8 +212,8 @@ export async function deleteService(id: string) {
  * Restart a service's container via Portainer (admin-only). Resolves the single configured
  * Portainer instance (an active service carrying the `portainer` logo + a stored token), then
  * the container + endpoint, and calls Portainer's proxied Docker restart endpoint. The control
- * plane is never in the client bundle — this is a server action, not a route — and admin is
- * re-checked here (defence in depth), not just hidden in the UI. AERIE never mounts the Docker
+ * plane is never in the client bundle — this is a server action, not a route — and `write` on
+ * the `system` section is checked here, not just hidden in the UI. AERIE never mounts the Docker
  * socket; everything goes through the stored Portainer token.
  *
  * Zero-config by default: the container name falls back to the service **id** (the common compose
@@ -228,7 +228,7 @@ export async function deleteService(id: string) {
  * surface it in a toast.
  */
 export async function restartServiceContainer(serviceId: string): Promise<void> {
-  await runOperation({ action: "Restart container", serviceId }, () => restartContainer(serviceId));
+  await runOperation({ action: "Restart container", serviceId, section: "system" }, () => restartContainer(serviceId));
 }
 
 // Not exported: every "use server" export is callable from the client, unlogged.
