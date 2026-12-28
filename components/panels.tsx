@@ -578,14 +578,14 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
       icon="favorite"
       accent="var(--originator-own)"
       action={<SeeAll onClick={onAll} />}
-      count={health &&
+      count={health ? (
         <span style={{ display: "inline-flex", gap: 8 }}>
           <span style={{ color: "var(--originator-own)" }}>{up} up</span>
           {deg > 0 && <span style={{ color: "var(--amber)" }}>{deg} degraded</span>}
           {down > 0 && <span style={{ color: "var(--error)" }}>{down} down</span>}
           {unknown > 0 && <span style={{ color: "var(--on-surface-variant)" }}>{unknown} no data</span>}
         </span>
-      }
+      ) : undefined}
     >
       {list.length === 0 ? (
         <Empty icon="favorite_border" line="No services" sub="Add services in Admin." />
