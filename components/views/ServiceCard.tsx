@@ -98,7 +98,10 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
           <div style={{ display: "flex", alignItems: "center", gap: 7, paddingRight: 22 }}>
             <span style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 15, color: "var(--on-surface)", ...TRUNCATE }}>{s.name}</span>
           </div>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginTop: 3, ...TRUNCATE }}>{s.host}</div>
+          <div style={{ display: "flex", gap: 8, fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginTop: 3 }}>
+            <span style={{ minWidth: 0, ...TRUNCATE }}>{s.host}</span>
+            {figures && s.version && <span style={{ flexShrink: 0 }}>v{s.version.replace(/^v/i, "")}</span>}
+          </div>
         </div>
       </div>
 
@@ -143,8 +146,7 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: s.status === "degraded" ? "var(--amber)" : s.status === "down" ? "var(--error)" : "var(--on-surface-variant)" }}>
           {figures && s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
         </span>
-        {/* Security signals — TLS (always) + SSO (only when behind forward-auth), mirrors
-            the embed subheader's lock/shield (see ServiceView in Launcher.tsx). */}
+        {/* Security signals — TLS (always) and the sign-in in front of the app (see embedAuth.ts). */}
         <span title={lockTitle} style={{ display: "inline-flex", alignItems: "center", marginLeft: 4, cursor: s.route?.cert ? "help" : undefined }}>
           <Icon name={s.scheme === "https" ? "lock" : "lock_open"} size={13} color={lockColor} />
         </span>
@@ -152,6 +154,10 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
           <span title={authTitle} style={{ display: "inline-flex", alignItems: "center", cursor: "help" }}>
             <Icon name="shield_person" size={13} color={authColor} />
           </span>
+        )}
+        {/* A known route with no sign-in in front of it. */}
+        {!behindSso && s.route && (
+          <span title={authTitle} style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", cursor: "help" }}>direct</span>
         )}
         {/* Keep-alive: dim when flagged-idle, filled + glowing when the embed is live now. */}
         <KeepAliveCell service={s} live={keptAliveIds.includes(s.id)} iconOnly />

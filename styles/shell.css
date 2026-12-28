@@ -50,7 +50,7 @@
   display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 12px;
   padding: calc(10px + env(safe-area-inset-top, 0px)) 24px 10px; background: var(--surface);
 }
-.aerie-top-bar > .aerie-logo { justify-self: start; }
+.aerie-top-start { justify-self: start; min-width: 0; max-width: 100%; display: flex; align-items: center; gap: 10px; }
 .aerie-top-nav { display: flex; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--surface-container-low); }
 .aerie-top-nav a {
   display: inline-flex; align-items: center; gap: 7px; min-height: 40px; padding: 0 18px;
@@ -59,6 +59,34 @@
 .aerie-top-nav a:hover { background: var(--surface-container-high); }
 .aerie-top-nav a[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
 .aerie-top-actions { justify-self: end; display: flex; align-items: center; gap: 4px; }
+
+/* ── The open app ────────────────────────────────────────── */
+.aerie-app-tools { display: flex; align-items: center; gap: 4px; min-width: 0; }
+.aerie-app-tools h1 {
+  margin: 0 8px 0 4px; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  font-family: var(--font-headline); font-weight: 800; font-size: 17px; color: var(--on-surface);
+}
+.aerie-app-pin[data-pinned] { color: var(--primary); }
+.aerie-app-frame {
+  flex: 1; position: relative; overflow: hidden;
+  background: var(--surface-container-low); border-top-left-radius: 16px;
+}
+.aerie-app-phone-bar {
+  flex-shrink: 0; display: flex; align-items: center; gap: 4px; padding: 6px 8px;
+  border-bottom: 1px solid var(--outline-variant); background: var(--surface-container-lowest);
+}
+.aerie-top-playing { display: flex; min-width: 0; }
+@media (max-width: 1279px) { .aerie-top-playing { display: none; } }
+/* A narrow window: the sections give up room to the app's tools. */
+@media (max-width: 1100px) {
+  .aerie-top-bar[data-app] { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .aerie-top-bar[data-app] .aerie-top-nav a { padding: 0 11px; }
+}
+@media (max-width: 960px) {
+  .aerie-top-bar[data-app] { grid-template-columns: minmax(0, 1fr) auto auto; }
+  .aerie-top-bar[data-app] .aerie-top-nav a { padding: 0 7px; font-size: 12.5px; }
+  .aerie-top-bar[data-app] .aerie-logo { display: none; } /* Discover leads home too. */
+}
 
 /* ── Account menu ────────────────────────────────────────── */
 .aerie-account { position: relative; display: flex; }
@@ -81,9 +109,44 @@
   display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0;
   padding: 10px 6px; border-radius: 22px; background: var(--surface-container-low);
 }
-/* The tooltips and corner badges stick out of the buttons, so only the list itself scrolls. */
 .aerie-rail-apps { display: flex; flex-direction: column; align-items: center; gap: 12px; min-height: 0; overflow-y: auto; padding: 4px 6px; }
 .aerie-rail-rule { flex-shrink: 0; width: 24px; height: 1px; background: var(--outline-variant); }
+.aerie-rail-tipbox { display: flex; flex-shrink: 0; }
+.aerie-rail-tip {
+  position: fixed; transform: translateY(-50%); z-index: 200; pointer-events: none;
+  display: flex; flex-direction: column; padding: 6px 12px; white-space: nowrap;
+  border-radius: var(--radius-sm); border: 1px solid var(--outline-variant); box-shadow: var(--shadow-lg);
+  background: var(--surface-container-highest); color: var(--on-surface); font-size: 12px;
+}
+.aerie-rail-app {
+  position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
+  width: 44px; height: 44px; border-radius: 12px; transition: background .2s;
+}
+.aerie-rail-app:hover { background: color-mix(in srgb, var(--surface-container-high) 70%, transparent); }
+.aerie-rail-app[aria-current="page"] { background: color-mix(in srgb, var(--primary) 14%, transparent); }
+.aerie-rail-app[aria-current="page"]::before {
+  content: ""; position: absolute; left: -6px; top: 9px; bottom: 9px; width: 3px;
+  border-radius: 9999px; background: var(--primary);
+}
+.aerie-rail-app[data-pinned] { touch-action: none; user-select: none; -webkit-user-drag: none; }
+.aerie-rail-app[data-dragging] { background: var(--surface-container-highest); box-shadow: var(--shadow-lg); }
+.aerie-rail-down {
+  position: absolute; top: 2px; right: 2px; width: 11px; height: 11px; border-radius: 9999px;
+  background: var(--error); border: 2px solid var(--surface-container-low);
+}
+.aerie-rail-recent {
+  position: absolute; bottom: 0; right: 0; width: 15px; height: 15px;
+  display: flex; align-items: center; justify-content: center; border-radius: 9999px;
+  background: var(--surface-container-high); color: var(--on-surface-variant);
+  border: 2px solid var(--surface-container-low);
+}
+.aerie-drag-overlay { position: fixed; inset: 0; z-index: 400; cursor: grabbing; }
+.aerie-rail-error {
+  position: fixed; left: 16px; bottom: 16px; z-index: 250; max-width: 340px;
+  display: flex; align-items: center; gap: 8px; padding: 6px 6px 6px 14px; font-size: 13px;
+  border-radius: var(--radius-md); border: 1px solid var(--error); box-shadow: var(--shadow-lg);
+  background: var(--surface-container-highest); color: var(--on-surface);
+}
 
 /* ── Phone bars ──────────────────────────────────────────── */
 .aerie-phone-bar {

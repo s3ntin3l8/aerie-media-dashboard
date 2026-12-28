@@ -141,6 +141,7 @@ describe("Rail", () => {
     render(<Rail onApps={onApps} />);
     const links = screen.getAllByRole("link");
     expect(links.map((a) => a.getAttribute("href"))).toEqual(["/s/plex", "/s/sonarr"]);
+    expect(links[1]).toHaveAccessibleName("sonarr, not responding, recently opened");
     expect(links[0]).toHaveAttribute("aria-current", "page");
     fireEvent.click(screen.getByRole("button", { name: "All apps" }));
     expect(onApps).toHaveBeenCalled();
