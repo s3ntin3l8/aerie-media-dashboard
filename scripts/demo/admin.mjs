@@ -64,17 +64,21 @@ export async function createDemoAdmin({ webUrl, login, storageStatePath, onSessi
 
 /**
  * Pins a few apps through the app's own pin button, so the rail and the apps sheet have content.
- * A visual check also runs this harness against older app code: a missing button is only a warning.
+ * A visual check also runs this harness against older app code: a missing button is only a warning,
+ * and the other apps are then not tried.
  */
-async function pinApps(page, webUrl) {
+export async function pinApps(page, webUrl) {
   for (const id of PINNED) {
     try {
       await page.goto(`${webUrl}/s/${id}`, { waitUntil: "networkidle" });
-      const saved = page.waitForResponse((res) => res.request().method() === "POST", { timeout: 30_000 });
-      await page.getByRole("button", { name: /^Pin / }).click({ timeout: 30_000 });
-      await saved;
+      // Together: whichever fails, the other's rejection must not go unhandled.
+      await Promise.all([
+        page.waitForResponse((res) => res.request().method() === "POST", { timeout: 30_000 }),
+        page.getByRole("button", { name: /^Pin / }).click({ timeout: 10_000 }),
+      ]);
     } catch (err) {
       console.warn(`[demo] could not pin ${id}: ${String(err?.message ?? err).split("\n")[0]}`);
+      return;
     }
   }
 }

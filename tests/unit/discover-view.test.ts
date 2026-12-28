@@ -126,7 +126,7 @@ describe("days", () => {
   it("uses no clock and no timezone for the first render", () => {
     setZone("Europe/Berlin");
     expect(fmtDay("2020-09-29T23:30:00Z", { local: false })).toBe("29 Tue");
-    expect(formatDay(localToday(new Date(2026, 9, 15, 23)), { day: "numeric" })).toBe("15");
+    expect(formatDay(localToday(new Date("2026-10-15T21:00:00Z")), { day: "numeric" })).toBe("15");
   });
 });
 
