@@ -31,7 +31,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   clearEnrichCache();
   bustCache("overseerr:requestCounts");
-  bustCache("overseerr:watchlist");
+  bustCache("overseerr:watchlist:7");
   mockGetCreds.mockResolvedValue({ baseUrl: BASE, apiKey: "key", insecureTls: false } as never);
 });
 
@@ -264,7 +264,7 @@ describe("enrichMedia — error catch branch", () => {
         results: [{ id: 1, tmdbId: 100, mediaType: "movie" }],
       } as never)
       .mockRejectedValueOnce(new Error("upstream 503") as never);
-    const items = await overseerrWatchlist();
+    const items = await overseerrWatchlist(7);
     // watchlist returns the item even on enrichment failure (fallback EnrichedDetails)
     expect(items).toHaveLength(1);
     // The catch branch sets title="" and returns a partial object; state/art may be absent

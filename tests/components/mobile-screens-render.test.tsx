@@ -9,7 +9,7 @@ import { levelsFor } from "../levels";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
-  ["submitRequest", "getQualityProfiles", "deleteRequest", "editRequest", "getMediaDetail", "getSeasonQuality", "resolveDiscoverItem", "getWatchlist"].map((n) => [n, vi.fn(async () => [])])));
+  ["submitRequest", "getQualityProfiles", "deleteRequest", "editRequest", "getMediaDetail", "getSeasonQuality", "resolveDiscoverItem"].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
   ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService", "setServiceActive",
     "setServiceKeepAlive", "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",

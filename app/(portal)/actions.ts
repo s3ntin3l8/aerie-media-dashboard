@@ -26,5 +26,7 @@ export async function setDashboardsAction(store: DashboardStore) {
   const user = await getSessionUser();
   // A defensive guest has no users row; skip to avoid an FK failure.
   if (!user || user.id === "anon") return;
+  // The dashboard is for admins.
+  if (user.role !== "admin") return;
   await setDashboards(user.id, store);
 }

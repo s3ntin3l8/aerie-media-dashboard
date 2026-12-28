@@ -216,7 +216,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Home, Launcher, Requests, Status, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, Status, Admin, Login).
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).

@@ -30,7 +30,8 @@ export default async function PortalLayout({ children }: { children: React.React
   // dashboard from one source (the mobile shell never renders the page that fetched it).
   const [pinned, dashboards] = await Promise.all([
     getFavorites(user.id),
-    user.id !== "anon" ? getDashboards(user.id) : Promise.resolve(null),
+    // Only admins have the dashboard; nobody else is sent a saved layout.
+    user.id !== "anon" && user.role === "admin" ? getDashboards(user.id) : Promise.resolve(null),
   ]);
   // A pin on a service the person can no longer see is left out (and kept in the DB).
   const hiddenIds = new Set(snapshot.services.filter((s) => !sees(s)).map((s) => s.id));

@@ -8,8 +8,9 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ users: [{ id: "u1", name: "Me" }], services: [] }),
   useRefresh: () => vi.fn(),
 }));
+const viewer = vi.hoisted(() => ({ role: "admin" }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ levels: levelsFor(viewer.role), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({
@@ -153,5 +154,33 @@ describe("RequestModal — closed", () => {
   it("renders no modal content when closed", () => {
     render(<RequestModal open={false} mode="request" initialPick={movie(null)} onClose={noop} onSubmit={noop} onAct={noop} />);
     expect(screen.queryByRole("heading", { name: "Request media" })).not.toBeInTheDocument();
+  });
+});
+
+describe("RequestModal — without `requests` write", () => {
+  afterEach(() => {
+    viewer.role = "admin";
+  });
+
+  it("offers no submit button for a picked title", async () => {
+    viewer.role = "guest";
+    render(<RequestModal open mode="request" initialPick={movie(null)} onClose={noop} onSubmit={vi.fn()} onAct={noop} />);
+    await screen.findByRole("heading", { name: "Request media" });
+    expect(screen.queryByRole("button", { name: /Submit request/ })).toBeNull();
+  });
+
+  it("starts the search with the given text", async () => {
+    render(<RequestModal open mode="request" initialQuery="dune" onClose={noop} onSubmit={vi.fn()} onAct={noop} />);
+    expect(screen.getByPlaceholderText(/Search movies/)).toHaveValue("dune");
+    await waitFor(() => expect(global.fetch).toHaveBeenCalledWith("/api/discover?q=dune", expect.anything()));
+  });
+});
+
+describe("RequestModal — search results", () => {
+  it("says a partly available series is partly available, not available", async () => {
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([{ ...series("available"), partial: true }]) }) as never;
+    render(<RequestModal open mode="request" initialQuery="Thrones" onClose={noop} onSubmit={noop} onAct={noop} />);
+    expect(await screen.findByText("Partly available")).toBeInTheDocument();
+    expect(screen.queryByText("Available")).not.toBeInTheDocument();
   });
 });

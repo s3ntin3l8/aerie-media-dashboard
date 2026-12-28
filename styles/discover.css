@@ -1,0 +1,86 @@
+/* ============================================================
+   AERIE — the start page (components/views/Discover.tsx)
+   Desktop first; the phone layout is at the end. 768px matches
+   the shell's breakpoint.
+   ============================================================ */
+.disc { flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); }
+
+.disc-hero { position: relative; isolation: isolate; min-height: 440px; display: flex; align-items: center; background: linear-gradient(150deg, var(--surface-container-high), var(--surface) 70%); }
+.disc-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; z-index: -2; }
+/* Behind the text the page colour is all but opaque, so it reads over any picture in both themes. */
+.disc-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 30%, transparent) 14%, transparent 34%),
+    linear-gradient(to right, color-mix(in srgb, var(--surface) 92%, transparent) 0, color-mix(in srgb, var(--surface) 86%, transparent) 45%, color-mix(in srgb, var(--surface) 20%, transparent) 80%);
+}
+.disc-hero-body { width: 100%; max-width: 1440px; margin: 0 auto; padding: 48px 40px; }
+.disc-hero h1 { margin: 0; max-width: 14ch; font-family: var(--font-headline); font-size: clamp(34px, 5vw, 68px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); }
+.disc-search {
+  display: flex; align-items: center; gap: 12px; max-width: 680px; margin-top: 28px; padding: 8px 8px 8px 20px;
+  border-radius: 9999px; background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); box-shadow: var(--shadow-lg);
+}
+.disc-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.disc-search input { flex: 1; min-width: 0; min-height: 44px; border: none; outline: none; background: transparent; color: var(--on-surface); font-family: var(--font-body); font-size: 17px; }
+.disc-search input::placeholder { color: var(--on-surface-variant); }
+.disc-search .btn { min-height: 44px; border-radius: 9999px; padding-inline: 24px; }
+.disc-hero-hint { margin: 14px 0 0; font-size: 14px; color: var(--on-surface); }
+
+.disc-sections { max-width: 1440px; margin: 0 auto; padding: 8px 40px 56px; display: flex; flex-direction: column; gap: 40px; }
+.disc-sections ul { list-style: none; margin: 0; padding: 0; }
+.disc-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-bottom: 10px; }
+.disc-section h2 { margin: 0; font-family: var(--font-headline); font-size: 24px; font-weight: 800; letter-spacing: -0.015em; color: var(--on-surface); }
+.disc-more { display: inline-flex; align-items: center; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--primary); }
+
+.disc-cover { position: relative; aspect-ratio: 2 / 3; border-radius: var(--radius-md); overflow: hidden; display: flex; align-items: center; justify-content: center; background: var(--surface-container-high); }
+.disc-cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.disc-name { font-size: 14.5px; font-weight: 700; line-height: 1.3; color: var(--on-surface); overflow-wrap: anywhere; }
+.disc-sub { font-size: 13px; color: var(--on-surface-variant); }
+.disc-state { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
+.disc-state--ready { color: var(--originator-own); }
+.disc-state--way { color: var(--primary); }
+/* Amber text alone is too faint on the light theme. */
+.disc-state--waiting { color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
+.disc-row .disc-name { margin-top: 10px; }
+.disc-row .disc-state { min-height: 44px; margin-top: 4px; }
+.disc-request { min-height: 44px; margin-top: 4px; font-size: 13px; }
+
+.disc-sections ul.disc-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; }
+.disc-row li { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.disc-row .disc-cover { width: 100%; }
+
+.disc-sections ul.disc-requests { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px 40px; }
+.disc-requests li { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.disc-requests .disc-cover { width: 72px; flex-shrink: 0; }
+
+.disc-sections ul.disc-soon { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 24px; }
+.disc-soon li { display: flex; align-items: center; gap: 16px; min-width: 0; }
+.disc-soon .disc-cover { width: 60px; flex-shrink: 0; }
+.disc-date { width: 40px; flex-shrink: 0; display: flex; flex-direction: column; align-items: center; color: var(--on-surface-variant); font-size: 13px; }
+.disc-date strong { font-family: var(--font-headline); font-size: 28px; line-height: 1.1; color: var(--on-surface); }
+
+@media (max-width: 1100px) {
+  .disc-sections ul.disc-row { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+}
+
+@media (max-width: 768px) {
+  /* The phone's page area scrolls itself. */
+  .disc { overflow-y: visible; }
+  .disc-hero { min-height: 300px; align-items: flex-end; }
+  .disc-hero-shade {
+    background:
+      linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 76%, transparent) 55%, color-mix(in srgb, var(--surface) 15%, transparent) 100%);
+  }
+  .disc-hero-body { padding: 28px 18px 16px; }
+  .disc-search { margin-top: 20px; gap: 10px; padding: 6px 6px 6px 16px; }
+  .disc-search .btn { padding-inline: 16px; }
+  .disc-sections { padding: 8px 18px 32px; gap: 28px; }
+  .disc-section h2 { font-size: 21px; }
+  /* Posters scroll sideways and show the start of the next one. */
+  .disc-sections ul.disc-row {
+    display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px;
+    scroll-snap-type: x proximity; scroll-padding-inline: 18px;
+  }
+  .disc-row li { flex: 0 0 40%; scroll-snap-align: start; }
+  .disc-sections ul.disc-requests, .disc-sections ul.disc-soon { grid-template-columns: minmax(0, 1fr); }
+}

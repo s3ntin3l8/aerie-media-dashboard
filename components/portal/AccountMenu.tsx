@@ -1,7 +1,7 @@
 "use client";
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
-// Theme, "preview as member" (admins), Settings on phones (admins) and
+// Theme, "preview as member" (admins), Dashboard (admins), Settings on phones and
 // sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
@@ -10,7 +10,7 @@ import Link from "next/link";
 import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
-import { SETTINGS_ITEM } from "@/lib/nav";
+import { DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const { user, role, realRole, toggleRole, theme, toggleTheme, signOut, setModalOpen } = usePortal();
@@ -89,6 +89,12 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
               <Icon name={role === "admin" ? "person" : "check_box"} size={18} />
               <span>Preview as member</span>
             </button>
+          )}
+          {role === "admin" && (
+            <Link role="menuitem" href={DASHBOARD_ITEM.href} className="aerie-menu-item" onClick={close}>
+              <Icon name={DASHBOARD_ITEM.icon} size={18} />
+              <span>{DASHBOARD_ITEM.label}</span>
+            </Link>
           )}
           {phone && role === "admin" && (
             <Link role="menuitem" href={SETTINGS_ITEM.href} className="aerie-menu-item" onClick={close}>

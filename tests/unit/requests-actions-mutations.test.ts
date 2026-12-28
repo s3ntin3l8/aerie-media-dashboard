@@ -29,6 +29,7 @@ vi.mock("@/lib/integrations/clients", () => ({
   tautulliShowTmdb: vi.fn(),
   matchOverseerrUserId: vi.fn(() => undefined),
   bustCache: vi.fn(),
+  watchlistCacheKey: (id: number) => `overseerr:watchlist:${id}`,
 }));
 
 import { getSessionUser } from "@/lib/session";
@@ -65,6 +66,9 @@ describe("submitRequest", () => {
     const r = await submitRequest(movie, []);
     expect(r).toMatchObject({ ok: true, autoApproved: true });
     expect(C.bustCache).toHaveBeenCalledWith("overseerr:requests");
+    // The feeds and this person's watchlist show the title's state, so they are read again.
+    expect(C.bustCache).toHaveBeenCalledWith("overseerr:discover:trending");
+    expect(C.bustCache).toHaveBeenCalledWith("overseerr:watchlist:7");
   });
 
   it("blocks when the user's movie quota is restricted", async () => {

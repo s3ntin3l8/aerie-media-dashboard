@@ -79,11 +79,26 @@ describe("shell", () => {
     expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-top-nav");
   });
 
-  it("shows the bottom bar and the phone screen on a phone", () => {
+  it("shows the bottom bar and the phone's dashboard screen on a phone", () => {
+    nav.path = "/dashboard";
     shell({ phone: true });
     expect(screen.getByTestId("m-home")).toBeInTheDocument();
     expect(screen.queryByTestId("page")).toBeNull();
     expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-bottom-nav");
+  });
+
+  it.each([true, false])("shows the start page itself at / (phone: %s)", (phone) => {
+    shell({ phone });
+    expect(screen.getByTestId("page")).toBeInTheDocument();
+    expect(screen.queryByTestId("m-home")).toBeNull();
+  });
+
+  it.each([true, false])("answers /dashboard for a friend with not-found (phone: %s)", (phone) => {
+    nav.path = "/dashboard";
+    shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
+    expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
+    expect(screen.queryByTestId("m-home")).toBeNull();
+    expect(screen.queryByTestId("page")).toBeNull();
   });
 
   it("has a skip link to the content", () => {
