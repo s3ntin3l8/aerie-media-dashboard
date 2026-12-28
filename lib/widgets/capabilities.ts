@@ -103,6 +103,11 @@ export function resolveBySource<T extends { source?: string }>(
   return items.filter((i) => of(i) === winner || !mediaPriority.includes(of(i)));
 }
 
+/** "Plex (Tautulli)" is just "Plex" for someone whose list has no Tautulli. */
+export function sourceText(text: string, services: { id: string }[]): string {
+  return services.some((s) => s.id === "tautulli") ? text : text.replace(" (Tautulli)", "");
+}
+
 /**
  * Options for a widget's source `<select>`: an "Auto" entry plus every source
  * whose backing service is present in `services` (the configured/active set).
@@ -116,5 +121,5 @@ export function sourceOptions(
   const avail = (CAPABILITY_SOURCES[capability] ?? []).filter((d) =>
     d.services.some((s) => ids.has(s)),
   );
-  return [{ value: "", label: "Auto (all sources)" }, ...avail.map((d) => ({ value: d.value, label: d.label }))];
+  return [{ value: "", label: "Auto (all sources)" }, ...avail.map((d) => ({ value: d.value, label: sourceText(d.label, services) }))];
 }

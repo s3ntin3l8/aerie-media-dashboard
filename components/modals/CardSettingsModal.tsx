@@ -12,7 +12,7 @@ import type { ShortcutLink } from "@/components/portal/widgetCatalog";
 import type { Tile } from "@/components/portal/gridLayout";
 import { Icon } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
-import { sourceOptions, resolveBySource } from "@/lib/widgets/capabilities";
+import { sourceOptions, sourceText, resolveBySource } from "@/lib/widgets/capabilities";
 
 interface CardSettingsModalProps {
   open: boolean;
@@ -118,7 +118,7 @@ export function CardSettingsModal({ open, onClose, tile, onSave }: CardSettingsM
           if (spec.type === "source") {
             const options = sourceOptions(spec.capability, services);
             return (
-              <Field key={spec.key} label={spec.label} hint={spec.hint}>
+              <Field key={spec.key} label={spec.label} hint={spec.hint && sourceText(spec.hint, services)}>
                 <select
                   className="input"
                   style={fieldInput}

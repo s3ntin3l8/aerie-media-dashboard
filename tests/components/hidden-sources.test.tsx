@@ -19,6 +19,7 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, 
 vi.mock("@/components/mobile/screens/MobileServiceView", () => ({ MobileServiceView: () => <div>app view</div> }));
 
 import { NowPlayingPanel } from "@/components/panels/streams";
+import { QueuePanel } from "@/components/panels";
 import { ServiceViewById } from "@/components/views/Launcher";
 import { MobilePortal } from "@/components/mobile/MobilePortal";
 
@@ -55,5 +56,14 @@ describe("an admin previewing as a member", () => {
     render(<MobilePortal phone><div>the page</div></MobilePortal>);
     expect(screen.getByText("the page")).toBeInTheDocument();
     expect(screen.queryByText("app view")).toBeNull();
+  });
+});
+
+describe("a queue row from a hidden service", () => {
+  it("keeps the icon of its source", () => {
+    portal.value = { user: { id: "u1", role: "user" }, role: "user", levels: levelsFor("user") };
+    data.value = { queue: [{ id: "s6-1", svc: "s6", title: "Big Film", pct: 5, eta: "—", speed: "" }], queueSource: "arr", services: [] };
+    render(<QueuePanel />);
+    expect(screen.getByText("movie")).toBeInTheDocument();
   });
 });
