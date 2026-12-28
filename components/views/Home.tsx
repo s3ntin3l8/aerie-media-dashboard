@@ -28,7 +28,10 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
   const totalMbps = bandwidth && bandwidth.totalMbps > 0 ? bandwidth.totalMbps : nowPlaying.reduce((a, s) => a + parseFloat(s.bitrate), 0);
   // A member's `nowPlaying` omits other people's streams, so without an aggregate
   // figure there is no total to show: drop the bitrate rather than claim 0.0.
-  const everyone = atLeast(usePortal().levels, "streams", "read");
+  const { levels } = usePortal();
+  const everyone = atLeast(levels, "streams", "read");
+  // Without `system` read every status arrives as "unknown": say so instead of counting.
+  const health = atLeast(levels, "system", "read");
   const bitrateKnown = (bandwidth?.totalMbps ?? 0) > 0 || (everyone && nowPlaying.length >= activeStreams);
   const wanMbps = bandwidth && bandwidth.wanMbps > 0 ? bandwidth.wanMbps : 0;
   return (
@@ -50,7 +53,9 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
         <span style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: allGood ? "var(--originator-own)" : down ? "var(--error)" : deg ? "var(--amber)" : "var(--on-surface-variant)" }}>
           {list.length === 0
             ? "No services configured"
-            : allGood
+            : !health
+              ? "Service health not shown"
+              : allGood
               ? "All systems operational"
               : down
                 ? `${down} service${down > 1 ? "s" : ""} down`
@@ -61,10 +66,14 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
                     : "Monitoring not configured"}
         </span>
       </div>
-      <div style={{ width: 1, height: 16, background: "var(--outline-variant)" }} />
-      <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>
-        {up}/{list.length} up
-      </span>
+      {health && (
+        <>
+          <div style={{ width: 1, height: 16, background: "var(--outline-variant)" }} />
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>
+            {up}/{list.length} up
+          </span>
+        </>
+      )}
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginLeft: "auto" }}>
         <Icon name="graphic_eq" size={14} color="var(--primary)" />
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>

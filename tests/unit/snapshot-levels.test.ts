@@ -109,7 +109,7 @@ type Row = [string, Section, Level, (s: Snapshot) => unknown, (s: Snapshot) => u
 const ROWS: Row[] = [
   ["own requests", "requests", "read", (s) => expect(s.requests.map((r) => r.id)).toEqual(["mine"]), (s) => expect(s.requests).toEqual([])],
   ["other people's requests, counts and issues", "approvals", "read",
-    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["theirs", "nobody"]); expect(s.requestCounts).not.toBeNull(); expect(s.issues).not.toBeNull(); },
+    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.requestCounts).not.toBeNull(); expect(s.issues).not.toBeNull(); },
     (s) => { expect(s.requests).toEqual([]); expect(s.requestCounts).toBeNull(); expect(s.issues).toBeNull(); }],
   ["library, recent and upcoming", "library", "read",
     (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toHaveLength(1); expect(s.bazarrWanted && s.lazylibrarian && s.listenarr).toBeTruthy(); },
@@ -144,6 +144,11 @@ describe.each([["GET /api/snapshot", fromRoute], ["the portal layout", fromLayou
     const json = JSON.stringify(await send());
     expect(json).not.toMatch(/sam@x|ghost@x|radarr\.lan|admin-watchlist/);
     expect(json).not.toContain("requesterEmail");
+  });
+
+  it("sends one's own requests with everyone's to an `approvals` reader", async () => {
+    state.levels = { ...NO_LEVELS, approvals: "read" };
+    expect((await send()).requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]);
   });
 
   it("cuts a stream down to the allowlist without `system` write, the person's own too", async () => {

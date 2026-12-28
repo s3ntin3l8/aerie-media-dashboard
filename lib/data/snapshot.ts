@@ -77,7 +77,7 @@ import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/asse
 export interface Snapshot {
   services: Service[];
   nowPlaying: NowPlaying[];
-  /** total live streams, also for members (whose `nowPlaying` holds only their own) */
+  /** total live streams; without `streams` read, only the person's own (lib/data/scrub.ts) */
   activeStreams: number;
   requests: MediaRequest[];
   /** false when the request read failed, so an empty `requests` says nothing about the real list */

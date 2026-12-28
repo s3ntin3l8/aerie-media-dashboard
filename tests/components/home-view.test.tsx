@@ -10,6 +10,7 @@ import type { Service } from "@/lib/types";
 // exercises Home's own chrome and the #101 width-tier contract directly.
 
 const push = vi.fn();
+const viewer = { role: "admin" };
 const data: { services: Service[]; nowPlaying: unknown[]; activeStreams: number; plays24h: unknown[]; bandwidth: unknown } = {
   services: [],
   nowPlaying: [],
@@ -22,7 +23,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Home → panels (Empty) imports a server action (lib/db via "server-only"); stub it for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ levels: levelsFor("admin"), setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
+  usePortal: () => ({ levels: levelsFor(viewer.role), setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 const dash = { editing: false };
@@ -40,6 +41,7 @@ const svc = (over: Partial<Service> = {}): Service =>
 
 beforeEach(() => {
   push.mockClear();
+  viewer.role = "admin";
   data.services = [];
   data.nowPlaying = [];
   data.activeStreams = 0;
@@ -106,5 +108,13 @@ describe("Home view", () => {
     data.services = [svc(), svc({ id: "radarr", name: "Radarr", status: "down" })];
     render(<Home />);
     expect(screen.getByText("1 service down")).toBeInTheDocument();
+  });
+
+  it("says health isn't shown, rather than counting zero up, without `system` read", () => {
+    viewer.role = "guest";
+    data.services = [svc({ status: "unknown" })];
+    render(<Home />);
+    expect(screen.getByText("Service health not shown")).toBeInTheDocument();
+    expect(screen.queryByText(/\d+\/\d+ up/)).not.toBeInTheDocument();
   });
 });

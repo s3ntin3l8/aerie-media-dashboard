@@ -46,7 +46,8 @@ const RULES: Rules = {
   // ── requests ──
   requests: (s, who) =>
     s.requests
-      .filter((r) => may(who, r.portalUser === who.id ? "requests" : "approvals"))
+      // `approvals` is everyone's requests, one's own included.
+      .filter((r) => may(who, "approvals") || (r.portalUser === who.id && may(who, "requests")))
       .map((r) => scrubRequest(r, who)),
   requestsOk: (s) => s.requestsOk, // harmless: only says whether the read worked
   requestCounts: needs("requestCounts", "approvals", null),

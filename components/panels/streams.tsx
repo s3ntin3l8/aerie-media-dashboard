@@ -38,7 +38,9 @@ function StreamRow({ s, i, big, showPerson, allServices, users, onSelect }: { s:
   // "0" bitrate / "—" codec mean the source doesn't report them (e.g. Audiobookshelf):
   // show only what's real, falling back to the audio codec for audio-only sessions.
   const rateCodec = [s.bitrate !== "0" ? `${s.bitrate} Mbps` : null, s.codec !== "—" ? s.codec : s.audioCodec].filter(Boolean).join(" · ");
-  const canOpen = !!onSelect && (s.kind === "movie" || s.kind === "series");
+  // Opening a title looks it up in the library (resolveDiscoverItem).
+  const mayOpen = atLeast(usePortal().levels, "library", "read");
+  const canOpen = mayOpen && !!onSelect && (s.kind === "movie" || s.kind === "series");
   return (
     <div
       onClick={canOpen ? () => onSelect!({ kind: s.kind, tmdbId: s.tmdbId, grandparentRatingKey: s.grandparentRatingKey }) : undefined}

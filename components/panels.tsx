@@ -565,6 +565,7 @@ export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service)
 export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolean }) {
   const list = useVisibleServices("status");
   const figures = useServiceFigures();
+  const health = atLeast(usePortal().levels, "system", "read");
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
   const down = list.filter((s) => s.status === "down").length;
@@ -577,7 +578,7 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
       icon="favorite"
       accent="var(--originator-own)"
       action={<SeeAll onClick={onAll} />}
-      count={
+      count={health &&
         <span style={{ display: "inline-flex", gap: 8 }}>
           <span style={{ color: "var(--originator-own)" }}>{up} up</span>
           {deg > 0 && <span style={{ color: "var(--amber)" }}>{deg} degraded</span>}

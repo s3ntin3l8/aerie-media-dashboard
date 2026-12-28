@@ -123,6 +123,17 @@ describe("service figures without `system` write", () => {
   });
 });
 
+describe("health without `system` read", () => {
+  beforeEach(() => {
+    data.current = { ...data.current, services: [{ ...service, status: "unknown" }], activeStreams: 0, plays24h: [] };
+  });
+
+  it("isn't counted in the status panel's header", () => {
+    const { container } = render(<StatusPanel />);
+    expect(container.textContent).not.toMatch(/\d+ up|\d+ no data/);
+  });
+});
+
 describe("download queue", () => {
   it("offers the source switch to admins only", () => {
     Object.assign(data.current, { queue: [], queueSource: "arr", arrQueueConfigured: true, nzbgetConfigured: true, qbittorrentConfigured: false, nzbgetStatus: null, qbittorrent: null });
