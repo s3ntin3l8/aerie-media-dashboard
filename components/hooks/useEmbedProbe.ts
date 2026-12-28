@@ -12,11 +12,15 @@
 //   If the iframe fires `onLoad` before the timer, state = "ok".
 //   If the timer fires first, state = "unverified" (soft warning —
 //   could be a slow service, not necessarily a hard frame block).
+// • An app loading in advance (`background`) has no time limit of its own. If it
+//   hadn't loaded within PRELOAD_TIMEOUT_MS by the time it is opened, it starts
+//   over, like a first opening.
 // • Non-embeddable services immediately stay "checking" (unused,
 //   but callers won't render the iframe anyway).
 // ============================================================
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import type { Service } from "@/lib/types";
+import { PRELOAD_TIMEOUT_MS } from "@/components/portal/usePreloadQueue";
 
 export type EmbedState = "checking" | "ok" | "unverified";
 
@@ -42,26 +46,19 @@ export interface EmbedProbe {
   reloadKey: number;
 }
 
-export function useEmbedProbe(s: Pick<Service, "id" | "embeddable">): EmbedProbe {
+export function useEmbedProbe(
+  s: Pick<Service, "id" | "embeddable">,
+  { background = false }: { background?: boolean } = {},
+): EmbedProbe {
   const [loaded, setLoaded] = useState(false);
   const [timedOut, setTimedOut] = useState(false);
   // Bumped by reload(); used both to re-run the timeout effect and (by callers) as the
   // iframe `key`. Re-assigning the same src doesn't reload a frame — only a remount does.
   const [reloadKey, setReloadKey] = useState(0);
 
-  useEffect(() => {
-    setLoaded(false);
-    setTimedOut(false);
-    if (!s.embeddable) return;
-    let alive = true;
-    const t = setTimeout(() => {
-      if (alive) setTimedOut(true);
-    }, EMBED_LOAD_TIMEOUT_MS);
-    return () => {
-      alive = false;
-      clearTimeout(t);
-    };
-  }, [s.id, s.embeddable, reloadKey]);
+  // What became of the current attempt, for the moment a background app is opened.
+  const hasLoaded = useRef(false);
+  const failedUnseen = useRef(false);
 
   const reload = useCallback(() => {
     setLoaded(false);
@@ -69,12 +66,41 @@ export function useEmbedProbe(s: Pick<Service, "id" | "embeddable">): EmbedProbe
     setReloadKey((k) => k + 1);
   }, []);
 
+  useEffect(() => {
+    setLoaded(false);
+    setTimedOut(false);
+    hasLoaded.current = false;
+    failedUnseen.current = false;
+  }, [s.id, s.embeddable, reloadKey]);
+
+  useEffect(() => {
+    if (!s.embeddable) return;
+    if (background) {
+      const t = setTimeout(() => {
+        failedUnseen.current = true;
+      }, PRELOAD_TIMEOUT_MS);
+      return () => clearTimeout(t);
+    }
+    if (failedUnseen.current && !hasLoaded.current) {
+      reload();
+      return;
+    }
+    const t = setTimeout(() => setTimedOut(true), EMBED_LOAD_TIMEOUT_MS);
+    return () => clearTimeout(t);
+  }, [s.id, s.embeddable, reloadKey, background, reload]);
+
   const embedState: EmbedState = loaded ? "ok" : timedOut ? "unverified" : "checking";
   return {
     embedState,
     badge: EMBED_BADGE[embedState],
-    onLoad: () => setLoaded(true),
-    onError: () => setTimedOut(true),
+    onLoad: () => {
+      hasLoaded.current = true;
+      setLoaded(true);
+    },
+    onError: () => {
+      if (background) failedUnseen.current = true;
+      else setTimedOut(true);
+    },
     reload,
     reloadKey,
   };

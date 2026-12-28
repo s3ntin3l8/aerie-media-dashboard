@@ -19,7 +19,7 @@ vi.mock("@/components/portal/PortalProvider", async () => {
   return {
     usePortal: () => {
       const [keptAliveIds, setKeptAliveIds] = React.useState<string[]>([]);
-      return { keptAliveIds, setKeptAliveIds, lastOpened: null, role: "admin", user: { role: "admin" } };
+      return { keptAliveIds, setKeptAliveIds, lastOpened: null, favorites: [], role: "admin", user: { role: "admin" } };
     },
   };
 });

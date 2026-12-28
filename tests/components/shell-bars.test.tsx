@@ -243,6 +243,24 @@ describe("AccountMenu", () => {
     expect(screen.queryByRole("menuitem", { name: /settings/i })).toBeNull();
   });
 
+  it("offers loading pinned apps in advance, off by default, but not on phones", () => {
+    as(friend);
+    const { unmount } = render(<AccountMenu />);
+    open();
+    const item = screen.getByRole("menuitemcheckbox", { name: "Load pinned apps in advance" });
+    expect(item).toHaveAttribute("aria-checked", "false");
+    expect(item).toHaveAccessibleDescription("Every app uses memory.");
+    fireEvent.click(item);
+    expect(item).toHaveAttribute("aria-checked", "true");
+    expect(localStorage.getItem("aerie.preloadApps")).toBe("1");
+    fireEvent.click(item);
+    expect(item).toHaveAttribute("aria-checked", "false");
+    unmount();
+    render(<AccountMenu phone />);
+    open();
+    expect(screen.queryByRole("menuitemcheckbox", { name: "Load pinned apps in advance" })).toBeNull();
+  });
+
   it("walks items with the arrows, and closes on Escape, outside click and Tab away", () => {
     as(admin);
     render(<AccountMenu />);

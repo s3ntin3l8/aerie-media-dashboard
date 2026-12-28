@@ -42,7 +42,13 @@ export function ServiceViewById({ serviceId }: { serviceId: string }) {
 const noSubscription = () => () => {};
 const useInBrowser = () => useSyncExternalStore(noSubscription, () => true, () => false);
 
-export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) {
+export function ServiceView({ s, deepPath, background = false, onLoaded }: {
+  s: Service;
+  deepPath?: string;
+  /** loading in advance, never opened so far */
+  background?: boolean;
+  onLoaded?: (id: string) => void;
+}) {
   const { paletteOpen, modalOpen } = usePortal();
   const inBrowser = useInBrowser();
   const c = catColor(s.cat);
@@ -51,7 +57,7 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
   // with no deepPath leaves a kept frame untouched.
   const { frameRef, frameSrc } = useDeepLink(s.scheme, s.host, deepPath);
 
-  const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s);
+  const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s, { background });
   const loaded = embedState === "ok";
   const embedFailed = embedState === "unverified";
 
@@ -119,7 +125,10 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
               // older Safari that predates the `allow` attribute.
               allow="fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write"
               allowFullScreen
-              onLoad={onLoad}
+              onLoad={() => {
+                onLoad();
+                onLoaded?.(s.id);
+              }}
               // onError rarely fires for cross-origin frame blocks, but when it
               // does, resolve immediately instead of waiting out the timeout.
               onError={onError}
