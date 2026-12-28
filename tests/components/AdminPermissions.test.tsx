@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { fireEvent, render, screen, waitFor, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
@@ -67,6 +67,37 @@ describe("AdminPermissions desktop", () => {
     fireEvent.click(radio("Library for Friends", "Write"));
     expect((await screen.findByRole("alert")).textContent).toContain(message);
     expect(radio("Library for Friends", "Read").checked).toBe(true);
+  });
+
+  it("takes back only the failed change while another save is still in flight", async () => {
+    let finish: (r: { ok: true }) => void = () => {};
+    vi.mocked(setSectionLevel)
+      .mockResolvedValueOnce({ ok: false, error: "That group no longer exists." })
+      .mockReturnValueOnce(new Promise((resolve) => (finish = resolve)));
+    render(<AdminPermissions isMobile={false} />);
+    await screen.findByRole("table");
+    fireEvent.click(radio("Library for Friends", "Write"));
+    fireEvent.click(radio("System for Friends", "Read"));
+    await screen.findByRole("alert");
+    expect(radio("Library for Friends", "Read").checked).toBe(true);
+    expect(radio("System for Friends", "Read").checked).toBe(true);
+    finish({ ok: true });
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+  });
+
+  it("ignores a failed read that a later save has made stale", async () => {
+    let failRead: (e: Error) => void = () => {};
+    render(<AdminPermissions isMobile={false} />);
+    await screen.findByRole("table");
+    vi.mocked(getPermissions)
+      .mockReturnValueOnce(new Promise((_, reject) => (failRead = reject)))
+      .mockResolvedValue(data);
+    fireEvent.click(radio("Library for Friends", "Write"));
+    await waitFor(() => expect(getPermissions).toHaveBeenCalledTimes(2));
+    fireEvent.click(radio("System for Friends", "Read"));
+    await waitFor(() => expect(getPermissions).toHaveBeenCalledTimes(3));
+    await act(async () => failRead(new Error("late")));
+    expect(screen.queryByText(/Couldn’t load/)).toBeNull();
   });
 
   it("sets and clears the fallback group", async () => {

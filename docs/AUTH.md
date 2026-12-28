@@ -111,8 +111,8 @@ person's next request or poll; they don't have to sign in again.
   from the file too. Names are trimmed and otherwise kept as typed; a name with spaces or commas
   only matches when the claim is a list (see the matching caveats above).
 - **Which groups count.** The names in the groups claim are compared (exactly, case-sensitively)
-  with the groups AERIE knows: `admins`, `friends`, `guests` and any declared under `groups:` in
-  the config file. Someone in several gets the highest level of each section. A group added after
+  with the groups AERIE knows: `admins`, `friends`, `guests`, any declared under `groups:` in
+  the config file and any added on the Permissions page. Someone in several gets the highest level of each section. A group added after
   the first start has no levels, so `none` everywhere, until you set them.
 - **Fallback group.** Someone in none of those groups gets the levels of the group named in the
   deployment setting `fallbackGroup` (**People in none of these groups** on the Permissions page),

@@ -213,7 +213,11 @@ export function Admin() {
         {tabs.map(([id, desktopLabel, mobileLabel, icon]) => (
           <button
             key={id}
-            onClick={() => setTab(id)}
+            onClick={() => {
+              setTab(id);
+              // Keeps the address in step with the view, so a reload stays on this tab.
+              window.history.replaceState(null, "", `/admin?tab=${id}`);
+            }}
             style={{
               display: "flex",
               alignItems: "center",

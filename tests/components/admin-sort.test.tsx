@@ -295,5 +295,8 @@ describe("Admin — Permissions tab", () => {
     expect(screen.queryByRole("heading", { name: "Who can do what" })).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: /Permissions/ }));
     expect(await screen.findByRole("heading", { name: "Who can do what" })).toBeTruthy();
+    expect(window.location.search).toBe("?tab=permissions");
+    fireEvent.click(screen.getByRole("button", { name: /Operations/ }));
+    expect(window.location.search).toBe("?tab=operations");
   });
 });

@@ -162,6 +162,14 @@ function Groups({ data, onAdd, onRemove }: { data: PermissionsData; onAdd: (name
   );
 }
 
+/** An optimistic edit and how to take back just that edit. */
+type Change = { apply: (d: PermissionsData) => PermissionsData; revert: (d: PermissionsData) => PermissionsData };
+
+const withLevel = (d: PermissionsData, group: string, section: Section, level: Level): PermissionsData => ({
+  ...d,
+  groups: d.groups.map((g) => (g.name === group ? { ...g, levels: { ...g.levels, [section]: level } } : g)),
+});
+
 export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
   const refresh = useRefresh();
   const [data, setData] = useState<PermissionsData | null>(null);
@@ -179,7 +187,7 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
       setData(next);
       setLoadFailed(false);
     } catch {
-      setLoadFailed(true);
+      if (started === version.current) setLoadFailed(true);
     }
   }, []);
 
@@ -188,12 +196,11 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
   }, [load]);
 
   /** Runs one save, shows the reason if it fails, then returns the page to what is stored. */
-  const run = async (action: () => Promise<SaveResult>, optimistic?: (d: PermissionsData) => PermissionsData) => {
-    const before = data;
+  const run = async (action: () => Promise<SaveResult>, change?: Change) => {
     version.current += 1;
     pending.current += 1;
     setError(null);
-    if (optimistic) setData((d) => d && optimistic(d));
+    if (change) setData((d) => d && change.apply(d));
     let result: SaveResult;
     try {
       result = await action();
@@ -203,7 +210,8 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
     pending.current -= 1;
     if (!result.ok) {
       setError(result.error);
-      setData(before);
+      // Only this change: another save may still be in flight.
+      if (change) setData((d) => d && change.revert(d));
     }
     if (pending.current === 0) {
       await load();
@@ -212,11 +220,13 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
     return result.ok;
   };
 
-  const onLevel: OnLevel = (group, section, level) =>
-    void run(
-      () => setSectionLevel(group, section, level),
-      (d) => ({ ...d, groups: d.groups.map((g) => (g.name === group ? { ...g, levels: { ...g.levels, [section]: level } } : g)) }),
-    );
+  const onLevel: OnLevel = (group, section, level) => {
+    const stored = data?.groups.find((g) => g.name === group)?.levels[section] ?? "none";
+    void run(() => setSectionLevel(group, section, level), {
+      apply: (d) => withLevel(d, group, section, level),
+      revert: (d) => withLevel(d, group, section, stored),
+    });
+  };
 
   return (
     <div className={`perm-stack perm${isMobile ? " perm--phone" : ""}`}>
@@ -250,7 +260,11 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
                 value={data.fallbackGroup ?? ""}
                 onChange={(e) => {
                   const next = e.target.value || null;
-                  void run(() => setFallbackGroup(next), (d) => ({ ...d, fallbackGroup: next }));
+                  const stored = data.fallbackGroup;
+                  void run(() => setFallbackGroup(next), {
+                    apply: (d) => ({ ...d, fallbackGroup: next }),
+                    revert: (d) => ({ ...d, fallbackGroup: stored }),
+                  });
                 }}
               >
                 <option value="">Get no access</option>
