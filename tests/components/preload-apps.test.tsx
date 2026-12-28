@@ -220,6 +220,20 @@ describe("loading pinned apps in advance", () => {
     expect(mounted()).toEqual(["c", "b", "a"]);
   });
 
+  it("gives an app opened while it loads in advance the full 15 s from then", () => {
+    const { rerender } = render(<EmbedHost />);
+    wait(PRELOAD_DELAY_MS);
+    wait(IDLE);
+    wait(PRELOAD_TIMEOUT_MS - 1_000);
+    nav.path = "/s/c";
+    rerender(<EmbedHost />);
+    wait(PRELOAD_TIMEOUT_MS - 1);
+    expect(mounted()).toEqual(["c"]);
+    wait(1);
+    wait(IDLE);
+    expect(mounted()).toEqual(["c", "a"]);
+  });
+
   it("shows the iframe that is loading in advance, and leaves it opened afterwards", () => {
     const { rerender } = render(<EmbedHost />);
     wait(PRELOAD_DELAY_MS);

@@ -249,7 +249,7 @@ describe("AccountMenu", () => {
     open();
     const item = screen.getByRole("menuitemcheckbox", { name: "Load pinned apps in advance" });
     expect(item).toHaveAttribute("aria-checked", "false");
-    expect(item).toHaveAccessibleDescription("Every app uses memory.");
+    expect(item).toHaveAccessibleDescription("Only apps set to stay open. Every app uses memory.");
     fireEvent.click(item);
     expect(item).toHaveAttribute("aria-checked", "true");
     expect(localStorage.getItem("aerie.preloadApps")).toBe("1");

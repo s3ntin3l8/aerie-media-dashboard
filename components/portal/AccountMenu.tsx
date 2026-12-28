@@ -106,7 +106,7 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
               <Icon name={preload ? "check_box" : "check_box_outline_blank"} size={18} />
               <span style={{ padding: "6px 0" }}>
                 <span id={`${preloadId}-label`} style={{ display: "block", whiteSpace: "nowrap" }}>Load pinned apps in advance</span>
-                <span id={`${preloadId}-note`} style={{ display: "block", fontSize: 11, color: "var(--on-surface-variant)" }}>Every app uses memory.</span>
+                <span id={`${preloadId}-note`} style={{ display: "block", fontSize: 11, color: "var(--on-surface-variant)", width: 0, minWidth: "100%" }}>Only apps set to stay open. Every app uses memory.</span>
               </span>
             </button>
           )}

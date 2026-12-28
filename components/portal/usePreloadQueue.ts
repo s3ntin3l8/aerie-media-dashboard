@@ -52,8 +52,8 @@ export function usePreloadQueue({
   start: (id: string) => void;
 }): { onLoaded: (id: string) => void } {
   const [warm, setWarm] = useState(false);
-  /** the app the queue is waiting for */
-  const [current, setCurrent] = useState<string | null>(null);
+  /** the app the queue is waiting for; a new object starts its time limit over */
+  const [current, setCurrent] = useState<{ id: string } | null>(null);
   /** bumped when a condition may have changed */
   const [wake, setWake] = useState(0);
   const loaded = useRef(new Set<string>());
@@ -88,7 +88,7 @@ export function usePreloadQueue({
 
   // The opened app moves to the front.
   useEffect(() => {
-    if (openId && latest.current.pinned.includes(openId) && !loaded.current.has(openId)) setCurrent(openId);
+    if (openId && latest.current.pinned.includes(openId) && !loaded.current.has(openId)) setCurrent({ id: openId });
   }, [openId]);
 
   useEffect(() => {
@@ -104,13 +104,13 @@ export function usePreloadQueue({
       const id = latest.current.waiting[0];
       if (!id || !allowed()) return;
       latest.current.start(id);
-      setCurrent(id);
+      setCurrent({ id });
     });
   }, [enabled, warm, current, waitingKey, wake]);
 
   const onLoaded = useCallback((id: string) => {
     loaded.current.add(id);
-    setCurrent((c) => (c === id ? null : c));
+    setCurrent((c) => (c?.id === id ? null : c));
   }, []);
 
   return { onLoaded };
