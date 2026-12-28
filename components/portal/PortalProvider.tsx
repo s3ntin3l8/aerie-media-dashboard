@@ -4,7 +4,7 @@
 // keyboard shortcuts). Real role comes from auth later; the
 // admin "preview as member" toggle flips it client-side.
 // ============================================================
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -19,7 +19,7 @@ interface PortalState {
   theme: Theme;
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
-  /** the signed-in user (real session or dev mock) */
+  /** the signed-in user, with the role and levels of the newest server answer */
   user: AppUser;
   /** true when real OIDC is configured (vs. local-credentials mode) */
   oidc: boolean;
@@ -77,6 +77,8 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // An unchanged answer keeps the old object, so a poll doesn't re-render the whole shell.
   const reportAccess = useCallback((next: ViewerAccess) => setAccess((prev) => (sameAccess(prev, next) ? prev : next)), []);
   const realRole = access.role;
+  // One answer for every reader: `user.role` must never lag behind `realRole`.
+  const currentUser = useMemo<AppUser>(() => ({ ...user, role: access.role, levels: access.levels }), [user, access]);
   // SSR-safe default; the persisted theme is adopted on mount (see effect below), so the first
   // client render matches the server and the Rail's theme toggle doesn't hydrate-mismatch (React
   // #418). The inline pre-paint script (app/layout.tsx) owns the real <html> class, so no flash.
@@ -224,7 +226,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );

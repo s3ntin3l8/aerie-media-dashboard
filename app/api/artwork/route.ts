@@ -131,15 +131,16 @@ export async function GET(req: NextRequest) {
   const size: Size = sizeParam === "small" || sizeParam === "original" ? sizeParam : "medium";
   if (!svc || !ref) return new NextResponse("missing svc/ref", { status: 400 });
 
-  // A service the person may not see answers like one that doesn't exist. An alias is let through:
-  // titles from a hidden service stay in the data, and their pictures are linked that way.
+  // A service that is hidden from the person or switched off answers like one that doesn't exist.
+  // An alias is let through: titles from a hidden service stay in the data, and their pictures
+  // are linked that way.
   if (session.user.role !== "admin" && !isAlias(tag)) {
     const [sees, configs] = await Promise.all([
       getServiceAccess({ role: "user", groups: session.user.groups ?? [] }),
       getServiceConfigs(),
     ]);
     const config = configs.find((c) => c.id === svc);
-    if (!config || !sees(config)) return new NextResponse("unknown service", { status: 404 });
+    if (!config?.active || !sees(config)) return new NextResponse("unknown service", { status: 404 });
   }
 
   const creds = await getServiceCredentials(svc);

@@ -3,13 +3,13 @@ import type { NextRequest } from "next/server";
 
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceSecret: vi.fn(), getServiceCredentials: vi.fn(),
-  getServiceConfigs: vi.fn(async () => ["tautulli", "jellyfin", "overseerr", "sonarr", "radarr"].map((id) => ({ id, cat: "stream" }))),
+  getServiceConfigs: vi.fn(async () => ["tautulli", "jellyfin", "overseerr", "sonarr", "radarr"].map((id) => ({ id, cat: "stream", active: true }))),
 }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
 import { GET } from "@/app/api/artwork/route";
-import { getServiceCredentials, getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials, getServiceSecret } from "@/lib/integrations/registry";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { auth } from "@/auth";
 
@@ -140,6 +140,13 @@ describe("GET /api/artwork for a service hidden from the person", () => {
     expect(getServiceAccess).toHaveBeenCalledWith({ role: "user", groups: ["friends"] });
     expect([hidden.status, await hidden.text()]).toEqual([404, "unknown service"]);
     expect([unknown.status, await unknown.text()]).toEqual([404, "unknown service"]);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("answers the same for a service that is switched off", async () => {
+    vi.mocked(getServiceConfigs).mockResolvedValueOnce([{ id: "radarr", cat: "stream", active: false }] as never);
+    const res = await get("radarr", cover);
+    expect([res.status, await res.text()]).toEqual([404, "unknown service"]);
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
