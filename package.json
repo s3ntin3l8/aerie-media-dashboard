@@ -52,7 +52,7 @@
     "husky": "^9.1.7",
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
-    "playwright": "~1.65.2",
+    "playwright": "~1.66.1",
     "tsx": "^4.23.15",
     "typescript": "^5",
     "vitest": "^5.1.1"
