@@ -7,11 +7,13 @@ import React from "react";
 // this test exists specifically to drive that coverage.
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
+const who = vi.hoisted(() => ({ levels: undefined as unknown }));
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({
+    levels: who.levels,
     paletteOpen: false, modalOpen: false, favorites: [],
     toggleFavorite: vi.fn(), user: { name: "tester", email: "t@e" }, oidc: true,
   }),
@@ -26,6 +28,8 @@ vi.mock("@/components/hooks/useEmbedProbe", () => ({
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
 
 import { ServiceView } from "@/components/views/Launcher";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 
 const svc = {
   id: "sonarr", name: "Sonarr", cat: "automation", icon: "dns",
@@ -33,7 +37,7 @@ const svc = {
   keepAlive: false, version: "1", status: "up", uptime: 100, ms: 1, beats: [], note: "",
 } as never;
 
-beforeEach(() => { push.mockClear(); });
+beforeEach(() => { push.mockClear(); who.levels = ADMIN_LEVELS; });
 
 describe("ServiceView — back navigation", () => {
   it("back button navigates to /status", () => {
@@ -41,5 +45,13 @@ describe("ServiceView — back navigation", () => {
     // The back button renders "<arrow_back> Services" — click it.
     fireEvent.click(screen.getByText("Services"));
     expect(push).toHaveBeenCalledWith("/status");
+  });
+
+  it("leads back to Discover for someone who can't open Services", () => {
+    who.levels = DEFAULT_SECTION_LEVELS.friends;
+    render(<ServiceView s={svc} />);
+    expect(screen.queryByText("Services")).toBeNull();
+    fireEvent.click(screen.getByText("Discover"));
+    expect(push).toHaveBeenCalledWith("/");
   });
 });

@@ -9,7 +9,7 @@ import { useRouter, usePathname } from "next/navigation";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
-import { NAV_ITEMS } from "@/lib/nav";
+import { destinationsFor } from "@/lib/nav";
 
 type Theme = "dark" | "light";
 
@@ -38,7 +38,7 @@ interface PortalState {
   toggleFavorite: (id: string) => void;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
-  /** ids of keep-alive embeds currently mounted/live in EmbedHost (desktop only; [] on mobile) */
+  /** ids of keep-alive embeds currently mounted/live in EmbedHost (phones add none, but keep those already mounted) */
   keptAliveIds: string[];
   /** EmbedHost writes the live keep-alive set here so the rail / status / launcher can read it */
   setKeptAliveIds: React.Dispatch<React.SetStateAction<string[]>>;
@@ -57,11 +57,6 @@ export function usePortal(): PortalState {
   if (!v) throw new Error("usePortal must be used within <PortalProvider>");
   return v;
 }
-
-// Derive g-key → href map from the canonical NAV_ITEMS config.
-const NAV: Record<string, string> = Object.fromEntries(
-  NAV_ITEMS.filter((item) => item.gKey).map((item) => [item.gKey!, item.href])
-);
 
 export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
   const router = useRouter();
@@ -132,6 +127,11 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [pathname]);
 
   const levels = realRole === "admin" && role === "user" ? (previewLevels ?? NO_LEVELS) : user.levels;
+  // Same ref mirror for what the g-key shortcuts may open.
+  const destinationsRef = useRef(destinationsFor(levels, role));
+  useEffect(() => {
+    destinationsRef.current = destinationsFor(levels, role);
+  }, [levels, role]);
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
   // Only a real admin may preview the member experience; members can't elevate.
   const toggleRole = () => {
@@ -180,7 +180,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
       if (gPending) {
         gPending = false;
         clearTimeout(gT);
-        const dest = NAV[e.key];
+        const dest = destinationsRef.current.find((d) => d.gKey === e.key)?.href;
         if (dest) {
           router.push(dest);
           return;

@@ -1,0 +1,30 @@
+"use client";
+// ============================================================
+// AERIE — what the shell's bars show for this person
+// ============================================================
+import { useData } from "@/components/portal/DataProvider";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { navItemsFor, type NavItem } from "@/lib/nav";
+import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
+import type { Service } from "@/lib/types";
+
+/** The sections this person can open, each with the number waiting on it. */
+export function useNavSections(): (NavItem & { badge: number })[] {
+  const { levels = NO_LEVELS } = usePortal();
+  const { requests } = useData();
+  const pending = atLeast(levels, "approvals", "read") ? requests.filter((r) => r.status === "pending").length : 0;
+  return navItemsFor(levels).map((item) => ({ ...item, badge: item.id === "requests" ? pending : 0 }));
+}
+
+/** The apps in the left rail: the pinned ones and the last opened one.
+ *  With nothing pinned there is no rail, and the top bar offers all apps instead. */
+export function useRailApps(): { pinned: Service[]; recent: Service | null; hasRail: boolean } {
+  const { favorites, lastOpened } = usePortal();
+  const visible = useVisibleServices("bare");
+  const pinned = favorites
+    .map((id) => visible.find((s) => s.id === id))
+    .filter((s): s is Service => s != null);
+  const recent = lastOpened && !favorites.includes(lastOpened) ? (visible.find((s) => s.id === lastOpened) ?? null) : null;
+  return { pinned, recent, hasRail: pinned.length > 0 };
+}

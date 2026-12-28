@@ -8,11 +8,12 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { catColor } from "@/lib/categories";
+import { canOpen } from "@/lib/nav";
 import type { Service } from "@/lib/types";
 
 export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => void }) {
   const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s);
-  const { paletteOpen, modalOpen, favorites, toggleFavorite } = usePortal();
+  const { paletteOpen, modalOpen, favorites, toggleFavorite, levels } = usePortal();
   const { nowPlaying = [] } = useData();
   const pinned = favorites.includes(s.id);
   const monitored = s.status !== "unknown";
@@ -53,7 +54,7 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
         className="aerie-app-bar"
         style={{
           flexShrink: 0,
-          paddingLeft: 6, paddingRight: 12, paddingBottom: 8, paddingTop: 8,
+          paddingLeft: 6, paddingRight: 12, paddingBottom: 8, paddingTop: "calc(8px + env(safe-area-inset-top, 0px))",
           display: "flex", alignItems: "center", gap: 10,
           background: "color-mix(in srgb, var(--background) 86%, transparent)",
           backdropFilter: "blur(10px)", WebkitBackdropFilter: "blur(10px)",
@@ -63,7 +64,7 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
       >
         <button
           onClick={onClose}
-          aria-label="Back to services"
+          aria-label={canOpen("/status", levels) ? "Back to services" : "Back to Discover"}
           style={{ width: 40, height: 40, borderRadius: 11, border: "none", background: "transparent", cursor: "pointer", display: "flex", alignItems: "center", justifyContent: "center", color: "var(--on-surface)" }}
         >
           <Icon name="arrow_back" size={22} />
@@ -110,7 +111,7 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
       {/* Live now-playing for this service (Plex/Jellyfin/ABS) — own strip so it's visible on mobile. */}
       {sessions.length > 0 && (
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", padding: "6px 10px", borderBottom: "1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent)", background: "color-mix(in srgb, var(--surface-container) 50%, transparent)" }}>
-          <NowPlayingChip sessions={sessions} accent={npAccent} compact />
+          <NowPlayingChip sessions={sessions} accent={npAccent} compact linked={canOpen("/streams", levels)} />
         </div>
       )}
 

@@ -4,13 +4,14 @@
 // ------------------------------------------------------------
 // Keeps the iframes of admin-flagged keep-alive services mounted across route
 // changes so switching between services preserves their in-app state instead of
-// reloading. Mounted ONCE in the persistent desktop shell (MobileShell's <main>),
-// above the route `children`, so the iframe DOM nodes are never remounted — only
+// reloading. Mounted ONCE in the persistent shell (MobileShell's <main>), for
+// desktop and phone alike, beside the route `children`, so the iframe DOM nodes are never remounted — only
 // their visibility toggles via `display:none` (which keeps the document, timers
 // and sockets alive in every major browser; remount/reparent would reload).
 //
 // Lazy: a service's iframe mounts the first time it's opened, then stays alive.
-// Desktop only — mobile uses a separate render path (MobilePortal).
+// Phones don't open new embeds here yet (they use MobileServiceView), but one that is
+// already mounted stays, and is shown, so crossing the breakpoint never reloads it.
 // ============================================================
 import React, { useEffect } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
@@ -19,7 +20,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { ServiceView } from "@/components/views/Launcher";
 import { serviceIdFromPath, nextMountedIds } from "@/lib/embed/keepAlive";
 
-export function EmbedHost() {
+export function EmbedHost({ phone = false }: { phone?: boolean }) {
   // `services` is active-only (DataProvider chokepoint) and now carries `keepAlive`.
   const { services } = useData();
   const pathname = usePathname();
@@ -30,7 +31,6 @@ export function EmbedHost() {
 
   // Services whose embeds should persist: embeddable + admin-flagged keep-alive.
   const keepAlive = services.filter((s) => s.embeddable && s.keepAlive);
-  const activeId = pathId && keepAlive.some((s) => s.id === pathId) ? pathId : null;
 
   // Lazy mount: an embed is added the first time it's opened, then kept. Prune ids that are no
   // longer keep-alive (flag turned off, service deactivated/deleted) so they tear down + reload next time.
@@ -39,10 +39,13 @@ export function EmbedHost() {
   // State is lifted into PortalProvider (`keptAliveIds`) so the rail / status / launcher can reflect
   // which embeds are live right now; EmbedHost remains the sole writer.
   const { keptAliveIds: mountedIds, setKeptAliveIds: setMountedIds } = usePortal();
+  // The embed to open: none on a phone unless it is already mounted.
+  const openId = !phone || (pathId && mountedIds.includes(pathId)) ? pathId : null;
+  const activeId = openId && keepAlive.some((s) => s.id === openId) ? openId : null;
   useEffect(() => {
     const keepIds = services.filter((s) => s.embeddable && s.keepAlive).map((s) => s.id);
-    setMountedIds((prev) => nextMountedIds(prev, keepIds, pathId));
-  }, [pathId, services, setMountedIds]);
+    setMountedIds((prev) => nextMountedIds(prev, keepIds, openId));
+  }, [openId, services, setMountedIds]);
 
   // Render the active embed on the SAME render it's first opened (the effect just persists it to
   // state) — avoids a one-frame blank before the iframe mounts.

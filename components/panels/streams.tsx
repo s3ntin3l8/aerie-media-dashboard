@@ -125,7 +125,7 @@ export function NowPlayingPanel({ role, big, onAll, fill, source, onSelect }: { 
       accent="var(--primary)"
       live={visible.length > 0}
       count={role === "admin" ? `${visible.length} active` : undefined}
-      action={role === "admin" ? <SeeAll onClick={onAll} /> : undefined}
+      action={role === "admin" && onAll ? <SeeAll onClick={onAll} /> : undefined}
     >
       {visible.length === 0 ? (
         <Empty art icon="play_disabled" line="Nothing playing" sub="Your active stream will appear here." />

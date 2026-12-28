@@ -25,6 +25,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Draw under the notch and home indicator, so env(safe-area-inset-*) reports them.
+  viewportFit: "cover",
   // Matches the dark-theme surface (--background) so the address bar and PWA
   // status/title bar blend into the app.
   themeColor: "#0b1326",

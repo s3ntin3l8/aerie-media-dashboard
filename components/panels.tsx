@@ -566,7 +566,7 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
       title="System Status"
       icon="favorite"
       accent="var(--originator-own)"
-      action={<SeeAll onClick={onAll} />}
+      action={onAll ? <SeeAll onClick={onAll} /> : undefined}
       count={
         <span style={{ display: "inline-flex", gap: 8 }}>
           <span style={{ color: "var(--originator-own)" }}>{up} up</span>
@@ -622,7 +622,7 @@ export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, 
       icon={adminMode ? "inbox" : "bookmark_added"}
       accent="var(--originator-court)"
       count={adminMode ? `${queue.length} pending` : undefined}
-      action={<SeeAll onClick={onAll} />}
+      action={onAll ? <SeeAll onClick={onAll} /> : undefined}
     >
       {!adminMode && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", borderBottom: "1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent)" }}>

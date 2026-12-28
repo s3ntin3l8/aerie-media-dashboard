@@ -1,13 +1,14 @@
 // ============================================================
 // AERIE — unified navigation config (single source of truth)
 // ------------------------------------------------------------
-// Three places used to each define their own nav items:
-//   • components/portal/Rail.tsx      (desktop left rail)
-//   • components/portal/PortalProvider.tsx  (g-key shortcuts)
-//   • components/portal/CommandPalette.tsx  (⌘K nav section)
-//   • components/mobile/MobileNav.tsx       (mobile bottom bar)
-// They all derive from this array now.
+// The top bar, the phone's bottom bar, the g-key shortcuts and the
+// ⌘K palette all derive from this list, and the client-side "can this
+// person open that path" check reads the same requirements. Pure and
+// client-safe: it only decides what to show — the pages check again on
+// the server (lib/auth/pageGuard.ts).
 // ============================================================
+import { atLeast, NO_LEVELS, type Level, type Section, type SectionLevels } from "@/lib/auth/sections";
+import type { Role } from "@/lib/types";
 
 export interface NavItem {
   /** Stable id used to key renderers and identify active state. */
@@ -23,71 +24,78 @@ export interface NavItem {
    * Undefined = no keyboard shortcut.
    */
   gKey?: string;
-  /**
-   * When true, the item is only rendered for users with the "admin" role.
-   * Non-admins must never see or navigate to these routes.
-   */
-  adminOnly?: boolean;
-  /**
-   * When true, the item only appears in the mobile bottom nav, not the
-   * desktop rail or command palette. (Currently unused — kept as a hook for
-   * mobile-specific destinations.)
-   */
-  mobileOnly?: boolean;
+  /** The section level needed to open the page. Undefined = everyone signed in. */
+  requires?: { section: Section; level: Level };
   /** Returns true when the current pathname should make this item active. */
   isActive: (pathname: string) => boolean;
 }
 
+/** True for `base` itself and anything below it. */
+const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+// Library (`library` read), Downloads (`downloads` read) and System (`system` write) join
+// when their pages exist. Until then Services and Streams stay reachable for `system` write.
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "home",
     href: "/",
-    icon: "dashboard",
-    label: "Dashboard",
+    icon: "explore",
+    label: "Discover",
     gKey: "h",
     isActive: (p) => p === "/",
+  },
+  {
+    id: "requests",
+    href: "/requests",
+    icon: "bookmark",
+    label: "Requests",
+    gKey: "r",
+    requires: { section: "requests", level: "read" },
+    isActive: (p) => under(p, "/requests"),
+  },
+  {
+    id: "status",
+    href: "/status",
+    icon: "monitor_heart",
+    label: "Services",
+    gKey: "s",
+    requires: { section: "system", level: "write" },
+    // /services server-redirects to /status; kept for client-side transitions.
+    isActive: (p) => under(p, "/status") || p === "/services",
   },
   {
     id: "streams",
     href: "/streams",
     icon: "play_circle",
     label: "Streams",
-    isActive: (p) => p === "/streams" || p.startsWith("/streams/"),
-  },
-  {
-    id: "status",
-    href: "/status",
-    icon: "apps",
-    label: "Services",
-    gKey: "s",
-    // Also active on /s/* (individual service embed) and the legacy /services path
-    // (which server-redirects to /status, but kept here for client-side transitions).
-    isActive: (p) => p.startsWith("/status") || p.startsWith("/s/") || p === "/services",
-  },
-  {
-    id: "requests",
-    href: "/requests",
-    icon: "bookmark_added",
-    label: "My Requests",
-    gKey: "r",
-    isActive: (p) => p.startsWith("/requests"),
-  },
-  {
-    id: "admin",
-    href: "/admin",
-    icon: "tune",
-    label: "Admin",
-    gKey: "a",
-    adminOnly: true,
-    isActive: (p) => p.startsWith("/admin"),
+    requires: { section: "system", level: "write" },
+    isActive: (p) => under(p, "/streams"),
   },
 ];
 
-/** Items shown in the desktop rail (excludes mobileOnly). */
-export const RAIL_NAV_ITEMS = NAV_ITEMS.filter((item) => !item.mobileOnly);
+/** Admin settings: not a section, shown to admins only. */
+export const SETTINGS_ITEM: NavItem = {
+  id: "admin",
+  href: "/admin",
+  icon: "tune",
+  label: "Settings",
+  gKey: "a",
+  isActive: (p) => under(p, "/admin"),
+};
 
-/** Items shown in the mobile bottom tab bar (excludes adminOnly). */
-export const MOBILE_NAV_ITEMS = NAV_ITEMS.filter((item) => !item.adminOnly);
+/** The sections this person can open, in navigation order. */
+export function navItemsFor(levels: Readonly<SectionLevels> = NO_LEVELS): NavItem[] {
+  return NAV_ITEMS.filter((item) => !item.requires || atLeast(levels, item.requires.section, item.requires.level));
+}
 
-/** Items shown in the command palette (excludes mobileOnly). */
-export const PALETTE_NAV_ITEMS = NAV_ITEMS.filter((item) => !item.mobileOnly);
+/** Sections plus Settings for admins — what shortcuts and the palette offer. */
+export function destinationsFor(levels: Readonly<SectionLevels> | undefined, role: Role): NavItem[] {
+  const sections = navItemsFor(levels);
+  return role === "admin" ? [...sections, SETTINGS_ITEM] : sections;
+}
+
+/** False when `pathname` belongs to a section this person may not open. */
+export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_LEVELS): boolean {
+  const item = NAV_ITEMS.find((i) => i.isActive(pathname));
+  return !item?.requires || atLeast(levels, item.requires.section, item.requires.level);
+}

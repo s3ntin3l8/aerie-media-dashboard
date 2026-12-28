@@ -11,11 +11,12 @@ import { scrubForMember } from "@/lib/data/scrub";
 import { getFavorites, getDashboards } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
 import { authConfigured } from "@/lib/env";
+import "@/styles/shell.css";
 
 // Session + live data are request-scoped; never prerender the shell.
 export const dynamic = "force-dynamic";
 
-// The authenticated portal shell: fixed left rail + scrolling main + ⌘K palette.
+// The authenticated portal shell: top bar (bottom bar on phones), app rail, main and ⌘K palette.
 // The signed-in user (real OIDC session, or a dev-mode admin mock) drives RBAC;
 // DataProvider seeds the live snapshot and keeps it fresh by polling.
 export default async function PortalLayout({ children }: { children: React.ReactNode }) {
