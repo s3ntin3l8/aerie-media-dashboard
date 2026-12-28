@@ -11,6 +11,7 @@ vi.mock("next/server", () => ({
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 
 import { auth } from "@/auth";
 import { getSnapshot } from "@/lib/data/snapshot";

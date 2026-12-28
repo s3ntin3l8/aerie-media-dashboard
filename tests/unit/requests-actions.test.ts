@@ -2,10 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Server actions orchestrate the clients + registry; mock the heavy/server-only deps
 // so we can test the orchestration logic (id/secret gating, movie vs series, resolve).
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceConfigs: vi.fn(async () => []), getServiceSecret: vi.fn() }));
 vi.mock("@/lib/integrations/clients", () => ({
   radarrMovieMeta: vi.fn(),
   sonarrSeriesMeta: vi.fn(),

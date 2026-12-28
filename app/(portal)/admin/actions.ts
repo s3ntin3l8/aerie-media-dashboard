@@ -2,6 +2,8 @@
 // ============================================================
 // AERIE — admin mutations (server actions). Admin-guarded.
 // ============================================================
+import { getSessionUser } from "@/lib/session";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
@@ -235,7 +237,9 @@ export async function restartServiceContainer(serviceId: string): Promise<void> 
 async function restartContainer(serviceId: string): Promise<void> {
   const configs = await getServiceConfigs();
   const target = configs.find((c) => c.id === serviceId);
-  if (!target) throw new Error("Service not found");
+  // `system` write restarts only what the person can see; a hidden service answers like an unknown one.
+  const sees = await getServiceAccess(await getSessionUser());
+  if (!target || !sees(target)) throw new Error("Service not found");
   // Default the container name to the service id — the common compose convention — so a service
   // whose container matches its slug is restartable with zero per-service config.
   const wantName = target.containerName?.trim() || target.id;

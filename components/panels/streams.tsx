@@ -24,6 +24,7 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { StreamQuality, StreamClient, StreamNetwork, StreamMeta, StreamTech, StreamAvatar } from "@/components/streams/StreamDetail";
 import { PanelShell, Empty, SeeAll, fmtTime } from "@/components/panels";
+import { isAlias, sourceFromAlias } from "@/lib/sourceAlias";
 
 // ── NOW PLAYING ───────────────────────────────────────────
 
@@ -34,7 +35,7 @@ function StreamRow({ s, i, big, showPerson, allServices, users, onSelect }: { s:
   const svc = allServices.find((x) => x.id === s.src);
   const c = catColor("stream");
   const u = users.find((x) => x.id === s.user);
-  const accent = s.src === "plex" ? "var(--originator-third-party)" : "var(--primary)";
+  const accent = sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
   // "0" bitrate / "—" codec mean the source doesn't report them (e.g. Audiobookshelf):
   // show only what's real, falling back to the audio codec for audio-only sessions.
   const rateCodec = [s.bitrate !== "0" ? `${s.bitrate} Mbps` : null, s.codec !== "—" ? s.codec : s.audioCodec].filter(Boolean).join(" · ");
@@ -103,7 +104,7 @@ function StreamRow({ s, i, big, showPerson, allServices, users, onSelect }: { s:
               </span>
             )}
             {svc ? <ServiceLogo service={svc} size={14} radius={3} /> : <Icon name="play_circle" size={12} color={catColor("stream")} />}
-            {svc?.name ?? s.src}
+            {svc?.name ?? (isAlias(s.src) ? "" : s.src)}
           </span>
         </div>
       </div>
@@ -116,7 +117,7 @@ export function NowPlayingPanel({ big, onAll, fill, source, onSelect }: { role: 
   const { user, levels } = usePortal();
   const everyone = atLeast(levels, "streams", "read");
   // Per-widget source pick: filter by the media server tag (src) when set; Auto = all.
-  const sourced = source ? nowPlaying.filter((s) => s.src === source) : nowPlaying;
+  const sourced = source ? nowPlaying.filter((s) => sourceFromAlias(s.src) === sourceFromAlias(source)) : nowPlaying;
   // NOTE: NowPlaying uses Plex/Jellyfin identity, not portal ids — this filter is a
   // placeholder until that identity is linked (see plan "Out of scope"). Currently
   // matches nothing without `streams` read, same as before.
@@ -218,7 +219,7 @@ export function StreamCard({ s, showPerson, allServices, users }: { s: import("@
   const svc = allServices.find((x) => x.id === s.src);
   const c = catColor("stream");
   const u = users.find((x) => x.id === s.user);
-  const accent = s.src === "plex" ? "var(--originator-third-party)" : "var(--primary)";
+  const accent = sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
   const hasBg = Boolean(s.backdrop);
   // Audio sessions (audiobooks, podcasts, music) carry far fewer facts than video
   // streams, so they get a compact variant: square cover, one condensed footer row.
@@ -256,7 +257,7 @@ export function StreamCard({ s, showPerson, allServices, users }: { s: import("@
   const serviceTag = (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--on-surface-variant)", flexShrink: 0 }}>
       {svc ? <ServiceLogo service={svc} size={15} radius={3} /> : <Icon name="play_circle" size={13} color={c} />}
-      {svc?.name ?? s.src}
+      {svc?.name ?? (isAlias(s.src) ? "" : s.src)}
     </span>
   );
 

@@ -12,9 +12,9 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { atLeast } from "@/lib/auth/sections";
 import { useStacked, useNaturalHeight } from "@/components/portal/StackedContext";
-import { isVisible } from "@/lib/visibility";
 import { resolveBySource } from "@/lib/widgets/capabilities";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { sourceFromAlias } from "@/lib/sourceAlias";
 import { usePagination } from "@/components/hooks/usePagination";
 import { fmtTime } from "@/lib/time";
 import { fmtBytes } from "@/lib/format";
@@ -499,12 +499,12 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
 }
 
 export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service) => void; onAll?: () => void; fill?: boolean }) {
-  const { services, visibility } = useData();
-  const { role, levels } = usePortal();
+  const visible = useVisibleServices("bare");
+  const { levels } = usePortal();
   const health = atLeast(levels, "system", "read");
   const stacked = useStacked();
   const natural = useNaturalHeight();
-  const list = services.filter((s) => s.central && isVisible(s, role, visibility));
+  const list = visible.filter((s) => s.central);
   // In the modular grid (fill) a tile is absolutely positioned, so returning null
   // would leave an empty hole — render a graceful empty card instead.
   if (list.length === 0)
@@ -952,6 +952,12 @@ function QueueSourceToggle({
   );
 }
 
+/** Queue and history rows: the icon of the source, hidden (aliased) ones too. */
+function sourceIcon(tag: string): string {
+  const icons: Record<string, string> = { radarr: "movie", nzbget: "download", listenarr: "headphones", qbittorrent: "downloading" };
+  return icons[sourceFromAlias(tag)] ?? "live_tv";
+}
+
 export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limit?: number; dense?: boolean; title?: string } = {}) {
   const { queue, queueSource, arrQueueConfigured, nzbgetConfigured, nzbgetStatus, qbittorrentConfigured, qbittorrent } = useData();
   const natural = useNaturalHeight();
@@ -995,7 +1001,7 @@ export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limi
         {slice.map((q, i) => (
           <div key={q.id} style={{ padding: rowPadding, borderTop: listDivider(i) }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 7 }}>
-              <Icon name={q.svc === "radarr" ? "movie" : q.svc === "nzbget" ? "download" : q.svc === "listenarr" ? "headphones" : q.svc === "qbittorrent" ? "downloading" : "live_tv"} size={14} color="var(--originator-third-party)" />
+              <Icon name={sourceIcon(q.svc)} size={14} color="var(--originator-third-party)" />
               <span style={{ fontSize: 12, fontWeight: 600, color: "var(--on-surface)", flex: 1, ...TRUNCATE }}>{q.title}</span>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>{q.speed}</span>
             </div>
@@ -1180,7 +1186,7 @@ export function DownloadsPanel({ fill, limit, dense, title }: { fill?: boolean; 
       <div ref={fitRef} style={{ display: "flex", flexDirection: "column", ...(fill && !natural ? { height: "100%", overflow: "hidden" } : {}) }}>
         {slice.map((d, i) => (
           <div key={d.id} style={{ display: "flex", alignItems: "center", gap: 9, padding: rowPadding, borderTop: listDivider(i) }}>
-            <Icon name={d.svc === "radarr" ? "movie" : d.svc === "listenarr" ? "headphones" : d.svc === "qbittorrent" ? "downloading" : "live_tv"} size={14} color="var(--originator-third-party)" />
+            <Icon name={sourceIcon(d.svc)} size={14} color="var(--originator-third-party)" />
             <span style={{ fontSize: 12, color: "var(--on-surface)", flex: 1, ...TRUNCATE }}>{d.title}</span>
             <Pill tone={d.event === "imported" ? "originator-own" : "on-surface-variant"}>{d.event}</Pill>
             <span suppressHydrationWarning style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", minWidth: 52, textAlign: "right" }}>{timeAgo(d.when)}</span>

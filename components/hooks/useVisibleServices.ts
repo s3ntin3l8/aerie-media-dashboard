@@ -14,9 +14,12 @@
 //                prometheus/beszel stay visible in the status list
 //                since they're monitored services. Admins bypass.
 //
-//   "bare"     — only the isVisible visibility-matrix check
-//                (Rail favorites, Rail recent slot).
-//                Admins bypass automatically via isVisible.
+//   "bare"     — only the visibility rules (rail, central
+//                services, the phone's service view).
+//
+// Members receive a list the server already filtered (and no
+// rules). Only an admin previewing as a member holds everything,
+// so only then are the rules applied here, as the group "friends".
 // ============================================================
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -32,25 +35,18 @@ export type VisibilityMode = "launcher" | "status" | "bare";
  */
 export function useVisibleServices(mode: VisibilityMode): Service[] {
   const { services, visibility } = useData();
-  const { role } = usePortal();
+  const { role, user } = usePortal();
 
-  if (mode === "bare") {
-    return services.filter((s) => isVisible(s, role, visibility));
-  }
+  const previewing = user?.role === "admin" && role !== "admin";
+  const visible = previewing
+    ? services.filter((s) => isVisible(s, { role, groups: ["friends"] }, visibility))
+    : services;
 
-  if (role === "admin") return services;
+  if (mode === "bare" || role === "admin") return visible;
 
-  if (mode === "launcher") {
-    // Exclude infra category, exclude the metrics-only sources (prometheus,
-    // beszel) by id, then apply the visibility matrix (opt-out per group).
-    return services.filter(
-      (s) => s.cat !== "infra" && s.id !== "prometheus" && s.id !== "beszel" && isVisible(s, role, visibility)
-    );
-  }
-
-  // mode === "status": exclude infra category; prometheus stays visible
-  // (it's a monitored service in the health list even if not launchable).
-  return services.filter(
-    (s) => s.cat !== "infra" && isVisible(s, role, visibility)
+  // Exclude the infra category; the launcher also drops the metrics-only sources
+  // (prometheus, beszel), which the status list still shows.
+  return visible.filter(
+    (s) => s.cat !== "infra" && (mode === "status" || (s.id !== "prometheus" && s.id !== "beszel"))
   );
 }

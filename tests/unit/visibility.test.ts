@@ -29,36 +29,36 @@ describe("defaultVisibleToMembers", () => {
 });
 
 describe("isVisible", () => {
+  const friend = { role: "user" as const, groups: ["friends"] };
+  const both = { role: "user" as const, groups: ["friends", "family"] };
+  const infra = { id: "svc1", cat: "infra" as const };
+  const stream = { id: "svc1", cat: "stream" as const };
+
   it("always returns true for admin role", () => {
-    expect(isVisible({ id: "svc1", cat: "infra" }, "admin", [makeRow("svc1", "friends", false)])).toBe(true);
+    expect(isVisible(infra, { role: "admin", groups: [] }, [makeRow("svc1", "friends", false)])).toBe(true);
   });
 
-  it("returns true for stream services with no visibility rules", () => {
-    expect(isVisible({ id: "plex", cat: "stream" }, "user", [])).toBe(true);
+  it("follows the category default for a group without a rule", () => {
+    expect(isVisible({ id: "plex", cat: "stream" }, friend, [])).toBe(true);
+    expect(isVisible({ id: "gatus", cat: "infra" }, friend, [])).toBe(false);
+    expect(isVisible(infra, friend, [makeRow("other-svc", "friends", true)])).toBe(false);
   });
 
-  it("returns false for infra services with no visibility rules", () => {
-    expect(isVisible({ id: "gatus", cat: "infra" }, "user", [])).toBe(false);
+  it("uses the group's own rule, not the one of another group", () => {
+    expect(isVisible(infra, friend, [makeRow("svc1", "friends", true)])).toBe(true);
+    expect(isVisible(stream, friend, [makeRow("svc1", "friends", false)])).toBe(false);
+    expect(isVisible(stream, friend, [makeRow("svc1", "family", false)])).toBe(true);
+    expect(isVisible(infra, friend, [makeRow("svc1", "family", true)])).toBe(false);
   });
 
-  it("returns true when visible=true rule exists", () => {
-    const rules = [makeRow("svc1", "friends", true)];
-    expect(isVisible({ id: "svc1", cat: "infra" }, "user", rules)).toBe(true);
+  it("shows a service if any of the person's groups may see it", () => {
+    expect(isVisible(infra, both, [makeRow("svc1", "friends", false), makeRow("svc1", "family", true)])).toBe(true);
+    expect(isVisible(stream, both, [makeRow("svc1", "friends", false), makeRow("svc1", "family", false)])).toBe(false);
+    // One group hides it, the other has no rule: its default (visible) counts.
+    expect(isVisible(stream, both, [makeRow("svc1", "friends", false)])).toBe(true);
   });
 
-  it("returns false when visible=false rule exists", () => {
-    const rules = [makeRow("svc1", "friends", false)];
-    expect(isVisible({ id: "svc1", cat: "stream" }, "user", rules)).toBe(false);
-  });
-
-  it("defaults to category visibility when no rule matches the service", () => {
-    const rules = [makeRow("other-svc", "friends", false)];
-    expect(isVisible({ id: "svc1", cat: "stream" }, "user", rules)).toBe(true);
-    expect(isVisible({ id: "svc1", cat: "infra" }, "user", rules)).toBe(false);
-  });
-
-  it("ignores rules for groups other than friends", () => {
-    const rules = [makeRow("svc1", "admins", false)];
-    expect(isVisible({ id: "svc1", cat: "stream" }, "user", rules)).toBe(true);
+  it("shows nothing to someone with no group", () => {
+    expect(isVisible(stream, { role: "user", groups: [] }, [makeRow("svc1", "friends", true)])).toBe(false);
   });
 });

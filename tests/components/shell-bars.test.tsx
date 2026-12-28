@@ -147,7 +147,8 @@ describe("Rail", () => {
   });
 
   it("drops pinned apps the person may not see", () => {
-    as(friend, { favorites: ["sonarr"] });
+    // An admin previewing as a member: the only case where the browser still filters.
+    as(friend, { favorites: ["sonarr"], user: { name: "Ada Lovelace", role: "admin" } });
     const { container } = render(<Rail onApps={vi.fn()} />);
     expect(container).toBeEmptyDOMElement();
   });
@@ -155,7 +156,7 @@ describe("Rail", () => {
 
 describe("AllApps", () => {
   it("lists the apps the person may see, each to /s/<id>, never /status", () => {
-    as(friend);
+    as(friend, { user: { name: "Ada Lovelace", role: "admin" } });
     render(<AllApps onClose={vi.fn()} />);
     const dialog = screen.getByRole("dialog", { name: "All apps" });
     expect(within(dialog).getAllByRole("link").map((a) => a.getAttribute("href"))).toEqual(["/s/plex"]);

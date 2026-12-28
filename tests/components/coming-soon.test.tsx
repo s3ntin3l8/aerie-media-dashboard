@@ -111,3 +111,12 @@ describe("UpcomingDetailModal", () => {
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
   });
 });
+
+describe("UpcomingDetailModal — hidden source", () => {
+  it("offers no link into a service the person can't see", () => {
+    vi.mocked(useData).mockReturnValue({ services: [] } as never);
+    render(<UpcomingDetailModal item={{ ...movie, svc: "s6", deepPath: undefined }} onClose={() => {}} onOpenService={() => {}} />);
+    expect(screen.getAllByText("Dune: Part Two").length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /Open in/ })).toBeNull();
+  });
+});

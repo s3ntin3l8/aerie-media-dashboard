@@ -127,6 +127,27 @@ person's next request or poll; they don't have to sign in again.
 
 ---
 
+## Service visibility
+
+**Admin → Visibility** (or `visibility:` in the config file) says which group may see which
+service. The server applies it: what a non-admin receives contains only the services they may see.
+
+- **Admins** see every service.
+- Someone sees a service if **any** of their groups may. A group without a rule for it follows the
+  category default: streaming and request services are visible, everything else is not.
+- The groups that count are the same as for levels (above): the listed ones, else the fallback
+  group, else none — and then they see no service. The same applies if the rules can't be read.
+- `/s/<id>` answers "not found" for a hidden service, exactly as for one that doesn't exist, and
+  `system` write only restarts services the person can see.
+- Titles that come from a hidden service (recently added, upcoming, queue, covers) still appear,
+  but nothing names the service: its id and host are left out or replaced by a neutral alias,
+  books, subtitle and download-client figures of a hidden service are left out; stream and host
+  figures stay. Non-admins get no path into Radarr/Sonarr.
+- A change applies on the next poll. Access rights inside a service or in the identity provider
+  are not affected.
+
+---
+
 ## Local admin (no OIDC)
 
 Leave the `OIDC_*` vars unset. On first run, any route redirects to `/login`, which shows a

@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("next-auth", () => ({ AuthError: class AuthError extends Error {} }));
 vi.mock("@/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/integrations/registry", () => ({
   createLocalAdmin: vi.fn(async () => true), localAdminExists: vi.fn(async () => false),
-  setFavorites: vi.fn(), setDashboards: vi.fn(),
+  setFavorites: vi.fn(), setDashboards: vi.fn(), getFavorites: vi.fn(async () => []), getServiceConfigs: vi.fn(async () => []),
 }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 

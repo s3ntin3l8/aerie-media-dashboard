@@ -152,3 +152,30 @@ describe("HistoryList — pagination (25 per page)", () => {
     expect(screen.queryByText(/\d+ \/ \d+/)).toBeNull();
   });
 });
+
+describe("HistoryList — what it says about its source", () => {
+  it("loads covers through a neutral artwork link", async () => {
+    mockHistory([movie(1, { thumb: "/library/1/thumb" })]);
+    const { container } = render(<HistoryList isAdmin={false} />);
+    await screen.findByText("Movie 1", { selector: "div" });
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("/api/artwork?svc=s1&ref=");
+  });
+
+  it.each([
+    [false, "Finished streams will appear here."],
+    [true, "Completed streams from Tautulli will appear here."],
+  ])("names the service in the empty state only when names=%s", async (names, text) => {
+    mockHistory([]);
+    render(<HistoryList isAdmin names={names} />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it.each([
+    [false, "Please try again later."],
+    [true, "Check that Tautulli is configured and connected."],
+  ])("names the service in the error state only when names=%s", async (names, text) => {
+    global.fetch = vi.fn(async () => Promise.reject(new Error("down"))) as unknown as typeof fetch;
+    render(<HistoryList isAdmin names={names} />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+});

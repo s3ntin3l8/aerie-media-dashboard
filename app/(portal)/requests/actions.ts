@@ -8,9 +8,10 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { requireSection } from "@/lib/auth/permissions";
-import { withoutServiceUrl } from "@/lib/data/scrub";
+import { discoverForMember } from "@/lib/data/discover";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import type { Level, Section } from "@/lib/auth/sections";
-import { getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUsers, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrWatchlist, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, matchOverseerrUserId, bustCache } from "@/lib/integrations/clients";
 import { QUALITY_PROFILES } from "@/lib/categories";
@@ -59,6 +60,13 @@ async function resolveOverseerrUserId(user: AppUser): Promise<{ id?: number; fai
   }
 }
 
+/** Upstream errors carry service names and hosts: only admins get them. */
+function failure(user: AppUser, e: unknown, message: string, fallback: string): SubmitResult {
+  if (user.role === "admin") return { ok: false, message };
+  console.warn(`[requests] ${fallback} ${e instanceof Error ? e.message : String(e)}`);
+  return { ok: false, message: fallback };
+}
+
 function parseRequestId(id: string): number | null {
   const numeric = Number(id.replace(/^os-/, ""));
   return Number.isFinite(numeric) ? numeric : null;
@@ -89,12 +97,17 @@ export interface SubmitResult {
 
 /** Return live quality profiles for the request modal. Falls back to static list when Overseerr is not configured. */
 export async function getQualityProfiles(mediaType: "movie" | "tv"): Promise<QualityProfile[]> {
-  if (!(await permitted("requests", "write"))) return [];
+  const user = await permitted("requests", "write");
+  if (!user) return [];
   if (!(await overseerrOn())) return QUALITY_PROFILES;
   const profiles = mediaType === "movie"
     ? await overseerrMovieProfiles().catch(() => [])
     : await overseerrTvProfiles().catch(() => []);
-  return profiles.length > 0 ? profiles : QUALITY_PROFILES;
+  const list = profiles.length > 0 ? profiles : QUALITY_PROFILES;
+  // The default entry names Overseerr, which the person may not see.
+  const sees = await getServiceAccess(user);
+  const overseerr = (await getServiceConfigs()).find((c) => c.id === "overseerr");
+  return !overseerr || sees(overseerr) ? list : list.map((p) => ({ ...p, sub: p.sub.replace("Overseerr default", "Default") }));
 }
 
 /** Create an Overseerr request for the signed-in user. */
@@ -154,7 +167,8 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
 
 /** Approve or decline a request (`approvals` write). `id` is the snapshot's `os-<n>` id. */
 export async function reviewRequest(id: string, action: "approve" | "decline", note?: string, mediaOverseerrId?: number): Promise<SubmitResult> {
-  if (!(await permitted("approvals", "write"))) return { ok: false, message: "You don't have permission to approve or decline requests." };
+  const user = await permitted("approvals", "write");
+  if (!user) return { ok: false, message: "You don't have permission to approve or decline requests." };
   if (!(await overseerrOn())) return { ok: true, message: action === "approve" ? "Approved" : "Declined" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Updated" }; // mock id → no upstream
@@ -168,7 +182,7 @@ export async function reviewRequest(id: string, action: "approve" | "decline", n
     bustCache("overseerr:requestCounts");
     return { ok: true, message: action === "approve" ? "Request approved" : "Request declined" };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Action failed" };
+    return failure(user, e, e instanceof Error ? e.message : "Action failed", "The request could not be updated. Please try again.");
   }
 }
 
@@ -190,8 +204,8 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
     bustCache("overseerr:requestCounts");
     return { ok: true, message: "Request cancelled" };
   } catch (e) {
-    if (e instanceof IntegrationError && e.detail) return { ok: false, message: e.detail };
-    return { ok: false, message: e instanceof Error ? e.message : "Could not cancel" };
+    const message = (e instanceof IntegrationError && e.detail) || (e instanceof Error ? e.message : "Could not cancel");
+    return failure(user, e, message, "The request could not be cancelled. Please try again.");
   }
 }
 
@@ -212,7 +226,7 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
     bustCache("overseerr:requestCounts");
     return { ok: true, message: "Request updated" };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Could not update" };
+    return failure(user, e, e instanceof Error ? e.message : "Could not update", "The request could not be updated. Please try again.");
   }
 }
 
@@ -270,7 +284,7 @@ export async function resolveDiscoverItem(hint: { kind: MediaKind; tmdbId?: numb
     }
     if (!tmdbId) return null;
     const item = await overseerrMediaByTmdb(tmdbId, hint.kind);
-    return item && user.role !== "admin" ? withoutServiceUrl(item) : item;
+    return item && user.role !== "admin" ? (await discoverForMember([item], user))[0] : item;
   } catch {
     return null;
   }

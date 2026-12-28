@@ -4,6 +4,7 @@ import React from "react";
 // Hoisted, mutable UA the next/headers mock returns per test.
 const req = vi.hoisted(() => ({ ua: "" as string | null }));
 
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("next/headers", () => ({
   headers: vi.fn(async () => ({ get: (k: string) => (k === "user-agent" ? req.ua : null) })),
 }));
@@ -12,7 +13,7 @@ vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => ({ id: "u1",
 const getSectionLevels = vi.hoisted(() => vi.fn(async () => ({ requests: "write" })));
 vi.mock("@/lib/auth/permissions", () => ({ getSectionLevels }));
 vi.mock("@/lib/data/snapshot", () => ({
-  getSnapshotFast: vi.fn(async () => ({ snapshot: {}, stale: false })),
+  getSnapshotFast: vi.fn(async () => ({ snapshot: { services: [] }, stale: false })),
 }));
 vi.mock("@/lib/integrations/registry", () => ({
   getFavorites: vi.fn(async () => []),

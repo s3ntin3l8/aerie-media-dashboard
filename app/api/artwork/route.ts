@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { getServiceCredentials } from "@/lib/integrations/registry";
 import { authedFetchRaw } from "@/lib/integrations/forwardAuth";
 import { auth } from "@/auth";
+import { sourceFromAlias } from "@/lib/sourceAlias";
 
 // Server-side cover-art proxy. Resolves the upstream image URL with the
 // service's stored credentials (never exposed to the client) and streams
@@ -119,7 +120,8 @@ export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return new NextResponse("unauthorized", { status: 401 });
 
-  const svc = req.nextUrl.searchParams.get("svc") || "";
+  // Non-admins get neutral aliases in place of the service id (lib/sourceAlias.ts).
+  const svc = sourceFromAlias(req.nextUrl.searchParams.get("svc") || "");
   const ref = req.nextUrl.searchParams.get("ref") || "";
   const kindParam = req.nextUrl.searchParams.get("kind") || "poster";
   const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" ? kindParam : "poster";

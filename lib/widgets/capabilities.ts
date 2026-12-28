@@ -10,6 +10,8 @@
 // widget catalog and the server snapshot facade.
 // ============================================================
 
+import { sourceFromAlias } from "@/lib/sourceAlias";
+
 export type Capability =
   | "nowPlaying"
   | "library"
@@ -93,10 +95,17 @@ export function resolveBySource<T extends { source?: string }>(
   source: string | undefined,
   mediaPriority: string[] = [],
 ): T[] {
-  if (source) return items.filter((i) => i.source === source);
+  // A source the person may not see is tagged with its alias (lib/sourceAlias.ts).
+  const of = (i: T) => sourceFromAlias(i.source ?? "");
+  if (source) return items.filter((i) => of(i) === sourceFromAlias(source));
   if (mediaPriority.length === 0) return items;
-  const winner = mediaPriority.find((m) => items.some((i) => i.source === m));
-  return items.filter((i) => i.source === winner || !mediaPriority.includes(i.source ?? ""));
+  const winner = mediaPriority.find((m) => items.some((i) => of(i) === m));
+  return items.filter((i) => of(i) === winner || !mediaPriority.includes(of(i)));
+}
+
+/** "Plex (Tautulli)" is just "Plex" for someone whose list has no Tautulli. */
+export function sourceText(text: string, services: { id: string }[]): string {
+  return services.some((s) => s.id === "tautulli") ? text : text.replace(" (Tautulli)", "");
 }
 
 /**
@@ -112,5 +121,5 @@ export function sourceOptions(
   const avail = (CAPABILITY_SOURCES[capability] ?? []).filter((d) =>
     d.services.some((s) => ids.has(s)),
   );
-  return [{ value: "", label: "Auto (all sources)" }, ...avail.map((d) => ({ value: d.value, label: d.label }))];
+  return [{ value: "", label: "Auto (all sources)" }, ...avail.map((d) => ({ value: d.value, label: sourceText(d.label, services) }))];
 }

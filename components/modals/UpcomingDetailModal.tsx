@@ -12,6 +12,7 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
 import { MediaLinks } from "@/components/modals/MediaLinks";
 import type { MediaLink } from "@/lib/media/links";
+import { isAlias } from "@/lib/sourceAlias";
 
 const ACCENT = "var(--originator-court)";
 
@@ -51,9 +52,10 @@ export function UpcomingDetailModal({
   const hasReleaseRows = !isSeries && (item.inCinemas || item.digitalRelease || item.physicalRelease);
 
   // Section 2: backend "open in" link to the *arr that's tracking this release.
-  const serviceLinks: MediaLink[] = [
-    { svc: item.svc, label: `Open in ${svcLabel}`, icon: "open_in_new", role: "service", kind: "embed", deepPath: item.deepPath },
-  ];
+  // None for a service the person can't see: its tag is then an alias.
+  const serviceLinks: MediaLink[] = isAlias(item.svc)
+    ? []
+    : [{ svc: item.svc, label: `Open in ${svcLabel}`, icon: "open_in_new", role: "service", kind: "embed", deepPath: item.deepPath }];
 
   return (
     <ModalShell
