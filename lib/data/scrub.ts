@@ -56,7 +56,7 @@ const RULES: Rules = {
   requestsOk: (s) => s.requestsOk, // harmless: only says whether the read worked
   requestCounts: needs("requestCounts", "approvals", null),
   issues: needs("issues", "approvals", null),
-  // Public titles, except the Plex watchlist: that is the administrator's own.
+  // Public titles. A person's watchlist is not here: /api/discover/watchlist reads their own.
   discover: (s, _who, hidden) => {
     if (!s.discover) return s.discover;
     const clean = (items: DiscoverItem[]) => items.map((item) => withoutHiddenLinks(item, hidden));
@@ -65,7 +65,6 @@ const RULES: Rules = {
       popularMovies: clean(s.discover.popularMovies),
       popularTv: clean(s.discover.popularTv),
       upcomingMovies: clean(s.discover.upcomingMovies),
-      watchlist: [],
     };
   },
 

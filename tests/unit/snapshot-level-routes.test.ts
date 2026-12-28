@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// The level checks of /api/history, /api/discover and the two read actions.
+// The level checks of /api/history, /api/discover and the read action.
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { email: "mia@x" } })) }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
@@ -11,14 +11,13 @@ vi.mock("@/lib/integrations/clients", () => ({
   tautulliStreamHistory: vi.fn(),
   overseerrSearch: vi.fn(),
   overseerrMediaByTmdb: vi.fn(),
-  overseerrWatchlist: vi.fn(),
 }));
 
 import { getSessionUser } from "@/lib/session";
-import { tautulliStreamHistory, overseerrSearch, overseerrMediaByTmdb, overseerrWatchlist } from "@/lib/integrations/clients";
+import { tautulliStreamHistory, overseerrSearch, overseerrMediaByTmdb } from "@/lib/integrations/clients";
 import { GET as historyGET } from "@/app/api/history/route";
 import { GET as discoverGET } from "@/app/api/discover/route";
-import { resolveDiscoverItem, getWatchlist } from "@/app/(portal)/requests/actions";
+import { resolveDiscoverItem } from "@/app/(portal)/requests/actions";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
 function as(levels: Partial<SectionLevels>, role: "admin" | "user" = "user") {
@@ -35,7 +34,6 @@ beforeEach(() => {
   vi.mocked(tautulliStreamHistory).mockResolvedValue([entry("Sam Other"), entry("Mia")] as never);
   vi.mocked(overseerrSearch).mockResolvedValue([item] as never);
   vi.mocked(overseerrMediaByTmdb).mockResolvedValue(item as never);
-  vi.mocked(overseerrWatchlist).mockResolvedValue([item] as never);
 });
 
 const history = async () => (await (await historyGET()).json()).history as Record<string, unknown>[];
@@ -89,15 +87,5 @@ describe("resolveDiscoverItem", () => {
     expect(await resolveDiscoverItem({ kind: "movie", tmdbId: 603 })).toEqual({ id: "603", title: "Dune" });
     as({}, "admin");
     expect(await resolveDiscoverItem({ kind: "movie", tmdbId: 603 })).toEqual(item);
-  });
-});
-
-describe("getWatchlist", () => {
-  it("is the administrator's own list: nobody else gets it", async () => {
-    as({ requests: "write", approvals: "write", library: "write" });
-    expect(await getWatchlist()).toEqual([]);
-    expect(overseerrWatchlist).not.toHaveBeenCalled();
-    as({}, "admin");
-    expect(await getWatchlist()).toEqual([item]);
   });
 });

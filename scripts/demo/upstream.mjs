@@ -13,7 +13,7 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, titleById, userById } from "./catalog.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -45,6 +45,8 @@ const hms = (sec) => `${pad(Math.floor(sec / 3600))}:${pad(Math.floor((sec % 360
 
 /** Overseerr media status for a title: its request's, else "available" (it is in the library). */
 function mediaStatusOf(tmdbId) {
+  if (tmdbId === PARTIAL.tmdbId) return 4;
+  if (NOT_HERE.includes(tmdbId)) return 1;
   const r = REQUESTS.find((x) => x.tmdbId === tmdbId);
   return r ? r.mediaStatus : 5;
 }
@@ -190,6 +192,18 @@ function tautulliHistory(now, afterMs, length) {
   return records;
 }
 
+function recentlyAdded({ tmdbId, ageDays, grain }, now) {
+  const t = titleById(tmdbId);
+  const base = { year: String(t.year), added_at: String(Math.floor((now - ageDays * DAY) / 1000)), rating_key: String(tmdbId * 10) };
+  if (grain === "episode") {
+    return { ...base, media_type: "episode", title: EPISODE_NAMES[Math.floor(ageDays * 10) % EPISODE_NAMES.length], grandparent_title: t.title, grandparent_thumb: thumbOf(tmdbId), grandparent_rating_key: String(tmdbId) };
+  }
+  if (grain === "season") {
+    return { ...base, media_type: "season", title: "Season 1", parent_title: t.title, parent_thumb: thumbOf(tmdbId), parent_rating_key: String(tmdbId) };
+  }
+  return { ...base, media_type: grain === "show" ? "show" : "movie", title: t.title, thumb: thumbOf(tmdbId), guids: [`tmdb://${tmdbId}`] };
+}
+
 function tautulli(cmd, q, ctx) {
   switch (cmd) {
     case "get_activity": {
@@ -212,11 +226,8 @@ function tautulli(cmd, q, ctx) {
       return { recordsFiltered: data.length, recordsTotal: HISTORY.length, data };
     }
     case "get_recently_added": {
-      const ids = [9104, 9207, 9107, 9210, 9205, 9106];
-      const items = ids.slice(0, Number(q.get("count") ?? 6)).map((id) => {
-        const t = titleById(id);
-        return { title: t.title, year: String(t.year), media_type: t.type === "tv" ? "show" : "movie", thumb: thumbOf(id), rating_key: String(id * 10), guids: [`tmdb://${id}`] };
-      });
+      const start = Number(q.get("start") ?? 0);
+      const items = RECENTLY_ADDED.slice(start, start + Number(q.get("count") ?? 6)).map((r) => recentlyAdded(r, ctx.now));
       return { recently_added: items };
     }
     case "get_home_stats": {
@@ -270,11 +281,12 @@ function overseerrResult(t) {
     voteAverage: t.rating,
     overview: t.overview,
     posterPath: `/demo-${t.tmdbId}.jpg`,
-    mediaInfo: status > 1 ? { status } : undefined,
+    backdropPath: `/demo-${t.tmdbId}.jpg`,
+    mediaInfo: status > 1 ? { status, ...(t.tmdbId === PARTIAL.tmdbId ? { externalServiceId: t.tmdbId } : {}) } : undefined,
   };
 }
 
-function overseerr(parts, q, ctx) {
+function overseerr(parts, q, ctx, asUser) {
   const path = parts.join("/");
   if (path === "request") {
     return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: REQUESTS.map((r) => overseerrRequest(r, ctx.now)) };
@@ -322,7 +334,7 @@ function overseerr(parts, q, ctx) {
   const feed = (list) => ({ page: 1, totalPages: 1, results: list.map(overseerrResult) });
   switch (path) {
     case "discover/trending":
-      return feed([CATALOG[3], CATALOG[10], CATALOG[6], CATALOG[11], CATALOG[0], CATALOG[16], CATALOG[7], CATALOG[13]]);
+      return feed([9104, 9103, 9107, 9202, 9109, 9101, 9207, 9201, 9108, 9204].map(titleById));
     case "discover/movies":
       return feed(movies.filter((t) => t.tmdbId !== 9110));
     case "discover/tv":
@@ -330,7 +342,8 @@ function overseerr(parts, q, ctx) {
     case "discover/movies/upcoming":
       return feed(movies.filter((t) => t.tmdbId === 9110 || t.tmdbId === 9107));
     case "discover/watchlist":
-      return feed([CATALOG[9], CATALOG[12], CATALOG[18]]);
+      // As Overseerr does it: the person named by X-API-User, else the first administrator.
+      return feed((WATCHLISTS[asUser ?? ADMIN.id] ?? []).map(titleById));
     case "search": {
       const needle = (q.get("query") ?? "").toLowerCase();
       return feed(CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
@@ -453,6 +466,9 @@ function arr(svc, parts, q, ctx) {
         : [];
     case "api/v3/calendar":
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
+    case "api/v3/series":
+      if (svc !== "sonarr") return undefined;
+      return [{ id: PARTIAL.tmdbId, seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: PARTIAL.have, totalEpisodeCount: PARTIAL.total } }] }];
     case "api/v3/history":
       return arrHistory(svc, ctx.now);
     case "api/v3/qualityprofile":
@@ -630,7 +646,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
     }
 
     // image.tmdb.org stand-in: fetch-hook.mjs rewrites the app's server-side TMDB poster fetches here.
-    if (svc === "tmdb") return image(posterForRef(parts.at(-1) ?? ""));
+    if (svc === "tmdb") return image(posterForRef(parts.at(-1) ?? "", parts.includes("w1280") ? "backdrop" : "poster"));
 
     if (!svc || !SERVICE_IDS.has(svc)) return notFound();
 
@@ -656,7 +672,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         data = tautulli(q.get("cmd"), q, ctx);
         if (data !== undefined) return json({ response: { result: "success", message: null, data } });
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
-        data = overseerr(parts.slice(2), q, ctx);
+        data = overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         data = arr(svc, parts, q, ctx);
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {

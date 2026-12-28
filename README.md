@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <img alt="AERIE home dashboard (dark)" src="./docs/screenshots/home-dark-desktop.png" width="49%">
-  <img alt="AERIE home dashboard (light)" src="./docs/screenshots/home-light-desktop.png" width="49%">
+  <img alt="AERIE start page (dark)" src="./docs/screenshots/discover-dark-desktop.png" width="49%">
+  <img alt="AERIE start page (light)" src="./docs/screenshots/discover-light-desktop.png" width="49%">
 </p>
 <p align="center"><sub>Captured from the scripted demo with fictional titles; see <a href="#demo-and-screenshots">Demo and screenshots</a>.</sub></p>
 
@@ -130,7 +130,7 @@ directory or off loopback.
 ```
 app/
   (portal)/            authenticated shell (rail + ⌘K palette)
-    page.tsx           Home dashboard
+    page.tsx           Discover, the start page (dashboard/ holds the admins' widget dashboard)
     services/          service launcher
     s/[service]/       embed / launch service view
     requests/  status/  admin/
@@ -139,7 +139,7 @@ components/
   primitives.tsx       Icon, Btn, Pill, Heartbeat, Sparkline, PosterTile, …
   panels.tsx           NowPlaying, ServiceTiles, CentralServices, Status, …
   portal/              PortalProvider (theme/role/palette), Rail, CommandPalette
-  views/               Home, Launcher, Requests, Status, Admin, Login, shared
+  views/               Discover, Home (the dashboard), Launcher, Requests, Status, Admin, Login, shared
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy

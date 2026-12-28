@@ -4,6 +4,9 @@
 // stripe tiles, heartbeat status). Variant switchers from the
 // design-time Tweaks panel were intentionally dropped.
 // ============================================================
+import { fmtDay } from "@/lib/days";
+import { useHydrated } from "@/components/hooks/useHydrated";
+import { useFeed } from "@/components/hooks/useFeed";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
 import type { Role, Service, ServiceStatus, DiscoverItem, RequestStatus, UpcomingItem, SelectMediaHint } from "@/lib/types";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
@@ -51,19 +54,6 @@ export function useTick(ms = 1000) {
     return () => clearInterval(t);
   }, [ms]);
   return now;
-}
-
-/** Relative day label for an upcoming ISO date ("Today", "Tomorrow", "Mon 5"). */
-export function fmtDay(iso: string): string {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return "";
-  const d = new Date(t);
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const days = Math.round((d.getTime() - startOfToday.getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Tomorrow";
-  return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric" });
 }
 
 /** Compact "time ago" for an ISO timestamp (e.g. "3h ago", "2d ago"). */
@@ -1063,6 +1053,8 @@ export function StoragePanel({ fill, limit, title }: { fill?: boolean; limit?: n
 export function UpcomingPanel({ fill, limit, window: windowDays, title, onSelect }: { fill?: boolean; limit?: number; window?: number; title?: string; onSelect?: (item: UpcomingItem) => void } = {}) {
   const { upcoming } = useData();
   const now = useTick(60000); // update cutoff every minute
+  // The server's day and timezone are not the browser's: label days only once it is the browser.
+  const local = useHydrated();
   const cutoff = windowDays != null ? new Date(now + windowDays * 86400000) : null;
   const windowFiltered = cutoff != null
     ? upcoming.filter((u) => new Date(u.when) <= cutoff)
@@ -1087,7 +1079,7 @@ export function UpcomingPanel({ fill, limit, window: windowDays, title, onSelect
             >
               <PosterTile title={u.title} kind={u.kind} cat="request" w={76} art={u.art} showTitle>
                 <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", ...TRUNCATE }} title={u.ep || ""}>
-                  {fmtDay(u.when)}{u.ep ? ` · ${u.ep}` : ""}
+                  {fmtDay(u.when, { calendar: u.kind === "movie", local })}{u.ep ? ` · ${u.ep}` : ""}
                 </div>
               </PosterTile>
             </div>
@@ -1214,15 +1206,17 @@ export function DiscoverFeedPanel({
   onRequest?: (item: DiscoverItem) => void;
 }) {
   const { discover } = useData();
+  // A watchlist is the signed-in person's own, read from its own route.
+  const watchlist = useFeed<DiscoverItem>("/api/discover/watchlist", feed === "watchlist");
   const META: Record<DiscoverFeed, { icon: string; accent: string; defaultTitle: string; emptyLine: string }> = {
     trending:      { icon: "trending_up",   accent: "var(--originator-court)", defaultTitle: "Trending Now",      emptyLine: "No trending data yet" },
     popularMovies: { icon: "movie",          accent: "var(--originator-court)", defaultTitle: "Popular Movies",    emptyLine: "No popular movies yet" },
     popularTv:     { icon: "live_tv",        accent: "var(--originator-court)", defaultTitle: "Popular TV Shows",  emptyLine: "No popular shows yet" },
     upcomingMovies:{ icon: "event_upcoming", accent: "var(--originator-court)", defaultTitle: "Coming Soon",       emptyLine: "No upcoming releases" },
-    watchlist:     { icon: "bookmarks",      accent: "var(--primary)",           defaultTitle: "Plex Watchlist",    emptyLine: "Watchlist is empty" },
+    watchlist:     { icon: "bookmarks",      accent: "var(--primary)",           defaultTitle: "Your Watchlist",    emptyLine: "Watchlist is empty" },
   };
   const m = META[feed];
-  const items = discover?.[feed] ?? [];
+  const items = feed === "watchlist" ? watchlist.items : (discover?.[feed] ?? []);
   return (
     <DiscoverPanel
       items={items}
@@ -1232,6 +1226,7 @@ export function DiscoverFeedPanel({
       icon={m.icon}
       accent={m.accent}
       emptyLine={m.emptyLine}
+      emptySub={feed === "watchlist" ? "Titles you add to your watchlist appear here." : undefined}
       onRequest={onRequest}
     />
   );
@@ -1259,8 +1254,10 @@ export function DiscoverPanel({
   icon,
   accent,
   emptyLine,
+  emptySub = "Configure Overseerr to see this feed.",
   onRequest,
 }: {
+  emptySub?: string;
   items: DiscoverItem[];
   fill?: boolean;
   limit?: number;
@@ -1274,7 +1271,7 @@ export function DiscoverPanel({
   return (
     <PanelShell fill={fill} title={title} icon={icon} accent={accent}>
       {displayItems.length === 0 ? (
-        <Empty icon={icon} line={emptyLine} sub="Configure Overseerr to see this feed." />
+        <Empty icon={icon} line={emptyLine} sub={emptySub} />
       ) : (
         (() => {
           const renderItem = (d: DiscoverItem) => {

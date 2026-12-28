@@ -28,7 +28,7 @@ import { canOpen } from "@/lib/nav";
 export function MobileShell({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { levels } = usePortal();
+  const { levels, role } = usePortal();
   const { services } = useData();
   const [appsOpen, setAppsOpen] = useState(false);
   const openApps = () => setAppsOpen(true);
@@ -38,7 +38,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   const fullscreen = isMobile && services.some((s) => s.id === serviceId);
   // The server already guards direct links. This makes the screens a phone renders itself,
   // and an admin's preview as a member, answer the same way.
-  const allowed = canOpen(pathname, levels);
+  const allowed = canOpen(pathname, levels, role);
 
   return (
     <div className="aerie-shell">

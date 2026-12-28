@@ -380,6 +380,15 @@ export interface MediaRequest {
   modified?: string;
   /** Actual downloaded file quality from Radarr (movies only). */
   fileInfo?: FileInfo;
+  /** A series of which only some episodes are in the library. */
+  partial?: boolean;
+  /** How many of those episodes are there, when Sonarr can say. */
+  episodes?: EpisodeCount;
+}
+
+export interface EpisodeCount {
+  have: number;
+  total: number;
 }
 
 export interface FileInfo {
@@ -465,6 +474,10 @@ export interface RecentItem {
   grandparentRatingKey?: string;
   /** Provider that produced this item (tautulli | jellyfin), for per-widget source selection. */
   source?: string;
+  /** ISO timestamp the item was added to the library. */
+  added?: string;
+  /** What one series entry is: a single episode, or a whole season/show (number of episodes unknown). */
+  grain?: "episode" | "season" | "show";
 }
 
 export interface QueueItem {
@@ -540,6 +553,11 @@ export interface DiscoverItem {
   serviceUrl?: string;
   /** the *arr's internal id (Radarr movie id / Sonarr series id) — for live quality lookups. */
   arrId?: number;
+  /** A series of which only some episodes are in the library (never "In the library"). */
+  partial?: boolean;
+  episodes?: EpisodeCount;
+  /** proxied wide picture (/api/artwork?…&kind=backdrop) */
+  backdrop?: string;
 }
 
 /** A request quality profile option. */

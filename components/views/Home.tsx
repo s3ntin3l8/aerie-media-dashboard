@@ -1,7 +1,7 @@
 "use client";
 // ============================================================
-// AERIE — Home dashboard (modular 12-col widget grid)
-// Pick widgets, drag/resize on a snap grid, per-role saved layouts.
+// AERIE — the admin dashboard at /dashboard (modular 12-col widget grid)
+// Pick widgets, drag/resize on a snap grid, saved layouts.
 // ============================================================
 import React from "react";
 import Link from "next/link";
@@ -90,7 +90,6 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus?: () => void }) {
 }
 
 function GreetingHeader({
-  role,
   userName,
   editing,
   widgetCount,
@@ -98,7 +97,6 @@ function GreetingHeader({
   onToggleEdit,
   onReset,
 }: {
-  role: string;
   userName: string;
   editing: boolean;
   widgetCount: number;
@@ -118,7 +116,7 @@ function GreetingHeader({
                 <Eyebrow color="var(--amber)">Editing dashboard · {widgetCount} widgets</Eyebrow>
               </span>
             ) : (
-              <Eyebrow color="var(--primary)">{role === "admin" ? "Lead Operator" : "Member"} · AERIE</Eyebrow>
+              <Eyebrow color="var(--primary)">Lead Operator · AERIE</Eyebrow>
             )}
             <span suppressHydrationWarning style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", whiteSpace: "nowrap" }}>
               {date}
@@ -162,7 +160,6 @@ export function Home() {
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)", position: "relative" }}>
       <GreetingHeader
-        role={role}
         userName={user.name}
         editing={editing}
         widgetCount={layout.length}
@@ -177,13 +174,11 @@ export function Home() {
           {services.length === 0 && !editing && (
             <section style={{ background: "var(--surface-container-lowest)", border: "1px solid var(--outline-variant)", borderRadius: "var(--radius-xl)", boxShadow: "var(--shadow-sm)", paddingBottom: 12, marginBottom: 18 }}>
               <Empty icon="dashboard_customize" line="No services configured yet" sub="Add your services and their API keys to light up live data." />
-              {role === "admin" && (
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <Link href="/admin" className="btn btn-primary btn-sm">
-                    <Icon name="settings" size={15} /> Go to Admin
-                  </Link>
-                </div>
-              )}
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Link href="/admin" className="btn btn-primary btn-sm">
+                  <Icon name="settings" size={15} /> Go to Admin
+                </Link>
+              </div>
             </section>
           )}
 
@@ -205,7 +200,7 @@ export function Home() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, paddingTop: 18, fontSize: 11, color: "var(--on-surface-variant)", flexWrap: "wrap" }}>
               <Kbd>g</Kbd>
               <Kbd>h</Kbd>
-              <span>dashboard</span>
+              <span>discover</span>
               <span>·</span>
               <Kbd>g</Kbd>
               <Kbd>s</Kbd>

@@ -73,8 +73,13 @@ describe("portal actions", () => {
     await setFavoritesAction(["radarr"]);
     expect(setFavorites).toHaveBeenCalledWith("u1", ["radarr"]);
   });
-  it("setDashboardsAction persists for a real user", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1" } as never);
+  it("setDashboardsAction stores nothing for someone who isn't an admin", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "user" } as never);
+    await setDashboardsAction({ admin: [] } as never);
+    expect(setDashboards).not.toHaveBeenCalled();
+  });
+  it("setDashboardsAction persists for an admin", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "admin" } as never);
     await setDashboardsAction({ admin: [] } as never);
     expect(setDashboards).toHaveBeenCalledWith("u1", { admin: [] });
   });

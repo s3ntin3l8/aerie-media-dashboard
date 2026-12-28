@@ -35,6 +35,8 @@ import {
   overseerrPopularTv,
   overseerrUpcomingMovies,
   overseerrWatchlist,
+  tautulliAddedSince,
+  sonarrEpisodeCounts,
   arrQueue,
   arrDiskSpace,
   arrHealth,
@@ -48,7 +50,7 @@ import {
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
-import { CATALOG, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ADMIN, CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -84,7 +86,7 @@ describe("catalogue", () => {
   it("only references titles and people it defines", () => {
     const ids = new Set(CATALOG.map((t: { tmdbId: number }) => t.tmdbId));
     for (const r of REQUESTS) expect(ids.has(r.tmdbId)).toBe(true);
-    const people = new Set(USERS.map((u: { id: number }) => u.id));
+    const people = new Set([ADMIN, ...USERS].map((u: { id: number }) => u.id));
     for (const r of REQUESTS) expect(people.has(r.userId)).toBe(true);
     expect(SETTLE_TITLES).toHaveLength(3);
   });
@@ -205,11 +207,31 @@ describe("overseerr", () => {
     expect(quota.movie.limit).toBe(5);
     expect((await overseerrIssues()).open).toBe(2);
     expect(await overseerrVersion()).toBe("1.34.0");
-    for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, overseerrWatchlist]) {
+    for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, () => overseerrWatchlist(1)]) {
       const items = await feed();
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
     }
+  });
+});
+
+describe("the start page's data", () => {
+  it("has a month of additions, with episodes of one series to count", async () => {
+    const items = await tautulliAddedSince(now - 30 * 86_400_000);
+    expect(items).toHaveLength(RECENTLY_ADDED.length - 1);
+    expect(items.filter((i) => i.title === "Saltwater Kin")).toHaveLength(2);
+    expect(items.every((i) => i.added && i.art)).toBe(true);
+  });
+
+  it("gives each person their own watchlist, a partly available series and wide pictures", async () => {
+    const mine = (await overseerrWatchlist(1)).map((i) => i.title);
+    const theirs = (await overseerrWatchlist(2)).map((i) => i.title);
+    expect(mine).not.toEqual(theirs);
+    const trending = await overseerrTrending();
+    expect(trending.find((i) => i.partial)).toMatchObject({ kind: "series", arrId: PARTIAL.tmdbId });
+    expect(trending[0].backdrop).toContain("kind=backdrop");
+    expect(trending.filter((i) => !i.state).length).toBeGreaterThan(1);
+    expect((await sonarrEpisodeCounts()).get(PARTIAL.tmdbId)).toEqual({ have: PARTIAL.have, total: PARTIAL.total });
   });
 });
 
