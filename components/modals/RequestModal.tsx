@@ -18,6 +18,7 @@ import { useMediaArrDetail, arrBadges, ArrQuality } from "@/components/modals/Ar
 import { mediaLinks, linkCtxFromServices } from "@/lib/media/links";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import { getQualityProfiles, type SubmitResult } from "@/app/(portal)/requests/actions";
 import { REQ_TONE as RQ_TONE, REQ_LABEL as RQ_LABEL } from "@/lib/display";
@@ -421,11 +422,13 @@ export function RequestModal({
   onCancel?: () => void;
 }) {
   const { users, services } = useData();
-  const { user, role } = usePortal();
+  const { user, role, levels } = usePortal();
   const router = useRouter();
   const me = users.find((u) => u.id === user.id) ?? users[0];
-  const review = mode === "review";
-  const detail = mode === "detail";
+  // Without `approvals` write a review is only a look at the request.
+  const canApprove = atLeast(levels, "approvals", "write");
+  const review = mode === "review" && canApprove;
+  const detail = mode === "detail" || (mode === "review" && !canApprove);
   // "Back to results" only makes sense when the confirm step was reached via the
   // in-modal search — a widget open passes initialPick and has no results to go back to.
   const fromSearch = mode === "request" && !initialPick;

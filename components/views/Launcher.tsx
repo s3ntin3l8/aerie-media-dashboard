@@ -11,6 +11,7 @@ import { embedSrc } from "@/lib/embed/deepLink";
 import { catColor } from "@/lib/categories";
 import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { useData } from "@/components/portal/DataProvider";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon, StatusDot, Heartbeat } from "@/components/primitives";
@@ -65,7 +66,8 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
   useEffect(() => {
     if (deepPath) setFrameSrc(embedSrc(s.scheme, s.host, deepPath));
   }, [deepPath, s.scheme, s.host]);
-  const monitored = s.status !== "unknown";
+  const figures = useServiceFigures();
+  const monitored = figures && s.status !== "unknown";
 
   const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s);
   const loaded = embedState === "ok";
@@ -102,7 +104,7 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
         <ServiceLogo service={s} size={30} radius={8} />
         <div>
           <h1 style={{ margin: 0, fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 14, color: "var(--on-surface)", lineHeight: 1.1 }}>{s.name}</h1>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>v{String(s.version).replace(/^v/i, "")}</div>
+          {figures && <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>v{String(s.version).replace(/^v/i, "")}</div>}
         </div>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 12 }}>
           {/* Live now-playing for this service (Plex/Jellyfin/ABS) — nothing when idle. */}

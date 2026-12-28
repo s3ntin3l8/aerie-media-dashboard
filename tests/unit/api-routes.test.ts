@@ -27,6 +27,8 @@ import { getServiceCredentials, getServiceSecret, getServiceConfigs } from "@/li
 import { tautulliStreamHistory, gatusHealth, beszelSystems, prometheusInstances, overseerrSearch, traefikRoutes, authentikApps, lokiTail, lokiSelectorFor } from "@/lib/integrations/clients";
 
 import { GET as historyGET } from "@/app/api/history/route";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
+import { MEMBER_LEVELS } from "../levels";
 import { GET as lokiGET } from "@/app/api/loki/logs/route";
 import { GET as gatusGET } from "@/app/api/gatus-endpoints/route";
 import { GET as beszelGET } from "@/app/api/beszel/systems/route";
@@ -36,8 +38,8 @@ import { GET as authentikGET } from "@/app/api/authentik/apps/route";
 import { GET as discoverGET } from "@/app/api/discover/route";
 import { GET as iconsGET } from "@/app/api/icons/route";
 
-const admin = { id: "a", name: "Admin", email: "admin@x", role: "admin", groups: [] };
-const user = (name: string, email: string) => ({ id: email, name, email, role: "user", groups: [] });
+const admin = { id: "a", name: "Admin", email: "admin@x", role: "admin", groups: [], levels: ADMIN_LEVELS };
+const user = (name: string, email: string) => ({ id: email, name, email, role: "user", groups: [], levels: MEMBER_LEVELS });
 const req = (qs = ""): NextRequest => ({ nextUrl: new URL(`http://localhost/api?${qs}`) }) as unknown as NextRequest;
 
 beforeEach(() => {
@@ -45,6 +47,7 @@ beforeEach(() => {
   // Default to an authenticated session so discover/icons business-logic tests
   // pass the auth gate without each case needing to set it up explicitly.
   vi.mocked(auth).mockResolvedValue({ user: { id: "u1", email: "u@x" } } as never);
+  vi.mocked(getSessionUser).mockResolvedValue(admin as never);
 });
 
 describe("GET /api/history", () => {

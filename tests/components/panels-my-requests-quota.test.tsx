@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { OverseerrQuota } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 // MyRequestsPanel's member-mode quota block reads `me = users.find(...) ?? users[0]`.
 // It must render the quota bars when a matching member exists, and — the regression
@@ -10,7 +11,7 @@ import type { OverseerrQuota } from "@/lib/types";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "user", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "user", levels: levelsFor("user"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Smoke: render every mobile screen with a realistic snapshot so their composition runs
 // (the real useVisibleServices / useRequestReview / useStreamProgress hooks run against the
@@ -15,7 +16,7 @@ vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
     "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem"].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn(), setDashboardsAction: vi.fn() }));
 
-const portal = {
+const portal = { get levels() { return levelsFor(this.role); },
   role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(),
   modalOpen: false, setModalOpen: vi.fn(), theme: "dark", toggleTheme: vi.fn(), setPaletteOpen: vi.fn(), signOut: vi.fn(), oidc: true,
   keptAliveIds: ["media"], initialDashboards: null,

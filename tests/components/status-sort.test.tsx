@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Merged Services view (/status) — search filter, category grouping, and layout.
 // The old sort-chip table is replaced by a category-grouped card grid with a live
@@ -9,7 +10,7 @@ import React from "react";
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/" }));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
   ["setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem"].map((n) => [n, vi.fn(async () => [])])));
-const portal = { role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [] };
+const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [] };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));

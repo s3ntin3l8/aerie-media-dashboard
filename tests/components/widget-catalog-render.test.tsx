@@ -5,11 +5,12 @@ import React from "react";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn(), favorites: [], toggleFavorite: vi.fn(), paletteOpen: false, oidc: true }),
+  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn(), favorites: [], toggleFavorite: vi.fn(), paletteOpen: false, oidc: true }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 import { useData } from "@/components/portal/DataProvider";
 import { WIDGET_CATALOG, resolveSettings, type WidgetCtx } from "@/components/portal/widgetCatalog";
+import { levelsFor } from "../levels";
 
 const m = { cpuPct: 10, memUsedBytes: 1e9, memTotalBytes: 4e9, diskUsedBytes: 5e9, diskTotalBytes: 1e10, netOutBps: 2e6, netInBps: 1e6, sysLoad: 0.4, uptimeSec: 90000 };
 

@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Integration smoke: render the big authenticated views with a realistic snapshot so their
 // composition (panels, tables, metric cards, modals' closed state) executes end-to-end.
@@ -20,7 +21,7 @@ vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn(), setDashboardsAction: vi.fn() }));
 
-const portal = { role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [], initialDashboards: null };
+const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [], initialDashboards: null };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));

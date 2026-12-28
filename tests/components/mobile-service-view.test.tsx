@@ -1,12 +1,14 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, fireEvent, screen } from "@testing-library/react";
 import React from "react";
 
+const viewer = { role: "admin" };
 vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ paletteOpen: false, modalOpen: false, favorites: [], toggleFavorite: vi.fn(), user: { name: "t" }, oidc: true }),
+  usePortal: () => ({ levels: levelsFor(viewer.role), paletteOpen: false, modalOpen: false, favorites: [], toggleFavorite: vi.fn(), user: { name: "t" }, oidc: true }),
 }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
@@ -30,6 +32,7 @@ const svc = {
 } as never;
 
 beforeEach(() => {
+  viewer.role = "admin";
   probe.reload.mockClear();
   probe.embedState = "unverified";
   Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
@@ -37,6 +40,7 @@ beforeEach(() => {
 
 describe("MobileServiceView — way back", () => {
   it("doesn't promise Services to someone who can't open it", () => {
+    viewer.role = "user";
     const onClose = vi.fn();
     render(<MobileServiceView s={svc} onClose={onClose} />);
     fireEvent.click(screen.getByRole("button", { name: "Back to Discover" }));

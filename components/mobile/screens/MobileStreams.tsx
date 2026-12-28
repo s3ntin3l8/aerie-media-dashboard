@@ -12,6 +12,7 @@ import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { StreamQuality, StreamClient, StreamNetwork, StreamMeta, StreamTech, StreamAvatar } from "@/components/streams/StreamDetail";
 import { HistoryList } from "@/components/streams/HistoryList";
 import type { NowPlaying } from "@/lib/types";
+import { atLeast } from "@/lib/auth/sections";
 
 type Tab = "live" | "history";
 
@@ -259,10 +260,10 @@ function StreamCard({ s }: { s: NowPlaying }) {
 
 export function MobileStreams() {
   const { nowPlaying } = useData();
-  const { role, user } = usePortal();
+  const { levels, user } = usePortal();
   const [tab, setTab] = useState<Tab>("live");
-  const isAdmin = role === "admin";
-  const streams = isAdmin
+  const everyone = atLeast(levels, "streams", "read");
+  const streams = everyone
     ? nowPlaying
     : nowPlaying.filter((s) => s.user === user.id);
 
@@ -280,7 +281,7 @@ export function MobileStreams() {
       <StreamTabs tab={tab} setTab={setTab} />
 
       {tab === "history" ? (
-        <HistoryList isAdmin={isAdmin} />
+        <HistoryList isAdmin={everyone} />
       ) : streams.length === 0 ? (
         <div
           style={{

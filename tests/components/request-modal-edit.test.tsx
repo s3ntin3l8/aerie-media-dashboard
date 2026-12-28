@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { MediaRequest } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 // The opt-in onEdit/onCancel footer added for the mobile request sheet. Desktop omits the props
 // (so its modal is unchanged); mobile passes them and the owner/admin gets Edit + Cancel.
@@ -11,7 +12,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ user: { id: "u1" }, role: "user", setModalOpen: vi.fn() }),
+  usePortal: () => ({ user: { id: "u1" }, role: "user", levels: levelsFor("user"), setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({

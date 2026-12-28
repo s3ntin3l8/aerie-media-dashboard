@@ -12,6 +12,8 @@ import { Icon, Pill, StatusDot, Eyebrow, Heartbeat, Sparkline, ProgressBar, TRUN
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { useData } from "@/components/portal/DataProvider";
 import { embedAuthSummary } from "@/components/views/embedAuth";
 import { KeepAliveCell } from "@/components/views/shared";
@@ -67,10 +69,11 @@ function FilesystemTile({ mount, usedBytes, totalBytes }: { mount: string; usedB
 export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
   const [q, setQ] = useState("");
   const services = useVisibleServices("launcher");
-  const { user, oidc, keptAliveIds, favorites, toggleFavorite, role } = usePortal();
+  const { user, oidc, keptAliveIds, favorites, toggleFavorite, levels } = usePortal();
   const { metrics, arrHealth, metricsSource, prometheusConfigured, beszelConfigured } = useData();
   const who = user.name || user.email || "session";
-  const isAdmin = role === "admin";
+  const health = atLeast(levels, "system", "read");
+  const figures = useServiceFigures();
   const metricsAge = useSecondsAgo(metrics);
   const anyMetricsConfigured = prometheusConfigured || beszelConfigured;
   const emptyMetricsMsg = metricsSource === "beszel"
@@ -83,7 +86,7 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
 
   // Health summary stats (derived from the full launcher list, not the filtered view).
   const up = services.filter((s) => s.status === "up").length;
-  const monitored = services.filter((s) => s.status !== "unknown");
+  const monitored = figures ? services.filter((s) => s.status !== "unknown") : [];
   const avgUp = monitored.length > 0 ? monitored.reduce((a, s) => a + s.uptime, 0) / monitored.length : 0;
   const reporting24h = monitored.filter((s) => s.uptime24h != null);
   const avgUp24hText = reporting24h.length > 0
@@ -116,11 +119,11 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
 
       {/* Summary stats */}
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 13 }}>
-        <MiniStat label="Services up" value={`${up}/${services.length}`} icon="check_circle" color="var(--primary)" />
+        <MiniStat label="Services up" value={health ? `${up}/${services.length}` : "—"} icon="check_circle" color="var(--primary)" />
         <MiniStat label="Avg uptime 24h" value={avgUp24hText} icon="schedule" color="var(--primary)" />
         <MiniStat label="Avg uptime 30d" value={monitored.length > 0 ? avgUp.toFixed(2) + "%" : "—"} icon="trending_up" color="var(--primary)" />
         <MiniStat label="Avg response" value={monitored.length > 0 ? avgMs + "ms" : "—"} icon="bolt" color="var(--primary)" />
-        <MiniStat label="Incidents" value={incidents} icon="warning" color={incidents > 0 ? "var(--amber)" : "var(--primary)"} />
+        <MiniStat label="Incidents" value={health ? incidents : "—"} icon="warning" color={incidents > 0 ? "var(--amber)" : "var(--primary)"} />
       </div>
 
       {/* Search input */}
@@ -156,7 +159,7 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
             <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
               {g.items.map((s) => {
                 const { lockColor, lockTitle, behindSso, authColor, authTitle } = embedAuthSummary(s, who, oidc);
-                const monitored = s.status !== "unknown";
+                const monitored = figures && s.status !== "unknown";
                 return (
                   <div
                     key={s.id}
@@ -207,7 +210,7 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
                       </div>
                     ) : (
                       <div style={{ height: 15, display: "flex", alignItems: "center" }}>
-                        <span style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>
+                        {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>}
                       </div>
                     )}
 
@@ -215,7 +218,7 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
                     <div style={{ display: "flex", alignItems: "center", gap: 8, borderTop: "1px solid var(--outline-variant)", paddingTop: 10 }}>
                       <StatusDot status={s.status} size={6} />
                       <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: s.status === "up" ? "var(--on-surface-variant)" : "var(--amber)" }}>
-                        {s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
+                        {figures && s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
                       </span>
                       <span title={lockTitle} style={{ display: "inline-flex", alignItems: "center" }}>
                         <Icon name={s.scheme === "https" ? "lock" : "lock_open"} size={13} color={lockColor} />
@@ -240,7 +243,7 @@ export function MobileServices({ onOpen }: { onOpen: (s: Service) => void }) {
       )}
 
       {/* Admin: Service Warnings (arrHealth) */}
-      {isAdmin && arrHealth.length > 0 && (
+      {figures && arrHealth.length > 0 && (
         <div>
           <div style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--on-surface)", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
             <Icon name="warning" size={14} color="var(--amber)" /> Service Warnings

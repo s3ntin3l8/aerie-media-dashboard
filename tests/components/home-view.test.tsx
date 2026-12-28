@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
@@ -9,7 +10,7 @@ import type { Service } from "@/lib/types";
 // exercises Home's own chrome and the #101 width-tier contract directly.
 
 const push = vi.fn();
-const who: { levels?: unknown } = {};
+const viewer = { role: "admin" };
 const data: { services: Service[]; nowPlaying: unknown[]; activeStreams: number; plays24h: unknown[]; bandwidth: unknown } = {
   services: [],
   nowPlaying: [],
@@ -22,7 +23,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Home → panels (Empty) imports a server action (lib/db via "server-only"); stub it for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined, levels: who.levels }),
+  usePortal: () => ({ levels: levelsFor(viewer.role), setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 const dash = { editing: false };
@@ -34,14 +35,13 @@ vi.mock("@/components/portal/DashboardBody", () => ({
 }));
 
 import { Home } from "@/components/views/Home";
-import { ADMIN_LEVELS } from "@/lib/auth/sections";
 
 const svc = (over: Partial<Service> = {}): Service =>
   ({ id: "plex", name: "Plex", status: "up", category: "media", ...over }) as Service;
 
 beforeEach(() => {
-  who.levels = undefined;
   push.mockClear();
+  viewer.role = "admin";
   data.services = [];
   data.nowPlaying = [];
   data.activeStreams = 0;
@@ -51,11 +51,12 @@ beforeEach(() => {
 
 describe("Home view", () => {
   it("makes the health ticker a link only for someone who can open Services", () => {
+    viewer.role = "user";
     const friend = render(<Home />);
     fireEvent.click(screen.getByText("No services configured"));
     expect(push).not.toHaveBeenCalled();
     friend.unmount();
-    who.levels = ADMIN_LEVELS;
+    viewer.role = "admin";
     render(<Home />);
     fireEvent.click(screen.getByText("No services configured"));
     expect(push).toHaveBeenCalledWith("/status");
@@ -119,5 +120,13 @@ describe("Home view", () => {
     data.services = [svc(), svc({ id: "radarr", name: "Radarr", status: "down" })];
     render(<Home />);
     expect(screen.getByText("1 service down")).toBeInTheDocument();
+  });
+
+  it("says health isn't shown, rather than counting zero up, without `system` read", () => {
+    viewer.role = "guest";
+    data.services = [svc({ status: "unknown" })];
+    render(<Home />);
+    expect(screen.getByText("Service health not shown")).toBeInTheDocument();
+    expect(screen.queryByText(/\d+\/\d+ up/)).not.toBeInTheDocument();
   });
 });

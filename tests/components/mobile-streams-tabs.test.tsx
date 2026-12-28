@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // MobileStreams: the Live stream card and the Live/History tab switch (History reuses the
 // shared HistoryList, which fetches /api/history). The smoke test only renders the empty Live tab.
@@ -8,7 +9,7 @@ import React from "react";
 // HistoryList → panels imports a server action (lib/db via "server-only"); stub it for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 
-const portal: { role: string; user: { id: string } } = { role: "admin", user: { id: "u1" } };
+const portal: { levels?: object; role: string; user: { id: string } } = { get levels() { return levelsFor(this.role); }, role: "admin", user: { id: "u1" } };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), useSnapshotTime: () => 0 }));
 

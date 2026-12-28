@@ -2,6 +2,8 @@ import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { tautulliStreamHistory } from "@/lib/integrations/clients";
+import { atLeast } from "@/lib/auth/sections";
+import { basicHistoryItem } from "@/lib/data/scrub";
 
 export const dynamic = "force-dynamic";
 
@@ -14,8 +16,8 @@ export async function GET() {
 
   let history = await tautulliStreamHistory();
 
-  if (user.role !== "admin") {
-    // Non-admins see only their own streams matched by username.
+  if (!atLeast(user.levels, "streams", "read")) {
+    // Without `streams` read: only their own streams, matched by username.
     // Tautulli's friendly_name may differ from the portal display name,
     // so we match case-insensitively against both name and email local-part.
     const needle = user.name.toLowerCase();
@@ -25,6 +27,8 @@ export async function GET() {
       return u === needle || u === emailLocal;
     });
   }
+
+  if (!atLeast(user.levels, "system", "write")) history = history.map(basicHistoryItem);
 
   return NextResponse.json({ history });
 }

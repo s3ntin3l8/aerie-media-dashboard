@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render } from "@testing-library/react";
 import React from "react";
 
@@ -7,7 +8,7 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn() }));
 // The real PortalProvider imports @/app/(portal)/actions → next-auth → next/server, which doesn't
 // resolve under jsdom. ServiceViewById's tested paths don't use usePortal, so stub it out.
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ favorites: [], toggleFavorite: vi.fn(), setModalOpen: vi.fn(), modalOpen: false, paletteOpen: false }),
+  usePortal: () => ({ levels: levelsFor("admin"), favorites: [], toggleFavorite: vi.fn(), setModalOpen: vi.fn(), modalOpen: false, paletteOpen: false }),
 }));
 // Launcher → panels imports a server action; the real actions module pulls in lib/db/client
 // (`import "server-only"`), unresolvable under jsdom. Stub it.

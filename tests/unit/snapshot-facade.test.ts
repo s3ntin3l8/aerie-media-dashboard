@@ -255,3 +255,11 @@ describe("getSnapshot — facade aggregation", () => {
     expect(typeof stale).toBe("boolean");
   });
 });
+
+describe("every snapshot field has a permission rule", () => {
+  // Fails when the assembled snapshot gains a field that lib/data/scrub.ts doesn't assign.
+  it("matches the fields scrubForMember() builds", async () => {
+    const { SNAPSHOT_FIELDS } = await import("@/lib/data/scrub");
+    expect([...SNAPSHOT_FIELDS].sort()).toEqual(Object.keys(await getSnapshot()).sort());
+  });
+});

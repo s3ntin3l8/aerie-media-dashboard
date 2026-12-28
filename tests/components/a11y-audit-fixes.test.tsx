@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent, act } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Regression tests for the 2026-10 portal UI/UX audit (docs/audit/2026-10-portal-ui-ux.md).
 // Each case pins the contract of one fix so it can't silently regress.
@@ -8,7 +9,7 @@ import React from "react";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 const notFound = vi.hoisted(() => vi.fn(() => { throw new Error("NEXT_NOT_FOUND"); }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), notFound }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", user: { id: "u1" }, setModalOpen: vi.fn() }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ services: ["abs", "plex", "radarr"].map((id) => ({ id, name: id === "abs" ? "Audiobookshelf" : id, cat: "stream", icon: "headphones", host: `${id}.test`, scheme: "https", status: "up", uptime: 99.9, ms: 5, beats: [], version: "1", note: "", central: true, centralLabel: "Audiobooks", active: true, embeddable: false })) }),
   useRefresh: () => vi.fn(),

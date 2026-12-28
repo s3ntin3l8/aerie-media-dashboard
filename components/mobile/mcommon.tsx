@@ -55,7 +55,7 @@ export function MiniStat({ label, value, icon, color = "var(--primary)" }: {
 
 // ── ApprovalRow ─────────────────────────────────────────────
 // Shared request card for Home queue + Requests screen
-export function ApprovalRow({ r, onReq, onTap }: { r: MediaRequest; onReq: (id: string, action: "approve" | "decline") => void; onTap?: () => void }) {
+export function ApprovalRow({ r, onReq, onTap }: { r: MediaRequest; onReq?: (id: string, action: "approve" | "decline") => void; onTap?: () => void }) {
   const userName = r.requesterName || r.user;
   const isPending = r.status === "pending";
 
@@ -93,7 +93,7 @@ export function ApprovalRow({ r, onReq, onTap }: { r: MediaRequest; onReq: (id: 
           <span style={{ width: 3, height: 3, borderRadius: 9999, background: "var(--outline-variant)" }} />
           <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>{r.requested}</span>
         </div>
-        {isPending && (
+        {isPending && onReq && (
           <div style={{ display: "flex", gap: 8, marginTop: 2 }}>
             <button
               className="btn btn-sm"

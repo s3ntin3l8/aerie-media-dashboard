@@ -9,6 +9,8 @@ import type { Role, Service, ServiceStatus, DiscoverItem, RequestStatus, Upcomin
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { setQueueSource } from "@/app/(portal)/admin/actions";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
+import { atLeast } from "@/lib/auth/sections";
 import { useStacked, useNaturalHeight } from "@/components/portal/StackedContext";
 import { isVisible } from "@/lib/visibility";
 import { resolveBySource } from "@/lib/widgets/capabilities";
@@ -292,6 +294,8 @@ export function ServiceTiles({ onOpen, onAll, services, fill, serviceIds }: { on
     list = list.filter((s) => pos.has(s.id)).sort((a, b) => pos.get(a.id)! - pos.get(b.id)!);
   }
 
+  const figures = useServiceFigures();
+
   const Tile = ({ s }: { s: Service }) => {
     const c = catColor(s.cat);
     return (
@@ -324,9 +328,9 @@ export function ServiceTiles({ onOpen, onAll, services, fill, serviceIds }: { on
           <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 3 }}>
             <StatusDot status={s.status} size={6} />
             <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>
-              {s.status === "up" ? `${s.uptime.toFixed(2)}%` : s.status === "unknown" ? "no data" : statusWord(s.status).toLowerCase()}
+              {figures && s.status === "up" ? `${s.uptime.toFixed(2)}%` : s.status === "unknown" ? "no data" : statusWord(s.status).toLowerCase()}
             </span>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginLeft: "auto" }}>{s.ms}ms</span>
+            {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginLeft: "auto" }}>{s.ms}ms</span>}
           </div>
         </div>
       </a>
@@ -397,6 +401,8 @@ function StatusBadge({ status }: { status: ServiceStatus }) {
 function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void }) {
   const c = catColor(s.cat);
   const sc = statusColor(s.status);
+  const figures = useServiceFigures();
+  const measured = figures && s.status !== "unknown";
   return (
     <div
       style={{
@@ -445,7 +451,7 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
       <div style={{ display: "flex", alignItems: "flex-end", gap: 18, marginBottom: 14 }}>
         <div>
           <div style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.02em", color: "var(--on-surface)", fontVariantNumeric: "tabular-nums" }}>
-            {s.status === "unknown" ? (
+            {!measured ? (
               "—"
             ) : (
               <>
@@ -459,7 +465,7 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
         <div style={{ width: 1, alignSelf: "stretch", background: "var(--outline-variant)", margin: "3px 0" }} />
         <div>
           <div style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 22, lineHeight: 1, letterSpacing: "-0.01em", color: "var(--on-surface)", fontVariantNumeric: "tabular-nums" }}>
-            {s.status === "unknown" ? (
+            {!measured ? (
               "—"
             ) : (
               <>
@@ -472,11 +478,11 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
         </div>
       </div>
 
-      <HeartbeatStrip beats={s.beats} h={24} />
+      {figures && <HeartbeatStrip beats={s.beats} h={24} />}
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
         <span suppressHydrationWarning style={{ fontSize: 10.5, color: "var(--on-surface-variant)" }}>
-          {s.lastIncidentAt ? `Last incident ${timeAgo(s.lastIncidentAt)}` : "Last 30 days"} · v{String(s.version).replace(/^v/i, "")}
+          {figures && <>{s.lastIncidentAt ? `Last incident ${timeAgo(s.lastIncidentAt)}` : "Last 30 days"} · v{String(s.version).replace(/^v/i, "")}</>}
         </span>
         {s.embeddable ? (
           <a onClick={() => onOpen?.(s)} style={{ fontSize: 11.5, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3, color: "var(--primary)", cursor: "pointer" }}>
@@ -494,7 +500,8 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
 
 export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service) => void; onAll?: () => void; fill?: boolean }) {
   const { services, visibility } = useData();
-  const { role } = usePortal();
+  const { role, levels } = usePortal();
+  const health = atLeast(levels, "system", "read");
   const stacked = useStacked();
   const natural = useNaturalHeight();
   const list = services.filter((s) => s.central && isVisible(s, role, visibility));
@@ -516,7 +523,9 @@ export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service)
       ? `${down.map((s) => s.name).join(", ")} ${down.length > 1 ? "are" : "is"} down — streaming affected.`
       : deg.length
         ? `${deg.map((s) => s.name).join(", ")} degraded — playback may be slow.`
-        : "Health unknown — connect Gatus to monitor uptime.";
+        : health
+          ? "Health unknown — connect Gatus to monitor uptime."
+          : "Service health isn’t shown for your account.";
   const hc = allGood ? "var(--originator-own)" : down.length ? "var(--error)" : deg.length ? "var(--amber)" : "var(--on-surface-variant)";
 
   // On the mobile stack the tile has no fixed height, so don't fill/scroll internally — render
@@ -555,6 +564,8 @@ export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service)
 // ── STATUS (heartbeat) ─────────────────────────────────────
 export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolean }) {
   const list = useVisibleServices("status");
+  const figures = useServiceFigures();
+  const health = atLeast(usePortal().levels, "system", "read");
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
   const down = list.filter((s) => s.status === "down").length;
@@ -567,14 +578,14 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
       icon="favorite"
       accent="var(--originator-own)"
       action={onAll ? <SeeAll onClick={onAll} /> : undefined}
-      count={
+      count={health ? (
         <span style={{ display: "inline-flex", gap: 8 }}>
           <span style={{ color: "var(--originator-own)" }}>{up} up</span>
           {deg > 0 && <span style={{ color: "var(--amber)" }}>{deg} degraded</span>}
           {down > 0 && <span style={{ color: "var(--error)" }}>{down} down</span>}
           {unknown > 0 && <span style={{ color: "var(--on-surface-variant)" }}>{unknown} no data</span>}
         </span>
-      }
+      ) : undefined}
     >
       {list.length === 0 ? (
         <Empty icon="favorite_border" line="No services" sub="Add services in Admin." />
@@ -587,10 +598,10 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
               <div style={{ fontWeight: 600, fontSize: 12.5, color: "var(--on-surface)", ...TRUNCATE }}>{s.name}</div>
             </div>
             <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center", overflow: "hidden" }}>
-              <Heartbeat beats={s.beats.slice(-18)} h={18} barW={3} gap={1.5} />
+              {figures && <Heartbeat beats={s.beats.slice(-18)} h={18} barW={3} gap={1.5} />}
             </div>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 600, color: s.status === "down" ? "var(--error)" : s.status === "degraded" ? "var(--amber)" : "var(--on-surface-variant)", minWidth: 48, textAlign: "right" }}>
-              {uptimeText(s)}
+              {figures ? uptimeText(s) : s.status === "unknown" ? "—" : statusWord(s.status).toLowerCase()}
             </span>
           </div>
         ))}
@@ -605,13 +616,15 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
 export const REQ_TONE = _REQ_TONE;
 export const REQ_LABEL = _REQ_LABEL;
 
-export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, title }: { role: Role; onAll?: () => void; onAct?: (id: string, action: "approve" | "decline") => void; fill?: boolean; limit?: number; view?: string; dense?: boolean; title?: string }) {
+export function MyRequestsPanel({ onAll, onAct, fill, limit, view, dense, title }: { role: Role; onAll?: () => void; onAct?: (id: string, action: "approve" | "decline") => void; fill?: boolean; limit?: number; view?: string; dense?: boolean; title?: string }) {
   const { users, requests } = useData();
-  const { user } = usePortal();
+  const { user, levels } = usePortal();
+  const everyone = atLeast(levels, "approvals", "read");
+  const canApprove = atLeast(levels, "approvals", "write");
   const me = users.find((u) => u.id === user.id) ?? users[0];
   const mine = requests.filter((r) => r.portalUser === user.id);
   const queue = requests.filter((r) => r.status === "pending");
-  const adminMode = view === "queue" && role === "admin" ? true : view === "mine" ? false : role === "admin";
+  const adminMode = view === "mine" ? false : everyone;
   const items = (adminMode ? queue : mine).slice(0, limit ?? 5);
   const rowPadding = dense ? "6px 16px" : "10px 16px";
   const defaultTitle = adminMode ? "Approval Queue" : "My Requests";
@@ -650,15 +663,15 @@ export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, 
                 <div style={{ fontSize: 10.5, color: "var(--on-surface-variant)" }}>
                   {adminMode ? (
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <Avatar name={u?.name} src={u?.avatar ?? r.requesterAvatar} size={13} color="var(--originator-court)" />
-                      {u?.name} · {r.requested}
+                      <Avatar name={u?.name ?? r.requesterName} src={u?.avatar ?? r.requesterAvatar} size={13} color="var(--originator-court)" />
+                      {u?.name ?? r.requesterName} · {r.requested}
                     </span>
                   ) : (
                     r.eta || `Requested ${r.requested}`
                   )}
                 </div>
               </div>
-              {adminMode && onAct ? (
+              {adminMode && canApprove && onAct ? (
                 <div style={{ display: "flex", gap: 5 }}>
                   <button className="btn btn-tonal" style={{ color: "var(--originator-own)", background: "color-mix(in srgb, var(--originator-own) 12%, transparent)" }} onClick={() => onAct(r.id, "approve")}>
                     Approve
@@ -942,6 +955,7 @@ function QueueSourceToggle({
 export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limit?: number; dense?: boolean; title?: string } = {}) {
   const { queue, queueSource, arrQueueConfigured, nzbgetConfigured, nzbgetStatus, qbittorrentConfigured, qbittorrent } = useData();
   const natural = useNaturalHeight();
+  const { role } = usePortal();
   // In a grid tile, show as many rows as fit the height (no scrolling); the rest
   // is reachable via the ‹ › pager.
   const [fitRef, fitRows] = useFitRows(dense ? 53 : 61);
@@ -949,7 +963,8 @@ export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limi
   const { page, totalPages, slice, setPage } = usePagination(queue, pageSize);
   const rowPadding = dense ? "7px 16px" : "11px 16px";
   const configuredCount = [arrQueueConfigured, nzbgetConfigured, qbittorrentConfigured].filter(Boolean).length;
-  const showToggle = configuredCount >= 2;
+  // Switching the source is an admin setting.
+  const showToggle = role === "admin" && configuredCount >= 2;
   // NZBGet's rate is server-wide; qBittorrent's per-item speeds sum up via the global transfer endpoint.
   // Both get a header summary line; Arr shows a plain count.
   const count = queueSource === "nzbget" && nzbgetStatus

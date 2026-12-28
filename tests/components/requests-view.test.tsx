@@ -2,6 +2,7 @@ import { describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { MediaRequest } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 const available: MediaRequest = {
   id: "os-1",
@@ -20,7 +21,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "user", user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "user", levels: levelsFor("user"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/hooks/useRequestReview", () => ({
   useRequestReview: () => ({ acted: {}, onAct: vi.fn(), applyActed: (l: unknown) => l }),

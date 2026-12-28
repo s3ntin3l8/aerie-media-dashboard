@@ -5,6 +5,8 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { MiniStat } from "@/components/mobile/mcommon";
 import { CertCell, SsoCell, KeepAliveCell, RouteHealthBadge } from "@/components/views/shared";
 import { SourceToggle, InstanceSelect, BeszelSystemSelect, useSecondsAgo, fmtUptime } from "@/components/status/metricsControls";
@@ -34,15 +36,17 @@ function MetricTile({ label, value, unit, icon, color, data }: {
 
 export function MobileStatus() {
   const services = useVisibleServices("status");
-  const { role, keptAliveIds } = usePortal();
+  const { role, levels, keptAliveIds } = usePortal();
   const { metrics, arrHealth, metricsSource, prometheusConfigured, beszelConfigured, beszelSystemId } = useData();
-  const isAdmin = role === "admin";
+  const health = atLeast(levels, "system", "read");
+  const figures = useServiceFigures();
+  const isAdmin = role === "admin"; // choosing the metrics source is an admin setting
   const metricsAge = useSecondsAgo(metrics);
 
   const up = services.filter((s) => s.status === "up").length;
   // Averages only over services with real Gatus data — never let an unmonitored ("unknown")
   // service skew uptime/latency to a fake number (mirrors the desktop Status view).
-  const monitored = services.filter((s) => s.status !== "unknown");
+  const monitored = figures ? services.filter((s) => s.status !== "unknown") : [];
   const avgUp =
     monitored.length > 0
       ? monitored.reduce((a, s) => a + s.uptime, 0) / monitored.length
@@ -145,7 +149,7 @@ export function MobileStatus() {
       >
         <MiniStat
           label="Services up"
-          value={`${up}/${services.length}`}
+          value={health ? `${up}/${services.length}` : "—"}
           icon="check_circle"
           color="var(--originator-own)"
         />
@@ -169,7 +173,7 @@ export function MobileStatus() {
         />
         <MiniStat
           label="Incidents"
-          value={incidents}
+          value={health ? incidents : "—"}
           icon="warning"
           color={incidents > 0 ? "var(--amber)" : "var(--originator-own)"}
         />
@@ -270,7 +274,7 @@ export function MobileStatus() {
                     {s.route && <RouteHealthBadge route={s.route} />}
                   </div>
                   <div style={{ marginTop: 6 }}>
-                    <Heartbeat beats={s.beats} h={15} barW={3.5} gap={1.5} />
+                    {figures && <Heartbeat beats={s.beats} h={15} barW={3.5} gap={1.5} />}
                   </div>
                 </div>
                 <div style={{ textAlign: "right", flexShrink: 0 }}>
@@ -285,8 +289,8 @@ export function MobileStatus() {
                           : "var(--amber)",
                     }}
                   >
-                    {s.status === "unknown" ? "—" : s.uptime.toFixed(2)}
-                    {s.status !== "unknown" && <span style={{ fontSize: 9, opacity: 0.7 }}>%</span>}
+                    {!figures || s.status === "unknown" ? "—" : s.uptime.toFixed(2)}
+                    {figures && s.status !== "unknown" && <span style={{ fontSize: 9, opacity: 0.7 }}>%</span>}
                   </div>
                   <div
                     style={{
@@ -296,7 +300,7 @@ export function MobileStatus() {
                       marginTop: 2,
                     }}
                   >
-                    {s.status === "unknown" ? "—" : `${s.ms}ms`}
+                    {!figures || s.status === "unknown" ? "—" : `${s.ms}ms`}
                   </div>
                 </div>
               </div>
@@ -306,7 +310,7 @@ export function MobileStatus() {
       </div>
 
       {/* Admin: Service Warnings (arrHealth) */}
-      {isAdmin && arrHealth.length > 0 && (
+      {figures && arrHealth.length > 0 && (
         <div>
           <div style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--on-surface)", marginBottom: 10, display: "flex", alignItems: "center", gap: 6 }}>
             <Icon name="warning" size={14} color="var(--amber)" /> Service Warnings
@@ -333,17 +337,17 @@ export function MobileStatus() {
         </div>
       )}
 
-      {/* Admin: system metrics (Prometheus / Beszel) */}
-      {isAdmin && (
+      {/* System metrics (Prometheus / Beszel) */}
+      {figures && (
         <div>
           <div style={{ display: "flex", alignItems: "center", flexWrap: "wrap", gap: 8, marginBottom: 10 }}>
             <Icon name={sourceMeta.icon} size={15} color="var(--primary)" />
             <span style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 800, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--on-surface)" }}>{sourceMeta.title}</span>
-            {bothConfigured && <SourceToggle current={metricsSource} />}
+            {isAdmin && bothConfigured && <SourceToggle current={metricsSource} />}
             {metrics != null && (
               <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: metricsAge === "live" ? "var(--originator-own)" : "var(--on-surface-variant)" }}>{metricsAge}</span>
             )}
-            {metrics != null && (metricsSource === "beszel"
+            {isAdmin && metrics != null && (metricsSource === "beszel"
               ? <BeszelSystemSelect current={beszelSystemId} />
               : <InstanceSelect current={metrics.instance} />)}
           </div>

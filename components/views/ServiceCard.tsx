@@ -20,6 +20,7 @@ import { Icon, StatusDot, Heartbeat, Divider, hoverGlow, TRUNCATE } from "@/comp
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { KeepAliveCell } from "@/components/views/shared";
 import { embedAuthSummary } from "@/components/views/embedAuth";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 
 export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
   const c = catColor(s.cat);
@@ -27,7 +28,8 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
   const pinned = favorites.includes(s.id);
   const who = user.name || user.email || "session";
   const { lockColor, lockTitle, behindSso, authColor, authTitle } = embedAuthSummary(s, who, oidc);
-  const monitored = s.status !== "unknown";
+  const figures = useServiceFigures();
+  const monitored = figures && s.status !== "unknown";
 
   return (
     <a
@@ -131,7 +133,7 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
         </div>
       ) : (
         <div style={{ height: 20, display: "flex", alignItems: "center" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>
+          {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>}
         </div>
       )}
 
@@ -139,7 +141,7 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <StatusDot status={s.status} size={7} />
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: s.status === "degraded" ? "var(--amber)" : s.status === "down" ? "var(--error)" : "var(--on-surface-variant)" }}>
-          {s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
+          {figures && s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
         </span>
         {/* Security signals — TLS (always) + SSO (only when behind forward-auth), mirrors
             the embed subheader's lock/shield (see ServiceView in Launcher.tsx). */}

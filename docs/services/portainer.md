@@ -14,9 +14,9 @@ control beyond what the token allows. This is the safer of the two routes sketch
 [issue #41](https://github.com/s3ntin3l8/aerie/issues/41); the docker-socket route is intentionally
 **not** implemented.
 
-Like every mutation in AERIE, the restart is a `requireAdmin()`-guarded **server action** (never a
-client-reachable route), and admin is re-checked server-side — the hidden button is defence in depth,
-not the gate.
+Like every mutation in AERIE, the restart is a **server action** that checks permission server-side:
+it needs `system` write (`requireSection("system", "write")`), so the hidden button is defence in
+depth, not the gate. The button itself is currently only on the admin pages.
 
 ## Setup
 
@@ -53,8 +53,8 @@ success.
 
 ## Notes
 
-- **Admin-only.** Non-admins never receive the container name / endpoint / `canRestart` fields in the
-  snapshot (member snapshots are allowlist-scrubbed) and never see the button.
+- **Who gets what.** The container name and endpoint are admin-only. `canRestart` is sent to admins
+  and to people with `system` write (see [AUTH.md](../AUTH.md#sections-and-permission-levels)).
 - **Real-data-or-empty.** No Portainer token stored → the container fields are hidden and no service
   is restartable. Container name unset → that service has no restart button.
 - **Security.** Mounting the Docker socket would grant host-level control; the token route avoids it.

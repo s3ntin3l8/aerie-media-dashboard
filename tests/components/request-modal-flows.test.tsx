@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 import type { DiscoverItem, MediaRequest } from "@/lib/types";
@@ -8,7 +9,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({
