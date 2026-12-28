@@ -243,6 +243,16 @@ describe("the apps sheet", () => {
     expect(nav.path).toBe("/s/sonarr");
   });
 
+  it("still closes when going back brings no popstate", async () => {
+    const { go } = shell();
+    go("/s/sonarr");
+    openSheet();
+    const lost = vi.spyOn(window.history, "back").mockImplementation(() => {});
+    fireEvent.click(within(sheet()).getByRole("button", { name: "Close" }));
+    await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull(), { timeout: 2000 });
+    lost.mockRestore();
+  });
+
   it("replaces the app when switching, so one back leaves it", async () => {
     const { go } = shell();
     go("/s/sonarr");

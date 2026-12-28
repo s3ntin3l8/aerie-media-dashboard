@@ -38,6 +38,8 @@ const q = (value) => JSON.stringify(value);
 export function aerieYaml(upstreamUrl) {
   const base = upstreamUrl.replace(/\/$/, "");
   // An embedded app is framed from `host`: a stand-in page on the fake upstream, over http.
+  // The browser has to reach that loopback address itself, so under visual-kit's bridge
+  // networking (Docker Desktop) the frame stays empty; host networking (Linux, CI) is fine.
   const standIn = (id) => `${base}/stand-in/${id}`;
   const entries = SERVICES.map((s) =>
     [

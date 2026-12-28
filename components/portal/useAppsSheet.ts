@@ -11,6 +11,9 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 
+/** Far longer than a "back" takes to arrive. */
+const NO_POP_MS = 1000;
+
 /** Goes back through history until the address is no longer an app's. */
 function backToPage() {
   const onPop = () => {
@@ -67,8 +70,16 @@ export function useAppsSheet(pathname: string, phone: boolean) {
     }
     // A second close while the first is under way would leave the page.
     if (after.current) return;
-    after.current = then ?? (() => {});
+    const pending = then ?? (() => {});
+    after.current = pending;
     window.history.back();
+    // No popstate (something else took the entry): close anyway, or no later close would work.
+    setTimeout(() => {
+      if (after.current !== pending) return;
+      pushed.current = false;
+      after.current = null;
+      setOpen(false);
+    }, NO_POP_MS);
   }, []);
 
   // Widened to desktop with the sheet open: its entry goes, and the sheet with it.
