@@ -11,6 +11,7 @@ const actions = vi.hoisted(() => ({
   dismissTraefikHost: vi.fn(), restoreTraefikHost: vi.fn(),
 }));
 
+vi.mock("@/app/(portal)/admin/permission-actions", () => ({ getPermissions: vi.fn(), setSectionLevel: vi.fn(), addGroup: vi.fn(), removeGroup: vi.fn(), setFallbackGroup: vi.fn() }));
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
