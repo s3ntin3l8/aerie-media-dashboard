@@ -72,7 +72,10 @@ describe("submitRequest", () => {
   it("answers in plain words when creation throws", async () => {
     session.mockResolvedValue(admin);
     vi.mocked(C.overseerrCreateRequest).mockRejectedValue(new Error("[overseerr] HTTP 403 for http://overseerr:5055/api/v1/request"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
     expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "The request could not be sent. Please try again." });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 403"));
+    warn.mockRestore();
   });
 });
 

@@ -100,7 +100,7 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
       return {
         ok: false,
         message: account.failed
-          ? "The request service could not be reached. Please try again."
+          ? "Your request account could not be checked. Please try again."
           : "No request account is linked to you. Please ask the administrator.",
       };
     }
@@ -131,8 +131,9 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
       autoApproved,
       message: autoApproved ? `Approved "${pick.title}"` : `Requested "${pick.title}"`,
     };
-  } catch {
-    // Upstream errors carry host names and status codes, so they are not passed on.
+  } catch (e) {
+    // Upstream errors carry host names and status codes: logged here, not passed on.
+    console.warn(`[requests] request not created: ${e instanceof Error ? e.message : String(e)}${e instanceof IntegrationError && e.detail ? ` (${e.detail})` : ""}`);
     return { ok: false, message: "The request could not be sent. Please try again." };
   }
 }

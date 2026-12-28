@@ -27,7 +27,7 @@ const movie = { id: "603", title: "The Matrix", kind: "movie" } as never;
 const member = { id: "m", email: "Member@x", role: "user" } as never;
 const admin = { id: "a", email: "admin@nowhere", role: "admin" } as never;
 const NO_ACCOUNT = { ok: false, message: "No request account is linked to you. Please ask the administrator." };
-const UNREACHABLE = { ok: false, message: "The request service could not be reached. Please try again." };
+const UNREACHABLE = { ok: false, message: "Your request account could not be checked. Please try again." };
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 const quota = { limit: 5, days: 7, used: 0, remaining: 5, restricted: false };
