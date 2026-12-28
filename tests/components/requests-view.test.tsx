@@ -16,8 +16,9 @@ const available: MediaRequest = {
   fileInfo: { label: "2160p Blu-ray", sizeBytes: 8e9 },
 };
 
+const services = vi.hoisted(() => ({ value: [] as { id: string }[] }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ requests: [available], users: [{ id: "u1", name: "Me" }], issues: null, requestCounts: null, recent: [], nowPlaying: [], services: [] }),
+  useData: () => ({ requests: [available], users: [{ id: "u1", name: "Me" }], issues: null, requestCounts: null, recent: [], nowPlaying: [], services: services.value }),
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
@@ -39,6 +40,17 @@ vi.mock("@/app/(portal)/requests/actions", () => ({
 import { Requests } from "@/components/views/Requests";
 
 describe("Requests view", () => {
+  it("names the request service only to people who may open it", () => {
+    const { container, unmount } = render(<Requests />);
+    expect(screen.getByText(/No request account is linked to you/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/overseerr/i);
+    unmount();
+    services.value = [{ id: "overseerr" }];
+    render(<Requests />);
+    expect(screen.getByRole("button", { name: /Open Overseerr/ })).toBeInTheDocument();
+    services.value = [];
+  });
+
   it("wraps the body in the wide content tier (#101)", () => {
     const { container } = render(<Requests />);
     expect(container.querySelector(".aerie-page-pad.aerie-page-pad--wide")).not.toBeNull();

@@ -87,7 +87,7 @@ describe("RequestModal — review & detail modes", () => {
     render(<RequestModal open mode="detail" request={request({ status: "available" })} onClose={noop} onSubmit={noop} onAct={noop} />);
     expect(await screen.findByRole("heading", { name: "Request details" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/Overseerr/)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Add a comment/)).not.toBeInTheDocument();
   });
 
   it("renders a 'Watch on Plex' action when the request has a Plex url", async () => {

@@ -116,10 +116,11 @@ describe("MobileRequests — member", () => {
     expect(screen.getByText("3/10")).toBeInTheDocument();
   });
 
-  it("warns when the member's Overseerr account isn't linked", () => {
+  it("warns when the member has no linked account, without naming the service", () => {
     vi.mocked(useData).mockReturnValue(memberSnap as never);
-    render(<MobileRequests />);
-    expect(screen.getByText(/isn’t linked yet/)).toBeInTheDocument();
+    const { container } = render(<MobileRequests />);
+    expect(screen.getByText(/No request account is linked to you/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/overseerr/i);
   });
 
   it("hides the admin Processing/Failed chips and requester filter from members", () => {

@@ -141,7 +141,7 @@ describe("RequestModal — review actions", () => {
     render(<RequestModal open mode="review" request={request({ status: "pending" })} onClose={noop} onSubmit={noop} onAct={onAct} />);
 
     await screen.findByRole("heading", { name: "Review request" });
-    const note = screen.getByPlaceholderText(/Add a comment visible in Overseerr/);
+    const note = screen.getByPlaceholderText(/Add a comment to the request/);
     fireEvent.change(note, { target: { value: "Not now" } });
     fireEvent.click(screen.getByRole("button", { name: /Decline/ }));
 
