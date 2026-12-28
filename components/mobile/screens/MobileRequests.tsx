@@ -9,6 +9,7 @@ import { RequestModal } from "@/components/modals/RequestModal";
 import { Toast } from "@/components/modals/Toast";
 import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
 import type { DiscoverItem, MediaRequest, RequestStatus } from "@/lib/types";
+import { atLeast } from "@/lib/auth/sections";
 
 type Filter = "all" | RequestStatus;
 type SortOrder = "added" | "modified";
@@ -18,8 +19,9 @@ type ModalState = { mode: "request" | "review" | "detail" | "edit"; request?: Me
 
 export function MobileRequests() {
   const { requests, users, issues, requestCounts } = useData();
-  const { role, user } = usePortal();
-  const isAdmin = role === "admin";
+  const { levels, user } = usePortal();
+  const everyone = atLeast(levels, "approvals", "read");
+  const canApprove = atLeast(levels, "approvals", "write");
   const me = users.find((u) => u.id === user.id) ?? users[0];
   const [filter, setFilter] = useState<Filter>("all");
   const [sort, setSort] = useState<SortOrder>("added");
@@ -29,7 +31,7 @@ export function MobileRequests() {
   const [reqModal, setReqModal] = useState<ModalState | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  useEffect(() => { if (!isAdmin) setRequesterFilter(null); }, [isAdmin]);
+  useEffect(() => { if (!everyone) setRequesterFilter(null); }, [everyone]);
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2600); };
 
@@ -54,7 +56,7 @@ export function MobileRequests() {
     });
   };
 
-  const base = isAdmin ? requests : requests.filter((r) => r.portalUser === user.id);
+  const base = everyone ? requests : requests.filter((r) => r.portalUser === user.id);
 
   const requesters = useMemo(() => {
     const map = new Map<string, { name: string; avatar?: string; count: number }>();
@@ -91,7 +93,7 @@ export function MobileRequests() {
     processing: base.filter((r) => r.status === "processing").length,
     failed: base.filter((r) => r.status === "failed").length,
   };
-  const counts = isAdmin && requestCounts ? {
+  const counts = everyone && requestCounts ? {
     all: requestCounts.total,
     pending: requestCounts.pending,
     approved: requestCounts.approved,
@@ -105,7 +107,7 @@ export function MobileRequests() {
     ["pending", "Pending"],
     ["approved", "Approved"],
     ["available", "Available"],
-    ...(isAdmin ? ([["processing", "Processing"], ["failed", "Failed"]] as [Filter, string][]) : []),
+    ...(everyone ? ([["processing", "Processing"], ["failed", "Failed"]] as [Filter, string][]) : []),
   ];
 
   return (
@@ -125,7 +127,7 @@ export function MobileRequests() {
       {/* Header */}
       <div>
         <Eyebrow color="var(--originator-court)">
-          {isAdmin ? "Overseerr · All members" : "Overseerr · Your library"}
+          {everyone ? "Overseerr · All members" : "Overseerr · Your library"}
         </Eyebrow>
         <h1
           style={{
@@ -143,7 +145,7 @@ export function MobileRequests() {
       </div>
 
       {/* Account-link warning (non-admin, unlinked Overseerr account) */}
-      {!isAdmin && me && !me.linked && (
+      {!everyone && me && !me.linked && (
         <div style={{ padding: "11px 14px", borderRadius: 12, display: "flex", alignItems: "center", gap: 10, background: "color-mix(in srgb, var(--amber) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--amber) 30%, transparent)" }}>
           <Icon name="link_off" size={17} color="var(--amber)" />
           <div style={{ flex: 1, fontSize: 12, color: "var(--on-surface)" }}>
@@ -160,15 +162,17 @@ export function MobileRequests() {
           gap: 8,
         }}
       >
-        {isAdmin ? (
+        {everyone ? (
           <>
             <MiniStat label="Pending" value={counts.pending} icon="pending" color="var(--amber)" />
             <MiniStat label="Approved" value={counts.approved} icon="check_circle" color="var(--originator-court)" />
             <MiniStat label="Avail." value={counts.available} icon="task_alt" color="var(--originator-own)" />
             {issues && issues.open > 0 ? (
               <MiniStat label="Issues" value={issues.open} icon="report" color="var(--error)" />
+            ) : users.length > 0 ? (
+              <MiniStat label="Members" value={users.length - 1} icon="group" color="var(--on-surface-variant)" />
             ) : (
-              <MiniStat label="Members" value={Math.max(0, users.length - 1)} icon="group" color="var(--on-surface-variant)" />
+              <MiniStat label="Total" value={counts.all} icon="list" color="var(--on-surface-variant)" />
             )}
           </>
         ) : (
@@ -241,7 +245,7 @@ export function MobileRequests() {
       </div>
 
       {/* Requester filter (admin) — horizontally scrollable avatar chips */}
-      {isAdmin && requesters.length > 1 && (
+      {everyone && requesters.length > 1 && (
         <div style={{ display: "flex", gap: 8, overflowX: "auto", paddingBottom: 2, scrollbarWidth: "none" }}>
           {[{ key: null as string | null, name: "All", avatar: undefined as string | undefined, count: base.length }, ...requesters].map(({ key, name, avatar, count }) => {
             const on = requesterFilter === key;
@@ -301,15 +305,15 @@ export function MobileRequests() {
             <ApprovalRow
               key={r.id}
               r={r}
-              onReq={onAct}
-              onTap={() => setReqModal({ mode: isAdmin ? "review" : "detail", request: r })}
+              onReq={canApprove ? onAct : undefined}
+              onTap={() => setReqModal({ mode: canApprove ? "review" : "detail", request: r })}
             />
           ))
         )}
       </div>
 
       {/* Admin pagination hint — the snapshot only carries a page of requests */}
-      {isAdmin && requestCounts && requestCounts.total > requests.length && (
+      {everyone && requestCounts && requestCounts.total > requests.length && (
         <div style={{ textAlign: "center", fontSize: 11, color: "var(--on-surface-variant)", fontFamily: "var(--font-mono)" }}>
           Showing {requests.length} of {requestCounts.total} total requests
         </div>

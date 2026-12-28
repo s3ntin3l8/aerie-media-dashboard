@@ -1,8 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn(async () => ({ services: [], nowPlaying: [], requests: [] })) }));
+vi.mock("@/lib/data/snapshot", async () => {
+  const { emptySnapshot } = await import("../snapshotFixture");
+  return { getSnapshot: vi.fn(async () => emptySnapshot()) };
+});
 vi.mock("@/lib/integrations/clients", () => ({ overseerrSearch: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn(), mirrorUser: vi.fn(async () => {}) }));
+vi.mock("@/lib/auth/sectionLevels", async () => ({ getSectionLevels: async () => (await import("../levels")).MEMBER_LEVELS }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
 import { auth } from "@/auth";

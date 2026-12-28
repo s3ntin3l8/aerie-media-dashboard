@@ -1,6 +1,7 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Regression (#login-first-run): on a fresh deployment with no Overseerr members,
 // `users` is empty so `me = users.find(...) ?? users[0]` is undefined. The member
@@ -10,7 +11,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "user", user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "user", levels: levelsFor("user"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/hooks/useRequestReview", () => ({
   useRequestReview: () => ({ acted: {}, onAct: vi.fn(), applyActed: (l: unknown) => l }),

@@ -1,5 +1,6 @@
 import { describe, it, expect } from "vitest";
 import { scrubForMember } from "@/lib/data/scrub";
+import { NO_LEVELS } from "@/lib/auth/sections";
 import type { Snapshot } from "@/lib/data/snapshot";
 import type { MediaRequest, NowPlaying, Service } from "@/lib/types";
 
@@ -98,17 +99,20 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
   } as Snapshot;
 }
 
+// A member of the default group: may read their own requests and the library.
+const member = { id: "u2", role: "user" as const, levels: { ...NO_LEVELS, requests: "write" as const, library: "read" as const, system: "read" as const } };
+
 const makeRequest = (over: Partial<MediaRequest>) => ({ title: "Dune", status: "pending", ...over }) as MediaRequest;
 const makeStream = (id: string, user: string) => ({ id, user }) as NowPlaying;
 
 describe("scrubForMember", () => {
   it.each([true, false])("keeps requestsOk=%s", (requestsOk) => {
-    expect(scrubForMember(makeSnapshot({ requestsOk }), "u2").requestsOk).toBe(requestsOk);
+    expect(scrubForMember(makeSnapshot({ requestsOk }), member).requestsOk).toBe(requestsOk);
   });
 
   it("strips admin-only top-level fields", () => {
     const s = makeSnapshot();
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect(scrubbed.users).toEqual([]);
     expect(scrubbed.groups).toEqual([]);
     expect(scrubbed.visibility).toEqual([]);
@@ -139,7 +143,7 @@ describe("scrubForMember", () => {
 
   it("strips admin-only per-service fields", () => {
     const s = makeSnapshot();
-    const svc = scrubForMember(s, "u2").services[0];
+    const svc = scrubForMember(s, member).services[0];
     expect(svc.authentik).toBeUndefined();
     expect(svc.internalUrl).toBeUndefined();
     expect(svc.forwardAuthConfig).toBeUndefined();
@@ -151,43 +155,53 @@ describe("scrubForMember", () => {
 
   it("preserves member-visible per-service fields", () => {
     const s = makeSnapshot();
-    const svc = scrubForMember(s, "u2").services[0];
+    const svc = scrubForMember(s, member).services[0];
     expect(svc.id).toBe("sonarr");
     expect(svc.name).toBe("Sonarr");
     expect(svc.host).toBe("sonarr.example.com");
-    expect(svc.version).toBe("4.0.0");
     expect(svc.status).toBe("up");
-    // route is kept (cert status is member-visible)
-    expect(svc.route).toBeDefined();
+    // the figures need `system` write
+    expect(svc.version).toBe("");
+    expect(svc.route).toBeUndefined();
+  });
+
+  it("sends the health figures with `system` write", () => {
+    const writer = { ...member, levels: { ...member.levels, system: "write" as const } };
+    const svc = scrubForMember(makeSnapshot(), writer).services[0];
+    expect(svc.version).toBe("4.0.0");
+    expect(svc.uptime).toBe(99.9);
     expect(svc.route?.tls).toBe(true);
+    expect(svc.internalUrl).toBeUndefined();
   });
 
   it("preserves member-visible snapshot fields", () => {
     const s = makeSnapshot();
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect(scrubbed.services).toHaveLength(1);
     expect(scrubbed.nowPlaying).toEqual([]);
     expect(scrubbed.requests).toEqual([]);
     expect(scrubbed.library).toEqual([]);
     expect(scrubbed.recent).toEqual([]);
-    expect(scrubbed.plays24h).toEqual([1, 2, 3]);
+    expect(scrubbed.plays24h).toEqual([]);
     expect(scrubbed.metricsSource).toBe("prometheus");
     expect(scrubbed.metrics).toBeNull();
   });
 
-  it("preserves discover and requestCounts for members", () => {
+  it("keeps discover, and requestCounts only with `approvals` read", () => {
     const s = makeSnapshot({
       discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [], watchlist: [] },
       requestCounts: { total: 5, pending: 1, approved: 2, processing: 1, failed: 0, available: 1 },
     });
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect(scrubbed.discover).toBeDefined();
-    expect(scrubbed.requestCounts).toBeDefined();
+    expect(scrubbed.requestCounts).toBeNull();
+    const approver = { ...member, levels: { ...member.levels, approvals: "read" as const } };
+    expect(scrubForMember(s, approver).requestCounts).toEqual(s.requestCounts);
   });
 
   it("keeps the member's own request, without its email", () => {
     const s = makeSnapshot({ requests: [makeRequest({ id: "mine", portalUser: "u2", requesterEmail: "me@x" })] });
-    const [mine] = scrubForMember(s, "u2").requests;
+    const [mine] = scrubForMember(s, member).requests;
     expect(mine).toMatchObject({ id: "mine", portalUser: "u2" });
     expect(mine).not.toHaveProperty("requesterEmail");
     // the admin snapshot it was built from is left intact
@@ -203,28 +217,28 @@ describe("scrubForMember", () => {
       ],
       nowPlaying: [makeStream("s1", "Somebody Else"), makeStream("s2", "u2")],
     });
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect(scrubbed.requests.map((r) => r.id)).toEqual(["mine"]);
     expect(scrubbed.nowPlaying.map((np) => np.id)).toEqual(["s2"]);
   });
 
-  it("keeps the total stream count", () => {
-    const s = makeSnapshot({ nowPlaying: [makeStream("s1", "Somebody Else")], activeStreams: 1 });
-    const scrubbed = scrubForMember(s, "u2");
-    expect(scrubbed.nowPlaying).toEqual([]);
-    expect(scrubbed.activeStreams).toBe(1);
+  it("counts only the person's own streams without `streams` read", () => {
+    const s = makeSnapshot({ nowPlaying: [makeStream("s1", "Somebody Else"), makeStream("s2", "u2")], activeStreams: 2 });
+    expect(scrubForMember(s, member).activeStreams).toBe(1);
+    const watcher = { ...member, levels: { ...member.levels, streams: "read" as const } };
+    expect(scrubForMember(s, watcher).activeStreams).toBe(2);
   });
 
   it("does not leak unrecognized future snapshot fields (allowlist not denylist)", () => {
     const s = { ...makeSnapshot(), futureSensitiveField: "secret-value" } as unknown as Snapshot;
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect((scrubbed as unknown as Record<string, unknown>).futureSensitiveField).toBeUndefined();
   });
 
   it("does not leak unrecognized future service fields", () => {
     const svc = { ...makeService(), futureAdminField: "sensitive" } as unknown as Service;
     const s = makeSnapshot({ services: [svc] });
-    const scrubbed = scrubForMember(s, "u2");
+    const scrubbed = scrubForMember(s, member);
     expect((scrubbed.services[0] as unknown as Record<string, unknown>).futureAdminField).toBeUndefined();
   });
 });

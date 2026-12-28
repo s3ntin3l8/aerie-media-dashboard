@@ -8,6 +8,7 @@ import { eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { requireSection } from "@/lib/auth/permissions";
+import { withoutServiceUrl } from "@/lib/data/scrub";
 import type { Level, Section } from "@/lib/auth/sections";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
@@ -260,21 +261,24 @@ export async function getMediaDetail(input: { tmdbId?: number; kind: MediaKind; 
  * rating key via Tautulli. Returns null when Overseerr is off or nothing resolves.
  */
 export async function resolveDiscoverItem(hint: { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string }): Promise<DiscoverItem | null> {
-  if (!(await overseerrOn())) return null;
+  const user = await permitted("library", "read");
+  if (!user || !(await overseerrOn())) return null;
   try {
     let tmdbId = hint.tmdbId;
     if (!tmdbId && hint.kind === "series" && hint.grandparentRatingKey && (await getServiceSecret("tautulli"))) {
       tmdbId = await tautulliShowTmdb(hint.grandparentRatingKey).catch(() => undefined);
     }
     if (!tmdbId) return null;
-    return await overseerrMediaByTmdb(tmdbId, hint.kind);
+    const item = await overseerrMediaByTmdb(tmdbId, hint.kind);
+    return item && user.role !== "admin" ? withoutServiceUrl(item) : item;
   } catch {
     return null;
   }
 }
 
-/** Fetch the user's Plex watchlist for the request modal. */
+/** The Plex watchlist for the request modal. It is the administrator's own, so admins only. */
 export async function getWatchlist(): Promise<DiscoverItem[]> {
-  if (!(await overseerrOn())) return [];
+  const user = await permitted("requests", "read");
+  if (user?.role !== "admin" || !(await overseerrOn())) return [];
   return overseerrWatchlist().catch(() => []);
 }

@@ -9,6 +9,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { StreamsView } from "@/components/panels/streams";
 import { PageHeader } from "@/components/views/shared";
 import { HistoryList } from "@/components/streams/HistoryList";
+import { atLeast } from "@/lib/auth/sections";
 
 type Tab = "live" | "history";
 
@@ -42,15 +43,15 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 }
 
 export function Streams() {
-  const { role } = usePortal();
+  const { levels } = usePortal();
   const [tab, setTab] = useState<Tab>("live");
-  const isAdmin = role === "admin";
+  const everyone = atLeast(levels, "streams", "read");
 
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
       <PageHeader
-        eyebrow={isAdmin ? "Tautulli / Plex · streams" : "Your streams"}
-        title={isAdmin ? "Streams" : "Your Streams"}
+        eyebrow={everyone ? "Tautulli / Plex · streams" : "Your streams"}
+        title={everyone ? "Streams" : "Your Streams"}
         icon="play_circle"
         accent="var(--primary)"
         back={{ href: "/", label: "Dashboard" }}
@@ -60,7 +61,7 @@ export function Streams() {
         style={{ flex: 1, overflowY: "auto", width: "100%" }}
       >
         <TabBar tab={tab} setTab={setTab} />
-        {tab === "live" ? <StreamsView role={role} /> : <HistoryList isAdmin={isAdmin} />}
+        {tab === "live" ? <StreamsView /> : <HistoryList isAdmin={everyone} />}
       </div>
     </section>
   );

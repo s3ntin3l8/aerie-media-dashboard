@@ -53,8 +53,8 @@ success.
 
 ## Notes
 
-- **Admin-only.** Non-admins never receive the container name / endpoint / `canRestart` fields in the
-  snapshot (member snapshots are allowlist-scrubbed) and never see the button.
+- **Who gets what.** The container name and endpoint are admin-only. `canRestart` is sent to admins
+  and to people with `system` write (see [AUTH.md](../AUTH.md#sections-and-permission-levels)).
 - **Real-data-or-empty.** No Portainer token stored → the container fields are hidden and no service
   is restartable. Container name unset → that service has no restart button.
 - **Security.** Mounting the Docker socket would grant host-level control; the token route avoids it.

@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { OverseerrQuota } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 // The member Requests view renders movie/TV quota StatTiles from the matching member
 // (`me?.movieQuota != null && …`). Exercises both the limited/unrestricted and the
 // unlimited/restricted treatments so the guarded ternaries are fully covered.
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "user", user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "user", levels: levelsFor("user"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/hooks/useRequestReview", () => ({
   useRequestReview: () => ({ acted: {}, onAct: vi.fn(), applyActed: (l: unknown) => l }),

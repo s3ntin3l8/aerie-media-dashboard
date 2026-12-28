@@ -5,6 +5,7 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { LaunchScreen } from "@/components/views/Launcher";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { useData } from "@/components/portal/DataProvider";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { catColor } from "@/lib/categories";
@@ -14,8 +15,10 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
   const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s);
   const { paletteOpen, modalOpen, favorites, toggleFavorite } = usePortal();
   const { nowPlaying = [] } = useData();
+  const figures = useServiceFigures();
   const pinned = favorites.includes(s.id);
   const monitored = s.status !== "unknown";
+  // Without the figures the strip would be all zeros: keep just the status dot.
   // Live sessions for this service (matched on the now-playing source id, e.g. "plex").
   const sessions = nowPlaying.filter((np) => np.src === s.id);
   const npAccent = s.id === "plex" ? "var(--originator-third-party)" : "var(--primary)";
@@ -71,7 +74,7 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
         <ServiceLogo service={s} size={30} radius={8} />
         <div style={{ minWidth: 0, flex: 1 }}>
           <h1 style={{ margin: 0, fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 15, color: "var(--on-surface)", lineHeight: 1.1, ...TRUNCATE }}>{s.name}</h1>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>v{String(s.version).replace(/^v/i, "")} · {s.embeddable ? "embedded" : "external"}</div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{figures ? `v${String(s.version).replace(/^v/i, "")} · ` : ""}{s.embeddable ? "embedded" : "external"}</div>
         </div>
         <button
           onClick={() => toggleFavorite(s.id)}
@@ -98,12 +101,14 @@ export function MobileServiceView({ s, onClose }: { s: Service; onClose: () => v
         <div style={{ flexShrink: 0, display: "flex", alignItems: "center", gap: 8, padding: "6px 12px", borderBottom: "1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent)", background: "color-mix(in srgb, var(--surface-container) 40%, transparent)" }}>
           <StatusDot status={s.status} size={7} />
           <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, fontWeight: 700, color: s.status === "up" ? "var(--on-surface)" : "var(--amber)" }}>
-            {s.uptime.toFixed(2)}%
+            {figures ? `${s.uptime.toFixed(2)}%` : s.status}
           </span>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>· {s.ms}ms</span>
-          <span style={{ marginLeft: "auto" }}>
-            <Heartbeat beats={s.beats} h={14} barW={3} gap={1.5} />
-          </span>
+          {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>· {s.ms}ms</span>}
+          {figures && (
+            <span style={{ marginLeft: "auto" }}>
+              <Heartbeat beats={s.beats} h={14} barW={3} gap={1.5} />
+            </span>
+          )}
         </div>
       )}
 

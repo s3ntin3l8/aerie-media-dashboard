@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // Hoist mutable stubs so vi.mock factories can reference them.
 const { mockPush, mockPathname } = vi.hoisted(() => ({
@@ -14,7 +15,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push: mockPush }),
 }));
 
-const portal = {
+const portal = { get levels() { return levelsFor(this.role); },
   user: { id: "u1", name: "Ada", email: "a@x" },
   role: "admin",
   realRole: "admin",

@@ -7,6 +7,7 @@ import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
 import { useData } from "@/components/portal/DataProvider";
 import { Icon, Sparkline, StatusDot, Eyebrow, Kbd, SearchField } from "@/components/primitives";
 import { getGreeting } from "@/lib/greeting";
@@ -27,7 +28,8 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
   const totalMbps = bandwidth && bandwidth.totalMbps > 0 ? bandwidth.totalMbps : nowPlaying.reduce((a, s) => a + parseFloat(s.bitrate), 0);
   // A member's `nowPlaying` omits other people's streams, so without an aggregate
   // figure there is no total to show: drop the bitrate rather than claim 0.0.
-  const bitrateKnown = (bandwidth?.totalMbps ?? 0) > 0 || nowPlaying.length >= activeStreams;
+  const everyone = atLeast(usePortal().levels, "streams", "read");
+  const bitrateKnown = (bandwidth?.totalMbps ?? 0) > 0 || (everyone && nowPlaying.length >= activeStreams);
   const wanMbps = bandwidth && bandwidth.wanMbps > 0 ? bandwidth.wanMbps : 0;
   return (
     <div

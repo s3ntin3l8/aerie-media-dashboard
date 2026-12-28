@@ -10,18 +10,28 @@ vi.mock("next/server", () => ({
 }));
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/data/snapshot", () => ({ getSnapshot: vi.fn() }));
+vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 
 import { auth } from "@/auth";
 import { getSnapshot } from "@/lib/data/snapshot";
 import { GET } from "@/app/api/snapshot/route";
+import { getSessionUser } from "@/lib/session";
+import { levelsFor } from "../levels";
+import { emptySnapshot } from "../snapshotFixture";
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  vi.mocked(getSessionUser).mockImplementation(async () => {
+    const { user } = (await vi.mocked(auth)()) as unknown as typeof member;
+    return { id: user.email, name: user.name, email: user.email, role: user.role as "admin" | "user", groups: [], levels: levelsFor(user.role) };
+  });
+});
 
 // Sessions carry no `id` (auth.ts never sets one), so the portal id is the email.
 const member = { user: { name: "Mia", email: "mia@x", role: "user" } };
 const admin = { user: { name: "Admin", email: "admin@x", role: "admin" } };
 const snap = {
-  services: [],
+  ...emptySnapshot(),
   activeStreams: 2,
   nowPlaying: [{ id: "s1", user: "Sam Other" }, { id: "s2", user: "Ada Other" }],
   requests: [
@@ -48,7 +58,7 @@ describe("GET /api/snapshot", () => {
     const body = await res.json();
     expect(body.requests).toEqual([{ id: "mine", portalUser: "mia@x", requesterName: "Mia" }]);
     expect(body.nowPlaying).toEqual([]);
-    expect(body.activeStreams).toBe(2);
+    expect(body.activeStreams).toBe(0);
     expect(JSON.stringify([body.requests, body.nowPlaying])).not.toMatch(/Sam|Ada|Ghost|sam@|ghost@/);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
   });

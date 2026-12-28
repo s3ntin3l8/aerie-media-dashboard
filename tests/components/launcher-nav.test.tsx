@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 
@@ -11,7 +12,7 @@ vi.mock("next/navigation", () => ({
   useRouter: () => ({ push, replace: vi.fn(), prefetch: vi.fn(), back: vi.fn() }),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({
+  usePortal: () => ({ levels: levelsFor("admin"),
     paletteOpen: false, modalOpen: false, favorites: [],
     toggleFavorite: vi.fn(), user: { name: "tester", email: "t@e" }, oidc: true,
   }),

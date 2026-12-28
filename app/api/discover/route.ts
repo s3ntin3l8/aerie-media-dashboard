@@ -2,17 +2,23 @@ import { NextRequest, NextResponse } from "next/server";
 import { overseerrSearch } from "@/lib/integrations/clients";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/session";
+import { atLeast } from "@/lib/auth/sections";
+import { withoutServiceUrl } from "@/lib/data/scrub";
 import type { DiscoverItem } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const user = await getSessionUser();
+  if (!atLeast(user.levels, "requests", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const q = (req.nextUrl.searchParams.get("q") || "").trim();
 
   const overseerrConfigured = (await getServiceSecret("overseerr")) != null;
   if (overseerrConfigured) {
     try {
-      return NextResponse.json(await overseerrSearch(q), { headers: { "Cache-Control": "no-store" } });
+      const found = await overseerrSearch(q);
+      return NextResponse.json(user.role === "admin" ? found : found.map(withoutServiceUrl), { headers: { "Cache-Control": "no-store" } });
     } catch {
       /* upstream error → empty results */
     }

@@ -15,14 +15,15 @@ import { RequestModal } from "@/components/modals/RequestModal";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
 import { Toast } from "@/components/modals/Toast";
 import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
+import { atLeast } from "@/lib/auth/sections";
 
 type RequestStatusFilter = "all" | "pending" | "approved" | "available" | "processing" | "failed";
 type SortOrder = "added" | "modified";
 
 function RequestCard({
-  r, adminMode, portalUserId, onAct, onOpen, onCancel, onEdit,
+  r, everyone, canApprove, isAdmin, portalUserId, onAct, onOpen, onCancel, onEdit,
 }: {
-  r: MediaRequest; adminMode: boolean; portalUserId: string;
+  r: MediaRequest; everyone: boolean; canApprove: boolean; isAdmin: boolean; portalUserId: string;
   onAct: (id: string, action: "approve" | "decline") => void;
   onOpen: (r: MediaRequest) => void;
   onCancel: (r: MediaRequest) => void;
@@ -31,8 +32,9 @@ function RequestCard({
   const { users } = useData();
   const u = users.find((x) => x.id === r.portalUser);
   const isOwner = r.portalUser === portalUserId;
-  const canCancel = (adminMode || isOwner) && (r.status === "pending" || r.status === "approved");
-  const canEdit = (adminMode || isOwner) && r.status === "pending";
+  // Changing someone else's request stays admin-only.
+  const canCancel = (isAdmin || isOwner) && (r.status === "pending" || r.status === "approved");
+  const canEdit = (isAdmin || isOwner) && r.status === "pending";
   return (
     <div
       className="req-card"
@@ -56,7 +58,7 @@ function RequestCard({
         }
         footer={
           <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            {adminMode ? (
+            {everyone ? (
               <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}>
                 <Avatar name={u?.name ?? r.requesterName} src={u?.avatar ?? r.requesterAvatar} size={18} color="var(--originator-court)" />
                 <span style={{ fontSize: 11.5, color: "var(--on-surface-variant)" }}>{u?.name ?? r.requesterName}</span>
@@ -67,7 +69,7 @@ function RequestCard({
             <span style={{ marginLeft: "auto", fontSize: 11, color: "var(--on-surface-variant)" }}>
               {r.eta ? <span style={{ color: "var(--originator-court)", fontWeight: 600 }}>{r.eta}</span> : `Requested ${r.requested}`}
             </span>
-            {adminMode && r.status === "pending" && (
+            {canApprove && r.status === "pending" && (
               <div style={{ display: "flex", gap: 5 }}>
                 <button onClick={(e) => { e.stopPropagation(); onAct(r.id, "approve"); }} className="btn btn-tonal" style={{ color: "var(--originator-own)", background: "color-mix(in srgb, var(--originator-own) 12%, transparent)" }}>
                   Approve
@@ -96,9 +98,10 @@ function RequestCard({
 
 export function Requests() {
   const router = useRouter();
-  const { role, user } = usePortal();
+  const { role, levels, user } = usePortal();
   const { requests, users, issues, requestCounts } = useData();
-  const adminMode = role === "admin";
+  const everyone = atLeast(levels, "approvals", "read");
+  const canApprove = atLeast(levels, "approvals", "write");
   const me = users.find((u) => u.id === user.id) ?? users[0];
   const [filter, setFilter] = useState<RequestStatusFilter>("all");
   const [sort, setSort] = useState<SortOrder>("added");
@@ -107,7 +110,7 @@ export function Requests() {
   const [toast, setToast] = useState<string | null>(null);
   const { acted, onAct, applyActed } = useRequestReview();
   const refresh = useRefresh();
-  useEffect(() => { if (!adminMode) setRequesterFilter(null); }, [adminMode]);
+  useEffect(() => { if (!everyone) setRequesterFilter(null); }, [everyone]);
   const flash = (msg: string) => {
     setToast(msg);
     setTimeout(() => setToast(null), 2600);
@@ -117,7 +120,7 @@ export function Requests() {
     void deleteRequest(r.id).then((res) => { flash(res.message); if (res.ok) refresh(); });
   };
 
-  const base = adminMode ? requests : requests.filter((r) => r.portalUser === user.id);
+  const base = everyone ? requests : requests.filter((r) => r.portalUser === user.id);
   const requesters = useMemo(() => {
     const map = new Map<string, { name: string; count: number }>();
     for (const r of base) {
@@ -145,7 +148,7 @@ export function Requests() {
     processing: base.filter((r) => r.status === "processing").length,
     failed: base.filter((r) => r.status === "failed").length,
   };
-  const counts = adminMode && requestCounts ? {
+  const counts = everyone && requestCounts ? {
     all: requestCounts.total,
     pending: requestCounts.pending,
     approved: requestCounts.approved,
@@ -157,11 +160,11 @@ export function Requests() {
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
       <PageHeader
-        eyebrow={adminMode ? "Overseerr · all members" : "Overseerr · your library"}
-        title={adminMode ? "Requests & Approvals" : "My Requests"}
+        eyebrow={everyone ? "Overseerr · all members" : "Overseerr · your library"}
+        title={canApprove ? "Requests & Approvals" : everyone ? "All Requests" : "My Requests"}
         icon="playlist_add"
         accent="var(--originator-court)"
-        sub={adminMode ? "Approve incoming requests and track fulfilment across all members." : "Track what you’ve asked for and what’s ready to watch."}
+        sub={canApprove ? "Approve incoming requests and track fulfilment across all members." : everyone ? "Track requests and fulfilment across all members." : "Track what you’ve asked for and what’s ready to watch."}
       >
         <SearchField asButton onClick={() => setReqModal({ mode: "request" })} placeholder="Search movies & shows to request…" width={300} />
         <button onClick={() => router.push("/s/overseerr")} className="btn btn-secondary btn-sm">
@@ -169,7 +172,7 @@ export function Requests() {
         </button>
       </PageHeader>
 
-      {!adminMode && me && !me.linked && (
+      {!everyone && me && !me.linked && (
         <div style={{ margin: "16px 32px 0", padding: "12px 16px", borderRadius: 12, display: "flex", alignItems: "center", gap: 12, background: "color-mix(in srgb, var(--amber) 10%, transparent)", border: "1px solid color-mix(in srgb, var(--amber) 30%, transparent)" }}>
           <Icon name="link_off" size={18} color="var(--amber)" />
           <div style={{ flex: 1, fontSize: 12.5, color: "var(--on-surface)" }}>
@@ -182,14 +185,14 @@ export function Requests() {
       <div className="custom-scrollbar" style={{ flex: 1, overflowY: "auto" }}>
         <div className="aerie-page-pad aerie-page-pad--wide" style={{ display: "flex", flexDirection: "column", gap: 18 }}>
           <div className="aerie-stat-row">
-            {adminMode ? (
+            {everyone ? (
               <>
                 <StatTile label="Pending" value={counts.pending} color="var(--amber)" icon="pending" />
                 <StatTile label="Approved" value={counts.approved} color="var(--originator-court)" icon="check_circle" />
                 <StatTile label="Available" value={counts.available} color="var(--originator-own)" icon="download_done" />
                 {issues && issues.open > 0 ? (
                   <StatTile label="Open issues" value={issues.open} color="var(--error)" icon="report" />
-                ) : (
+                ) : users.length > 0 && (
                   <StatTile label="Members" value={users.length - 1} color="var(--on-surface)" icon="group" />
                 )}
               </>
@@ -206,7 +209,7 @@ export function Requests() {
           <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
             {([
               ...["all", "pending", "approved", "available"] as RequestStatusFilter[],
-              ...(adminMode ? ["processing", "failed"] as RequestStatusFilter[] : []),
+              ...(everyone ? ["processing", "failed"] as RequestStatusFilter[] : []),
             ]).map((f) => (
               <button
                 key={f}
@@ -238,7 +241,7 @@ export function Requests() {
             </button>
           </div>
 
-          {adminMode && requesters.length > 1 && (
+          {everyone && requesters.length > 1 && (
             <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
               {[{ key: null as string | null, name: "All", count: base.length }, ...requesters].map(({ key, name, count }) => (
                 <button
@@ -271,15 +274,15 @@ export function Requests() {
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(330px, 1fr))", gap: 12 }}>
                 {filtered.map((r) => (
                   <RequestCard
-                    key={r.id} r={r} adminMode={adminMode} portalUserId={user.id}
+                    key={r.id} r={r} everyone={everyone} canApprove={canApprove} isAdmin={role === "admin"} portalUserId={user.id}
                     onAct={onAct}
-                    onOpen={(req) => setReqModal({ mode: adminMode ? "review" : "detail", request: req })}
+                    onOpen={(req) => setReqModal({ mode: canApprove ? "review" : "detail", request: req })}
                     onCancel={handleCancel}
                     onEdit={(req) => setReqModal({ mode: "edit", request: req })}
                   />
                 ))}
               </div>
-              {adminMode && requestCounts && requestCounts.total > requests.length && (
+              {everyone && requestCounts && requestCounts.total > requests.length && (
                 <div style={{ textAlign: "center", fontSize: 11, color: "var(--on-surface-variant)", paddingTop: 4 }}>
                   Showing {requests.length} of {requestCounts.total} total requests
                 </div>

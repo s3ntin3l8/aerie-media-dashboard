@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
@@ -21,7 +22,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Home → panels (Empty) imports a server action (lib/db via "server-only"); stub it for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
+  usePortal: () => ({ levels: levelsFor("admin"), setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 const dash = { editing: false };
