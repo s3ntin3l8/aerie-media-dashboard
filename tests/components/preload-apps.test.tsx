@@ -80,7 +80,7 @@ describe("loading pinned apps in advance", () => {
     expect(mounted()).toEqual(["c"]);
     expect(app("c")).toHaveAttribute("data-background", "true");
     expect(app("c")!.parentElement).toHaveStyle({ display: "none" });
-    expect(app("c")!.parentElement).toHaveAttribute("inert");
+    expect(app("c")!.parentElement).toHaveAttribute("data-app-hidden");
     wait(IDLE);
     expect(mounted()).toEqual(["c"]);
     load("c");
@@ -212,7 +212,7 @@ describe("loading pinned apps in advance", () => {
     nav.path = "/s/b";
     rerender(<EmbedHost />);
     expect(app("b")).toHaveAttribute("data-background", "false");
-    expect(app("b")!.parentElement).not.toHaveAttribute("inert");
+    expect(app("b")!.parentElement).not.toHaveAttribute("data-app-hidden");
     wait(IDLE);
     expect(app("a")).toBeNull();
     load("b");

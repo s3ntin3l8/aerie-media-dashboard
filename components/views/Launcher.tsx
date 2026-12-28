@@ -86,9 +86,9 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
       {s.embeddable ? (
         <div className="aerie-app-frame">
           {!loaded && !embedFailed && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
+            <div data-embed-loading="" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
               <Icon name="sync" size={28} color={c} style={{ animation: "aerieSpin 1s linear infinite" }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading embedded session…</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading {s.name}…</span>
             </div>
           )}
           {/* The iframe never loaded in time. Most often the upstream SSO session expired and
@@ -123,7 +123,9 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
               // without these a cross-origin iframe can't enter fullscreen, PiP, etc.
               // (e.g. Plex's fullscreen button silently no-ops). allowFullScreen covers
               // older Safari that predates the `allow` attribute.
-              allow="fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write"
+              // A page loading in advance may not take the focus on its own (where the browser
+              // knows the policy; useFocusGuard covers the rest).
+              allow={`fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write${background ? "; focus-without-user-activation 'none'" : ""}`}
               allowFullScreen
               onLoad={() => {
                 onLoad();

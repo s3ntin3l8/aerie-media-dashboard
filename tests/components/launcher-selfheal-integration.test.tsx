@@ -42,7 +42,8 @@ describe("ServiceView self-heal — real probe integration", () => {
   it("times out to the fallback, then a tab-return remounts the iframe and returns to checking", () => {
     render(<ServiceView s={svc} />);
     // Initially checking (spinner), iframe present but invisible.
-    expect(screen.getByText(/loading embedded session/i)).toBeInTheDocument();
+    expect(document.querySelector("[data-embed-loading]")).not.toBeNull();
+    expect(screen.getByText(/loading radarr…/i)).toBeInTheDocument();
     const first = iframe();
     expect(first).toBeTruthy();
 
@@ -54,7 +55,7 @@ describe("ServiceView self-heal — real probe integration", () => {
     // and we're back in checking.
     act(() => void fireEvent(window, new Event("focus")));
     expect(iframe()).not.toBe(first);
-    expect(screen.getByText(/loading embedded session/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading radarr…/i)).toBeInTheDocument();
     expect(screen.queryByText(/session may have expired/i)).toBeNull();
   });
 
@@ -76,7 +77,7 @@ describe("ServiceView self-heal — real probe integration", () => {
     render(<ServiceView s={svc} />);
     const node = iframe();
     act(() => void fireEvent.load(node!)); // onLoad → ok
-    expect(screen.queryByText(/loading embedded session/i)).toBeNull();
+    expect(screen.queryByText(/loading radarr…/i)).toBeNull();
 
     act(() => void fireEvent(window, new Event("focus")));
     act(() => void fireEvent(document, new Event("visibilitychange")));
@@ -89,6 +90,20 @@ describe("ServiceView self-heal — real probe integration", () => {
     const before = iframe();
     fireEvent.click(screen.getByRole("button", { name: /retry/i }));
     expect(iframe()).not.toBe(before);
-    expect(screen.getByText(/loading embedded session/i)).toBeInTheDocument();
+    expect(screen.getByText(/loading radarr…/i)).toBeInTheDocument();
+  });
+});
+
+describe("ServiceView loading in advance", () => {
+  it("denies the frame focus on its own only while it loads in advance, and reports the load", () => {
+    const onLoaded = vi.fn();
+    const { rerender } = render(<ServiceView s={svc} background onLoaded={onLoaded} />);
+    const node = iframe()!;
+    expect(node.getAttribute("allow")).toContain("focus-without-user-activation 'none'");
+    act(() => void fireEvent.load(node));
+    expect(onLoaded).toHaveBeenCalledWith("radarr");
+    rerender(<ServiceView s={svc} onLoaded={onLoaded} />);
+    expect(iframe()).toBe(node);
+    expect(node.getAttribute("allow")).not.toContain("focus-without-user-activation");
   });
 });

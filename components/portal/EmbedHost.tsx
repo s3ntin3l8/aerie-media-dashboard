@@ -21,6 +21,7 @@ import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { usePreloadApps } from "@/components/portal/preloadSetting";
 import { usePreloadQueue } from "@/components/portal/usePreloadQueue";
+import { useFocusGuard } from "@/components/portal/useFocusGuard";
 import { ServiceView } from "@/components/views/Launcher";
 import { serviceIdFromPath, nextEmbedIds } from "@/lib/embed/keepAlive";
 
@@ -67,6 +68,8 @@ export function EmbedHost({ phone = false }: { phone?: boolean }) {
     },
   });
 
+  useFocusGuard(renderIds.some((id) => id !== activeId));
+
   // Hidden as a whole when not on a kept embed — an empty inset:0 layer would otherwise
   // capture clicks over Home/Status. The kept iframes inside stay alive regardless.
   return (
@@ -77,8 +80,7 @@ export function EmbedHost({ phone = false }: { phone?: boolean }) {
         return (
           <div
             key={id}
-            // A page in a hidden frame must not take the focus while it loads.
-            inert={id !== activeId}
+            data-app-hidden={id !== activeId || undefined}
             style={{
               position: "absolute",
               inset: 0,
