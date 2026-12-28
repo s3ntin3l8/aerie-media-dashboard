@@ -502,11 +502,14 @@ export async function overseerrCreateRequest(input: { tmdbId: number; mediaType:
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   const body: Record<string, unknown> = { mediaType: input.mediaType, mediaId: input.tmdbId };
   if (input.mediaType === "tv") body.seasons = input.seasons && input.seasons.length ? input.seasons : "all";
-  if (input.userId) body.userId = input.userId;
   if (input.profileId) body.profileId = input.profileId;
+  // A bare API key acts as the first administrator. X-API-User makes Overseerr apply that user's own
+  // permissions and limits. No `userId` in the body: it is refused without manage-requests rights.
+  const headers: Record<string, string> = { "X-Api-Key": apiKey };
+  if (input.userId) headers["X-API-User"] = String(input.userId);
   // The POST response is the created MediaRequest: `status` is 1 pending / 2 approved
   // (auto-approve), so the caller can tell whether the request needs approval.
-  const res = await afetchJson<{ status?: number; media?: { status?: number } }>(`${baseUrl}/api/v1/request`, { service: "overseerr", method: "POST", headers: { "X-Api-Key": apiKey }, body });
+  const res = await afetchJson<{ status?: number; media?: { status?: number } }>(`${baseUrl}/api/v1/request`, { service: "overseerr", method: "POST", headers, body });
   return { status: typeof res?.status === "number" ? res.status : 1, mediaStatus: res?.media?.status };
 }
 
@@ -537,15 +540,29 @@ interface OverseerrUserApi {
 // Cache the user list briefly — getSnapshot polls every 12s and submitRequest may
 // also call this; a short TTL avoids hammering /api/v1/user on every poll.
 const USERS_TTL = 5 * 60 * 1000;
+const USERS_PAGE = 100;
+// Stops an upstream that never ends its list (e.g. one that ignores `skip`).
+const USERS_MAX_PAGES = 100;
 
 export function overseerrUsers(): Promise<OverseerrUser[]> {
+  // Every page or nothing: a failed page throws, so a partial list is never cached.
   return cached("overseerr:users", USERS_TTL, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-    const data = await afetchJson<{ results: OverseerrUserApi[] }>(`${baseUrl}/api/v1/user?take=100`, {
-      service: "overseerr",
-      headers: { "X-Api-Key": apiKey },
-    });
-    return (data.results ?? []).map((u) => ({ id: u.id, email: u.email, displayName: u.displayName, plexUsername: u.plexUsername }));
+    const users: OverseerrUser[] = [];
+    let skip = 0;
+    for (let page = 0; page < USERS_MAX_PAGES; page++) {
+      const data = await afetchJson<{ pageInfo?: { results?: number }; results?: OverseerrUserApi[] }>(
+        `${baseUrl}/api/v1/user?take=${USERS_PAGE}&skip=${skip}`,
+        { service: "overseerr", headers: { "X-Api-Key": apiKey } },
+      );
+      const results = data?.results;
+      if (!Array.isArray(results)) throw new IntegrationError("overseerr", "user list has no results");
+      users.push(...results.map((u) => ({ id: u.id, email: u.email, displayName: u.displayName, plexUsername: u.plexUsername })));
+      skip += results.length;
+      const total = data.pageInfo?.results;
+      if (results.length === 0 || (total != null && skip >= total)) return users;
+    }
+    throw new IntegrationError("overseerr", "user list did not end");
   });
 }
 

@@ -18,29 +18,32 @@ async function overseerrOn(): Promise<boolean> {
   return (await getServiceSecret("overseerr")) != null;
 }
 
-/** Look up the explicit accountLinks override for a portal user (manual link wins). */
+/** Look up the explicit accountLinks override for a portal user (manual link wins). Throws if unreadable. */
 async function linkedOverseerrUserId(portalUserId: string): Promise<number | undefined> {
-  try {
-    await ensureDb();
-    const rows = await db.select({ id: schema.accountLinks.overseerrUserId }).from(schema.accountLinks).where(eq(schema.accountLinks.portalUserId, portalUserId)).limit(1);
-    const v = rows[0]?.id;
-    return v ? Number(v) : undefined;
-  } catch {
-    return undefined;
-  }
+  await ensureDb();
+  const rows = await db.select({ id: schema.accountLinks.overseerrUserId }).from(schema.accountLinks).where(eq(schema.accountLinks.portalUserId, portalUserId)).limit(1);
+  const v = rows[0]?.id;
+  return v ? Number(v) : undefined;
 }
 
 /**
  * Resolve a portal user to an Overseerr user id for attribution:
  * explicit accountLinks override first, else match by email (case-insensitive).
+ * `failed` means a read went wrong, so a missing id doesn't prove there is no account, and an
+ * e-mail match may be standing in for a link that couldn't be read.
  */
-async function resolveOverseerrUserId(user: AppUser): Promise<number | undefined> {
-  const override = await linkedOverseerrUserId(user.id);
-  if (override) return override;
+async function resolveOverseerrUserId(user: AppUser): Promise<{ id?: number; failed: boolean }> {
+  let failed = false;
   try {
-    return matchOverseerrUserId(await overseerrUsers(), user.email);
+    const override = await linkedOverseerrUserId(user.id);
+    if (override) return { id: override, failed };
   } catch {
-    return undefined;
+    failed = true;
+  }
+  try {
+    return { id: matchOverseerrUserId(await overseerrUsers(), user.email), failed };
+  } catch {
+    return { failed: true };
   }
 }
 
@@ -59,7 +62,7 @@ async function canMutateRequest(user: AppUser, requestId: number): Promise<{ ok:
   const request = await overseerrRequestDetails(requestId);
   if (user.role === "admin") return { ok: true, status: request.status };
 
-  const userId = await resolveOverseerrUserId(user);
+  const { id: userId } = await resolveOverseerrUserId(user);
   const ownsById = userId != null && request.requesterId === userId;
   const ownsByEmail = sameEmail(request.requesterEmail, user.email);
   return ownsById || ownsByEmail ? { ok: true, status: request.status } : { ok: false, message: "forbidden" };
@@ -89,9 +92,20 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
     return { ok: true, message: `Requested "${pick.title}" — pending approval` };
   }
   try {
+    // The request is made as this account, so its approval rights and limits apply. Without it the
+    // API key acts as Overseerr's first administrator: only an Aerie admin may fall back to that.
+    const account = await resolveOverseerrUserId(user);
+    const userId = account.failed ? undefined : account.id;
+    if (!userId && user.role !== "admin") {
+      return {
+        ok: false,
+        message: account.failed
+          ? "The request service could not be reached. Please try again."
+          : "No request account is linked to you. Please ask the administrator.",
+      };
+    }
     // Quota gate: use Overseerr's authoritative restricted flag (respects rolling-window days).
-    const userId = await resolveOverseerrUserId(user);
-    if (userId != null) {
+    if (userId) {
       const quota = await overseerrUserQuota(userId);
       const isMovie = pick.kind !== "series";
       const q = isMovie ? quota.movie : quota.tv;
@@ -117,8 +131,9 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
       autoApproved,
       message: autoApproved ? `Approved "${pick.title}"` : `Requested "${pick.title}"`,
     };
-  } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Request failed" };
+  } catch {
+    // Upstream errors carry host names and status codes, so they are not passed on.
+    return { ok: false, message: "The request could not be sent. Please try again." };
   }
 }
 
