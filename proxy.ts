@@ -78,7 +78,8 @@ export default auth((req) => {
     pathname.startsWith("/pwa/");
   const isPublic =
     pathname.startsWith("/login") ||
-    pathname.startsWith("/api/auth") ||
+    // With the slash: "/api/authentik/…" is not public.
+    pathname.startsWith("/api/auth/") ||
     pathname === "/api/health" ||
     isBrandAsset;
   // Security headers apply to every route — including the login form — so that
