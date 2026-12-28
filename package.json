@@ -53,7 +53,7 @@
     "jsdom": "^31.0.1",
     "lint-staged": "^17.6.3",
     "playwright": "~1.66.1",
-    "tsx": "^4.23.15",
+    "tsx": "^4.23.16",
     "typescript": "^5",
     "vitest": "^5.1.1"
   }
