@@ -42,7 +42,13 @@ export function ServiceViewById({ serviceId }: { serviceId: string }) {
 const noSubscription = () => () => {};
 const useInBrowser = () => useSyncExternalStore(noSubscription, () => true, () => false);
 
-export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) {
+export function ServiceView({ s, deepPath, background = false, onLoaded }: {
+  s: Service;
+  deepPath?: string;
+  /** loading in advance, never opened so far */
+  background?: boolean;
+  onLoaded?: (id: string) => void;
+}) {
   const { paletteOpen, modalOpen } = usePortal();
   const inBrowser = useInBrowser();
   const c = catColor(s.cat);
@@ -51,7 +57,7 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
   // with no deepPath leaves a kept frame untouched.
   const { frameRef, frameSrc } = useDeepLink(s.scheme, s.host, deepPath);
 
-  const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s);
+  const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s, { background });
   const loaded = embedState === "ok";
   const embedFailed = embedState === "unverified";
 
@@ -80,9 +86,9 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
       {s.embeddable ? (
         <div className="aerie-app-frame">
           {!loaded && !embedFailed && (
-            <div style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
+            <div data-embed-loading="" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
               <Icon name="sync" size={28} color={c} style={{ animation: "aerieSpin 1s linear infinite" }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading embedded session…</span>
+              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading {s.name}…</span>
             </div>
           )}
           {/* The iframe never loaded in time. Most often the upstream SSO session expired and
@@ -117,9 +123,14 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
               // without these a cross-origin iframe can't enter fullscreen, PiP, etc.
               // (e.g. Plex's fullscreen button silently no-ops). allowFullScreen covers
               // older Safari that predates the `allow` attribute.
-              allow="fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write"
+              // A page loading in advance may not take the focus on its own (where the browser
+              // knows the policy; useFocusGuard covers the rest).
+              allow={`fullscreen; picture-in-picture; autoplay; encrypted-media; clipboard-write${background ? "; focus-without-user-activation 'none'" : ""}`}
               allowFullScreen
-              onLoad={onLoad}
+              onLoad={() => {
+                onLoad();
+                onLoaded?.(s.id);
+              }}
               // onError rarely fires for cross-origin frame blocks, but when it
               // does, resolve immediately instead of waiting out the timeout.
               onError={onError}

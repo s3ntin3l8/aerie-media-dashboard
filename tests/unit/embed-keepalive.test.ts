@@ -81,6 +81,13 @@ describe("embed/keepAlive — nextEmbedIds", () => {
     expect(nextEmbedIds(["a", "b"], apps, null, { phone: true, lastOpened: "plex" })).toEqual(["b"]);
   });
 
+  it("never leaves a phone an app that was only loaded in advance, unless it is open", () => {
+    const only = { phone: true, lastOpened: "a", unopened: ["a", "b"] };
+    expect(nextEmbedIds(["a", "b"], apps, null, only)).toEqual([]);
+    expect(nextEmbedIds(["a", "b"], apps, "b", only)).toEqual(["b"]);
+    expect(nextEmbedIds(["c", "b"], apps, null, { ...only, unopened: ["b"] })).toEqual(["c"]);
+  });
+
   it("drops an app the person may no longer see", () => {
     expect(nextEmbedIds(["gone"], apps, null, phone)).toEqual([]);
   });

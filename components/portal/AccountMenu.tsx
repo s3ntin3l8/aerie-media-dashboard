@@ -1,15 +1,16 @@
 "use client";
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
-// Theme, "preview as member" (admins), Dashboard (admins), Settings on phones and
-// sign out. Closes on outside-click / Escape, and suppresses the portal
+// Theme, "preview as member" (admins), "load pinned apps in advance" (not on
+// phones), Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
+import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
 import { DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
@@ -19,6 +20,8 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const [open, setOpen] = useState(false);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const preload = usePreloadApps();
+  const preloadId = useId();
 
   const close = useCallback(() => setOpen(false), []);
 
@@ -88,6 +91,23 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
             <button type="button" role="menuitemcheckbox" aria-checked={role !== "admin"} className="aerie-menu-item" onClick={toggleRole}>
               <Icon name={role === "admin" ? "person" : "check_box"} size={18} />
               <span>Preview as member</span>
+            </button>
+          )}
+          {!phone && (
+            <button
+              type="button"
+              role="menuitemcheckbox"
+              aria-checked={preload}
+              aria-labelledby={`${preloadId}-label`}
+              aria-describedby={`${preloadId}-note`}
+              className="aerie-menu-item"
+              onClick={() => setPreloadApps(!preload)}
+            >
+              <Icon name={preload ? "check_box" : "check_box_outline_blank"} size={18} />
+              <span style={{ padding: "6px 0" }}>
+                <span id={`${preloadId}-label`} style={{ display: "block", whiteSpace: "nowrap" }}>Load pinned apps in advance</span>
+                <span id={`${preloadId}-note`} style={{ display: "block", fontSize: 11, color: "var(--on-surface-variant)", width: 0, minWidth: "100%" }}>Only apps set to stay open. Every app uses memory.</span>
+              </span>
             </button>
           )}
           {role === "admin" && (
