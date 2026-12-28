@@ -12,6 +12,7 @@ import {
   overseerrRequestDetails,
   overseerrEditRequest,
   overseerrCreateRequest,
+  overseerrUsers,
   overseerrReview,
   overseerrComment,
   overseerrUpdateUserQuota,
@@ -149,13 +150,39 @@ describe("overseerrCreateRequest", () => {
     );
   });
 
-  it("includes userId and profileId when provided", async () => {
+  it("includes profileId when provided", async () => {
     mockFetchJson.mockResolvedValue({ status: 1 } as never);
     await overseerrCreateRequest({ tmdbId: 100, mediaType: "movie", userId: 7, profileId: 3 });
     expect(mockFetchJson).toHaveBeenCalledWith(
       expect.anything(),
-      expect.objectContaining({ body: expect.objectContaining({ userId: 7, profileId: 3 }) }),
+      expect.objectContaining({ body: expect.objectContaining({ profileId: 3 }) }),
     );
+  });
+
+  it("sends the requester as X-API-User and not in the body", async () => {
+    mockFetchJson.mockResolvedValue({ status: 1 } as never);
+    await overseerrCreateRequest({ tmdbId: 1, mediaType: "movie", userId: 7 });
+    const opts = mockFetchJson.mock.calls[0][1];
+    expect(opts.headers).toEqual({ "X-Api-Key": "key", "X-API-User": "7" });
+    expect(opts.body).not.toHaveProperty("userId");
+  });
+
+  it("sends no X-API-User without an id", async () => {
+    mockFetchJson.mockResolvedValue({ status: 1 } as never);
+    await overseerrCreateRequest({ tmdbId: 1, mediaType: "movie" });
+    expect(mockFetchJson.mock.calls[0][1].headers).toEqual({ "X-Api-Key": "key" });
+  });
+});
+
+// ── overseerrUsers ────────────────────────────────────────────
+describe("overseerrUsers", () => {
+  it("returns users from a second page", async () => {
+    bustCache("overseerr:users");
+    mockFetchJson
+      .mockResolvedValueOnce({ pageInfo: { results: 2 }, results: [{ id: 1 }] } as never)
+      .mockResolvedValueOnce({ pageInfo: { results: 2 }, results: [{ id: 2 }] } as never);
+    expect((await overseerrUsers()).map((u) => u.id)).toEqual([1, 2]);
+    expect(mockFetchJson).toHaveBeenLastCalledWith(`${BASE}/api/v1/user?take=100&skip=1`, expect.anything());
   });
 });
 

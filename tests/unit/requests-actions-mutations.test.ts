@@ -1,6 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
+const linkRows = vi.fn(async (): Promise<{ id: string }[]> => []);
+vi.mock("@/lib/db/client", () => ({
+  db: { select: () => ({ from: () => ({ where: () => ({ limit: () => linkRows() }) }) }) },
+  schema: { accountLinks: {} },
+}));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
@@ -50,6 +54,8 @@ describe("submitRequest", () => {
   });
 
   it("creates a request; status 2 = auto-approved", async () => {
+    vi.mocked(C.matchOverseerrUserId).mockReturnValue(7);
+    vi.mocked(C.overseerrUserQuota).mockResolvedValue({ movie: { restricted: false }, tv: { restricted: false } } as never);
     vi.mocked(C.overseerrCreateRequest).mockResolvedValue({ status: 2 } as never);
     const r = await submitRequest(movie, []);
     expect(r).toMatchObject({ ok: true, autoApproved: true });
@@ -63,9 +69,13 @@ describe("submitRequest", () => {
     expect(C.overseerrCreateRequest).not.toHaveBeenCalled();
   });
 
-  it("returns the error message when creation throws", async () => {
-    vi.mocked(C.overseerrCreateRequest).mockRejectedValue(new Error("boom"));
-    expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "boom" });
+  it("answers in plain words when creation throws", async () => {
+    session.mockResolvedValue(admin);
+    vi.mocked(C.overseerrCreateRequest).mockRejectedValue(new Error("[overseerr] HTTP 403 for http://overseerr:5055/api/v1/request"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "The request could not be sent. Please try again." });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 403"));
+    warn.mockRestore();
   });
 });
 
