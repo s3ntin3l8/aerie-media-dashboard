@@ -82,7 +82,7 @@ describe("submitRequest", () => {
 });
 
 describe("reviewRequest", () => {
-  it("forbids non-admins", async () => {
+  it("refuses a member without `approvals` write", async () => {
     expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
     expect(C.overseerrReview).not.toHaveBeenCalled();
   });

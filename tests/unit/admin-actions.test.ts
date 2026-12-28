@@ -268,6 +268,17 @@ describe("restartServiceContainer", () => {
     await expect(restartServiceContainer("jellyfin")).rejects.toThrow("forbidden");
   });
 
+  it("lets a member with `system` write restart", async () => {
+    asAdmin();
+    await seed({ containerName: "jellyfin", portainerEndpointId: "3" });
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", levels: { ...NO_LEVELS, system: "write" } } as never);
+    vi.mocked(C.portainerRestartContainer).mockResolvedValue(undefined as never);
+
+    await restartServiceContainer("jellyfin");
+
+    expect(C.portainerRestartContainer).toHaveBeenCalledWith("portainer", "3", "jellyfin");
+  });
+
   it("takes the direct fast path when both an explicit name and the endpoint are pinned", async () => {
     asAdmin();
     await seed({ containerName: "jellyfin", portainerEndpointId: "3" });

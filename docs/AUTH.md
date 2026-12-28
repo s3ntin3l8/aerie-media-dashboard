@@ -110,8 +110,8 @@ or cancelling **another person's** request stays admin-only at any level.
 - **New installations** leave the fallback unset: put your members into a `friends` group in your
   IdP (and emit the groups claim, see above).
 - **Upgrades.** If AERIE already had a non-admin user when the levels were first created,
-  `fallbackGroup` is set to `friends`, and `guests` and your own groups get the levels of
-  `friends`, so nobody loses the ability to request. Later starts never overwrite stored levels.
+  `fallbackGroup` is set to `friends`, and `guests` and the groups declared in the config file
+  get the levels of `friends`, so nobody loses the ability to request. Later starts never overwrite stored levels.
 - **Levels need OIDC.** Without it there are only local accounts, and those are admins.
 
 ---
