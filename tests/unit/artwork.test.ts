@@ -5,7 +5,9 @@ import type { NextRequest } from "next/server";
 // test exercises only URL construction + the SSRF origin guard, with no DB.
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceSecret: vi.fn(), getServiceCredentials: vi.fn(),
+  getServiceConfigs: vi.fn(async () => ["tautulli", "jellyfin", "overseerr", "sonarr", "radarr"].map((id) => ({ id, cat: "stream", active: true }))),
 }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 // The route now gates on a live session; stub auth() so most tests run "authenticated".
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 
@@ -153,5 +155,30 @@ describe("GET /api/artwork", () => {
     mockCreds({ baseUrl: "https://jf.local:8096", apiKey: "k" });
     globalThis.fetch = vi.fn().mockRejectedValue(new Error("ECONNREFUSED")) as never;
     expect((await GET(req("svc=jellyfin&ref=abc"))).status).toBe(502);
+  });
+});
+
+describe("overseerr sizes", () => {
+  const fetchMock = vi.fn(async () => new Response("img", { status: 200 }));
+  beforeEach(() => {
+    mockCreds({ baseUrl: "http://os", apiKey: "k" });
+    vi.stubGlobal("fetch", fetchMock);
+    fetchMock.mockClear();
+  });
+  afterEach(() => vi.unstubAllGlobals());
+
+  const asked = () => String((fetchMock.mock.calls[0] as unknown[])[0]);
+
+  it("asks TMDB for a wide picture for a backdrop, and a small one for a poster", async () => {
+    await GET(req("svc=overseerr&kind=backdrop&ref=%2Fwide.jpg"));
+    expect(asked()).toBe("https://image.tmdb.org/t/p/w1280/wide.jpg");
+    fetchMock.mockClear();
+    await GET(req("svc=s4&ref=%2Ftall.jpg"));
+    expect(asked()).toBe("https://image.tmdb.org/t/p/w342/tall.jpg");
+  });
+
+  it("keeps the plain-path check for backdrops", async () => {
+    expect((await GET(req("svc=overseerr&kind=backdrop&ref=%2F%2Fevil.com%2Fx.jpg"))).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 });

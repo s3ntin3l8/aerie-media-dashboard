@@ -83,6 +83,71 @@ AERIE_ADMIN_GROUP=admins              # any IdP group name, e.g. "Plex admins" (
 
 ---
 
+## Sections and permission levels
+
+Besides the `admin` / `user` role, each group has one level per section: `none`, `read` or
+`write`. The server checks it in every action it guards; hiding a button is never the protection.
+
+| Section | Read | Write | `friends` | `guests` |
+|---|---|---|---|---|
+| `requests` | See own requests | Ask for titles, change or cancel own requests, report a problem | write | none |
+| `approvals` | See everyone's requests and reports | Approve, decline, answer reports | none | none |
+| `library` | See what's here and in which quality | Monitor, search, replace, add, delete | read | none |
+| `downloads` | See the queue | Pause, remove, block, import | none | none |
+| `streams` | See who's watching what | (same as read) | none | none |
+| `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
+
+The table describes what each level is for. Until the System page exists, the Services and Streams
+pages need `system` write; `system` read opens no page of its own. Not every operation listed exists yet, and editing
+or cancelling **another person's** request stays admin-only at any level.
+
+Change the levels in **Admin → Permissions** (`/admin?tab=permissions`). A change applies on the
+person's next request or poll; they don't have to sign in again.
+
+- **Admins** always have `write` everywhere. The admin group can't be edited.
+- **Groups** can be added and removed on that page. A new group starts with `none` everywhere.
+  Removing one deletes its levels and visibility rules, and unsets the fallback if it named that
+  group. `admins`, `friends` and `guests` are built in and can't be removed. A group declared under
+  `groups:` in the config file comes back (without levels) on the next start unless you remove it
+  from the file too. Names are trimmed and otherwise kept as typed; a name with spaces or commas
+  only matches when the claim is a list (see the matching caveats above).
+- **Which groups count.** The names in the groups claim are compared (exactly, case-sensitively)
+  with the groups AERIE knows: `admins`, `friends`, `guests`, any declared under `groups:` in
+  the config file and any added on the Permissions page. Someone in several gets the highest level of each section. A group added after
+  the first start has no levels, so `none` everywhere, until you set them.
+- **Fallback group.** Someone in none of those groups gets the levels of the group named in the
+  deployment setting `fallbackGroup` (**People in none of these groups** on the Permissions page),
+  or `none` everywhere if it isn't set.
+- **New installations** leave the fallback unset: put your members into a `friends` group in your
+  IdP (and emit the groups claim, see above).
+- **Upgrades.** If AERIE already had a non-admin user when the levels were first created,
+  `fallbackGroup` is set to `friends`, and `guests` and the groups declared in the config file
+  get the levels of `friends`, so nobody loses the ability to request. Later starts never overwrite stored levels.
+- **Levels need OIDC.** Without it there are only local accounts, and those are admins.
+
+---
+
+## Service visibility
+
+**Admin → Visibility** (or `visibility:` in the config file) says which group may see which
+service. The server applies it: what a non-admin receives contains only the services they may see.
+
+- **Admins** see every service.
+- Someone sees a service if **any** of their groups may. A group without a rule for it follows the
+  category default: streaming and request services are visible, everything else is not.
+- The groups that count are the same as for levels (above): the listed ones, else the fallback
+  group, else none — and then they see no service. The same applies if the rules can't be read.
+- `/s/<id>` answers "not found" for a hidden service, exactly as for one that doesn't exist, and
+  `system` write only restarts services the person can see.
+- Titles that come from a hidden service (recently added, upcoming, queue, covers) still appear,
+  but nothing names the service: its id and host are left out or replaced by a neutral alias,
+  books, subtitle and download-client figures of a hidden service are left out; stream and host
+  figures stay. Non-admins get no path into Radarr/Sonarr.
+- A change applies on the next poll. Access rights inside a service or in the identity provider
+  are not affected.
+
+---
+
 ## Local admin (no OIDC)
 
 Leave the `OIDC_*` vars unset. On first run, any route redirects to `/login`, which shows a

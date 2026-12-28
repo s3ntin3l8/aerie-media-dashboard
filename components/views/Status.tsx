@@ -14,6 +14,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { useData } from "@/components/portal/DataProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { Icon, Eyebrow, StatusDot, Sparkline, ProgressBar, SearchField, listDivider } from "@/components/primitives";
@@ -61,7 +63,9 @@ function FilesystemCard({ mount, usedBytes, totalBytes }: { mount: string; usedB
 
 export function Status() {
   const router = useRouter();
-  const { role } = usePortal();
+  const { levels } = usePortal();
+  const health = atLeast(levels, "system", "read");
+  const figures = useServiceFigures();
   const { metrics, arrHealth, metricsSource, prometheusConfigured, beszelConfigured } = useData();
   const metricsAge = useSecondsAgo(metrics);
   const anyMetricsConfigured = prometheusConfigured || beszelConfigured;
@@ -95,7 +99,7 @@ export function Status() {
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
   const down = list.filter((s) => s.status === "down").length;
-  const monitored = list.filter((s) => s.status !== "unknown");
+  const monitored = figures ? list.filter((s) => s.status !== "unknown") : [];
   const avgMsText = monitored.length ? `${Math.round(monitored.reduce((a, s) => a + s.ms, 0) / monitored.length)}ms` : "—";
   const avgUpText = monitored.length ? `${(monitored.reduce((a, s) => a + s.uptime, 0) / monitored.length).toFixed(2)}%` : "—";
   const monitored24h = monitored.filter((s) => s.uptime24h != null);
@@ -128,11 +132,11 @@ export function Status() {
 
           {/* 5-tile health stat row */}
           <div className="aerie-stat-row">
-            <StatTile label="Services up" value={`${up}/${list.length}`} color="var(--primary)" icon="check_circle" />
+            <StatTile label="Services up" value={health ? `${up}/${list.length}` : "—"} color="var(--primary)" icon="check_circle" />
             <StatTile label="Avg uptime 24h" value={avgUp24hText} color="var(--on-surface)" icon="schedule" />
             <StatTile label="Avg uptime 30d" value={avgUpText} color="var(--on-surface)" icon="trending_up" />
             <StatTile label="Avg response" value={avgMsText} color="var(--primary)" icon="bolt" />
-            <StatTile label="Incidents" value={deg + down} color={deg + down ? "var(--amber)" : "var(--on-surface)"} icon="warning" />
+            <StatTile label="Incidents" value={health ? deg + down : "—"} color={deg + down ? "var(--amber)" : "var(--on-surface)"} icon="warning" />
           </div>
 
           {/* Category-grouped enhanced card grid */}
@@ -163,7 +167,7 @@ export function Status() {
 
           {/* ── Admin-only sections ─────────────────────────────────── */}
 
-          {role === "admin" && arrHealth.length > 0 && (
+          {figures && arrHealth.length > 0 && (
             <PanelShell title="Service Warnings" icon="warning" accent="var(--amber)" count={`${arrHealth.length}`}>
               <div style={{ display: "flex", flexDirection: "column" }}>
                 {arrHealth.map((h, i) => {

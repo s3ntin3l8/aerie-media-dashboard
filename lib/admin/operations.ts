@@ -8,6 +8,8 @@ import { desc, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { requireSection } from "@/lib/auth/permissions";
+import type { Section } from "@/lib/auth/sections";
 import type { AppUser } from "@/lib/types";
 
 const KEEP_ROWS = 1000;
@@ -17,6 +19,8 @@ export interface Operation {
   action: string;
   serviceId: string;
   target?: string;
+  /** Also open to anyone with `write` on this section; without it the operation is admin-only. */
+  section?: Section;
 }
 
 export type OperationEntry = typeof schema.actionLog.$inferSelect;
@@ -55,9 +59,9 @@ async function record(user: AppUser, op: Operation, error: string | null): Promi
   }
 }
 
-/** Run an admin operation and record who did it and how it went. Rethrows fn's error. */
+/** Run an operation and record who did it and how it went. Rethrows fn's error. */
 export async function runOperation<T>(op: Operation, fn: () => Promise<T>): Promise<T> {
-  const user = await requireAdmin();
+  const user = op.section ? await requireSection(op.section, "write") : await requireAdmin();
   let result: T;
   try {
     result = await fn();

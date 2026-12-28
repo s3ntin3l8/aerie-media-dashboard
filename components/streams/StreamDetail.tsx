@@ -137,7 +137,9 @@ export function StreamTech({ s }: { s: NowPlaying }) {
     rows.push({ label: "Container", tone: "neutral", value: s.sourceContainer });
   }
   // Engine (transcode only): HW/SW · speed · throttle · buffer
-  if (s.play === "transcode") {
+  // No engine facts at all (not reported, or not sent to this person) → no row, rather than "SW".
+  const engineKnown = s.hwTranscode != null || s.transcodeSpeed != null || s.transcodeThrottled != null || s.transcodeProgress != null;
+  if (s.play === "transcode" && engineKnown) {
     const slow = s.transcodeThrottled || (s.transcodeSpeed != null && s.transcodeSpeed > 0 && s.transcodeSpeed < 1);
     const parts = [
       s.hwTranscode ? "HW" : "SW",

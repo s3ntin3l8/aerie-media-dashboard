@@ -753,7 +753,7 @@ describe("overseerrWatchlist — resolves status for items that arrive without m
       }
       return {};
     });
-    const items = await overseerrWatchlist();
+    const items = await overseerrWatchlist(7);
     expect(items).toHaveLength(1);
     expect(items[0]).toMatchObject({ id: "550", state: "available", plexUrl: "https://app.plex.tv/fc", arrId: 7 });
   });

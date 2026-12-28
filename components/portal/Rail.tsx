@@ -1,427 +1,122 @@
 "use client";
 // ============================================================
-// AERIE — left nav rail (56px) + brand badge
+// AERIE — the app rail: pinned apps, the last opened one, all apps
+// Sections live in the top bar. With nothing pinned there is no rail.
+// Pinned apps are reordered by dragging or with Alt+Arrow up/down.
 // ============================================================
-import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useRouter, usePathname } from "next/navigation";
-import { Icon, Avatar, RailTip, StatusDot, TRUNCATE } from "@/components/primitives";
+import React, { useState } from "react";
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
-import { KeepAliveCell } from "@/components/views/shared";
-import { BrandBadge } from "@/components/brand/Brand";
+import { RailTooltip } from "@/components/portal/RailTooltip";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useRailApps } from "@/components/portal/useShellNav";
+import { useReorder } from "@/components/portal/useReorder";
+import { useReadyApps } from "@/components/portal/readyApps";
 import type { Service } from "@/lib/types";
-import { isVisible } from "@/lib/visibility";
-import { RAIL_NAV_ITEMS } from "@/lib/nav";
 
-// Re-exported for existing importers (e.g. the Login view).
-export { BrandBadge };
+type LinkProps = Omit<React.ComponentProps<typeof Link>, "href">;
 
-function RailNav({
-  icon,
-  label,
-  href,
-  active,
-  badge = 0,
-  badgeTone = "error",
-  onNavigate,
-}: {
-  icon: string;
-  label: string;
-  href: string;
-  active: boolean;
-  badge?: number;
-  badgeTone?: string;
-  onNavigate: (href: string) => void;
-}) {
+// One app: its logo, a dot when it is known to be down, and nothing when it works.
+function RailApp({ s, active, recent = false, ready = false, ...link }: { s: Service; active: boolean; recent?: boolean; ready?: boolean } & LinkProps & { ref?: React.Ref<HTMLAnchorElement> }) {
+  const down = s.status === "down";
+  const label = [s.name, down && "not responding", recent && "recently opened"].filter(Boolean).join(", ");
+  const note = down ? "Not responding" : ready ? "Ready, opens instantly" : recent ? "Recently opened" : undefined;
   return (
-    <RailTip label={label}>
-      <a
-        onClick={() => onNavigate(href)}
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 40,
-          height: 40,
-          borderRadius: 12,
-          cursor: "pointer",
-          color: active ? "var(--primary)" : "var(--on-surface-variant)",
-          background: active ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "transparent",
-          transition: "color .2s, background .2s",
-        }}
-        onMouseEnter={(e) => {
-          if (!active) {
-            e.currentTarget.style.background = "color-mix(in srgb, var(--surface-container-high) 70%, transparent)";
-            e.currentTarget.style.color = "var(--primary)";
-          }
-        }}
-        onMouseLeave={(e) => {
-          if (!active) {
-            e.currentTarget.style.background = "transparent";
-            e.currentTarget.style.color = "var(--on-surface-variant)";
-          }
-        }}
-      >
-        {active && <span style={{ position: "absolute", left: -8, top: 9, bottom: 9, width: 2.5, borderRadius: 9999, background: "var(--primary)" }} />}
-        <Icon name={icon} size={20} fill={active} />
-        {badge > 0 && (
-          <span
-            style={{
-              position: "absolute",
-              top: -2,
-              right: -2,
-              minWidth: 16,
-              height: 16,
-              padding: "0 4px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: `var(--${badgeTone})`,
-              color: "#fff",
-              fontSize: 9,
-              fontWeight: 800,
-              borderRadius: 9999,
-              border: "2px solid var(--surface-lowest)",
-            }}
-          >
-            {badge}
-          </span>
-        )}
-      </a>
-    </RailTip>
-  );
-}
-
-// A pinned-favorite (or last-opened "recent") service: same 40×40 active-aware
-// button as RailNav, but renders the service's brand logo so it reads as distinct
-// from the nav icons. `recent` adds a small history corner badge so a transient
-// jump-back slot is visually distinguishable from a deliberate pin.
-function RailServiceNav({ s, active, recent = false, live = false, onNavigate }: { s: Service; active: boolean; recent?: boolean; live?: boolean; onNavigate: (href: string) => void }) {
-  const tip = recent
-    ? `${s.name} — recently opened`
-    : s.embeddable && s.keepAlive
-      ? `${s.name} — ${live ? "kept alive (live)" : "keep-alive on"}`
-      : s.name;
-  return (
-    <RailTip label={tip}>
-      <a
-        onClick={() => onNavigate(`/s/${s.id}`)}
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 40,
-          height: 40,
-          borderRadius: 12,
-          cursor: "pointer",
-          background: active ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "transparent",
-          transition: "background .2s",
-        }}
-        onMouseEnter={(e) => {
-          if (!active) e.currentTarget.style.background = "color-mix(in srgb, var(--surface-container-high) 70%, transparent)";
-        }}
-        onMouseLeave={(e) => {
-          if (!active) e.currentTarget.style.background = "transparent";
-        }}
-      >
-        {active && <span style={{ position: "absolute", left: -8, top: 9, bottom: 9, width: 2.5, borderRadius: 9999, background: "var(--primary)" }} />}
-        <ServiceLogo service={s} size={30} radius={8} />
-        {/* Reachability — same pulsing StatusDot as System Status, in a small bezel so it reads
-            against the logo. Bottom-right corner. */}
-        <span
-          style={{
-            position: "absolute",
-            bottom: -3,
-            right: -3,
-            width: 14,
-            height: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "var(--surface-lowest)",
-            borderRadius: 9999,
-          }}
-        >
-          <StatusDot status={s.status} size={8} />
-        </span>
-        {/* Keep-alive flag (top-right) — dim when merely flagged, filled + glowing when live. */}
-        {s.embeddable && s.keepAlive && (
-          <span
-            style={{
-              position: "absolute",
-              top: -4,
-              right: -4,
-              width: 16,
-              height: 16,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "var(--surface-lowest)",
-              borderRadius: 9999,
-            }}
-          >
-            <KeepAliveCell service={s} live={live} iconOnly />
-          </span>
-        )}
+    <RailTooltip name={s.name} note={note}>
+      <Link href={`/s/${s.id}`} className="aerie-rail-app" aria-label={label} aria-current={active ? "page" : undefined} draggable={false} onDragStart={(e) => e.preventDefault()} {...link}>
+        <ServiceLogo service={s} size={32} radius={9} />
+        {down && <span className="aerie-rail-down" aria-hidden="true" />}
         {recent && (
-          <span
-            style={{
-              position: "absolute",
-              bottom: -2,
-              left: -2,
-              width: 15,
-              height: 15,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "var(--surface-container-high)",
-              color: "var(--on-surface-variant)",
-              borderRadius: 9999,
-              border: "2px solid var(--surface-lowest)",
-            }}
-          >
+          <span className="aerie-rail-recent" aria-hidden="true">
             <Icon name="history" size={9} />
           </span>
         )}
-      </a>
-    </RailTip>
+      </Link>
+    </RailTooltip>
   );
 }
 
-function RailCtrl({ icon, label, onClick, kbd, active }: { icon: string; label: string; onClick: () => void; kbd?: string; active?: boolean }) {
-  return (
-    <RailTip label={label} kbd={kbd}>
-      <button
-        onClick={onClick}
-        style={{
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          width: 40,
-          height: 40,
-          borderRadius: 12,
-          border: "none",
-          background: active ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "transparent",
-          cursor: "pointer",
-          color: active ? "var(--primary)" : "var(--on-surface-variant)",
-          transition: "color .2s, background .2s",
-        }}
-        onMouseEnter={(e) => {
-          e.currentTarget.style.background = "color-mix(in srgb, var(--surface-container-high) 70%, transparent)";
-          e.currentTarget.style.color = "var(--primary)";
-        }}
-        onMouseLeave={(e) => {
-          e.currentTarget.style.background = active ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "transparent";
-          e.currentTarget.style.color = active ? "var(--primary)" : "var(--on-surface-variant)";
-        }}
-      >
-        <Icon name={icon} size={20} />
-      </button>
-    </RailTip>
+export function Rail({ onApps }: { onApps: () => void }) {
+  const pathname = usePathname();
+  const { reorderFavorites } = usePortal();
+  const readyIds = useReadyApps();
+  const { pinned, recent, hasRail } = useRailApps();
+  const [announcement, setAnnouncement] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  const save = async (order: string[], moved: string) => {
+    const name = pinned.find((s) => s.id === moved)?.name;
+    setAnnouncement(`${name} moved to position ${order.indexOf(moved) + 1} of ${order.length}.`);
+    setFailed(false);
+    const saved = await reorderFavorites(order);
+    if (!saved) {
+      setAnnouncement("");
+      setFailed(true);
+    }
+  };
+  const { order, draggingId, setItem, onPointerDown, onKeyDown, onClick } = useReorder(
+    pinned.map((s) => s.id),
+    (next, moved) => void save(next, moved),
   );
-}
 
-// The account icon (name + photo) doubles as the trigger for a small popover menu
-// holding the Sign-out action — instead of a standalone rail button. Closes on
-// outside-click / Escape, and suppresses portal keyboard shortcuts while open.
-function RailAccountMenu({ name, email, avatar }: { name: string; email?: string; avatar?: string }) {
-  const { signOut, setModalOpen } = usePortal();
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    setModalOpen(open);
-    if (!open) return;
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) close();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        close();
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, close, setModalOpen]);
+  if (!hasRail) return null;
+  const inOrder = order.map((id) => pinned.find((s) => s.id === id)).filter((s): s is Service => s != null);
+  const state = (s: Service) => ({ s, active: pathname === `/s/${s.id}`, ready: readyIds.includes(s.id) });
 
   return (
-    <div ref={wrapRef} style={{ position: "relative", display: "flex", marginTop: 2 }}>
-      <button
-        type="button"
-        aria-haspopup="menu"
-        aria-expanded={open}
-        aria-label={`Account: ${name}${email ? ` (${email})` : ""}`}
-        onClick={() => setOpen((v) => !v)}
-        style={{ border: "none", background: "transparent", padding: 0, cursor: "pointer", display: "flex" }}
-      >
-        <Avatar name={name} src={avatar} size={32} you />
-      </button>
-      {open && (
-        <div
-          role="menu"
-          style={{
-            position: "absolute",
-            left: 50,
-            bottom: 0,
-            minWidth: 200,
-            padding: 6,
-            background: "var(--surface-container-highest)",
-            color: "var(--on-surface)",
-            border: "1px solid var(--outline-variant)",
-            borderRadius: "var(--radius-md)",
-            boxShadow: "var(--shadow-lg)",
-            zIndex: 250,
-          }}
-        >
-          <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 10px" }}>
-            <Avatar name={name} src={avatar} size={32} you />
-            <div style={{ minWidth: 0 }}>
-              <div style={{ fontSize: 13, fontWeight: 600, ...TRUNCATE }}>{name}</div>
-              {email && (
-                <div style={{ fontSize: 11, color: "var(--on-surface-variant)", ...TRUNCATE }}>
-                  {email}
-                </div>
-              )}
-            </div>
-          </div>
-          <div style={{ height: 1, background: "var(--outline-variant)", margin: "4px 0" }} />
-          <button
-            type="button"
-            role="menuitem"
-            onClick={() => {
-              close();
-              signOut();
-            }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 10,
-              width: "100%",
-              padding: "8px 10px",
-              border: "none",
-              borderRadius: "var(--radius-sm)",
-              background: "transparent",
-              color: "var(--on-surface)",
-              fontSize: 13,
-              cursor: "pointer",
-              transition: "background .15s",
-            }}
-            onMouseEnter={(e) => (e.currentTarget.style.background = "color-mix(in srgb, var(--surface-container-high) 70%, transparent)")}
-            onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
-          >
-            <Icon name="logout" size={18} />
-            <span>Sign out</span>
+    <nav aria-label="Pinned apps" className="aerie-rail">
+      <div className="aerie-rail-pill">
+        <div className="rail-scroll aerie-rail-apps">
+          {inOrder.map((s) => (
+            <RailApp
+              key={s.id}
+              {...state(s)}
+              ref={(el) => setItem(s.id, el)}
+              data-pinned=""
+              data-dragging={draggingId === s.id || undefined}
+              aria-describedby="aerie-rail-help"
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+              onPointerDown={(e) => onPointerDown(s.id, e)}
+              onKeyDown={(e) => {
+                onKeyDown(s.id, e);
+                // Moving an element in the page can drop its focus.
+                const el = e.currentTarget;
+                if (e.altKey) requestAnimationFrame(() => el.focus());
+              }}
+              onClick={onClick}
+            />
+          ))}
+          {recent && (
+            <>
+              <div className="aerie-rail-rule" />
+              <RailApp key={recent.id} {...state(recent)} recent />
+            </>
+          )}
+        </div>
+        <RailTooltip name="All apps">
+          <button type="button" className="aerie-shell-btn" aria-label="All apps" onClick={onApps}>
+            <Icon name="apps" size={22} />
+          </button>
+        </RailTooltip>
+      </div>
+      <p id="aerie-rail-help" className="sr-only">
+        Press Alt and the up or down arrow to move this app.
+      </p>
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+      {failed && (
+        <div className="aerie-rail-error" role="alert">
+          <span>Couldn’t save the new order. Your apps are back where they were.</span>
+          <button type="button" className="aerie-shell-btn" aria-label="Dismiss" onClick={() => setFailed(false)}>
+            <Icon name="close" size={18} />
           </button>
         </div>
       )}
-    </div>
-  );
-}
-
-export function Rail() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const { role, realRole, toggleRole, theme, toggleTheme, setPaletteOpen, user, favorites, lastOpened, keptAliveIds } = usePortal();
-  const { services, requests, visibility, users } = useData();
-
-  const me = user;
-  const myAvatar = users.find((u) => u.id === me.id)?.avatar;
-  const downCount = services.filter((s) => s.status === "down").length;
-  const pendingCount = requests.filter((r) => r.status === "pending").length;
-  const go = (href: string) => router.push(href);
-
-  // Resolve pinned ids to live services, dropping any deleted / not-visible ones.
-  const favoriteServices = favorites
-    .map((id) => services.find((s) => s.id === id))
-    .filter((s): s is Service => s != null && isVisible(s, role, visibility));
-
-  // The last-opened service gets a transient jump-back slot — unless it's already
-  // pinned (no duplicate) or no longer a visible service.
-  const recentService =
-    lastOpened && !favorites.includes(lastOpened)
-      ? (services.find((s) => s.id === lastOpened && isVisible(s, role, visibility)) ?? null)
-      : null;
-
-  return (
-    <aside
-      style={{
-        width: 56,
-        minWidth: 56,
-        height: "100%",
-        display: "flex",
-        flexDirection: "column",
-        alignItems: "center",
-        background: "var(--surface-lowest)",
-        borderRight: "1px solid var(--outline-variant)",
-        zIndex: 50,
-      }}
-    >
-      <div style={{ paddingTop: 14, paddingBottom: 18 }}>
-        <RailTip label="AERIE — media command center">
-          <div>
-            <BrandBadge />
-          </div>
-        </RailTip>
-      </div>
-      <nav aria-label="Primary" style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 14, marginTop: 4 }}>
-        {RAIL_NAV_ITEMS.filter((item) => !item.adminOnly).map((item) => (
-          <RailNav
-            key={item.id}
-            icon={item.icon}
-            label={item.label}
-            href={item.href}
-            active={item.isActive(pathname)}
-            badge={item.id === "requests" && role === "admin" ? pendingCount : 0}
-            badgeTone="originator-court"
-            onNavigate={go}
-          />
-        ))}
-      </nav>
-      <div
-        className="rail-scroll"
-        style={{ flex: 1, minHeight: 0, width: "100%", overflowY: "auto", display: "flex", flexDirection: "column", alignItems: "center", gap: 14, marginTop: 14 }}
-      >
-        {(favoriteServices.length > 0 || recentService) && (
-          <>
-            <div style={{ width: 20, height: 1, background: "var(--outline-variant)", margin: "2px 0" }} />
-            {favoriteServices.map((s) => (
-              <RailServiceNav key={s.id} s={s} active={pathname === `/s/${s.id}`} live={keptAliveIds.includes(s.id)} onNavigate={go} />
-            ))}
-            {recentService && (
-              <RailServiceNav key={recentService.id} s={recentService} recent active={pathname === `/s/${recentService.id}`} live={keptAliveIds.includes(recentService.id)} onNavigate={go} />
-            )}
-          </>
-        )}
-      </div>
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 12, paddingTop: 12, paddingBottom: 14 }}>
-        {role === "admin" && (
-          <>
-            <div style={{ width: 20, height: 1, background: "var(--outline-variant)", margin: "2px 0" }} />
-            <RailNav icon="tune" label="Admin" href="/admin" active={pathname.startsWith("/admin")} badge={downCount} onNavigate={go} />
-          </>
-        )}
-        <RailCtrl icon="search" label="Search & Commands" onClick={() => setPaletteOpen(true)} kbd="⌘K" />
-        {realRole === "admin" && (
-          <RailCtrl
-            icon={role === "admin" ? "admin_panel_settings" : "person"}
-            label={`View as: ${role === "admin" ? "Admin" : "Friend"} — click to switch`}
-            onClick={toggleRole}
-            active={role === "admin"}
-          />
-        )}
-        <RailCtrl icon={theme === "dark" ? "light_mode" : "dark_mode"} label="Toggle theme" onClick={toggleTheme} kbd="⌘D" />
-        <RailAccountMenu name={me.name} email={me.email} avatar={myAvatar} />
-      </div>
-    </aside>
+      {/* Keeps the pointer events while dragging: an iframe under the pointer would swallow them. */}
+      {draggingId && <div className="aerie-drag-overlay" data-testid="drag-overlay" />}
+    </nav>
   );
 }

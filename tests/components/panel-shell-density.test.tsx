@@ -1,13 +1,14 @@
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // PanelShell is the shared chrome for ~40 widgets. It lives in the heavy panels.tsx module, so
 // stub that module's load-time deps (same pattern as dashboard-widgets.test.tsx). The behaviour
 // under test is purely the useStacked()-driven header density, which needs no real data.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", user: { id: "u1" } }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" } }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useRefresh: () => vi.fn() }));
 
 import { PanelShell } from "@/components/panels";

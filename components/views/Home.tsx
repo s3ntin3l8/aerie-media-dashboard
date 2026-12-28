@@ -1,21 +1,23 @@
 "use client";
 // ============================================================
-// AERIE — Home dashboard (modular 12-col widget grid)
-// Pick widgets, drag/resize on a snap grid, per-role saved layouts.
+// AERIE — the admin dashboard at /dashboard (modular 12-col widget grid)
+// Pick widgets, drag/resize on a snap grid, saved layouts.
 // ============================================================
 import React from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
 import { useData } from "@/components/portal/DataProvider";
 import { Icon, Sparkline, StatusDot, Eyebrow, Kbd, SearchField } from "@/components/primitives";
 import { getGreeting } from "@/lib/greeting";
 import { Empty } from "@/components/panels";
+import { canOpen } from "@/lib/nav";
 import { useDashboard } from "@/components/portal/useDashboard";
 import { DashboardBody } from "@/components/portal/DashboardBody";
 
 // 40px aggregate health ticker
-function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
+function HealthTicker({ onOpenStatus }: { onOpenStatus?: () => void }) {
   const { services: list, nowPlaying, activeStreams, plays24h, bandwidth } = useData();
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
@@ -27,7 +29,11 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
   const totalMbps = bandwidth && bandwidth.totalMbps > 0 ? bandwidth.totalMbps : nowPlaying.reduce((a, s) => a + parseFloat(s.bitrate), 0);
   // A member's `nowPlaying` omits other people's streams, so without an aggregate
   // figure there is no total to show: drop the bitrate rather than claim 0.0.
-  const bitrateKnown = (bandwidth?.totalMbps ?? 0) > 0 || nowPlaying.length >= activeStreams;
+  const { levels } = usePortal();
+  const everyone = atLeast(levels, "streams", "read");
+  // Without `system` read every status arrives as "unknown": say so instead of counting.
+  const health = atLeast(levels, "system", "read");
+  const bitrateKnown = (bandwidth?.totalMbps ?? 0) > 0 || (everyone && nowPlaying.length >= activeStreams);
   const wanMbps = bandwidth && bandwidth.wanMbps > 0 ? bandwidth.wanMbps : 0;
   return (
     <div
@@ -43,12 +49,14 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
         backdropFilter: "blur(8px)",
       }}
     >
-      <div onClick={onOpenStatus} style={{ display: "flex", alignItems: "center", gap: 7, cursor: "pointer" }}>
+      <div onClick={onOpenStatus} style={{ display: "flex", alignItems: "center", gap: 7, cursor: onOpenStatus ? "pointer" : undefined }}>
         <StatusDot status={down ? "down" : deg ? "degraded" : up > 0 ? "up" : "unknown"} size={8} />
         <span style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: allGood ? "var(--originator-own)" : down ? "var(--error)" : deg ? "var(--amber)" : "var(--on-surface-variant)" }}>
           {list.length === 0
             ? "No services configured"
-            : allGood
+            : !health
+              ? "Service health not shown"
+              : allGood
               ? "All systems operational"
               : down
                 ? `${down} service${down > 1 ? "s" : ""} down`
@@ -59,10 +67,14 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
                     : "Monitoring not configured"}
         </span>
       </div>
-      <div style={{ width: 1, height: 16, background: "var(--outline-variant)" }} />
-      <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>
-        {up}/{list.length} up
-      </span>
+      {health && (
+        <>
+          <div style={{ width: 1, height: 16, background: "var(--outline-variant)" }} />
+          <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>
+            {up}/{list.length} up
+          </span>
+        </>
+      )}
       <div style={{ display: "flex", alignItems: "center", gap: 7, marginLeft: "auto" }}>
         <Icon name="graphic_eq" size={14} color="var(--primary)" />
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>
@@ -78,7 +90,6 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
 }
 
 function GreetingHeader({
-  role,
   userName,
   editing,
   widgetCount,
@@ -86,7 +97,6 @@ function GreetingHeader({
   onToggleEdit,
   onReset,
 }: {
-  role: string;
   userName: string;
   editing: boolean;
   widgetCount: number;
@@ -106,7 +116,7 @@ function GreetingHeader({
                 <Eyebrow color="var(--amber)">Editing dashboard · {widgetCount} widgets</Eyebrow>
               </span>
             ) : (
-              <Eyebrow color="var(--primary)">{role === "admin" ? "Lead Operator" : "Member"} · AERIE</Eyebrow>
+              <Eyebrow color="var(--primary)">Lead Operator · AERIE</Eyebrow>
             )}
             <span suppressHydrationWarning style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", whiteSpace: "nowrap" }}>
               {date}
@@ -142,7 +152,7 @@ function GreetingHeader({
 
 export function Home() {
   const router = useRouter();
-  const { setPaletteOpen, user, initialDashboards } = usePortal();
+  const { setPaletteOpen, user, initialDashboards, levels } = usePortal();
   const { services } = useData();
   const api = useDashboard(initialDashboards);
   const { role, layout, editing } = api;
@@ -150,7 +160,6 @@ export function Home() {
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)", position: "relative" }}>
       <GreetingHeader
-        role={role}
         userName={user.name}
         editing={editing}
         widgetCount={layout.length}
@@ -158,20 +167,18 @@ export function Home() {
         onToggleEdit={api.toggleEdit}
         onReset={api.resetLayout}
       />
-      <HealthTicker onOpenStatus={() => router.push("/status")} />
+      <HealthTicker onOpenStatus={canOpen("/status", levels) ? () => router.push("/status") : undefined} />
 
       <div className="custom-scrollbar" style={{ flex: 1, overflowY: "auto" }}>
         <div className="aerie-page-pad aerie-page-pad--wide" style={{ paddingBottom: editing ? 110 : undefined }}>
           {services.length === 0 && !editing && (
             <section style={{ background: "var(--surface-container-lowest)", border: "1px solid var(--outline-variant)", borderRadius: "var(--radius-xl)", boxShadow: "var(--shadow-sm)", paddingBottom: 12, marginBottom: 18 }}>
               <Empty icon="dashboard_customize" line="No services configured yet" sub="Add your services and their API keys to light up live data." />
-              {role === "admin" && (
-                <div style={{ display: "flex", justifyContent: "center" }}>
-                  <Link href="/admin" className="btn btn-primary btn-sm">
-                    <Icon name="settings" size={15} /> Go to Admin
-                  </Link>
-                </div>
-              )}
+              <div style={{ display: "flex", justifyContent: "center" }}>
+                <Link href="/admin" className="btn btn-primary btn-sm">
+                  <Icon name="settings" size={15} /> Go to Admin
+                </Link>
+              </div>
             </section>
           )}
 
@@ -193,7 +200,7 @@ export function Home() {
             <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, paddingTop: 18, fontSize: 11, color: "var(--on-surface-variant)", flexWrap: "wrap" }}>
               <Kbd>g</Kbd>
               <Kbd>h</Kbd>
-              <span>dashboard</span>
+              <span>discover</span>
               <span>·</span>
               <Kbd>g</Kbd>
               <Kbd>s</Kbd>

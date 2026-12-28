@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 // Tests for ServiceCard — the enhanced browse+launch+health card in the merged Services page.
 // Asserts the Heartbeat strip (30d label) for monitored services, the "not monitored" fallback
@@ -11,7 +12,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePat
 // ServiceCard transitively pulls in server actions via panels; stub the module for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 
-const portal: { role: string; favorites: string[]; toggleFavorite: ReturnType<typeof vi.fn>; keptAliveIds: string[]; user: object; oidc: boolean } = {
+const portal: { levels?: object; role: string; favorites: string[]; toggleFavorite: ReturnType<typeof vi.fn>; keptAliveIds: string[]; user: object; oidc: boolean } = { get levels() { return levelsFor(this.role); },
   role: "admin", user: { name: "Ada", email: "a@x" }, oidc: true,
   favorites: [], toggleFavorite: vi.fn(), keptAliveIds: ["sonarr"],
 };

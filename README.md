@@ -13,8 +13,8 @@
 </p>
 
 <p align="center">
-  <img alt="AERIE home dashboard (dark)" src="./docs/screenshots/home-dark-desktop.png" width="49%">
-  <img alt="AERIE home dashboard (light)" src="./docs/screenshots/home-light-desktop.png" width="49%">
+  <img alt="AERIE start page (dark)" src="./docs/screenshots/discover-dark-desktop.png" width="49%">
+  <img alt="AERIE start page (light)" src="./docs/screenshots/discover-light-desktop.png" width="49%">
 </p>
 <p align="center"><sub>Captured from the scripted demo with fictional titles; see <a href="#demo-and-screenshots">Demo and screenshots</a>.</sub></p>
 
@@ -35,7 +35,7 @@ Built with **Next.js (App Router, TypeScript)**.
 | Secrets | AES-256-GCM at rest (`ENCRYPTION_KEY`) |
 | Integrations | Gatus, Tautulli, Jellyfin, Audiobookshelf, Overseerr, Sonarr/Radarr, Prowlarr, Bazarr, NZBHydra2, Listenarr, NZBGet, qBittorrent, Wizarr, Agregarr, Prometheus, Beszel clients; real-data-or-empty per panel |
 | Service insight | Read-only **Traefik** (route health, "behind SSO", TLS-cert expiry + discovered-router add) and **Authentik** (per-app group access) correlated by host — see `docs/services/` |
-| Live data | `/api/snapshot` polled by the client; now-playing/status stay fresh, incl. a live now-playing chip in the embed header |
+| Live data | `/api/snapshot` polled by the client; now-playing/status stay fresh, incl. a live now-playing chip in the top bar while an app is open |
 | Cover art | Tautulli/Jellyfin/ABS proxy (`/api/artwork`) with placeholder fallback |
 | Embedding | Real `<iframe>` + Traefik `frame-ancestors` middleware + OIDC forward-auth (`docs/EMBEDDING.md`) |
 | Admin | Add/edit/remove **service modal** (wired to `upsertService`/`setServiceSecret`/`deleteService`), persisted visibility matrix |
@@ -130,7 +130,7 @@ directory or off loopback.
 ```
 app/
   (portal)/            authenticated shell (rail + ⌘K palette)
-    page.tsx           Home dashboard
+    page.tsx           Discover, the start page (dashboard/ holds the admins' widget dashboard)
     services/          service launcher
     s/[service]/       embed / launch service view
     requests/  status/  admin/
@@ -139,7 +139,7 @@ components/
   primitives.tsx       Icon, Btn, Pill, Heartbeat, Sparkline, PosterTile, …
   panels.tsx           NowPlaying, ServiceTiles, CentralServices, Status, …
   portal/              PortalProvider (theme/role/palette), Rail, CommandPalette
-  views/               Home, Launcher, Requests, Status, Admin, Login, shared
+  views/               Discover, Home (the dashboard), Launcher, Requests, Status, Admin, Login, shared
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy

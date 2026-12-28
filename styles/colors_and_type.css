@@ -26,6 +26,7 @@
   --surface-variant:          #d9e4e8;
   --background:               #f8fafb;
   --inverse-surface:          #0b0f10;
+  --scrim:                    rgb(11 15 16 / 0.5); /* behind dialogs */
   --inverse-on-surface:       #9a9d9e;
   /* aliases */
   --surface-lowest:  #ffffff;
@@ -143,6 +144,7 @@
   --surface-variant:          #2d3449;
   --background:               #0b1326;
   --inverse-surface:          #dae2fd;
+  --scrim:                    rgb(2 5 12 / 0.7);
   --inverse-on-surface:       #283044;
 
   --primary:                  #57f1db; /* electric cyan-mint */

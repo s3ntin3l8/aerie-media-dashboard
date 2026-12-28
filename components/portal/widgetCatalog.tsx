@@ -24,9 +24,9 @@ import {
   LeaderboardPanel,
   QueuePanel,
   DownloadsPanel,
-  DiscoverFeedPanel,
   StoragePanel,
 } from "@/components/panels";
+import { DiscoverFeedPanel } from "@/components/panels/discover";
 import { NowPlayingPanel } from "@/components/panels/streams";
 import { BandwidthWidget, ClockWidget, ShortcutsWidget, AnnouncementsWidget, WizarrWidget, IndexersWidget, AgregarrWidget, BazarrWidget, BooksWidget, DownloadClientWidget, HostStatsWidget, HealthWidget, ActivityWidget } from "@/components/widgets";
 
@@ -34,6 +34,8 @@ import { BandwidthWidget, ClockWidget, ShortcutsWidget, AnnouncementsWidget, Wiz
 export interface WidgetCtx {
   role: Role;
   onNavigate: (path: string) => void;
+  /** False for a page this person may not open, so no "see all" link leads there. */
+  canOpen?: (path: string) => boolean;
   onOpenService: (s: Service) => void;
   onAct?: (id: string, action: "approve" | "decline") => void;
   onRequest?: (item: DiscoverItem) => void;
@@ -41,6 +43,9 @@ export interface WidgetCtx {
   /** Open the detail modal for a library item (Now Playing / Recently Added). */
   onSelectMedia?: (hint: { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string }) => void;
 }
+
+const seeAll = (c: WidgetCtx, path: string) =>
+  c.canOpen && !c.canOpen(path) ? undefined : () => c.onNavigate(path);
 
 export type WidgetSettingSpec =
   | { key: string; label: string; type: "count"; hint?: string; default?: number; min?: number; max?: number }
@@ -90,7 +95,7 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
     type: "centralServices", name: "Central Services", icon: "verified", accent: "var(--originator-own)", group: "Overview",
     desc: "Big-figure uptime + heartbeat for your core streaming services.",
     defaultW: 12, defaultH: 6, minW: 5, minH: 4, maxW: 12, maxH: 10,
-    render: (c, _s) => <CentralServices fill onOpen={c.onOpenService} onAll={() => c.onNavigate("/status")} />,
+    render: (c, _s) => <CentralServices fill onOpen={c.onOpenService} onAll={seeAll(c, "/status")} />,
   },
   libraryStats: {
     type: "libraryStats", name: "Library Stats", icon: "video_library", accent: "var(--primary)", group: "Overview",
@@ -109,7 +114,7 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
     settings: [
       { key: "source", label: "Data source", type: "source", capability: "nowPlaying", hint: "Auto shows every media server." },
     ],
-    render: (c, s) => <NowPlayingPanel fill role={c.role} onAll={() => c.onNavigate("/streams")} onSelect={c.onSelectMedia} source={s.source as string | undefined} />,
+    render: (c, s) => <NowPlayingPanel fill role={c.role} onAll={seeAll(c, "/streams")} onSelect={c.onSelectMedia} source={s.source as string | undefined} />,
   },
   serviceTiles: {
     type: "serviceTiles", name: "Services", icon: "apps", accent: "var(--on-surface-variant)", group: "Services",
@@ -118,13 +123,13 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
     settings: [
       { key: "serviceIds", label: "Show only", type: "serviceIds", hint: "All on by default — toggle off to hide." },
     ],
-    render: (c, s) => <ServiceTiles fill onOpen={c.onOpenService} onAll={() => c.onNavigate("/status")} serviceIds={s.serviceIds as string | undefined} />,
+    render: (c, s) => <ServiceTiles fill onOpen={c.onOpenService} onAll={seeAll(c, "/status")} serviceIds={s.serviceIds as string | undefined} />,
   },
   status: {
     type: "status", name: "System Status", icon: "favorite", accent: "var(--originator-own)", group: "Monitoring",
     desc: "Per-service uptime — heartbeat strip per monitored service.",
     defaultW: 4, defaultH: 9, minW: 3, minH: 4, maxW: 12, maxH: 18,
-    render: (c, _s) => <StatusPanel fill onAll={() => c.onNavigate("/status")} />,
+    render: (c, _s) => <StatusPanel fill onAll={seeAll(c, "/status")} />,
   },
   myRequests: {
     type: "myRequests", name: "Requests", icon: "bookmark_added", accent: "var(--originator-court)", group: "Requests",
@@ -140,7 +145,7 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
       ]},
       { key: "dense", label: "Compact rows", type: "toggle", hint: "Reduce row padding for a denser list" },
     ],
-    render: (c, s) => <MyRequestsPanel fill role={c.role} onAll={() => c.onNavigate("/requests")} onAct={c.onAct} limit={s.limit != null ? Number(s.limit) : undefined} view={s.view as string | undefined} dense={s.dense as boolean | undefined} title={s.title as string | undefined} />,
+    render: (c, s) => <MyRequestsPanel fill role={c.role} onAll={seeAll(c, "/requests")} onAct={c.onAct} limit={s.limit != null ? Number(s.limit) : undefined} view={s.view as string | undefined} dense={s.dense as boolean | undefined} title={s.title as string | undefined} />,
   },
   recentlyAdded: {
     type: "recentlyAdded", name: "Recently Added", icon: "new_releases", accent: "var(--primary)", group: "Streaming",
@@ -386,8 +391,8 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
     render: (c, s) => <DiscoverFeedPanel fill feed="upcomingMovies" onRequest={c.onRequest} limit={s.limit != null ? Number(s.limit) : undefined} title={s.title as string | undefined} />,
   },
   watchlist: {
-    type: "watchlist", name: "Plex Watchlist", icon: "bookmarks", accent: "var(--primary)", group: "Requests",
-    desc: "Titles from the Plex watchlist — click to request anything not already available.",
+    type: "watchlist", name: "Your Watchlist", icon: "bookmarks", accent: "var(--primary)", group: "Requests",
+    desc: "Titles from your own watchlist — click to request anything not already available.",
     defaultW: 6, defaultH: 6, minW: 4, minH: 6, maxW: 12, maxH: 10,
     snapH: (h) => posterSnapH(h, 6),
     settings: [

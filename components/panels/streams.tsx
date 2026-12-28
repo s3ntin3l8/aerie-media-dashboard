@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useState } from "react";
 import type { Role, Service, SelectMediaHint } from "@/lib/types";
+import { atLeast } from "@/lib/auth/sections";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import {
@@ -23,21 +24,24 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { StreamQuality, StreamClient, StreamNetwork, StreamMeta, StreamTech, StreamAvatar } from "@/components/streams/StreamDetail";
 import { PanelShell, Empty, SeeAll, fmtTime } from "@/components/panels";
+import { isAlias, sourceFromAlias } from "@/lib/sourceAlias";
 
 // ── NOW PLAYING ───────────────────────────────────────────
 
 // Inner row extracted so the hook can be called once per stream item.
 
-function StreamRow({ s, i, big, role, allServices, users, onSelect }: { s: import("@/lib/types").NowPlaying; i: number; big?: boolean; role: Role; allServices: Service[]; users: import("@/lib/types").User[]; onSelect?: (h: SelectMediaHint) => void }) {
+function StreamRow({ s, i, big, showPerson, allServices, users, onSelect }: { s: import("@/lib/types").NowPlaying; i: number; big?: boolean; showPerson: boolean; allServices: Service[]; users: import("@/lib/types").User[]; onSelect?: (h: SelectMediaHint) => void }) {
   const { cur, pct } = useStreamProgress(s);
   const svc = allServices.find((x) => x.id === s.src);
   const c = catColor("stream");
   const u = users.find((x) => x.id === s.user);
-  const accent = s.src === "plex" ? "var(--originator-third-party)" : "var(--primary)";
+  const accent = sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
   // "0" bitrate / "—" codec mean the source doesn't report them (e.g. Audiobookshelf):
   // show only what's real, falling back to the audio codec for audio-only sessions.
   const rateCodec = [s.bitrate !== "0" ? `${s.bitrate} Mbps` : null, s.codec !== "—" ? s.codec : s.audioCodec].filter(Boolean).join(" · ");
-  const canOpen = !!onSelect && (s.kind === "movie" || s.kind === "series");
+  // Opening a title looks it up in the library (resolveDiscoverItem).
+  const mayOpen = atLeast(usePortal().levels, "library", "read");
+  const canOpen = mayOpen && !!onSelect && (s.kind === "movie" || s.kind === "series");
   return (
     <div
       onClick={canOpen ? () => onSelect!({ kind: s.kind, tmdbId: s.tmdbId, grandparentRatingKey: s.grandparentRatingKey }) : undefined}
@@ -66,7 +70,7 @@ function StreamRow({ s, i, big, role, allServices, users, onSelect }: { s: impor
           <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", minWidth: 38, textAlign: "right" }}>{fmtTime(s.dur * 60)}</span>
         </div>
         <div style={{ display: "flex", alignItems: "center", gap: 6, flexWrap: "wrap" }}>
-          {role === "admin" && (
+          {showPerson && (
             <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
               <Avatar name={u ? u.name : s.user} src={s.userAvatar ?? u?.avatar} size={16} color={accent} />
               <span style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)" }}>{u ? u.name : s.user}</span>
@@ -100,7 +104,7 @@ function StreamRow({ s, i, big, role, allServices, users, onSelect }: { s: impor
               </span>
             )}
             {svc ? <ServiceLogo service={svc} size={14} radius={3} /> : <Icon name="play_circle" size={12} color={catColor("stream")} />}
-            {svc?.name ?? s.src}
+            {svc?.name ?? (isAlias(s.src) ? "" : s.src)}
           </span>
         </div>
       </div>
@@ -108,31 +112,32 @@ function StreamRow({ s, i, big, role, allServices, users, onSelect }: { s: impor
   );
 }
 
-export function NowPlayingPanel({ role, big, onAll, fill, source, onSelect }: { role: Role; big?: boolean; onAll?: () => void; fill?: boolean; source?: string; onSelect?: (h: SelectMediaHint) => void }) {
+export function NowPlayingPanel({ big, onAll, fill, source, onSelect }: { role: Role; big?: boolean; onAll?: () => void; fill?: boolean; source?: string; onSelect?: (h: SelectMediaHint) => void }) {
   const { nowPlaying, services: allServices, users } = useData();
-  const { user } = usePortal();
+  const { user, levels } = usePortal();
+  const everyone = atLeast(levels, "streams", "read");
   // Per-widget source pick: filter by the media server tag (src) when set; Auto = all.
-  const sourced = source ? nowPlaying.filter((s) => s.src === source) : nowPlaying;
+  const sourced = source ? nowPlaying.filter((s) => sourceFromAlias(s.src) === sourceFromAlias(source)) : nowPlaying;
   // NOTE: NowPlaying uses Plex/Jellyfin identity, not portal ids — this filter is a
   // placeholder until that identity is linked (see plan "Out of scope"). Currently
-  // matches nothing for non-admins, same as before.
-  const visible = role !== "admin" ? sourced.filter((s) => s.user === user.id) : sourced;
+  // matches nothing without `streams` read, same as before.
+  const visible = everyone ? sourced : sourced.filter((s) => s.user === user.id);
   return (
     <PanelShell
       fill={fill}
-      title={role === "admin" ? "Now Playing" : "Your Session"}
+      title={everyone ? "Now Playing" : "Your Session"}
       icon="play_circle"
       accent="var(--primary)"
       live={visible.length > 0}
-      count={role === "admin" ? `${visible.length} active` : undefined}
-      action={role === "admin" ? <SeeAll onClick={onAll} /> : undefined}
+      count={everyone ? `${visible.length} active` : undefined}
+      action={everyone && onAll ? <SeeAll onClick={onAll} /> : undefined}
     >
       {visible.length === 0 ? (
         <Empty art icon="play_disabled" line="Nothing playing" sub="Your active stream will appear here." />
       ) : (
         <div style={{ display: "flex", flexDirection: "column" }}>
           {visible.map((s, i) => (
-            <StreamRow key={s.id} s={s} i={i} big={big} role={role} allServices={allServices} users={users} onSelect={onSelect} />
+            <StreamRow key={s.id} s={s} i={i} big={big} showPerson={everyone} allServices={allServices} users={users} onSelect={onSelect} />
           ))}
         </div>
       )}
@@ -209,12 +214,12 @@ function PosterFill({ s, w }: { s: import("@/lib/types").NowPlaying; w: number }
   );
 }
 
-export function StreamCard({ s, role, allServices, users }: { s: import("@/lib/types").NowPlaying; role: Role; allServices: Service[]; users: import("@/lib/types").User[] }) {
+export function StreamCard({ s, showPerson, allServices, users }: { s: import("@/lib/types").NowPlaying; showPerson: boolean; allServices: Service[]; users: import("@/lib/types").User[] }) {
   const { cur, pct } = useStreamProgress(s);
   const svc = allServices.find((x) => x.id === s.src);
   const c = catColor("stream");
   const u = users.find((x) => x.id === s.user);
-  const accent = s.src === "plex" ? "var(--originator-third-party)" : "var(--primary)";
+  const accent = sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
   const hasBg = Boolean(s.backdrop);
   // Audio sessions (audiobooks, podcasts, music) carry far fewer facts than video
   // streams, so they get a compact variant: square cover, one condensed footer row.
@@ -240,7 +245,7 @@ export function StreamCard({ s, role, allServices, users }: { s: import("@/lib/t
         <Icon name="devices" size={12} color="var(--on-surface-variant)" />
         {s.device}
       </div>
-      {role === "admin" && (
+      {showPerson && (
         <span style={{ display: "inline-flex", alignItems: "center", gap: 5, marginTop: 1 }}>
           <StreamAvatar s={s} size={18} color={accent} />
           <span style={{ fontSize: 12, fontWeight: 600, color: "var(--on-surface)" }}>{u ? u.name : s.user}</span>
@@ -252,7 +257,7 @@ export function StreamCard({ s, role, allServices, users }: { s: import("@/lib/t
   const serviceTag = (
     <span style={{ display: "inline-flex", alignItems: "center", gap: 4, fontSize: 11, color: "var(--on-surface-variant)", flexShrink: 0 }}>
       {svc ? <ServiceLogo service={svc} size={15} radius={3} /> : <Icon name="play_circle" size={13} color={c} />}
-      {svc?.name ?? s.src}
+      {svc?.name ?? (isAlias(s.src) ? "" : s.src)}
     </span>
   );
 
@@ -401,10 +406,11 @@ export function StreamsSummary({ streams }: { streams: import("@/lib/types").Now
 }
 
 // Full Now Playing page body: summary strip + rich session cards (or empty state).
-export function StreamsView({ role }: { role: Role }) {
+export function StreamsView() {
   const { nowPlaying, services: allServices, users } = useData();
-  const { user } = usePortal();
-  const visible = role !== "admin" ? nowPlaying.filter((s) => s.user === user.id) : nowPlaying;
+  const { user, levels } = usePortal();
+  const everyone = atLeast(levels, "streams", "read");
+  const visible = everyone ? nowPlaying : nowPlaying.filter((s) => s.user === user.id);
   if (visible.length === 0) {
     // The page (views/Streams.tsx) already renders a PageHeader title, so render
     // the empty state bare — no second PanelShell title.
@@ -414,10 +420,10 @@ export function StreamsView({ role }: { role: Role }) {
   }
   return (
     <div>
-      {role === "admin" && <StreamsSummary streams={visible} />}
+      {everyone && <StreamsSummary streams={visible} />}
       <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(480px, 600px))", justifyContent: "center", gap: 14 }}>
         {visible.map((s) => (
-          <StreamCard key={s.id} s={s} role={role} allServices={allServices} users={users} />
+          <StreamCard key={s.id} s={s} showPerson={everyone} allServices={allServices} users={users} />
         ))}
       </div>
     </div>

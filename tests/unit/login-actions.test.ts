@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("next-auth", () => ({ AuthError: class AuthError extends Error {} }));
 vi.mock("@/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/integrations/registry", () => ({
   createLocalAdmin: vi.fn(async () => true), localAdminExists: vi.fn(async () => false),
-  setFavorites: vi.fn(), setDashboards: vi.fn(),
+  setFavorites: vi.fn(), setDashboards: vi.fn(), getFavorites: vi.fn(async () => []), getServiceConfigs: vi.fn(async () => []),
 }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 
@@ -72,8 +73,13 @@ describe("portal actions", () => {
     await setFavoritesAction(["radarr"]);
     expect(setFavorites).toHaveBeenCalledWith("u1", ["radarr"]);
   });
-  it("setDashboardsAction persists for a real user", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1" } as never);
+  it("setDashboardsAction stores nothing for someone who isn't an admin", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "user" } as never);
+    await setDashboardsAction({ admin: [] } as never);
+    expect(setDashboards).not.toHaveBeenCalled();
+  });
+  it("setDashboardsAction persists for an admin", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "admin" } as never);
     await setDashboardsAction({ admin: [] } as never);
     expect(setDashboards).toHaveBeenCalledWith("u1", { admin: [] });
   });

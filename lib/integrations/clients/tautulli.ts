@@ -401,7 +401,7 @@ export async function tautulliStreamHistory(days = 7, limit = 200): Promise<Stre
 }
 
 // ── Tautulli — recently added ──────────────────────────────
-interface TautulliRecent {
+export interface TautulliRecent {
   title: string;
   year?: string;
   media_type: string;
@@ -411,6 +411,35 @@ interface TautulliRecent {
   rating_key?: string | number;
   grandparent_rating_key?: string | number;
   guids?: string[];
+  added_at?: string | number;
+  parent_title?: string;
+  grandparent_title?: string;
+}
+
+/** One Tautulli "recently added" row as a RecentItem. A series is named by its show, not the episode. */
+export function tautulliRecentItem(it: TautulliRecent, i: number): RecentItem {
+  const kind: MediaKind = it.media_type === "movie" ? "movie" : it.media_type === "track" || it.media_type === "album" ? "track" : "series";
+  const thumb = it.grandparent_thumb || it.parent_thumb || it.thumb;
+  const grain = kind !== "series" ? undefined : it.media_type === "episode" ? "episode" : it.media_type === "season" ? "season" : "show";
+  const title = grain === "episode" ? it.grandparent_title || it.title : grain === "season" ? it.parent_title || it.title : it.title;
+  const added = Number(it.added_at) > 0 ? new Date(Number(it.added_at) * 1000).toISOString() : undefined;
+  // A season's or episode's own key is not the show's.
+  const showKey = grain === "season" ? (it as { parent_rating_key?: string | number }).parent_rating_key : it.grandparent_rating_key;
+  return {
+    id: `ra-${i}`,
+    title,
+    kind,
+    year: it.year ? Number(it.year) : 0,
+    cat: "stream",
+    art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined,
+    // Movie guids carry the movie's TMDB id; for a recently-added episode the
+    // grandparent rating key resolves the show TMDB lazily on click.
+    tmdbId: kind === "series" ? undefined : tmdbFromGuids(it.guids),
+    ratingKey: it.rating_key != null ? String(it.rating_key) : undefined,
+    grandparentRatingKey: showKey != null && showKey !== "" ? String(showKey) : undefined,
+    added,
+    grain,
+  };
 }
 
 export async function tautulliRecentlyAdded(count = 6): Promise<RecentItem[]> {
@@ -422,23 +451,7 @@ export async function tautulliRecentlyAdded(count = 6): Promise<RecentItem[]> {
       { service: "tautulli" },
     );
     const items = data.response?.data?.recently_added ?? [];
-    return items.map((it, i) => {
-      const kind: MediaKind = it.media_type === "movie" ? "movie" : it.media_type === "track" || it.media_type === "album" ? "track" : "series";
-      const thumb = it.grandparent_thumb || it.parent_thumb || it.thumb;
-      return {
-        id: `ra-${i}`,
-        title: it.title,
-        kind,
-        year: it.year ? Number(it.year) : 0,
-        cat: "stream" as const,
-        art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined,
-        // Movie guids carry the movie's TMDB id; for a recently-added episode the
-        // grandparent rating key resolves the show TMDB lazily on click.
-        tmdbId: kind === "series" ? undefined : tmdbFromGuids(it.guids),
-        ratingKey: it.rating_key != null ? String(it.rating_key) : undefined,
-        grandparentRatingKey: it.grandparent_rating_key != null ? String(it.grandparent_rating_key) : undefined,
-      };
-    });
+    return items.map(tautulliRecentItem);
   });
 }
 

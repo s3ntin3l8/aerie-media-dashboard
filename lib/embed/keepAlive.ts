@@ -12,6 +12,28 @@ export function serviceIdFromPath(pathname: string | null | undefined): string |
 }
 
 /**
+ * Which embedded apps stay mounted. `apps` are the embeddable apps this person may see.
+ * - Desktop: the kept ones that were opened, plus the open one for as long as it is open.
+ * - Phone: only the one opened last. After narrowing with several mounted, the one on
+ *   screen stays, else the last opened one. `unopened` (loaded in advance, never opened)
+ *   don't count there.
+ * Never reorders: moving an iframe in the DOM reloads it.
+ */
+export function nextEmbedIds(
+  prev: string[],
+  apps: { id: string; keepAlive?: boolean }[],
+  openId: string | null,
+  { phone, lastOpened, unopened = [] }: { phone: boolean; lastOpened: string | null; unopened?: string[] },
+): string[] {
+  const open = apps.some((a) => a.id === openId) ? openId : null;
+  if (!phone) return nextMountedIds(prev, apps.filter((a) => a.keepAlive || a.id === open).map((a) => a.id), open);
+  const held = prev.filter((id) => apps.some((a) => a.id === id) && (id === open || !unopened.includes(id)));
+  const one = open ?? (lastOpened && held.includes(lastOpened) ? lastOpened : held[held.length - 1]);
+  const next = one ? [one] : [];
+  return next.length === prev.length && next[0] === prev[0] ? prev : next;
+}
+
+/**
  * Reduce the set of mounted (kept-alive) embed ids.
  * - Lazy: the active id is added the first time it's opened.
  * - Prune: ids no longer in `keepIds` (flag turned off, service deactivated/deleted) drop out.

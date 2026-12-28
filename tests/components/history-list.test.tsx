@@ -1,13 +1,14 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { levelsFor } from "../levels";
 
 // HistoryList pulls in @/components/panels, which imports a server action
 // (lib/db via "server-only"); stub the server-side deps for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
 }));
 
 import type { StreamHistoryItem } from "@/lib/types";
@@ -149,5 +150,32 @@ describe("HistoryList — pagination (25 per page)", () => {
     await screen.findByText("Movie 1");
     // No "n / n" page indicator rendered for a single page.
     expect(screen.queryByText(/\d+ \/ \d+/)).toBeNull();
+  });
+});
+
+describe("HistoryList — what it says about its source", () => {
+  it("loads covers through a neutral artwork link", async () => {
+    mockHistory([movie(1, { thumb: "/library/1/thumb" })]);
+    const { container } = render(<HistoryList isAdmin={false} />);
+    await screen.findByText("Movie 1", { selector: "div" });
+    expect(container.querySelector("img")?.getAttribute("src")).toContain("/api/artwork?svc=s1&ref=");
+  });
+
+  it.each([
+    [false, "Finished streams will appear here."],
+    [true, "Completed streams from Tautulli will appear here."],
+  ])("names the service in the empty state only when names=%s", async (names, text) => {
+    mockHistory([]);
+    render(<HistoryList isAdmin names={names} />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
+  });
+
+  it.each([
+    [false, "Please try again later."],
+    [true, "Check that Tautulli is configured and connected."],
+  ])("names the service in the error state only when names=%s", async (names, text) => {
+    global.fetch = vi.fn(async () => Promise.reject(new Error("down"))) as unknown as typeof fetch;
+    render(<HistoryList isAdmin names={names} />);
+    expect(await screen.findByText(text)).toBeInTheDocument();
   });
 });

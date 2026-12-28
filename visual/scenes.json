@@ -17,9 +17,15 @@
   "workers": 6,
   "scenes": [
     {
-      "name": "home",
+      "name": "discover",
       "path": "/",
       "tags": ["presentation", "check", "audit"],
+      "settle": "text=Your watchlist"
+    },
+    {
+      "name": "dashboard",
+      "path": "/dashboard",
+      "tags": ["check", "audit"],
       "settle": "text=Brightwater Station"
     },
     {
@@ -47,7 +53,7 @@
       "path": "/",
       "tags": ["presentation"],
       "stills": false,
-      "settle": "text=Brightwater Station",
+      "settle": "text=Your watchlist",
       "loop": { "tailSec": 0.5 },
       "steps": [{ "wait": 4000 }, { "wait": 4000 }]
     },
@@ -57,6 +63,12 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "admin-permissions",
+      "path": "/admin?tab=permissions",
+      "tags": ["check", "audit"],
+      "settle": "text=People in none of these groups"
+    },
+    {
       "name": "services",
       "path": "/services",
       "tags": ["audit"]
@@ -64,7 +76,14 @@
     {
       "name": "embed-sonarr",
       "path": "/s/sonarr",
-      "tags": ["audit"]
+      "tags": ["check", "audit"]
+    },
+    {
+      "name": "apps-sheet",
+      "path": "/s/sonarr",
+      "tags": ["check", "audit"],
+      "viewports": ["phone"],
+      "steps": [{ "click": "role=button[name=\"Apps\"]" }, { "waitFor": "role=dialog[name=\"Apps\"]" }]
     },
     {
       "name": "not-found",
@@ -75,7 +94,7 @@
       "name": "palette",
       "path": "/",
       "tags": ["audit"],
-      "settle": "text=Brightwater Station",
+      "settle": "text=Your watchlist",
       "steps": [{ "press": "Control+k" }, { "wait": 600 }]
     }
   ]

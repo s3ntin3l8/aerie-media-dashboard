@@ -4,44 +4,38 @@
 // Real Overseerr create/approve/decline when configured; no-ops in
 // dev/mock so the modal flows still resolve.
 // ============================================================
-import { eq } from "drizzle-orm";
-import { db, schema } from "@/lib/db/client";
-import { ensureDb } from "@/lib/db/bootstrap";
-import { getSessionUser } from "@/lib/session";
-import { getServiceSecret } from "@/lib/integrations/registry";
+import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
+import { requireSection } from "@/lib/auth/permissions";
+import { discoverForMember } from "@/lib/data/discover";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import type { Level, Section } from "@/lib/auth/sections";
+import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
-import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUsers, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrWatchlist, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, matchOverseerrUserId, bustCache } from "@/lib/integrations/clients";
+import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, RequestStatus, SeasonQuality } from "@/lib/types";
+
+const DISCOVER_CACHES = ["trending", "popularMovies", "popularTv"].map((k) => `overseerr:discover:${k}`);
 
 async function overseerrOn(): Promise<boolean> {
   return (await getServiceSecret("overseerr")) != null;
 }
 
-/** Look up the explicit accountLinks override for a portal user (manual link wins). */
-async function linkedOverseerrUserId(portalUserId: string): Promise<number | undefined> {
+/** The signed-in user, or null when their level on `section` is too low. */
+async function permitted(section: Section, level: Level): Promise<AppUser | null> {
   try {
-    await ensureDb();
-    const rows = await db.select({ id: schema.accountLinks.overseerrUserId }).from(schema.accountLinks).where(eq(schema.accountLinks.portalUserId, portalUserId)).limit(1);
-    const v = rows[0]?.id;
-    return v ? Number(v) : undefined;
-  } catch {
-    return undefined;
+    return await requireSection(section, level);
+  } catch (e) {
+    if (e instanceof Error && e.message === "forbidden") return null;
+    throw e;
   }
 }
 
-/**
- * Resolve a portal user to an Overseerr user id for attribution:
- * explicit accountLinks override first, else match by email (case-insensitive).
- */
-async function resolveOverseerrUserId(user: AppUser): Promise<number | undefined> {
-  const override = await linkedOverseerrUserId(user.id);
-  if (override) return override;
-  try {
-    return matchOverseerrUserId(await overseerrUsers(), user.email);
-  } catch {
-    return undefined;
-  }
+/** Upstream errors carry service names and hosts: only admins get them. */
+function failure(user: AppUser, e: unknown, message: string, fallback: string): SubmitResult {
+  if (user.role === "admin") return { ok: false, message };
+  console.warn(`[requests] ${fallback} ${e instanceof Error ? e.message : String(e)}`);
+  return { ok: false, message: fallback };
 }
 
 function parseRequestId(id: string): number | null {
@@ -59,7 +53,7 @@ async function canMutateRequest(user: AppUser, requestId: number): Promise<{ ok:
   const request = await overseerrRequestDetails(requestId);
   if (user.role === "admin") return { ok: true, status: request.status };
 
-  const userId = await resolveOverseerrUserId(user);
+  const { id: userId } = await resolveOverseerrUserId(user);
   const ownsById = userId != null && request.requesterId === userId;
   const ownsByEmail = sameEmail(request.requesterEmail, user.email);
   return ownsById || ownsByEmail ? { ok: true, status: request.status } : { ok: false, message: "forbidden" };
@@ -74,24 +68,42 @@ export interface SubmitResult {
 
 /** Return live quality profiles for the request modal. Falls back to static list when Overseerr is not configured. */
 export async function getQualityProfiles(mediaType: "movie" | "tv"): Promise<QualityProfile[]> {
+  const user = await permitted("requests", "write");
+  if (!user) return [];
   if (!(await overseerrOn())) return QUALITY_PROFILES;
   const profiles = mediaType === "movie"
     ? await overseerrMovieProfiles().catch(() => [])
     : await overseerrTvProfiles().catch(() => []);
-  return profiles.length > 0 ? profiles : QUALITY_PROFILES;
+  const list = profiles.length > 0 ? profiles : QUALITY_PROFILES;
+  // The default entry names Overseerr, which the person may not see.
+  const sees = await getServiceAccess(user);
+  const overseerr = (await getServiceConfigs()).find((c) => c.id === "overseerr");
+  return !overseerr || sees(overseerr) ? list : list.map((p) => ({ ...p, sub: p.sub.replace("Overseerr default", "Default") }));
 }
 
 /** Create an Overseerr request for the signed-in user. */
 export async function submitRequest(pick: DiscoverItem, seasons: number[], quality?: string): Promise<SubmitResult> {
-  const user = await getSessionUser();
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to request titles." };
   if (!(await overseerrOn())) {
     // Dev/mock: nothing to persist; the modal shows its own success panel.
     return { ok: true, message: `Requested "${pick.title}" — pending approval` };
   }
   try {
+    // The request is made as this account, so its approval rights and limits apply. Without it the
+    // API key acts as Overseerr's first administrator: only an Aerie admin may fall back to that.
+    const account = await resolveOverseerrUserId(user);
+    const userId = account.failed ? undefined : account.id;
+    if (!userId && user.role !== "admin") {
+      return {
+        ok: false,
+        message: account.failed
+          ? "Your request account could not be checked. Please try again."
+          : "No request account is linked to you. Please ask the administrator.",
+      };
+    }
     // Quota gate: use Overseerr's authoritative restricted flag (respects rolling-window days).
-    const userId = await resolveOverseerrUserId(user);
-    if (userId != null) {
+    if (userId) {
       const quota = await overseerrUserQuota(userId);
       const isMovie = pick.kind !== "series";
       const q = isMovie ? quota.movie : quota.tv;
@@ -112,20 +124,25 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
     const autoApproved = created.status === 2;
     bustCache("overseerr:requests");
     bustCache("overseerr:requestCounts");
+    // The feeds and this person's watchlist carry the title's state: read them again.
+    for (const key of DISCOVER_CACHES) bustCache(key);
+    if (userId) bustCache(watchlistCacheKey(userId));
     return {
       ok: true,
       autoApproved,
       message: autoApproved ? `Approved "${pick.title}"` : `Requested "${pick.title}"`,
     };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Request failed" };
+    // Upstream errors carry host names and status codes: logged here, not passed on.
+    console.warn(`[requests] request not created: ${e instanceof Error ? e.message : String(e)}${e instanceof IntegrationError && e.detail ? ` (${e.detail})` : ""}`);
+    return { ok: false, message: "The request could not be sent. Please try again." };
   }
 }
 
-/** Approve or decline a request (admin). `id` is the snapshot's `os-<n>` id. */
+/** Approve or decline a request (`approvals` write). `id` is the snapshot's `os-<n>` id. */
 export async function reviewRequest(id: string, action: "approve" | "decline", note?: string, mediaOverseerrId?: number): Promise<SubmitResult> {
-  const user = await getSessionUser();
-  if (user.role !== "admin") return { ok: false, message: "forbidden" };
+  const user = await permitted("approvals", "write");
+  if (!user) return { ok: false, message: "You don't have permission to approve or decline requests." };
   if (!(await overseerrOn())) return { ok: true, message: action === "approve" ? "Approved" : "Declined" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Updated" }; // mock id → no upstream
@@ -139,17 +156,18 @@ export async function reviewRequest(id: string, action: "approve" | "decline", n
     bustCache("overseerr:requestCounts");
     return { ok: true, message: action === "approve" ? "Request approved" : "Request declined" };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Action failed" };
+    return failure(user, e, e instanceof Error ? e.message : "Action failed", "The request could not be updated. Please try again.");
   }
 }
 
 /** Cancel/delete a request. Server-side ownership is enforced before using the shared Overseerr mutation path. */
 export async function deleteRequest(id: string): Promise<SubmitResult> {
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to cancel requests." };
   if (!(await overseerrOn())) return { ok: true, message: "Deleted" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Deleted" };
   try {
-    const user = await getSessionUser();
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
     if (allowed.status !== "pending" && allowed.status !== "approved") {
@@ -160,18 +178,19 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
     bustCache("overseerr:requestCounts");
     return { ok: true, message: "Request cancelled" };
   } catch (e) {
-    if (e instanceof IntegrationError && e.detail) return { ok: false, message: e.detail };
-    return { ok: false, message: e instanceof Error ? e.message : "Could not cancel" };
+    const message = (e instanceof IntegrationError && e.detail) || (e instanceof Error ? e.message : "Could not cancel");
+    return failure(user, e, message, "The request could not be cancelled. Please try again.");
   }
 }
 
 /** Edit an existing pending request (seasons + quality profile). */
 export async function editRequest(id: string, seasons: number[], quality?: string): Promise<SubmitResult> {
+  const user = await permitted("requests", "write");
+  if (!user) return { ok: false, message: "You don't have permission to change requests." };
   if (!(await overseerrOn())) return { ok: true, message: "Updated" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Updated" };
   try {
-    const user = await getSessionUser();
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
     if (allowed.status !== "pending") return { ok: false, message: "Only pending requests can be edited" };
@@ -181,7 +200,7 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
     bustCache("overseerr:requestCounts");
     return { ok: true, message: "Request updated" };
   } catch (e) {
-    return { ok: false, message: e instanceof Error ? e.message : "Could not update" };
+    return failure(user, e, e instanceof Error ? e.message : "Could not update", "The request could not be updated. Please try again.");
   }
 }
 
@@ -190,6 +209,7 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
  * (MediaRequest.arrId). Lazy-loaded by the detail modal; empty on missing config.
  */
 export async function getSeasonQuality(seriesArrId: number): Promise<SeasonQuality[]> {
+  if (!(await permitted("library", "read"))) return [];
   if (!seriesArrId || !(await getServiceSecret("sonarr"))) return [];
   return sonarrSeasonQuality(seriesArrId).catch(() => []);
 }
@@ -203,6 +223,7 @@ export async function getSeasonQuality(seriesArrId: number): Promise<SeasonQuali
  */
 export async function getMediaDetail(input: { tmdbId?: number; kind: MediaKind; arrId?: number }): Promise<MediaArrDetail> {
   try {
+    if (!(await permitted("library", "read"))) return {};
     if (input.kind === "movie") {
       if (!input.tmdbId || !(await getServiceSecret("radarr"))) return {};
       return await radarrMovieMeta(input.tmdbId);
@@ -228,21 +249,17 @@ export async function getMediaDetail(input: { tmdbId?: number; kind: MediaKind; 
  * rating key via Tautulli. Returns null when Overseerr is off or nothing resolves.
  */
 export async function resolveDiscoverItem(hint: { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string }): Promise<DiscoverItem | null> {
-  if (!(await overseerrOn())) return null;
+  const user = await permitted("library", "read");
+  if (!user || !(await overseerrOn())) return null;
   try {
     let tmdbId = hint.tmdbId;
     if (!tmdbId && hint.kind === "series" && hint.grandparentRatingKey && (await getServiceSecret("tautulli"))) {
       tmdbId = await tautulliShowTmdb(hint.grandparentRatingKey).catch(() => undefined);
     }
     if (!tmdbId) return null;
-    return await overseerrMediaByTmdb(tmdbId, hint.kind);
+    const item = await overseerrMediaByTmdb(tmdbId, hint.kind);
+    return item && user.role !== "admin" ? (await discoverForMember([item], user))[0] : item;
   } catch {
     return null;
   }
-}
-
-/** Fetch the user's Plex watchlist for the request modal. */
-export async function getWatchlist(): Promise<DiscoverItem[]> {
-  if (!(await overseerrOn())) return [];
-  return overseerrWatchlist().catch(() => []);
 }

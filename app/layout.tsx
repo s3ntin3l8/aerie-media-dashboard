@@ -25,6 +25,8 @@ const jetbrainsMono = JetBrains_Mono({
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  // Draw under the notch and home indicator, so env(safe-area-inset-*) reports them.
+  viewportFit: "cover",
   // Matches the dark-theme surface (--background) so the address bar and PWA
   // status/title bar blend into the app.
   themeColor: "#0b1326",
@@ -59,7 +61,7 @@ export default async function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
-  // Per-request CSP nonce set by middleware (see middleware.ts). Reading it opts the root layout
+  // Per-request CSP nonce set by proxy.ts. Reading it opts the root layout
   // into dynamic rendering — safe, since every real page is already dynamic and the static metadata
   // routes (icon/manifest/opengraph) bypass this layout.
   const nonce = (await headers()).get("x-nonce") ?? undefined;

@@ -1,9 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
+const linkRows = vi.fn(async (): Promise<{ id: string }[]> => []);
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
+vi.mock("@/lib/db/client", () => ({
+  db: { select: () => ({ from: () => ({ where: () => ({ limit: () => linkRows() }) }) }) },
+  schema: { accountLinks: {} },
+}));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceConfigs: vi.fn(async () => []), getServiceSecret: vi.fn() }));
 vi.mock("@/lib/integrations/clients", () => ({
   overseerrCreateRequest: vi.fn(),
   overseerrDeleteRequest: vi.fn(),
@@ -23,18 +29,22 @@ vi.mock("@/lib/integrations/clients", () => ({
   tautulliShowTmdb: vi.fn(),
   matchOverseerrUserId: vi.fn(() => undefined),
   bustCache: vi.fn(),
+  watchlistCacheKey: (id: number) => `overseerr:watchlist:${id}`,
 }));
 
 import { getSessionUser } from "@/lib/session";
-import { getServiceSecret } from "@/lib/integrations/registry";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
+import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import * as C from "@/lib/integrations/clients";
 import { submitRequest, reviewRequest, deleteRequest, editRequest, getQualityProfiles } from "@/app/(portal)/requests/actions";
 
 const session = vi.mocked(getSessionUser);
 const secret = vi.mocked(getServiceSecret);
 const movie = { id: "603", title: "The Matrix", kind: "movie" } as never;
-const admin = { id: "a", email: "a@x", role: "admin" } as never;
-const member = { id: "m", email: "m@x", role: "user" } as never;
+const admin = { id: "a", email: "a@x", role: "admin", levels: ADMIN_LEVELS } as never;
+const member = { id: "m", email: "m@x", role: "user", levels: DEFAULT_SECTION_LEVELS.friends } as never;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -50,10 +60,15 @@ describe("submitRequest", () => {
   });
 
   it("creates a request; status 2 = auto-approved", async () => {
+    vi.mocked(C.matchOverseerrUserId).mockReturnValue(7);
+    vi.mocked(C.overseerrUserQuota).mockResolvedValue({ movie: { restricted: false }, tv: { restricted: false } } as never);
     vi.mocked(C.overseerrCreateRequest).mockResolvedValue({ status: 2 } as never);
     const r = await submitRequest(movie, []);
     expect(r).toMatchObject({ ok: true, autoApproved: true });
     expect(C.bustCache).toHaveBeenCalledWith("overseerr:requests");
+    // The feeds and this person's watchlist show the title's state, so they are read again.
+    expect(C.bustCache).toHaveBeenCalledWith("overseerr:discover:trending");
+    expect(C.bustCache).toHaveBeenCalledWith("overseerr:watchlist:7");
   });
 
   it("blocks when the user's movie quota is restricted", async () => {
@@ -63,15 +78,20 @@ describe("submitRequest", () => {
     expect(C.overseerrCreateRequest).not.toHaveBeenCalled();
   });
 
-  it("returns the error message when creation throws", async () => {
-    vi.mocked(C.overseerrCreateRequest).mockRejectedValue(new Error("boom"));
-    expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "boom" });
+  it("answers in plain words when creation throws", async () => {
+    session.mockResolvedValue(admin);
+    vi.mocked(C.overseerrCreateRequest).mockRejectedValue(new Error("[overseerr] HTTP 403 for http://overseerr:5055/api/v1/request"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "The request could not be sent. Please try again." });
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 403"));
+    warn.mockRestore();
   });
 });
 
 describe("reviewRequest", () => {
-  it("forbids non-admins", async () => {
-    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "forbidden" });
+  it("refuses a member without `approvals` write", async () => {
+    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
+    expect(C.overseerrReview).not.toHaveBeenCalled();
   });
 
   it("approves and posts a note when given a media id", async () => {
@@ -135,5 +155,34 @@ describe("getQualityProfiles", () => {
   it("returns live profiles when available", async () => {
     vi.mocked(C.overseerrMovieProfiles).mockResolvedValue([{ id: "1", label: "HD" }] as never);
     expect(await getQualityProfiles("movie")).toEqual([{ id: "1", label: "HD" }]);
+  });
+});
+
+describe("what a non-admin learns from a request action", () => {
+  const approver = { id: "m", email: "m@x", role: "user", groups: ["friends"], levels: ADMIN_LEVELS } as never;
+
+  it.each([
+    ["reviewRequest", () => reviewRequest("os-5", "decline"), C.overseerrReview],
+    ["deleteRequest", () => deleteRequest("os-5"), C.overseerrRequestDetails],
+    ["editRequest", () => editRequest("os-5", [1]), C.overseerrRequestDetails],
+  ])("%s keeps upstream error text to itself", async (_name, act, upstream) => {
+    secret.mockResolvedValue("s");
+    session.mockResolvedValue(approver);
+    vi.mocked(upstream).mockRejectedValue(new Error("Overseerr at overseerr.lan answered 500"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await act();
+    expect(result.ok).toBe(false);
+    expect(result.message).not.toMatch(/overseerr|500/i);
+    warn.mockRestore();
+  });
+
+  it("names Overseerr in the default profile only for someone who may see it", async () => {
+    secret.mockResolvedValue("s");
+    session.mockResolvedValue(approver);
+    vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "overseerr", cat: "request" }] as never);
+    vi.mocked(C.overseerrMovieProfiles).mockResolvedValue([{ id: "default", label: "Default", sub: "Overseerr default" }] as never);
+    vi.mocked(getServiceAccess).mockResolvedValueOnce(() => false);
+    expect((await getQualityProfiles("movie"))[0].sub).toBe("Default");
+    expect((await getQualityProfiles("movie"))[0].sub).toBe("Overseerr default");
   });
 });

@@ -2,10 +2,12 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // Server actions orchestrate the clients + registry; mock the heavy/server-only deps
 // so we can test the orchestration logic (id/secret gating, movie vs series, resolve).
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceConfigs: vi.fn(async () => []), getServiceSecret: vi.fn() }));
 vi.mock("@/lib/integrations/clients", () => ({
   radarrMovieMeta: vi.fn(),
   sonarrSeriesMeta: vi.fn(),
@@ -15,6 +17,8 @@ vi.mock("@/lib/integrations/clients", () => ({
 }));
 
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { getSessionUser } from "@/lib/session";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 import { radarrMovieMeta, sonarrSeriesMeta, sonarrSeasonQuality, tautulliShowTmdb, overseerrMediaByTmdb } from "@/lib/integrations/clients";
 import { getMediaDetail, getSeasonQuality, resolveDiscoverItem } from "@/app/(portal)/requests/actions";
 
@@ -24,6 +28,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   // Default: every service configured (override per-test for the gating cases).
   secret.mockResolvedValue("secret");
+  vi.mocked(getSessionUser).mockResolvedValue({ id: "m", role: "user", levels: DEFAULT_SECTION_LEVELS.friends } as never);
 });
 
 describe("getMediaDetail", () => {
@@ -93,5 +98,15 @@ describe("resolveDiscoverItem", () => {
     vi.mocked(tautulliShowTmdb).mockResolvedValue(undefined);
     expect(await resolveDiscoverItem({ kind: "series", grandparentRatingKey: "x" })).toBeNull();
     expect(overseerrMediaByTmdb).not.toHaveBeenCalled();
+  });
+});
+
+describe("library detail without `library` read", () => {
+  it("returns the empty value and asks no upstream", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "g", role: "user", levels: DEFAULT_SECTION_LEVELS.guests } as never);
+    expect(await getMediaDetail({ kind: "movie", tmdbId: 603 })).toEqual({});
+    expect(await getSeasonQuality(42)).toEqual([]);
+    expect(radarrMovieMeta).not.toHaveBeenCalled();
+    expect(sonarrSeasonQuality).not.toHaveBeenCalled();
   });
 });

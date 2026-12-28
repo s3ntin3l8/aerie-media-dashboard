@@ -12,6 +12,7 @@ import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import type { Service, Role, DashboardStore, MobileOverlay, DiscoverItem, UpcomingItem, MediaKind } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { canOpen } from "@/lib/nav";
 import { useRequestReview } from "@/components/hooks/useRequestReview";
 import { Empty } from "@/components/panels";
 import { compactAll, migrateLayout, mobileStack, reorderUids, type Tile } from "@/components/portal/gridLayout";
@@ -52,7 +53,7 @@ export interface DashboardApi {
 
 export function useDashboard(initialDashboards?: DashboardStore | null): DashboardApi {
   const router = useRouter();
-  const { role } = usePortal();
+  const { role, levels } = usePortal();
   const { onAct } = useRequestReview();
   const openService = (s: Service) => router.push(`/s/${s.id}`);
 
@@ -112,7 +113,7 @@ export function useDashboard(initialDashboards?: DashboardStore | null): Dashboa
   const onSelectMedia = (hint: { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string }) => {
     void resolveDiscoverItem(hint).then((d) => { if (d) setReqPick(d); });
   };
-  const ctx: WidgetCtx = { role, onNavigate: (path) => router.push(path), onOpenService: openService, onAct, onRequest: setReqPick, onSelectUpcoming: setUpcomingPick, onSelectMedia };
+  const ctx: WidgetCtx = { role, onNavigate: (path) => router.push(path), canOpen: (path) => canOpen(path, levels), onOpenService: openService, onAct, onRequest: setReqPick, onSelectUpcoming: setUpcomingPick, onSelectMedia };
   const renderWidget = (item: Tile) => {
     const m = WIDGET_CATALOG[item.type];
     if (!m) return <Empty icon="error" line="Unknown widget" sub={item.type} />;

@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { OverseerrQuota } from "@/lib/types";
@@ -9,7 +10,7 @@ import type { OverseerrQuota } from "@/lib/types";
 // `me.movieQuota`; when a member exists the strip renders its usage.
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({

@@ -54,9 +54,9 @@ describe("app/manifest.ts", () => {
     expect(m.categories?.length).toBeGreaterThan(0);
   });
 
-  it("ships three in-scope shortcuts and never deep-links to admin", () => {
+  it("only shortcuts to pages friends can open, and never to admin", () => {
     const shortcuts = m.shortcuts ?? [];
-    expect(shortcuts.map((s) => s.url)).toEqual(["/streams", "/requests", "/status"]);
+    expect(shortcuts.map((s) => s.url)).toEqual(["/requests"]);
     // Admin is admin-only; a generic shortcut would just redirect non-admins.
     expect(shortcuts.some((s) => s.url.startsWith("/admin"))).toBe(false);
     // Every shortcut url is in-scope (under scope "/").

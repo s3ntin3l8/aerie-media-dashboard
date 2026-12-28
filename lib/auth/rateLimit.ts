@@ -1,7 +1,7 @@
 // ============================================================
 // AERIE — in-memory brute-force rate limiter for local login
-// Pure module (no next-auth, no DB, no server-only) so it stays out of the
-// edge-middleware bundle that imports auth.ts, and is unit-testable.
+// Pure module (no next-auth, no DB, no server-only) so it adds nothing
+// heavy to the proxy.ts bundle, which imports auth.ts, and is unit-testable.
 //
 // Keyed by client IP, NOT email: keying on email would let anyone who knows a
 // username lock that account out, and wouldn't slow an attacker rotating

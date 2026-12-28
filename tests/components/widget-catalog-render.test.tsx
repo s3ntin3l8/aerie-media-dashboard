@@ -5,11 +5,12 @@ import React from "react";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn(), favorites: [], toggleFavorite: vi.fn(), paletteOpen: false, oidc: true }),
+  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn(), favorites: [], toggleFavorite: vi.fn(), paletteOpen: false, oidc: true }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 import { useData } from "@/components/portal/DataProvider";
 import { WIDGET_CATALOG, resolveSettings, type WidgetCtx } from "@/components/portal/widgetCatalog";
+import { levelsFor } from "../levels";
 
 const m = { cpuPct: 10, memUsedBytes: 1e9, memTotalBytes: 4e9, diskUsedBytes: 5e9, diskTotalBytes: 1e10, netOutBps: 2e6, netInBps: 1e6, sysLoad: 0.4, uptimeSec: 90000 };
 
@@ -43,7 +44,7 @@ const SNAP = {
   agregarr: { activeCollections: 2, collections: 2, needingSync: 0, running: false, progress: 0, currentStage: "", lastSyncAt: null, nextSyncAt: null, error: false },
   bazarrWanted: { episodes: 1, movies: 2 },
   qbittorrent: { dlSpeed: 1, upSpeed: 1, downloading: 1, seeding: 2, torrents: 3 },
-  discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [], watchlist: [] },
+  discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
   metricsBySource: { prometheus: m, beszel: null },
   metrics: m,
   metricsSource: "prometheus",
@@ -96,5 +97,25 @@ describe("WIDGET_CATALOG.render — changed/new entries", () => {
     const entry = WIDGET_CATALOG[type];
     const { container } = render(<div>{entry.render(ctx, resolveSettings(type, {}))}</div>);
     expect(container.firstChild).not.toBeNull();
+  });
+});
+
+// "See all" must not lead someone to a page they can't open.
+describe("see all links", () => {
+  const all = (canOpen?: (path: string) => boolean) => {
+    const onNavigate = vi.fn();
+    Object.values(WIDGET_CATALOG).forEach((entry) => {
+      const el = entry.render({ ...ctx, onNavigate, canOpen }, {}) as React.ReactElement<{ onAll?: () => void }>;
+      el.props.onAll?.();
+    });
+    return new Set(onNavigate.mock.calls.map((c) => c[0]));
+  };
+
+  it("lead to every page the person can open", () => {
+    expect(all(() => true)).toEqual(new Set(["/status", "/streams", "/requests"]));
+  });
+
+  it("are left out for pages the person can't open", () => {
+    expect(all((p) => p === "/requests")).toEqual(new Set(["/requests"]));
   });
 });

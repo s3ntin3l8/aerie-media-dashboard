@@ -2,62 +2,85 @@
 // ============================================================
 // AERIE — EmbedHost
 // ------------------------------------------------------------
-// Keeps the iframes of admin-flagged keep-alive services mounted across route
-// changes so switching between services preserves their in-app state instead of
-// reloading. Mounted ONCE in the persistent desktop shell (MobileShell's <main>),
-// above the route `children`, so the iframe DOM nodes are never remounted — only
-// their visibility toggles via `display:none` (which keeps the document, timers
-// and sockets alive in every major browser; remount/reparent would reload).
+// Owns every embedded app's iframe, for desktop and phone. Mounted ONCE in the persistent
+// shell (MobileShell's <main>), beside the route `children`, so an iframe that stays is never
+// remounted or moved: only its visibility toggles via `display:none` (which keeps the
+// document, timers and sockets alive in every major browser).
 //
-// Lazy: a service's iframe mounts the first time it's opened, then stays alive.
-// Desktop only — mobile uses a separate render path (MobilePortal).
+// Lazy: an app's iframe mounts the first time it's opened. What stays after leaving it is
+// decided by nextEmbedIds: desktop keeps the admin-flagged keep-alive apps, a phone keeps
+// the one app opened last.
+//
+// With "Load pinned apps in advance" on, usePreloadQueue also mounts the pinned keep-alive
+// apps, hidden. Until such an app is opened it is `unopened`: it loads without the sign-in
+// time limit and is dropped on a phone.
 // ============================================================
-import React, { useEffect } from "react";
+import React, { useEffect, useState } from "react";
 import { usePathname, useSearchParams } from "next/navigation";
-import { useData } from "@/components/portal/DataProvider";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { usePreloadApps } from "@/components/portal/preloadSetting";
+import { usePreloadQueue } from "@/components/portal/usePreloadQueue";
+import { useFocusGuard } from "@/components/portal/useFocusGuard";
 import { ServiceView } from "@/components/views/Launcher";
-import { serviceIdFromPath, nextMountedIds } from "@/lib/embed/keepAlive";
+import { serviceIdFromPath, nextEmbedIds } from "@/lib/embed/keepAlive";
 
-export function EmbedHost() {
-  // `services` is active-only (DataProvider chokepoint) and now carries `keepAlive`.
-  const { services } = useData();
+export function EmbedHost({ phone = false }: { phone?: boolean }) {
+  const services = useVisibleServices("bare");
   const pathname = usePathname();
   const searchParams = useSearchParams();
-  const pathId = serviceIdFromPath(pathname);
+  const openId = serviceIdFromPath(pathname);
   // Deep-link path for the service currently in the URL (e.g. /s/radarr?at=/movie/x).
   const deepPath = searchParams.get("at") ?? undefined;
 
-  // Services whose embeds should persist: embeddable + admin-flagged keep-alive.
-  const keepAlive = services.filter((s) => s.embeddable && s.keepAlive);
-  const activeId = pathId && keepAlive.some((s) => s.id === pathId) ? pathId : null;
+  const apps = services.filter((s) => s.embeddable);
+  const activeId = apps.some((s) => s.id === openId) ? openId : null;
 
-  // Lazy mount: an embed is added the first time it's opened, then kept. Prune ids that are no
-  // longer keep-alive (flag turned off, service deactivated/deleted) so they tear down + reload next time.
-  // `services` is a stable reference between polls (memoized in DataProvider), so this effect only
-  // re-runs on navigation or an actual data change — not every render.
-  // State is lifted into PortalProvider (`keptAliveIds`) so the rail / status / launcher can reflect
-  // which embeds are live right now; EmbedHost remains the sole writer.
-  const { keptAliveIds: mountedIds, setKeptAliveIds: setMountedIds } = usePortal();
+  // State is lifted into PortalProvider (`keptAliveIds`) so the rail, status list and apps sheet
+  // can show what is mounted right now; EmbedHost remains the sole writer.
+  const { keptAliveIds: mountedIds, setKeptAliveIds: setMountedIds, lastOpened, favorites } = usePortal();
+  const [unopened, setUnopened] = useState<string[]>([]);
   useEffect(() => {
-    const keepIds = services.filter((s) => s.embeddable && s.keepAlive).map((s) => s.id);
-    setMountedIds((prev) => nextMountedIds(prev, keepIds, pathId));
-  }, [pathId, services, setMountedIds]);
+    const embeddable = services.filter((s) => s.embeddable);
+    setMountedIds((prev) => nextEmbedIds(prev, embeddable, openId, { phone, lastOpened, unopened }));
+  }, [openId, services, phone, lastOpened, unopened, setMountedIds]);
+  useEffect(() => {
+    setUnopened((prev) => {
+      const next = phone ? [] : prev.filter((id) => id !== openId);
+      return next.length === prev.length ? prev : next;
+    });
+  }, [openId, phone]);
 
   // Render the active embed on the SAME render it's first opened (the effect just persists it to
-  // state) — avoids a one-frame blank before the iframe mounts.
-  const renderIds = nextMountedIds(mountedIds, keepAlive.map((s) => s.id), activeId);
+  // state), and drop what is no longer held just as early.
+  const renderIds = nextEmbedIds(mountedIds, apps, openId, { phone, lastOpened, unopened });
+
+  const pinned = favorites.flatMap((id) => apps.filter((s) => s.id === id && s.keepAlive));
+  const { onLoaded } = usePreloadQueue({
+    enabled: usePreloadApps() && !phone,
+    openId: activeId,
+    pinned: pinned.map((s) => s.id),
+    waiting: pinned.filter((s) => s.status !== "down" && !renderIds.includes(s.id)).map((s) => s.id),
+    start: (id) => {
+      setUnopened((prev) => [...prev, id]);
+      // At the end: moving an iframe in the DOM would reload it.
+      setMountedIds((prev) => (prev.includes(id) ? prev : [...prev, id]));
+    },
+  });
+
+  useFocusGuard(renderIds.some((id) => id !== activeId));
 
   // Hidden as a whole when not on a kept embed — an empty inset:0 layer would otherwise
   // capture clicks over Home/Status. The kept iframes inside stay alive regardless.
   return (
     <div style={{ position: "absolute", inset: 0, display: activeId ? "block" : "none" }}>
       {renderIds.map((id) => {
-        const s = keepAlive.find((x) => x.id === id);
+        const s = apps.find((x) => x.id === id);
         if (!s) return null;
         return (
           <div
             key={id}
+            data-app-hidden={id !== activeId || undefined}
             style={{
               position: "absolute",
               inset: 0,
@@ -65,7 +88,12 @@ export function EmbedHost() {
               flexDirection: "column",
             }}
           >
-            <ServiceView s={s} deepPath={id === activeId ? deepPath : undefined} />
+            <ServiceView
+              s={s}
+              deepPath={id === activeId ? deepPath : undefined}
+              background={id !== activeId && unopened.includes(id)}
+              onLoaded={onLoaded}
+            />
           </div>
         );
       })}

@@ -5,11 +5,12 @@ import React from "react";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 import { useData } from "@/components/portal/DataProvider";
 import { CardSettingsModal } from "@/components/modals/CardSettingsModal";
+import { levelsFor } from "../levels";
 import type { Tile } from "@/components/portal/gridLayout";
 
 const tile = (type: string, settings?: Record<string, string | number | boolean>): Tile => ({

@@ -4,11 +4,14 @@
 // keyboard shortcuts). Real role comes from auth later; the
 // admin "preview as member" toggle flips it client-side.
 // ============================================================
-import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
+import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
-import { NAV_ITEMS } from "@/lib/nav";
+import { destinationsFor } from "@/lib/nav";
+import { applyOrder } from "@/lib/favorites";
+import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
 
 type Theme = "dark" | "light";
 
@@ -16,7 +19,7 @@ interface PortalState {
   theme: Theme;
   setTheme: (t: Theme) => void;
   toggleTheme: () => void;
-  /** the signed-in user (real session or dev mock) */
+  /** the signed-in user, with the role and levels of the newest server answer */
   user: AppUser;
   /** true when real OIDC is configured (vs. local-credentials mode) */
   oidc: boolean;
@@ -25,6 +28,9 @@ interface PortalState {
   /** effective role after admin "preview as member" toggle */
   role: Role;
   toggleRole: () => void;
+  /** effective section levels: the user's own, or a friend's while an admin previews as member.
+   *  Display only — the server checks every route and action itself. */
+  levels: Readonly<SectionLevels>;
   /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
    *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
   initialDashboards: DashboardStore | null;
@@ -32,11 +38,14 @@ interface PortalState {
   favorites: string[];
   /** pin/unpin a service; persists to the DB optimistically */
   toggleFavorite: (id: string) => void;
+  /** puts the pins named in `order` into that order; resolves false (and puts the old
+   *  order back) when saving fails */
+  reorderFavorites: (order: string[]) => Promise<boolean>;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
-  /** ids of keep-alive embeds currently mounted/live in EmbedHost (desktop only; [] on mobile) */
+  /** ids of the app iframes EmbedHost holds right now (a phone holds one) */
   keptAliveIds: string[];
-  /** EmbedHost writes the live keep-alive set here so the rail / status / launcher can read it */
+  /** EmbedHost writes what it holds here so the rail, status list and apps sheet can read it */
   setKeptAliveIds: React.Dispatch<React.SetStateAction<string[]>>;
   paletteOpen: boolean;
   setPaletteOpen: (open: boolean) => void;
@@ -54,21 +63,31 @@ export function usePortal(): PortalState {
   return v;
 }
 
-// Derive g-key → href map from the canonical NAV_ITEMS config.
-const NAV: Record<string, string> = Object.fromEntries(
-  NAV_ITEMS.filter((item) => item.gKey).map((item) => [item.gKey!, item.href])
-);
-
-export function PortalProvider({ user, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const realRole = user.role;
+  // The person's own role and levels: from the server render, then from every snapshot poll.
+  const [access, setAccess] = useState<ViewerAccess>(user);
+  const [renderedUser, setRenderedUser] = useState(user);
+  if (renderedUser !== user) {
+    // The server rendered the layout again, so its answer is the newest.
+    setRenderedUser(user);
+    setAccess(user);
+  }
+  // An unchanged answer keeps the old object, so a poll doesn't re-render the whole shell.
+  const reportAccess = useCallback((next: ViewerAccess) => setAccess((prev) => (sameAccess(prev, next) ? prev : next)), []);
+  const realRole = access.role;
+  // One answer for every reader: `user.role` must never lag behind `realRole`.
+  const currentUser = useMemo<AppUser>(() => ({ ...user, role: access.role, levels: access.levels }), [user, access]);
   // SSR-safe default; the persisted theme is adopted on mount (see effect below), so the first
   // client render matches the server and the Rail's theme toggle doesn't hydrate-mismatch (React
   // #418). The inline pre-paint script (app/layout.tsx) owns the real <html> class, so no flash.
   const [theme, setTheme] = useState<Theme>("dark");
-  const [role, setRole] = useState<Role>(realRole);
+  const [previewing, setPreviewing] = useState(false);
+  const role: Role = realRole === "admin" && !previewing ? "admin" : "user";
   const [favorites, setFavorites] = useState<string[]>(initialFavorites);
+  // What the server holds, to go back to when a new order can't be saved.
+  const savedFavorites = useRef(initialFavorites);
   // Null on the server + first client render (localStorage is client-only) so the Rail's jump-back
   // slot doesn't hydrate-mismatch; the stored value is adopted on mount (see effect below).
   const [lastOpened, setLastOpened] = useState<string | null>(null);
@@ -127,23 +146,39 @@ export function PortalProvider({ user, oidc = false, favorites: initialFavorites
     }
   }, [pathname]);
 
+  const levels = realRole === "admin" && role === "user" ? (previewLevels ?? NO_LEVELS) : access.levels;
+  // Same ref mirror for what the g-key shortcuts may open.
+  const destinationsRef = useRef(destinationsFor(levels, role));
+  useEffect(() => {
+    destinationsRef.current = destinationsFor(levels, role);
+  }, [levels, role]);
   const toggleTheme = () => setTheme((t) => (t === "dark" ? "light" : "dark"));
   // Only a real admin may preview the member experience; members can't elevate.
   const toggleRole = () => {
     if (realRole !== "admin") return;
-    setRole((r) => (r === "admin" ? "user" : "admin"));
+    setPreviewing((p) => !p);
   };
   const signOut = () => {
     void signOutAction();
   };
-  // Optimistic pin/unpin; persist the full array to avoid server-side races.
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      void setFavoritesAction(next);
-      return next;
-    });
+  // Optimistic: show the pins at once and persist the full array. If the save fails, go back to
+  // what the server holds, unless something newer has happened since.
+  const saveFavorites = async (next: string[]) => {
+    setFavorites(next);
+    try {
+      await setFavoritesAction(next);
+      savedFavorites.current = next;
+      return true;
+    } catch {
+      setFavorites((current) => (current === next ? savedFavorites.current : current));
+      return false;
+    }
   };
+  // Outside a state updater: a server action called during render is a React error.
+  const toggleFavorite = (id: string) => {
+    void saveFavorites(favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id]);
+  };
+  const reorderFavorites = (order: string[]) => saveFavorites(applyOrder(favorites, order));
 
   // Keyboard shortcuts: ⌘K palette, ⌘D theme, g-then-key navigate, Esc close.
   useEffect(() => {
@@ -175,7 +210,7 @@ export function PortalProvider({ user, oidc = false, favorites: initialFavorites
       if (gPending) {
         gPending = false;
         clearTimeout(gT);
-        const dest = NAV[e.key];
+        const dest = destinationsRef.current.find((d) => d.gKey === e.key)?.href;
         if (dest) {
           router.push(dest);
           return;
@@ -191,8 +226,8 @@ export function PortalProvider({ user, oidc = false, favorites: initialFavorites
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, initialDashboards, favorites, toggleFavorite, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
-      {children}
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+      <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );
 }

@@ -4,10 +4,10 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 // route-protection handler directly with a synthetic request.
 vi.mock("@/auth", () => ({ auth: (handler: unknown) => handler }));
 
-import middleware from "@/middleware";
+import proxy from "@/proxy";
 
 type Auth = { user?: { role?: string } } | null;
-const handler = middleware as unknown as (req: unknown) => Response;
+const handler = proxy as unknown as (req: unknown) => Response;
 const ORIGIN = "http://localhost:3000";
 const run = (pathname: string, auth: Auth = null) =>
   handler({ nextUrl: { pathname, origin: ORIGIN }, auth });
@@ -29,7 +29,7 @@ describe("proxy middleware — public asset exemptions (PWA)", () => {
     "/opengraph-image",
     "/twitter-image",
     "/pwa/splash/1290x2796",
-    "/pwa/screenshots/home-dark-desktop.png",
+    "/pwa/screenshots/discover-dark-desktop.png",
   ])("%s is public when unauthenticated", (path) => {
     const res = run(path, null);
     expect(isPassThrough(res)).toBe(true);
@@ -45,7 +45,7 @@ describe("proxy middleware — public asset exemptions (PWA)", () => {
 });
 
 describe("proxy middleware — auth gate still enforced", () => {
-  it.each(["/", "/status", "/icon-999.png", "/manifest.json", "/pwa", "/pwax/splash"])(
+  it.each(["/", "/status", "/api/authentik/apps", "/icon-999.png", "/manifest.json", "/pwa", "/pwax/splash"])(
     "redirects unauthenticated %s to /login",
     (path) => {
       expect(redirectedTo(run(path, null))).toBe(`${ORIGIN}/login`);

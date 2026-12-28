@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
 import { useEmbedProbe, EMBED_LOAD_TIMEOUT_MS } from "@/components/hooks/useEmbedProbe";
+import { PRELOAD_TIMEOUT_MS } from "@/components/portal/usePreloadQueue";
 
 const svc = { id: "radarr", embeddable: true };
 
@@ -55,5 +56,51 @@ describe("useEmbedProbe — reload + reloadKey", () => {
     act(() => result.current.reload());
     act(() => result.current.reload());
     expect(result.current.reloadKey).toBe(k0 + 2);
+  });
+});
+
+describe("useEmbedProbe — loading in advance", () => {
+  beforeEach(() => vi.useFakeTimers());
+  afterEach(() => vi.useRealTimers());
+
+  const hook = () =>
+    renderHook(({ background }) => useEmbedProbe(svc, { background }), { initialProps: { background: true } });
+
+  it("has no sign-in time limit while hidden; it starts when the app is opened", () => {
+    const { result, rerender } = hook();
+    act(() => void vi.advanceTimersByTime(EMBED_LOAD_TIMEOUT_MS + 1_000));
+    expect(result.current.embedState).toBe("checking");
+    // Still loading: the same frame, with the limit counting from now.
+    rerender({ background: false });
+    expect(result.current.reloadKey).toBe(0);
+    act(() => void vi.advanceTimersByTime(EMBED_LOAD_TIMEOUT_MS - 1));
+    expect(result.current.embedState).toBe("checking");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(result.current.embedState).toBe("unverified");
+  });
+
+  it("shows an app that loaded in advance as it is", () => {
+    const { result, rerender } = hook();
+    act(() => result.current.onLoad());
+    act(() => void vi.advanceTimersByTime(PRELOAD_TIMEOUT_MS));
+    rerender({ background: false });
+    expect(result.current.embedState).toBe("ok");
+    expect(result.current.reloadKey).toBe(0);
+  });
+
+  it.each([
+    ["never loaded", () => void vi.advanceTimersByTime(PRELOAD_TIMEOUT_MS)],
+    ["reported an error", (onError: () => void) => onError()],
+  ])("starts an app that %s over when it is opened", (_name, fail) => {
+    const { result, rerender } = hook();
+    act(() => fail(result.current.onError));
+    expect(result.current.embedState).toBe("checking");
+    expect(result.current.reloadKey).toBe(0);
+    rerender({ background: false });
+    expect(result.current.reloadKey).toBe(1);
+    act(() => void vi.advanceTimersByTime(EMBED_LOAD_TIMEOUT_MS - 1));
+    expect(result.current.embedState).toBe("checking");
+    act(() => void vi.advanceTimersByTime(1));
+    expect(result.current.embedState).toBe("unverified");
   });
 });

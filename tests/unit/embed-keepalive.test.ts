@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { serviceIdFromPath, nextMountedIds } from "@/lib/embed/keepAlive";
+import { serviceIdFromPath, nextMountedIds, nextEmbedIds } from "@/lib/embed/keepAlive";
 
 describe("embed/keepAlive — serviceIdFromPath", () => {
   it("extracts the id from a /s/<id> path", () => {
@@ -59,5 +59,41 @@ describe("embed/keepAlive — nextMountedIds", () => {
   it("returns the same reference when nothing changed (no spurious re-render)", () => {
     const prev = ["sonarr"];
     expect(nextMountedIds(prev, keep, "sonarr")).toBe(prev);
+  });
+});
+
+describe("embed/keepAlive — nextEmbedIds", () => {
+  const apps = [{ id: "a", keepAlive: true }, { id: "b", keepAlive: true }, { id: "c" }];
+  const phone = { phone: true, lastOpened: null };
+  const desk = { phone: false, lastOpened: null };
+
+  it("holds the open app on a phone, and the same array while nothing changes", () => {
+    const prev = ["a"];
+    expect(nextEmbedIds(prev, apps, "a", phone)).toBe(prev);
+    expect(nextEmbedIds(prev, apps, null, phone)).toBe(prev);
+    expect(nextEmbedIds(prev, apps, "plex", phone)).toBe(prev);
+    expect(nextEmbedIds(prev, apps, "c", phone)).toEqual(["c"]);
+    expect(nextEmbedIds([], apps, null, phone)).toEqual([]);
+  });
+
+  it("narrowing away from an app leaves the last opened one, else the newest", () => {
+    expect(nextEmbedIds(["a", "b"], apps, null, { phone: true, lastOpened: "a" })).toEqual(["a"]);
+    expect(nextEmbedIds(["a", "b"], apps, null, { phone: true, lastOpened: "plex" })).toEqual(["b"]);
+  });
+
+  it("never leaves a phone an app that was only loaded in advance, unless it is open", () => {
+    const only = { phone: true, lastOpened: "a", unopened: ["a", "b"] };
+    expect(nextEmbedIds(["a", "b"], apps, null, only)).toEqual([]);
+    expect(nextEmbedIds(["a", "b"], apps, "b", only)).toEqual(["b"]);
+    expect(nextEmbedIds(["c", "b"], apps, null, { ...only, unopened: ["b"] })).toEqual(["c"]);
+  });
+
+  it("drops an app the person may no longer see", () => {
+    expect(nextEmbedIds(["gone"], apps, null, phone)).toEqual([]);
+  });
+
+  it("on desktop holds an app that isn't kept only while open", () => {
+    expect(nextEmbedIds(["a"], apps, "c", desk)).toEqual(["a", "c"]);
+    expect(nextEmbedIds(["a", "c"], apps, null, desk)).toEqual(["a"]);
   });
 });

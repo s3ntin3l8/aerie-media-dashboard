@@ -3,13 +3,14 @@ import { render } from "@testing-library/react";
 import React from "react";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/streams" }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), useSnapshotTime: () => Date.now() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(["submitRequest", "getMediaDetail", "resolveDiscoverItem"].map((n) => [n, vi.fn(async () => [])])));
 
 import { useData } from "@/components/portal/DataProvider";
 import { NowPlayingPanel, StreamsView } from "@/components/panels/streams";
+import { levelsFor } from "../levels";
 import { Streams } from "@/components/views/Streams";
 
 // A richly-populated session exercises StreamRow + the StreamDetail sub-blocks
@@ -53,7 +54,7 @@ describe("now-playing detail rendering", () => {
     // stacked flex column — that's what lets them sit side by side on wide screens.
     const second = { ...session, id: "s2", title: "Arrival" };
     vi.mocked(useData).mockReturnValue({ nowPlaying: [session, second], services: [], users: [], bandwidth: null } as never);
-    const { container } = render(<StreamsView role="admin" />);
+    const { container } = render(<StreamsView />);
     const grid = Array.from(container.querySelectorAll<HTMLElement>("div")).find(
       (el) => el.style.display === "grid" && el.style.gridTemplateColumns.includes("auto-fit"),
     );

@@ -13,6 +13,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import type { Snapshot } from "@/lib/data/snapshot";
 import type { Service } from "@/lib/types";
+import { useReportAccess, type ViewerAccess } from "@/components/portal/viewerAccess";
 
 const POLL_ACTIVE_MS = 3_000;
 const POLL_IDLE_MS = 12_000;
@@ -56,6 +57,7 @@ export function usePatchData(): (patch: (s: Snapshot) => Snapshot) => void {
 
 export function DataProvider({ initial, initialStale = false, children }: { initial: Snapshot; initialStale?: boolean; children: React.ReactNode }) {
   const [data, setData] = useState<Snapshot>(initial);
+  const reportAccess = useReportAccess();
   const [fetchedAt, setFetchedAt] = useState<number>(() => Date.now());
 
   // Stable refs so callbacks never go stale without re-creating intervals
@@ -92,7 +94,8 @@ export function DataProvider({ initial, initialStale = false, children }: { init
       const res = await fetch("/api/snapshot", { cache: "no-store", signal: ac.signal });
       if (res.status === 401) { scheduleNext(dataRef.current); return; }
       if (!res.ok) { scheduleNext(dataRef.current); return; }
-      const next = (await res.json()) as Snapshot;
+      const { viewer, ...next } = (await res.json()) as Snapshot & { viewer?: ViewerAccess };
+      if (viewer) reportAccess(viewer);
       // A failed request read arrives as an empty list; keep what we have. A successful
       // empty read is the real list (e.g. a member cancelled their only request).
       const merged = next.requestsOk ? next : { ...next, requests: dataRef.current.requests };
@@ -104,7 +107,7 @@ export function DataProvider({ initial, initialStale = false, children }: { init
       /* keep last good snapshot, retry on next schedule */
       scheduleNext(dataRef.current);
     }
-  }, [scheduleNext]);
+  }, [scheduleNext, reportAccess]);
 
   // Keep fetchRef current so scheduleNext's setTimeout always calls the latest version.
   // useLayoutEffect runs synchronously after render, before any timers fire.

@@ -100,7 +100,7 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
 - `auth.ts` — Auth.js v5 config. When `authConfigured`, a **provider-agnostic OIDC** provider is
   registered (`id`/`name`/`scopes`/groups-claim all from env). Otherwise a **Credentials**
   provider authenticates local accounts (password verified via `lib/auth/password.ts`, loaded by
-  lazy import so DB code stays out of the edge bundle). Role = membership in `AERIE_ADMIN_GROUP`
+  lazy import so DB code is only loaded at sign-in). Role = membership in `AERIE_ADMIN_GROUP`
   **or** email in `AERIE_ADMIN_EMAILS` → `admin`, else `user`. JWT strategy; role/groups are
   threaded through the `jwt` (from `profile` for OIDC, `user` for credentials) and `session`
   callbacks. The `groups` scope is non-default and may need an IdP scope mapping (see `docs/AUTH.md`).
@@ -109,12 +109,17 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
   `actions.ts` has `signInWithPassword` and `createInitialAdmin` (the latter guarded: only when
   `!authConfigured` and no admin exists). Registry helpers: `getUserByEmail`, `localAdminExists`,
   `createLocalAdmin`.
-- `middleware.ts` — route protection (Next.js middleware). Auth is **always** required: redirects
+- `proxy.ts` — route protection (Next.js proxy, formerly middleware; runs on Node.js). Auth is **always** required: redirects
   unauthenticated requests to `/login` (except `/login` + `/api/auth`) and blocks non-admins from
   `/admin` (defence in depth; also re-checked in the page).
 - `lib/session.ts` — `getSessionUser()` is the server-side entry point. Always reads the real
   session (OIDC or credentials), best-effort **mirrors** the user into the `users` table, and
   falls back to a guest only if (defensively) no session exists.
+
+**Service visibility** is applied on the server: `getServiceAccess(user)`
+(`lib/auth/serviceAccess.ts`) is the check, and `scrubForMember()` drops hidden services and any
+trace of them (`lib/data/redact.ts`). Anything new that sends a service's id, host or artwork to a
+non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
 
 ### Data flow: server snapshot → client polling
 
@@ -211,13 +216,14 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Home, Launcher, Requests, Status, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, Status, Admin, Login).
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
-  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`h/s/r/u/a`
-  navigate). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
+  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/s/a`).
+  The shell is one tree for desktop and phone (`components/mobile/MobileShell.tsx`); sections and the
+  levels they need live in `lib/nav.ts`, and a new section page calls `guardPage()` (`lib/auth/pageGuard.ts`). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
   is open (`modalOpen`).
 - Mutations are **server actions**: `app/(portal)/admin/actions.ts` (`setServiceSecret`,
   `setVisibility`, `upsertService`, `deleteService` — all `requireAdmin()`-guarded, call

@@ -4,15 +4,19 @@
 // stripe tiles, heartbeat status). Variant switchers from the
 // design-time Tweaks panel were intentionally dropped.
 // ============================================================
+import { fmtDay } from "@/lib/days";
+import { useHydrated } from "@/components/hooks/useHydrated";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
-import type { Role, Service, ServiceStatus, DiscoverItem, RequestStatus, UpcomingItem, SelectMediaHint } from "@/lib/types";
+import type { Role, Service, ServiceStatus, UpcomingItem, SelectMediaHint } from "@/lib/types";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { setQueueSource } from "@/app/(portal)/admin/actions";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
+import { atLeast } from "@/lib/auth/sections";
 import { useStacked, useNaturalHeight } from "@/components/portal/StackedContext";
-import { isVisible } from "@/lib/visibility";
 import { resolveBySource } from "@/lib/widgets/capabilities";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { sourceFromAlias } from "@/lib/sourceAlias";
 import { usePagination } from "@/components/hooks/usePagination";
 import { fmtTime } from "@/lib/time";
 import { fmtBytes } from "@/lib/format";
@@ -49,19 +53,6 @@ export function useTick(ms = 1000) {
     return () => clearInterval(t);
   }, [ms]);
   return now;
-}
-
-/** Relative day label for an upcoming ISO date ("Today", "Tomorrow", "Mon 5"). */
-export function fmtDay(iso: string): string {
-  const t = Date.parse(iso);
-  if (Number.isNaN(t)) return "";
-  const d = new Date(t);
-  const startOfToday = new Date();
-  startOfToday.setHours(0, 0, 0, 0);
-  const days = Math.round((d.getTime() - startOfToday.getTime()) / 86_400_000);
-  if (days <= 0) return "Today";
-  if (days === 1) return "Tomorrow";
-  return d.toLocaleDateString("en-US", { weekday: "short", day: "numeric" });
 }
 
 /** Compact "time ago" for an ISO timestamp (e.g. "3h ago", "2d ago"). */
@@ -292,6 +283,8 @@ export function ServiceTiles({ onOpen, onAll, services, fill, serviceIds }: { on
     list = list.filter((s) => pos.has(s.id)).sort((a, b) => pos.get(a.id)! - pos.get(b.id)!);
   }
 
+  const figures = useServiceFigures();
+
   const Tile = ({ s }: { s: Service }) => {
     const c = catColor(s.cat);
     return (
@@ -324,9 +317,9 @@ export function ServiceTiles({ onOpen, onAll, services, fill, serviceIds }: { on
           <div style={{ display: "flex", alignItems: "center", gap: 5, marginTop: 3 }}>
             <StatusDot status={s.status} size={6} />
             <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>
-              {s.status === "up" ? `${s.uptime.toFixed(2)}%` : s.status === "unknown" ? "no data" : statusWord(s.status).toLowerCase()}
+              {figures && s.status === "up" ? `${s.uptime.toFixed(2)}%` : s.status === "unknown" ? "no data" : statusWord(s.status).toLowerCase()}
             </span>
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginLeft: "auto" }}>{s.ms}ms</span>
+            {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginLeft: "auto" }}>{s.ms}ms</span>}
           </div>
         </div>
       </a>
@@ -397,6 +390,8 @@ function StatusBadge({ status }: { status: ServiceStatus }) {
 function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void }) {
   const c = catColor(s.cat);
   const sc = statusColor(s.status);
+  const figures = useServiceFigures();
+  const measured = figures && s.status !== "unknown";
   return (
     <div
       style={{
@@ -445,7 +440,7 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
       <div style={{ display: "flex", alignItems: "flex-end", gap: 18, marginBottom: 14 }}>
         <div>
           <div style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 34, lineHeight: 1, letterSpacing: "-0.02em", color: "var(--on-surface)", fontVariantNumeric: "tabular-nums" }}>
-            {s.status === "unknown" ? (
+            {!measured ? (
               "—"
             ) : (
               <>
@@ -459,7 +454,7 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
         <div style={{ width: 1, alignSelf: "stretch", background: "var(--outline-variant)", margin: "3px 0" }} />
         <div>
           <div style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 22, lineHeight: 1, letterSpacing: "-0.01em", color: "var(--on-surface)", fontVariantNumeric: "tabular-nums" }}>
-            {s.status === "unknown" ? (
+            {!measured ? (
               "—"
             ) : (
               <>
@@ -472,11 +467,11 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
         </div>
       </div>
 
-      <HeartbeatStrip beats={s.beats} h={24} />
+      {figures && <HeartbeatStrip beats={s.beats} h={24} />}
 
       <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginTop: 12 }}>
         <span suppressHydrationWarning style={{ fontSize: 10.5, color: "var(--on-surface-variant)" }}>
-          {s.lastIncidentAt ? `Last incident ${timeAgo(s.lastIncidentAt)}` : "Last 30 days"} · v{String(s.version).replace(/^v/i, "")}
+          {figures && <>{s.lastIncidentAt ? `Last incident ${timeAgo(s.lastIncidentAt)}` : "Last 30 days"} · v{String(s.version).replace(/^v/i, "")}</>}
         </span>
         {s.embeddable ? (
           <a onClick={() => onOpen?.(s)} style={{ fontSize: 11.5, fontWeight: 600, display: "inline-flex", alignItems: "center", gap: 3, color: "var(--primary)", cursor: "pointer" }}>
@@ -493,11 +488,12 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
 }
 
 export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service) => void; onAll?: () => void; fill?: boolean }) {
-  const { services, visibility } = useData();
-  const { role } = usePortal();
+  const visible = useVisibleServices("bare");
+  const { levels } = usePortal();
+  const health = atLeast(levels, "system", "read");
   const stacked = useStacked();
   const natural = useNaturalHeight();
-  const list = services.filter((s) => s.central && isVisible(s, role, visibility));
+  const list = visible.filter((s) => s.central);
   // In the modular grid (fill) a tile is absolutely positioned, so returning null
   // would leave an empty hole — render a graceful empty card instead.
   if (list.length === 0)
@@ -516,7 +512,9 @@ export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service)
       ? `${down.map((s) => s.name).join(", ")} ${down.length > 1 ? "are" : "is"} down — streaming affected.`
       : deg.length
         ? `${deg.map((s) => s.name).join(", ")} degraded — playback may be slow.`
-        : "Health unknown — connect Gatus to monitor uptime.";
+        : health
+          ? "Health unknown — connect Gatus to monitor uptime."
+          : "Service health isn’t shown for your account.";
   const hc = allGood ? "var(--originator-own)" : down.length ? "var(--error)" : deg.length ? "var(--amber)" : "var(--on-surface-variant)";
 
   // On the mobile stack the tile has no fixed height, so don't fill/scroll internally — render
@@ -555,6 +553,8 @@ export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service)
 // ── STATUS (heartbeat) ─────────────────────────────────────
 export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolean }) {
   const list = useVisibleServices("status");
+  const figures = useServiceFigures();
+  const health = atLeast(usePortal().levels, "system", "read");
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
   const down = list.filter((s) => s.status === "down").length;
@@ -566,15 +566,15 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
       title="System Status"
       icon="favorite"
       accent="var(--originator-own)"
-      action={<SeeAll onClick={onAll} />}
-      count={
+      action={onAll ? <SeeAll onClick={onAll} /> : undefined}
+      count={health ? (
         <span style={{ display: "inline-flex", gap: 8 }}>
           <span style={{ color: "var(--originator-own)" }}>{up} up</span>
           {deg > 0 && <span style={{ color: "var(--amber)" }}>{deg} degraded</span>}
           {down > 0 && <span style={{ color: "var(--error)" }}>{down} down</span>}
           {unknown > 0 && <span style={{ color: "var(--on-surface-variant)" }}>{unknown} no data</span>}
         </span>
-      }
+      ) : undefined}
     >
       {list.length === 0 ? (
         <Empty icon="favorite_border" line="No services" sub="Add services in Admin." />
@@ -587,10 +587,10 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
               <div style={{ fontWeight: 600, fontSize: 12.5, color: "var(--on-surface)", ...TRUNCATE }}>{s.name}</div>
             </div>
             <div style={{ flex: 1, minWidth: 0, display: "flex", justifyContent: "center", overflow: "hidden" }}>
-              <Heartbeat beats={s.beats.slice(-18)} h={18} barW={3} gap={1.5} />
+              {figures && <Heartbeat beats={s.beats.slice(-18)} h={18} barW={3} gap={1.5} />}
             </div>
             <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, fontWeight: 600, color: s.status === "down" ? "var(--error)" : s.status === "degraded" ? "var(--amber)" : "var(--on-surface-variant)", minWidth: 48, textAlign: "right" }}>
-              {uptimeText(s)}
+              {figures ? uptimeText(s) : s.status === "unknown" ? "—" : statusWord(s.status).toLowerCase()}
             </span>
           </div>
         ))}
@@ -605,13 +605,15 @@ export function StatusPanel({ onAll, fill }: { onAll?: () => void; fill?: boolea
 export const REQ_TONE = _REQ_TONE;
 export const REQ_LABEL = _REQ_LABEL;
 
-export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, title }: { role: Role; onAll?: () => void; onAct?: (id: string, action: "approve" | "decline") => void; fill?: boolean; limit?: number; view?: string; dense?: boolean; title?: string }) {
+export function MyRequestsPanel({ onAll, onAct, fill, limit, view, dense, title }: { role: Role; onAll?: () => void; onAct?: (id: string, action: "approve" | "decline") => void; fill?: boolean; limit?: number; view?: string; dense?: boolean; title?: string }) {
   const { users, requests } = useData();
-  const { user } = usePortal();
+  const { user, levels } = usePortal();
+  const everyone = atLeast(levels, "approvals", "read");
+  const canApprove = atLeast(levels, "approvals", "write");
   const me = users.find((u) => u.id === user.id) ?? users[0];
   const mine = requests.filter((r) => r.portalUser === user.id);
   const queue = requests.filter((r) => r.status === "pending");
-  const adminMode = view === "queue" && role === "admin" ? true : view === "mine" ? false : role === "admin";
+  const adminMode = view === "mine" ? false : everyone;
   const items = (adminMode ? queue : mine).slice(0, limit ?? 5);
   const rowPadding = dense ? "6px 16px" : "10px 16px";
   const defaultTitle = adminMode ? "Approval Queue" : "My Requests";
@@ -622,7 +624,7 @@ export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, 
       icon={adminMode ? "inbox" : "bookmark_added"}
       accent="var(--originator-court)"
       count={adminMode ? `${queue.length} pending` : undefined}
-      action={<SeeAll onClick={onAll} />}
+      action={onAll ? <SeeAll onClick={onAll} /> : undefined}
     >
       {!adminMode && (
         <div style={{ display: "flex", alignItems: "center", gap: 10, padding: "11px 16px", borderBottom: "1px solid color-mix(in srgb, var(--outline-variant) 50%, transparent)" }}>
@@ -650,15 +652,15 @@ export function MyRequestsPanel({ role, onAll, onAct, fill, limit, view, dense, 
                 <div style={{ fontSize: 10.5, color: "var(--on-surface-variant)" }}>
                   {adminMode ? (
                     <span style={{ display: "inline-flex", alignItems: "center", gap: 4 }}>
-                      <Avatar name={u?.name} src={u?.avatar ?? r.requesterAvatar} size={13} color="var(--originator-court)" />
-                      {u?.name} · {r.requested}
+                      <Avatar name={u?.name ?? r.requesterName} src={u?.avatar ?? r.requesterAvatar} size={13} color="var(--originator-court)" />
+                      {u?.name ?? r.requesterName} · {r.requested}
                     </span>
                   ) : (
                     r.eta || `Requested ${r.requested}`
                   )}
                 </div>
               </div>
-              {adminMode && onAct ? (
+              {adminMode && canApprove && onAct ? (
                 <div style={{ display: "flex", gap: 5 }}>
                   <button className="btn btn-tonal" style={{ color: "var(--originator-own)", background: "color-mix(in srgb, var(--originator-own) 12%, transparent)" }} onClick={() => onAct(r.id, "approve")}>
                     Approve
@@ -739,7 +741,7 @@ function useFitRows(rowH: number, fallback = 6) {
 // HORIZONTALLY, with the scrollbar pinned to the box bottom.
 // `stretch` makes items share the row width evenly (service tiles) instead of
 // keeping a fixed width (posters).
-function FlowGrid<T>({
+export function FlowGrid<T>({
   items,
   itemW,
   itemH,
@@ -747,6 +749,7 @@ function FlowGrid<T>({
   padX = 16,
   padY = 12,
   stretch = false,
+  label,
   render,
 }: {
   items: T[];
@@ -756,10 +759,12 @@ function FlowGrid<T>({
   padX?: number;
   padY?: number;
   stretch?: boolean;
+  /** Name of the scroll area; the panel's title unless the panel's own body scrolls under that name too. */
+  label?: string;
   render: (item: T, index: number) => React.ReactNode;
 }) {
   const natural = useNaturalHeight();
-  const label = useContext(PanelTitleContext);
+  const panelTitle = useContext(PanelTitleContext);
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -820,7 +825,7 @@ function FlowGrid<T>({
     <div
       ref={ref}
       className="custom-scrollbar"
-      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label } : {})}
+      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label ?? panelTitle } : {})}
       style={{ height: "100%", boxSizing: "border-box", padding: `${padY}px ${padX}px`, overflowX: "auto", overflowY: "hidden", display: "flex", flexDirection: "column", gap }}
     >
       {chunks.map((row, r) =>
@@ -846,7 +851,7 @@ function FlowGrid<T>({
 }
 
 // Legacy single-row horizontal poster strip (non-grid contexts).
-function PosterStrip({ children }: { children: React.ReactNode }) {
+export function PosterStrip({ children }: { children: React.ReactNode }) {
   return (
     <div className="custom-scrollbar" style={{ display: "flex", gap: 12, padding: 16, overflowX: "auto" }}>
       {children}
@@ -939,9 +944,16 @@ function QueueSourceToggle({
   );
 }
 
+/** Queue and history rows: the icon of the source, hidden (aliased) ones too. */
+function sourceIcon(tag: string): string {
+  const icons: Record<string, string> = { radarr: "movie", nzbget: "download", listenarr: "headphones", qbittorrent: "downloading" };
+  return icons[sourceFromAlias(tag)] ?? "live_tv";
+}
+
 export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limit?: number; dense?: boolean; title?: string } = {}) {
   const { queue, queueSource, arrQueueConfigured, nzbgetConfigured, nzbgetStatus, qbittorrentConfigured, qbittorrent } = useData();
   const natural = useNaturalHeight();
+  const { role } = usePortal();
   // In a grid tile, show as many rows as fit the height (no scrolling); the rest
   // is reachable via the ‹ › pager.
   const [fitRef, fitRows] = useFitRows(dense ? 53 : 61);
@@ -949,7 +961,8 @@ export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limi
   const { page, totalPages, slice, setPage } = usePagination(queue, pageSize);
   const rowPadding = dense ? "7px 16px" : "11px 16px";
   const configuredCount = [arrQueueConfigured, nzbgetConfigured, qbittorrentConfigured].filter(Boolean).length;
-  const showToggle = configuredCount >= 2;
+  // Switching the source is an admin setting.
+  const showToggle = role === "admin" && configuredCount >= 2;
   // NZBGet's rate is server-wide; qBittorrent's per-item speeds sum up via the global transfer endpoint.
   // Both get a header summary line; Arr shows a plain count.
   const count = queueSource === "nzbget" && nzbgetStatus
@@ -980,7 +993,7 @@ export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limi
         {slice.map((q, i) => (
           <div key={q.id} style={{ padding: rowPadding, borderTop: listDivider(i) }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 7 }}>
-              <Icon name={q.svc === "radarr" ? "movie" : q.svc === "nzbget" ? "download" : q.svc === "listenarr" ? "headphones" : q.svc === "qbittorrent" ? "downloading" : "live_tv"} size={14} color="var(--originator-third-party)" />
+              <Icon name={sourceIcon(q.svc)} size={14} color="var(--originator-third-party)" />
               <span style={{ fontSize: 12, fontWeight: 600, color: "var(--on-surface)", flex: 1, ...TRUNCATE }}>{q.title}</span>
               <span style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>{q.speed}</span>
             </div>
@@ -1042,6 +1055,8 @@ export function StoragePanel({ fill, limit, title }: { fill?: boolean; limit?: n
 export function UpcomingPanel({ fill, limit, window: windowDays, title, onSelect }: { fill?: boolean; limit?: number; window?: number; title?: string; onSelect?: (item: UpcomingItem) => void } = {}) {
   const { upcoming } = useData();
   const now = useTick(60000); // update cutoff every minute
+  // The server's day and timezone are not the browser's: label days only once it is the browser.
+  const local = useHydrated();
   const cutoff = windowDays != null ? new Date(now + windowDays * 86400000) : null;
   const windowFiltered = cutoff != null
     ? upcoming.filter((u) => new Date(u.when) <= cutoff)
@@ -1066,7 +1081,7 @@ export function UpcomingPanel({ fill, limit, window: windowDays, title, onSelect
             >
               <PosterTile title={u.title} kind={u.kind} cat="request" w={76} art={u.art} showTitle>
                 <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", ...TRUNCATE }} title={u.ep || ""}>
-                  {fmtDay(u.when)}{u.ep ? ` · ${u.ep}` : ""}
+                  {fmtDay(u.when, { calendar: u.kind === "movie", local })}{u.ep ? ` · ${u.ep}` : ""}
                 </div>
               </PosterTile>
             </div>
@@ -1123,7 +1138,7 @@ export function LeaderboardPanel({ fill, limit, title }: { fill?: boolean; limit
                 <Eyebrow style={{ marginBottom: 8 }}>Top media</Eyebrow>
                 {fill ? (
                   <div style={{ flex: 1, minHeight: 0 }}>
-                    <FlowGrid items={topStats.media} itemW={76} itemH={150} gap={10} padX={0} padY={0} render={renderItem} />
+                    <FlowGrid label="Top media" items={topStats.media} itemW={76} itemH={150} gap={10} padX={0} padY={0} render={renderItem} />
                   </div>
                 ) : (
                   <div className="custom-scrollbar" style={{ display: "flex", gap: 10, overflowX: "auto", alignItems: "flex-start", paddingLeft: 16, paddingRight: 16, paddingBottom: 16, marginLeft: -16, marginRight: -16 }}>
@@ -1165,135 +1180,13 @@ export function DownloadsPanel({ fill, limit, dense, title }: { fill?: boolean; 
       <div ref={fitRef} style={{ display: "flex", flexDirection: "column", ...(fill && !natural ? { height: "100%", overflow: "hidden" } : {}) }}>
         {slice.map((d, i) => (
           <div key={d.id} style={{ display: "flex", alignItems: "center", gap: 9, padding: rowPadding, borderTop: listDivider(i) }}>
-            <Icon name={d.svc === "radarr" ? "movie" : d.svc === "listenarr" ? "headphones" : d.svc === "qbittorrent" ? "downloading" : "live_tv"} size={14} color="var(--originator-third-party)" />
+            <Icon name={sourceIcon(d.svc)} size={14} color="var(--originator-third-party)" />
             <span style={{ fontSize: 12, color: "var(--on-surface)", flex: 1, ...TRUNCATE }}>{d.title}</span>
             <Pill tone={d.event === "imported" ? "originator-own" : "on-surface-variant"}>{d.event}</Pill>
             <span suppressHydrationWarning style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", minWidth: 52, textAlign: "right" }}>{timeAgo(d.when)}</span>
           </div>
         ))}
       </div>
-    </PanelShell>
-  );
-}
-
-// ── DISCOVER PANEL (trending / popular / upcoming from Overseerr) ──
-export type DiscoverFeed = "trending" | "popularMovies" | "popularTv" | "upcomingMovies" | "watchlist";
-
-export function DiscoverFeedPanel({
-  feed,
-  fill,
-  limit,
-  title,
-  onRequest,
-}: {
-  feed: DiscoverFeed;
-  fill?: boolean;
-  limit?: number;
-  title?: string;
-  onRequest?: (item: DiscoverItem) => void;
-}) {
-  const { discover } = useData();
-  const META: Record<DiscoverFeed, { icon: string; accent: string; defaultTitle: string; emptyLine: string }> = {
-    trending:      { icon: "trending_up",   accent: "var(--originator-court)", defaultTitle: "Trending Now",      emptyLine: "No trending data yet" },
-    popularMovies: { icon: "movie",          accent: "var(--originator-court)", defaultTitle: "Popular Movies",    emptyLine: "No popular movies yet" },
-    popularTv:     { icon: "live_tv",        accent: "var(--originator-court)", defaultTitle: "Popular TV Shows",  emptyLine: "No popular shows yet" },
-    upcomingMovies:{ icon: "event_upcoming", accent: "var(--originator-court)", defaultTitle: "Coming Soon",       emptyLine: "No upcoming releases" },
-    watchlist:     { icon: "bookmarks",      accent: "var(--primary)",           defaultTitle: "Plex Watchlist",    emptyLine: "Watchlist is empty" },
-  };
-  const m = META[feed];
-  const items = discover?.[feed] ?? [];
-  return (
-    <DiscoverPanel
-      items={items}
-      fill={fill}
-      limit={limit}
-      title={title && title.length > 0 ? title : m.defaultTitle}
-      icon={m.icon}
-      accent={m.accent}
-      emptyLine={m.emptyLine}
-      onRequest={onRequest}
-    />
-  );
-}
-
-
-const DISCOVER_STATE_TONE: Partial<Record<RequestStatus, string>> = {
-  available: "originator-own",
-  approved: "originator-court",
-  pending: "amber",
-  processing: "primary",
-};
-const DISCOVER_STATE_LABEL: Partial<Record<RequestStatus, string>> = {
-  available: "In library",
-  approved: "Approved",
-  pending: "Requested",
-  processing: "Processing",
-};
-
-export function DiscoverPanel({
-  items,
-  fill,
-  limit,
-  title,
-  icon,
-  accent,
-  emptyLine,
-  onRequest,
-}: {
-  items: DiscoverItem[];
-  fill?: boolean;
-  limit?: number;
-  title: string;
-  icon: string;
-  accent: string;
-  emptyLine: string;
-  onRequest?: (item: DiscoverItem) => void;
-}) {
-  const displayItems = limit != null ? items.slice(0, limit) : items;
-  return (
-    <PanelShell fill={fill} title={title} icon={icon} accent={accent}>
-      {displayItems.length === 0 ? (
-        <Empty icon={icon} line={emptyLine} sub="Configure Overseerr to see this feed." />
-      ) : (
-        (() => {
-          const renderItem = (d: DiscoverItem) => {
-            const requestable = !d.state || (d.state !== "available" && d.state !== "approved");
-            const viewable = !!d.state && !requestable;
-            const tone = d.state ? DISCOVER_STATE_TONE[d.state] : undefined;
-            const label = d.state ? DISCOVER_STATE_LABEL[d.state] : undefined;
-            return (
-              <div
-                key={d.id}
-                style={{ width: 76, flexShrink: 0, cursor: onRequest ? "pointer" : "default" }}
-                onClick={() => onRequest && onRequest(d)}
-                title={d.title}
-              >
-                <div style={{ position: "relative" }}>
-                  <PosterTile title={d.title} kind={d.kind} cat="request" w={76} art={d.art} showTitle>
-                    <div style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>{d.year || ""}</div>
-                    {tone && label && (
-                      <Pill tone={tone} style={{ fontSize: 8.5, padding: "1px 5px", marginTop: 3, width: "100%", textAlign: "center", display: "block" }}>{label}</Pill>
-                    )}
-                  </PosterTile>
-                  {onRequest && !d.state && (
-                    <div style={{ position: "absolute", top: 3, right: 3, background: "color-mix(in srgb, var(--surface-container) 75%, transparent)", borderRadius: "50%", width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon name="add" size={15} color="var(--originator-court)" />
-                    </div>
-                  )}
-                  {onRequest && viewable && (
-                    <div style={{ position: "absolute", top: 3, right: 3, background: "color-mix(in srgb, var(--surface-container) 75%, transparent)", borderRadius: "50%", width: 22, height: 22, display: "flex", alignItems: "center", justifyContent: "center" }}>
-                      <Icon name="info" size={14} color="var(--on-surface-variant)" />
-                    </div>
-                  )}
-                </div>
-              </div>
-            );
-          };
-          return fill
-            ? <FlowGrid items={displayItems} itemW={76} itemH={168} render={renderItem} />
-            : <PosterStrip>{displayItems.map(renderItem)}</PosterStrip>;
-        })()
-      )}
     </PanelShell>
   );
 }

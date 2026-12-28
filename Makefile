@@ -17,7 +17,7 @@ demo: ## Boot an isolated demo instance (fake upstreams, throwaway admin) and le
 VISUAL_IMAGE := visual-kit-local/aerie
 VISUAL_RUN := VISUAL_KIT_IMAGE=$(VISUAL_IMAGE) visual/.kit/run.sh
 # The four docs/screenshots images the web app manifest lists (app/manifest.ts); the app can only serve them from public/.
-MANIFEST_SHOTS := home-dark-desktop status-dark-desktop home-dark-mobile streams-dark-mobile
+MANIFEST_SHOTS := discover-dark-desktop status-dark-desktop discover-dark-mobile streams-dark-mobile
 
 visual/.kit/run.sh: visual/Dockerfile
 	docker build -q -t $(VISUAL_IMAGE) - < visual/Dockerfile

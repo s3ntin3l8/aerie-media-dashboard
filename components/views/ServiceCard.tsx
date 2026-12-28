@@ -20,6 +20,7 @@ import { Icon, StatusDot, Heartbeat, Divider, hoverGlow, TRUNCATE } from "@/comp
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { KeepAliveCell } from "@/components/views/shared";
 import { embedAuthSummary } from "@/components/views/embedAuth";
+import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 
 export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
   const c = catColor(s.cat);
@@ -27,7 +28,8 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
   const pinned = favorites.includes(s.id);
   const who = user.name || user.email || "session";
   const { lockColor, lockTitle, behindSso, authColor, authTitle } = embedAuthSummary(s, who, oidc);
-  const monitored = s.status !== "unknown";
+  const figures = useServiceFigures();
+  const monitored = figures && s.status !== "unknown";
 
   return (
     <a
@@ -96,7 +98,10 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
           <div style={{ display: "flex", alignItems: "center", gap: 7, paddingRight: 22 }}>
             <span style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 15, color: "var(--on-surface)", ...TRUNCATE }}>{s.name}</span>
           </div>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginTop: 3, ...TRUNCATE }}>{s.host}</div>
+          <div style={{ display: "flex", gap: 8, fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", marginTop: 3 }}>
+            <span style={{ minWidth: 0, ...TRUNCATE }}>{s.host}</span>
+            {figures && s.version && <span style={{ flexShrink: 0 }}>v{s.version.replace(/^v/i, "")}</span>}
+          </div>
         </div>
       </div>
 
@@ -131,7 +136,7 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
         </div>
       ) : (
         <div style={{ height: 20, display: "flex", alignItems: "center" }}>
-          <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>
+          {figures && <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", opacity: 0.5 }}>not monitored</span>}
         </div>
       )}
 
@@ -139,10 +144,9 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
       <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
         <StatusDot status={s.status} size={7} />
         <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: s.status === "degraded" ? "var(--amber)" : s.status === "down" ? "var(--error)" : "var(--on-surface-variant)" }}>
-          {s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
+          {figures && s.status === "up" ? `${s.uptime.toFixed(2)}% · ${s.ms}ms` : s.status === "unknown" ? "no data" : s.status}
         </span>
-        {/* Security signals — TLS (always) + SSO (only when behind forward-auth), mirrors
-            the embed subheader's lock/shield (see ServiceView in Launcher.tsx). */}
+        {/* Security signals — TLS (always) and the sign-in in front of the app (see embedAuth.ts). */}
         <span title={lockTitle} style={{ display: "inline-flex", alignItems: "center", marginLeft: 4, cursor: s.route?.cert ? "help" : undefined }}>
           <Icon name={s.scheme === "https" ? "lock" : "lock_open"} size={13} color={lockColor} />
         </span>
@@ -150,6 +154,10 @@ export function ServiceCard({ s, onOpen }: { s: Service; onOpen: () => void }) {
           <span title={authTitle} style={{ display: "inline-flex", alignItems: "center", cursor: "help" }}>
             <Icon name="shield_person" size={13} color={authColor} />
           </span>
+        )}
+        {/* A known route with no sign-in in front of it. */}
+        {!behindSso && s.route && (
+          <span title={authTitle} style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", cursor: "help" }}>direct</span>
         )}
         {/* Keep-alive: dim when flagged-idle, filled + glowing when the embed is live now. */}
         <KeepAliveCell service={s} live={keptAliveIds.includes(s.id)} iconOnly />

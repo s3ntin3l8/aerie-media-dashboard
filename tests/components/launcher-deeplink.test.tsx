@@ -1,6 +1,8 @@
 import { describe, it, expect, vi } from "vitest";
+import { levelsFor } from "../levels";
 import { render } from "@testing-library/react";
 import React from "react";
+import { renderToString } from "react-dom/server";
 
 // next/navigation pulls server bits under jsdom — stub the hooks ServiceView uses.
 vi.mock("next/navigation", () => ({
@@ -8,7 +10,7 @@ vi.mock("next/navigation", () => ({
 }));
 // PortalProvider's real module imports next-auth (unresolvable under jsdom).
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({
+  usePortal: () => ({ levels: levelsFor("admin"),
     paletteOpen: false,
     modalOpen: false,
     favorites: [],
@@ -50,6 +52,10 @@ const svc = {
 const iframeSrc = (c: HTMLElement) => c.querySelector("iframe")?.getAttribute("src");
 
 describe("ServiceView — deep-link iframe src", () => {
+  it("leaves the frame to the browser, so its load is never missed", () => {
+    expect(renderToString(<ServiceView s={svc} />)).not.toContain("<iframe");
+  });
+
   it("loads the base origin when no deep path", () => {
     const { container } = render(<ServiceView s={svc} />);
     expect(iframeSrc(container)).toBe("https://radarr.test");

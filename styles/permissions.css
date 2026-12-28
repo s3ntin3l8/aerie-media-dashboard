@@ -1,0 +1,41 @@
+/* AERIE — Admin · Permissions */
+.perm-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.perm { gap: 24px; font-size: 13px; color: var(--on-surface); }
+.perm h2, .perm h3, .perm p { margin: 0; }
+.perm h2 { font-size: 22px; }
+.perm h3 { font-size: 15px; }
+.perm ul { list-style: none; margin: 0; padding: 0; }
+.perm-list { display: flex; flex-direction: column; gap: 12px; }
+.perm-muted { display: block; color: var(--on-surface-variant); font-size: 12.5px; line-height: 1.5; }
+.perm-claim { display: block; padding: 0; border: 0; background: none; font-family: var(--font-mono); font-size: 11px; font-weight: 400; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.perm-group { display: block; font-size: 14px; overflow-wrap: anywhere; }
+.perm-section { display: block; font-size: 14px; font-weight: 700; color: var(--on-surface); }
+.perm-error { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; color: var(--error); font-weight: 600; }
+
+.perm-table { width: 100%; border-collapse: collapse; }
+.perm-table th, .perm-table td { padding: 12px 8px; border-bottom: 1px solid var(--outline-variant); text-align: left; vertical-align: middle; }
+.perm-table thead th { vertical-align: bottom; }
+.perm-table tbody th { font-weight: 400; min-width: 220px; }
+.perm-table td.perm-everywhere { text-align: center; font-weight: 700; color: var(--primary); white-space: nowrap; }
+
+.perm-seg, .perm-picker { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--outline-variant); border-radius: 12px; }
+.perm-seg { width: max-content; }
+.perm-picker { flex-wrap: wrap; }
+.perm-opt { position: relative; display: flex; flex: 1; cursor: pointer; }
+.perm-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.perm-opt span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: var(--on-surface-variant); text-align: center; }
+.perm-opt input:checked + span { background: var(--surface-container-high); color: var(--on-surface); }
+.perm-opt--read input:checked + span { outline: 1px solid var(--primary); outline-offset: -1px; color: var(--primary); }
+.perm-opt--write input:checked + span, .perm-opt--pick input:checked + span { background: var(--primary); color: var(--on-primary); }
+.perm-opt input:focus-visible + span { outline: 2px solid var(--on-surface); outline-offset: 2px; }
+
+.perm-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--surface-container-lowest); }
+.perm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.perm-row-name { flex: 1; min-width: 180px; overflow-wrap: anywhere; font-weight: 600; }
+.perm-row-name .perm-claim { display: inline; }
+.perm-confirm { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.perm-field { min-height: 36px; padding: 0 10px; border: 1px solid var(--outline-variant); border-radius: 10px; background: var(--surface-container-lowest); color: var(--on-surface); font: inherit; max-width: 100%; }
+
+.perm--phone .perm-seg { width: auto; }
+.perm--phone .perm-opt span, .perm--phone .perm-field, .perm--phone .perm-target { min-height: 44px; }
+.perm--phone input.perm-field { font-size: 16px; }

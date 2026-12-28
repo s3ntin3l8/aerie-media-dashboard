@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
-import { getServiceCredentials } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials } from "@/lib/integrations/registry";
 import { authedFetchRaw } from "@/lib/integrations/forwardAuth";
 import { auth } from "@/auth";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { isAlias, sourceFromAlias } from "@/lib/sourceAlias";
 
 // Server-side cover-art proxy. Resolves the upstream image URL with the
 // service's stored credentials (never exposed to the client) and streams
@@ -96,10 +98,10 @@ function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: s
       // ABS now-playing only requests "poster" kind (tracks have no backdrop).
       return `${base}/api/items/${encodeURIComponent(ref)}/cover?token=${encodeURIComponent(apiKey)}`;
     case "overseerr":
-      // ref is a TMDB poster_path (e.g. "/b8VtW6I.jpg"); proxy through to avoid
-      // exposing the TMDB CDN directly and to apply our cache headers.
+      // ref is a TMDB poster_path or backdrop_path (e.g. "/b8VtW6I.jpg"); proxy through to
+      // avoid exposing the TMDB CDN directly and to apply our cache headers.
       if (!isPlainPath(ref)) return null;
-      return `https://image.tmdb.org/t/p/w342${ref}`;
+      return `https://image.tmdb.org/t/p/${kind === "backdrop" ? "w1280" : "w342"}${ref}`;
     case "sonarr":
     case "radarr": {
       // /MediaCover/ belongs to their web UI and needs a browser sign-in; the same files are
@@ -119,13 +121,27 @@ export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return new NextResponse("unauthorized", { status: 401 });
 
-  const svc = req.nextUrl.searchParams.get("svc") || "";
+  // Non-admins get neutral aliases in place of the service id (lib/sourceAlias.ts).
+  const tag = req.nextUrl.searchParams.get("svc") || "";
+  const svc = sourceFromAlias(tag);
   const ref = req.nextUrl.searchParams.get("ref") || "";
   const kindParam = req.nextUrl.searchParams.get("kind") || "poster";
   const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" ? kindParam : "poster";
   const sizeParam = req.nextUrl.searchParams.get("size");
   const size: Size = sizeParam === "small" || sizeParam === "original" ? sizeParam : "medium";
   if (!svc || !ref) return new NextResponse("missing svc/ref", { status: 400 });
+
+  // A service that is hidden from the person or switched off answers like one that doesn't exist.
+  // An alias is let through: titles from a hidden service stay in the data, and their pictures
+  // are linked that way.
+  if (session.user.role !== "admin" && !isAlias(tag)) {
+    const [sees, configs] = await Promise.all([
+      getServiceAccess({ role: "user", groups: session.user.groups ?? [] }),
+      getServiceConfigs(),
+    ]);
+    const config = configs.find((c) => c.id === svc);
+    if (!config?.active || !sees(config)) return new NextResponse("unknown service", { status: 404 });
+  }
 
   const creds = await getServiceCredentials(svc);
   if (!creds) return new NextResponse("unknown service", { status: 404 });

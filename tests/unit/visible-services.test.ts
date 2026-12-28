@@ -3,7 +3,8 @@
    here) and filters. Calling it directly in node tests is intentional and safe. */
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// useVisibleServices reads useData()/usePortal() and filters with the real isVisible matrix.
+// useVisibleServices reads useData()/usePortal(). Members get a list the server already
+// filtered; only an admin previewing as a member is filtered here, with the real isVisible().
 // The hook has no useState/useEffect, so with the two context hooks stubbed it can be called
 // directly to exercise every mode × role branch without rendering.
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn() }));
@@ -24,9 +25,13 @@ const SERVICES = [
   svc("beszel", "infra"),
 ];
 
-const setup = (role: "admin" | "user", visibility: { serviceId: string; groupName: string; visible: boolean }[] = []) => {
+/** `preview` = an admin looking as a member; `member` = the real thing, with no rules sent. */
+const setup = (who: "admin" | "preview" | "member", visibility: { serviceId: string; groupName: string; visible: boolean }[] = []) => {
   vi.mocked(useData).mockReturnValue({ services: SERVICES as never, visibility } as never);
-  vi.mocked(usePortal).mockReturnValue({ role } as never);
+  vi.mocked(usePortal).mockReturnValue({
+    role: who === "admin" ? "admin" : "user",
+    user: { role: who === "member" ? "user" : "admin" },
+  } as never);
 };
 
 const ids = (mode: Parameters<typeof useVisibleServices>[0]) => useVisibleServices(mode).map((s) => s.id);
@@ -34,45 +39,30 @@ const ids = (mode: Parameters<typeof useVisibleServices>[0]) => useVisibleServic
 beforeEach(() => vi.clearAllMocks());
 
 describe("useVisibleServices", () => {
-  it("admins see every service in launcher and status modes", () => {
+  it("admins see every service in every mode", () => {
     setup("admin");
-    expect(ids("launcher")).toEqual(SERVICES.map((s) => s.id));
-    expect(ids("status")).toEqual(SERVICES.map((s) => s.id));
+    for (const mode of ["launcher", "status", "bare"] as const) expect(ids(mode)).toEqual(SERVICES.map((s) => s.id));
   });
 
-  it("launcher (non-admin) drops infra, the metrics-only ids, and category-hidden services", () => {
-    setup("user");
-    // stream/request are member-visible by default; automation/monitor/infra are not.
+  it("takes a member's list as the server sent it, applying only the mode's exclusions", () => {
+    // `visibility` arrives empty, so filtering again would drop the shared sonarr.
+    setup("member");
+    expect(ids("bare")).toEqual(SERVICES.map((s) => s.id));
+    expect(ids("launcher")).toEqual(["plex", "overseerr", "sonarr", "gatus"]);
+    expect(ids("status")).toEqual(["plex", "overseerr", "sonarr", "gatus"]);
+  });
+
+  it("filters a previewing admin as the group `friends`", () => {
+    setup("preview");
     expect(ids("launcher")).toEqual(["plex", "overseerr"]);
-  });
 
-  it("status (non-admin) excludes infra; monitor still needs a share, then it shows", () => {
-    setup("user");
-    // monitor (gatus) is admin-only by default, like automation — and infra is always excluded.
-    expect(ids("status")).toEqual(["plex", "overseerr"]);
-
-    // share gatus explicitly → it appears in status (a monitored service), but never via the
-    // launcher id/infra exclusions for prometheus/beszel.
-    setup("user", [{ serviceId: "gatus", groupName: "friends", visible: true }]);
-    expect(ids("status")).toEqual(["plex", "overseerr", "gatus"]);
-  });
-
-  it("an explicit visibility rule overrides the category default (both directions)", () => {
-    setup("user", [
-      { serviceId: "sonarr", groupName: "friends", visible: true }, // share an automation service
-      { serviceId: "plex", groupName: "friends", visible: false }, // hide a stream service
+    setup("preview", [
+      { serviceId: "sonarr", groupName: "friends", visible: true },
+      { serviceId: "plex", groupName: "friends", visible: false },
+      { serviceId: "gatus", groupName: "family", visible: true },
+      { serviceId: "prometheus", groupName: "friends", visible: true },
     ]);
-    const launcher = ids("launcher");
-    expect(launcher).toContain("sonarr");
-    expect(launcher).not.toContain("plex");
-  });
-
-  it("bare mode applies only the visibility matrix (no category/infra filtering)", () => {
-    setup("user", [{ serviceId: "prometheus", groupName: "friends", visible: true }]);
-    const bare = ids("bare");
-    // shared infra service shows; default-hidden automation/monitor/infra stay hidden
-    expect(bare).toContain("prometheus");
-    expect(bare).toContain("plex"); // stream default-visible
-    expect(bare).not.toContain("sonarr");
+    expect(ids("bare")).toEqual(["overseerr", "sonarr", "prometheus"]);
+    expect(ids("status")).toEqual(["overseerr", "sonarr"]);
   });
 });

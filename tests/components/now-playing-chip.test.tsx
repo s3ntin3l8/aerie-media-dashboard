@@ -36,6 +36,13 @@ describe("NowPlayingChip", () => {
     expect(screen.getByText("Inception +2")).toBeInTheDocument();
   });
 
+  it("leads nowhere for someone who can't open Streams", () => {
+    render(<NowPlayingChip sessions={[sess()]} accent="var(--primary)" linked={false} />);
+    fireEvent.click(screen.getByRole("button"));
+    expect(push).not.toHaveBeenCalled();
+    expect(screen.getByRole("button")).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("navigates to /streams on click", () => {
     render(<NowPlayingChip sessions={[sess()]} accent="var(--primary)" />);
     fireEvent.click(screen.getByRole("button"));

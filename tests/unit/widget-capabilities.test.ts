@@ -76,3 +76,10 @@ describe("widget capabilities — resolveBySource", () => {
     expect(resolveBySource([], "", media)).toEqual([]);
   });
 });
+
+describe("widget capabilities — a list without Tautulli", () => {
+  it("doesn't name it in the source picker", () => {
+    expect(sourceOptions("library", [{ id: "plex" }])[1]).toEqual({ value: "tautulli", label: "Plex" });
+    expect(sourceOptions("recent", [{ id: "tautulli" }])[1].label).toBe("Plex (Tautulli)");
+  });
+});

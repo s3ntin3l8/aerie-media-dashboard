@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import type { StreamHistoryItem } from "@/lib/types";
 import { Icon, Avatar, PosterTile, TRUNCATE, listDivider } from "@/components/primitives";
 import { Empty, PanelShell, timeAgo } from "@/components/panels";
+import { neutralArtworkUrl } from "@/lib/sourceAlias";
 import { usePagination } from "@/components/hooks/usePagination";
 
 function fmtDuration(seconds: number): string {
@@ -52,7 +53,7 @@ function HistoryRow({ item, i, isAdmin }: { item: StreamHistoryItem; i: number; 
   }
 
   const posterKind = isEpisode ? "series" : item.kind === "track" ? "track" : "movie";
-  const art = item.thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(item.thumb)}` : undefined;
+  const art = item.thumb ? neutralArtworkUrl(`/api/artwork?svc=tautulli&ref=${encodeURIComponent(item.thumb)}`) : undefined;
   const tc = item.transcodeDecision;
   const startedIso = new Date(item.started * 1000).toISOString();
 
@@ -97,7 +98,8 @@ function HistoryRow({ item, i, isAdmin }: { item: StreamHistoryItem; i: number; 
   );
 }
 
-export function HistoryList({ isAdmin }: { isAdmin: boolean }) {
+/** `names` → the empty states may name the service behind the list (admins). */
+export function HistoryList({ isAdmin, names = false }: { isAdmin: boolean; names?: boolean }) {
   const [items, setItems] = useState<StreamHistoryItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
@@ -129,9 +131,9 @@ export function HistoryList({ isAdmin }: { isAdmin: boolean }) {
           <Icon name="progress_activity" size={24} color="var(--on-surface-variant)" />
         </div>
       ) : error ? (
-        <Empty icon="error_outline" line="Couldn't load history" sub="Check that Tautulli is configured and connected." />
+        <Empty icon="error_outline" line="Couldn't load history" sub={names ? "Check that Tautulli is configured and connected." : "Please try again later."} />
       ) : items.length === 0 ? (
-        <Empty art icon="history" line="No streams in the last 7 days" sub="Completed streams from Tautulli will appear here." />
+        <Empty art icon="history" line="No streams in the last 7 days" sub={names ? "Completed streams from Tautulli will appear here." : "Finished streams will appear here."} />
       ) : (
         slice.map((item, i) => <HistoryRow key={item.id} item={item} i={i} isAdmin={isAdmin} />)
       )}

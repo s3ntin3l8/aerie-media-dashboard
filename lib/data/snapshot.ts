@@ -6,6 +6,7 @@
 // panel. Live calls only fire for services that have a stored secret.
 // ============================================================
 import "server-only";
+import { withEpisodeCounts } from "@/lib/data/episodes";
 import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
@@ -29,7 +30,6 @@ import {
   overseerrPopularMovies,
   overseerrPopularTv,
   overseerrUpcomingMovies,
-  overseerrWatchlist,
   overseerrRequestCounts,
   matchOverseerrUserId,
   arrQueue,
@@ -77,7 +77,7 @@ import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/asse
 export interface Snapshot {
   services: Service[];
   nowPlaying: NowPlaying[];
-  /** total live streams, also for members (whose `nowPlaying` holds only their own) */
+  /** total live streams; without `streams` read, only the person's own (lib/data/scrub.ts) */
   activeStreams: number;
   requests: MediaRequest[];
   /** false when the request read failed, so an empty `requests` says nothing about the real list */
@@ -135,7 +135,7 @@ export interface Snapshot {
   /** persisted Beszel system id (null → the picker defaults to the first system) */
   beszelSystemId: string | null;
   /** Overseerr discover feeds — null when Overseerr not configured */
-  discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[]; upcomingMovies: DiscoverItem[]; watchlist: DiscoverItem[] } | null;
+  discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[]; upcomingMovies: DiscoverItem[] } | null;
   /** Authoritative request counts from Overseerr — null when unconfigured */
   requestCounts: { total: number; pending: number; approved: number; processing: number; failed: number; available: number } | null;
   /** Wizarr invite/user stats — null when unconfigured */
@@ -376,7 +376,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     health, ttAct, jfNow, osReq, osUsers, sonarrQ, radarrQ, nzbgetQ, nzbgetStat, ttLibs, ttRecent, ttPlays, members, metricsResult,
     sonarrDisk, radarrDisk, sonarrHealth, radarrHealth, osIssues, sonarrCal, radarrCal, sonarrHist, radarrHist, ttTop,
     jfLibs, jfRecent, osVersion,
-    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies, osWatchlist, osRequestCounts,
+    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies, osRequestCounts,
     wizarrData, prowlarrData, agregarrData, bazarrData, nzbhydraData,
     ttUsers, absNow, llStats,
     listenarrQ, listenarrHist, listenarrHealthIssues, listenarrData,
@@ -419,7 +419,6 @@ export async function getSnapshot(): Promise<Snapshot> {
     osOn ? safe(overseerrPopularMovies) : Promise.resolve(null),
     osOn ? safe(overseerrPopularTv) : Promise.resolve(null),
     osOn ? safe(overseerrUpcomingMovies) : Promise.resolve(null),
-    osOn ? safe(overseerrWatchlist) : Promise.resolve(null),
     osOn ? safe(overseerrRequestCounts) : Promise.resolve(null),
     wizarrOn ? safe(wizarrStats) : Promise.resolve(null),
     prowlarrOn ? safe(prowlarrStats) : Promise.resolve(null),
@@ -599,11 +598,13 @@ export async function getSnapshot(): Promise<Snapshot> {
 
   // An unconfigured Overseerr is not a failed read: its empty list is the real one.
   const requestsOk = !osOn || osReq !== null;
-  const requests: MediaRequest[] = (osReq ?? []).map((r) => ({
+  // Partly available series get their episode counts from Sonarr (nothing is read when none is).
+  const counted = <T extends { partial?: boolean; arrId?: number }>(items: T[]) => (sonarrOn ? withEpisodeCounts(items) : items);
+  const requests: MediaRequest[] = await counted((osReq ?? []).map((r) => ({
     ...r,
     portalUser: r.requesterEmail ? emailToPortalId.get(r.requesterEmail.trim().toLowerCase()) : undefined,
     requesterAvatar: r.requesterAvatar ?? avatarFor(r.requesterEmail, r.requesterName),
-  }));
+  })));
 
   // Portal ids whose email resolves to a real Overseerr account → "linked".
   const overseerrEmails = new Set((osUsers ?? []).map((u) => u.email?.trim().toLowerCase()).filter(Boolean) as string[]);
@@ -671,13 +672,12 @@ export async function getSnapshot(): Promise<Snapshot> {
     ? { ...ttTop, users: ttTop.users.map((u) => ({ ...u, avatar: avatarFor(undefined, u.name) })) }
     : null;
 
-  const discover = osOn && (osTrending || osPopularMovies || osPopularTv || osUpcomingMovies || osWatchlist)
+  const discover = osOn && (osTrending || osPopularMovies || osPopularTv || osUpcomingMovies)
     ? {
-        trending: osTrending ?? [],
+        trending: await counted(osTrending ?? []),
         popularMovies: osPopularMovies ?? [],
-        popularTv: osPopularTv ?? [],
+        popularTv: await counted(osPopularTv ?? []),
         upcomingMovies: osUpcomingMovies ?? [],
-        watchlist: osWatchlist ?? [],
       }
     : null;
 

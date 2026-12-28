@@ -9,6 +9,8 @@ const setFavoritesAction = vi.fn();
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: () => signOutAction(), setFavoritesAction: (a: unknown) => setFavoritesAction(a) }));
 
 import { PortalProvider, usePortal } from "@/components/portal/PortalProvider";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 
 function Probe() {
   const p = usePortal();
@@ -28,7 +30,11 @@ function Probe() {
 }
 
 const renderAs = (role: "admin" | "user") =>
-  render(<PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role } as never}><Probe /></PortalProvider>);
+  render(
+    <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role, levels: role === "admin" ? ADMIN_LEVELS : DEFAULT_SECTION_LEVELS.friends } as never}>
+      <Probe />
+    </PortalProvider>,
+  );
 
 beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 
@@ -79,6 +85,26 @@ describe("PortalProvider", () => {
     expect(push).toHaveBeenCalledWith("/status");
   });
 
+  it("g shortcuts offer only what the person can open", () => {
+    renderAs("user");
+    for (const key of ["s", "a"]) {
+      fireEvent.keyDown(window, { key: "g" });
+      fireEvent.keyDown(window, { key });
+    }
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "g" });
+    fireEvent.keyDown(window, { key: "r" });
+    expect(push).toHaveBeenCalledWith("/requests");
+  });
+
+  it("g shortcuts follow an admin's preview as a member", () => {
+    renderAs("admin");
+    fireEvent.click(screen.getByText("tr"));
+    fireEvent.keyDown(window, { key: "g" });
+    fireEvent.keyDown(window, { key: "s" });
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("does not treat g + letter as navigation while a <select> has focus", () => {
     renderAs("admin");
     const sel = document.createElement("select");
@@ -124,5 +150,45 @@ describe("PortalProvider", () => {
     expect(setFavoritesAction).toHaveBeenCalledWith(["radarr"]);
     fireEvent.click(screen.getByText("so"));
     expect(signOutAction).toHaveBeenCalled();
+  });
+});
+
+describe("PortalProvider levels", () => {
+  function Levels() {
+    const p = usePortal();
+    return (
+      <div>
+        <span data-testid="levels">{`${p.levels.requests}/${p.levels.library}/${p.levels.downloads}`}</span>
+        <button onClick={p.toggleRole}>preview</button>
+      </div>
+    );
+  }
+  const renderWith = (role: "admin" | "user", levels: unknown, previewLevels?: unknown) =>
+    render(
+      <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role, levels } as never} previewLevels={previewLevels as never}>
+        <Levels />
+      </PortalProvider>,
+    );
+  const shown = () => screen.getByTestId("levels").textContent;
+
+  it("exposes a member's own levels, which preview cannot change", () => {
+    renderWith("user", DEFAULT_SECTION_LEVELS.guests, ADMIN_LEVELS);
+    fireEvent.click(screen.getByText("preview"));
+    expect(shown()).toBe("none/none/none");
+  });
+
+  it("shows friends' levels while an admin previews as a member", () => {
+    renderWith("admin", ADMIN_LEVELS, DEFAULT_SECTION_LEVELS.friends);
+    expect(shown()).toBe("write/write/write");
+    fireEvent.click(screen.getByText("preview"));
+    expect(shown()).toBe("write/read/none");
+    fireEvent.click(screen.getByText("preview"));
+    expect(shown()).toBe("write/write/write");
+  });
+
+  it("previews with no access when the friends' levels weren't passed in", () => {
+    renderWith("admin", ADMIN_LEVELS);
+    fireEvent.click(screen.getByText("preview"));
+    expect(shown()).toBe("none/none/none");
   });
 });

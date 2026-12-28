@@ -5,11 +5,12 @@ import React from "react";
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
+  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
 import { useData } from "@/components/portal/DataProvider";
 import { LibraryStats, StoragePanel } from "@/components/panels";
+import { levelsFor } from "../levels";
 
 const data = (over: Record<string, unknown>) => vi.mocked(useData).mockReturnValue(over as never);
 beforeEach(() => vi.mocked(useData).mockReset());

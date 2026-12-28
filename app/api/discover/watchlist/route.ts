@@ -1,0 +1,33 @@
+import { NextResponse } from "next/server";
+import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/session";
+import { atLeast } from "@/lib/auth/sections";
+import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
+import { overseerrWatchlist } from "@/lib/integrations/clients";
+import { getServiceSecret } from "@/lib/integrations/registry";
+import { discoverForMember } from "@/lib/data/discover";
+import { withEpisodeCounts } from "@/lib/data/episodes";
+import type { DiscoverItem } from "@/lib/types";
+
+export const dynamic = "force-dynamic";
+
+const reply = (items: DiscoverItem[]) => NextResponse.json(items, { headers: { "Cache-Control": "private, no-store" } });
+
+/** The signed-in person's own watchlist. Empty without a linked account or when a read fails. */
+export async function GET() {
+  const session = await auth();
+  if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
+  const user = await getSessionUser();
+  if (!atLeast(user.levels, "requests", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+
+  try {
+    if ((await getServiceSecret("overseerr")) == null) return reply([]);
+    // A failed lookup could leave an e-mail match standing in for a link to someone else.
+    const account = await resolveOverseerrUserId(user);
+    if (account.failed || !account.id) return reply([]);
+    const items = await withEpisodeCounts(await overseerrWatchlist(account.id));
+    return reply(user.role === "admin" ? items : await discoverForMember(items, user));
+  } catch {
+    return reply([]);
+  }
+}

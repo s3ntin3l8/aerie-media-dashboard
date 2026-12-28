@@ -63,10 +63,11 @@ jobs:
       # harness change, it renders everything. Pushes to main always render everything and drift-check it. Only
       # scenes tagged `check` count here (an entry that matches none is ignored).
       narrow-prs: true
-      # home: the app shell and navigation, the landing panels, and a phone shot.
+      # discover: the app shell and navigation, the start page, and a phone shot.
+      # dashboard: the admins' widget dashboard.
       # streams: the main list with each live session's detail cards, and a phone shot.
       # requests: the other main list (posters, request states), in the desktop table layout.
-      smoke-routes: home,streams,requests
+      smoke-routes: discover,dashboard,streams,requests
       node-version: "24"
       timeout-minutes: 45
       # A main run judges drift (the PR it merged was health-gated already): the health gate is for pull requests.

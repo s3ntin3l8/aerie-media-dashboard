@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { NodeMetrics } from "@/lib/integrations/clients";
+import { levelsFor } from "../levels";
 
 // MobileServices (merged browse + health): the admin metrics / warnings / filesystems sections
 // and the monitored-only average fix. These were formerly in MobileStatus; the content is now
@@ -13,7 +14,7 @@ vi.mock("@/app/(portal)/admin/actions", () => ({
   setMetricsSource: vi.fn(async () => {}), setPrometheusInstance: vi.fn(async () => {}), setBeszelSystem: vi.fn(async () => {}),
 }));
 
-const portal: { role: string; keptAliveIds: string[]; favorites: string[]; toggleFavorite: () => void; user: object; oidc: boolean } = {
+const portal: { levels?: object; role: string; keptAliveIds: string[]; favorites: string[]; toggleFavorite: () => void; user: object; oidc: boolean } = { get levels() { return levelsFor(this.role); },
   role: "admin", keptAliveIds: [], favorites: [], toggleFavorite: vi.fn(), user: { name: "Ada", email: "a@x" }, oidc: true,
 };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));

@@ -5,6 +5,7 @@
 // ============================================================
 import { sqliteTable, text, integer, primaryKey, index } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
+import type { Level, Section } from "../auth/sections";
 
 // Service registry (config only; status/uptime come from Gatus at runtime).
 export const services = sqliteTable("services", {
@@ -68,6 +69,15 @@ export const serviceVisibility = sqliteTable("service_visibility", {
     .references(() => groups.name, { onDelete: "cascade" }),
   visible: integer("visible", { mode: "boolean" }).notNull().default(true),
 }, (t) => [primaryKey({ columns: [t.serviceId, t.groupName] })]);
+
+// Which level (none | read | write) a group has on a section (lib/auth/sections.ts).
+export const sectionPermissions = sqliteTable("section_permissions", {
+  groupName: text("group_name")
+    .notNull()
+    .references(() => groups.name, { onDelete: "cascade" }),
+  section: text("section").$type<Section>().notNull(),
+  level: text("level").$type<Level>().notNull().default("none"),
+}, (t) => [primaryKey({ columns: [t.groupName, t.section] })]);
 
 // Portal users. Mirrored from the OIDC provider, or created locally
 // (with a password hash) via the first-run admin setup when OIDC is off.

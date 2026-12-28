@@ -1,4 +1,5 @@
 import { describe, it, expect, vi } from "vitest";
+import { levelsFor } from "../levels";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { DiscoverItem } from "@/lib/types";
@@ -8,7 +9,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ user: { id: "u1" }, setModalOpen: vi.fn() }),
+  usePortal: () => ({ levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({
@@ -86,7 +87,7 @@ describe("RequestModal — review & detail modes", () => {
     render(<RequestModal open mode="detail" request={request({ status: "available" })} onClose={noop} onSubmit={noop} onAct={noop} />);
     expect(await screen.findByRole("heading", { name: "Request details" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Close" })).toBeInTheDocument();
-    expect(screen.queryByPlaceholderText(/Overseerr/)).not.toBeInTheDocument();
+    expect(screen.queryByPlaceholderText(/Add a comment/)).not.toBeInTheDocument();
   });
 
   it("renders a 'Watch on Plex' action when the request has a Plex url", async () => {

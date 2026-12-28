@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, within } from "@testing-library/react";
 import React from "react";
 import type { MediaRequest } from "@/lib/types";
+import { levelsFor } from "../levels";
 
 // MobileRequests parity: role-aware stat tiles, member quota + link banner, sort toggle,
 // admin status/requester chips, the pagination hint, and status filtering. The empty-data
@@ -12,7 +13,7 @@ vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ["submitRequest", "deleteRequest", "editRequest", "getQualityProfiles", "getMediaDetail"].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/admin/actions", () => ({ reviewRequest: vi.fn(async () => ({ ok: true })) }));
 
-const portal: { role: string; user: { id: string; name: string; email: string } } = {
+const portal: { levels?: object; role: string; user: { id: string; name: string; email: string } } = { get levels() { return levelsFor(this.role); },
   role: "admin", user: { id: "u1", name: "Ada", email: "a@x" },
 };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
@@ -115,10 +116,11 @@ describe("MobileRequests — member", () => {
     expect(screen.getByText("3/10")).toBeInTheDocument();
   });
 
-  it("warns when the member's Overseerr account isn't linked", () => {
+  it("warns when the member has no linked account, without naming the service", () => {
     vi.mocked(useData).mockReturnValue(memberSnap as never);
-    render(<MobileRequests />);
-    expect(screen.getByText(/isn’t linked yet/)).toBeInTheDocument();
+    const { container } = render(<MobileRequests />);
+    expect(screen.getByText(/No request account is linked to you/)).toBeInTheDocument();
+    expect(container.textContent).not.toMatch(/overseerr/i);
   });
 
   it("hides the admin Processing/Failed chips and requester filter from members", () => {

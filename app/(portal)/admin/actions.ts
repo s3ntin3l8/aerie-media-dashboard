@@ -2,6 +2,8 @@
 // ============================================================
 // AERIE — admin mutations (server actions). Admin-guarded.
 // ============================================================
+import { getSessionUser } from "@/lib/session";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { revalidatePath } from "next/cache";
 import { and, eq } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
@@ -212,8 +214,8 @@ export async function deleteService(id: string) {
  * Restart a service's container via Portainer (admin-only). Resolves the single configured
  * Portainer instance (an active service carrying the `portainer` logo + a stored token), then
  * the container + endpoint, and calls Portainer's proxied Docker restart endpoint. The control
- * plane is never in the client bundle — this is a server action, not a route — and admin is
- * re-checked here (defence in depth), not just hidden in the UI. AERIE never mounts the Docker
+ * plane is never in the client bundle — this is a server action, not a route — and `write` on
+ * the `system` section is checked here, not just hidden in the UI. AERIE never mounts the Docker
  * socket; everything goes through the stored Portainer token.
  *
  * Zero-config by default: the container name falls back to the service **id** (the common compose
@@ -228,14 +230,16 @@ export async function deleteService(id: string) {
  * surface it in a toast.
  */
 export async function restartServiceContainer(serviceId: string): Promise<void> {
-  await runOperation({ action: "Restart container", serviceId }, () => restartContainer(serviceId));
+  await runOperation({ action: "Restart container", serviceId, section: "system" }, () => restartContainer(serviceId));
 }
 
 // Not exported: every "use server" export is callable from the client, unlogged.
 async function restartContainer(serviceId: string): Promise<void> {
   const configs = await getServiceConfigs();
   const target = configs.find((c) => c.id === serviceId);
-  if (!target) throw new Error("Service not found");
+  // `system` write restarts only what the person can see; a hidden service answers like an unknown one.
+  const sees = await getServiceAccess(await getSessionUser());
+  if (!target || !sees(target)) throw new Error("Service not found");
   // Default the container name to the service id — the common compose convention — so a service
   // whose container matches its slug is restartable with zero per-service config.
   const wantName = target.containerName?.trim() || target.id;

@@ -19,7 +19,7 @@ vi.mock("@/components/portal/PortalProvider", async () => {
   return {
     usePortal: () => {
       const [keptAliveIds, setKeptAliveIds] = React.useState<string[]>([]);
-      return { keptAliveIds, setKeptAliveIds };
+      return { keptAliveIds, setKeptAliveIds, lastOpened: null, favorites: [], role: "admin", user: { role: "admin" } };
     },
   };
 });
@@ -54,6 +54,11 @@ const svc = (id: string, over: Record<string, unknown> = {}) => ({
 
 const setData = (services: unknown[]) =>
   vi.mocked(useData).mockReturnValue({ services } as never);
+
+// One component across rerenders, so the mocked keptAliveIds state persists.
+function Harness({ phone }: { phone: boolean }) {
+  return <EmbedHost phone={phone} />;
+}
 
 describe("EmbedHost", () => {
   beforeEach(() => {
@@ -118,6 +123,31 @@ describe("EmbedHost", () => {
     setData([svc("sonarr")]);
     render(<EmbedHost />);
     expect(screen.getByTestId("sv-sonarr")).toHaveAttribute("data-deep", "");
+  });
+
+  it("holds one app on a phone, kept or not, and drops it for the next", async () => {
+    setData([svc("sonarr", { keepAlive: false }), svc("radarr")]);
+    const { rerender, container } = render(<Harness phone />);
+    const first = screen.getByTestId("sv-sonarr");
+    nav.path = "/";
+    rerender(<Harness phone />);
+    expect(container.firstChild).toHaveStyle({ display: "none" });
+    nav.path = "/s/sonarr";
+    rerender(<Harness phone />);
+    expect(screen.getByTestId("sv-sonarr")).toBe(first);
+    nav.path = "/s/radarr";
+    rerender(<Harness phone />);
+    await waitFor(() => expect(screen.queryByTestId("sv-sonarr")).not.toBeInTheDocument());
+    expect(screen.getByTestId("sv-radarr")).toBeInTheDocument();
+  });
+
+  it("on desktop keeps an app that isn't kept only while it is open", async () => {
+    setData([svc("sonarr", { keepAlive: false })]);
+    const { rerender } = render(<EmbedHost />);
+    expect(screen.getByTestId("sv-sonarr")).toBeInTheDocument();
+    nav.path = "/";
+    rerender(<EmbedHost />);
+    await waitFor(() => expect(screen.queryByTestId("sv-sonarr")).not.toBeInTheDocument());
   });
 
   it("prunes an embed when its keep-alive flag is turned off", async () => {
