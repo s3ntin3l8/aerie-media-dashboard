@@ -19,6 +19,12 @@ updates:
         patterns:
           - "vitest"
           - "@testing-library/*"
+    ignore:
+      # typescript-eslint@8 (also bundled by eslint-config-next) peers
+      # `typescript >=4.8.4 <6.1.0` and refuses to load on TS 7, so `npm run lint`
+      # crashes (#368). Lift when typescript-eslint supports TS 7.
+      - dependency-name: "typescript"
+        versions: [">=6.1.0"]
 
   - package-ecosystem: "github-actions"
     directory: "/"
