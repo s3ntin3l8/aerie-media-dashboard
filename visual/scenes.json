@@ -76,7 +76,7 @@
     {
       "name": "embed-sonarr",
       "path": "/s/sonarr",
-      "tags": ["audit"]
+      "tags": ["check", "audit"]
     },
     {
       "name": "not-found",

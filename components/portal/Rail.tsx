@@ -2,142 +2,119 @@
 // ============================================================
 // AERIE — the app rail: pinned apps, the last opened one, all apps
 // Sections live in the top bar. With nothing pinned there is no rail.
+// Pinned apps are reordered by dragging or with Alt+Arrow up/down.
 // ============================================================
-import React from "react";
+import React, { useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { Icon, RailTip, StatusDot } from "@/components/primitives";
+import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
-import { KeepAliveCell } from "@/components/views/shared";
+import { RailTooltip } from "@/components/portal/RailTooltip";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRailApps } from "@/components/portal/useShellNav";
+import { useReorder } from "@/components/portal/useReorder";
 import type { Service } from "@/lib/types";
 
-// A pinned-favorite (or last-opened "recent") service: a 44×44 active-aware link
-// showing the service's brand logo. `recent` adds a small history corner badge so a transient
-// jump-back slot is visually distinguishable from a deliberate pin.
-function RailServiceNav({ s, active, recent = false, live = false }: { s: Service; active: boolean; recent?: boolean; live?: boolean }) {
-  const tip = recent
-    ? `${s.name} — recently opened`
-    : s.embeddable && s.keepAlive
-      ? `${s.name} — ${live ? "kept alive (live)" : "keep-alive on"}`
-      : s.name;
+type LinkProps = Omit<React.ComponentProps<typeof Link>, "href">;
+
+// One app: its logo, a dot when it is known to be down, and nothing when it works.
+function RailApp({ s, active, recent = false, ready = false, ...link }: { s: Service; active: boolean; recent?: boolean; ready?: boolean } & LinkProps & { ref?: React.Ref<HTMLAnchorElement> }) {
+  const down = s.status === "down";
+  const label = [s.name, down && "not responding", recent && "recently opened"].filter(Boolean).join(", ");
+  const note = down ? "Not responding" : ready ? "Ready, opens instantly" : recent ? "Recently opened" : undefined;
   return (
-    <RailTip label={tip}>
-      <Link
-        href={`/s/${s.id}`}
-        aria-label={tip}
-        aria-current={active ? "page" : undefined}
-        style={{
-          position: "relative",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          flexShrink: 0,
-          width: 44,
-          height: 44,
-          borderRadius: 12,
-          cursor: "pointer",
-          background: active ? "color-mix(in srgb, var(--primary) 12%, transparent)" : "transparent",
-          transition: "background .2s",
-        }}
-        onMouseEnter={(e) => {
-          if (!active) e.currentTarget.style.background = "color-mix(in srgb, var(--surface-container-high) 70%, transparent)";
-        }}
-        onMouseLeave={(e) => {
-          if (!active) e.currentTarget.style.background = "transparent";
-        }}
-      >
-        {active && <span style={{ position: "absolute", left: -6, top: 9, bottom: 9, width: 2.5, borderRadius: 9999, background: "var(--primary)" }} />}
-        <ServiceLogo service={s} size={30} radius={8} />
-        {/* Reachability — same pulsing StatusDot as System Status, in a small bezel so it reads
-            against the logo. Bottom-right corner. */}
-        <span
-          style={{
-            position: "absolute",
-            bottom: -3,
-            right: -3,
-            width: 14,
-            height: 14,
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "center",
-            background: "var(--surface-lowest)",
-            borderRadius: 9999,
-          }}
-        >
-          <StatusDot status={s.status} size={8} />
-        </span>
-        {/* Keep-alive flag (top-right) — dim when merely flagged, filled + glowing when live. */}
-        {s.embeddable && s.keepAlive && (
-          <span
-            style={{
-              position: "absolute",
-              top: -4,
-              right: -4,
-              width: 16,
-              height: 16,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "var(--surface-lowest)",
-              borderRadius: 9999,
-            }}
-          >
-            <KeepAliveCell service={s} live={live} iconOnly />
-          </span>
-        )}
+    <RailTooltip name={s.name} note={note}>
+      <Link href={`/s/${s.id}`} className="aerie-rail-app" aria-label={label} aria-current={active ? "page" : undefined} draggable={false} onDragStart={(e) => e.preventDefault()} {...link}>
+        <ServiceLogo service={s} size={32} radius={9} />
+        {down && <span className="aerie-rail-down" aria-hidden="true" />}
         {recent && (
-          <span
-            style={{
-              position: "absolute",
-              bottom: -2,
-              left: -2,
-              width: 15,
-              height: 15,
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              background: "var(--surface-container-high)",
-              color: "var(--on-surface-variant)",
-              borderRadius: 9999,
-              border: "2px solid var(--surface-lowest)",
-            }}
-          >
+          <span className="aerie-rail-recent" aria-hidden="true">
             <Icon name="history" size={9} />
           </span>
         )}
       </Link>
-    </RailTip>
+    </RailTooltip>
   );
 }
 
 export function Rail({ onApps }: { onApps: () => void }) {
   const pathname = usePathname();
-  const { keptAliveIds } = usePortal();
+  const { keptAliveIds, reorderFavorites } = usePortal();
   const { pinned, recent, hasRail } = useRailApps();
+  const [announcement, setAnnouncement] = useState("");
+  const [failed, setFailed] = useState(false);
+
+  const save = async (order: string[], moved: string) => {
+    const name = pinned.find((s) => s.id === moved)?.name;
+    setAnnouncement(`${name} moved to position ${order.indexOf(moved) + 1} of ${order.length}.`);
+    setFailed(false);
+    const saved = await reorderFavorites(order);
+    if (!saved) {
+      setAnnouncement("");
+      setFailed(true);
+    }
+  };
+  const { order, draggingId, setItem, onPointerDown, onKeyDown, onClick } = useReorder(
+    pinned.map((s) => s.id),
+    (next, moved) => void save(next, moved),
+  );
+
   if (!hasRail) return null;
+  const inOrder = order.map((id) => pinned.find((s) => s.id === id)).filter((s): s is Service => s != null);
+  const state = (s: Service) => ({ s, active: pathname === `/s/${s.id}`, ready: s.embeddable && keptAliveIds.includes(s.id) });
 
   return (
     <nav aria-label="Pinned apps" className="aerie-rail">
       <div className="aerie-rail-pill">
         <div className="rail-scroll aerie-rail-apps">
-          {pinned.map((s) => (
-            <RailServiceNav key={s.id} s={s} active={pathname === `/s/${s.id}`} live={keptAliveIds.includes(s.id)} />
+          {inOrder.map((s) => (
+            <RailApp
+              key={s.id}
+              {...state(s)}
+              ref={(el) => setItem(s.id, el)}
+              data-pinned=""
+              data-dragging={draggingId === s.id || undefined}
+              aria-describedby="aerie-rail-help"
+              aria-keyshortcuts="Alt+ArrowUp Alt+ArrowDown"
+              onPointerDown={(e) => onPointerDown(s.id, e)}
+              onKeyDown={(e) => {
+                onKeyDown(s.id, e);
+                // Moving an element in the page can drop its focus.
+                const el = e.currentTarget;
+                if (e.altKey) requestAnimationFrame(() => el.focus());
+              }}
+              onClick={onClick}
+            />
           ))}
           {recent && (
             <>
               <div className="aerie-rail-rule" />
-              <RailServiceNav key={recent.id} s={recent} recent active={pathname === `/s/${recent.id}`} live={keptAliveIds.includes(recent.id)} />
+              <RailApp key={recent.id} {...state(recent)} recent />
             </>
           )}
         </div>
-        <RailTip label="All apps">
+        <RailTooltip name="All apps">
           <button type="button" className="aerie-shell-btn" aria-label="All apps" onClick={onApps}>
             <Icon name="apps" size={22} />
           </button>
-        </RailTip>
+        </RailTooltip>
       </div>
+      <p id="aerie-rail-help" className="sr-only">
+        Press Alt and the up or down arrow to move this app.
+      </p>
+      <p className="sr-only" role="status">
+        {announcement}
+      </p>
+      {failed && (
+        <div className="aerie-rail-error" role="alert">
+          <span>Couldn’t save the new order. Your apps are back where they were.</span>
+          <button type="button" className="aerie-shell-btn" aria-label="Dismiss" onClick={() => setFailed(false)}>
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+      )}
+      {/* Keeps the pointer events while dragging: an iframe under the pointer would swallow them. */}
+      {draggingId && <div className="aerie-drag-overlay" data-testid="drag-overlay" />}
     </nav>
   );
 }

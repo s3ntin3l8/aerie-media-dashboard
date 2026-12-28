@@ -6,6 +6,7 @@ import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { navItemsFor, type NavItem } from "@/lib/nav";
+import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { Service } from "@/lib/types";
 
@@ -15,6 +16,12 @@ export function useNavSections(): (NavItem & { badge: number })[] {
   const { requests } = useData();
   const pending = atLeast(levels, "approvals", "read") ? requests.filter((r) => r.status === "pending").length : 0;
   return navItemsFor(levels).map((item) => ({ ...item, badge: item.id === "requests" ? pending : 0 }));
+}
+
+/** The app open at `pathname`, if this person may see it. */
+export function useOpenApp(pathname: string): Service | null {
+  const id = serviceIdFromPath(pathname);
+  return useVisibleServices("bare").find((s) => s.id === id) ?? null;
 }
 
 /** The apps in the left rail: the pinned ones and the last opened one.

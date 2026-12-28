@@ -191,9 +191,9 @@ describe("getServiceAccess", () => {
 });
 
 describe("/s/[service]", () => {
-  const open = (service: string) => ServicePage({ params: Promise.resolve({ service }), searchParams: Promise.resolve({ at: "/x" }) });
+  const open = (service: string) => ServicePage({ params: Promise.resolve({ service }) });
   it("renders a visible service", async () => {
-    expect((await open("overseerr")).props).toEqual({ serviceId: "overseerr", deepPath: "/x" });
+    expect((await open("overseerr")).props).toEqual({ serviceId: "overseerr" });
   });
 
   it("answers a hidden service like one that doesn't exist", async () => {

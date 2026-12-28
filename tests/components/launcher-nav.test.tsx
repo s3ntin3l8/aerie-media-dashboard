@@ -2,9 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 
-// Tests the ServiceView back-button navigation to /status.
-// The back button arrow function body is only covered when clicked;
-// this test exists specifically to drive that coverage.
+// The way back out of a kept app that a phone shows (ServiceView's only header).
 
 const { push } = vi.hoisted(() => ({ push: vi.fn() }));
 const who = vi.hoisted(() => ({ levels: undefined as unknown }));
@@ -40,18 +38,25 @@ const svc = {
 beforeEach(() => { push.mockClear(); who.levels = ADMIN_LEVELS; });
 
 describe("ServiceView — back navigation", () => {
-  it("back button navigates to /status", () => {
+  it("draws no bar of its own on desktop", () => {
     render(<ServiceView s={svc} />);
+    expect(screen.queryByRole("button")).toBeNull();
+    expect(screen.queryByRole("heading")).toBeNull();
+    expect(screen.queryByText("https://sonarr.test")).toBeNull();
+  });
+
+  it("back button navigates to /status", () => {
+    render(<ServiceView s={svc} phone />);
     // The back button renders "<arrow_back> Services" — click it.
-    fireEvent.click(screen.getByText("Services"));
+    fireEvent.click(screen.getByRole("button", { name: "Back to Services" }));
     expect(push).toHaveBeenCalledWith("/status");
   });
 
   it("leads back to Discover for someone who can't open Services", () => {
     who.levels = DEFAULT_SECTION_LEVELS.friends;
-    render(<ServiceView s={svc} />);
-    expect(screen.queryByText("Services")).toBeNull();
-    fireEvent.click(screen.getByText("Discover"));
+    render(<ServiceView s={svc} phone />);
+    expect(screen.queryByRole("button", { name: "Back to Services" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back to Discover" }));
     expect(push).toHaveBeenCalledWith("/");
   });
 });

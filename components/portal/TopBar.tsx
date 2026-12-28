@@ -1,6 +1,7 @@
 "use client";
 // ============================================================
 // AERIE — desktop top bar: logo, sections, search, settings, account
+// While an app is open it also carries that app's name and tools.
 // ============================================================
 import React from "react";
 import Link from "next/link";
@@ -10,24 +11,32 @@ import { BrandBadge } from "@/components/brand/Brand";
 import { AccountMenu } from "@/components/portal/AccountMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
-import { useNavSections, useRailApps } from "@/components/portal/useShellNav";
-import { SETTINGS_ITEM } from "@/lib/nav";
+import { AppTools } from "@/components/portal/AppTools";
+import { NowPlayingChip } from "@/components/views/NowPlayingChip";
+import { useNavSections, useOpenApp, useRailApps } from "@/components/portal/useShellNav";
+import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
 
 export function TopBar({ onApps }: { onApps: () => void }) {
   const pathname = usePathname();
-  const { role, setPaletteOpen } = usePortal();
-  const { services } = useData();
+  const { role, setPaletteOpen, levels } = usePortal();
+  const { services, nowPlaying = [] } = useData();
+  const app = useOpenApp(pathname);
+  // Live sessions of the open app (matched on the now-playing source id, e.g. "jellyfin").
+  const sessions = app ? nowPlaying.filter((np) => np.src === app.id) : [];
   const sections = useNavSections();
   const { hasRail } = useRailApps();
   const down = services.filter((s) => s.status === "down").length;
   const onSettings = SETTINGS_ITEM.isActive(pathname);
 
   return (
-    <header className="aerie-top-bar">
-      <Link href="/" className="aerie-logo">
-        <BrandBadge />
-        <span>Aerie</span>
-      </Link>
+    <header className="aerie-top-bar" data-app={app ? "" : undefined}>
+      <div className="aerie-top-start">
+        <Link href="/" className="aerie-logo" aria-label={app ? "Aerie home" : undefined}>
+          <BrandBadge />
+          {!app && <span>Aerie</span>}
+        </Link>
+        {app && <AppTools s={app} />}
+      </div>
       <nav aria-label="Primary" className="aerie-top-nav">
         {sections.map((item) => (
           <Link key={item.id} href={item.href} aria-current={item.isActive(pathname) ? "page" : undefined}>
@@ -42,6 +51,11 @@ export function TopBar({ onApps }: { onApps: () => void }) {
         ))}
       </nav>
       <div className="aerie-top-actions">
+        {sessions.length > 0 && (
+          <span className="aerie-top-playing">
+            <NowPlayingChip sessions={sessions} accent={app?.id === "plex" ? "var(--originator-third-party)" : "var(--primary)"} linked={canOpen("/streams", levels)} />
+          </span>
+        )}
         {!hasRail && (
           <button type="button" className="aerie-shell-btn" aria-label="Apps" title="All apps" onClick={onApps}>
             <Icon name="apps" size={22} />

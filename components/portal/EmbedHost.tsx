@@ -68,7 +68,7 @@ export function EmbedHost({ phone = false }: { phone?: boolean }) {
               flexDirection: "column",
             }}
           >
-            <ServiceView s={s} deepPath={id === activeId ? deepPath : undefined} />
+            <ServiceView s={s} deepPath={id === activeId ? deepPath : undefined} phone={phone} />
           </div>
         );
       })}
