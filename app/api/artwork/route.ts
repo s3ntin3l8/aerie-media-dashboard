@@ -97,10 +97,10 @@ function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: s
       // ABS now-playing only requests "poster" kind (tracks have no backdrop).
       return `${base}/api/items/${encodeURIComponent(ref)}/cover?token=${encodeURIComponent(apiKey)}`;
     case "overseerr":
-      // ref is a TMDB poster_path (e.g. "/b8VtW6I.jpg"); proxy through to avoid
-      // exposing the TMDB CDN directly and to apply our cache headers.
+      // ref is a TMDB poster_path or backdrop_path (e.g. "/b8VtW6I.jpg"); proxy through to
+      // avoid exposing the TMDB CDN directly and to apply our cache headers.
       if (!isPlainPath(ref)) return null;
-      return `https://image.tmdb.org/t/p/w342${ref}`;
+      return `https://image.tmdb.org/t/p/${kind === "backdrop" ? "w1280" : "w342"}${ref}`;
     case "sonarr":
     case "radarr": {
       // /MediaCover/ belongs to their web UI and needs a browser sign-in; the same files are

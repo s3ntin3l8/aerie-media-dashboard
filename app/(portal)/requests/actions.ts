@@ -4,18 +4,18 @@
 // Real Overseerr create/approve/decline when configured; no-ops in
 // dev/mock so the modal flows still resolve.
 // ============================================================
-import { eq } from "drizzle-orm";
-import { db, schema } from "@/lib/db/client";
-import { ensureDb } from "@/lib/db/bootstrap";
+import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { requireSection } from "@/lib/auth/permissions";
 import { discoverForMember } from "@/lib/data/discover";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import type { Level, Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
-import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUsers, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrWatchlist, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, matchOverseerrUserId, bustCache } from "@/lib/integrations/clients";
+import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, RequestStatus, SeasonQuality } from "@/lib/types";
+
+const DISCOVER_CACHES = ["trending", "popularMovies", "popularTv"].map((k) => `overseerr:discover:${k}`);
 
 async function overseerrOn(): Promise<boolean> {
   return (await getServiceSecret("overseerr")) != null;
@@ -28,35 +28,6 @@ async function permitted(section: Section, level: Level): Promise<AppUser | null
   } catch (e) {
     if (e instanceof Error && e.message === "forbidden") return null;
     throw e;
-  }
-}
-
-/** Look up the explicit accountLinks override for a portal user (manual link wins). Throws if unreadable. */
-async function linkedOverseerrUserId(portalUserId: string): Promise<number | undefined> {
-  await ensureDb();
-  const rows = await db.select({ id: schema.accountLinks.overseerrUserId }).from(schema.accountLinks).where(eq(schema.accountLinks.portalUserId, portalUserId)).limit(1);
-  const v = rows[0]?.id;
-  return v ? Number(v) : undefined;
-}
-
-/**
- * Resolve a portal user to an Overseerr user id for attribution:
- * explicit accountLinks override first, else match by email (case-insensitive).
- * `failed` means a read went wrong, so a missing id doesn't prove there is no account, and an
- * e-mail match may be standing in for a link that couldn't be read.
- */
-async function resolveOverseerrUserId(user: AppUser): Promise<{ id?: number; failed: boolean }> {
-  let failed = false;
-  try {
-    const override = await linkedOverseerrUserId(user.id);
-    if (override) return { id: override, failed };
-  } catch {
-    failed = true;
-  }
-  try {
-    return { id: matchOverseerrUserId(await overseerrUsers(), user.email), failed };
-  } catch {
-    return { failed: true };
   }
 }
 
@@ -153,6 +124,9 @@ export async function submitRequest(pick: DiscoverItem, seasons: number[], quali
     const autoApproved = created.status === 2;
     bustCache("overseerr:requests");
     bustCache("overseerr:requestCounts");
+    // The feeds and this person's watchlist carry the title's state: read them again.
+    for (const key of DISCOVER_CACHES) bustCache(key);
+    if (userId) bustCache(watchlistCacheKey(userId));
     return {
       ok: true,
       autoApproved,
@@ -288,11 +262,4 @@ export async function resolveDiscoverItem(hint: { kind: MediaKind; tmdbId?: numb
   } catch {
     return null;
   }
-}
-
-/** The Plex watchlist for the request modal. It is the administrator's own, so admins only. */
-export async function getWatchlist(): Promise<DiscoverItem[]> {
-  const user = await permitted("requests", "read");
-  if (user?.role !== "admin" || !(await overseerrOn())) return [];
-  return overseerrWatchlist().catch(() => []);
 }

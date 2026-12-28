@@ -82,7 +82,7 @@ function snapshot(): Snapshot {
       ...(src === "audiobookshelf" ? { product: "Listening app" } : {}),
     })) as never,
     requests: [{ ...item("overseerr"), id: "os-1", user: "1", requesterAvatar: art("tautulli") }] as never,
-    discover: { trending: [item("overseerr")] as never, popularMovies: [], popularTv: [], upcomingMovies: [], watchlist: [] },
+    discover: { trending: [item("overseerr")] as never, popularMovies: [], popularTv: [], upcomingMovies: [] },
     library: [{ id: "listenarr-audiobooks", source: "listenarr", label: "Audiobooks", delta: "in Listenarr" }] as never,
     libraryAll: [{ id: "movies", source: "tautulli", label: "Movies", delta: "" }, { id: "ll-ebooks", source: "lazylibrarian", label: "eBooks", delta: "" }] as never,
     recent: [{ id: "ra-0", source: "tautulli", art: art("tautulli") }] as never,

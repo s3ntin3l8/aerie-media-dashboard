@@ -17,9 +17,15 @@
   "workers": 6,
   "scenes": [
     {
-      "name": "home",
+      "name": "discover",
       "path": "/",
       "tags": ["presentation", "check", "audit"],
+      "settle": "text=Your watchlist"
+    },
+    {
+      "name": "dashboard",
+      "path": "/dashboard",
+      "tags": ["check", "audit"],
       "settle": "text=Brightwater Station"
     },
     {
@@ -47,7 +53,7 @@
       "path": "/",
       "tags": ["presentation"],
       "stills": false,
-      "settle": "text=Brightwater Station",
+      "settle": "text=Your watchlist",
       "loop": { "tailSec": 0.5 },
       "steps": [{ "wait": 4000 }, { "wait": 4000 }]
     },
@@ -88,7 +94,7 @@
       "name": "palette",
       "path": "/",
       "tags": ["audit"],
-      "settle": "text=Brightwater Station",
+      "settle": "text=Your watchlist",
       "steps": [{ "press": "Control+k" }, { "wait": 600 }]
     }
   ]

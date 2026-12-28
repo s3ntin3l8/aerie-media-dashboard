@@ -37,7 +37,7 @@ function StateBadge({ state }: { state: RequestStatus | null }) {
   return <Pill tone={RQ_TONE[state]}>{RQ_LABEL[state]}</Pill>;
 }
 
-function DiscoverStep({ me, q, setQ, onPick }: { me: User | undefined; q: string; setQ: (v: string) => void; onPick: (d: DiscoverItem) => void }) {
+function DiscoverStep({ me, q, setQ, onPick, mayRequest }: { me: User | undefined; mayRequest: boolean; q: string; setQ: (v: string) => void; onPick: (d: DiscoverItem) => void }) {
   const inputRef = useRef<HTMLInputElement>(null);
   useEffect(() => {
     setTimeout(() => inputRef.current?.focus(), 40);
@@ -128,7 +128,7 @@ function DiscoverStep({ me, q, setQ, onPick }: { me: User | undefined; q: string
                     </span>
                   </div>
                 </div>
-                {d.state ? <StateBadge state={d.state} /> : <Icon name="add_circle" size={20} color={itemAtQuota ? "var(--on-surface-variant)" : REQ_C} />}
+                {d.partial ? <Pill tone="originator-court">Partly available</Pill> : d.state ? <StateBadge state={d.state} /> : mayRequest && <Icon name="add_circle" size={20} color={itemAtQuota ? "var(--on-surface-variant)" : REQ_C} />}
               </button>
             );
           })
@@ -427,6 +427,8 @@ export function RequestModal({
   const me = users.find((u) => u.id === user.id) ?? users[0];
   // Without `approvals` write a review is only a look at the request.
   const canApprove = atLeast(levels, "approvals", "write");
+  // The server refuses a request without `requests` write; don't offer one.
+  const mayRequest = atLeast(levels, "requests", "write");
   const review = mode === "review" && canApprove;
   const detail = mode === "detail" || (mode === "review" && !canApprove);
   // "Back to results" only makes sense when the confirm step was reached via the
@@ -438,7 +440,7 @@ export function RequestModal({
   const openServiceInApp = (svc: string, at?: string) =>
     router.push(at ? `/s/${svc}?at=${encodeURIComponent(at)}` : `/s/${svc}`);
 
-  const [q, setQ] = useState("");
+  const [q, setQ] = useState(initialQuery ?? "");
   const [pick, setPick] = useState<DiscoverItem | null>(null);
   const [quality, setQuality] = useState("default");
   const [qualityProfiles, setQualityProfiles] = useState<QualityProfile[]>(QUALITY_PROFILES);
@@ -550,7 +552,7 @@ export function RequestModal({
         Close
       </button>
     );
-  } else if (!review && pick && !submitted) {
+  } else if (!review && pick && !submitted && mayRequest) {
     const qp = qualityProfiles.find((p) => p.id === quality) ?? qualityProfiles[0];
     const seasonCount = Object.keys(seasons).filter((k) => seasons[Number(k)]).length;
     const noSeasons = pick.kind === "series" && seasonCount === 0;
@@ -571,6 +573,17 @@ export function RequestModal({
         )}
         <button onClick={submitRequest} disabled={noSeasons || submitting} className="btn btn-primary btn-sm">
           <Icon name="send" size={15} /> {submitting ? "Submitting…" : "Submit request"}
+        </button>
+      </>
+    );
+  } else if (mode === "request" && pick && !mayRequest && fromSearch) {
+    footer = (
+      <>
+        <button onClick={() => setPick(null)} className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }}>
+          Back
+        </button>
+        <button onClick={onClose} className="btn btn-primary btn-sm">
+          Close
         </button>
       </>
     );
@@ -639,12 +652,12 @@ export function RequestModal({
     failed: { title: "Request failed", sub: "This request failed to process." },
   };
   const reqHeader = (!review && !detail && pick?.state && REQUEST_HEADER[pick.state]) || null;
-  const title = review ? "Review request" : detail ? "Request details" : reqHeader?.title ?? "Request media";
+  const title = review ? "Review request" : detail ? "Request details" : reqHeader?.title ?? (mayRequest ? "Request media" : pick ? "Details" : "Search");
   const sub = review
     ? (request && reviewSubMap[request.status]) ?? "Approve or decline — the member is notified."
     : detail
     ? (request && reviewSubMap[request.status]) ?? "Open it in a service, or watch when it's ready."
-    : reqHeader?.sub ?? "Search the catalog and send it to the request queue.";
+    : reqHeader?.sub ?? (mayRequest ? "Search the catalog and send it to the request queue." : "See if it’s already here.");
 
   return (
     <ModalShell open={open} onClose={onClose} accent={REQ_C} icon="playlist_add" title={title} sub={sub} footer={footer} width={review || detail ? 560 : 600}>
@@ -717,12 +730,12 @@ export function RequestModal({
               }
             />
           )
-        ) : pick && pick.state ? (
+        ) : pick && (pick.state || !mayRequest) ? (
           <InfoStep pick={pick} serviceLinks={serviceLinksNode} />
         ) : pick ? (
           <ConfirmStep pick={pick} quality={quality} setQuality={setQuality} seasons={seasons} setSeasons={setSeasons} onBack={() => setPick(null)} onProfilesLoad={setQualityProfiles} preloadedProfiles={pick.kind === "series" ? tvProfiles : movieProfiles} serviceLinks={serviceLinksNode} fromSearch={fromSearch} />
         ) : (
-          <DiscoverStep me={me} q={q} setQ={setQ} onPick={choosePick} />
+          <DiscoverStep mayRequest={mayRequest} me={me} q={q} setQ={setQ} onPick={choosePick} />
         )
       )}
     </ModalShell>

@@ -44,7 +44,7 @@ const SNAP = {
   agregarr: { activeCollections: 2, collections: 2, needingSync: 0, running: false, progress: 0, currentStage: "", lastSyncAt: null, nextSyncAt: null, error: false },
   bazarrWanted: { episodes: 1, movies: 2 },
   qbittorrent: { dlSpeed: 1, upSpeed: 1, downloading: 1, seeding: 2, torrents: 3 },
-  discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [], watchlist: [] },
+  discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
   metricsBySource: { prometheus: m, beszel: null },
   metrics: m,
   metricsSource: "prometheus",

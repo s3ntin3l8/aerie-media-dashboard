@@ -79,7 +79,6 @@ const full = emptySnapshot({
   portainerConfigured: true,
   discover: {
     trending: [title("t")] as never, popularMovies: [], popularTv: [], upcomingMovies: [],
-    watchlist: [title("admin-watchlist")] as never,
   },
   users: [{ id: "u", name: "Sam Other", email: "sam@x" }] as never,
 });
@@ -103,7 +102,7 @@ beforeEach(() => {
 });
 
 /** Names, addresses and IPs of other people, and admin-only details. */
-const OTHERS = /Sam Other|sam@x|ghost@x|203\.0\.113\.7|Townsville|radarr\.lan|admin-watchlist|10\.9\.9\.9|box-secret/;
+const OTHERS = /Sam Other|sam@x|ghost@x|203\.0\.113\.7|Townsville|radarr\.lan|10\.9\.9\.9|box-secret/;
 
 type Row = [string, Section, Level, (s: Snapshot) => unknown, (s: Snapshot) => unknown];
 /** name, section, level needed, what arrives with it, what arrives without it */
@@ -143,7 +142,7 @@ describe.each([["GET /api/snapshot", fromRoute], ["the portal layout", fromLayou
   it("never sends a requester's e-mail address to a non-admin, at any level", async () => {
     state.levels = { requests: "write", approvals: "write", library: "write", downloads: "write", streams: "write", system: "write" };
     const json = JSON.stringify(await send());
-    expect(json).not.toMatch(/sam@x|ghost@x|radarr\.lan|admin-watchlist/);
+    expect(json).not.toMatch(/sam@x|ghost@x|radarr\.lan/);
     expect(json).not.toContain("requesterEmail");
   });
 

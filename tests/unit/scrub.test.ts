@@ -193,7 +193,7 @@ describe("scrubForMember", () => {
 
   it("keeps discover, and requestCounts only with `approvals` read", () => {
     const s = makeSnapshot({
-      discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [], watchlist: [] },
+      discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
       requestCounts: { total: 5, pending: 1, approved: 2, processing: 1, failed: 0, available: 1 },
     });
     const scrubbed = scrubForMember(s, member, all);

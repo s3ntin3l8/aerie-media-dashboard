@@ -7,7 +7,7 @@ import { IntegrationError, type HttpOpts } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { cached, bustCache } from "./cache";
 import { fmtPercent } from "@/lib/format";
-import type { QueueItem, StorageMount, HealthIssue, UpcomingItem, DownloadEvent, FileInfo, SeasonQuality } from "@/lib/types";
+import type { QueueItem, StorageMount, HealthIssue, UpcomingItem, DownloadEvent, FileInfo, SeasonQuality, EpisodeCount } from "@/lib/types";
 
 /** GET a Sonarr/Radarr v3 endpoint with the service's X-Api-Key. The shape shared by every *arr
  *  reader — serviceClient + afetchJson, labelled by serviceId for error attribution. */
@@ -264,6 +264,26 @@ export async function sonarrSeriesMeta(seriesId: number): Promise<{ monitored?: 
       timeoutMs: 8000,
     });
     return { monitored: s.monitored, hasFile: (s.statistics?.episodeFileCount ?? 0) > 0, genres: s.genres?.length ? s.genres : undefined, studio: s.network || undefined };
+  });
+}
+
+/** Episodes present and in total for every Sonarr series, specials left out; keyed by series id. */
+export async function sonarrEpisodeCounts(): Promise<Map<number, EpisodeCount>> {
+  return cached("sonarr:episodecounts", 10 * 60 * 1000, async () => {
+    type S = { id: number; seasons?: { seasonNumber: number; statistics?: { episodeFileCount?: number; totalEpisodeCount?: number } }[] };
+    const series = await arrGet<S[]>("sonarr", `/api/v3/series`, 10000);
+    const out = new Map<number, EpisodeCount>();
+    for (const s of series) {
+      let have = 0;
+      let total = 0;
+      for (const season of s.seasons ?? []) {
+        if (season.seasonNumber === 0) continue;
+        have += season.statistics?.episodeFileCount ?? 0;
+        total += season.statistics?.totalEpisodeCount ?? 0;
+      }
+      out.set(s.id, { have, total });
+    }
+    return out;
   });
 }
 

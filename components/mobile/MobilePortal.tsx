@@ -1,7 +1,7 @@
 "use client";
 // ============================================================
 // AERIE — the pages that still have their own phone screen
-// Everything else renders its normal route `children`, so a new page
+// Everything else (the start page too) renders its normal route `children`, so a new page
 // needs no entry here. It stays in the tree on desktop too (passing
 // `children` straight through), so crossing the breakpoint doesn't
 // remount a page that has no phone screen.
@@ -20,7 +20,8 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
   if (!phone) return <>{children}</>;
 
   switch (pathname) {
-    case "/":
+    // Admins only: MobileShell answers everyone else with the not-found page.
+    case "/dashboard":
       return <MobileDashboard />;
     case "/streams":
       return <MobileStreams />;

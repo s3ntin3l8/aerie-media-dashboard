@@ -35,11 +35,14 @@ export { jellyfinNowPlaying, jellyfinLibraries, jellyfinRecentlyAdded } from "./
 export { audiobookshelfNowPlaying } from "./clients/audiobookshelf";
 
 // — *arr (Sonarr / Radarr) —
-export { arrQueue, arrDiskSpace, arrHealth, arrCalendar, arrHistory, radarrMovieMeta, sonarrSeriesMeta, sonarrSeasonQuality, arrMovieIndexes, arrQualityProfileMap } from "./clients/arr";
+export { arrQueue, arrDiskSpace, arrHealth, arrCalendar, arrHistory, radarrMovieMeta, sonarrSeriesMeta, sonarrSeasonQuality, sonarrEpisodeCounts, arrMovieIndexes, arrQualityProfileMap } from "./clients/arr";
 
 // — Overseerr —
 export type { OverseerrRequestDetails, OverseerrUser, OverseerrQuotaSettings, RequestCounts } from "./clients/overseerr";
-export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrMediaByTmdb, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrRequestCounts, overseerrWatchlist, overseerrCreateRequest, overseerrReview, overseerrComment, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
+export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrMediaByTmdb, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrRequestCounts, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrComment, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
+
+// — Recently added, for the start page —
+export { tautulliAddedSince, jellyfinAddedSince } from "./clients/recent";
 
 // — Download clients (NZBGet + qBittorrent) —
 export { nzbgetQueue, nzbgetStatus, qbittorrentQueue, qbittorrentStats, splitQbitCreds } from "./clients/download";

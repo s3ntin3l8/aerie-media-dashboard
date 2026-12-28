@@ -391,8 +391,8 @@ export const WIDGET_CATALOG: Record<string, CatalogEntry> = {
     render: (c, s) => <DiscoverFeedPanel fill feed="upcomingMovies" onRequest={c.onRequest} limit={s.limit != null ? Number(s.limit) : undefined} title={s.title as string | undefined} />,
   },
   watchlist: {
-    type: "watchlist", name: "Plex Watchlist", icon: "bookmarks", accent: "var(--primary)", group: "Requests",
-    desc: "Titles from the Plex watchlist — click to request anything not already available.",
+    type: "watchlist", name: "Your Watchlist", icon: "bookmarks", accent: "var(--primary)", group: "Requests",
+    desc: "Titles from your own watchlist — click to request anything not already available.",
     defaultW: 6, defaultH: 6, minW: 4, minH: 6, maxW: 12, maxH: 10,
     snapH: (h) => posterSnapH(h, 6),
     settings: [

@@ -29,7 +29,7 @@ import { canOpen } from "@/lib/nav";
 export function MobileShell({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { levels } = usePortal();
+  const { levels, role } = usePortal();
   const apps = useAppsSheet(pathname, isMobile);
 
   // An open app takes the whole phone screen below its slim bar.
@@ -37,7 +37,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   const phoneApp = isMobile ? app : null;
   // The server already guards direct links. This makes the screens a phone renders itself,
   // and an admin's preview as a member, answer the same way.
-  const allowed = canOpen(pathname, levels);
+  const allowed = canOpen(pathname, levels, role);
 
   return (
     <div className="aerie-shell">

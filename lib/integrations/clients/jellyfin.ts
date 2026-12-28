@@ -197,33 +197,39 @@ export async function jellyfinLibraries(): Promise<LibraryStat[]> {
 }
 
 // ── Jellyfin — recently added (cached) ─────────────────────
-interface JellyfinItem {
+export interface JellyfinItem {
   Id: string;
   Name: string;
   Type: string;
   ProductionYear?: number;
   SeriesName?: string;
   SeriesId?: string;
+  DateCreated?: string;
+}
+
+export function jellyfinRecentItem(it: JellyfinItem): RecentItem {
+  const kind: MediaKind = it.Type === "Episode" ? "series" : it.Type === "Audio" ? "track" : "movie";
+  const ref = kind === "series" && it.SeriesId ? it.SeriesId : it.Id;
+  return {
+    id: `jf-${it.Id}`,
+    title: kind === "series" ? it.SeriesName || it.Name : it.Name,
+    kind,
+    year: it.ProductionYear ?? 0,
+    cat: "stream",
+    art: ref ? `/api/artwork?svc=jellyfin&ref=${encodeURIComponent(ref)}` : undefined,
+    added: it.DateCreated,
+    grain: kind === "series" ? "episode" : undefined,
+    grandparentRatingKey: it.SeriesId,
+  };
 }
 
 export async function jellyfinRecentlyAdded(count = 6): Promise<RecentItem[]> {
   return cached("jellyfin:recent", 3 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("jellyfin");
     const data = await afetchJson<{ Items?: JellyfinItem[] }>(
-      `${baseUrl}/Items?SortBy=DateCreated&SortOrder=Descending&Recursive=true&Limit=${count}&IncludeItemTypes=Movie,Episode,Audio&Fields=ProductionYear`,
+      `${baseUrl}/Items?SortBy=DateCreated&SortOrder=Descending&Recursive=true&Limit=${count}&IncludeItemTypes=Movie,Episode,Audio&Fields=ProductionYear,DateCreated`,
       { service: "jellyfin", headers: { Authorization: `MediaBrowser Token="${apiKey}"` } },
     );
-    return (data.Items ?? []).map((it) => {
-      const kind: MediaKind = it.Type === "Episode" ? "series" : it.Type === "Audio" ? "track" : "movie";
-      const ref = kind === "series" && it.SeriesId ? it.SeriesId : it.Id;
-      return {
-        id: `jf-${it.Id}`,
-        title: kind === "series" ? it.SeriesName || it.Name : it.Name,
-        kind,
-        year: it.ProductionYear ?? 0,
-        cat: "stream" as const,
-        art: ref ? `/api/artwork?svc=jellyfin&ref=${encodeURIComponent(ref)}` : undefined,
-      };
-    });
+    return (data.Items ?? []).map(jellyfinRecentItem);
   });
 }

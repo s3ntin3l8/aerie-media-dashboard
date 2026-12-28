@@ -27,6 +27,8 @@ interface EnrichedDetails {
   jellyfinItemId?: string;
   serviceUrl?: string;
   arrId?: number;
+  partial?: boolean;
+  backdropPath?: string;
 }
 const enrichCache = new Map<string, EnrichedDetails>();
 const ENRICH_TTL = 60 * 60 * 1000;
@@ -79,6 +81,8 @@ async function enrichMedia(afetchJson: ServiceClient["json"], baseUrl: string, a
         overview: details.overview || undefined,
         cachedAt: Date.now(),
         state: mediaStatusToState(mi?.status),
+        partial: type === "tv" && mi?.status === PARTIALLY_AVAILABLE,
+        backdropPath: details.backdropPath ?? undefined,
         plexUrl: mi?.mediaUrl ?? mi?.plexUrl,
         jellyfinItemId: mi?.jellyfinMediaId,
         serviceUrl: mi?.serviceUrl,
@@ -224,6 +228,7 @@ interface OverseerrMediaDetails {
   title?: string;       // movies
   name?: string;        // tv shows
   posterPath?: string;
+  backdropPath?: string;
   releaseDate?: string;  // movies
   firstAirDate?: string; // tv shows
   overview?: string;
@@ -240,8 +245,11 @@ interface OverseerrSearchResult {
   voteAverage?: number;
   overview?: string;
   posterPath?: string;
+  backdropPath?: string;
   mediaInfo?: { status?: number; mediaUrl?: string; plexUrl?: string; jellyfinMediaId?: string; ratingKey?: string; serviceUrl?: string; externalServiceId?: number };
 }
+
+const PARTIALLY_AVAILABLE = 4;
 
 // Overseerr MediaStatus → our request state.
 function mediaStatusToState(status?: number): RequestStatus | null {
@@ -251,9 +259,14 @@ function mediaStatusToState(status?: number): RequestStatus | null {
   return null;
 }
 
+const backdropUrl = (path: string) => `/api/artwork?svc=overseerr&kind=backdrop&ref=${encodeURIComponent(path)}`;
+
 function mapDiscoverResult(r: OverseerrSearchResult): DiscoverItem {
   const date = r.releaseDate || r.firstAirDate || "";
+  const partial = r.mediaType === "tv" && r.mediaInfo?.status === PARTIALLY_AVAILABLE;
   return {
+    ...(partial ? { partial } : {}),
+    ...(r.backdropPath ? { backdrop: backdropUrl(r.backdropPath) } : {}),
     id: String(r.id),
     title: r.title || r.name || `#${r.id}`,
     kind: r.mediaType === "tv" ? "series" : "movie",
@@ -338,6 +351,7 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
         const pid = r.profileId ?? (r.type === "movie" && r.media?.tmdbId ? profileIndex.get(r.media.tmdbId) : undefined);
         return pid != null ? (map[pid] ?? `Profile ${pid}`) : undefined;
       })(),
+      ...(r.type === "tv" && r.media?.status === PARTIALLY_AVAILABLE ? { partial: true } : {}),
       mediaOverseerrId: r.media?.id,
       tmdbId: r.media?.tmdbId,
       plexUrl: r.media?.mediaUrl ?? r.media?.plexUrl,
@@ -464,12 +478,18 @@ export async function overseerrRequestCounts(): Promise<RequestCounts> {
 }
 
 // ── Overseerr — Plex watchlist ────────────────────────────────
-export async function overseerrWatchlist(): Promise<DiscoverItem[]> {
-  return cached("overseerr:watchlist", 5 * 60 * 1000, async () => {
+// Read as the person (X-API-User): a bare API key would answer with the administrator's list, so
+// there is no way to call this without saying whose. Cached per person.
+export const watchlistCacheKey = (userId: number) => `overseerr:watchlist:${userId}`;
+
+export async function overseerrWatchlist(userId: number): Promise<DiscoverItem[]> {
+  // An empty header would be ignored by Overseerr, which then answers for the administrator.
+  if (!Number.isInteger(userId) || userId <= 0) return [];
+  return cached(watchlistCacheKey(userId), 5 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
     const data = await afetchJson<{ results: (OverseerrSearchResult & { tmdbId?: number })[] }>(
       `${baseUrl}/api/v1/discover/watchlist?page=1`,
-      { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: 8000 },
+      { service: "overseerr", headers: { "X-Api-Key": apiKey, "X-API-User": String(userId) }, timeoutMs: 8000 },
     );
     const raw = (data.results ?? [])
       .filter((r) => r.mediaType === "movie" || r.mediaType === "tv")
@@ -489,6 +509,8 @@ export async function overseerrWatchlist(): Promise<DiscoverItem[]> {
         art: base.art ?? (enriched.posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(enriched.posterPath)}` : undefined),
         // status + deep-link ids resolved from the per-title detail (watchlist lacks them)
         state: base.state ?? enriched.state ?? null,
+        ...(base.partial || enriched.partial ? { partial: true } : {}),
+        backdrop: base.backdrop ?? (enriched.backdropPath ? backdropUrl(enriched.backdropPath) : undefined),
         plexUrl: base.plexUrl ?? enriched.plexUrl,
         jellyfinItemId: base.jellyfinItemId ?? enriched.jellyfinItemId,
         serviceUrl: base.serviceUrl ?? enriched.serviceUrl,

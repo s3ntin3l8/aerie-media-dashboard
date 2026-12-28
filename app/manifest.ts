@@ -28,9 +28,9 @@ export default function manifest(): MetadataRoute.Manifest {
     // (`make screenshots`, which copies them from docs/screenshots), so they only ever show fake data. Served from public/ and
     // exempted in proxy.ts via the /pwa/ prefix.
     screenshots: [
-      { src: "/pwa/screenshots/home-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "Home: live streams, requests and service health" },
+      { src: "/pwa/screenshots/discover-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "Discover: search, your requests and what is new" },
       { src: "/pwa/screenshots/status-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "Status: every service at a glance" },
-      { src: "/pwa/screenshots/home-dark-mobile.png", type: "image/png", sizes: "780x1688", form_factor: "narrow", label: "Home on mobile" },
+      { src: "/pwa/screenshots/discover-dark-mobile.png", type: "image/png", sizes: "780x1688", form_factor: "narrow", label: "Discover on mobile" },
       { src: "/pwa/screenshots/streams-dark-mobile.png", type: "image/png", sizes: "780x1688", form_factor: "narrow", label: "Streams on mobile" },
     ],
     // Long-press / right-click shortcuts on the installed icon. Targets are
