@@ -3,7 +3,7 @@
 // AERIE — Admin area (services · members · visibility)
 // ============================================================
 import React, { useRef, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import type { Service } from "@/lib/types";
 import { useData, useRefresh, usePatchData } from "@/components/portal/DataProvider";
 import { setVisibility, upsertService, setServiceSecret, mergeServiceForwardAuth, clearServiceForwardAuth, deleteService, serviceExists, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
@@ -17,6 +17,7 @@ import { AdminMembers } from "@/components/views/admin/AdminMembers";
 import { AdminVisibility } from "@/components/views/admin/AdminVisibility";
 import { AdminPlex } from "@/components/views/admin/AdminPlex";
 import { AdminOperations } from "@/components/views/admin/AdminOperations";
+import { AdminPermissions } from "@/components/views/admin/AdminPermissions";
 
 // Optimistic (non-secret) forward-auth config for the local snapshot after a save, mirroring what
 // the server stores. "remove" clears it; an unset method keeps the prior value (server keeps it too).
@@ -34,6 +35,7 @@ const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 const isIconName = (s: string) => /^[a-z_]+$/.test(s);
+const TAB_IDS = ["services", "members", "visibility", "permissions", "plex", "operations"];
 
 export function Admin() {
   const router = useRouter();
@@ -41,7 +43,10 @@ export function Admin() {
   const refresh = useRefresh();
   const patchData = usePatchData();
   const isMobile = useIsMobile();
-  const [tab, setTab] = useState("services");
+  // `/admin?tab=<id>` opens that tab; an unknown id opens the first one. Read here, not in the
+  // page, because the phone shell renders this view itself.
+  const wanted = useSearchParams()?.get("tab");
+  const [tab, setTab] = useState(() => (wanted && TAB_IDS.includes(wanted) ? wanted : "services"));
   const [svcModal, setSvcModal] = useState<{ mode: "add" | "edit"; service?: Service; prefill?: Partial<ServiceForm> } | null>(null);
   // The id auto-saved by "Test connection" in add mode — lets a subsequent save/test of the
   // same id reconcile idempotently instead of tripping the duplicate-id guard.
@@ -53,6 +58,7 @@ export function Admin() {
     ["services", "Services & Secrets", "Services", "dns"],
     ["members", "Members", "Members", "group"],
     ["visibility", "Visibility", "Visibility", "visibility"],
+    ["permissions", "Permissions", "Permissions", "lock"],
     ...(plexConfigured ? ([["plex", "Plex Maintenance", "Plex", "smart_display"]] as [string, string, string, string][]) : []),
     ["operations", "Operations", "Operations", "history"],
   ];
@@ -223,6 +229,7 @@ export function Admin() {
               borderBottom: "2px solid " + (tab === id ? "var(--primary)" : "transparent"),
               marginBottom: -1,
               whiteSpace: "nowrap",
+              minHeight: isMobile ? 44 : undefined,
             }}
           >
             <Icon name={icon} size={16} />
@@ -235,6 +242,7 @@ export function Admin() {
           {tab === "services" && <AdminServices isMobile={isMobile} onOpenService={openService} onEdit={(s) => setSvcModal({ mode: "edit", service: s })} onAddDiscovered={(prefill) => { lastAutoSavedId.current = null; setSvcModal({ mode: "add", prefill }); }} />}
           {tab === "members" && <AdminMembers isMobile={isMobile} />}
           {tab === "visibility" && <AdminVisibility isMobile={isMobile} />}
+          {tab === "permissions" && <AdminPermissions isMobile={isMobile} />}
           {tab === "plex" && <AdminPlex isMobile={isMobile} flash={flash} />}
           {tab === "operations" && <AdminOperations isMobile={isMobile} />}
         </div>

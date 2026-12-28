@@ -4,6 +4,7 @@ import React from "react";
 
 // Hoisted holders the vi.mock factories can read.
 const mobile = vi.hoisted(() => ({ value: false }));
+const query = vi.hoisted(() => ({ value: "" }));
 const actions = vi.hoisted(() => ({
   setVisibility: vi.fn(),
   upsertService: vi.fn(),
@@ -19,6 +20,8 @@ const actions = vi.hoisted(() => ({
 }));
 
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
+vi.mock("@/app/(portal)/admin/permission-actions", () => ({ getPermissions: vi.fn(async () => ({ adminGroup: { name: "admins", label: "Admins" }, groups: [], fallbackGroup: null })), setSectionLevel: vi.fn(), addGroup: vi.fn(), removeGroup: vi.fn(), setFallbackGroup: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams(query.value) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
 vi.mock("@/app/(portal)/admin/plex-actions", () => ({ getPlexPanelData: vi.fn(async () => ({ configured: false, hasToken: false, sections: [], tasks: [] })), scanSectionAction: vi.fn(), analyzeSectionAction: vi.fn(), emptyTrashAction: vi.fn(), cleanBundlesAction: vi.fn(), optimizeDbAction: vi.fn(), runButlerTaskAction: vi.fn() }));
@@ -276,5 +279,21 @@ describe("Admin — mobile service card icon-only action buttons", () => {
     expect(screen.getByTitle("Pin to rail")).toBeInTheDocument();
     expect(screen.getByTitle("Open")).toBeInTheDocument();
     expect(screen.getByTitle("Edit")).toBeInTheDocument();
+  });
+});
+
+describe("Admin — Permissions tab", () => {
+  beforeEach(() => seedData([alpha]));
+
+  it("opens from ?tab= and from its tab button, ignoring an unknown id", async () => {
+    query.value = "tab=permissions";
+    const { unmount } = render(<Admin />);
+    expect(await screen.findByRole("heading", { name: "Who can do what" })).toBeTruthy();
+    unmount();
+    query.value = "tab=bogus";
+    render(<Admin />);
+    expect(screen.queryByRole("heading", { name: "Who can do what" })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: /Permissions/ }));
+    expect(await screen.findByRole("heading", { name: "Who can do what" })).toBeTruthy();
   });
 });
