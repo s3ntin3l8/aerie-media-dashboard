@@ -16,6 +16,16 @@ name: Hermes (review)
 # PRs. `on-demand-review` is NOT excluded, so a human can still ask Hermes for a
 # second opinion on a Task Master PR via `@s3ntin3l8-hermes Review`.
 #
+# `auto-review` covers dependabot PRs too: a bump can change runtime behaviour
+# without saying so. A dependabot-authored run only sees the *Dependabot* secret
+# store, so HERMES_APP_ID, HERMES_APP_PRIVATE_KEY and HERMES_API_KEY must also be
+# set under Settings -> Secrets and variables -> Dependabot; without them the
+# reusable workflow skips green with a notice. Every workflow a dependabot PR
+# triggers can read that store. Dependabot branches live in this repo, so the
+# `head.repo.full_name` guard does not cover them: putting the secrets in that store
+# is the trust decision. release-please PRs (`github-actions[bot]`) stay
+# excluded: a changelog has nothing to review.
+#
 # SECURITY: this repo is public and the reusable workflow runs on a self-hosted
 # runner. For a `pull_request` event, GitHub runs the workflow FILE from the PR's
 # own head ref, so a fork PR can edit or delete the `head.repo.full_name` guard
@@ -44,7 +54,6 @@ jobs:
       github.event_name == 'pull_request' &&
       github.event.pull_request.head.repo.full_name == github.repository &&
       github.event.pull_request.user.login != 's3ntin3l8-hermes[bot]' &&
-      github.event.pull_request.user.login != 'dependabot[bot]' &&
       github.event.pull_request.user.login != 'github-actions[bot]' &&
       github.event.pull_request.draft == false &&
       !startsWith(github.event.pull_request.head.ref, 'mullion/task-')
