@@ -55,6 +55,11 @@ const svc = (id: string, over: Record<string, unknown> = {}) => ({
 const setData = (services: unknown[]) =>
   vi.mocked(useData).mockReturnValue({ services } as never);
 
+// One component across rerenders, so the mocked keptAliveIds state persists.
+function Harness({ phone }: { phone: boolean }) {
+  return <EmbedHost phone={phone} />;
+}
+
 describe("EmbedHost", () => {
   beforeEach(() => {
     nav.path = "/s/sonarr";
@@ -118,6 +123,20 @@ describe("EmbedHost", () => {
     setData([svc("sonarr")]);
     render(<EmbedHost />);
     expect(screen.getByTestId("sv-sonarr")).toHaveAttribute("data-deep", "");
+  });
+
+  it("opens no new embed on a phone, but keeps and shows a mounted one", async () => {
+    setData([svc("sonarr"), svc("radarr")]);
+    const host = (phone: boolean) => <Harness phone={phone} />;
+    const { rerender, container } = render(host(false));
+    nav.path = "/s/radarr";
+    rerender(host(true));
+    expect(screen.queryByTestId("sv-radarr")).not.toBeInTheDocument();
+    expect(container.firstChild).toHaveStyle({ display: "none" });
+    nav.path = "/s/sonarr";
+    rerender(host(true));
+    expect(container.firstChild).toHaveStyle({ display: "block" });
+    expect(screen.getByTestId("sv-sonarr")).toBeInTheDocument();
   });
 
   it("prunes an embed when its keep-alive flag is turned off", async () => {

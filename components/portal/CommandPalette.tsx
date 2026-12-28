@@ -8,7 +8,7 @@ import { Icon, Kbd, Eyebrow, catColor } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import type { Service } from "@/lib/types";
-import { PALETTE_NAV_ITEMS } from "@/lib/nav";
+import { destinationsFor } from "@/lib/nav";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 
 function PaletteRow({
@@ -69,7 +69,7 @@ function PaletteRow({
 
 export function CommandPalette() {
   const router = useRouter();
-  const { paletteOpen, setPaletteOpen, role } = usePortal();
+  const { paletteOpen, setPaletteOpen, role, levels } = usePortal();
   const [q, setQ] = useState("");
   const [active, setActive] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -110,8 +110,7 @@ export function CommandPalette() {
 
   const close = () => setPaletteOpen(false);
   const ql = q.toLowerCase();
-  const visibleNavItems = PALETTE_NAV_ITEMS.filter((item) => !item.adminOnly || role === "admin");
-  const navMatches = visibleNavItems.filter((item) => item.label.toLowerCase().includes(ql));
+  const navMatches = destinationsFor(levels, role).filter((item) => item.label.toLowerCase().includes(ql));
   const svcMatches = allVisibleServices.filter((s) => s.name.toLowerCase().includes(ql) || s.host.includes(ql));
 
   // One flat, ordered list (pages then services) so arrow keys walk both groups.

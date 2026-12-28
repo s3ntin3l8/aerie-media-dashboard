@@ -35,13 +35,11 @@ export default function manifest(): MetadataRoute.Manifest {
     ],
     // Long-press / right-click shortcuts on the installed icon. Targets are
     // in-scope authenticated portal routes; an unauthenticated tap is handled
-    // by proxy.ts (redirect to /login). Admin is intentionally excluded — it is
-    // admin-only and would just redirect non-admins. No icons (valid per spec;
+    // by proxy.ts (redirect to /login). The manifest is the same for everyone, so pages
+    // only some people can open (Services, Streams, Admin) are left out. No icons (valid per spec;
     // install UIs fall back to the app icon).
     shortcuts: [
-      { name: "Streams", short_name: "Streams", url: "/streams" },
       { name: "Requests", short_name: "Requests", url: "/requests" },
-      { name: "Status", short_name: "Status", url: "/status" },
     ],
   };
 }

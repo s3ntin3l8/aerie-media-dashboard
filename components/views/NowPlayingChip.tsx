@@ -14,7 +14,7 @@ import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { Icon, PosterTile, ProgressBar, TRUNCATE } from "@/components/primitives";
 import { fmtTime } from "@/lib/time";
 
-export function NowPlayingChip({ sessions, accent, compact = false }: { sessions: NowPlaying[]; accent: string; compact?: boolean }) {
+export function NowPlayingChip({ sessions, accent, compact = false, linked = true }: { sessions: NowPlaying[]; accent: string; compact?: boolean; linked?: boolean }) {
   const router = useRouter();
   const s = sessions[0]; // primary = first session; extras summarised as "+N"
   const { cur, pct } = useStreamProgress(s);
@@ -27,7 +27,8 @@ export function NowPlayingChip({ sessions, accent, compact = false }: { sessions
   const titleMax = compact ? 130 : 190;
   return (
     <button
-      onClick={() => router.push("/streams")}
+      onClick={linked ? () => router.push("/streams") : undefined}
+      aria-disabled={linked ? undefined : true}
       className="btn btn-ghost btn-sm"
       title={sessions.map((x) => `${x.title} — ${x.user}${x.paused ? " (paused)" : ""}`).join("\n")}
       style={{ display: "inline-flex", alignItems: "center", gap: 9, maxWidth: compact ? 230 : 340, minWidth: 0, padding: "4px 9px" }}

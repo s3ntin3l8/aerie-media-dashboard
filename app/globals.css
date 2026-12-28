@@ -182,24 +182,7 @@ textarea.input {
 }
 
 /* ── Mobile shell foundations ──────────────────────────────
-   These classes are applied by the mobile shell (MobileShell.tsx).
-   100dvh = dynamic viewport height (avoids iOS browser chrome
-   pushing content under the home indicator). */
-
-/* Root shell when the mobile layout is active.
-   No padding-bottom here — the bottom nav handles its own safe-area inset
-   so we don't double-apply env(safe-area-inset-bottom). */
-.aerie-mobile-shell {
-  height: 100dvh;
-  display: flex;
-  flex-direction: column;
-  overflow: hidden;
-}
-
-/* Bottom nav safe-area spacing */
-.aerie-bottom-nav {
-  padding-bottom: env(safe-area-inset-bottom, 0px);
-}
+   The shell itself and its bars are styled in styles/shell.css. */
 
 /* Hide scrollbars on mobile scroll containers while keeping scrollability */
 .aerie-mobile-scroll {

@@ -30,7 +30,11 @@ function Probe() {
 }
 
 const renderAs = (role: "admin" | "user") =>
-  render(<PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role } as never}><Probe /></PortalProvider>);
+  render(
+    <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role, levels: role === "admin" ? ADMIN_LEVELS : DEFAULT_SECTION_LEVELS.friends } as never}>
+      <Probe />
+    </PortalProvider>,
+  );
 
 beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
 
@@ -79,6 +83,26 @@ describe("PortalProvider", () => {
     fireEvent.keyDown(window, { key: "g" });
     fireEvent.keyDown(window, { key: "s" });
     expect(push).toHaveBeenCalledWith("/status");
+  });
+
+  it("g shortcuts offer only what the person can open", () => {
+    renderAs("user");
+    for (const key of ["s", "a"]) {
+      fireEvent.keyDown(window, { key: "g" });
+      fireEvent.keyDown(window, { key });
+    }
+    expect(push).not.toHaveBeenCalled();
+    fireEvent.keyDown(window, { key: "g" });
+    fireEvent.keyDown(window, { key: "r" });
+    expect(push).toHaveBeenCalledWith("/requests");
+  });
+
+  it("g shortcuts follow an admin's preview as a member", () => {
+    renderAs("admin");
+    fireEvent.click(screen.getByText("tr"));
+    fireEvent.keyDown(window, { key: "g" });
+    fireEvent.keyDown(window, { key: "s" });
+    expect(push).not.toHaveBeenCalled();
   });
 
   it("does not treat g + letter as navigation while a <select> has focus", () => {

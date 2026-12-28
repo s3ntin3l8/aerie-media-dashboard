@@ -17,6 +17,7 @@ import { Icon, StatusDot, Heartbeat } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { embedAuthSummary } from "@/components/views/embedAuth";
+import { canOpen } from "@/lib/nav";
 
 // ── Service view (embed iframe tab OR launch) ──────────────
 // Embeddable services render a real <iframe src="{scheme}://{host}">; the
@@ -47,7 +48,9 @@ export function ServiceViewById({ serviceId, deepPath }: { serviceId: string; de
 
 export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) {
   const router = useRouter();
-  const { paletteOpen, modalOpen, favorites, toggleFavorite, user, oidc } = usePortal();
+  const { paletteOpen, modalOpen, favorites, toggleFavorite, user, oidc, levels } = usePortal();
+  // The way back never leads to a page this person can't open.
+  const back = canOpen("/status", levels) ? { href: "/status", label: "Services" } : { href: "/", label: "Discover" };
   const { nowPlaying = [] } = useData();
   // Live sessions belonging to this service (matched on the now-playing source id, e.g. "plex").
   const sessions = nowPlaying.filter((np) => np.src === s.id);
@@ -92,8 +95,8 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
   return (
     <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
       <div style={{ height: 56, flexShrink: 0, display: "flex", alignItems: "center", gap: 12, padding: "0 20px", borderBottom: "1px solid var(--outline-variant)", background: "var(--surface-container-lowest)" }}>
-        <button onClick={() => router.push("/status")} className="btn btn-ghost btn-sm" style={{ paddingLeft: 8, paddingRight: 12 }}>
-          <Icon name="arrow_back" size={16} /> Services
+        <button onClick={() => router.push(back.href)} className="btn btn-ghost btn-sm" style={{ paddingLeft: 8, paddingRight: 12 }}>
+          <Icon name="arrow_back" size={16} /> {back.label}
         </button>
         <div style={{ width: 1, height: 22, background: "var(--outline-variant)" }} />
         <ServiceLogo service={s} size={30} radius={8} />
@@ -103,7 +106,7 @@ export function ServiceView({ s, deepPath }: { s: Service; deepPath?: string }) 
         </div>
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: 12 }}>
           {/* Live now-playing for this service (Plex/Jellyfin/ABS) — nothing when idle. */}
-          {sessions.length > 0 && <NowPlayingChip sessions={sessions} accent={npAccent} />}
+          {sessions.length > 0 && <NowPlayingChip sessions={sessions} accent={npAccent} linked={canOpen("/streams", levels)} />}
           {/* Live health — real Gatus data. Hidden entirely when unmonitored
               (status "unknown" → uptime 0 / dead beats), per real-data-or-empty. */}
           {monitored && <Heartbeat beats={s.beats} h={14} barW={2.5} gap={1.5} />}

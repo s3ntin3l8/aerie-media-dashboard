@@ -2,13 +2,14 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
+import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
 // ---- mocks ----------------------------------------------------------------
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 
 const setPaletteOpen = vi.fn();
-const portalState = { paletteOpen: true, setPaletteOpen, role: "admin" as "admin" | "user" };
+const portalState = { paletteOpen: true, setPaletteOpen, role: "admin" as "admin" | "user", levels: ADMIN_LEVELS as SectionLevels };
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => portalState,
 }));
@@ -33,6 +34,7 @@ beforeEach(() => {
   vi.clearAllMocks();
   portalState.paletteOpen = true;
   portalState.role = "admin";
+  portalState.levels = ADMIN_LEVELS;
 });
 
 function input() {
@@ -48,7 +50,7 @@ describe("CommandPalette", () => {
 
   it("lists nav items and services when open with an empty query", () => {
     render(<CommandPalette />);
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByText("Discover")).toBeInTheDocument();
     expect(screen.getByText("Radarr")).toBeInTheDocument();
     expect(screen.getByText("Sonarr")).toBeInTheDocument();
     // section eyebrows ("Services" also appears as a nav label, hence getAllByText)
@@ -58,15 +60,23 @@ describe("CommandPalette", () => {
 
   it("shows the admin nav item only for admins", () => {
     render(<CommandPalette />);
-    expect(screen.getByText("Admin")).toBeInTheDocument();
+    expect(screen.getByText("Settings")).toBeInTheDocument();
   });
 
   it("hides admin-only nav items from members", () => {
     portalState.role = "user";
     render(<CommandPalette />);
-    expect(screen.queryByText("Admin")).not.toBeInTheDocument();
+    expect(screen.queryByText("Settings")).not.toBeInTheDocument();
     // non-admin nav still present
-    expect(screen.getByText("Dashboard")).toBeInTheDocument();
+    expect(screen.getByText("Discover")).toBeInTheDocument();
+  });
+
+  it("only offers sections the person can open", () => {
+    portalState.role = "user";
+    portalState.levels = NO_LEVELS;
+    render(<CommandPalette />);
+    const pages = screen.getByRole("group", { name: "Navigate" }).querySelectorAll('[role="option"]');
+    expect([...pages].map((o) => o.textContent)).toEqual([expect.stringContaining("Discover")]);
   });
 
   it("filters services by name (case-insensitive)", () => {
@@ -86,9 +96,9 @@ describe("CommandPalette", () => {
   it("filters nav items by label", () => {
     // "Status" nav item is gone — merged into "Services". Filter by "admin" to test nav filtering.
     render(<CommandPalette />);
-    fireEvent.change(input(), { target: { value: "admin" } });
-    expect(screen.getByText("Admin")).toBeInTheDocument();
-    expect(screen.queryByText("Dashboard")).not.toBeInTheDocument();
+    fireEvent.change(input(), { target: { value: "settings" } });
+    expect(screen.getByText("Settings")).toBeInTheDocument();
+    expect(screen.queryByText("Discover")).not.toBeInTheDocument();
   });
 
   it("shows a no-matches message when nothing matches", () => {
@@ -100,8 +110,8 @@ describe("CommandPalette", () => {
   it("navigates to a nav href and closes on click", () => {
     // Filter to "admin" so only the Admin nav item matches (unambiguous click target).
     render(<CommandPalette />);
-    fireEvent.change(input(), { target: { value: "admin" } });
-    fireEvent.click(screen.getByText("Admin"));
+    fireEvent.change(input(), { target: { value: "settings" } });
+    fireEvent.click(screen.getByText("Settings"));
     expect(push).toHaveBeenCalledWith("/admin");
     expect(setPaletteOpen).toHaveBeenCalledWith(false);
   });

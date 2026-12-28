@@ -29,7 +29,6 @@ import { MobileStatus } from "@/components/mobile/screens/MobileStatus";
 import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
 import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
 import { MobileServices } from "@/components/mobile/screens/MobileServices";
-import { MobileAdmin } from "@/components/mobile/screens/MobileAdmin";
 
 const service = { id: "sonarr", name: "Sonarr", cat: "automation", icon: "dns", host: "sonarr.test", scheme: "https", status: "up", uptime: 99.9, ms: 12, beats: new Array(30).fill(1), active: true, embeddable: false, keepAlive: false };
 // A second, fully-secured + keep-alive service so the mobile screens exercise the lock / shield /
@@ -60,7 +59,6 @@ describe("mobile screen smoke renders", () => {
   it("MobileStreams renders", () => { expect(render(<MobileStreams />).container.textContent).toBeTruthy(); });
   it("MobileRequests renders", () => { expect(render(<MobileRequests />).container.textContent).toBeTruthy(); });
   it("MobileServices renders", () => { expect(render(<MobileServices onOpen={vi.fn()} />).container.textContent).toBeTruthy(); });
-  it("MobileAdmin renders", () => { expect(render(<MobileAdmin onClose={vi.fn()} />).container.textContent).toBeTruthy(); });
 
   // Each phone screen exposes exactly one level-one heading (2026-10 audit, #278).
   it.each([

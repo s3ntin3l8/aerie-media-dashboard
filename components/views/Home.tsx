@@ -11,11 +11,12 @@ import { useData } from "@/components/portal/DataProvider";
 import { Icon, Sparkline, StatusDot, Eyebrow, Kbd, SearchField } from "@/components/primitives";
 import { getGreeting } from "@/lib/greeting";
 import { Empty } from "@/components/panels";
+import { canOpen } from "@/lib/nav";
 import { useDashboard } from "@/components/portal/useDashboard";
 import { DashboardBody } from "@/components/portal/DashboardBody";
 
 // 40px aggregate health ticker
-function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
+function HealthTicker({ onOpenStatus }: { onOpenStatus?: () => void }) {
   const { services: list, nowPlaying, activeStreams, plays24h, bandwidth } = useData();
   const up = list.filter((s) => s.status === "up").length;
   const deg = list.filter((s) => s.status === "degraded").length;
@@ -43,7 +44,7 @@ function HealthTicker({ onOpenStatus }: { onOpenStatus: () => void }) {
         backdropFilter: "blur(8px)",
       }}
     >
-      <div onClick={onOpenStatus} style={{ display: "flex", alignItems: "center", gap: 7, cursor: "pointer" }}>
+      <div onClick={onOpenStatus} style={{ display: "flex", alignItems: "center", gap: 7, cursor: onOpenStatus ? "pointer" : undefined }}>
         <StatusDot status={down ? "down" : deg ? "degraded" : up > 0 ? "up" : "unknown"} size={8} />
         <span style={{ fontFamily: "var(--font-body)", fontSize: 11, fontWeight: 700, letterSpacing: "0.08em", textTransform: "uppercase", color: allGood ? "var(--originator-own)" : down ? "var(--error)" : deg ? "var(--amber)" : "var(--on-surface-variant)" }}>
           {list.length === 0
@@ -142,7 +143,7 @@ function GreetingHeader({
 
 export function Home() {
   const router = useRouter();
-  const { setPaletteOpen, user, initialDashboards } = usePortal();
+  const { setPaletteOpen, user, initialDashboards, levels } = usePortal();
   const { services } = useData();
   const api = useDashboard(initialDashboards);
   const { role, layout, editing } = api;
@@ -158,7 +159,7 @@ export function Home() {
         onToggleEdit={api.toggleEdit}
         onReset={api.resetLayout}
       />
-      <HealthTicker onOpenStatus={() => router.push("/status")} />
+      <HealthTicker onOpenStatus={canOpen("/status", levels) ? () => router.push("/status") : undefined} />
 
       <div className="custom-scrollbar" style={{ flex: 1, overflowY: "auto" }}>
         <div className="aerie-page-pad aerie-page-pad--wide" style={{ paddingBottom: editing ? 110 : undefined }}>

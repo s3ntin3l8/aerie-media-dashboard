@@ -98,3 +98,23 @@ describe("WIDGET_CATALOG.render — changed/new entries", () => {
     expect(container.firstChild).not.toBeNull();
   });
 });
+
+// "See all" must not lead someone to a page they can't open.
+describe("see all links", () => {
+  const all = (canOpen?: (path: string) => boolean) => {
+    const onNavigate = vi.fn();
+    Object.values(WIDGET_CATALOG).forEach((entry) => {
+      const el = entry.render({ ...ctx, onNavigate, canOpen }, {}) as React.ReactElement<{ onAll?: () => void }>;
+      el.props.onAll?.();
+    });
+    return new Set(onNavigate.mock.calls.map((c) => c[0]));
+  };
+
+  it("lead to every page the person can open", () => {
+    expect(all(() => true)).toEqual(new Set(["/status", "/streams", "/requests"]));
+  });
+
+  it("are left out for pages the person can't open", () => {
+    expect(all((p) => p === "/requests")).toEqual(new Set(["/requests"]));
+  });
+});

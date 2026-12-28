@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
 
@@ -9,6 +9,7 @@ import type { Service } from "@/lib/types";
 // exercises Home's own chrome and the #101 width-tier contract directly.
 
 const push = vi.fn();
+const who: { levels?: unknown } = {};
 const data: { services: Service[]; nowPlaying: unknown[]; activeStreams: number; plays24h: unknown[]; bandwidth: unknown } = {
   services: [],
   nowPlaying: [],
@@ -21,7 +22,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 // Home → panels (Empty) imports a server action (lib/db via "server-only"); stub it for jsdom.
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined }),
+  usePortal: () => ({ setPaletteOpen: vi.fn(), user: { name: "Ada" }, initialDashboards: undefined, levels: who.levels }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 const dash = { editing: false };
@@ -33,11 +34,13 @@ vi.mock("@/components/portal/DashboardBody", () => ({
 }));
 
 import { Home } from "@/components/views/Home";
+import { ADMIN_LEVELS } from "@/lib/auth/sections";
 
 const svc = (over: Partial<Service> = {}): Service =>
   ({ id: "plex", name: "Plex", status: "up", category: "media", ...over }) as Service;
 
 beforeEach(() => {
+  who.levels = undefined;
   push.mockClear();
   data.services = [];
   data.nowPlaying = [];
@@ -47,6 +50,17 @@ beforeEach(() => {
 });
 
 describe("Home view", () => {
+  it("makes the health ticker a link only for someone who can open Services", () => {
+    const friend = render(<Home />);
+    fireEvent.click(screen.getByText("No services configured"));
+    expect(push).not.toHaveBeenCalled();
+    friend.unmount();
+    who.levels = ADMIN_LEVELS;
+    render(<Home />);
+    fireEvent.click(screen.getByText("No services configured"));
+    expect(push).toHaveBeenCalledWith("/status");
+  });
+
   it("wraps the body in the wide content tier (#101)", () => {
     const { container } = render(<Home />);
     // The page body opts into the fluid/dashboard width tier rather than a

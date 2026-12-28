@@ -35,6 +35,15 @@ beforeEach(() => {
   Object.defineProperty(document, "visibilityState", { value: "visible", configurable: true });
 });
 
+describe("MobileServiceView — way back", () => {
+  it("doesn't promise Services to someone who can't open it", () => {
+    const onClose = vi.fn();
+    render(<MobileServiceView s={svc} onClose={onClose} />);
+    fireEvent.click(screen.getByRole("button", { name: "Back to Discover" }));
+    expect(onClose).toHaveBeenCalled();
+  });
+});
+
 describe("MobileServiceView — self-healing re-auth", () => {
   it("renders Re-authenticate + Retry when failed and Retry calls reload", () => {
     render(<MobileServiceView s={svc} onClose={vi.fn()} />);

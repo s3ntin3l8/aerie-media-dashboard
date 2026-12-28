@@ -216,8 +216,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
-  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`h/s/r/u/a`
-  navigate). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
+  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/s/a`).
+  The shell is one tree for desktop and phone (`components/mobile/MobileShell.tsx`); sections and the
+  levels they need live in `lib/nav.ts`, and a new section page calls `guardPage()` (`lib/auth/pageGuard.ts`). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
   is open (`modalOpen`).
 - Mutations are **server actions**: `app/(portal)/admin/actions.ts` (`setServiceSecret`,
   `setVisibility`, `upsertService`, `deleteService` — all `requireAdmin()`-guarded, call

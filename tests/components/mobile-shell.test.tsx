@@ -1,67 +1,157 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen } from "@testing-library/react";
+import { render, screen, fireEvent, act } from "@testing-library/react";
 import React from "react";
+import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 
-// Stub the shell's heavy children so the test focuses on MobileShell's branch
-// (desktop chrome vs. MobilePortal), not their internals / server-action transitive deps.
-vi.mock("@/components/portal/Rail", () => ({ Rail: () => <div data-testid="rail" /> }));
-vi.mock("@/components/portal/CommandPalette", () => ({ CommandPalette: () => <div data-testid="palette" /> }));
-vi.mock("@/components/portal/EmbedHost", () => ({ EmbedHost: () => <div data-testid="embed-host" /> }));
-vi.mock("@/components/mobile/MobilePortal", () => ({ MobilePortal: () => <div data-testid="mobile-portal" /> }));
+// The real shell, provider, EmbedHost and ServiceView; only the page screens are stubbed.
+const nav = vi.hoisted(() => ({ path: "/" }));
+vi.mock("next/navigation", () => ({
+  usePathname: () => nav.path,
+  useRouter: () => ({ push: vi.fn() }),
+  useSearchParams: () => new URLSearchParams(),
+}));
+vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+const snap = vi.hoisted(() => ({
+  services: [
+    {
+      id: "sonarr", name: "Sonarr", cat: "stream", icon: "dns", host: "sonarr.test", scheme: "https",
+      embeddable: true, active: true, keepAlive: true, version: "1", status: "up", uptime: 100, ms: 1, beats: [],
+    },
+  ],
+  visibility: [],
+  users: [],
+  requests: [],
+  nowPlaying: [],
+}));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
+vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
+vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => <div data-testid="m-streams" /> }));
+vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="m-requests" /> }));
+vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
+vi.mock("@/components/mobile/screens/MobileServiceView", () => ({ MobileServiceView: () => <div data-testid="m-app" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
+import { PortalProvider } from "@/components/portal/PortalProvider";
 
-type ChangeListener = (e: MediaQueryListEvent) => void;
-
+let listener: ((e: MediaQueryListEvent) => void) | null = null;
+let original: typeof window.matchMedia;
 function installMatchMedia(matches: boolean) {
-  const listeners = new Set<ChangeListener>();
-  const mql = {
+  window.matchMedia = vi.fn(() => ({
     matches,
-    media: "(max-width: 768px)",
-    addEventListener: (_t: string, cb: ChangeListener) => listeners.add(cb),
-    removeEventListener: (_t: string, cb: ChangeListener) => listeners.delete(cb),
-  };
-  window.matchMedia = vi.fn(() => mql) as unknown as typeof window.matchMedia;
+    addEventListener: (_t: string, cb: (e: MediaQueryListEvent) => void) => { listener = cb; },
+    removeEventListener: () => {},
+  })) as unknown as typeof window.matchMedia;
+}
+const resize = (phone: boolean) => act(() => listener?.({ matches: phone } as MediaQueryListEvent));
+
+function shell({ phone = false, levels = ADMIN_LEVELS as SectionLevels, role = "admin" } = {}) {
+  installMatchMedia(phone);
+  const tree = () => (
+    <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role, levels } as never}>
+      <MobileProvider initialIsMobile={phone}>
+        <MobileShell>
+          <div data-testid="page" />
+        </MobileShell>
+      </MobileProvider>
+    </PortalProvider>
+  );
+  const view = render(tree());
+  return { ...view, go: (path: string) => { nav.path = path; view.rerender(tree()); } };
 }
 
-describe("MobileShell", () => {
-  let original: typeof window.matchMedia;
-  beforeEach(() => {
-    original = window.matchMedia;
-  });
-  afterEach(() => {
-    window.matchMedia = original;
-    vi.restoreAllMocks();
-  });
+beforeEach(() => {
+  original = window.matchMedia;
+  nav.path = "/";
+  localStorage.clear();
+});
+afterEach(() => {
+  window.matchMedia = original;
+});
 
-  it("renders the mobile portal when seeded mobile (phone: UA + matchMedia agree)", () => {
-    installMatchMedia(true);
-    render(
-      <MobileProvider initialIsMobile={true}>
-        <MobileShell>
-          <div data-testid="page" />
-        </MobileShell>
-      </MobileProvider>,
-    );
-    expect(screen.getByTestId("mobile-portal")).toBeInTheDocument();
-    expect(screen.queryByTestId("rail")).not.toBeInTheDocument();
-  });
-
-  it("renders the desktop shell with children when seeded desktop", () => {
-    installMatchMedia(false);
-    render(
-      <MobileProvider initialIsMobile={false}>
-        <MobileShell>
-          <div data-testid="page" />
-        </MobileShell>
-      </MobileProvider>,
-    );
-    expect(screen.getByTestId("rail")).toBeInTheDocument();
-    expect(screen.getByTestId("palette")).toBeInTheDocument();
+describe("shell", () => {
+  it("shows the top bar and the page on desktop", () => {
+    shell();
     expect(screen.getByTestId("page")).toBeInTheDocument();
-    expect(screen.queryByTestId("mobile-portal")).not.toBeInTheDocument();
-    // the page content sits inside the single <main> landmark
     expect(screen.getByRole("main")).toContainElement(screen.getByTestId("page"));
+    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-top-nav");
+  });
+
+  it("shows the bottom bar and the phone screen on a phone", () => {
+    shell({ phone: true });
+    expect(screen.getByTestId("m-home")).toBeInTheDocument();
+    expect(screen.queryByTestId("page")).toBeNull();
+    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-bottom-nav");
+  });
+
+  it("has a skip link to the content", () => {
+    shell();
+    expect(screen.getByRole("link", { name: "Skip to content" })).toHaveAttribute("href", "#aerie-content");
+    expect(screen.getByRole("main")).toHaveAttribute("id", "aerie-content");
+  });
+
+  it.each([["/streams", "m-streams"], ["/requests", "m-requests"], ["/status", "m-services"], ["/services", "m-services"]])(
+    "keeps the phone screen for %s",
+    (path, id) => {
+      nav.path = path;
+      shell({ phone: true });
+      expect(screen.getByTestId(id)).toBeInTheDocument();
+    },
+  );
+
+  it.each(["/admin", "/library", "/status/nope"])("renders the route's own page on a phone at %s", (path) => {
+    nav.path = path;
+    shell({ phone: true });
+    expect(screen.getByTestId("page")).toBeInTheDocument();
+  });
+
+  it.each([true, false])("answers a direct link without permission with not-found (phone: %s)", (phone) => {
+    nav.path = "/status";
+    shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
+    expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
+    expect(screen.queryByTestId("m-services")).toBeNull();
+    expect(screen.queryByTestId("page")).toBeNull();
+  });
+
+  it("refuses Requests to someone without any level", () => {
+    nav.path = "/requests";
+    shell({ phone: true, levels: NO_LEVELS, role: "user" });
+    expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
+  });
+
+  it("opens all apps from the bar and closes it again", () => {
+    shell({ phone: true });
+    fireEvent.click(screen.getByRole("button", { name: "Apps" }));
+    expect(screen.getByRole("dialog", { name: "All apps" })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps the same iframe across navigation and resizing", () => {
+    nav.path = "/s/sonarr";
+    const { container, go } = shell();
+    const frame = container.querySelector("iframe");
+    expect(frame).not.toBeNull();
+
+    go("/requests");
+    expect(container.querySelector("iframe")).toBe(frame);
+    resize(true);
+    expect(container.querySelector("iframe")).toBe(frame);
+    go("/s/sonarr");
+    // The phone shows the kept app itself, not a second copy, and drops its own bars.
+    expect(container.querySelectorAll("iframe")).toHaveLength(1);
+    expect(screen.queryByTestId("m-app")).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Primary" })).toBeNull();
+    resize(false);
+    expect(container.querySelector("iframe")).toBe(frame);
+  });
+
+  it("opens an app that isn't mounted yet in the phone's own view", () => {
+    nav.path = "/s/sonarr";
+    const { container } = shell({ phone: true });
+    expect(screen.getByTestId("m-app")).toBeInTheDocument();
+    expect(container.querySelector("iframe")).toBeNull();
   });
 });
