@@ -75,13 +75,16 @@ export function useReorder(ids: string[], commit: (order: string[], moved: strin
   const onKeyDown = (id: string, e: React.KeyboardEvent) => {
     if (!e.altKey || (e.key !== "ArrowUp" && e.key !== "ArrowDown")) return;
     e.preventDefault();
+    // A held key would send one save per repeat.
+    if (e.repeat) return;
     const order = moveTo(ids, id, ids.indexOf(id) + (e.key === "ArrowUp" ? -1 : 1));
     if (order.join() !== ids.join()) commit(order, id);
   };
 
   /** The click that ends a drag must not open the app. */
   const onClick = (e: React.MouseEvent) => {
-    if (dragged.current) e.preventDefault();
+    // A click from the keyboard (detail 0) ends no drag, not even a cancelled one.
+    if (dragged.current && e.detail !== 0) e.preventDefault();
     dragged.current = false;
   };
 

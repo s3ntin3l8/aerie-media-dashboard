@@ -34,11 +34,12 @@ Jellyfin-compatible. Surfaces now-playing sessions, library counts, and recently
 Set **Host** and paste an **API token** (ABS → Settings → Users → your user → API Token), sent as a
 `Bearer` token. Surfaces active listening sessions in the now-playing feed.
 
-## Now-playing in the embed header
+## Now-playing while an app is open
 
 When one of these services is open in its in-portal embed (`/s/<id>`), its active sessions also show
-as a compact live chip in the service-view header (title + progress, ticking between polls). Nothing
-shows when idle.
+as a compact live chip in the top bar (title + progress, ticking between polls; hidden in desktop
+windows 960px wide or narrower). On a phone it has its own strip in the app view. Nothing shows when
+idle.
 
 ## Notes
 

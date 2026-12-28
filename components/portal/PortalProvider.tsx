@@ -147,27 +147,24 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   const signOut = () => {
     void signOutAction();
   };
-  // Optimistic pin/unpin; persist the full array to avoid server-side races.
-  const toggleFavorite = (id: string) => {
-    // Outside the state updater: a server action called during render is a React error.
-    const next = favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id];
-    setFavorites(next);
-    savedFavorites.current = next;
-    void setFavoritesAction(next);
-  };
-  const reorderFavorites = async (order: string[]) => {
-    const next = applyOrder(favorites, order);
+  // Optimistic: show the pins at once and persist the full array. If the save fails, go back to
+  // what the server holds, unless something newer has happened since.
+  const saveFavorites = async (next: string[]) => {
     setFavorites(next);
     try {
       await setFavoritesAction(next);
       savedFavorites.current = next;
       return true;
     } catch {
-      // Unless something newer has happened since.
       setFavorites((current) => (current === next ? savedFavorites.current : current));
       return false;
     }
   };
+  // Outside a state updater: a server action called during render is a React error.
+  const toggleFavorite = (id: string) => {
+    void saveFavorites(favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id]);
+  };
+  const reorderFavorites = (order: string[]) => saveFavorites(applyOrder(favorites, order));
 
   // Keyboard shortcuts: ⌘K palette, ⌘D theme, g-then-key navigate, Esc close.
   useEffect(() => {

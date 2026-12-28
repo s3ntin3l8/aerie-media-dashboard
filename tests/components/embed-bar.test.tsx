@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
@@ -19,6 +19,7 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value, 
 import { PortalProvider } from "@/components/portal/PortalProvider";
 import { TopBar } from "@/components/portal/TopBar";
 import { Rail } from "@/components/portal/Rail";
+import { useReorder } from "@/components/portal/useReorder";
 import { EmbedHost } from "@/components/portal/EmbedHost";
 import { ServiceViewById } from "@/components/views/Launcher";
 
@@ -250,7 +251,7 @@ describe("the app bar", () => {
     expect(order()).toEqual(["sonarr", "bazarr", "radarr"]);
     expect(actions.setFavoritesAction).toHaveBeenCalledWith(["sonarr", "bazarr", "radarr"]);
     expect(screen.queryByTestId("drag-overlay")).toBeNull();
-    expect(pointer(pin("radarr"), "click", 150).defaultPrevented).toBe(true);
+    expect(pointer(pin("radarr"), "click", 150, { detail: 1 }).defaultPrevented).toBe(true);
   });
 
   it("leaves a click a click, and forgets a drag that is cancelled", () => {
@@ -274,6 +275,37 @@ describe("the app bar", () => {
     pointer(window, "pointermove", 150);
     expect(screen.queryByTestId("drag-overlay")).toBeNull();
     expect(actions.setFavoritesAction).not.toHaveBeenCalled();
+  });
+
+  it("lets the keyboard open an app after a cancelled drag", () => {
+    const { result } = renderHook(() => useReorder(["a", "b"], vi.fn()));
+    const click = (detail: number) => {
+      const preventDefault = vi.fn();
+      result.current.onClick({ detail, preventDefault } as unknown as React.MouseEvent);
+      return preventDefault.mock.calls.length > 0;
+    };
+    const cancelledDrag = () => {
+      act(() => result.current.onPointerDown("a", { button: 0, clientX: 0, clientY: 0, pointerId: 1 } as React.PointerEvent));
+      pointer(window, "pointermove", 150);
+      fireEvent.keyDown(window, { key: "Escape" });
+    };
+    cancelledDrag();
+    expect(click(0)).toBe(false); // Enter
+    cancelledDrag();
+    expect(click(1)).toBe(true); // the mouse button let go after Escape
+  });
+
+  it("saves once for a held key", async () => {
+    app();
+    await act(async () => void fireEvent.keyDown(pin("radarr"), { key: "ArrowDown", altKey: true, repeat: true }));
+    expect(actions.setFavoritesAction).not.toHaveBeenCalled();
+  });
+
+  it("takes back a pin that couldn't be saved", async () => {
+    actions.setFavoritesAction.mockRejectedValue(new Error("down"));
+    app();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Unpin Radarr" })));
+    expect(order()).toEqual(["radarr", "sonarr", "bazarr"]);
   });
 
   it("puts the old order back and says so when saving fails", async () => {
