@@ -10,6 +10,7 @@ import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
+import { applyOrder } from "@/lib/favorites";
 
 type Theme = "dark" | "light";
 
@@ -36,6 +37,9 @@ interface PortalState {
   favorites: string[];
   /** pin/unpin a service; persists to the DB optimistically */
   toggleFavorite: (id: string) => void;
+  /** puts the pins named in `order` into that order; resolves false (and puts the old
+   *  order back) when saving fails */
+  reorderFavorites: (order: string[]) => Promise<boolean>;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
   /** ids of keep-alive embeds currently mounted/live in EmbedHost (phones add none, but keep those already mounted) */
@@ -68,6 +72,8 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   const [theme, setTheme] = useState<Theme>("dark");
   const [role, setRole] = useState<Role>(realRole);
   const [favorites, setFavorites] = useState<string[]>(initialFavorites);
+  // What the server holds, to go back to when a new order can't be saved.
+  const savedFavorites = useRef(initialFavorites);
   // Null on the server + first client render (localStorage is client-only) so the Rail's jump-back
   // slot doesn't hydrate-mismatch; the stored value is adopted on mount (see effect below).
   const [lastOpened, setLastOpened] = useState<string | null>(null);
@@ -141,14 +147,24 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   const signOut = () => {
     void signOutAction();
   };
-  // Optimistic pin/unpin; persist the full array to avoid server-side races.
-  const toggleFavorite = (id: string) => {
-    setFavorites((prev) => {
-      const next = prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id];
-      void setFavoritesAction(next);
-      return next;
-    });
+  // Optimistic: show the pins at once and persist the full array. If the save fails, go back to
+  // what the server holds, unless something newer has happened since.
+  const saveFavorites = async (next: string[]) => {
+    setFavorites(next);
+    try {
+      await setFavoritesAction(next);
+      savedFavorites.current = next;
+      return true;
+    } catch {
+      setFavorites((current) => (current === next ? savedFavorites.current : current));
+      return false;
+    }
   };
+  // Outside a state updater: a server action called during render is a React error.
+  const toggleFavorite = (id: string) => {
+    void saveFavorites(favorites.includes(id) ? favorites.filter((x) => x !== id) : [...favorites, id]);
+  };
+  const reorderFavorites = (order: string[]) => saveFavorites(applyOrder(favorites, order));
 
   // Keyboard shortcuts: ⌘K palette, ⌘D theme, g-then-key navigate, Esc close.
   useEffect(() => {
@@ -196,7 +212,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       {children}
     </Ctx.Provider>
   );
