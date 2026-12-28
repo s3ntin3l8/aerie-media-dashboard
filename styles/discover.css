@@ -66,12 +66,14 @@
 @media (max-width: 768px) {
   /* The phone's page area scrolls itself. */
   .disc { overflow-y: visible; }
-  .disc-hero { min-height: 300px; align-items: flex-end; }
-  .disc-hero-shade {
-    background:
-      linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 76%, transparent) 55%, color-mix(in srgb, var(--surface) 15%, transparent) 100%);
+  .disc-hero { min-height: 340px; align-items: flex-end; }
+  /* The shade belongs to the text here, however tall that is: the picture shows above the headline
+     and is all but covered from its first line down, whatever is in it. */
+  .disc-hero-shade { background: none; }
+  .disc-hero-body {
+    padding: 72px 18px 16px;
+    background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--surface) 90%, transparent) 64px, var(--surface) 100%);
   }
-  .disc-hero-body { padding: 28px 18px 16px; }
   .disc-search { margin-top: 20px; gap: 10px; padding: 6px 6px 6px 16px; }
   .disc-search .btn { padding-inline: 16px; }
   .disc-sections { padding: 8px 18px 32px; gap: 28px; }

@@ -11,12 +11,12 @@ const notFound = vi.hoisted(() => vi.fn(() => { throw new Error("NEXT_NOT_FOUND"
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), notFound }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: ["abs", "plex", "radarr"].map((id) => ({ id, name: id === "abs" ? "Audiobookshelf" : id, cat: "stream", icon: "headphones", host: `${id}.test`, scheme: "https", status: "up", uptime: 99.9, ms: 5, beats: [], version: "1", note: "", central: true, centralLabel: "Audiobooks", active: true, embeddable: false })) }),
+  useData: () => ({ topStats: { users: [{ name: "Ada", plays: 3 }], media: [{ title: "Film", plays: 2 }] }, services: ["abs", "plex", "radarr"].map((id) => ({ id, name: id === "abs" ? "Audiobookshelf" : id, cat: "stream", icon: "headphones", host: `${id}.test`, scheme: "https", status: "up", uptime: 99.9, ms: 5, beats: [], version: "1", note: "", central: true, centralLabel: "Audiobooks", active: true, embeddable: false })) }),
   useRefresh: () => vi.fn(),
 }));
 
 import { Toggle, ToggleRow } from "@/components/modals/ModalShell";
-import { PanelShell, CentralServices } from "@/components/panels";
+import { PanelShell, CentralServices, LeaderboardPanel } from "@/components/panels";
 import UnknownRoute from "@/app/(portal)/[...missing]/page";
 
 describe("Toggle — accessible name", () => {
@@ -75,6 +75,12 @@ describe("PanelShell — scrollable body", () => {
     expect(screen.getByRole("region", { name: "Queue" })).toBeTruthy();
     unmount();
     expect(disconnect).toHaveBeenCalled();
+  });
+
+  it("names the leaderboard's inner list differently from the panel around it", () => {
+    sizes(400, 200);
+    render(<LeaderboardPanel fill />);
+    expect(screen.getAllByRole("region").map((r) => r.getAttribute("aria-label"))).toEqual(["Most Active · 7d", "Top media"]);
   });
 
   it("adds no tab stop at natural height (not a scroll container)", () => {

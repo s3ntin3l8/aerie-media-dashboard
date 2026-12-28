@@ -16,6 +16,7 @@ import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { onAppReload } from "@/components/portal/appReload";
+import { markReady } from "@/components/portal/readyApps";
 import { useDeepLink } from "@/components/portal/useDeepLink";
 
 // ── Service view (embed iframe tab OR launch) ──────────────
@@ -60,6 +61,9 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
   const { embedState, badge, onLoad, onError, reload, reloadKey } = useEmbedProbe(s, { background });
   const loaded = embedState === "ok";
   const embedFailed = embedState === "unverified";
+  useEffect(() => {
+    if (loaded) return markReady(s.id);
+  }, [loaded, s.id]);
 
   // The reload button sits in the top bar.
   useEffect(() => (s.embeddable ? onAppReload(s.id, reload) : undefined), [s.id, s.embeddable, reload]);

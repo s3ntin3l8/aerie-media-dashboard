@@ -29,15 +29,18 @@ import { canOpen } from "@/lib/nav";
 export function MobileShell({ children }: { children: React.ReactNode }) {
   const isMobile = useIsMobile();
   const pathname = usePathname();
-  const { levels, role } = usePortal();
+  const { levels, role, realRole } = usePortal();
   const apps = useAppsSheet(pathname, isMobile);
 
   // An open app takes the whole phone screen below its slim bar.
   const app = useOpenApp(pathname);
   const phoneApp = isMobile ? app : null;
-  // The server already guards direct links. This makes the screens a phone renders itself,
-  // and an admin's preview as a member, answer the same way.
+  // The server already guards the page: for someone who may not open it, `children` is the
+  // not-found answer. It has to be rendered as it is (not a phone's own screen, not a copy of it
+  // from here), or the response keeps status 200. Only an admin previewing as a member gets a
+  // real page from the server that the preview may not show.
   const allowed = canOpen(pathname, levels, role);
+  const previewing = realRole === "admin" && role !== "admin";
 
   return (
     <div className="aerie-shell">
@@ -47,7 +50,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         {!isMobile && <Rail onApps={apps.show} />}
         <main id="aerie-content" tabIndex={-1} className="aerie-shell-main">
           <div className={isMobile && !phoneApp ? "aerie-shell-page aerie-mobile-scroll" : "aerie-shell-page"}>
-            {allowed ? <MobilePortal phone={isMobile}>{children}</MobilePortal> : <PortalNotFound />}
+            {allowed ? <MobilePortal phone={isMobile}>{children}</MobilePortal> : previewing ? <PortalNotFound /> : children}
           </div>
           {/* Holds the app iframes across navigation (overlays the page on an
               embedded app; hidden otherwise). Lives here so it never remounts. */}

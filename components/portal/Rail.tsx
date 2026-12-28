@@ -13,6 +13,7 @@ import { RailTooltip } from "@/components/portal/RailTooltip";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRailApps } from "@/components/portal/useShellNav";
 import { useReorder } from "@/components/portal/useReorder";
+import { useReadyApps } from "@/components/portal/readyApps";
 import type { Service } from "@/lib/types";
 
 type LinkProps = Omit<React.ComponentProps<typeof Link>, "href">;
@@ -39,7 +40,8 @@ function RailApp({ s, active, recent = false, ready = false, ...link }: { s: Ser
 
 export function Rail({ onApps }: { onApps: () => void }) {
   const pathname = usePathname();
-  const { keptAliveIds, reorderFavorites } = usePortal();
+  const { reorderFavorites } = usePortal();
+  const readyIds = useReadyApps();
   const { pinned, recent, hasRail } = useRailApps();
   const [announcement, setAnnouncement] = useState("");
   const [failed, setFailed] = useState(false);
@@ -61,7 +63,7 @@ export function Rail({ onApps }: { onApps: () => void }) {
 
   if (!hasRail) return null;
   const inOrder = order.map((id) => pinned.find((s) => s.id === id)).filter((s): s is Service => s != null);
-  const state = (s: Service) => ({ s, active: pathname === `/s/${s.id}`, ready: s.embeddable && keptAliveIds.includes(s.id) });
+  const state = (s: Service) => ({ s, active: pathname === `/s/${s.id}`, ready: readyIds.includes(s.id) });
 
   return (
     <nav aria-label="Pinned apps" className="aerie-rail">

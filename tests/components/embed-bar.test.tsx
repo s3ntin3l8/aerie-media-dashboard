@@ -201,6 +201,21 @@ describe("the app bar", () => {
     expect(tip()).toBeNull();
   });
 
+  it("says an app is ready only once it has loaded, and not while it reloads", () => {
+    app();
+    const note = () => {
+      act(() => void pin("radarr").focus());
+      const text = document.querySelector(".aerie-rail-tip")!.textContent;
+      act(() => void pin("radarr").blur());
+      return text;
+    };
+    expect(note()).toBe("Radarr");
+    fireEvent.load(frame("Radarr"));
+    expect(note()).toBe("RadarrReady, opens instantly");
+    fireEvent.click(screen.getByRole("button", { name: "Reload Radarr" }));
+    expect(note()).toBe("Radarr");
+  });
+
   it("moves an app with Alt+Arrow, announces the place and saves it, keeping pins it doesn't show", async () => {
     app({ favorites: ["radarr", "gone", "sonarr", "bazarr"], levels: NO_LEVELS });
     expect(pin("radarr")).toHaveAccessibleDescription(/press alt/i);

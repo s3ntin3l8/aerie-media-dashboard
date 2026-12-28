@@ -749,6 +749,7 @@ export function FlowGrid<T>({
   padX = 16,
   padY = 12,
   stretch = false,
+  label,
   render,
 }: {
   items: T[];
@@ -758,10 +759,12 @@ export function FlowGrid<T>({
   padX?: number;
   padY?: number;
   stretch?: boolean;
+  /** Name of the scroll area; the panel's title unless the panel's own body scrolls under that name too. */
+  label?: string;
   render: (item: T, index: number) => React.ReactNode;
 }) {
   const natural = useNaturalHeight();
-  const label = useContext(PanelTitleContext);
+  const panelTitle = useContext(PanelTitleContext);
   const ref = useRef<HTMLDivElement>(null);
   const [box, setBox] = useState({ w: 0, h: 0 });
   useLayoutEffect(() => {
@@ -822,7 +825,7 @@ export function FlowGrid<T>({
     <div
       ref={ref}
       className="custom-scrollbar"
-      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label } : {})}
+      {...(scrolls ? { tabIndex: 0, role: "region", "aria-label": label ?? panelTitle } : {})}
       style={{ height: "100%", boxSizing: "border-box", padding: `${padY}px ${padX}px`, overflowX: "auto", overflowY: "hidden", display: "flex", flexDirection: "column", gap }}
     >
       {chunks.map((row, r) =>
@@ -1135,7 +1138,7 @@ export function LeaderboardPanel({ fill, limit, title }: { fill?: boolean; limit
                 <Eyebrow style={{ marginBottom: 8 }}>Top media</Eyebrow>
                 {fill ? (
                   <div style={{ flex: 1, minHeight: 0 }}>
-                    <FlowGrid items={topStats.media} itemW={76} itemH={150} gap={10} padX={0} padY={0} render={renderItem} />
+                    <FlowGrid label="Top media" items={topStats.media} itemW={76} itemH={150} gap={10} padX={0} padY={0} render={renderItem} />
                   </div>
                 ) : (
                   <div className="custom-scrollbar" style={{ display: "flex", gap: 10, overflowX: "auto", alignItems: "flex-start", paddingLeft: 16, paddingRight: 16, paddingBottom: 16, marginLeft: -16, marginRight: -16 }}>

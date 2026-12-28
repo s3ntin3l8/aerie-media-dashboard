@@ -28,6 +28,7 @@ import { getFavorites, invalidateRegistryCache } from "@/lib/integrations/regist
 import { setFavoritesAction } from "@/app/(portal)/actions";
 import { GET } from "@/app/api/snapshot/route";
 import ServicePage from "@/app/(portal)/s/[service]/page";
+import ServiceLayout from "@/app/(portal)/s/[service]/layout";
 import { discoverForMember } from "@/lib/data/discover";
 import { emptySnapshot } from "../snapshotFixture";
 
@@ -199,6 +200,12 @@ describe("/s/[service]", () => {
   it("answers a hidden service like one that doesn't exist", async () => {
     await expect(open("sonarr")).rejects.toThrow("NEXT_NOT_FOUND");
     await expect(open("no-such-thing")).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("refuses in the layout already, before the loading screen fixes the status at 200", async () => {
+    const enter = (service: string) => ServiceLayout({ children: "page", params: Promise.resolve({ service }) });
+    await expect(enter("sonarr")).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(await enter("overseerr")).toBe("page");
   });
 
   it("opens any service for an admin", async () => {

@@ -92,12 +92,15 @@ describe("shell", () => {
     expect(screen.queryByTestId("m-home")).toBeNull();
   });
 
-  it.each([true, false])("answers /dashboard for a friend with not-found (phone: %s)", (phone) => {
-    nav.path = "/dashboard";
+  // For someone the server refused, `children` is its not-found answer. Anything else in its place
+  // would turn the 404 into a 200.
+  it.each([
+    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/status", "m-services"], [false, "/status", "m-services"],
+  ])("leaves the answer to the server when a friend may not open a page (phone: %s, %s)", (phone, path, screenId) => {
+    nav.path = path;
     shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
-    expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
-    expect(screen.queryByTestId("m-home")).toBeNull();
-    expect(screen.queryByTestId("page")).toBeNull();
+    expect(screen.getByTestId("page")).toBeInTheDocument();
+    expect(screen.queryByTestId(screenId)).toBeNull();
   });
 
   it("has a skip link to the content", () => {
@@ -121,18 +124,20 @@ describe("shell", () => {
     expect(screen.getByTestId("page")).toBeInTheDocument();
   });
 
-  it.each([true, false])("answers a direct link without permission with not-found (phone: %s)", (phone) => {
-    nav.path = "/status";
-    shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
-    expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
-    expect(screen.queryByTestId("m-services")).toBeNull();
-    expect(screen.queryByTestId("page")).toBeNull();
-  });
-
-  it("refuses Requests to someone without any level", () => {
+  it("shows no phone screen for Requests to someone without any level", () => {
     nav.path = "/requests";
     shell({ phone: true, levels: NO_LEVELS, role: "user" });
+    expect(screen.queryByTestId("m-requests")).toBeNull();
+    expect(screen.getByTestId("page")).toBeInTheDocument();
+  });
+
+  it.each([true, false])("hides a page from an admin previewing as a member (phone: %s)", (phone) => {
+    nav.path = "/dashboard";
+    shell({ phone });
+    fireEvent.click(screen.getByRole("button", { name: /^Account/ }));
+    fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /Preview as member/ }));
     expect(screen.getByRole("heading", { name: "Page not found." })).toBeInTheDocument();
+    expect(screen.queryByTestId("page")).toBeNull();
   });
 
   it("opens all apps from the bar and closes it again", async () => {
