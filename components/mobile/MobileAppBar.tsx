@@ -10,8 +10,8 @@ export function MobileAppBar({ onApps }: { onApps: () => void }) {
   const { setPaletteOpen } = usePortal();
 
   return (
-    // env(safe-area-inset-*) is handled by the .aerie-app-bar class
-    <header className="aerie-app-bar aerie-phone-bar">
+    // env(safe-area-inset-*) is handled by the .aerie-phone-bar class
+    <header className="aerie-phone-bar">
       <Link href="/" className="aerie-logo">
         <BrandBadge size={26} />
         <span>Aerie</span>

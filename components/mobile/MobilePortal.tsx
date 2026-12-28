@@ -29,7 +29,8 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
   const serviceId = serviceIdFromPath(pathname);
   const app = serviceId ? services.find((s) => s.id === serviceId) : undefined;
   if (app) {
-    // An app that is already mounted in EmbedHost is shown from there, state and all.
+    // An app that is already mounted in EmbedHost is shown from there, state and all. That is one
+    // way only until #402: an app first opened on a phone gets a new iframe after widening.
     if (app.embeddable && app.keepAlive && keptAliveIds.includes(app.id)) return null;
     return <MobileServiceView s={app} onClose={() => router.push(canOpen("/status", levels) ? "/status" : "/")} />;
   }

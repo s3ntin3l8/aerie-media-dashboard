@@ -13,9 +13,8 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useRailApps } from "@/components/portal/useShellNav";
 import type { Service } from "@/lib/types";
 
-// A pinned-favorite (or last-opened "recent") service: same 40×40 active-aware
-// button as RailNav, but renders the service's brand logo so it reads as distinct
-// from the nav icons. `recent` adds a small history corner badge so a transient
+// A pinned-favorite (or last-opened "recent") service: a 44×44 active-aware link
+// showing the service's brand logo. `recent` adds a small history corner badge so a transient
 // jump-back slot is visually distinguishable from a deliberate pin.
 function RailServiceNav({ s, active, recent = false, live = false }: { s: Service; active: boolean; recent?: boolean; live?: boolean }) {
   const tip = recent

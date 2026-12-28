@@ -38,7 +38,7 @@ interface PortalState {
   toggleFavorite: (id: string) => void;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
-  /** ids of keep-alive embeds currently mounted/live in EmbedHost (desktop only; [] on mobile) */
+  /** ids of keep-alive embeds currently mounted/live in EmbedHost (phones add none, but keep those already mounted) */
   keptAliveIds: string[];
   /** EmbedHost writes the live keep-alive set here so the rail / status / launcher can read it */
   setKeptAliveIds: React.Dispatch<React.SetStateAction<string[]>>;
