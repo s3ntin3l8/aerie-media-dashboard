@@ -66,7 +66,7 @@ describe("/dashboard", () => {
 describe("watchlist widget", () => {
   it("reads the signed-in person's own list from its route", async () => {
     vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify([{ id: "1", title: "My Pick", kind: "movie", year: 2025, rating: 0, state: null, overview: "" }]))));
-    const { DiscoverFeedPanel } = await import("@/components/panels");
+    const { DiscoverFeedPanel } = await import("@/components/panels/discover");
     render(<DiscoverFeedPanel feed="watchlist" />);
     expect(await screen.findByTitle("My Pick")).toBeInTheDocument();
     expect(fetch).toHaveBeenCalledWith("/api/discover/watchlist", expect.anything());

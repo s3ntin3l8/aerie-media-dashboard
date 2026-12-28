@@ -1,3 +1,4 @@
+import { resetZone, setZone } from "../zone";
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, within, waitFor, act } from "@testing-library/react";
 import React from "react";
@@ -161,9 +162,8 @@ describe("Discover", () => {
 });
 
 describe("hydration across timezones", () => {
-  const zone = process.env.TZ;
   afterEach(() => {
-    process.env.TZ = zone;
+    resetZone();
   });
 
   it.each([
@@ -175,12 +175,12 @@ describe("hydration across timezones", () => {
     late.setUTCHours(23, 30, 0, 0);
     data.upcoming = [{ id: "s-1", title: "Airing Show", kind: "series", when: late.toISOString(), svc: "s5", monitored: true }];
     const element = await make();
-    process.env.TZ = "UTC";
+    setZone("UTC");
     const container = document.createElement("div");
     container.innerHTML = renderToString(element);
     document.body.appendChild(container);
     const before = container.textContent;
-    process.env.TZ = "Europe/Berlin";
+    setZone("Europe/Berlin");
     const errors: unknown[] = [];
     const root = await act(async () => hydrateRoot(container, element, { onRecoverableError: (e) => errors.push(e) }));
     expect(errors).toEqual([]);

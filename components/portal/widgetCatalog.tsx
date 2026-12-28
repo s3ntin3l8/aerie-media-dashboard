@@ -24,9 +24,9 @@ import {
   LeaderboardPanel,
   QueuePanel,
   DownloadsPanel,
-  DiscoverFeedPanel,
   StoragePanel,
 } from "@/components/panels";
+import { DiscoverFeedPanel } from "@/components/panels/discover";
 import { NowPlayingPanel } from "@/components/panels/streams";
 import { BandwidthWidget, ClockWidget, ShortcutsWidget, AnnouncementsWidget, WizarrWidget, IndexersWidget, AgregarrWidget, BazarrWidget, BooksWidget, DownloadClientWidget, HostStatsWidget, HealthWidget, ActivityWidget } from "@/components/widgets";
 

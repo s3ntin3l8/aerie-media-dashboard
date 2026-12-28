@@ -1,12 +1,12 @@
+import { resetZone, setZone } from "../zone";
 import { describe, it, expect, afterEach } from "vitest";
 import { comingSoon, newHereLine, ownRequests, popularTitles, requestState, requestSubtitle, titleState } from "@/lib/discoverView";
 import { dayOf, fmtDay, formatDay, localToday } from "@/lib/days";
 import { groupNewHere } from "@/lib/data/newHere";
 import type { DiscoverItem, MediaRequest, RecentItem, UpcomingItem } from "@/lib/types";
 
-const zone = process.env.TZ;
 afterEach(() => {
-  process.env.TZ = zone;
+  resetZone();
 });
 
 const title = (over: Partial<DiscoverItem> = {}): DiscoverItem => ({ id: "1", title: "A", kind: "movie", year: 2025, rating: 0, state: null, overview: "", ...over });
@@ -101,13 +101,13 @@ describe("comingSoon", () => {
       up({ when: "2026-10-19T23:30:00Z", title: "Air" }),
       up({ kind: "movie", title: "Film", digitalRelease: "2026-10-20T00:00:00Z", when: "2026-10-20T00:00:00Z" }),
     ];
-    process.env.TZ = "UTC";
+    setZone("UTC");
     const server = comingSoon(list, null);
-    process.env.TZ = "Europe/Berlin";
+    setZone("Europe/Berlin");
     expect(comingSoon(list, null)).toEqual(server);
     // In the browser the air time moves to Berlin's next day; the release date does not move.
     expect(comingSoon(list, today).map((i) => i.when)).toEqual(["Airs on 20 October", "Digital release 20 October"]);
-    process.env.TZ = "America/Los_Angeles";
+    setZone("America/Los_Angeles");
     expect(comingSoon(list, today).map((i) => i.when)).toEqual(["Airs on 19 October", "Digital release 20 October"]);
   });
 });
@@ -115,7 +115,7 @@ describe("comingSoon", () => {
 describe("days", () => {
   it("keeps a date-only value on its day in every timezone", () => {
     for (const tz of ["Pacific/Auckland", "America/Los_Angeles"]) {
-      process.env.TZ = tz;
+      setZone(tz);
       expect(dayOf("2026-10-20")).toBe(Date.UTC(2026, 9, 20));
       expect(dayOf("2026-10-20T00:00:00Z", { calendar: true })).toBe(Date.UTC(2026, 9, 20));
     }
@@ -124,7 +124,7 @@ describe("days", () => {
   });
 
   it("uses no clock and no timezone for the first render", () => {
-    process.env.TZ = "Europe/Berlin";
+    setZone("Europe/Berlin");
     expect(fmtDay("2020-09-29T23:30:00Z", { local: false })).toBe("29 Tue");
     expect(formatDay(localToday(new Date(2026, 9, 15, 23)), { day: "numeric" })).toBe("15");
   });
@@ -149,7 +149,7 @@ describe("new here", () => {
   });
 
   it("says when, or how many episodes", () => {
-    process.env.TZ = "UTC";
+    setZone("UTC");
     const today = Date.UTC(2026, 9, 15);
     const movie = { id: "1", title: "F", kind: "movie" as const, added: "2026-10-15T01:00:00Z" };
     const line = (added: string) => newHereLine({ ...movie, added }, today);
