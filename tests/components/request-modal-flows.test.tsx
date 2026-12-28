@@ -165,8 +165,21 @@ describe("RequestModal — without `requests` write", () => {
   it("offers no submit button for a picked title", async () => {
     viewer.role = "guest";
     render(<RequestModal open mode="request" initialPick={movie(null)} onClose={noop} onSubmit={vi.fn()} onAct={noop} />);
-    await screen.findByRole("heading", { name: "Request media" });
+    await screen.findByRole("heading", { name: "Details" });
     expect(screen.queryByRole("button", { name: /Submit request/ })).toBeNull();
+  });
+
+  it("shows a search result's details, not a form that can't be sent, and leads back", async () => {
+    viewer.role = "guest";
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([movie(null)]) }) as never;
+    render(<RequestModal open mode="request" initialQuery="Dune" onClose={noop} onSubmit={noop} onAct={noop} />);
+    fireEvent.click(await screen.findByRole("button", { name: /Dune/ }));
+    expect(screen.getByRole("heading", { name: "Details" })).toBeInTheDocument();
+    expect(screen.getByText("Spice.")).toBeInTheDocument();
+    expect(screen.queryByText(/Quality/i)).toBeNull();
+    expect(screen.queryByRole("button", { name: /Submit request/ })).toBeNull();
+    fireEvent.click(screen.getByRole("button", { name: "Back" }));
+    expect(screen.getByRole("heading", { name: "Search" })).toBeInTheDocument();
   });
 
   it("starts the search with the given text", async () => {

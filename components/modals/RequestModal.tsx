@@ -576,6 +576,17 @@ export function RequestModal({
         </button>
       </>
     );
+  } else if (mode === "request" && pick && !mayRequest && fromSearch) {
+    footer = (
+      <>
+        <button onClick={() => setPick(null)} className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }}>
+          Back
+        </button>
+        <button onClick={onClose} className="btn btn-primary btn-sm">
+          Close
+        </button>
+      </>
+    );
   } else {
     // Baseline: every variant gets at least a Close button (e.g. the search step).
     footer = (
@@ -641,12 +652,12 @@ export function RequestModal({
     failed: { title: "Request failed", sub: "This request failed to process." },
   };
   const reqHeader = (!review && !detail && pick?.state && REQUEST_HEADER[pick.state]) || null;
-  const title = review ? "Review request" : detail ? "Request details" : reqHeader?.title ?? "Request media";
+  const title = review ? "Review request" : detail ? "Request details" : reqHeader?.title ?? (mayRequest ? "Request media" : pick ? "Details" : "Search");
   const sub = review
     ? (request && reviewSubMap[request.status]) ?? "Approve or decline — the member is notified."
     : detail
     ? (request && reviewSubMap[request.status]) ?? "Open it in a service, or watch when it's ready."
-    : reqHeader?.sub ?? "Search the catalog and send it to the request queue.";
+    : reqHeader?.sub ?? (mayRequest ? "Search the catalog and send it to the request queue." : "See if it’s already here.");
 
   return (
     <ModalShell open={open} onClose={onClose} accent={REQ_C} icon="playlist_add" title={title} sub={sub} footer={footer} width={review || detail ? 560 : 600}>
@@ -719,7 +730,7 @@ export function RequestModal({
               }
             />
           )
-        ) : pick && pick.state ? (
+        ) : pick && (pick.state || !mayRequest) ? (
           <InfoStep pick={pick} serviceLinks={serviceLinksNode} />
         ) : pick ? (
           <ConfirmStep pick={pick} quality={quality} setQuality={setQuality} seasons={seasons} setSeasons={setSeasons} onBack={() => setPick(null)} onProfilesLoad={setQualityProfiles} preloadedProfiles={pick.kind === "series" ? tvProfiles : movieProfiles} serviceLinks={serviceLinksNode} fromSearch={fromSearch} />

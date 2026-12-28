@@ -3,6 +3,7 @@
 // ============================================================
 import "server-only";
 import { sonarrEpisodeCounts } from "@/lib/integrations/clients";
+import { getServiceConfigs } from "@/lib/integrations/registry";
 import type { EpisodeCount } from "@/lib/types";
 
 type Series = { partial?: boolean; arrId?: number };
@@ -13,6 +14,9 @@ type Series = { partial?: boolean; arrId?: number };
  */
 export async function withEpisodeCounts<T extends Series>(items: T[]): Promise<(T & { episodes?: EpisodeCount })[]> {
   if (!items.some((i) => i.partial && i.arrId != null)) return items;
+  // A switched-off Sonarr is not asked.
+  const on = await getServiceConfigs().then((configs) => configs.some((c) => c.id === "sonarr" && c.active)).catch(() => false);
+  if (!on) return items;
   const counts = await sonarrEpisodeCounts().catch(() => null);
   if (!counts) return items;
   return items.map((item) => {

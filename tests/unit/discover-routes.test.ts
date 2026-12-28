@@ -107,6 +107,16 @@ describe("GET /api/discover/new", () => {
 });
 
 describe("withEpisodeCounts", () => {
+  beforeEach(() => {
+    vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "sonarr", active: true }] as never);
+  });
+
+  it("does not ask a switched-off Sonarr", async () => {
+    vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "sonarr", active: false }] as never);
+    expect(await withEpisodeCounts([{ partial: true, arrId: 1 }])).toEqual([{ partial: true, arrId: 1 }]);
+    expect(C.sonarrEpisodeCounts).not.toHaveBeenCalled();
+  });
+
   it("adds counts only where Sonarr knows a partial series", async () => {
     vi.mocked(C.sonarrEpisodeCounts).mockResolvedValue(new Map([[1, { have: 6, total: 10 }], [2, { have: 0, total: 10 }], [3, { have: 10, total: 10 }]]));
     const out = await withEpisodeCounts([{ partial: true, arrId: 1 }, { partial: true, arrId: 2 }, { partial: true, arrId: 3 }, { partial: true, arrId: 4 }, { arrId: 1 }]);
