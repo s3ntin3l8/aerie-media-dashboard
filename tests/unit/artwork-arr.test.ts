@@ -98,3 +98,26 @@ describe("GET /api/artwork *arr refs", () => {
     expect(called()[1].headers).toEqual({ "X-Api-Key": "k", Authorization: `Basic ${Buffer.from("u:p").toString("base64")}` });
   });
 });
+
+describe("GET /api/artwork with a neutral alias", () => {
+  it("maps the alias back to the service", async () => {
+    expect((await get("s6", "/MediaCover/15/poster.jpg")).status).toBe(200);
+    expect(vi.mocked(getServiceCredentials)).toHaveBeenCalledWith("radarr");
+    expect(called()[0]).toBe("http://radarr:7878/api/v3/mediacover/15/poster-500.jpg");
+  });
+
+  it.each([
+    ["s6", "//evil.com/MediaCover/1/poster.jpg"],
+    ["s6", "/api/v3/system/status"],
+    ["s1", "https://evil.com/a.jpg"],
+    ["s4", "//evil.com/a.jpg"],
+  ])("keeps the protections for %s with %s", async (alias, ref) => {
+    expect((await get(alias, ref)).status).toBe(400);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("still refuses redirects", async () => {
+    await get("s6", "/MediaCover/15/poster.jpg");
+    expect(called()[1].redirect).toBe("manual");
+  });
+});

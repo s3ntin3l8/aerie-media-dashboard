@@ -1,13 +1,15 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 const linkRows = vi.fn(async (): Promise<{ id: string }[]> => []);
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/lib/db/client", () => ({
   db: { select: () => ({ from: () => ({ where: () => ({ limit: () => linkRows() }) }) }) },
   schema: { accountLinks: {} },
 }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceConfigs: vi.fn(async () => []), getServiceSecret: vi.fn() }));
 vi.mock("@/lib/integrations/clients", () => ({
   overseerrCreateRequest: vi.fn(),
   overseerrDeleteRequest: vi.fn(),
@@ -32,7 +34,8 @@ vi.mock("@/lib/integrations/clients", () => ({
 import { getSessionUser } from "@/lib/session";
 import { ADMIN_LEVELS } from "@/lib/auth/sections";
 import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
-import { getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import * as C from "@/lib/integrations/clients";
 import { submitRequest, reviewRequest, deleteRequest, editRequest, getQualityProfiles } from "@/app/(portal)/requests/actions";
 
@@ -148,5 +151,34 @@ describe("getQualityProfiles", () => {
   it("returns live profiles when available", async () => {
     vi.mocked(C.overseerrMovieProfiles).mockResolvedValue([{ id: "1", label: "HD" }] as never);
     expect(await getQualityProfiles("movie")).toEqual([{ id: "1", label: "HD" }]);
+  });
+});
+
+describe("what a non-admin learns from a request action", () => {
+  const approver = { id: "m", email: "m@x", role: "user", groups: ["friends"], levels: ADMIN_LEVELS } as never;
+
+  it.each([
+    ["reviewRequest", () => reviewRequest("os-5", "decline"), C.overseerrReview],
+    ["deleteRequest", () => deleteRequest("os-5"), C.overseerrRequestDetails],
+    ["editRequest", () => editRequest("os-5", [1]), C.overseerrRequestDetails],
+  ])("%s keeps upstream error text to itself", async (_name, act, upstream) => {
+    secret.mockResolvedValue("s");
+    session.mockResolvedValue(approver);
+    vi.mocked(upstream).mockRejectedValue(new Error("Overseerr at overseerr.lan answered 500"));
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const result = await act();
+    expect(result.ok).toBe(false);
+    expect(result.message).not.toMatch(/overseerr|500/i);
+    warn.mockRestore();
+  });
+
+  it("names Overseerr in the default profile only for someone who may see it", async () => {
+    secret.mockResolvedValue("s");
+    session.mockResolvedValue(approver);
+    vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "overseerr", cat: "request" }] as never);
+    vi.mocked(C.overseerrMovieProfiles).mockResolvedValue([{ id: "default", label: "Default", sub: "Overseerr default" }] as never);
+    vi.mocked(getServiceAccess).mockResolvedValueOnce(() => false);
+    expect((await getQualityProfiles("movie"))[0].sub).toBe("Default");
+    expect((await getQualityProfiles("movie"))[0].sub).toBe("Overseerr default");
   });
 });

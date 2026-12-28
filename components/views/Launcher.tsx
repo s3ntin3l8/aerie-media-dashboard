@@ -13,6 +13,8 @@ import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { useData } from "@/components/portal/DataProvider";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { PortalNotFound } from "@/components/views/NotFound";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon, StatusDot, Heartbeat } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
@@ -26,17 +28,9 @@ import { canOpen } from "@/lib/nav";
 // services fall through to the launch screen. (Traefik must rewrite
 // frame-ancestors + forward-auth for the host — see docs/EMBEDDING.md.)
 export function ServiceViewById({ serviceId, deepPath }: { serviceId: string; deepPath?: string }) {
-  const { services } = useData();
-  const s = services.find((x) => x.id === serviceId);
-  if (!s) {
-    return (
-      <section style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center", background: "var(--surface)" }}>
-        <div style={{ textAlign: "center", color: "var(--on-surface-variant)", fontFamily: "var(--font-mono)", fontSize: 13 }}>
-          Service not found.
-        </div>
-      </section>
-    );
-  }
+  const s = useVisibleServices("bare").find((x) => x.id === serviceId);
+  // The server answers 404 first; this covers a service that disappears while open.
+  if (!s) return <PortalNotFound />;
   // Keep-alive embeds are owned by the persistent EmbedHost (mounted in the shell) so their
   // iframe survives navigation; the page renders nothing for them and lets EmbedHost overlay.
   if (s.embeddable && s.keepAlive) return null;

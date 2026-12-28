@@ -9,6 +9,7 @@ vi.mock("next/headers", () => ({ headers: vi.fn(async () => ({ get: () => null }
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { name: "Mia", email: "mia@x", role: state.role } })) }));
 vi.mock("@/lib/auth/sectionLevels", () => ({ getSectionLevels: vi.fn(async () => state.levels) }));
 vi.mock("@/lib/auth/permissions", () => ({ getSectionLevels: vi.fn(async () => state.levels) }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),
@@ -31,7 +32,7 @@ const title = (id: string) => ({ id, title: `title-${id}`, serviceUrl: "http://r
 const service = {
   id: "sonarr", name: "Sonarr", host: "sonarr.test", status: "up", uptime: 99.9, uptime24h: 98, ms: 12,
   beats: [1, 1], msHistory: [12], lastIncidentAt: "2026-01-01", version: "4.0.1", canRestart: true,
-  route: { router: "route-secret" }, internalUrl: "http://10.9.9.9", containerName: "box-secret",
+  route: { router: "route-secret", hosts: ["sonarr.test"], middlewares: [] }, internalUrl: "http://10.9.9.9", containerName: "box-secret",
 };
 const stream = (id: string, user: string) => ({
   id, user, title: `title-${id}`, kind: "movie", src: "plex", device: "TV", play: "transcode", pos: 0.5, dur: 100,
@@ -121,7 +122,7 @@ const ROWS: Row[] = [
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s1", "s2"]); expect(s.activeStreams).toBe(2); expect(s.bandwidth && s.topStats).toBeTruthy(); expect(s.plays24h).toEqual([1, 2]); },
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s2"]); expect(s.activeStreams).toBe(1); expect([s.bandwidth, s.topStats]).toEqual([null, null]); expect(s.plays24h).toEqual([]); }],
   ["metrics, storage, warnings and service figures", "system", "write",
-    (s) => { expect(s.metrics && s.metricsBySource.prometheus).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(true); },
+    (s) => { expect(s.metrics && s.metricsBySource.prometheus).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(false); },
     (s) => { expect(s.metrics).toBeNull(); expect(s.metricsBySource).toEqual({ prometheus: null, beszel: null }); expect(s.metricsSource).toBe("prometheus"); expect([s.storage, s.arrHealth]).toEqual([[], []]); expect(s.services[0]).toMatchObject({ uptime: 0, ms: 0, version: "", host: "sonarr.test" }); expect(s.services[0].beats.every((b) => b === -1)).toBe(true); for (const k of ["uptime24h", "lastIncidentAt", "route", "canRestart"] as const) expect(s.services[0][k]).toBeUndefined(); expect([s.prometheusConfigured, s.beszelConfigured, s.portainerConfigured]).toEqual([false, false, false]); }],
   ["service up/down", "system", "read", (s) => expect(s.services[0].status).toBe("up"), (s) => expect(s.services[0].status).toBe("unknown")],
 ];

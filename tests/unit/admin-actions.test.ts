@@ -263,6 +263,18 @@ describe("restartServiceContainer", () => {
     });
   };
 
+  it("answers a hidden service like an unknown one, before anything is sent", async () => {
+    await seed({ containerName: "jellyfin", portainerEndpointId: "3" });
+    await db.insert(schema.serviceVisibility).values({ serviceId: "jellyfin", groupName: "friends", visible: false });
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", groups: ["friends"], levels: { ...NO_LEVELS, system: "write" } } as never);
+
+    await expect(restartServiceContainer("jellyfin")).rejects.toThrow("Service not found");
+    await expect(restartServiceContainer("nope")).rejects.toThrow("Service not found");
+    expect(C.portainerRestartContainer).not.toHaveBeenCalled();
+    expect(C.portainerContainers).not.toHaveBeenCalled();
+    await db.delete(schema.serviceVisibility).where(eq(schema.serviceVisibility.serviceId, "jellyfin"));
+  });
+
   it("rejects a non-admin (defence in depth)", async () => {
     asUser();
     await expect(restartServiceContainer("jellyfin")).rejects.toThrow("forbidden");
@@ -271,7 +283,7 @@ describe("restartServiceContainer", () => {
   it("lets a member with `system` write restart", async () => {
     asAdmin();
     await seed({ containerName: "jellyfin", portainerEndpointId: "3" });
-    vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", levels: { ...NO_LEVELS, system: "write" } } as never);
+    vi.mocked(getSessionUser).mockResolvedValue({ id: "u2", name: "Bo", role: "user", groups: ["friends"], levels: { ...NO_LEVELS, system: "write" } } as never);
     vi.mocked(C.portainerRestartContainer).mockResolvedValue(undefined as never);
 
     await restartServiceContainer("jellyfin");

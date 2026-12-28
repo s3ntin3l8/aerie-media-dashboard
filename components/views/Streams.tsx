@@ -43,7 +43,7 @@ function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 }
 
 export function Streams() {
-  const { levels } = usePortal();
+  const { levels, role } = usePortal();
   const [tab, setTab] = useState<Tab>("live");
   const everyone = atLeast(levels, "streams", "read");
 
@@ -61,7 +61,7 @@ export function Streams() {
         style={{ flex: 1, overflowY: "auto", width: "100%" }}
       >
         <TabBar tab={tab} setTab={setTab} />
-        {tab === "live" ? <StreamsView /> : <HistoryList isAdmin={everyone} />}
+        {tab === "live" ? <StreamsView /> : <HistoryList isAdmin={everyone} names={role === "admin"} />}
       </div>
     </section>
   );

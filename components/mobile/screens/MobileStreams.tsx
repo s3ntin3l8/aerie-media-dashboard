@@ -11,6 +11,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { StreamQuality, StreamClient, StreamNetwork, StreamMeta, StreamTech, StreamAvatar } from "@/components/streams/StreamDetail";
 import { HistoryList } from "@/components/streams/HistoryList";
+import { sourceFromAlias } from "@/lib/sourceAlias";
 import type { NowPlaying } from "@/lib/types";
 import { atLeast } from "@/lib/auth/sections";
 
@@ -61,7 +62,7 @@ function StreamTabs({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
 function StreamCard({ s }: { s: NowPlaying }) {
   const { cur, pct } = useStreamProgress(s);
   const accent =
-    s.src === "plex" ? "var(--originator-third-party)" : "var(--primary)";
+    sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
 
   const fmtTime = (sec: number) => {
     const h = Math.floor(sec / 3600);
@@ -260,7 +261,7 @@ function StreamCard({ s }: { s: NowPlaying }) {
 
 export function MobileStreams() {
   const { nowPlaying } = useData();
-  const { levels, user } = usePortal();
+  const { levels, user, role } = usePortal();
   const [tab, setTab] = useState<Tab>("live");
   const everyone = atLeast(levels, "streams", "read");
   const streams = everyone
@@ -281,7 +282,7 @@ export function MobileStreams() {
       <StreamTabs tab={tab} setTab={setTab} />
 
       {tab === "history" ? (
-        <HistoryList isAdmin={everyone} />
+        <HistoryList isAdmin={everyone} names={role === "admin"} />
       ) : streams.length === 0 ? (
         <div
           style={{

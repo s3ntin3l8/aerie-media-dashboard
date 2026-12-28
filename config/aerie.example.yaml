@@ -257,8 +257,8 @@ services:
       # For HTTP Basic instead, drop tokenUrl/clientId/scope and set method: basic.
 
 # ── Visibility (optional) ────────────────────────────────────
-# Which group can see which service. Omit to use AERIE's defaults
-# (admins: all; friends: all but infra/prometheus/beszel; guests: streaming).
+# Which group can see which service (see docs/AUTH.md, "Service visibility"). Without
+# a rule, admins see all and every other group sees streaming and request services.
 # beszel, like prometheus, is a metrics-only source: admin-only, never a
 # launchable tile, but visible in the Service Health status list.
 # Groups referenced here must exist (admins/friends/guests are seeded).

@@ -5,6 +5,7 @@ import React from "react";
 // DataProvider: everything passed there is serialized into the member's page.
 const session = vi.hoisted(() => ({ user: {} as Record<string, unknown> }));
 
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("next/headers", () => ({ headers: vi.fn(async () => ({ get: () => null })) }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => session) }));
 vi.mock("@/lib/data/snapshot", async () => {

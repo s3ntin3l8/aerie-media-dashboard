@@ -12,7 +12,6 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useServiceFigures } from "@/components/hooks/useServiceFigures";
 import { atLeast } from "@/lib/auth/sections";
 import { useStacked, useNaturalHeight } from "@/components/portal/StackedContext";
-import { isVisible } from "@/lib/visibility";
 import { resolveBySource } from "@/lib/widgets/capabilities";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePagination } from "@/components/hooks/usePagination";
@@ -499,12 +498,12 @@ function CentralCard({ s, onOpen }: { s: Service; onOpen?: (s: Service) => void 
 }
 
 export function CentralServices({ onOpen, onAll, fill }: { onOpen?: (s: Service) => void; onAll?: () => void; fill?: boolean }) {
-  const { services, visibility } = useData();
-  const { role, levels } = usePortal();
+  const visible = useVisibleServices("bare");
+  const { levels } = usePortal();
   const health = atLeast(levels, "system", "read");
   const stacked = useStacked();
   const natural = useNaturalHeight();
-  const list = services.filter((s) => s.central && isVisible(s, role, visibility));
+  const list = visible.filter((s) => s.central);
   // In the modular grid (fill) a tile is absolutely positioned, so returning null
   // would leave an empty hole — render a graceful empty card instead.
   if (list.length === 0)

@@ -1,11 +1,12 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
 // The level checks of /api/history, /api/discover and the two read actions.
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { email: "mia@x" } })) }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn(async () => "secret") }));
+vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn(async () => "secret"), getServiceConfigs: vi.fn(async () => []) }));
 vi.mock("@/lib/integrations/clients", () => ({
   tautulliStreamHistory: vi.fn(),
   overseerrSearch: vi.fn(),

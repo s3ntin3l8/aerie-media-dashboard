@@ -12,7 +12,7 @@ import { ADMIN_LEVELS, NO_LEVELS, atLeast, isLevel, isSection, type SectionLevel
 import type { AppUser } from "@/lib/types";
 
 /** The listed groups that count for someone: their own, else the fallback group, else none. */
-async function countingGroups(own: string[]): Promise<string[]> {
+export async function countingGroups(own: string[]): Promise<string[]> {
   const listed = new Set((await db.select({ name: schema.groups.name }).from(schema.groups)).map((g) => g.name));
   const matched = own.filter((g) => listed.has(g));
   if (matched.length > 0) return matched;

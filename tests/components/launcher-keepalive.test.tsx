@@ -31,6 +31,6 @@ describe("ServiceViewById — keep-alive deferral", () => {
   it("shows the not-found state for an unknown service id", () => {
     vi.mocked(useData).mockReturnValue({ services: [] } as never);
     const { container } = render(<ServiceViewById serviceId="nope" />);
-    expect(container.textContent).toContain("Service not found");
+    expect(container.textContent).toContain("Page not found");
   });
 });

@@ -4,7 +4,7 @@ import { getServiceSecret } from "@/lib/integrations/registry";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
-import { withoutServiceUrl } from "@/lib/data/scrub";
+import { discoverForMember } from "@/lib/data/discover";
 import type { DiscoverItem } from "@/lib/types";
 
 export async function GET(req: NextRequest) {
@@ -18,7 +18,7 @@ export async function GET(req: NextRequest) {
   if (overseerrConfigured) {
     try {
       const found = await overseerrSearch(q);
-      return NextResponse.json(user.role === "admin" ? found : found.map(withoutServiceUrl), { headers: { "Cache-Control": "no-store" } });
+      return NextResponse.json(user.role === "admin" ? found : await discoverForMember(found, user), { headers: { "Cache-Control": "no-store" } });
     } catch {
       /* upstream error → empty results */
     }

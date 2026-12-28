@@ -116,6 +116,11 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
   session (OIDC or credentials), best-effort **mirrors** the user into the `users` table, and
   falls back to a guest only if (defensively) no session exists.
 
+**Service visibility** is applied on the server: `getServiceAccess(user)`
+(`lib/auth/serviceAccess.ts`) is the check, and `scrubForMember()` drops hidden services and any
+trace of them (`lib/data/redact.ts`). Anything new that sends a service's id, host or artwork to a
+non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
+
 ### Data flow: server snapshot → client polling
 
 1. `lib/data/snapshot.ts` — `getSnapshot()` is the **data facade**. It aggregates every

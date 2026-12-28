@@ -9,7 +9,7 @@
 import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
 import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
 import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
@@ -22,7 +22,7 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
   const pathname = usePathname();
   const router = useRouter();
   const { levels, keptAliveIds } = usePortal();
-  const { services } = useData();
+  const services = useVisibleServices("bare");
 
   if (!phone) return <>{children}</>;
 
