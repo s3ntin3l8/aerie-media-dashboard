@@ -101,13 +101,23 @@ The table describes what each level is for. Until the System page exists, the Se
 pages need `system` write; `system` read opens no page of its own. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
-- **Admins** always have `write` everywhere.
+Change the levels in **Admin → Permissions** (`/admin?tab=permissions`). A change applies on the
+person's next request or poll; they don't have to sign in again.
+
+- **Admins** always have `write` everywhere. The admin group can't be edited.
+- **Groups** can be added and removed on that page. A new group starts with `none` everywhere.
+  Removing one deletes its levels and visibility rules, and unsets the fallback if it named that
+  group. `admins`, `friends` and `guests` are built in and can't be removed. A group declared under
+  `groups:` in the config file comes back (without levels) on the next start unless you remove it
+  from the file too. Names are trimmed and otherwise kept as typed; a name with spaces or commas
+  only matches when the claim is a list (see the matching caveats above).
 - **Which groups count.** The names in the groups claim are compared (exactly, case-sensitively)
-  with the groups AERIE knows: `admins`, `friends`, `guests` and any declared under `groups:` in
-  the config file. Someone in several gets the highest level of each section. A group added after
-  the first start has no levels, so `none` everywhere.
+  with the groups AERIE knows: `admins`, `friends`, `guests`, any declared under `groups:` in
+  the config file and any added on the Permissions page. Someone in several gets the highest level of each section. A group added after
+  the first start has no levels, so `none` everywhere, until you set them.
 - **Fallback group.** Someone in none of those groups gets the levels of the group named in the
-  deployment setting `fallbackGroup`, or `none` everywhere if it isn't set.
+  deployment setting `fallbackGroup` (**People in none of these groups** on the Permissions page),
+  or `none` everywhere if it isn't set.
 - **New installations** leave the fallback unset: put your members into a `friends` group in your
   IdP (and emit the groups claim, see above).
 - **Upgrades.** If AERIE already had a non-admin user when the levels were first created,

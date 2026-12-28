@@ -5,8 +5,9 @@ import React from "react";
 // Integration smoke: render the big authenticated views with a realistic snapshot so their
 // composition (panels, tables, metric cards, modals' closed state) executes end-to-end.
 
+vi.mock("@/app/(portal)/admin/permission-actions", () => ({ getPermissions: vi.fn(), setSectionLevel: vi.fn(), addGroup: vi.fn(), removeGroup: vi.fn(), setFallbackGroup: vi.fn() }));
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
   ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService", "setServiceActive",
     "setServiceKeepAlive", "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
