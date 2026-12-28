@@ -21,7 +21,9 @@ name: Hermes (review)
 # store, so HERMES_APP_ID, HERMES_APP_PRIVATE_KEY and HERMES_API_KEY must also be
 # set under Settings -> Secrets and variables -> Dependabot; without them the
 # reusable workflow skips green with a notice. Every workflow a dependabot PR
-# triggers can read that store. release-please PRs (`github-actions[bot]`) stay
+# triggers can read that store. Dependabot branches live in this repo, so the
+# `head.repo.full_name` guard does not cover them: putting the secrets in that store
+# is the trust decision. release-please PRs (`github-actions[bot]`) stay
 # excluded: a changelog has nothing to review.
 #
 # SECURITY: this repo is public and the reusable workflow runs on a self-hosted
