@@ -357,6 +357,26 @@ function overseerr(parts, q, ctx, asUser) {
   }
 }
 
+/** Admin for the owner; the others may request (32), some with auto-approval for movies (256) or series (512). */
+const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)]);
+const FORBIDDEN = Symbol("forbidden");
+
+/** GET user/{id} and POST user/{id}/settings/permissions; undefined for any other path. */
+async function userPermissions(req, path, permissions) {
+  const match = /^user\/(\d+)(\/settings\/permissions)?$/.exec(path);
+  const id = Number(match?.[1]);
+  if (!match || !permissions.has(id)) return undefined;
+  if (!match[2]) return { id, permissions: permissions.get(id) };
+  if (req.method === "POST") {
+    // As Overseerr: nobody changes the owner.
+    if (id === ADMIN.id) return FORBIDDEN;
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    permissions.set(id, JSON.parse(raw).permissions);
+  }
+  return { permissions: permissions.get(id) };
+}
+
 // ── Sonarr / Radarr ─────────────────────────────────────────────────────────
 
 /**
@@ -689,6 +709,8 @@ const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
 export async function startUpstream({ port = 0, clock = Date.now, control = null } = {}) {
   const startedAt = clock();
 
+  /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
+  const permissions = new Map(PERMISSIONS);
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -753,7 +775,9 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         data = tautulli(q.get("cmd"), q, ctx);
         if (data !== undefined) return json({ response: { result: "success", message: null, data } });
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
-        data = overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
+        data = await userPermissions(req, parts.slice(2).join("/"), permissions);
+        if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
+        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         data = arr(svc, parts, q, ctx);
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
