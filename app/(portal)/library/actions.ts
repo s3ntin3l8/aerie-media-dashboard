@@ -1,0 +1,130 @@
+"use server";
+// ============================================================
+// AERIE — monitoring and searches from a title's page
+// Needs `library` write. The browser names a title by its TMDB or
+// TVDB id, a season and episode numbers; the records are read fresh.
+// ============================================================
+import { runOperation, safeErrorText } from "@/lib/admin/operations";
+import { requireSection } from "@/lib/auth/permissions";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { hiddenServices, tagFor } from "@/lib/data/redact";
+import { arrSend } from "@/lib/integrations/clients/arr";
+import { IntegrationError } from "@/lib/integrations/http";
+import { getServiceConfigs } from "@/lib/integrations/registry";
+import { logText } from "@/lib/logText";
+import {
+  arrFor,
+  bustMonitoring,
+  findEpisodes,
+  findRecord,
+  NotThere,
+  parseTarget,
+  queuedFor,
+  rememberSearch,
+  setSeasonMonitored,
+  targetName,
+  withSeriesLock,
+  type TitleRecord,
+} from "@/lib/media/monitoring";
+import type { ChangeResult, MonitorTarget, SearchStarted } from "@/lib/media/monitorTypes";
+import type { AppUser } from "@/lib/types";
+
+const REFUSED = { ok: false as const, message: "You may not change the library." };
+const INVALID = { ok: false as const, message: "That can't be changed." };
+
+async function librarian(): Promise<AppUser | null> {
+  try {
+    return await requireSection("library", "write");
+  } catch (e) {
+    if (e instanceof Error && e.message === "forbidden") return null;
+    throw e;
+  }
+}
+
+/** The reason for an admin, plain words for everyone else. */
+function failure(user: AppUser, e: unknown, fallback: string): { ok: false; message: string } {
+  if (e instanceof NotThere) return { ok: false, message: e.message };
+  const reason = safeErrorText(e instanceof IntegrationError && e.detail ? e.detail : e);
+  console.warn(`[library] ${fallback} ${logText(safeErrorText(e))}`);
+  return { ok: false, message: user.role === "admin" ? `${fallback} ${reason}` : `${fallback} Please try again.` };
+}
+
+async function change(target: MonitorTarget, record: TitleRecord, monitored: boolean): Promise<void> {
+  const run = (send: () => Promise<unknown>) =>
+    runOperation(
+      {
+        action: monitored ? "Start monitoring" : "Stop monitoring",
+        serviceId: arrFor(target),
+        target: targetName(target, record),
+        section: "library",
+      },
+      send,
+    );
+  if (target.kind === "movie") {
+    await run(() => arrSend("radarr", "PUT", "/api/v3/movie/editor", { movieIds: [record.id], monitored }));
+    return;
+  }
+  const { season, episodes, tvdbId } = target;
+  if (episodes) {
+    const episodeIds = await findEpisodes(record.id, season!, episodes);
+    await run(() => arrSend("sonarr", "PUT", "/api/v3/episode/monitor", { episodeIds, monitored }));
+    return;
+  }
+  // The series and its seasons live in one record, so these two go one after the other.
+  await withSeriesLock(record.id, () =>
+    run(() =>
+      season === undefined
+        ? arrSend("sonarr", "PUT", "/api/v3/series/editor", { seriesIds: [record.id], monitored })
+        : setSeasonMonitored(record, tvdbId, season, monitored),
+    ),
+  );
+}
+
+export async function setMonitored(target: MonitorTarget, monitored: boolean): Promise<ChangeResult> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseTarget(target);
+  if (!parsed || typeof monitored !== "boolean") return INVALID;
+  let record: TitleRecord | undefined;
+  try {
+    record = await findRecord(parsed);
+    await change(parsed, record, monitored);
+    return { ok: true };
+  } catch (e) {
+    return failure(user, e, "That couldn't be changed.");
+  } finally {
+    // Also after a failure: a timed-out write may still have happened.
+    bustMonitoring(parsed, record?.id);
+  }
+}
+
+async function commandFor(target: MonitorTarget, record: TitleRecord): Promise<{ name: string } & Record<string, unknown>> {
+  if (target.kind === "movie") return { name: "MoviesSearch", movieIds: [record.id] };
+  if (target.episodes) return { name: "EpisodeSearch", episodeIds: await findEpisodes(record.id, target.season!, target.episodes) };
+  if (target.season !== undefined) return { name: "SeasonSearch", seriesId: record.id, seasonNumber: target.season };
+  return { name: "SeriesSearch", seriesId: record.id };
+}
+
+export async function startSearch(target: MonitorTarget): Promise<SearchStarted> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseTarget(target);
+  if (!parsed) return INVALID;
+  const service = arrFor(parsed);
+  try {
+    const record = await findRecord(parsed);
+    const command = await commandFor(parsed, record);
+    const before = await queuedFor(parsed);
+    const started = await runOperation(
+      { action: "Search", serviceId: service, target: targetName(parsed, record), section: "library" },
+      () => arrSend<{ id?: number } | undefined>(service, "POST", "/api/v3/command", command),
+    );
+    if (!started?.id) throw new Error(`${service} didn't say which search it started`);
+    rememberSearch(service, started.id, { name: command.name, target: parsed, before });
+    bustMonitoring(parsed, record.id);
+    const hidden = hiddenServices(await getServiceConfigs(), await getServiceAccess(user));
+    return { ok: true, service: tagFor(service, hidden), commandId: started.id };
+  } catch (e) {
+    return failure(user, e, "The search couldn't be started.");
+  }
+}

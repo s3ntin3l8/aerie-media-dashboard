@@ -93,7 +93,8 @@
   .title-footer:has(.title-actions:empty) { display: none; }
   .title-footer .title-actions { margin: 0; flex-wrap: wrap; }
   /* The first action gets its own row; the others share rows, so the bar stays low. */
-  .title-footer .title-action { flex: 1 1 auto; justify-content: center; padding-inline: 12px; }
+  .title-footer .title-action { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
+  .title-footer .title-action:not(:first-child) { font-size: 13px; }
   .title-footer .title-action:first-child { flex-basis: 100%; }
   .title-footer .follow-note { order: 1; }
 }

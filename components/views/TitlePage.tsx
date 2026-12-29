@@ -10,6 +10,7 @@ import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
 import { ExtraSections } from "@/components/title/slots";
 import { TitleActions } from "@/components/title/TitleActions";
@@ -60,20 +61,22 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   const actions = <TitleActions title={title} />;
   return (
     <TitleContext.Provider value={data}>
-      <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
-        <TitleHeader title={title}>{!phone && actions}</TitleHeader>
-        <div className="title-body">
-          {note && (
-            <p className="title-note" role="status">
-              <Icon name="info" size={18} /> {note}
-            </p>
-          )}
-          {kind === "series" && <Seasons title={title} manages={manages} />}
-          {manages && <TitleInfo title={title} />}
-          <ExtraSections title={title} />
+      <SearchProvider key={`${kind}:${id}`} refresh={data.refresh}>
+        <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
+          <TitleHeader title={title}>{!phone && actions}</TitleHeader>
+          <div className="title-body">
+            {note && (
+              <p className="title-note" role="status">
+                <Icon name="info" size={18} /> {note}
+              </p>
+            )}
+            {kind === "series" && <Seasons title={title} manages={manages} />}
+            {manages && <TitleInfo title={title} />}
+            <ExtraSections title={title} />
+          </div>
+          {phone && <div className="title-footer">{actions}</div>}
         </div>
-        {phone && <div className="title-footer">{actions}</div>}
-      </div>
+      </SearchProvider>
     </TitleContext.Provider>
   );
 }

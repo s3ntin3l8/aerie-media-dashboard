@@ -1,6 +1,7 @@
 "use client";
 // For `library` write: the file, what happened to it, and the record's details.
 import React from "react";
+import { TitleMonitoring } from "@/components/title/MonitoringControls";
 import { fmtBytes } from "@/lib/format";
 import { dateText, eventText, sharpness, whenText } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -38,7 +39,6 @@ function fileRows(t: TitleDetail): Row[] {
     ["Languages", file?.audioLanguages.join(", ") || undefined],
     ["Subtitles", file?.subtitles.join(", ") || undefined],
     ["Quality profile", library.qualityProfile],
-    ["Monitoring", library.monitored ? "Monitored" : "Not monitored"],
     ["Release", file?.release],
   ];
 }
@@ -66,6 +66,7 @@ export function TitleInfo({ title }: { title: TitleDetail }) {
         <section className="title-section" aria-labelledby="title-file">
           <h2 id="title-file">File</h2>
           <Rows rows={file} />
+          <TitleMonitoring title={title} />
         </section>
       )}
       <div className="title-columns">
