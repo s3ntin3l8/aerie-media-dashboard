@@ -9,7 +9,8 @@ const nav = vi.hoisted(() => ({ path: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }) }));
+const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value }));
 
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { SimpleStatusPage } from "@/components/views/SimpleStatusPage";
@@ -38,6 +39,7 @@ beforeEach(() => {
   nav.path = "/";
   fetchMock.mockReset().mockImplementation(() => reply(status));
   vi.stubGlobal("fetch", fetchMock);
+  data.value = { services: [], storage: [], arrHealth: [], metrics: null };
   friend();
 });
 afterEach(() => {
@@ -80,21 +82,38 @@ describe("SimpleStatusChip", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("tells system write how many problems there are, and leads to the services page", async () => {
+  const monitored = (id: string, beats: number[]) => ({ id, name: id, cat: "automation", beats });
+
+  it("tells system write how many problems System lists, and leads there", async () => {
     as(ADMIN_LEVELS, "admin");
-    fetchMock.mockImplementation(() => reply({ ...status, problems: 2 }));
+    data.value = {
+      services: [monitored("radarr", [1, 0, 0])],
+      storage: [{ path: "/data", label: "Data", freeBytes: 9, totalBytes: 100 }],
+      arrHealth: [],
+    };
     render(<SimpleStatusChip />);
     await flush();
-    expect(screen.getByRole("link", { name: "Status: 2 problems" })).toHaveAttribute("href", "/status");
+    expect(screen.getByRole("link", { name: "Status: 2 problems" })).toHaveAttribute("href", "/system");
     expect(screen.queryByRole("button")).toBeNull();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it("says one problem in the singular", async () => {
+  it("says one problem in the singular", () => {
     as(ADMIN_LEVELS, "admin");
-    fetchMock.mockImplementation(() => reply({ ...status, problems: 1 }));
+    data.value = { services: [monitored("radarr", [0, 0])] };
     render(<SimpleStatusChip phone />);
-    await flush();
     expect(screen.getByRole("link", { name: "Status: 1 problem" })).toBeInTheDocument();
+  });
+
+  it("tells system write that everything works, or that it can't check", () => {
+    as(ADMIN_LEVELS, "admin");
+    data.value = { services: [monitored("radarr", [1, 1])] };
+    const view = render(<SimpleStatusChip />);
+    expect(screen.getByRole("link", { name: "Status: Everything works" })).toHaveAttribute("data-tone", "ok");
+    view.unmount();
+    data.value = { services: [monitored("radarr", [-1, -1])] };
+    render(<SimpleStatusChip phone />);
+    expect(screen.getByRole("link", { name: "Status: Can't check right now" })).toHaveTextContent("Unknown");
   });
 
   it("asks for the friend's view while an admin previews as a member", async () => {

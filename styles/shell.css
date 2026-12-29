@@ -42,7 +42,6 @@
   background: var(--amber); color: var(--surface-lowest); font-size: 10.5px; font-weight: 800;
 }
 .aerie-badge--corner { position: absolute; top: -7px; left: 15px; }
-.aerie-badge--down { position: absolute; top: 2px; right: 0; background: var(--error); color: var(--on-error, #fff); }
 
 /* ── Desktop top bar ─────────────────────────────────────── */
 .aerie-top-bar {

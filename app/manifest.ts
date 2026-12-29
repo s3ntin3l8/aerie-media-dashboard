@@ -29,7 +29,7 @@ export default function manifest(): MetadataRoute.Manifest {
     // exempted in proxy.ts via the /pwa/ prefix.
     screenshots: [
       { src: "/pwa/screenshots/discover-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "Discover: search, your requests and what is new" },
-      { src: "/pwa/screenshots/status-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "Status: every service at a glance" },
+      { src: "/pwa/screenshots/system-dark-desktop.png", type: "image/png", sizes: "2880x1800", form_factor: "wide", label: "System: every service at a glance" },
       { src: "/pwa/screenshots/discover-dark-mobile.png", type: "image/png", sizes: "780x1688", form_factor: "narrow", label: "Discover on mobile" },
       { src: "/pwa/screenshots/streams-dark-mobile.png", type: "image/png", sizes: "780x1688", form_factor: "narrow", label: "Streams on mobile" },
     ],

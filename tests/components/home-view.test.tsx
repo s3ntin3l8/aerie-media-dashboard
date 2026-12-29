@@ -59,7 +59,7 @@ describe("Home view", () => {
     viewer.role = "admin";
     render(<Home />);
     fireEvent.click(screen.getByText("No services configured"));
-    expect(push).toHaveBeenCalledWith("/status");
+    expect(push).toHaveBeenCalledWith("/system");
   });
 
   it("wraps the body in the wide content tier (#101)", () => {

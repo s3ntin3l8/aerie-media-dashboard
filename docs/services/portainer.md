@@ -1,12 +1,12 @@
-# Portainer — container restart (admin-only)
+# Portainer — container restart
 
-[Portainer](https://www.portainer.io/) powers an **admin-only** "restart container" control: when a
-service looks stuck or unhealthy in **System Status**, an admin can bounce its container from inside
+[Portainer](https://www.portainer.io/) powers the "restart container" control: when a
+service looks stuck or unhealthy on the **System** page, someone with `system` write can bounce its container from inside
 AERIE instead of SSHing to the host or opening Portainer.
 
 | Surfaces | Secret |
 |---|---|
-| per-service **restart** button on each row in **System Status** (admin only) | Portainer **access token** (`X-API-Key`) |
+| per-service **restart** button on **System** (`system` write) and **Admin → Services** | Portainer **access token** (`X-API-Key`) |
 
 AERIE talks to Portainer's API with a stored access token and uses Portainer's proxied Docker Engine
 endpoint — it **never mounts the Docker socket** (`/var/run/docker.sock`) and gains no host-level
@@ -16,7 +16,7 @@ control beyond what the token allows. This is the safer of the two routes sketch
 
 Like every mutation in AERIE, the restart is a **server action** that checks permission server-side:
 it needs `system` write (`requireSection("system", "write")`), so the hidden button is defence in
-depth, not the gate. The button itself is currently only on the admin pages.
+depth, not the gate.
 
 ## Setup
 
@@ -34,8 +34,8 @@ depth, not the gate. The button itself is currently only on the admin pages.
      auto-resolve when the instance manages exactly one environment; set it when you run several
      agent-connected environments.
 
-Set a service's **Container name** and the **restart** button appears on its **System Status** row
-(admins only). Find the endpoint id in Portainer (the environment's URL contains
+Set a service's **Container name** and the **restart** button appears on its **System** problem card and in **Admin → Services**
+when it stops responding. Find the endpoint id in Portainer (the environment's URL contains
 `…/endpoints/<id>/…`) or via `GET /api/endpoints` with your token.
 
 ## How it works
@@ -47,8 +47,8 @@ The restart action resolves the single configured Portainer instance (an active 
 POST /api/endpoints/{endpointId}/docker/containers/{containerName}/restart   (X-API-Key: <token>)
 ```
 
-The button uses a **two-click confirm** (click → *Confirm*/*Cancel*) and disables while the restart
-is in flight, then shows a toast and refreshes the snapshot. Docker returns `204 No Content` on
+The button asks for confirmation (*Cancel*/*Restart*) and disables while the restart is in flight,
+then says how it went and refreshes the snapshot. Docker returns `204 No Content` on
 success.
 
 ## Notes

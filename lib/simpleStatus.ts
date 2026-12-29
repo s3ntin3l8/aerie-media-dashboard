@@ -25,8 +25,6 @@ export interface SimpleStatus {
   /** A way on when something else still works. */
   link?: { label: string; href: string };
   answers: StatusAnswer[];
-  /** How many things are behind the answers. Sent only to people with `system` write. */
-  problems?: number;
   /** ISO time of the reading. */
   checkedAt: string;
 }
