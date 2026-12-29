@@ -29,7 +29,8 @@ import { Discover } from "@/components/views/Discover";
 
 const soon = (days: number) => new Date(Date.now() + days * 86_400_000).toISOString();
 const title = (id: string, over: Record<string, unknown> = {}) => ({ id, title: `Title ${id}`, kind: "movie", year: 2025, rating: 7, state: null, overview: "", ...over });
-const feeds: Record<string, unknown[]> = { "/api/discover/new": [], "/api/discover/watchlist": [] };
+const feeds: Record<string, unknown> = { "/api/discover/new": [], "/api/discover/watchlist": [] };
+const mine = (items: unknown[]) => ({ items, ok: true, linked: true });
 const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(feeds[url] ?? [])));
 
 beforeEach(() => {
@@ -40,6 +41,7 @@ beforeEach(() => {
   data.discover = null;
   feeds["/api/discover/new"] = [];
   feeds["/api/discover/watchlist"] = [];
+  feeds["/api/requests/mine"] = mine([]);
   fetchMock.mockClear();
   refresh.mockClear();
   submitRequest.mockReset().mockResolvedValue({ ok: true, message: "" });
@@ -51,7 +53,7 @@ const region = (name: string) => screen.queryByRole("region", { name });
 const SECTIONS = ["Your requests", "New here", "Coming soon", "Popular right now", "Your watchlist"];
 
 function fill() {
-  data.requests = [{ id: "os-1", title: "Asked For", kind: "movie", year: 2025, status: "available", portalUser: "me", modified: soon(-1) }];
+  feeds["/api/requests/mine"] = mine([{ id: "os-1", title: "Asked For", kind: "movie", year: 2025, state: "ready", asked: "1 Jan" }]);
   data.upcoming = [{ id: "s-1", title: "Airing Show", kind: "series", when: soon(3), ep: "S02E09", svc: "s5", monitored: true }];
   data.discover = {
     trending: [title("1", { state: "available", backdrop: "/api/artwork?svc=s4&kind=backdrop&ref=%2Fw.jpg" }), title("2", { state: "processing" }), title("3"), title("4", { kind: "series", state: "partial", episodes: { have: 6, total: 10 } })],
@@ -75,7 +77,7 @@ describe("Discover", () => {
     fill();
     data.nowPlaying = [{ id: "s", title: "On Screen", kind: "movie", pos: 0.5, portalUser: "me" }];
     render(<Discover />);
-    await act(async () => {});
+    await screen.findByRole("region", { name: "Your requests" });
     expect(screen.getAllByRole("region").slice(0, 2).map((r) => r.getAttribute("aria-label") ?? r.textContent?.slice(0, 13))).toEqual(["You're watching", "Your requests"]);
   });
 
@@ -84,9 +86,10 @@ describe("Discover", () => {
     const { container } = render(<Discover />);
     await screen.findByText("2 new episodes");
     await screen.findByRole("region", { name: "Your watchlist" });
+    await screen.findByRole("region", { name: "Your requests" });
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(SECTIONS);
     expect(within(region("Your requests")!).getByText("Ready to watch")).toBeInTheDocument();
-    expect(within(region("Your requests")!).getByRole("link", { name: "All requests" })).toHaveAttribute("href", "/requests");
+    expect(within(region("Your requests")!).getByRole("link", { name: "All requests" })).toHaveAttribute("href", "/requests?view=yours");
     expect(within(region("Coming soon")!).getByText("Season 2, episode 9")).toBeInTheDocument();
     const popular = within(region("Popular right now")!);
     expect(popular.getByText("In the library")).toBeInTheDocument();
@@ -148,7 +151,7 @@ describe("Discover", () => {
     await screen.findByRole("region", { name: "Your watchlist" });
     expect(region("New here")).toBeNull();
     expect(region("Coming soon")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/watchlist"]);
+    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/watchlist", "/api/requests/mine"]);
   });
 
   it("stays usable when a route fails", async () => {

@@ -53,7 +53,7 @@ import {
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
-import { ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -89,7 +89,7 @@ describe("catalogue", () => {
   it("only references titles and people it defines", () => {
     const ids = new Set(CATALOG.map((t: { tmdbId: number }) => t.tmdbId));
     for (const r of REQUESTS) expect(ids.has(r.tmdbId)).toBe(true);
-    const people = new Set([ADMIN, ...USERS].map((u: { id: number }) => u.id));
+    const people = new Set(ACCOUNTS.map((u: { id: number }) => u.id));
     for (const r of REQUESTS) expect(people.has(r.userId)).toBe(true);
     expect(SETTLE_TITLES).toHaveLength(3);
   });

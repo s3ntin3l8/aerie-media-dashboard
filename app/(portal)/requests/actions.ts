@@ -8,7 +8,7 @@ import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { requireSection } from "@/lib/auth/permissions";
 import { discoverForMember } from "@/lib/data/discover";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
-import type { Level, Section } from "@/lib/auth/sections";
+import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrUserQuota, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
@@ -170,8 +170,12 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
   try {
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
-    if (allowed.status !== "pending" && allowed.status !== "approved") {
+    if (allowed.status === "available" || allowed.status === "declined") {
       return { ok: false, message: "Cannot cancel this request" };
+    }
+    // Deleting an approved request doesn't stop its download, so only someone who can is allowed to.
+    if (allowed.status !== "pending" && !atLeast(user.levels, "library", "write")) {
+      return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
     }
     await overseerrDeleteRequest(numeric);
     bustCache("overseerr:requests");

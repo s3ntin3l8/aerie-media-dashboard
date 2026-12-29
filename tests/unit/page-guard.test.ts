@@ -9,7 +9,7 @@ const notFound = vi.fn(() => {
 });
 const redirect = vi.fn();
 vi.mock("next/navigation", () => ({ notFound: () => notFound(), redirect: (to: string) => redirect(to) }));
-vi.mock("@/components/views/Requests", () => ({ Requests: () => null }));
+vi.mock("@/components/views/requests/RequestsScreen", () => ({ RequestsScreen: () => null }));
 vi.mock("@/components/views/Status", () => ({ Status: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 
@@ -24,7 +24,8 @@ import StreamsPage from "@/app/(portal)/streams/page";
 import ServicesPage from "@/app/(portal)/services/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
-const pages = { RequestsPage, StatusPage, StreamsPage, ServicesPage };
+const requestsPage = () => RequestsPage({ searchParams: Promise.resolve({}) });
+const pages = { RequestsPage: requestsPage, StatusPage, StreamsPage, ServicesPage };
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -37,7 +38,7 @@ describe("page guards", () => {
 
   it("lets a friend open Requests but no system page", async () => {
     as(DEFAULT_SECTION_LEVELS.friends);
-    await expect(RequestsPage()).resolves.toBeTruthy();
+    await expect(requestsPage()).resolves.toBeTruthy();
     for (const page of [StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
