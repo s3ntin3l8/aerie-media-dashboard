@@ -6,7 +6,8 @@ export interface TitleEpisode {
   /** ISO date and time. */
   airDate?: string;
   hasFile: boolean;
-  monitored: boolean;
+  /** Only with `library` write. */
+  monitored?: boolean;
 }
 
 export interface SeasonEpisodes {

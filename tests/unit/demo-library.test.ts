@@ -69,7 +69,7 @@ describe("demo title records", () => {
   });
 
   it("lists a season's episodes, the ones here first", async () => {
-    const { ok, episodes } = await getSeasonEpisodes(tvdbIdOf(9201), 3);
+    const { ok, episodes } = await getSeasonEpisodes(tvdbIdOf(9201), 3, true);
     expect(ok).toBe(true);
     expect(episodes).toHaveLength(10);
     expect(episodes.filter((e) => e.hasFile)).toHaveLength(4);

@@ -52,7 +52,7 @@ function sonarrIndex(): Promise<Index> {
 
 async function readIndex(): Promise<Index | null> {
   try {
-    return (await on("sonarr")) ? await sonarrIndex() : null;
+    return await sonarrIndex();
   } catch {
     return null;
   }
@@ -124,7 +124,8 @@ export function clearSeriesIds(): void {
 export type SeriesKey = { tmdbId?: number; title?: string } | null;
 
 async function resolve(keys: SeriesKey[]): Promise<(number | undefined)[]> {
-  if (keys.every((k) => !k)) return keys.map(() => undefined);
+  // A series' page needs Sonarr: without it there is nothing to link to, whatever Overseerr knows.
+  if (keys.every((k) => !k) || !(await on("sonarr").catch(() => false))) return keys.map(() => undefined);
   const index = await readIndex();
   const fromIndex = (k: NonNullable<SeriesKey>) =>
     (k.tmdbId ? index?.byTmdb.get(k.tmdbId) : undefined) ?? (k.tmdbId || !k.title ? undefined : (index?.byTitle.get(plain(k.title)) ?? undefined));

@@ -19,5 +19,5 @@ export async function GET(req: NextRequest) {
   const seriesId = req.nextUrl.searchParams.get("seriesId") ?? "";
   const season = req.nextUrl.searchParams.get("season") ?? "";
   if (!/^[1-9]\d{0,9}$/.test(seriesId) || !/^(0|[1-9]\d{0,3})$/.test(season)) return reply({ error: "bad request" }, 400);
-  return reply(await getSeasonEpisodes(Number(seriesId), Number(season)));
+  return reply(await getSeasonEpisodes(Number(seriesId), Number(season), atLeast(user.levels, "library", "write")));
 }

@@ -49,7 +49,7 @@ function EpisodeRow({ title, episode, manages }: { title: TitleDetail; episode: 
       <span className="title-episode-number">{episode.episode}</span>
       <div>
         <strong>{episode.title ?? `Episode ${episode.episode}`}</strong>
-        <span>{[dateText(episode.airDate), manages && !episode.monitored ? "Not monitored" : undefined].filter(Boolean).join(", ")}</span>
+        <span>{[dateText(episode.airDate), manages && episode.monitored === false ? "Not monitored" : undefined].filter(Boolean).join(", ")}</span>
       </div>
       <span className={`title-state title-state--${state.tone}`}>{state.text}</span>
       <EpisodeSlot title={title} episode={episode} />

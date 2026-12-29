@@ -17,7 +17,8 @@ interface SonarrEpisode {
   monitored?: boolean;
 }
 
-export async function getSeasonEpisodes(tvdbId: number, season: number): Promise<SeasonEpisodes> {
+/** `manages`: the person has `library` write, and reads what is monitored. */
+export async function getSeasonEpisodes(tvdbId: number, season: number, manages: boolean): Promise<SeasonEpisodes> {
   try {
     const configs = await getServiceConfigs();
     if (!configs.some((c) => c.id === "sonarr" && c.active) || (await getServiceSecret("sonarr")) == null) return { episodes: [], ok: false };
@@ -34,7 +35,7 @@ export async function getSeasonEpisodes(tvdbId: number, season: number): Promise
           title: e.title || undefined,
           airDate: e.airDateUtc,
           hasFile: Boolean(e.hasFile),
-          monitored: Boolean(e.monitored),
+          ...(manages ? { monitored: Boolean(e.monitored) } : {}),
         }))
         .sort((a, b) => a.episode - b.episode),
     };

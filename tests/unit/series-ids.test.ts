@@ -79,15 +79,24 @@ describe("withSeriesIds", () => {
     expect(discoverSeries({ id: "8", kind: "series" })).toEqual({ tmdbId: 8 });
   });
 
-  it("does without Sonarr or Overseerr, or when the reads fail", async () => {
+  it("links nothing without Sonarr, which a series' page needs", async () => {
     on("overseerr");
-    expect(await ids([101])).toEqual([44]);
-    clearSeriesIds();
+    expect(await ids([101, 500])).toEqual([undefined, undefined]);
+    expect(up.overseerr).not.toHaveBeenCalled();
+    vi.mocked(getServiceSecret).mockResolvedValue(null);
+    on("sonarr", "overseerr");
+    expect(await ids([101])).toEqual([undefined]);
+  });
+
+  it("does without Overseerr, or when the reads fail", async () => {
     on("sonarr");
     expect(await ids([101, 505])).toEqual([11, undefined]);
     clearTtlCache();
     up.arr.mockRejectedValue(new Error("down"));
-    expect(await ids([101])).toEqual([undefined]);
+    on("sonarr", "overseerr");
+    // Sonarr is there but slow or failing: Overseerr still says where the page is.
+    expect(await ids([101])).toEqual([44]);
+    clearSeriesIds();
     vi.mocked(getServiceConfigs).mockRejectedValue(new Error("db"));
     expect(await ids([101])).toEqual([undefined]);
   });
@@ -125,7 +134,7 @@ describe("season episodes", () => {
   });
 
   it("lists one season in order, without record ids", async () => {
-    const answer = await getSeasonEpisodes(11, 2);
+    const answer = await getSeasonEpisodes(11, 2, true);
     expect(answer).toEqual({
       ok: true,
       episodes: [
@@ -138,15 +147,21 @@ describe("season episodes", () => {
 
   it("is empty for a series that isn't in the library, and not ok when Sonarr can't say", async () => {
     up.arr.mockResolvedValue([]);
-    expect(await getSeasonEpisodes(11, 2)).toEqual({ ok: true, episodes: [] });
+    expect(await getSeasonEpisodes(11, 2, true)).toEqual({ ok: true, episodes: [] });
     up.arr.mockRejectedValue(new Error("down"));
-    expect(await getSeasonEpisodes(11, 2)).toEqual({ ok: false, episodes: [] });
+    expect(await getSeasonEpisodes(11, 2, true)).toEqual({ ok: false, episodes: [] });
     on("overseerr");
-    expect(await getSeasonEpisodes(11, 2)).toEqual({ ok: false, episodes: [] });
+    expect(await getSeasonEpisodes(11, 2, true)).toEqual({ ok: false, episodes: [] });
+  });
+
+  it("leaves out what is monitored without `library` write", async () => {
+    const { episodes } = await getSeasonEpisodes(11, 2, false);
+    expect(episodes).toHaveLength(2);
+    expect(episodes.some((e) => "monitored" in e)).toBe(false);
   });
 
   const ask = (query: string) => GET(new NextRequest(`http://app/api/media/episodes${query}`));
-  const as = (library: "none" | "read") => {
+  const as = (library: "none" | "read" | "write") => {
     vi.mocked(auth).mockResolvedValue({ user: { id: "u" } } as never);
     vi.mocked(getSessionUser).mockResolvedValue({ role: "user", levels: { ...levelsFor("user"), library } } as never);
   };
@@ -168,7 +183,11 @@ describe("season episodes", () => {
     as("read");
     const res = await ask("?seriesId=11&season=2");
     expect(res.headers.get("cache-control")).toBe("no-store");
-    expect((await res.json()).episodes).toHaveLength(2);
+    const { episodes } = await res.json();
+    expect(episodes).toHaveLength(2);
+    expect(episodes[0]).not.toHaveProperty("monitored");
+    as("write");
+    expect((await (await ask("?seriesId=11&season=2")).json()).episodes[0].monitored).toBe(true);
   });
 });
 
