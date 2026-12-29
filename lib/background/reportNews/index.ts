@@ -54,6 +54,12 @@ interface ReportMemo {
 const idOf = (key: string) => Number(key.slice(2));
 type State = ReturnType<typeof marks>;
 
+/** For a report Overseerr no longer has: what was remembered, and who answered it. */
+async function forget(state: State, id: number): Promise<void> {
+  await state.delete(`r:${id}`);
+  for (const mark of (await state.entries(`a:${id}:`)).keys()) await state.delete(mark);
+}
+
 async function listReports(state: State, known: Map<string, ReportMemo>, signal: AbortSignal): Promise<OverseerrIssue[]> {
   const issues = await overseerrIssuePage({ filter: "all", sort: "added", take: LISTED });
   const listed = new Set(issues.map((i) => i.id));
@@ -68,8 +74,7 @@ async function listReports(state: State, known: Map<string, ReportMemo>, signal:
     } catch (e) {
       if (!isGoneIssue(e)) console.warn(`[background] "requests": report ${idOf(key)} not read: ${errorText(e)}`);
       else {
-        await state.delete(key);
-        for (const mark of (await state.entries(`a:${idOf(key)}:`)).keys()) await state.delete(mark);
+        await forget(state, idOf(key));
         known.delete(key);
       }
     }
@@ -231,10 +236,21 @@ export async function reportNews(signal: AbortSignal): Promise<void> {
     }
   }
 
-  // Deleted, or not listed for a month: forgotten. Answer marks stay: a report can be listed for
-  // as long as it exists, and without its mark an answer sent with the key would look like its owner's.
+  // Not listed for a month: forgotten. Answer marks go only with a report that is really gone: a
+  // report can be listed for as long as it exists, and without its mark an answer sent with the key
+  // would look like its owner's.
   const listed = new Set(issues.map((i) => `r:${i.id}`));
-  for (const [key, memo] of known) if (!listed.has(key) && now - memo.seen >= NEW_FOR_MS) await state.delete(key);
+  for (const [key, memo] of known) {
+    if (listed.has(key) || now - memo.seen < NEW_FOR_MS) continue;
+    signal.throwIfAborted();
+    try {
+      await overseerrIssue(idOf(key));
+      await state.delete(key);
+    } catch (e) {
+      // Not answered: asked again next run.
+      if (isGoneIssue(e)) await forget(state, idOf(key));
+    }
+  }
 
   if (top > ((await state.get<number>("comment")) ?? -1)) await state.set("comment", top);
   if (since === undefined) await state.set("init", now);

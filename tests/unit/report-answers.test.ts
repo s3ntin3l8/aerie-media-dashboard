@@ -430,6 +430,25 @@ describe("the messages", () => {
     expect(await marks()).toHaveLength(0);
   });
 
+  it("drops a closed report's marks only once Overseerr no longer has it", async () => {
+    const kept = stub.add(7, 2);
+    const deleted = stub.add(8, 2);
+    await started();
+    for (const id of [7, 8]) await closeReport(id, "Done.");
+    await later();
+    // Both drop out of the list; one is deleted as well.
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("filter=all")) return new Response(JSON.stringify({ results: [] }));
+      return stub.handle(url, init);
+    });
+    stub.state.issues = stub.state.issues.filter((i) => i !== deleted);
+    tick(40 * 24 * 60);
+    await run();
+    const keys = (await db.select().from(schema.backgroundState)).map((r) => r.key).filter((k) => /^reports:[ar]:/.test(k));
+    expect(keys).toEqual([expect.stringMatching(new RegExp(`^reports:a:${kept.id}:`))]);
+  });
+
   it("waits for the closing that is on its way, so one message tells both", async () => {
     const issue = stub.add(7, 2);
     await started();
