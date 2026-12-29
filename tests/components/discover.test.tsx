@@ -34,6 +34,7 @@ const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(feeds
 
 beforeEach(() => {
   viewer.levels = { ...NO_LEVELS, requests: "write", library: "read" };
+  data.nowPlaying = [];
   data.requests = [];
   data.upcoming = [];
   data.discover = null;
@@ -67,7 +68,7 @@ describe("Discover", () => {
     await act(async () => {});
     expect(screen.getByRole("heading", { level: 1, name: "What do you want to watch?" })).toBeInTheDocument();
     expect(screen.getByRole("search")).toBeInTheDocument();
-    for (const name of SECTIONS) expect(region(name)).toBeNull();
+    for (const name of ["You're watching", ...SECTIONS]) expect(region(name)).toBeNull();
   });
 
   it("puts the person's own stream between the search and their requests", async () => {
@@ -76,7 +77,6 @@ describe("Discover", () => {
     render(<Discover />);
     await act(async () => {});
     expect(screen.getAllByRole("region").slice(0, 2).map((r) => r.getAttribute("aria-label") ?? r.textContent?.slice(0, 13))).toEqual(["You're watching", "Your requests"]);
-    data.nowPlaying = [];
   });
 
   it("shows each section in order when it has something", async () => {

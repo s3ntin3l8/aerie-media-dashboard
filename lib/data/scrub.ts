@@ -35,8 +35,7 @@ const RULES: Rules = {
   services: (s, who, hidden) => s.services.filter((svc) => !hidden.has(svc.id)).map((svc) => scrubService(svc, who, hidden)),
 
   // ── streams ──
-  // `user` is the media server's user name, not a portal id, so "own" normally
-  // matches nothing until the two accounts can be linked.
+  // "Own" is `portalUser` (lib/data/streamOwners.ts), never the media server's user name.
   nowPlaying: (s, who, hidden) => {
     const visible = may(who, "streams") ? s.nowPlaying : ownStreams(s, who);
     const streams = may(who, "system", "write") ? visible : visible.map(basicStream);
