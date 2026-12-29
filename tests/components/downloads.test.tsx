@@ -14,7 +14,8 @@ const state = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ usePathname: () => "/downloads" }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: state.role, user: { role: state.role } }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => vi.fn() }));
+vi.mock("@/app/(portal)/downloads/actions", () => ({ removeDownload: vi.fn(), grabNow: vi.fn() }));
 
 import { Downloads } from "@/components/views/Downloads";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
@@ -186,7 +187,8 @@ describe("the slots for later actions", () => {
     expect(screen.getAllByText("more")).toHaveLength(2);
   });
 
-  it("has no buttons on a row", async () => {
+  it("has no buttons on a row for someone who may only read", async () => {
+    state.levels = { ...NO_LEVELS, downloads: "read" };
     await draw(queue([film, stuck]));
     for (const row of screen.getAllByRole("listitem")) expect(within(row).queryByRole("button")).toBeNull();
   });

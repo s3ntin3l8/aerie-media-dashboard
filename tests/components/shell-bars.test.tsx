@@ -228,6 +228,20 @@ describe("AccountMenu", () => {
     expect(p.setModalOpen).toHaveBeenLastCalledWith(false);
   });
 
+  it("leads those who read the library to the series they follow", () => {
+    as(friend);
+    const { unmount } = render(<AccountMenu phone />);
+    open();
+    expect(screen.getByRole("menuitem", { name: /series you follow/i })).toHaveAttribute("href", "/following");
+    fireEvent.click(screen.getByRole("menuitem", { name: /series you follow/i }));
+    expect(screen.queryByRole("menu")).toBeNull();
+    unmount();
+    as(nobody);
+    render(<AccountMenu />);
+    open();
+    expect(screen.queryByRole("menuitem", { name: /series you follow/i })).toBeNull();
+  });
+
   it.each([false, true])("leads everyone to their notifications (phone: %s)", (phone) => {
     as(friend);
     render(<AccountMenu phone={phone} />);

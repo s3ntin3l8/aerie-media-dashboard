@@ -10,8 +10,13 @@ import { Icon } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { atLeast } from "@/lib/auth/sections";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { useDownloads } from "@/components/downloads/useDownloads";
+import { useDownloadActions } from "@/components/downloads/useDownloadActions";
+import { rowSlots, stuckSlots } from "@/components/downloads/RowActions";
+import { RemoveDialog } from "@/components/downloads/RemoveDialog";
+import { Toast } from "@/components/modals/Toast";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { fmtSpeed, headline, isMovie } from "@/components/downloads/text";
 import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes";
@@ -58,8 +63,10 @@ function MissingSources({ sources }: { sources: Queue["sources"] }) {
 }
 
 export function Downloads() {
-  const { data, failed } = useDownloads();
-  const { role } = usePortal();
+  const { data, failed, reload } = useDownloads();
+  const { role, levels } = usePortal();
+  const mayChange = atLeast(levels, "downloads", "write");
+  const actions = useDownloadActions(reload);
   const phone = useIsMobile();
   const speed = useTotalSpeed();
   const [kind, setKind] = useState<Kind>("all");
@@ -86,7 +93,7 @@ export function Downloads() {
   const rate = speed && downloading ? fmtSpeed(speed) : null;
 
   return (
-    <div className="aerie-dl custom-scrollbar" data-phone={phone || undefined}>
+    <div className="aerie-dl custom-scrollbar" data-phone={phone || undefined} data-write={mayChange || undefined}>
       <header className="aerie-dl-head">
         <h1>{title}</h1>
         {counts && !phone && (
@@ -131,7 +138,7 @@ export function Downloads() {
           <h2 id="dl-stuck">Stuck</h2>
           <ul className="aerie-dl-cards">
             {stuck.map((i) => (
-              <StuckCard key={i.key} item={i} phone={phone} />
+              <StuckCard key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && stuckSlots(i, actions))} />
             ))}
           </ul>
         </section>
@@ -152,11 +159,20 @@ export function Downloads() {
           )}
           <ul className="aerie-dl-list">
             {onWay.map((i) => (
-              <DownloadRow key={i.key} item={i} phone={phone} />
+              <DownloadRow key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && rowSlots(i, actions, phone))} />
             ))}
           </ul>
         </section>
       )}
+
+      {mayChange && actions.removing && (
+        <RemoveDialog
+          item={actions.removing}
+          onClose={() => actions.setRemoving(null)}
+          onRemove={(mode, fromClient) => actions.remove(actions.removing!, mode, fromClient)}
+        />
+      )}
+      <Toast message={actions.toast?.message ?? null} failed={actions.toast?.ok === false} />
     </div>
   );
 }

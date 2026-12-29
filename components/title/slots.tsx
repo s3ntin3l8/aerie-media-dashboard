@@ -6,12 +6,18 @@
 // ============================================================
 import React from "react";
 import { TitleReport } from "@/components/issues/TitleReport";
+import { FollowButton } from "@/components/title/FollowButton";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
 /** Beside Watch and Request. */
 export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
-  return <TitleReport title={title} />;
+  return (
+    <>
+      <FollowButton title={title} />
+      <TitleReport title={title} />
+    </>
+  );
 }
 
 /** Sections below the title's own. */
