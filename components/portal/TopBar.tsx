@@ -12,6 +12,7 @@ import { AccountMenu } from "@/components/portal/AccountMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { AppTools } from "@/components/portal/AppTools";
+import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { useNavSections, useOpenApp, useRailApps } from "@/components/portal/useShellNav";
 import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
@@ -56,6 +57,7 @@ export function TopBar({ onApps }: { onApps: () => void }) {
             <NowPlayingChip sessions={sessions} accent={app?.id === "plex" ? "var(--originator-third-party)" : "var(--primary)"} linked={canOpen("/streams", levels)} />
           </span>
         )}
+        <SimpleStatusChip />
         {!hasRail && (
           <button type="button" className="aerie-shell-btn" aria-label="Apps" title="All apps" onClick={onApps}>
             <Icon name="apps" size={22} />

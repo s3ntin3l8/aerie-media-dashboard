@@ -13,6 +13,11 @@ vi.mock("@/components/views/requests/RequestsScreen", () => ({ RequestsScreen: (
 vi.mock("@/components/views/Status", () => ({ Status: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 
+const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock("@/lib/data/simpleStatus", () => ({ statusFor }));
+vi.mock("@/components/views/SimpleStatusPage", () => ({ SimpleStatusPage: () => null }));
+
+import SimpleStatusRoute from "@/app/(portal)/status/simple/page";
 import RequestsPage from "@/app/(portal)/requests/page";
 import StatusPage from "@/app/(portal)/status/page";
 import StreamsPage from "@/app/(portal)/streams/page";
@@ -44,5 +49,19 @@ describe("page guards", () => {
     await ServicesPage();
     expect(redirect).toHaveBeenCalledWith("/status");
     expect(notFound).not.toHaveBeenCalled();
+  });
+});
+
+describe("the plain status page", () => {
+  it("opens with system read and passes the friend's view along", async () => {
+    as(DEFAULT_SECTION_LEVELS.friends);
+    await expect(SimpleStatusRoute()).resolves.toBeTruthy();
+    expect(statusFor).toHaveBeenCalledWith(expect.objectContaining({ id: "u1" }), true);
+  });
+
+  it("is not found without it", async () => {
+    as(NO_LEVELS);
+    await expect(SimpleStatusRoute()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(statusFor).not.toHaveBeenCalled();
   });
 });

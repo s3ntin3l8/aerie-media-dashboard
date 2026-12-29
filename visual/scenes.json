@@ -48,6 +48,12 @@
       "settle": "text=NZBGet"
     },
     {
+      "name": "simple-status",
+      "path": "/status/simple",
+      "tags": ["check", "audit"],
+      "settle": "text=Checked"
+    },
+    {
       "name": "home-live",
       "path": "/",
       "tags": ["presentation"],
