@@ -59,7 +59,7 @@ export interface Service {
   /** Portainer endpoint (environment) id the container lives on; absent → auto-resolve (admin-only config) */
   portainerEndpointId?: string;
   /** true → an admin can restart this service's container (container name set AND a Portainer
-   *  instance is configured). Drives the admin-only restart button's visibility in the Status view. */
+   *  instance is configured). Drives the admin-only restart button on System. */
   canRestart?: boolean;
   /** true → an API key/credential is stored (encrypted) for this service. The secret value
    *  itself never leaves the server; only this boolean is surfaced (drives the Admin "configured"

@@ -29,7 +29,6 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
 vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => <div data-testid="m-streams" /> }));
 vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="m-requests" /> }));
-vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -95,7 +94,7 @@ describe("shell", () => {
   // For someone the server refused, `children` is its not-found answer. Anything else in its place
   // would turn the 404 into a 200.
   it.each([
-    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/status", "m-services"], [false, "/status", "m-services"],
+    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/streams", "m-streams"], [false, "/streams", "m-streams"],
   ])("leaves the answer to the server when a friend may not open a page (phone: %s, %s)", (phone, path, screenId) => {
     nav.path = path;
     shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
@@ -109,7 +108,7 @@ describe("shell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "aerie-content");
   });
 
-  it.each([["/streams", "m-streams"], ["/requests", "m-requests"], ["/status", "m-services"], ["/services", "m-services"]])(
+  it.each([["/streams", "m-streams"], ["/requests", "m-requests"]])(
     "keeps the phone screen for %s",
     (path, id) => {
       nav.path = path;
@@ -118,7 +117,7 @@ describe("shell", () => {
     },
   );
 
-  it.each(["/admin", "/library", "/status/nope"])("renders the route's own page on a phone at %s", (path) => {
+  it.each(["/admin", "/library", "/system"])("renders the route's own page on a phone at %s", (path) => {
     nav.path = path;
     shell({ phone: true });
     expect(screen.getByTestId("page")).toBeInTheDocument();

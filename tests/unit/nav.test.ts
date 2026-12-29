@@ -11,8 +11,8 @@ describe("navItemsFor", () => {
     expect(labels(navItemsFor(friend))).toEqual(["Discover", "Requests"]);
   });
 
-  it("gives system write (an admin) Services and Streams too", () => {
-    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Requests", "Services", "Streams"]);
+  it("gives system write (an admin) System too", () => {
+    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Requests", "System"]);
   });
 
   it("gives someone without any level only Discover", () => {
@@ -25,7 +25,7 @@ describe("navItemsFor", () => {
   });
 
   it("lists no page that doesn't exist yet", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/requests", "/status", "/streams"]);
+    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/requests", "/system"]);
   });
 });
 
@@ -37,13 +37,20 @@ describe("destinationsFor", () => {
 });
 
 describe("canOpen", () => {
-  it.each(["/requests", "/status", "/services", "/streams", "/streams/1"])("refuses %s without the level", (path) => {
+  it.each(["/requests", "/system", "/status", "/services", "/streams", "/streams/1"])("refuses %s without the level", (path) => {
     expect(canOpen(path, NO_LEVELS)).toBe(false);
     expect(canOpen(path, ADMIN_LEVELS)).toBe(true);
   });
 
   it.each(["/", "/s/plex", "/admin", "/requestsfoo", "/nope"])("leaves %s to the page itself", (path) => {
     expect(canOpen(path)).toBe(true);
+  });
+});
+
+describe("the streams page", () => {
+  it("needs streams read, whatever the system level", () => {
+    expect(canOpen("/streams", { ...NO_LEVELS, streams: "read" })).toBe(true);
+    expect(canOpen("/streams", { ...NO_LEVELS, system: "write" })).toBe(false);
   });
 });
 
@@ -63,7 +70,9 @@ describe("active section", () => {
     expect(item("home").isActive("/")).toBe(true);
     expect(item("home").isActive("/streams")).toBe(false);
     expect(item("requests").isActive("/requests/1")).toBe(true);
-    expect(item("status").isActive("/services")).toBe(true);
+    expect(item("system").isActive("/services")).toBe(true);
+    expect(item("system").isActive("/status")).toBe(true);
+    expect(item("system").isActive("/status/simple")).toBe(false);
     expect(SETTINGS_ITEM.isActive("/admin/x")).toBe(true);
   });
 

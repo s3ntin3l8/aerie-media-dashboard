@@ -58,7 +58,7 @@ Built with **Next.js (App Router, TypeScript)**.
 
 ### Host metrics: Prometheus or Beszel
 
-The admin **System Status** page renders host metric cards (CPU, memory, network, disk, load,
+The **System** page (`/system`) renders host metric cards (CPU, memory, network, disk, load,
 uptime, filesystems). Two interchangeable sources can fill them:
 
 - **Prometheus** — `apiKey` optional (only for bearer auth); a node/instance picker scopes the query.

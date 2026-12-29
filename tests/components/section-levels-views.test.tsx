@@ -22,12 +22,9 @@ vi.mock("@/app/(portal)/requests/actions", () => ({
 
 import { Requests } from "@/components/views/Requests";
 import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
-import { MobileStatus } from "@/components/mobile/screens/MobileStatus";
 import { MyRequestsPanel, CentralServices, QueuePanel, StatusPanel } from "@/components/panels";
 import { NowPlayingPanel, StreamsView } from "@/components/panels/streams";
 import { RequestModal } from "@/components/modals/RequestModal";
-import { ServiceCard } from "@/components/views/ServiceCard";
-import { Status } from "@/components/views/Status";
 import { StreamTech } from "@/components/streams/StreamDetail";
 
 const theirs = { id: "os-1", title: "Dune", kind: "movie", year: 2021, user: "2", status: "pending", requested: "1d", portalUser: "requester-2", requesterName: "Sam" } as MediaRequest;
@@ -99,9 +96,6 @@ describe("streams", () => {
 
 describe("service figures without `system` write", () => {
   it.each([
-    ["service card", () => <ServiceCard s={service} onOpen={vi.fn()} />],
-    ["services page", () => <Status />],
-    ["mobile status", () => <MobileStatus />],
     ["central services", () => <CentralServices />],
     ["status panel", () => <StatusPanel />],
   ])("shows no zero uptime, response time or version on the %s", (_n, view) => {
@@ -116,11 +110,6 @@ describe("service figures without `system` write", () => {
     expect(screen.getByText(/isn’t shown for your account/)).toBeInTheDocument();
   });
 
-  it("counts nothing as up or down on the services page without `system` read", () => {
-    data.current.services = [{ ...service, status: "unknown" }];
-    const { container } = render(<Status />);
-    expect(container.textContent).not.toContain("0/1");
-  });
 });
 
 describe("health without `system` read", () => {

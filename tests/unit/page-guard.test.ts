@@ -10,7 +10,7 @@ const notFound = vi.fn(() => {
 const redirect = vi.fn();
 vi.mock("next/navigation", () => ({ notFound: () => notFound(), redirect: (to: string) => redirect(to) }));
 vi.mock("@/components/views/Requests", () => ({ Requests: () => null }));
-vi.mock("@/components/views/Status", () => ({ Status: () => null }));
+vi.mock("@/components/views/system/SystemView", () => ({ SystemView: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 
 const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
@@ -22,9 +22,10 @@ import RequestsPage from "@/app/(portal)/requests/page";
 import StatusPage from "@/app/(portal)/status/page";
 import StreamsPage from "@/app/(portal)/streams/page";
 import ServicesPage from "@/app/(portal)/services/page";
+import SystemPage from "@/app/(portal)/system/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
-const pages = { RequestsPage, StatusPage, StreamsPage, ServicesPage };
+const pages = { RequestsPage, SystemPage, StatusPage, StreamsPage, ServicesPage };
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -38,16 +39,26 @@ describe("page guards", () => {
   it("lets a friend open Requests but no system page", async () => {
     as(DEFAULT_SECTION_LEVELS.friends);
     await expect(RequestsPage()).resolves.toBeTruthy();
-    for (const page of [StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
+    for (const page of [SystemPage, StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
   it("serves every page to an admin", async () => {
     as(ADMIN_LEVELS);
-    await expect(StatusPage()).resolves.toBeTruthy();
+    await expect(SystemPage()).resolves.toBeTruthy();
     await expect(StreamsPage()).resolves.toBeTruthy();
+    await StatusPage();
     await ServicesPage();
-    expect(redirect).toHaveBeenCalledWith("/status");
+    expect(redirect.mock.calls).toEqual([["/system"], ["/system"]]);
     expect(notFound).not.toHaveBeenCalled();
+  });
+});
+
+describe("the streams page", () => {
+  it("needs streams read, not system write", async () => {
+    as({ ...NO_LEVELS, streams: "read" });
+    await expect(StreamsPage()).resolves.toBeTruthy();
+    as({ ...NO_LEVELS, system: "write" });
+    await expect(StreamsPage()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });
 

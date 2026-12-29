@@ -521,7 +521,7 @@ function arr(svc, parts, q, ctx) {
       return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
       return [
-        { path: "/data/media", label: "Media", freeSpace: Math.round(11.4 * TiB), totalSpace: Math.round(48 * TiB) },
+        { path: "/data/media", label: "Media", freeSpace: Math.round(4.32 * TiB), totalSpace: Math.round(48 * TiB) },
         { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
         { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
       ];
@@ -621,7 +621,7 @@ function gatusUptime(parts) {
 
 const RAM = 64 * GiB;
 const MOUNTS = [
-  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 36.6 * TiB },
+  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 43.68 * TiB },
   { mountpoint: "/mnt/archive", device: "/dev/md2", size: 16 * TiB, used: 11.2 * TiB },
   { mountpoint: "/mnt/downloads", device: "/dev/nvme1n1p1", size: 8 * TiB, used: 5.9 * TiB },
   { mountpoint: "/", device: "/dev/nvme0n1p2", size: 1 * TiB, used: 0.31 * TiB },

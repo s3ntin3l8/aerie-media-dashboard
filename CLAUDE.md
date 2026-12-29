@@ -155,7 +155,7 @@ when unconfigured), and surface it on the `Snapshot` type.
   **Read-only service insight (Traefik/Authentik).** `traefikRoutes()` and `authentikApps()` don't
   drive a panel — they correlate to existing services **by host** and ride on each `Service` as
   `route` / `authentik` (with `traefikConfigured`/`authentikConfigured`/`traefikDiscovered` on the
-  `Snapshot`), surfaced as read-only badges in Status/Admin. Per-service setup for **every**
+  `Snapshot`), surfaced read-only in System/Admin. Per-service setup for **every**
   integration is documented under `docs/services/` (see its `README.md` index).
   **Traefik has two interchangeable sources for `traefikRoutes()`** (like the metrics source below):
   the per-instance scrape of each raw Traefik (`/api/http/routers` + `/api/http/services` +
@@ -169,8 +169,8 @@ when unconfigured), and surface it on the `Snapshot` type.
   correlation downstream is identical; raw instances and aggregators can coexist. Node health
   (`traefikInstances()` → `Snapshot.traefikInstances`) comes only from sources that probe as
   aggregators. See `docs/services/traefik-aggregator.md`.
-  **Prometheus and Beszel are interchangeable sources for `Snapshot.metrics`** (the System Status
-  cards): `getSnapshot()` resolves an active source from the `metricsSource` deployment setting and
+  **Prometheus and Beszel are interchangeable sources for `Snapshot.metrics`** (System's server
+  figures): `getSnapshot()` resolves an active source from the `metricsSource` deployment setting and
   calls only that one. Beszel's hub is PocketBase, so `beszelMetrics()` authenticates as a **superuser**
   (`/api/collections/_superusers/auth-with-password`) — the stored `apiKey` secret holds `email:password`
   (split on the first `:`), and the JWT is cached in-process per baseUrl (re-auth on 401). `beszelMetrics`
@@ -216,7 +216,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, Status, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).

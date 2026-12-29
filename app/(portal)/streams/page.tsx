@@ -6,6 +6,6 @@ import { guardPage } from "@/lib/auth/pageGuard";
 import { Streams } from "@/components/views/Streams";
 
 export default async function StreamsPage() {
-  await guardPage("system", "write");
+  await guardPage("streams", "read");
   return <Streams />;
 }

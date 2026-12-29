@@ -1,12 +1,12 @@
 # Portainer — container restart (admin-only)
 
 [Portainer](https://www.portainer.io/) powers an **admin-only** "restart container" control: when a
-service looks stuck or unhealthy in **System Status**, an admin can bounce its container from inside
+service looks stuck or unhealthy on the **System** page, an admin can bounce its container from inside
 AERIE instead of SSHing to the host or opening Portainer.
 
 | Surfaces | Secret |
 |---|---|
-| per-service **restart** button on each row in **System Status** (admin only) | Portainer **access token** (`X-API-Key`) |
+| per-service **restart** button on **System** (`system` write) and **Admin → Services** | Portainer **access token** (`X-API-Key`) |
 
 AERIE talks to Portainer's API with a stored access token and uses Portainer's proxied Docker Engine
 endpoint — it **never mounts the Docker socket** (`/var/run/docker.sock`) and gains no host-level
@@ -34,8 +34,8 @@ depth, not the gate. The button itself is currently only on the admin pages.
      auto-resolve when the instance manages exactly one environment; set it when you run several
      agent-connected environments.
 
-Set a service's **Container name** and the **restart** button appears on its **System Status** row
-(admins only). Find the endpoint id in Portainer (the environment's URL contains
+Set a service's **Container name** and the **restart** button appears on its **System** problem card and in **Admin → Services**
+when it stops responding. Find the endpoint id in Portainer (the environment's URL contains
 `…/endpoints/<id>/…`) or via `GET /api/endpoints` with your token.
 
 ## How it works

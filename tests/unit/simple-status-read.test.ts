@@ -67,17 +67,15 @@ describe("isBusy", () => {
 });
 
 describe("getSimpleStatus", () => {
-  it("reads monitoring, disks and load, and counts problems for system write", async () => {
+  it("reads monitoring, disks and load", async () => {
     const status = await getSimpleStatus(admin);
     expect(status.answers.map((a) => [a.key, a.word])).toEqual([["watching", "Working"], ["titles", "Delayed"], ["speed", "Busy"]]);
-    expect(status.problems).toBe(2);
     expect(clients.arrDiskSpace).toHaveBeenCalledTimes(1);
   });
 
-  it("gives a friend no count, no hidden names, hosts or figures", async () => {
+  it("gives a friend no hidden names, hosts or figures", async () => {
     clients.arrDiskSpace.mockResolvedValue(disk(4));
     const status = await getSimpleStatus(friend);
-    expect(status).not.toHaveProperty("problems");
     expect(status.answers.find((a) => a.key === "titles")?.text).toBe(
       "Part of the download system is down. The server is nearly out of space. Your requests are saved.",
     );
@@ -161,7 +159,7 @@ describe("GET /api/status/simple", () => {
 
   it("takes ?as=friend from an admin", async () => {
     session.getSessionUser.mockResolvedValue(admin);
-    expect(await (await get()).json()).toHaveProperty("problems");
-    expect(await (await get("?as=friend")).json()).not.toHaveProperty("problems");
+    await get("?as=friend");
+    expect(access.getServiceAccess).toHaveBeenLastCalledWith(expect.objectContaining({ role: "user", groups: ["friends"] }));
   });
 });
