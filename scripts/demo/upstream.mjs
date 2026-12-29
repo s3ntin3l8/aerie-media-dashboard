@@ -305,11 +305,11 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   if (path === "request") {
     return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
       ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
-      ...REQUESTS.map((r) => overseerrRequest(r, ctx.now)),
+      ...REQUESTS.map((r) => overseerrRequest(requesting.current(r), ctx.now)),
     ] };
   }
   if (path === "request/count") {
-    const count = (fn) => REQUESTS.filter(fn).length;
+    const count = (fn) => REQUESTS.map(requesting.current).filter(fn).length;
     return {
       total: REQUESTS.length,
       movie: count((r) => titleById(r.tmdbId).type === "movie"),
@@ -329,9 +329,11 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   if (quota) {
     const base = Number(quota[1]) % 4;
     const limit = (max, used) => ({ limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max });
+    // Milo waits for two seasons, so those count against their limit.
+    const tvBefore = Number(quota[1]) === 3 ? 2 : base % 3;
     return {
       movie: limit(5, base + requesting.used(Number(quota[1]), "movie")),
-      tv: limit(3, (base % 3) + requesting.used(Number(quota[1]), "tv")),
+      tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
   if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
@@ -461,6 +463,12 @@ function arrQueue(svc, q, ctx) {
   };
 }
 
+const DISKS = [
+  { path: "/data/media", label: "Media", freeSpace: Math.round(4.32 * TiB), totalSpace: Math.round(48 * TiB) },
+  { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
+  { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
+];
+
 const cover = (id) => [{ coverType: "poster", url: `/MediaCover/${id}/poster.jpg` }];
 
 /** The series that requests and partly available titles need: files and air dates per season. */
@@ -468,9 +476,12 @@ function sonarrSeries(now) {
   const row = (tmdbId, have, total, airs) => ({
     id: tmdbId,
     tmdbId,
-    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, ...airs } }],
+    // All kept in 4K: the approval inbox sizes a series by their episodes.
+    qualityProfileId: 2,
+    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
   });
   return [
+    row(9201, 10, 10, { previousAiring: iso(now - 60 * DAY) }),
     row(PARTIAL.tmdbId, PARTIAL.have, PARTIAL.total, { previousAiring: iso(now - 6 * DAY) }),
     // Brightwater Station: nothing has aired yet.
     row(9207, 0, 8, { nextAiring: iso(now + 40 * DAY) }),
@@ -551,11 +562,9 @@ function arr(svc, parts, q, ctx) {
     case "api/v3/queue":
       return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
-      return [
-        { path: "/data/media", label: "Media", freeSpace: Math.round(4.32 * TiB), totalSpace: Math.round(48 * TiB) },
-        { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
-        { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
-      ];
+      return DISKS;
+    case "api/v3/rootfolder":
+      return [{ id: 1, path: DISKS[0].path, freeSpace: DISKS[0].freeSpace, accessible: true }];
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]

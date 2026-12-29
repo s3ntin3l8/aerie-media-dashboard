@@ -17,8 +17,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
 }));
 vi.mock("@/app/(portal)/requests/actions", () => actions);
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
-vi.mock("@/components/views/Requests", () => ({ Requests: () => <div data-testid="approvals-desktop" /> }));
-vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="approvals-phone" /> }));
+vi.mock("@/components/views/requests/InboxView", () => ({ InboxView: () => <div data-testid="inbox" /> }));
 // The dialog has its own tests: here it only shows what it was opened with and reports a result.
 vi.mock("@/components/requests/RequestDialog", () => ({
   changeTarget: (r: { id: string }) => ({ requestId: r.id }),
@@ -189,22 +188,23 @@ describe("MyRequestsView", () => {
 describe("RequestsScreen", () => {
   const approvals = { ...NO_LEVELS, requests: "write" as const, approvals: "read" as const };
 
-  it("keeps the approval view for people with `approvals`, on phone and desktop", () => {
+  it("opens on the inbox for people with `approvals`", () => {
     viewer.levels = approvals;
-    const { rerender } = render(<RequestsScreen yours={false} />);
-    expect(screen.getByTestId("approvals-desktop")).toBeInTheDocument();
-    viewer.phone = true;
-    rerender(<RequestsScreen yours={false} />);
-    expect(screen.getByTestId("approvals-phone")).toBeInTheDocument();
+    render(<RequestsScreen yours={false} />);
+    expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
-  it("shows their own list at ?view=yours, and to everyone else", async () => {
+  it("shows their own list, with the switch, at ?view=yours", async () => {
     viewer.levels = approvals;
-    const { unmount } = render(<RequestsScreen yours />);
-    await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
-    unmount();
-    viewer.levels = { ...NO_LEVELS, requests: "read" };
+    render(<RequestsScreen yours />);
+    expect(await screen.findByRole("link", { name: "Waiting" })).toHaveAttribute("href", "/requests");
+    expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("shows only their own list without `approvals`, whatever the address says", async () => {
     render(<RequestsScreen yours={false} />);
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
+    expect(screen.queryByTestId("inbox")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Waiting" })).toBeNull();
   });
 });

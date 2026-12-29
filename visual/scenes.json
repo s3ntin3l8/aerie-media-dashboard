@@ -57,6 +57,12 @@
       "settle": "text=Brightwater Station"
     },
     {
+      "name": "approvals",
+      "path": "/requests",
+      "tags": ["check", "audit"],
+      "settle": "text=Little Orbit"
+    },
+    {
       "name": "system",
       "path": "/system",
       "tags": ["presentation", "check", "audit"],

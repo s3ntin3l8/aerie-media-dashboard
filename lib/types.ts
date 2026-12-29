@@ -368,8 +368,8 @@ export interface MediaRequest {
   overview?: string;
   /** Resolved quality profile name from the connected *arr service. */
   qualityProfile?: string;
-  /** Overseerr's internal media record id (used for posting comments). */
-  mediaOverseerrId?: number;
+  /** ISO time it was asked for. */
+  createdAt?: string;
   /** TMDB ID for the media item — used to construct Overseerr deep-links. */
   tmdbId?: number;
   /** absolute Plex web URL (app.plex.tv) for an available item (from Overseerr). */

@@ -1,7 +1,8 @@
 /**
  * Asking for titles in a running demo: the seasons Overseerr reports and the requests made while it
  * runs (in memory only, so no screenshot changes). The Paper Harbour has some seasons here and some
- * already asked for. The demo admin's requests are approved at once, anyone else's wait for an OK.
+ * already asked for. The demo admin's requests are approved at once, anyone else's wait for an OK,
+ * which can be given or refused.
  */
 import { titleById } from "./catalog.mjs";
 
@@ -16,6 +17,9 @@ const SEASON_STATUS = { 9208: { 2: 5, 3: 2 } };
 export function createRequesting({ adminId, requests }) {
   /** Requests made while the demo runs, newest first. */
   const made = [];
+  /** Catalogue requests decided while the demo runs: id → Overseerr status. */
+  const decided = new Map();
+  const current = (r) => (decided.has(r.id) ? { ...r, status: decided.get(r.id) } : r);
   let nextId = Math.max(...requests.map((r) => r.id)) + 100;
 
   const body = async (req) => {
@@ -34,10 +38,11 @@ export function createRequesting({ adminId, requests }) {
     requestedBy: { id: r.userId, email: r.email },
   });
 
-  /** A catalogue request, as read before changing it. Changes to it are not kept. */
+  /** A catalogue request, as read before changing it. Only a decision about it is kept. */
   function fromCatalogue(id, users) {
-    const r = requests.find((x) => x.id === id);
-    if (!r) return undefined;
+    const found = requests.find((x) => x.id === id);
+    if (!found) return undefined;
+    const r = current(found);
     const type = titleById(r.tmdbId).type;
     const email = users.find((u) => u.id === r.userId)?.email;
     const createdAt = new Date(Date.now() - r.ageHours * 3_600_000).toISOString();
@@ -46,10 +51,11 @@ export function createRequesting({ adminId, requests }) {
 
   return {
     made,
+    current,
 
     /** The parts of GET tv/{id} and movie/{id} that asking needs, on top of the title's own answer. */
     title(media, type, tmdbId) {
-      const requested = [...made, ...requests]
+      const requested = [...made, ...requests.map(current)]
         .filter((r) => r.tmdbId === tmdbId)
         .map((r) => ({ id: r.id, status: r.status, seasons: seasonsOf(type === "tv" ? { seasons: r.seasons ?? [1] } : {}) }));
       if (type !== "tv") return { ...media, mediaInfo: { ...media.mediaInfo, requests: requested } };
@@ -93,6 +99,16 @@ export function createRequesting({ adminId, requests }) {
         };
         made.unshift(request);
         return asRequest(request);
+      }
+      const review = /^request\/(\d+)\/(approve|decline)$/.exec(path);
+      if (review && req.method === "POST") {
+        const id = Number(review[1]);
+        const status = review[2] === "approve" ? 2 : 3;
+        const own = made.find((r) => r.id === id);
+        if (own) own.status = status;
+        else if (requests.some((r) => r.id === id)) decided.set(id, status);
+        else return undefined;
+        return own ? asRequest(own) : fromCatalogue(id, users);
       }
       const match = /^request\/(\d+)$/.exec(path);
       if (!match) return undefined;

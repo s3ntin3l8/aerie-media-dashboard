@@ -1,0 +1,184 @@
+// The real reviewRequest(), Overseerr client, operation log and database, with only fetch, the
+// session and the stored Overseerr credentials stubbed: approving, declining and who may.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { mockEnv } from "./clientsMocks";
+
+vi.mock("@/lib/env", () => ({ env: { ...mockEnv().env, databaseUrl: "file::memory:" }, authConfigured: false }));
+vi.mock("@/auth", () => ({ auth: vi.fn() }));
+vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
+vi.mock("@/lib/integrations/forwardAuth", () => ({ getForwardAuthConfig: vi.fn(async () => null), forwardAuthHeaders: vi.fn() }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceSecret: vi.fn(async (id: string) => (id === "overseerr" ? "key" : null)),
+  getServiceConfigs: vi.fn(async () => []),
+  getServiceCredentials: vi.fn(async (id: string) => (id === "overseerr" ? { baseUrl: "http://overseerr:5055", apiKey: "key", insecureTls: false } : null)),
+  getDeploymentSetting: vi.fn(),
+}));
+
+import { auth } from "@/auth";
+import { getSessionUser } from "@/lib/session";
+import { reviewRequest } from "@/app/(portal)/requests/actions";
+import { GET as waiting } from "@/app/api/requests/waiting/route";
+import { GET as mine } from "@/app/api/requests/mine/route";
+import { clearTtlCache } from "@/lib/integrations/clients/cache";
+import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { db, schema } from "@/lib/db/client";
+import { ensureDb } from "@/lib/db/bootstrap";
+
+const session = vi.mocked(getSessionUser);
+const as = (levels: Partial<SectionLevels>, over: object = {}) =>
+  session.mockResolvedValue({ id: "boss@x", name: "Boss", email: "boss@x", role: "user", levels: { ...NO_LEVELS, ...levels }, ...over } as never);
+const friend = () => as({ requests: "write" }, { id: "friend@x", name: "Friend", email: "friend@x" });
+
+const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
+/** Overseerr's status by request id: 1 pending, 2 approved, 3 declined. */
+let statuses: Map<number, number>;
+let posted: string[];
+let refuse = false;
+
+const request = (id: number) => ({
+  id,
+  type: "movie",
+  status: statuses.get(id),
+  createdAt: "2026-01-01T10:00:00Z",
+  media: { tmdbId: 500 + id, status: 2 },
+  requestedBy: { id: 7, displayName: "Friend", email: "friend@x" },
+});
+
+async function upstream(input: string, init?: RequestInit): Promise<Response> {
+  const { pathname } = new URL(input);
+  if (pathname === "/api/v1/user") return json({ pageInfo: { results: 1 }, results: [{ id: 7, email: "friend@x" }] });
+  if (pathname === "/api/v1/user/7/quota") return json({ movie: { limit: 5, used: 2, days: 7 }, tv: {} });
+  if (pathname === "/api/v1/request") return json({ results: [...statuses.keys()].map(request) });
+  const review = /^\/api\/v1\/request\/(\d+)\/(approve|decline)$/.exec(pathname);
+  if (review && init?.method === "POST") {
+    if (refuse) return json({ message: "nope at overseerr.lan" }, 500);
+    posted.push(pathname);
+    statuses.set(Number(review[1]), review[2] === "approve" ? 2 : 3);
+    return json(request(Number(review[1])));
+  }
+  const one = /^\/api\/v1\/request\/(\d+)$/.exec(pathname);
+  if (one) return statuses.has(Number(one[1])) ? json(request(Number(one[1]))) : json({}, 404);
+  const title = /^\/api\/v1\/movie\/(\d+)$/.exec(pathname);
+  if (title) return json({ title: `Film ${title[1]}`, releaseDate: "2025-01-01" });
+  return json({}, 404);
+}
+
+beforeEach(async () => {
+  statuses = new Map([[1, 1], [2, 1]]);
+  posted = [];
+  refuse = false;
+  clearTtlCache();
+  vi.stubGlobal("fetch", vi.fn(upstream));
+  vi.mocked(auth).mockResolvedValue({ user: {} } as never);
+  await ensureDb();
+  await db.delete(schema.requestDecisions);
+  await db.delete(schema.actionLog);
+});
+afterEach(() => vi.unstubAllGlobals());
+
+const decisions = () => db.select().from(schema.requestDecisions);
+
+describe("approving and declining", () => {
+  it("approves, records who did it and keeps the decision", async () => {
+    as({ approvals: "write" });
+    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: true, message: "Request approved" });
+    expect(posted).toEqual(["/api/v1/request/1/approve"]);
+    expect(await decisions()).toMatchObject([{ requestId: 1, decision: "approved", reason: null, byUserId: "boss@x" }]);
+    expect(await db.select().from(schema.actionLog)).toMatchObject([{ action: "approve request", target: "request 1", ok: true }]);
+  });
+
+  it("shows the friend the reason, never who decided", async () => {
+    as({ approvals: "write" });
+    expect(await reviewRequest("os-1", "decline", "  Too big for now.  ")).toEqual({ ok: true, message: "Request declined" });
+    friend();
+    const text = await (await mine()).text();
+    const body = JSON.parse(text);
+    expect(body.items.find((r: { id: string }) => r.id === "os-1")).toMatchObject({ state: "declined", reason: "Too big for now." });
+    expect(text).not.toContain("boss@x");
+    expect(text).not.toContain("Boss");
+  });
+
+  it.each([
+    ["no reason", "   ", "Please say why, so they know."],
+    ["a reason over 300 characters", "x".repeat(301), "Please keep the reason under 300 characters."],
+  ])("refuses to decline with %s", async (_name, reason, message) => {
+    as({ approvals: "write" });
+    expect(await reviewRequest("os-1", "decline", reason)).toEqual({ ok: false, message });
+    expect(posted).toEqual([]);
+  });
+
+  it("changes nothing on a request someone else has decided", async () => {
+    as({ approvals: "write" });
+    statuses.set(1, 2);
+    expect(await reviewRequest("os-1", "decline", "No")).toEqual({ ok: false, decided: true, message: "Someone else has already decided this request." });
+    expect(await reviewRequest("os-99", "approve")).toEqual({ ok: false, decided: true, message: "This request no longer exists." });
+    expect(posted).toEqual([]);
+    expect(await decisions()).toEqual([]);
+  });
+
+  it("lets only one of two decisions at once through", async () => {
+    as({ approvals: "write" });
+    const [first, second] = await Promise.all([reviewRequest("os-1", "approve"), reviewRequest("os-1", "decline", "No")]);
+    expect(first.ok).toBe(true);
+    expect(second).toMatchObject({ ok: false, decided: true });
+    expect(posted).toHaveLength(1);
+  });
+
+  it("keeps no decision when Overseerr refuses, and logs the failure", async () => {
+    as({ approvals: "write" });
+    refuse = true;
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await reviewRequest("os-1", "decline", "No")).toEqual({ ok: false, message: "The request could not be updated. Please try again." });
+    expect(await decisions()).toEqual([]);
+    expect(await db.select().from(schema.actionLog)).toMatchObject([{ ok: false }]);
+    warn.mockRestore();
+  });
+
+  it("says when the decision stands but the reason wasn't saved", async () => {
+    as({ approvals: "write" });
+    const insert = db.insert.bind(db);
+    const spy = vi.spyOn(db, "insert").mockImplementation(((table: unknown) => {
+      if (table === schema.requestDecisions) throw new Error("disk full");
+      return insert(table as never);
+    }) as never);
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    expect(await reviewRequest("os-1", "decline", "No")).toEqual({ ok: true, message: "Request declined, but the reason wasn’t saved." });
+    expect(posted).toHaveLength(1);
+    spy.mockRestore();
+    warn.mockRestore();
+  });
+});
+
+describe("each `approvals` level", () => {
+  it.each([["none"], ["read"]] as const)("%s can't decide", async (level) => {
+    as({ approvals: level, requests: "write" });
+    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
+    expect(posted).toEqual([]);
+  });
+
+  it("none sees no waiting list", async () => {
+    as({ requests: "write" });
+    expect((await waiting()).status).toBe(403);
+  });
+
+  it("needs a session", async () => {
+    vi.mocked(auth).mockResolvedValue(null as never);
+    expect((await waiting()).status).toBe(401);
+  });
+
+  it.each([["read"], ["write"]] as const)("%s sees who waits, with the limit they have used", async (level) => {
+    as({ approvals: level });
+    statuses.set(2, 2);
+    const res = await waiting();
+    expect(res.headers.get("cache-control")).toContain("no-store");
+    expect(await res.json()).toEqual({
+      ok: true,
+      items: [{ id: "os-1", title: "Film 501", kind: "movie", year: 2025, requesterName: "Friend", askedAt: "2026-01-01T10:00:00Z", quota: { used: 2, limit: 5, days: 7 } }],
+    });
+  });
+
+  it("is an admin's too", async () => {
+    session.mockResolvedValue({ id: "a", role: "admin", email: "a@x", levels: ADMIN_LEVELS } as never);
+    expect((await (await waiting()).json()).items).toHaveLength(2);
+  });
+});

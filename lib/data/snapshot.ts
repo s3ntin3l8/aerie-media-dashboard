@@ -32,7 +32,6 @@ import {
   overseerrPopularMovies,
   overseerrPopularTv,
   overseerrUpcomingMovies,
-  overseerrRequestCounts,
   matchOverseerrUserId,
   arrQueue,
   nzbgetQueue,
@@ -137,8 +136,6 @@ export interface Snapshot {
   beszelSystemId: string | null;
   /** Overseerr discover feeds — null when Overseerr not configured */
   discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[]; upcomingMovies: DiscoverItem[] } | null;
-  /** Authoritative request counts from Overseerr — null when unconfigured */
-  requestCounts: { total: number; pending: number; approved: number; processing: number; failed: number; available: number } | null;
   /** Wizarr invite/user stats — null when unconfigured */
   wizarr: WizarrStats | null;
   /** Prowlarr indexer health + grab/query stats — null when unconfigured */
@@ -378,7 +375,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     health, ttAct, jfNow, osReq, osUsers, sonarrQ, radarrQ, nzbgetQ, nzbgetStat, ttLibs, ttRecent, ttPlays, members, metricsResult,
     sonarrDisk, radarrDisk, sonarrHealth, radarrHealth, osIssues, sonarrCal, radarrCal, sonarrHist, radarrHist, ttTop,
     jfLibs, jfRecent, osVersion,
-    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies, osRequestCounts,
+    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies,
     wizarrData, prowlarrData, agregarrData, bazarrData, nzbhydraData,
     ttUsers, absNow, llStats,
     listenarrQ, listenarrHist, listenarrHealthIssues, listenarrData,
@@ -421,7 +418,6 @@ export async function getSnapshot(): Promise<Snapshot> {
     osOn ? safe(overseerrPopularMovies) : Promise.resolve(null),
     osOn ? safe(overseerrPopularTv) : Promise.resolve(null),
     osOn ? safe(overseerrUpcomingMovies) : Promise.resolve(null),
-    osOn ? safe(overseerrRequestCounts) : Promise.resolve(null),
     wizarrOn ? safe(wizarrStats) : Promise.resolve(null),
     prowlarrOn ? safe(prowlarrStats) : Promise.resolve(null),
     agregarrOn ? safe(agregarrStatus) : Promise.resolve(null),
@@ -697,7 +693,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,
     queueSource, arrQueueConfigured: arrQueueOn, nzbgetConfigured: nzbgetOn, nzbgetStatus: nzbgetStat ?? null,
     qbittorrentConfigured: qbitOn, qbittorrent: qbStats ?? null,
-    discover, requestCounts: osRequestCounts ?? null,
+    discover,
     wizarr: wizarrData ?? null, prowlarr: prowlarrData ?? null,
     agregarr: agregarrData ?? null, bazarrWanted: bazarrData ?? null,
     nzbhydra: nzbhydraData ?? null,

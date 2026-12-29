@@ -13,7 +13,8 @@ import { useRouter } from "next/navigation";
 import type { Service, Role, DashboardStore, MobileOverlay, DiscoverItem, UpcomingItem, MediaKind } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { canOpen } from "@/lib/nav";
-import { useRequestReview } from "@/components/hooks/useRequestReview";
+import { useData } from "@/components/portal/DataProvider";
+import { useDecisions, type Decisions } from "@/components/requests/useDecisions";
 import { Empty } from "@/components/panels";
 import { compactAll, migrateLayout, mobileStack, reorderUids, type Tile } from "@/components/portal/gridLayout";
 import { WIDGET_CATALOG, defaultLayout, addWidgetToLayout, resolveSettings, type WidgetCtx } from "@/components/portal/widgetCatalog";
@@ -49,12 +50,20 @@ export interface DashboardApi {
   setReqPick: (item: DiscoverItem | null) => void;
   upcomingPick: UpcomingItem | null;
   setUpcomingPick: (item: UpcomingItem | null) => void;
+  decisions: Decisions;
 }
 
 export function useDashboard(initialDashboards?: DashboardStore | null): DashboardApi {
   const router = useRouter();
   const { role, levels } = usePortal();
-  const { onAct } = useRequestReview();
+  const decisions = useDecisions();
+  const { requests } = useData();
+  // Approving is one tap; declining asks for the reason first.
+  const onAct = (id: string, action: "approve" | "decline") => {
+    if (action === "approve") return void decisions.decide(id, action);
+    const r = requests.find((x) => x.id === id);
+    if (r) decisions.setDeclining({ id, title: r.title, requesterName: r.requesterName });
+  };
   const openService = (s: Service) => router.push(`/s/${s.id}`);
 
   const [editing, setEditing] = useState(false);
@@ -144,5 +153,6 @@ export function useDashboard(initialDashboards?: DashboardStore | null): Dashboa
     setReqPick,
     upcomingPick,
     setUpcomingPick,
+    decisions,
   };
 }

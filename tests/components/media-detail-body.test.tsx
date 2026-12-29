@@ -3,7 +3,7 @@ import { render, screen } from "@testing-library/react";
 import React from "react";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
 
-describe("MediaDetailBody — full variant", () => {
+describe("MediaDetailBody", () => {
   it("renders title, meta row and rating", () => {
     render(
       <MediaDetailBody
@@ -69,27 +69,5 @@ describe("MediaDetailBody — full variant", () => {
     expect(screen.getByText("Downloaded")).toBeInTheDocument();
     expect(screen.getByText("In cinemas")).toBeInTheDocument();
     expect(screen.getByText("Quality section")).toBeInTheDocument();
-  });
-});
-
-describe("MediaDetailBody — compact variant", () => {
-  it("renders title and meta, places titleRight and footer, and omits the full-only overview block", () => {
-    render(
-      <MediaDetailBody
-        title="The Bear"
-        kind="series"
-        variant="compact"
-        meta={["Series", "2023"]}
-        titleRight={<span>PENDING</span>}
-        overview="Should not show in compact"
-        footer={<button>Cancel</button>}
-      />,
-    );
-    expect(screen.getAllByText("The Bear")[0]).toBeInTheDocument();
-    expect(screen.getByText("Series · 2023")).toBeInTheDocument();
-    expect(screen.getByText("PENDING")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Cancel" })).toBeInTheDocument();
-    // overview is a full-variant concept and must not render in the compact card
-    expect(screen.queryByText("Should not show in compact")).not.toBeInTheDocument();
   });
 });

@@ -85,7 +85,6 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     beszelConfigured: false,
     beszelSystemId: null,
     discover: null,
-    requestCounts: null,
     wizarr: null,
     prowlarr: null,
     agregarr: null,
@@ -191,16 +190,12 @@ describe("scrubForMember", () => {
     expect(scrubbed.metrics).toBeNull();
   });
 
-  it("keeps discover, and requestCounts only with `approvals` read", () => {
+  it("keeps discover", () => {
     const s = makeSnapshot({
       discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
-      requestCounts: { total: 5, pending: 1, approved: 2, processing: 1, failed: 0, available: 1 },
     });
     const scrubbed = scrubForMember(s, member, all);
     expect(scrubbed.discover).toBeDefined();
-    expect(scrubbed.requestCounts).toBeNull();
-    const approver = { ...member, levels: { ...member.levels, approvals: "read" as const } };
-    expect(scrubForMember(s, approver, all).requestCounts).toEqual(s.requestCounts);
   });
 
   it("keeps the member's own request, without its email", () => {

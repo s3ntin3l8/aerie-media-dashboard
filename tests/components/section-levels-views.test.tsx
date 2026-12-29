@@ -20,11 +20,8 @@ vi.mock("@/app/(portal)/requests/actions", () => ({
   getQualityProfiles: vi.fn(async () => []), getMediaDetail: vi.fn(async () => ({})),
 }));
 
-import { Requests } from "@/components/views/Requests";
-import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
 import { MyRequestsPanel, CentralServices, QueuePanel, StatusPanel } from "@/components/panels";
 import { NowPlayingPanel, StreamsView } from "@/components/panels/streams";
-import { RequestModal } from "@/components/modals/RequestModal";
 import { StreamTech } from "@/components/streams/StreamDetail";
 
 const theirs = { id: "os-1", title: "Dune", kind: "movie", year: 2021, user: "2", status: "pending", requested: "1d", portalUser: "requester-2", requesterName: "Sam" } as MediaRequest;
@@ -37,12 +34,12 @@ const button = (name: string) => screen.queryByRole("button", { name: new RegExp
 beforeEach(() => {
   levels({});
   data.current = {
-    requests: [theirs], users: [], issues: null, requestCounts: null, services: [service], visibility: [], nowPlaying: [stream],
+    requests: [theirs], users: [], issues: null, services: [service], visibility: [], nowPlaying: [stream],
     bandwidth: null, metrics: null, arrHealth: [], metricsSource: "prometheus", prometheusConfigured: false, beszelConfigured: false, beszelSystemId: null,
   };
 });
 
-describe.each([["desktop", () => <Requests />], ["mobile", () => <MobileRequests />], ["dashboard panel", () => <MyRequestsPanel role="user" onAct={vi.fn()} />]])("requests (%s)", (_n, view) => {
+describe.each([["dashboard panel", () => <MyRequestsPanel role="user" onAct={vi.fn()} />]])("requests (%s)", (_n, view) => {
   it("hides other people's requests without `approvals` read", () => {
     levels({ requests: "write" });
     render(view());
@@ -54,24 +51,12 @@ describe.each([["desktop", () => <Requests />], ["mobile", () => <MobileRequests
     render(view());
     expect(screen.getAllByText("Dune").length).toBeGreaterThan(0);
     expect(button("approve")).toBeNull();
-    expect(screen.queryByText("Members")).toBeNull();
   });
 
   it("offers approval with `approvals` write", () => {
     levels({ approvals: "write" });
     render(view());
     expect(button("approve")).not.toBeNull();
-    // cancelling someone else's request stays admin-only
-    expect(screen.queryByTitle("Cancel request")).toBeNull();
-  });
-});
-
-describe("RequestModal", () => {
-  it("opens a review read-only without `approvals` write", () => {
-    levels({ approvals: "read" });
-    render(<RequestModal open mode="review" request={theirs} onClose={vi.fn()} onAct={vi.fn()} />);
-    expect(screen.getByRole("heading", { name: "Request details" })).toBeInTheDocument();
-    expect(button("approve")).toBeNull();
   });
 });
 

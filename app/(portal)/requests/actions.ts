@@ -4,16 +4,20 @@
 // Every action checks the section level itself; what is asked for is
 // read again from Overseerr before anything is sent.
 // ============================================================
+import { runOperation } from "@/lib/admin/operations";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { requireSection } from "@/lib/auth/permissions";
 import { discoverForMember } from "@/lib/data/discover";
+import { ensureDb } from "@/lib/db/bootstrap";
+import { db, schema } from "@/lib/db/client";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
-import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrComment, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
+import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
+import { MAX_REASON } from "@/lib/requests/waitingTypes";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import type { OverseerrRequestDetails } from "@/lib/integrations/clients";
 import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, SeasonQuality } from "@/lib/types";
@@ -99,7 +103,6 @@ const seasonNumbers = (seasons: unknown): number[] =>
 
 function bustRequests() {
   bustCache("overseerr:requests");
-  bustCache("overseerr:requestCounts");
 }
 
 const ownRequest = (request: OverseerrRequestDetails): OwnRequest => ({ id: request.id, seasons: request.seasons ?? [], createdAt: request.createdAt });
@@ -211,22 +214,62 @@ export async function submitRequest(pick: Pick<DiscoverItem, "id" | "kind">, sea
   }
 }
 
-/** Approve or decline a request (`approvals` write). `id` is the snapshot's `os-<n>` id. */
-export async function reviewRequest(id: string, action: "approve" | "decline", note?: string, mediaOverseerrId?: number): Promise<SubmitResult> {
+/** `decided` is true when there was nothing left to decide, so the list is read again. */
+export interface ReviewResult extends SubmitResult {
+  decided?: boolean;
+}
+
+const ALREADY_DECIDED: ReviewResult = { ok: false, decided: true, message: "Someone else has already decided this request." };
+
+/** The decision for the person who asked to read (lib/media/myRequests.ts). False when it wasn't saved. */
+async function saveDecision(requestId: number, decision: "approved" | "declined", reason: string | null, byUserId: string): Promise<boolean> {
+  try {
+    await ensureDb();
+    const row = { decision, reason, byUserId, at: new Date() };
+    await db.insert(schema.requestDecisions).values({ requestId, ...row }).onConflictDoUpdate({ target: schema.requestDecisions.requestId, set: row });
+    return true;
+  } catch (e) {
+    console.warn(`[requests] decision not saved: ${e instanceof Error ? e.message : String(e)}`);
+    return false;
+  }
+}
+
+/**
+ * Approve or decline a waiting request (`approvals` write). `id` is the `os-<n>` id; declining
+ * needs a reason, which the person who asked reads.
+ */
+export async function reviewRequest(id: string, action: "approve" | "decline", reason?: string): Promise<ReviewResult> {
   const user = await permitted("approvals", "write");
   if (!user) return { ok: false, message: "You don't have permission to approve or decline requests." };
-  if (!(await overseerrOn())) return { ok: true, message: action === "approve" ? "Approved" : "Declined" };
+  if (action !== "approve" && action !== "decline") return { ok: false, message: "That can’t be done." };
+  const why = action === "decline" ? String(reason ?? "").trim() : "";
+  if (action === "decline" && !why) return { ok: false, message: "Please say why, so they know." };
+  if (why.length > MAX_REASON) return { ok: false, message: `Please keep the reason under ${MAX_REASON} characters.` };
+  if (!(await overseerrOn())) return { ok: false, message: "Requests aren’t set up." };
   const numeric = parseRequestId(id);
-  if (numeric == null) return { ok: true, message: "Updated" }; // mock id → no upstream
+  if (numeric == null) return { ok: false, message: "That request can’t be found." };
+  const done = action === "approve" ? "Request approved" : "Request declined";
   try {
-    await overseerrReview(numeric, action);
-    if (note?.trim() && mediaOverseerrId) {
-      // Post note as an Overseerr media comment — non-fatal if it fails.
-      await overseerrComment(mediaOverseerrId, note.trim()).catch(() => undefined);
-    }
-    bustCache("overseerr:requests");
-    bustCache("overseerr:requestCounts");
-    return { ok: true, message: action === "approve" ? "Request approved" : "Request declined" };
+    return await oneAtATime(`decide:${numeric}`, async (): Promise<ReviewResult> => {
+      let request: OverseerrRequestDetails;
+      try {
+        request = await overseerrRequestDetails(numeric);
+      } catch (e) {
+        if (!(e instanceof IntegrationError && e.status === 404)) throw e;
+        bustRequests();
+        return { ok: false, decided: true, message: "This request no longer exists." };
+      }
+      if (request.status !== "pending") {
+        bustRequests();
+        return ALREADY_DECIDED;
+      }
+      await runOperation({ action: `${action} request`, serviceId: "overseerr", target: `request ${numeric}`, section: "approvals" }, () => overseerrReview(numeric, action));
+      bustRequests();
+      for (const key of DISCOVER_CACHES) bustCache(key);
+      if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);
+      const saved = await saveDecision(numeric, action === "approve" ? "approved" : "declined", why || null, user.id);
+      return { ok: true, message: !saved && why ? "Request declined, but the reason wasn’t saved." : done };
+    });
   } catch (e) {
     return failure(user, e, e instanceof Error ? e.message : "Action failed", "The request could not be updated. Please try again.");
   }
@@ -250,8 +293,7 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
       return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
     }
     await overseerrDeleteRequest(numeric);
-    bustCache("overseerr:requests");
-    bustCache("overseerr:requestCounts");
+    bustRequests();
     return { ok: true, message: "Request cancelled" };
   } catch (e) {
     const message = (e instanceof IntegrationError && e.detail) || (e instanceof Error ? e.message : "Could not cancel");

@@ -48,7 +48,6 @@ const full = emptySnapshot({
     { id: "theirs", user: "2", portalUser: "sam@x", requesterName: "Sam Other", requesterEmail: "sam@x", serviceUrl: "http://radarr.lan/2" },
     { id: "nobody", user: "3", requesterName: "ghost@x", requesterEmail: "ghost@x" },
   ] as never,
-  requestCounts: { total: 3 } as never,
   issues: { open: 1, items: [] },
   library: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
   libraryAll: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
@@ -109,8 +108,8 @@ type Row = [string, Section, Level, (s: Snapshot) => unknown, (s: Snapshot) => u
 const ROWS: Row[] = [
   ["own requests", "requests", "read", (s) => expect(s.requests.map((r) => r.id)).toEqual(["mine"]), (s) => expect(s.requests).toEqual([])],
   ["other people's requests, counts and issues", "approvals", "read",
-    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.requestCounts).not.toBeNull(); expect(s.issues).not.toBeNull(); },
-    (s) => { expect(s.requests).toEqual([]); expect(s.requestCounts).toBeNull(); expect(s.issues).toBeNull(); }],
+    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.issues).not.toBeNull(); },
+    (s) => { expect(s.requests).toEqual([]); expect(s.issues).toBeNull(); }],
   ["library, recent and upcoming", "library", "read",
     (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toHaveLength(1); expect(s.bazarrWanted && s.lazylibrarian && s.listenarr).toBeTruthy(); },
     (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toEqual([]); expect([s.bazarrWanted, s.lazylibrarian, s.listenarr]).toEqual([null, null, null]); }],

@@ -45,7 +45,7 @@ const askAgainTarget = (r: MyRequest): RequestTarget => ({ tmdbId: r.tmdbId, kin
 
 type Dialog = { mode: "change" | "again"; request: MyRequest };
 
-export function MyRequestsView() {
+export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const { levels } = usePortal();
   const router = useRouter();
   const refresh = useRefresh();
@@ -78,6 +78,7 @@ export function MyRequestsView() {
         <header className="myreq-head">
           <h1>{headline(data)}</h1>
           {allowance && <p>{allowance}</p>}
+          {switcher}
           {write && (
             <button type="button" className="btn btn-primary myreq-ask" onClick={() => router.push("/")}>
               <Icon name="search" size={16} /> Ask for something

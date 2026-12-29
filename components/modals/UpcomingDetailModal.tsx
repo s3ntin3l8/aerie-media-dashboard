@@ -77,7 +77,6 @@ export function UpcomingDetailModal({
           title={item.title}
           kind={item.kind}
           art={item.art}
-          variant="full"
           showTitle
           serviceLinks={<MediaLinks links={serviceLinks} onOpenService={onOpenService} />}
           meta={meta}

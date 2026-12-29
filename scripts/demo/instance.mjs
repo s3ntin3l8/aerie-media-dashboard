@@ -11,6 +11,7 @@ import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from 
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
+import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
@@ -286,10 +287,11 @@ async function bootDemo({ webPort, webEnv, quiet, timeoutMs, spawnServer, spawnF
  *
  * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, databaseUrl: string, onSessionWritten: () => void }} options
  */
-async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, ...admin }) {
+async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, ...admin }) {
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
+  await createDemoDecisions({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
@@ -537,6 +539,7 @@ export async function startDemo({
         storageStatePath,
         timeoutMs,
         databaseUrl: webEnv.DATABASE_URL,
+        now: anchor ?? clockBase,
         onSessionWritten: () => (wroteState = Boolean(storageStatePath)),
       });
     }
