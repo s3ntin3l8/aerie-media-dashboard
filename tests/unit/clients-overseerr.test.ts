@@ -14,9 +14,7 @@ import {
   overseerrCreateRequest,
   overseerrUsers,
   overseerrReview,
-  overseerrComment,
   overseerrUpdateUserQuota,
-  overseerrRequestCounts,
   overseerrWatchlist,
   clearEnrichCache,
   bustCache,
@@ -30,7 +28,6 @@ const BASE = "http://overseerr:5055";
 beforeEach(() => {
   vi.clearAllMocks();
   clearEnrichCache();
-  bustCache("overseerr:requestCounts");
   bustCache("overseerr:watchlist:7");
   mockGetCreds.mockResolvedValue({ baseUrl: BASE, apiKey: "key", insecureTls: false } as never);
 });
@@ -196,18 +193,6 @@ describe("overseerrReview", () => {
   });
 });
 
-// ── overseerrComment ──────────────────────────────────────────
-describe("overseerrComment", () => {
-  it("posts to /api/v1/comment with message and mediaId", async () => {
-    mockFetchJson.mockResolvedValue({} as never);
-    await overseerrComment(99, "Looks good!");
-    expect(mockFetchJson).toHaveBeenCalledWith(
-      `${BASE}/api/v1/comment`,
-      expect.objectContaining({ method: "POST", body: { message: "Looks good!", mediaId: 99 } }),
-    );
-  });
-});
-
 // ── overseerrUpdateUserQuota ──────────────────────────────────
 describe("overseerrUpdateUserQuota", () => {
   it("posts quota settings with null limits converted to 0", async () => {
@@ -220,27 +205,6 @@ describe("overseerrUpdateUserQuota", () => {
         body: { movieQuotaLimit: 10, movieQuotaDays: 7, tvQuotaLimit: 0, tvQuotaDays: 7 },
       }),
     );
-  });
-});
-
-// ── overseerrRequestCounts ────────────────────────────────────
-describe("overseerrRequestCounts", () => {
-  it("maps raw count fields and combines failed + unavailable", async () => {
-    mockFetchJson.mockResolvedValue({
-      total: 20, pending: 5, approved: 3, processing: 2, failed: 1, unavailable: 2, available: 7,
-    } as never);
-    const c = await overseerrRequestCounts();
-    expect(c.total).toBe(20);
-    expect(c.pending).toBe(5);
-    expect(c.failed).toBe(3); // 1 + 2
-    expect(c.available).toBe(7);
-  });
-
-  it("defaults all counts to 0 when fields are absent", async () => {
-    mockFetchJson.mockResolvedValue({} as never);
-    const c = await overseerrRequestCounts();
-    expect(c.total).toBe(0);
-    expect(c.pending).toBe(0);
   });
 });
 

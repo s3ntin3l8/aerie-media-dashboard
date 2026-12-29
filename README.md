@@ -39,7 +39,7 @@ Built with **Next.js (App Router, TypeScript)**.
 | Cover art | Tautulli/Jellyfin/ABS proxy (`/api/artwork`) with placeholder fallback |
 | Embedding | Real `<iframe>` + Traefik `frame-ancestors` middleware + OIDC forward-auth (`docs/EMBEDDING.md`) |
 | Admin | Add/edit/remove **service modal** (wired to `upsertService`/`setServiceSecret`/`deleteService`), persisted visibility matrix |
-| Requests | **request dialog** (seasons and limits, checked on the server) + **review modal** (admin approve/decline); real Overseerr search/create/review when configured |
+| Requests | **request dialog** (seasons and limits, checked on the server) + **approval inbox** (approve, or decline with a reason); real Overseerr search/create/review when configured |
 | Deploy | Standalone Dockerfile + `docker-compose.yml` behind Traefik (`docker-compose.traefik.example.yml` is the security-reviewed internet-facing reference); `.env.example` |
 
 ## Configure for production
@@ -124,7 +124,8 @@ from `make demo` in these ways:
 - It has a second account, **friend** (`friend@aerie.invalid`): a member who is not an admin and counts as the
   group `friends` (the `fallbackGroup` setting), so you see what a friend really gets. "Preview as member" on the
   admin account only changes the display.
-- Both throwaway logins are printed below the `DEMO_READY` line.
+- The login page has **Continue as admin** and **Continue as friend** buttons above the form: one click
+  signs in. Both throwaway logins are also printed below the `DEMO_READY` line.
 - It can be opened through a proxy under another host name: the dev server's origin checks
   (`allowedDevOrigins`, server actions) accept any dotted host name. This applies to `next dev` in preview mode
   only, never to a build.

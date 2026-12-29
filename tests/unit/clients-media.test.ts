@@ -7,7 +7,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { fetchJson } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
-import { clearCache, tautulliHomeStats, overseerrRequestCounts, overseerrTrending, jellyfinNowPlaying, audiobookshelfNowPlaying } from "@/lib/integrations/clients";
+import { clearCache, tautulliHomeStats, overseerrTrending, jellyfinNowPlaying, audiobookshelfNowPlaying } from "@/lib/integrations/clients";
 
 const mockJson = vi.mocked(fetchJson);
 beforeEach(() => {
@@ -27,13 +27,6 @@ describe("tautulliHomeStats", () => {
     expect(s.users[0]).toEqual({ name: "Ada", plays: 5 });
     expect(s.media[0].title).toBe("Show"); // highest plays first
     expect(s.media.find((m) => m.title === "Dune")?.art).toContain("/api/artwork");
-  });
-});
-
-describe("overseerrRequestCounts", () => {
-  it("folds unavailable into failed", async () => {
-    mockJson.mockResolvedValue({ total: 10, pending: 2, approved: 3, processing: 1, failed: 1, unavailable: 1, available: 3 } as never);
-    expect(await overseerrRequestCounts()).toEqual({ total: 10, pending: 2, approved: 3, processing: 1, failed: 2, available: 3 });
   });
 });
 

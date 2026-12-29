@@ -10,6 +10,7 @@ import React, { useActionState, useState } from "react";
 import { Icon, Eyebrow } from "@/components/primitives";
 import { getGreeting } from "@/lib/greeting";
 import type { LoginState } from "@/app/login/actions";
+import type { DemoAccount } from "@/lib/auth/demoPreview";
 
 type Mode = "oidc" | "credentials" | "setup";
 
@@ -126,6 +127,47 @@ function ErrorNote({ error }: { error?: string }) {
   );
 }
 
+// ── DemoSignIn ────────────────────────────────────────────────
+// One-click sign-in of a demo preview (see lib/auth/demoPreview.ts).
+function DemoSignIn({
+  accounts,
+  signInToDemo,
+}: {
+  accounts: readonly DemoAccount[];
+  signInToDemo: (prev: LoginState, fd: FormData) => Promise<LoginState>;
+}) {
+  const [state, action, pending] = useActionState(signInToDemo, {});
+  return (
+    <form
+      action={action}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        gap: 10,
+        paddingBottom: 18,
+        marginBottom: 18,
+        borderBottom: "1px solid var(--outline-variant)",
+      }}
+    >
+      <ErrorNote error={state.error} />
+      {accounts.map((account) => (
+        <button
+          key={account}
+          type="submit"
+          name="account"
+          value={account}
+          disabled={pending}
+          className="btn btn-secondary"
+          style={{ width: "100%", justifyContent: "center", minHeight: 44, fontSize: 14 }}
+        >
+          <Icon name={account === "admin" ? "shield_person" : "group"} size={18} />
+          Continue as {account}
+        </button>
+      ))}
+    </form>
+  );
+}
+
 // ── Ridgeline motif (decorative bottom of screen) ─────────────
 function RidglineDecor() {
   return (
@@ -163,6 +205,8 @@ export function Login({
   oidcSignIn,
   signInWithPassword,
   createInitialAdmin,
+  demoAccounts = [],
+  signInToDemo,
 }: {
   mode: Mode;
   providerName: string;
@@ -170,6 +214,8 @@ export function Login({
   oidcSignIn?: () => Promise<void>;
   signInWithPassword: (prev: LoginState, fd: FormData) => Promise<LoginState>;
   createInitialAdmin: (prev: LoginState, fd: FormData) => Promise<LoginState>;
+  demoAccounts?: readonly DemoAccount[];
+  signInToDemo?: (prev: LoginState, fd: FormData) => Promise<LoginState>;
 }) {
   const [phase, setPhase] = useState<"idle" | "redirecting">("idle");
   const [credState, credAction, credPending] = useActionState(signInWithPassword, {});
@@ -320,6 +366,9 @@ export function Login({
               </p>
             </>
           )}
+
+          {/* Demo preview only */}
+          {signInToDemo && demoAccounts.length > 0 && <DemoSignIn accounts={demoAccounts} signInToDemo={signInToDemo} />}
 
           {/* Credentials mode */}
           {mode === "credentials" && (

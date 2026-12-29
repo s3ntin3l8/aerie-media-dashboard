@@ -2,13 +2,18 @@ import { Login } from "@/components/views/Login";
 import { signIn } from "@/auth";
 import { authConfigured, env } from "@/lib/env";
 import { localAdminExists } from "@/lib/integrations/registry";
-import { signInWithPassword, createInitialAdmin } from "./actions";
+import { DEMO_ACCOUNTS, demoPreviewLogin } from "@/lib/auth/demoPreview";
+import { signInWithPassword, createInitialAdmin, signInToDemo } from "./actions";
 
 // Auth config is runtime-only; never prerender this page with build-time env baked in.
 export const dynamic = "force-dynamic";
 
 export default async function LoginPage() {
   const mode: "oidc" | "credentials" | "setup" = authConfigured ? "oidc" : (await localAdminExists()) ? "credentials" : "setup";
+
+  // A demo preview's buttons. Only the account names go to the browser, never a login. Not on the
+  // setup form: no account exists yet, and the demo's own harness submits that form's button.
+  const demoAccounts = mode === "credentials" ? DEMO_ACCOUNTS.filter((account) => demoPreviewLogin(account)) : [];
 
   async function oidcSignIn() {
     "use server";
@@ -23,6 +28,8 @@ export default async function LoginPage() {
       oidcSignIn={mode === "oidc" ? oidcSignIn : undefined}
       signInWithPassword={signInWithPassword}
       createInitialAdmin={createInitialAdmin}
+      demoAccounts={demoAccounts}
+      signInToDemo={demoAccounts.length > 0 ? signInToDemo : undefined}
     />
   );
 }

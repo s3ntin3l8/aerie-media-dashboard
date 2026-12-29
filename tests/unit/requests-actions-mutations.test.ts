@@ -17,7 +17,6 @@ vi.mock("@/lib/integrations/clients", () => ({
   overseerrEditRequest: vi.fn(),
   overseerrRequestDetails: vi.fn(),
   overseerrReview: vi.fn(),
-  overseerrComment: vi.fn(),
   overseerrUsers: vi.fn(async () => []),
   overseerrUserQuota: vi.fn(),
   overseerrMovieProfiles: vi.fn(),
@@ -92,28 +91,6 @@ describe("submitRequest", () => {
   });
 });
 
-describe("reviewRequest", () => {
-  it("refuses a member without `approvals` write", async () => {
-    expect(await reviewRequest("os-1", "approve")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
-    expect(C.overseerrReview).not.toHaveBeenCalled();
-  });
-
-  it("approves and posts a note when given a media id", async () => {
-    session.mockResolvedValue(admin);
-    vi.mocked(C.overseerrComment).mockResolvedValue(undefined as never); // .catch() needs a promise
-    const r = await reviewRequest("os-5", "approve", "looks good", 42);
-    expect(r).toMatchObject({ ok: true });
-    expect(C.overseerrReview).toHaveBeenCalledWith(5, "approve");
-    expect(C.overseerrComment).toHaveBeenCalledWith(42, "looks good");
-  });
-
-  it("surfaces upstream failure", async () => {
-    session.mockResolvedValue(admin);
-    vi.mocked(C.overseerrReview).mockRejectedValue(new Error("nope"));
-    expect(await reviewRequest("os-5", "decline")).toEqual({ ok: false, message: "nope" });
-  });
-});
-
 describe("deleteRequest", () => {
   it("cancels a pending request the user owns (admin)", async () => {
     session.mockResolvedValue(admin);
@@ -182,7 +159,7 @@ describe("what a non-admin learns from a request action", () => {
   const approver = { id: "m", email: "m@x", role: "user", groups: ["friends"], levels: ADMIN_LEVELS } as never;
 
   it.each([
-    ["reviewRequest", () => reviewRequest("os-5", "decline"), C.overseerrReview],
+    ["reviewRequest", () => reviewRequest("os-5", "decline", "No"), C.overseerrRequestDetails],
     ["deleteRequest", () => deleteRequest("os-5"), C.overseerrRequestDetails],
     ["editRequest", () => editRequest("os-5", [1]), C.overseerrRequestDetails],
   ])("%s keeps upstream error text to itself", async (_name, act, upstream) => {

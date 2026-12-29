@@ -10,13 +10,14 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/components/portal/DataProvider";
-import { useRequestReview } from "@/components/hooks/useRequestReview";
 import { GridDashboard } from "@/components/portal/GridDashboard";
 import { AddWidgetModal } from "@/components/modals/AddWidgetModal";
 import { CardSettingsModal } from "@/components/modals/CardSettingsModal";
 import { RequestModal } from "@/components/modals/RequestModal";
 import { UpcomingDetailModal } from "@/components/modals/UpcomingDetailModal";
 import { RequestDialog } from "@/components/requests/RequestDialog";
+import { DeclineDialog } from "@/components/requests/DeclineDialog";
+import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
 import type { DashboardApi } from "@/components/portal/useDashboard";
@@ -24,7 +25,7 @@ import type { DashboardApi } from "@/components/portal/useDashboard";
 export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceStacked?: boolean }) {
   const router = useRouter();
   const refresh = useRefresh();
-  const { onAct } = useRequestReview();
+  const { decisions } = api;
   const { levels } = usePortal();
   const mayRequest = atLeast(levels, "requests", "write");
 
@@ -61,8 +62,10 @@ export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceS
           onSent={refresh}
         />
       ) : (
-        <RequestModal open mode="detail" item={api.reqPick} onClose={() => api.setReqPick(null)} onAct={onAct} />
+        <RequestModal item={api.reqPick} onClose={() => api.setReqPick(null)} />
       ))}
+      {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
+      <Toast message={decisions.toast} />
       {api.upcomingPick && (
         <UpcomingDetailModal
           item={api.upcomingPick}

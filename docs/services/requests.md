@@ -1,11 +1,12 @@
 # Requests — Overseerr / Jellyseerr
 
 AERIE integrates with **Overseerr** (or the API-compatible **Jellyseerr**) to power the Requests
-view and the discover feeds: browse/search media, submit requests, and (as an admin) approve/decline.
+view and the discover feeds: browse/search media, submit requests, and (with `approvals` write) approve/decline.
 
 ## What AERIE surfaces
 
-- **Requests** — pending/approved/processing/available/failed, with authoritative counts.
+- **Requests** — your own, with where each one stands, and for people with `approvals` read the inbox of
+  everyone's waiting requests.
 - **Discover** — trending, popular movies/TV, upcoming, and the user watchlist (Overseerr → TMDB,
   cached ~1h).
 - **Issues** — open Overseerr issues (count + sample).
@@ -21,8 +22,20 @@ view and the discover feeds: browse/search media, submit requests, and (as an ad
    `X-Api-Key`.
 
 Both read and **write** operations are supported when configured: member discover→confirm→submit
-(`overseerrCreateRequest`) and admin approve/decline/comment (`overseerrReview`/`overseerrComment`) —
-all server-side via stored credentials.
+(`overseerrCreateRequest`) and approve/decline (`overseerrReview`) — all server-side via stored
+credentials.
+
+## The approval inbox
+
+A decline needs a reason. Aerie keeps it (Overseerr has no field for it) and shows it to the person who
+asked, without saying who decided. A request decided directly in Overseerr has no reason in Aerie.
+
+Each waiting request shows extras when they can be read, and leaves them out otherwise:
+
+- **Expected size in 4K** — movies: the average 4K file in Radarr. Series: the average episode of the
+  Sonarr series on a 4K quality profile, times the episodes asked for. Needs at least three to compare with.
+- **Free space** — the roomiest Radarr/Sonarr root folder.
+- **Limit used** — the person's Overseerr quota, when they have one.
 
 ## Who a request belongs to
 

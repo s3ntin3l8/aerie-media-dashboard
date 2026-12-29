@@ -122,7 +122,7 @@ export const REQUESTS = [
   { id: 45, tmdbId: 9107, userId: FRIEND.id, status: 2, mediaStatus: 3, ageHours: 7 }, // downloading
   { id: 38, tmdbId: 9210, userId: 6, status: 2, mediaStatus: 3, ageHours: 10 },
   { id: 37, tmdbId: 9104, userId: 1, status: 2, mediaStatus: 3, ageHours: 20 }, // downloading
-  { id: 36, tmdbId: 9203, userId: 3, status: 1, mediaStatus: 2, ageHours: 26 },
+  { id: 36, tmdbId: 9203, userId: 3, status: 1, mediaStatus: 2, ageHours: 26, seasons: [1, 2] },
   { id: 35, tmdbId: 9205, userId: 2, status: 1, mediaStatus: 5, ageHours: 40, seasons: [3] },
   { id: 34, tmdbId: 9106, userId: 6, status: 2, mediaStatus: 5, ageHours: 52 },
   { id: 33, tmdbId: 9209, userId: 3, status: 2, mediaStatus: 3, ageHours: 70 },

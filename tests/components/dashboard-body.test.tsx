@@ -14,7 +14,7 @@ const levels = vi.hoisted(() => ({ requests: "write" as "write" | "read" }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
-vi.mock("@/components/hooks/useRequestReview", () => ({ useRequestReview: () => ({ onAct: vi.fn() }) }));
+vi.mock("@/components/requests/DeclineDialog", () => ({ DeclineDialog: ({ target }: { target: { title: string } }) => <div data-testid="decline">{target.title}</div> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: { ...NO_LEVELS, requests: levels.requests } }) }));
 
 vi.mock("@/components/portal/GridDashboard", () => ({
@@ -51,8 +51,8 @@ vi.mock("@/components/requests/RequestDialog", () => ({
   ),
 }));
 vi.mock("@/components/modals/RequestModal", () => ({
-  RequestModal: ({ mode, onClose }: { mode: string; onClose: () => void }) => (
-    <div data-testid="look" data-mode={mode}>
+  RequestModal: ({ onClose }: { onClose: () => void }) => (
+    <div data-testid="look">
       <button onClick={onClose}>close-look</button>
     </div>
   ),
@@ -95,6 +95,7 @@ function makeApi(over: Partial<DashboardApi> = {}): DashboardApi {
     setReqPick: vi.fn(),
     upcomingPick: null,
     setUpcomingPick: vi.fn(),
+    decisions: { decide: vi.fn(), declining: null, setDeclining: vi.fn(), busy: null, toast: null },
     ...over,
   };
 }
@@ -155,10 +156,16 @@ describe("DashboardBody", () => {
     levels.requests = level;
     const api = makeApi({ reqPick: { id: "7", state } as never });
     render(<DashboardBody api={api} />);
-    expect(screen.getByTestId("look")).toHaveAttribute("data-mode", "detail");
+    expect(screen.getByTestId("look")).toBeInTheDocument();
     expect(screen.queryByTestId("ask")).toBeNull();
     fireEvent.click(screen.getByText("close-look"));
     expect(api.setReqPick).toHaveBeenCalledWith(null);
+  });
+
+  it("asks why when the panel declines, and says how it went", () => {
+    render(<DashboardBody api={makeApi({ decisions: { decide: vi.fn(), declining: { id: "os-1", title: "Dune" }, setDeclining: vi.fn(), busy: null, toast: "Request approved" } })} />);
+    expect(screen.getByTestId("decline")).toHaveTextContent("Dune");
+    expect(screen.getByText("Request approved")).toBeInTheDocument();
   });
 
   it("opens a service from the upcoming modal, with and without a timestamp", () => {

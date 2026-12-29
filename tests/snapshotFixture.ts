@@ -10,7 +10,7 @@ export function emptySnapshot(over: Partial<Snapshot> = {}): Snapshot {
     qbittorrent: null, topStats: null, groups: [], visibility: [], adminGroup: "admins", metrics: null,
     metricsBySource: { prometheus: null, beszel: null }, metricsSource: "prometheus",
     prometheusConfigured: false, beszelConfigured: false, beszelSystemId: null, discover: null,
-    requestCounts: null, wizarr: null, prowlarr: null, agregarr: null, bazarrWanted: null, nzbhydra: null,
+    wizarr: null, prowlarr: null, agregarr: null, bazarrWanted: null, nzbhydra: null,
     lazylibrarian: null, listenarr: null, traefikConfigured: false, traefikDiscovered: [],
     traefikDismissed: [], traefikInstances: [], authentikConfigured: false, lokiConfigured: false,
     portainerConfigured: false,

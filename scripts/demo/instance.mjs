@@ -11,6 +11,7 @@ import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from 
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
+import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
@@ -286,10 +287,11 @@ async function bootDemo({ webPort, webEnv, quiet, timeoutMs, spawnServer, spawnF
  *
  * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, databaseUrl: string, onSessionWritten: () => void }} options
  */
-async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, ...admin }) {
+async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, ...admin }) {
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
+  await createDemoDecisions({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
@@ -502,6 +504,13 @@ export async function startDemo({
       PORT: webPort,
       // next.config.ts: allow the preview proxy's host name, in this dev server only.
       ...(preview && { AERIE_DEMO_PREVIEW: webPort }),
+      // The login page's one-click buttons (lib/auth/demoPreview.ts); only a preview has a friend.
+      ...(friend && {
+        AERIE_DEMO_ADMIN_EMAIL: login.email,
+        AERIE_DEMO_ADMIN_PASSWORD: login.password,
+        AERIE_DEMO_FRIEND_EMAIL: friend.email,
+        AERIE_DEMO_FRIEND_PASSWORD: friend.password,
+      }),
       // Overseerr posters: see fetch-hook.mjs.
       DEMO_UPSTREAM_URL: upstreamUrl,
       // The preloads reach `next dev`'s worker processes too. freeze-time moves the server's clock to DEMO_NOW.
@@ -537,6 +546,7 @@ export async function startDemo({
         storageStatePath,
         timeoutMs,
         databaseUrl: webEnv.DATABASE_URL,
+        now: anchor ?? clockBase,
         onSessionWritten: () => (wroteState = Boolean(storageStatePath)),
       });
     }
