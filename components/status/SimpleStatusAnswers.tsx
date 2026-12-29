@@ -9,6 +9,7 @@ import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { StatusNotices } from "@/components/announcements/StatusNotices";
 import { usePlannedBreak } from "@/components/announcements/usePlannedBreak";
+import { WatchingLink } from "@/components/status/WatchingLink";
 import type { QuestionKey, SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 
 export const TONE_ICON: Record<StatusTone, string> = { ok: "check", warn: "warning", bad: "error", unknown: "help", planned: "schedule" };
@@ -57,6 +58,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
           ))}
         </ul>
       )}
+      <WatchingLink onNavigate={onNavigate} />
       <p className="aerie-status-checked" suppressHydrationWarning>{checkedText(status)}</p>
     </div>
   );

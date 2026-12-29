@@ -15,7 +15,6 @@ vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesA
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value }));
-vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => null }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";

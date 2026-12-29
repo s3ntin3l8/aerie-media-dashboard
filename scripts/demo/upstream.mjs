@@ -61,11 +61,11 @@ const EPISODE_NAMES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter 
  * `kbps` wobbles over time; `startPct` is where playback began.
  */
 const STREAMS = [
-  { key: "101", tmdbId: 9201, userId: ADMIN.id, startPct: 54, kbps: 38400, res: "4k", range: "Dolby Vision", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing", season: 2, episode: 5 },
+  { key: "101", tmdbId: 9201, userId: ADMIN.id, startPct: 54, kbps: 22000, res: "4k", range: "Dolby Vision", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing", season: 2, episode: 5 },
   // Converted from 4K to 1080p, held under an 8 Mbps limit.
-  { key: "102", tmdbId: 9206, userId: 3, startPct: 31, kbps: 7400, sourceKbps: 36000, quality: "8 Mbps 1080p", res: "4k", range: "SDR", codec: "hevc", decision: "transcode", player: "iPad", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 1, episode: 7 },
-  { key: "103", tmdbId: 9202, userId: 2, startPct: 12, kbps: 25200, res: "4k", range: "HDR10", codec: "hevc", decision: "direct play", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: false, state: "playing", season: 1, episode: 3 },
-  { key: "104", tmdbId: 9101, userId: FRIEND.id, startPct: 73, kbps: 12400, res: "1080", range: "SDR", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "paused" },
+  { key: "102", tmdbId: 9206, userId: 3, startPct: 31, kbps: 7600, sourceKbps: 58000, quality: "8 Mbps 1080p", res: "4k", range: "HDR10", sent: { res: "1080p", range: "SDR", container: "mpegts", audio: "aac", channels: "2" }, sound: "truehd", soundChannels: "8", soundLayout: "7.1", subtitle: { codec: "pgs", decision: "burn" }, ip: "203.0.113.24", codec: "hevc", decision: "transcode", player: "iPad", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 1, episode: 7 },
+  { key: "103", tmdbId: 9202, userId: 2, startPct: 12, kbps: 18000, res: "4k", range: "HDR10", codec: "hevc", decision: "direct play", subtitle: { codec: "srt", language: "English", decision: "copy" }, ip: "198.51.100.7", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: false, state: "playing", season: 1, episode: 3 },
+  { key: "104", tmdbId: 9101, userId: FRIEND.id, startPct: 73, kbps: 12400, res: "1080p", range: "SDR", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "paused" },
 ];
 
 const thumbOf = (tmdbId) => `/library/metadata/${tmdbId}/thumb/1`;
@@ -102,11 +102,13 @@ function tautulliSession(s, t, elapsedSec) {
     quality_profile: s.quality ?? "Original",
     video_full_resolution: s.res,
     video_codec: s.codec,
-    stream_video_codec: s.decision === "transcode" ? "h264" : s.codec,
+    stream_video_codec: s.sent ? "h264" : s.codec,
+    stream_video_full_resolution: s.sent?.res ?? s.res,
+    stream_video_dynamic_range: s.sent?.range ?? s.range,
     transcode_decision: s.decision,
     video_decision: s.decision === "transcode" ? "transcode" : "direct play",
-    audio_decision: "direct play",
-    subtitle_decision: "",
+    audio_decision: s.sent ? "transcode" : "direct play",
+    subtitle_decision: s.subtitle?.decision ?? "",
     stream_bitrate: String(bandwidth),
     bitrate: String(s.sourceKbps ?? s.kbps),
     bandwidth: String(bandwidth),
@@ -124,25 +126,27 @@ function tautulliSession(s, t, elapsedSec) {
     content_rating: isTv ? "TV-14" : "PG-13",
     genres: title.genres,
     container: "mkv",
-    stream_container: s.decision === "transcode" ? "mkv" : "mkv",
-    audio_codec: "eac3",
-    stream_audio_codec: "eac3",
-    audio_channels: "6",
-    stream_audio_channels: "6",
-    audio_channel_layout: "5.1(side)",
+    stream_container: s.sent?.container ?? "mkv",
+    audio_codec: s.sound ?? "eac3",
+    stream_audio_codec: s.sent?.audio ?? "eac3",
+    audio_channels: s.soundChannels ?? "6",
+    stream_audio_channels: s.sent?.channels ?? "6",
+    audio_channel_layout: s.soundLayout ?? "5.1(side)",
     video_dynamic_range: s.range,
     video_framerate: "24p",
     location: s.local ? "lan" : "wan",
-    ip_address_public: s.local ? "" : "203.0.113.24",
+    ip_address_public: s.ip ?? "",
     secure: "1",
     relayed: "0",
     local: s.local ? "1" : "0",
     transcode_hw_decoding: s.decision === "transcode" ? "1" : "0",
     transcode_hw_encoding: s.decision === "transcode" ? "1" : "0",
     transcode_throttled: "0",
-    transcode_speed: s.decision === "transcode" ? "2.4" : "",
+    transcode_speed: s.decision === "transcode" ? "3.2" : "",
     transcode_progress: s.decision === "transcode" ? String(Math.min(100, Math.round(progress + 4))) : "",
-    subtitles: "0",
+    subtitles: s.subtitle ? "1" : "0",
+    subtitle_codec: s.subtitle?.codec ?? "",
+    subtitle_language: s.subtitle?.language ?? "",
   };
 }
 
@@ -247,7 +251,9 @@ function tautulli(cmd, q, ctx) {
     case "get_metadata":
       return { guids: [`tmdb://${q.get("rating_key")}`] };
     case "get_geoip_lookup":
-      return { city: "Lindenau", region: "Saxony", country: "Germany", code: "DE", latitude: 51.34, longitude: 12.37 };
+      return q.get("ip_address") === "198.51.100.7"
+        ? { city: "Ghent", region: "Flanders", country: "Belgium", code: "BE", latitude: 51.05, longitude: 3.72 }
+        : { city: "Lyon", region: "Auvergne-Rhône-Alpes", country: "France", code: "FR", latitude: 45.76, longitude: 4.84 };
     case "get_tautulli_info":
       return { tautulli_version: "v2.15.1" };
     default:

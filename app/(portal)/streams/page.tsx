@@ -1,5 +1,4 @@
-// Live streams — desktop renders a full-width now-playing panel;
-// on mobile, MobilePortal intercepts this pathname and renders MobileStreams.
+// Who's watching — one view for desktop and phone.
 export const dynamic = "force-dynamic";
 
 import { guardPage } from "@/lib/auth/pageGuard";

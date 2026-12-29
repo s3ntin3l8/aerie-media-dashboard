@@ -65,12 +65,10 @@ describe("GET /api/history", () => {
     expect(body.history).toHaveLength(2);
   });
 
-  it("scopes a non-admin to their own streams (matching display name OR email local-part)", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue(user("Ada Lovelace", "ada@x") as never);
-    vi.mocked(tautulliStreamHistory).mockResolvedValue([{ user: "Ada Lovelace" }, { user: "ada" }, { user: "bob" }] as never);
-    const body = await (await historyGET()).json();
-    // "Ada Lovelace" matches the display name; "ada" matches the email local-part; "bob" is dropped.
-    expect(body.history.map((h: { user: string }) => h.user)).toEqual(["Ada Lovelace", "ada"]);
+  it("403s someone without `streams` read", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ ...user("Ada", "ada@x"), levels: {} } as never);
+    expect((await historyGET()).status).toBe(403);
+    expect(tautulliStreamHistory).not.toHaveBeenCalled();
   });
 });
 

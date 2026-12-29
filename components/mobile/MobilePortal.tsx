@@ -9,7 +9,6 @@
 import React from "react";
 import { usePathname } from "next/navigation";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
-import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
 
 export function MobilePortal({ phone, children }: { phone: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -20,8 +19,6 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
     // Admins only: MobileShell answers everyone else with the not-found page.
     case "/dashboard":
       return <MobileDashboard />;
-    case "/streams":
-      return <MobileStreams />;
     default:
       return <>{children}</>;
   }

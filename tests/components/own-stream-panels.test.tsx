@@ -1,9 +1,10 @@
-// The desktop streams panels show someone without `streams` read their own stream.
+// The Now Playing widget and Who's watching show someone without `streams` read their own stream.
 import { describe, it, expect, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import { levelsFor } from "../levels";
 
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: levelsFor("user"), role: "user", user: { id: "ada@x" } }) }));
 const stream = (id: string, title: string, portalUser?: string) => ({
@@ -13,15 +14,17 @@ const stream = (id: string, title: string, portalUser?: string) => ({
 const data = { nowPlaying: [stream("1", "Mine", "ada@x"), stream("2", "Theirs")], services: [], users: [] };
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => vi.fn(), useSnapshotTime: () => 0 }));
 
-import { NowPlayingPanel, StreamsView } from "@/components/panels/streams";
+import { NowPlayingPanel } from "@/components/panels/streams";
+import { Streams } from "@/components/views/Streams";
 
 describe.each([
   ["NowPlayingPanel", () => <NowPlayingPanel role="user" />],
-  ["StreamsView", () => <StreamsView />],
+  ["Who's watching", () => <Streams />],
 ])("%s without `streams` read", (_name, element) => {
   it("shows only the person's own stream", () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => ({ history: [] }) })));
     render(element());
-    expect(screen.getByText("Mine")).toBeInTheDocument();
-    expect(screen.queryByText("Theirs")).toBeNull();
+    expect(screen.getAllByText("Mine", { exact: false })).not.toHaveLength(0);
+    expect(screen.queryByText("Theirs", { exact: false })).toBeNull();
   });
 });

@@ -26,7 +26,6 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefres
 
 import { useData } from "@/components/portal/DataProvider";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
-import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
 
 const service = { id: "sonarr", name: "Sonarr", cat: "automation", icon: "dns", host: "sonarr.test", scheme: "https", status: "up", uptime: 99.9, ms: 12, beats: new Array(30).fill(1), active: true, embeddable: false, keepAlive: false };
 // A second, fully-secured + keep-alive service so the mobile screens exercise the lock / shield /
@@ -53,12 +52,10 @@ beforeEach(() => {
 
 describe("mobile screen smoke renders", () => {
   it("MobileDashboard renders", () => { expect(render(<MobileDashboard />).container.textContent).toBeTruthy(); });
-  it("MobileStreams renders", () => { expect(render(<MobileStreams />).container.textContent).toBeTruthy(); });
 
   // Each phone screen exposes exactly one level-one heading (2026-10 audit, #278).
   it.each([
     ["MobileDashboard", () => <MobileDashboard />],
-    ["MobileStreams", () => <MobileStreams />],
   ])("%s has one h1", (_name, el) => {
     render(el());
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

@@ -288,13 +288,20 @@ export interface NowPlaying {
   sourceKbps?: number;
   /** delivered video codec (source codec is `codec`) */
   streamCodec?: string;
+  /** resolution actually sent, e.g. "1080p" (`res` is the file's) */
+  streamRes?: string;
+  /** dynamic range actually sent (`dynamicRange` is the file's) */
+  streamDynamicRange?: string;
+  /** The finished sentence about how it plays, for people who aren't sent the figures (lib/data/scrub.ts). */
+  playback?: { converted: boolean; text: string };
   audioCodec?: string;
   streamAudioCodec?: string;
   audioChannels?: number;
   streamAudioChannels?: number;
   /** simplified channel layout, e.g. "5.1" */
   audioLayout?: string;
-  subtitle?: { codec?: string; language?: string; transcode?: boolean };
+  /** `null` when the source says none are shown; absent when it doesn't say. */
+  subtitle?: { codec?: string; language?: string; burned?: boolean } | null;
 }
 
 export interface StreamHistoryItem {

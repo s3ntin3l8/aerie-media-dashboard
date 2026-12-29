@@ -51,6 +51,12 @@
       "settle": "text=Lantern Street"
     },
     {
+      "name": "streams-details",
+      "path": "/streams?stream=tt-102",
+      "tags": ["check", "audit"],
+      "settle": "text=203.0.113.24"
+    },
+    {
       "name": "requests",
       "path": "/requests?view=yours",
       "tags": ["presentation", "check", "audit"],
