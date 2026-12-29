@@ -52,6 +52,11 @@ describe("assertDemoEnv refuses a poisoned environment", () => {
   it("secrets the demo did not generate", () => refuses({ TAUTULLI_API_KEY: "real" })); // pragma: allowlist secret
   it("a config file outside the demo dir", () => refuses({ AERIE_CONFIG_FILE: "/srv/aerie/aerie.yaml" }));
   it("HOME outside the demo dir", () => refuses({ HOME: "/home/me" }));
+  it("the preview's two generated logins are allowed, and no other password", () => {
+    const logins = { AERIE_DEMO_ADMIN_PASSWORD: "generated", AERIE_DEMO_FRIEND_PASSWORD: "generated" }; // pragma: allowlist secret
+    expect(assertDemoEnv({ ...base(), ...logins }, demoDir, { collect: true })).toEqual([]);
+    refuses({ AERIE_DEMO_GUEST_PASSWORD: "x" }); // pragma: allowlist secret
+  });
   it("blank OIDC settings are fine (they keep credentials mode)", () =>
     expect(
       assertDemoEnv({ ...base(), OIDC_CLIENT_ID: "", OIDC_CLIENT_SECRET: "" }, demoDir, { collect: true }),
