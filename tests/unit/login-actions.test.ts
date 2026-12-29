@@ -2,6 +2,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("next-auth", () => ({ AuthError: class AuthError extends Error {} }));
+vi.mock("next/navigation", () => ({ redirect: vi.fn() }));
 vi.mock("@/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/integrations/registry", () => ({
@@ -12,6 +13,7 @@ vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
+import { redirect } from "next/navigation";
 import { createLocalAdmin, localAdminExists, setFavorites, setDashboards } from "@/lib/integrations/registry";
 import { getSessionUser } from "@/lib/session";
 import { signInWithPassword, createInitialAdmin } from "@/app/login/actions";
@@ -27,10 +29,14 @@ describe("signInWithPassword", () => {
   it("maps an AuthError to an invalid-credentials message", async () => {
     vi.mocked(signIn).mockRejectedValue(new AuthError());
     expect(await signInWithPassword({}, fd({ email: "a@x", password: "pw" }))).toEqual({ error: "Invalid email or password." });
+    expect(redirect).not.toHaveBeenCalled();
   });
-  it("returns clean state when sign-in resolves", async () => {
+  it("redirects to a relative path itself once sign-in resolves", async () => {
     vi.mocked(signIn).mockResolvedValue(undefined as never);
-    expect(await signInWithPassword({}, fd({ email: "a@x", password: "pw" }))).toEqual({});
+    await signInWithPassword({}, fd({ email: "a@x", password: "pw" }));
+    // Not signIn's redirect: that one carries the Host header's address, which a proxy rewrites.
+    expect(signIn).toHaveBeenCalledWith("credentials", { email: "a@x", password: "pw", redirect: false });
+    expect(redirect).toHaveBeenCalledWith("/");
   });
 });
 
@@ -47,7 +53,8 @@ describe("createInitialAdmin", () => {
   it("creates the admin and signs in on valid input", async () => {
     vi.mocked(signIn).mockResolvedValue(undefined as never);
     const r = await createInitialAdmin({}, fd({ name: "Ada Lovelace", email: "ada@example.com", password: "longpassword1", confirm: "longpassword1" }));
-    expect(r).toEqual({});
+    expect(r).toBeUndefined(); // redirect() is mocked; the real one throws
+    expect(redirect).toHaveBeenCalledWith("/");
     expect(createLocalAdmin).toHaveBeenCalledWith({ name: "Ada Lovelace", email: "ada@example.com", password: "longpassword1" });
   });
 
@@ -59,9 +66,10 @@ describe("createInitialAdmin", () => {
 });
 
 describe("portal actions", () => {
-  it("signOutAction delegates to auth signOut", async () => {
+  it("signOutAction signs out, then redirects to the relative /login", async () => {
     await signOutAction();
-    expect(signOut).toHaveBeenCalledWith({ redirectTo: "/login" });
+    expect(signOut).toHaveBeenCalledWith({ redirect: false });
+    expect(redirect).toHaveBeenCalledWith("/login");
   });
   it("setFavoritesAction skips the anon guest", async () => {
     vi.mocked(getSessionUser).mockResolvedValue({ id: "anon" } as never);

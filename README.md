@@ -112,6 +112,27 @@ bounds the request-title warm-up, so the worst-case startup is about `2 x DEMO_H
 if you raise it above `300000`, raise `startTimeoutSec` in `visual/scenes.json` to match.
 `DEMO_WEB_PORT` (default `3930`) and `DEMO_UPSTREAM_PORT` (default `3931`) move the ports.
 
+### Preview mode
+
+`PORT=4000 node scripts/demo/instance.mjs --preview` runs the same demo as a branch preview; `.crs/dock.json`
+offers it to [Mullion](https://github.com/s3ntin3l8/mullion-session-manager) as the **Demo** control. It differs
+from `make demo` in these ways:
+
+- The web server listens on `127.0.0.1:$PORT` (without `PORT` it stops) and the fake upstream takes a free port.
+  Each port has its own Next build directory (`.next/demo-<port>`, deleted on stop), so several previews run side
+  by side, also in one checkout.
+- It has a second account, **friend** (`friend@aerie.invalid`): a member who is not an admin and counts as the
+  group `friends` (the `fallbackGroup` setting), so you see what a friend really gets. "Preview as member" on the
+  admin account only changes the display.
+- Both throwaway logins are printed below the `DEMO_READY` line.
+- It can be opened through a proxy under another host name: the dev server's origin checks
+  (`allowedDevOrigins`, server actions) accept any dotted host name. This applies to `next dev` in preview mode
+  only, never to a build.
+- The embedded apps (Sonarr, Radarr) frame the fake upstream on `127.0.0.1`, so their frames stay empty when the
+  browser is on another machine.
+
+The worktree needs its dependencies (`npm ci`) and the browser above.
+
 `make demo` follows the audit skill's demo contract (one foreground command, scratch everything, loopback only,
 no manual login, a ready line, clean teardown on SIGINT/SIGTERM). The demo writes the signed-in session to
 `.demo/storage-state.json` (gitignored; `$DEMO_STORAGE_STATE` moves it) and removes it on stop;
