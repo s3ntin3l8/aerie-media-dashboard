@@ -98,15 +98,6 @@ describe("Discover", () => {
     expect(container.textContent).not.toMatch(/overseerr|sonarr|radarr|tautulli|plex|jellyfin/i);
   });
 
-  it("opens the request dialog with what was typed", () => {
-    render(<Discover />);
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "  glass  " } });
-    fireEvent.submit(screen.getByRole("search"));
-    expect(screen.getByTestId("query")).toHaveTextContent("glass");
-    fireEvent.click(screen.getByText("close"));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
   it("shows a sent request's new state without a reload", async () => {
     fill();
     render(<Discover />);
@@ -139,12 +130,12 @@ describe("Discover", () => {
     expect(screen.getByText("See if it’s already here.")).toBeInTheDocument();
   });
 
-  it("hides the search, requests and watchlist without `requests` read", async () => {
+  it("keeps the search but hides requests and watchlist without `requests` read", async () => {
     fill();
     viewer.levels = { ...NO_LEVELS, library: "read" };
     render(<Discover />);
     await screen.findByText("2 new episodes");
-    expect(screen.queryByRole("search")).toBeNull();
+    expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/new"]);

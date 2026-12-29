@@ -23,6 +23,12 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "search",
+      "path": "/?q=night",
+      "tags": ["check", "audit"],
+      "settle": "text=Not here yet"
+    },
+    {
       "name": "dashboard",
       "path": "/dashboard",
       "tags": ["check", "audit"],

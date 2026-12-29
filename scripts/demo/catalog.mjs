@@ -95,6 +95,12 @@ export const RECENTLY_ADDED = [
 /** A series of which only some episodes are here (Overseerr status 4; Sonarr has the counts). */
 export const PARTIAL = { tmdbId: 9202, have: 6, total: 10 };
 
+/**
+ * Searches that find titles by another name, as TMDB's alternative titles do: with "night" every answer
+ * of the search shows at once (in the library, partly, on its way, waiting for an OK, not here).
+ */
+export const ALSO_FOUND = { night: [9206, 9104, 9102, 9202, 9107, 9110, 9103] };
+
 /** Titles the library doesn't have and nobody asked for: they get a Request button. */
 export const NOT_HERE = [9103];
 
