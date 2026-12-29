@@ -3,6 +3,7 @@
  * dev` gets a build directory of its own, so several previews (and a `make demo`) run side by side,
  * even in one checkout: Next allows one dev server per build directory.
  */
+import { readFileSync, rmSync, writeFileSync } from "node:fs";
 import { mkdir, writeFile } from "node:fs/promises";
 import path from "node:path";
 
@@ -33,4 +34,29 @@ export async function preparePreviewDist(repoRoot, port) {
   await mkdir(path.dirname(tsconfig), { recursive: true });
   await writeFile(tsconfig, `${JSON.stringify({ extends: "../tsconfig.json" })}\n`);
   return [dist, tsconfig];
+}
+
+const readOptional = (file) => {
+  try {
+    return readFileSync(file, "utf8");
+  } catch (err) {
+    if (err.code === "ENOENT") return undefined;
+    throw err;
+  }
+};
+
+/**
+ * `next dev` also points the repo's `next-env.d.ts` at its build directory, whatever that is. Call
+ * before it starts; the returned function (synchronous, for the hard stop) puts the file back, but
+ * only while it still points at this preview's directory, which is about to be deleted. A file that
+ * was absent, or already pointed at some preview's directory, is removed: Next writes it anew.
+ */
+export function keepNextEnv(repoRoot, port) {
+  const file = path.join(repoRoot, "next-env.d.ts");
+  const before = readOptional(file);
+  return () => {
+    if (!readOptional(file)?.includes(`.next/demo-${port}/`)) return;
+    if (before === undefined || before.includes(".next/demo-")) rmSync(file, { force: true });
+    else writeFileSync(file, before);
+  };
 }

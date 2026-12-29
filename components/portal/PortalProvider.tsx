@@ -86,6 +86,8 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // #418). The inline pre-paint script (app/layout.tsx) owns the real <html> class, so no flash.
   const [theme, setTheme] = useState<Theme>("dark");
   const [previewing, setPreviewing] = useState(false);
+  // Losing the admin role ends the preview, so getting it back doesn't start in it.
+  if (previewing && realRole !== "admin") setPreviewing(false);
   const role: Role = realRole === "admin" && !previewing ? "admin" : "user";
   const [favorites, setFavorites] = useState<string[]>(initialFavorites);
   // What the server holds, to go back to when a new order can't be saved.

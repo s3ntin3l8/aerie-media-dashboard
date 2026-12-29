@@ -15,7 +15,7 @@ import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoFollows } from "./follows.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
-import { preparePreviewDist, previewPort } from "./preview.mjs";
+import { keepNextEnv, preparePreviewDist, previewPort } from "./preview.mjs";
 import { FRIEND } from "./catalog.mjs";
 
 /**
@@ -390,6 +390,8 @@ export async function startDemo({
       : undefined;
   /** The preview's own Next build directory and tsconfig, removed with the rest. */
   let buildFiles = [];
+  /** Undoes what a preview's `next dev` does to next-env.d.ts. */
+  let restoreNextEnv = () => {};
 
   /** Every server process group started so far; teardown kills them all. */
   const children = [];
@@ -410,6 +412,7 @@ export async function startDemo({
     process.off("SIGTERM", onSignal);
     process.off("SIGHUP", onSignal);
     if (keep) return console.log(`[demo] kept ${demoDir}`);
+    restoreNextEnv();
     for (const file of buildFiles) await rm(file, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
     // Next's server worker can still write its config store under HOME just after
     // it is signalled, so delete until the directory stays gone.
@@ -445,6 +448,7 @@ export async function startDemo({
         // A dying worker can recreate files just after the delete, so repeat it.
         for (const pid of strayPids(home)) signalPid(pid, "SIGKILL");
         rmSync(demoDir, { recursive: true, force: true });
+        restoreNextEnv();
         for (const file of buildFiles) rmSync(file, { recursive: true, force: true });
         if (wroteState) rmSync(storageStatePath, { force: true });
         if (++attempts < 5)
@@ -487,7 +491,10 @@ export async function startDemo({
       ...(demoClock && { clock: demoClock.now, control: demoClock, appClock: () => anchor + (Date.now() - clockBase) }),
     });
     upstreamUrl = upstream.url;
-    if (preview) buildFiles = await preparePreviewDist(REPO_ROOT, webPort);
+    if (preview) {
+      restoreNextEnv = keepNextEnv(REPO_ROOT, webPort);
+      buildFiles = await preparePreviewDist(REPO_ROOT, webPort);
+    }
 
     const configFile = path.join(demoDir, "aerie.yaml");
     await writeFile(configFile, aerieYaml(upstreamUrl));

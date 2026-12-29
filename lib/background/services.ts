@@ -45,11 +45,10 @@ function next(seen: Seen, down: boolean, now: number, quiet: boolean): { state: 
   return now - state.upSince >= SETTLE_MS && !quiet ? { state: { toldAt: seen.toldAt }, tell: "up" } : { state };
 }
 
-/** Those with `system` write who may see this service: nobody else reads its name. */
-async function audience(service: Parameters<Awaited<ReturnType<typeof getServiceAccess>>>[0]): Promise<string[]> {
+/** Those with `system` write, each with their service check. */
+async function systemWriters() {
   const people = (await storedViewers()).filter((u) => atLeast(u.levels, "system", "write"));
-  const allowed = await Promise.all(people.map(async (u) => ((await getServiceAccess(u))(service) ? u.id : null)));
-  return allowed.filter((id): id is string => id !== null);
+  return Promise.all(people.map(async (u) => ({ id: u.id, sees: await getServiceAccess(u) })));
 }
 
 async function run(signal: AbortSignal): Promise<void> {
@@ -64,6 +63,8 @@ async function run(signal: AbortSignal): Promise<void> {
   const known = await state.entries<Seen>("s:");
   const quiet = (await currentAnnouncements()).maintenanceUntil !== null;
   const now = Date.now();
+  // Read once, and only in a run that has something to say.
+  let writers: ReturnType<typeof systemWriters> | undefined;
 
   for (const service of configs) {
     const beats = findHealth(checks, service)?.beats ?? [];
@@ -82,7 +83,8 @@ async function run(signal: AbortSignal): Promise<void> {
         if (JSON.stringify(after) !== JSON.stringify(seen)) await state.set(key, after);
         continue;
       }
-      const userIds = await audience(service);
+      // Only those who may see this service: nobody else reads its name.
+      const userIds = (await (writers ??= systemWriters())).filter((w) => w.sees(service)).map((w) => w.id);
       await state.once(key, after, () =>
         notify({
           userIds,

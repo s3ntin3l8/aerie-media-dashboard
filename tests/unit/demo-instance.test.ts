@@ -4,7 +4,7 @@ import { spawn } from "node:child_process";
 import { existsSync, mkdtempSync, readFileSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 // The demo's ports are read when the module loads. Move them off 3930/3931 so this test never
 // owns (or collides with) the ports a real `make demo` or capture holds.
 vi.hoisted(() => {
@@ -128,21 +128,80 @@ describe("the logins handed to next dev", () => {
       if (savedPort === undefined) delete process.env.PORT;
       else process.env.PORT = savedPort;
     }
-    return Object.keys(webEnv).filter((key) => key.startsWith("AERIE_DEMO_")).sort();
+    return { keys: Object.keys(webEnv).filter((key) => key.startsWith("AERIE_DEMO_")).sort(), webEnv };
   };
 
   it("are there with --preview", async () => {
-    expect(await bootEnv(true)).toEqual([
+    const { keys, webEnv } = await bootEnv(true);
+    expect(keys).toEqual([
       "AERIE_DEMO_ADMIN_EMAIL",
       "AERIE_DEMO_ADMIN_PASSWORD",
       "AERIE_DEMO_FRIEND_EMAIL",
       "AERIE_DEMO_FRIEND_PASSWORD",
       "AERIE_DEMO_PREVIEW",
     ]);
+    // Each button signs in as its own account.
+    expect(webEnv.AERIE_DEMO_ADMIN_EMAIL).toBe("demo@aerie.invalid");
+    expect(webEnv.AERIE_DEMO_FRIEND_EMAIL).toBe("friend@aerie.invalid");
+    expect(webEnv.AERIE_DEMO_ADMIN_PASSWORD).toBeTruthy();
+    expect(webEnv.AERIE_DEMO_FRIEND_PASSWORD).toBeTruthy();
+    expect(webEnv.AERIE_DEMO_ADMIN_PASSWORD).not.toBe(webEnv.AERIE_DEMO_FRIEND_PASSWORD);
   }, 30_000);
 
   it("are not there for make demo", async () => {
-    expect(await bootEnv(false)).toEqual([]);
+    expect((await bootEnv(false)).keys).toEqual([]);
+  }, 30_000);
+});
+
+describe("startDemo and the preview's port", () => {
+  const port = String(Number(process.env.DEMO_WEB_PORT) + 3);
+  const tsconfig = path.resolve(".next", `demo-${port}.tsconfig.json`);
+  let tmp: string;
+  beforeEach(() => {
+    tmp = mkdtempSync(path.join(tmpdir(), "aerie-demo-port-"));
+    vi.stubEnv("TMPDIR", tmp);
+    vi.stubEnv("PORT", port);
+  });
+  afterEach(() => {
+    vi.unstubAllEnvs();
+    rmSync(tmp, { recursive: true, force: true });
+  });
+
+  const boot = async (preview: boolean) => {
+    let seen: { webPort?: unknown; webEnv: Record<string, string | undefined>; hadTsconfig?: boolean } = { webEnv: {} };
+    const demo = await startDemo({
+      quiet: true,
+      preview,
+      createAdmin: false,
+      boot: async (ctx) => {
+        seen = { webPort: ctx.webPort, webEnv: ctx.webEnv as Record<string, string | undefined>, hadTsconfig: existsSync(tsconfig) };
+      },
+    });
+    await demo.stop();
+    return seen;
+  };
+
+  it("serves a preview on PORT from its own build directory, removed on stop", async () => {
+    const { webPort, webEnv, hadTsconfig } = await boot(true);
+    expect(webPort).toBe(port);
+    expect(webEnv.PORT).toBe(port);
+    expect(webEnv.AERIE_DEMO_PREVIEW).toBe(port);
+    expect(hadTsconfig).toBe(true);
+    expect(existsSync(tsconfig)).toBe(false);
+  }, 30_000);
+
+  it("leaves an ordinary demo on its own port", async () => {
+    const { webPort, webEnv, hadTsconfig } = await boot(false);
+    expect(webPort).toBe(process.env.DEMO_WEB_PORT);
+    expect(webEnv.PORT).toBe(process.env.DEMO_WEB_PORT);
+    expect(webEnv).not.toHaveProperty("AERIE_DEMO_PREVIEW");
+    expect(hadTsconfig).toBe(false);
+  }, 30_000);
+
+  it("refuses a preview without PORT before making a scratch dir", async () => {
+    vi.stubEnv("PORT", "");
+    await expect(boot(true)).rejects.toThrow(/--preview needs PORT/);
+    expect(readdirSync(tmp)).toEqual([]);
   }, 30_000);
 });
 

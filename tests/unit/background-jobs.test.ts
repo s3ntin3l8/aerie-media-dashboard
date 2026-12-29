@@ -152,6 +152,13 @@ describe("services", () => {
     expect(titles()).toEqual(["Plex isn’t responding"]);
   });
 
+  it("picks each service's own readers when one run reports several", async () => {
+    reads.gatusChecks.mockResolvedValue([check("plex", [0, 0]), check("sonarr", [0, 0])]);
+    await until(servicesJob, 7);
+    expect(titles()).toEqual(["Plex isn’t responding", "Sonarr isn’t responding"]);
+    expect([to(0), to(1)]).toEqual([["admin", "helper"], ["admin"]]);
+  });
+
   it("names a service only to people who may see it", async () => {
     sonarr("down");
     await until(servicesJob, 7);
