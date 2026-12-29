@@ -1,0 +1,179 @@
+"use client";
+// ============================================================
+// AERIE — "Surprise me": the button on Discover and its dialog
+// Movie or series first, then one suggestion. A full page on a
+// phone, with Watch at the bottom (styles/surprise.css).
+// ============================================================
+import React, { useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { Icon } from "@/components/primitives";
+import { ModalShell } from "@/components/modals/ModalShell";
+import { useData } from "@/components/portal/DataProvider";
+import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
+import "@/styles/surprise.css";
+
+const KINDS: { kind: SurpriseKind; label: string; icon: string }[] = [
+  { kind: "movie", label: "Movie", icon: "movie" },
+  { kind: "series", label: "Series", icon: "live_tv" },
+];
+
+const length = (minutes: number) => (minutes < 60 ? `${minutes} min` : `${Math.floor(minutes / 60)} h ${minutes % 60} min`);
+
+/** The icons are font ligatures: without this their names are read out as words. */
+function Glyph({ name, size }: { name: string; size: number }) {
+  return (
+    <span aria-hidden="true" style={{ display: "contents" }}>
+      <Icon name={name} size={size} />
+    </span>
+  );
+}
+
+export function Surprise() {
+  const [open, setOpen] = useState(false);
+  const [kind, setKind] = useState<SurpriseKind>();
+  const [answer, setAnswer] = useState<Answer>();
+  const [loading, setLoading] = useState(false);
+  // What has been shown, so that it isn't shown again before the rest. Kept while the page is open.
+  const shown = useRef<Record<SurpriseKind, string[]>>({ movie: [], series: [] });
+  // Only the answer to the latest question counts.
+  const asked = useRef(0);
+  const opener = useRef<HTMLButtonElement>(null);
+  // The button under the suggestion stays in place while the next one is read, so it keeps the focus.
+  const again = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    (kind ? again : first).current?.focus();
+  }, [kind]);
+
+  async function ask(of: SurpriseKind) {
+    const question = ++asked.current;
+    setKind(of);
+    setLoading(true);
+    let next: Answer = { status: "unavailable" };
+    try {
+      const skip = shown.current[of].join(",");
+      const res = await fetch(`/api/discover/surprise?kind=${of}${skip ? `&skip=${encodeURIComponent(skip)}` : ""}`, { cache: "no-store" });
+      if (res.ok) next = (await res.json()) as Answer;
+    } catch {
+      // said below
+    }
+    if (question !== asked.current) return;
+    if (next.status === "ok") {
+      shown.current[of] = [...(next.restarted ? [] : shown.current[of]), next.title.id].slice(-SKIP_MAX);
+    }
+    setAnswer(next);
+    setLoading(false);
+  }
+
+  function close() {
+    asked.current++;
+    setOpen(false);
+    setKind(undefined);
+    setAnswer(undefined);
+    setLoading(false);
+    opener.current?.focus();
+  }
+
+  const found = !loading && answer?.status === "ok" ? answer : undefined;
+  const none = !loading && answer?.status === "none";
+  const label = loading ? "Looking…" : none ? "Choose again" : found ? "Another one" : "Try again";
+  let footer: React.ReactNode = null;
+  if (kind) {
+    footer = (
+      <div className="surp-foot">
+        {found && <Watch title={found.title} />}
+        <button
+          ref={again}
+          type="button"
+          className={`btn ${found || none ? "btn-tonal" : "btn-primary"} surp-action`}
+          aria-disabled={loading}
+          onClick={() => {
+            if (loading) return;
+            if (!none) return void ask(kind);
+            setKind(undefined);
+            setAnswer(undefined);
+          }}
+        >
+          {!none && <Glyph name="refresh" size={18} />} {label}
+        </button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="surp-entry">
+      <button ref={opener} type="button" className="btn btn-tonal surp-open" onClick={() => setOpen(true)}>
+        <Glyph name="casino" size={20} /> Surprise me
+      </button>
+      {open && (
+        <ModalShell open sheet onClose={close} width={640} title="Surprise me" footer={footer}>
+          <div className="surp" aria-busy={loading}>
+            {!kind ? (
+              <div className="surp-kinds" role="group" aria-label="What would you like?">
+                <p>What would you like?</p>
+                {KINDS.map((k) => (
+                  <button key={k.kind} ref={k.kind === KINDS[0].kind ? first : undefined} type="button" className="btn btn-tonal surp-kind" onClick={() => ask(k.kind)}>
+                    <Glyph name={k.icon} size={28} /> {k.label}
+                  </button>
+                ))}
+              </div>
+            ) : loading ? (
+              <p className="surp-note" role="status">Looking for something…</p>
+            ) : found ? (
+              <Suggestion key={found.title.id} title={found.title} unwatched={found.unwatched} />
+            ) : (
+              <p className="surp-note" role="status">
+                {answer?.status === "none" ? "There’s nothing left to suggest here." : "Nothing can be suggested right now."}
+              </p>
+            )}
+          </div>
+        </ModalShell>
+      )}
+    </div>
+  );
+}
+
+function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boolean }) {
+  // The wide picture, else the poster, else none.
+  const [failed, setFailed] = useState<string[]>([]);
+  const image = [title.backdrop, title.art].find((src) => src && !failed.includes(src));
+  const facts = [title.year, title.runtime ? `${length(title.runtime)}${title.kind === "series" ? " an episode" : ""}` : null].filter(Boolean).join(" · ");
+  return (
+    <div role="status">
+      <div className="surp-picture">
+        {image ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img className={image === title.art ? "surp-poster" : undefined} src={image} alt="" onError={() => setFailed((f) => [...f, image])} />
+        ) : (
+          <Glyph name={title.kind === "series" ? "live_tv" : "movie"} size={48} />
+        )}
+      </div>
+      <div className="surp-body">
+        <h3>{title.title}</h3>
+        {facts && <p className="surp-facts">{facts}</p>}
+        {unwatched && <p className="surp-new">You haven’t watched this yet.</p>}
+        {title.overview && <p>{title.overview}</p>}
+      </div>
+    </div>
+  );
+}
+
+function Watch({ title }: { title: SurpriseTitle }) {
+  const { services } = useData();
+  const link: MediaLink | undefined = mediaLinks(
+    { kind: title.kind, state: "available", plexUrl: title.plexUrl, jellyfinItemId: title.jellyfinItemId },
+    linkCtxFromServices(services),
+  ).find((l) => l.role === "watch");
+  if (!link) return null;
+  const inner = (
+    <>
+      <Glyph name="play_arrow" size={20} /> Watch
+    </>
+  );
+  return link.kind === "external" ? (
+    <a className="btn btn-primary surp-action" href={link.href} target="_blank" rel="noreferrer">{inner}</a>
+  ) : (
+    <Link className="btn btn-primary surp-action" href={`/s/${link.svc}${link.deepPath ? `?at=${encodeURIComponent(link.deepPath)}` : ""}`}>{inner}</Link>
+  );
+}

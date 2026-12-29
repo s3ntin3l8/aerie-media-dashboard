@@ -213,3 +213,16 @@ describe("the start route", () => {
     expect(screen.getByRole("heading", { level: 1, name: "What do you want to watch?" })).toBeInTheDocument();
   });
 });
+
+describe("Discover — Surprise me", () => {
+  it("offers it with `library` read only", async () => {
+    const view = render(<Discover />);
+    await act(async () => {});
+    expect(screen.getByRole("button", { name: "Surprise me" })).toBeTruthy();
+    view.unmount();
+    viewer.levels = { ...NO_LEVELS, requests: "write" };
+    render(<Discover />);
+    await act(async () => {});
+    expect(screen.queryByRole("button", { name: "Surprise me" })).toBeNull();
+  });
+});

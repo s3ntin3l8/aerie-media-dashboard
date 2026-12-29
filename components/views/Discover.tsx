@@ -21,6 +21,7 @@ import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
+import { Surprise } from "@/components/views/discover/Surprise";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
@@ -55,14 +56,17 @@ export function Discover() {
       {searching ? (
         <SearchResults search={search} sent={sent} onRequest={onRequest} />
       ) : (
-        <div className="disc-sections">
-          <YoureWatching userId={user.id} />
-          {read && <YourRequests requests={mine.data?.items ?? []} />}
-          {library && <NewHere items={newHere.items} />}
-          {library && <ComingSoon upcoming={upcoming} />}
-          <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
-          {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
-        </div>
+        <>
+          {library && <Surprise />}
+          <div className="disc-sections">
+            <YoureWatching userId={user.id} />
+            {read && <YourRequests requests={mine.data?.items ?? []} />}
+            {library && <NewHere items={newHere.items} />}
+            {library && <ComingSoon upcoming={upcoming} />}
+            <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
+            {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
+          </div>
+        </>
       )}
       {dialog && (
         <RequestDialog

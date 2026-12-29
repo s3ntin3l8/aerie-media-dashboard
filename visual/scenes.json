@@ -23,6 +23,17 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "surprise",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "click": "role=button[name=\"Surprise me\"]" },
+        { "click": "role=button[name=\"Movie\"]" },
+        { "waitFor": "text=Salt Meridian" }
+      ]
+    },
+    {
       "name": "search",
       "path": "/?q=night",
       "tags": ["check", "audit"],
