@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, renderHook, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, cleanup, fireEvent, within, waitFor } from "@testing-library/react";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -25,7 +25,7 @@ import { AnnouncementsWidget } from "@/components/widgets";
 const HOUR = 3_600_000;
 const item = (id: number, over: Partial<Announcement> = {}): Announcement => ({
   id, text: `Message ${id}`, startsAt: new Date(Date.now() - HOUR).toISOString(), endsAt: null,
-  maintenance: false, current: true, hidden: false, ...over,
+  maintenance: false, notify: false, current: true, hidden: false, ...over,
 });
 let feed: Announcement[] = [];
 
@@ -91,16 +91,29 @@ describe("Tell everyone", () => {
     submit(dialog);
     await waitFor(() => expect(actions.createAnnouncement).toHaveBeenCalled());
     const sent = actions.createAnnouncement.mock.calls[0][0];
-    expect(sent).toMatchObject({ text: "Short break", startsAt: null, maintenance: false });
+    expect(sent).toMatchObject({ text: "Short break", startsAt: null, maintenance: false, notify: false });
     expect(Math.round((Date.parse(sent.endsAt) - Date.now()) / 60_000)).toBe(120);
     await waitFor(() => expect(screen.queryByRole("dialog")).toBeNull());
+  });
+
+  it("asks for a notification when 'Also notify' is ticked, and shows what an existing one chose", async () => {
+    const dialog = open();
+    write(dialog, "Film night");
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /Also notify/ }));
+    submit(dialog);
+    await waitFor(() => expect(actions.createAnnouncement).toHaveBeenCalledWith(expect.objectContaining({ notify: true })));
+    cleanup();
+    feed = [item(7, { notify: true })];
+    render(<SystemAnnouncements phone />);
+    fireEvent.click(await screen.findByRole("button", { name: "Change" }));
+    expect(screen.getByRole("checkbox", { name: /Also notify/ })).toBeChecked();
   });
 
   it("offers no 'Until removed' for maintenance and falls back to two hours", () => {
     const dialog = open();
     fireEvent.click(within(dialog).getByRole("button", { name: "Until removed" }));
     expect(within(dialog).getByText("Stays until you end it.")).toBeInTheDocument();
-    fireEvent.click(within(dialog).getByRole("checkbox"));
+    fireEvent.click(within(dialog).getByRole("checkbox", { name: /planned maintenance/ }));
     expect(within(dialog).queryByRole("button", { name: "Until removed" })).toBeNull();
     expect(within(dialog).getByRole("button", { name: "2 hours" })).toHaveAttribute("aria-pressed", "true");
   });

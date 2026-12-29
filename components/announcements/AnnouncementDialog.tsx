@@ -63,6 +63,7 @@ export function AnnouncementDialog({ existing, phone, onClose, onSaved }: {
   const [until, setUntil] = useState<Until>(!existing ? "2h" : existing.endsAt ? "custom" : "none");
   const [end, setEnd] = useState(() => toLocalInput(existing?.endsAt ? new Date(existing.endsAt) : new Date(Date.now() + 2 * 3_600_000)));
   const [maintenance, setMaintenance] = useState(existing?.maintenance ?? false);
+  const [notify, setNotify] = useState(existing?.notify ?? false);
   const [error, setError] = useState<string>();
   const [pending, start] = useTransition();
 
@@ -71,6 +72,7 @@ export function AnnouncementDialog({ existing, phone, onClose, onSaved }: {
     startsAt: later ? fromLocalInput(from) : null,
     endsAt: endFor(until, later ? new Date(from) : new Date(), end),
     maintenance,
+    notify,
   });
   const ends = endFor(until, later ? new Date(from) : new Date(), end);
 
@@ -153,6 +155,14 @@ export function AnnouncementDialog({ existing, phone, onClose, onSaved }: {
                 if (e.target.checked && until === "none") setUntil("2h");
               }}
             />
+          </label>
+
+          <label className="ann-check">
+            <span>
+              <strong>Also notify</strong>
+              <span id={`${id}-notify`}>Sent to people’s devices once, when it starts.</span>
+            </span>
+            <input type="checkbox" checked={notify} aria-describedby={`${id}-notify`} onChange={(e) => setNotify(e.target.checked)} />
           </label>
 
           {error && <p role="alert" className="ann-error">{error}</p>}

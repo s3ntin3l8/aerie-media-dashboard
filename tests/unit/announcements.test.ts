@@ -98,6 +98,15 @@ describe("formatWhen", () => {
 });
 
 describe("creating, changing and ending", () => {
+  it("keeps whether people are notified", async () => {
+    await createAnnouncement(input({ notify: true }));
+    const [row] = await rows();
+    expect(row.notify).toBe(true);
+    expect((await listAnnouncements("manager", true))[0].notify).toBe(true);
+    await updateAnnouncement(row.id, input());
+    expect((await rows())[0].notify).toBe(false);
+  });
+
   it.each(["none", "read"] as const)("is refused with system %s, and nothing is written", async (level) => {
     await createAnnouncement(input());
     const [{ id }] = await rows();
@@ -187,7 +196,7 @@ describe("reading", () => {
       as("friend", level);
       const items = await get();
       expect(items).toHaveLength(1);
-      expect(Object.keys(items[0]).sort()).toEqual(["current", "endsAt", "hidden", "id", "maintenance", "startsAt", "text"]);
+      expect(Object.keys(items[0]).sort()).toEqual(["current", "endsAt", "hidden", "id", "maintenance", "notify", "startsAt", "text"]);
     }
     vi.mocked(auth).mockResolvedValue(null as never);
     expect((await GET()).status).toBe(401);

@@ -71,6 +71,13 @@ describe("the key pair", () => {
 });
 
 describe("notify", () => {
+  it("does not fail once a message is out, when the device can't be updated", async () => {
+    await device("ada", "one.example.com");
+    const update = vi.spyOn(db, "update").mockImplementation(() => { throw new Error("database is locked"); });
+    expect(await notify(message)).toEqual({ sent: 1, removed: 0, failed: 0, skipped: 0 });
+    update.mockRestore();
+  });
+
   it("sends to every device of these people, to the checked address, encrypted", async () => {
     await device("ada", "one.example.com");
     await device("bob", "two.example.com");

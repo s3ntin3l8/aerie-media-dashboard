@@ -13,6 +13,8 @@ export interface Announcement {
   /** null → until it is removed. Never null for planned maintenance. */
   endsAt: string | null;
   maintenance: boolean;
+  /** Also sent to people's devices when it starts. */
+  notify: boolean;
   /** Showing now, by the server's clock. */
   current: boolean;
   /** This person has hidden it on Discover. */
@@ -25,6 +27,7 @@ export interface AnnouncementInput {
   startsAt: string | null;
   endsAt: string | null;
   maintenance: boolean;
+  notify?: boolean;
 }
 
 export type AnnouncementResult = { ok: true } | { ok: false; message: string };
@@ -34,6 +37,7 @@ export interface AnnouncementValues {
   startsAt: Date;
   endsAt: Date | null;
   maintenance: boolean;
+  notify: boolean;
 }
 
 /** Characters as a person counts them: an emoji is one. */
@@ -65,7 +69,7 @@ export function checkAnnouncement(input: AnnouncementInput, now: Date): Announce
     if (endsAt <= startsAt) return { error: "The end must be after the start." };
     if (endsAt <= now) return { error: "That end is already over." };
   }
-  return { text, startsAt, endsAt, maintenance: input.maintenance };
+  return { text, startsAt, endsAt, maintenance: input.maintenance, notify: input.notify === true };
 }
 
 const sameDay = (a: Date, b: Date) =>
