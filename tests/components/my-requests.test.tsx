@@ -36,7 +36,7 @@ const row = (id: string, over: Partial<MyRequest>): MyRequest => ({ id, title: i
 const ITEMS = [
   row("Ready One", { state: "ready", jellyfinItemId: "abc" }),
   row("Coming", { state: "downloading", etaSec: 840, pct: 60 }),
-  row("Asked", { state: "waiting", kind: "series", seasons: [2] }),
+  row("Asked", { state: "waiting", kind: "series", seasons: [2], seasonCount: 8 }),
   row("Half", { state: "partial", kind: "series", episodes: { have: 6, total: 10 }, seasonDetails: [{ season: 1, have: 6, total: 10 }] }),
   row("Nope", { state: "declined", reason: "Too big" }),
 ];
@@ -108,10 +108,10 @@ describe("MyRequestsView", () => {
     expect(screen.getByText("The request could not be cancelled. Please try again.")).toBeInTheDocument();
   });
 
-  it("changes a waiting request with its seasons chosen", async () => {
+  it("changes a waiting request with its seasons chosen, out of all the show has", async () => {
     await open();
     fireEvent.click(rowOf("Asked").getByRole("button", { name: /Change/ }));
-    expect(screen.getByTestId("pick")).toHaveTextContent('["Asked",null,2,[2]]');
+    expect(screen.getByTestId("pick")).toHaveTextContent('["Asked",null,8,[2]]');
     await act(async () => fireEvent.click(screen.getByText("send")));
     expect(actions.editRequest).toHaveBeenCalledWith("Asked", [1], "default");
     expect(refresh).toHaveBeenCalled();

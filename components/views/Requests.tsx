@@ -38,7 +38,7 @@ function RequestCard({
   const mayRequest = atLeast(levels, "requests", "write");
   // Changing someone else's request stays admin-only. An approved request's download goes on,
   // so only `library` write may still delete it.
-  const canCancel = mayRequest && (isAdmin || isOwner) && (r.status === "pending" || (r.status === "approved" && atLeast(levels, "library", "write")));
+  const canCancel = mayRequest && (isAdmin || isOwner) && (r.status === "pending" || (r.status !== "available" && r.status !== "declined" && atLeast(levels, "library", "write")));
   const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending";
   return (
     <div

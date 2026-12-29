@@ -82,6 +82,15 @@ describe("the table", () => {
     expect(standingOf(show(), facts({ downloads: downloads([pack]) }), NOW)).toMatchObject({ state: "downloading", etaSec: 840 });
   });
 
+  it("ignores another season's download of the same show", () => {
+    const other = item({ serviceId: "sonarr", tmdbId: 20, seasons: [2] });
+    expect(text(show(), facts({ downloads: downloads([other]) }))).toBe("Looking for it");
+    for (const seasons of [[1, 2], [], undefined]) {
+      forgetRequestStates();
+      expect(standingOf(show(), facts({ downloads: downloads([item({ ...other, seasons })]) }), NOW).state).toBe("downloading");
+    }
+  });
+
   it("is ready to watch when everything is there", () => {
     expect(text(req({ status: "available" }))).toBe("Ready to watch");
     expect(text(req(), facts({ movies: movie({ hasFile: true }) }))).toBe("Ready to watch");
@@ -144,6 +153,11 @@ describe("myRequestList", () => {
       req({ id: "os-5", status: "pending", modified: days(-300) }),
     ];
     expect(myRequestList(list, facts({ movies: new Map() }), none, NOW).map((r) => r.id).sort()).toEqual(["os-2", "os-4", "os-5"]);
+  });
+
+  it("does not keep a series on the list because of a movie with the same id", () => {
+    const list = [show({ status: "available", tmdbId: 10, arrId: undefined, modified: days(-60) })];
+    expect(myRequestList(list, facts({ movies: movie({ fileAdded: days(-1) }) }), none, NOW)).toEqual([]);
   });
 
   it("counts the 30 days from the arrival and from the decision when those are later", () => {

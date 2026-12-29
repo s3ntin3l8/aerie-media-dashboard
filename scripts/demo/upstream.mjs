@@ -326,7 +326,7 @@ function overseerr(parts, q, ctx, asUser) {
     const t = titleById(media[2]);
     if (!t) return undefined;
     return {
-      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: 2 } : { title: t.title, releaseDate: `${t.year}-04-18` }),
+      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: Math.max(2, ...REQUESTS.filter((r) => r.tmdbId === t.tmdbId).flatMap((r) => r.seasons ?? [])) } : { title: t.title, releaseDate: `${t.year}-04-18` }),
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,

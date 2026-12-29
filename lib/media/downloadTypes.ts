@@ -19,6 +19,8 @@ export interface DownloadItem {
   title: string;
   /** The year, "S02E04", or "Season 1, 8 episodes". */
   subtitle?: string;
+  /** The season numbers of a series download, when Sonarr says. */
+  seasons?: number[];
   /** The release name. Never for people without `downloads` read. */
   release: string;
   tmdbId?: number;

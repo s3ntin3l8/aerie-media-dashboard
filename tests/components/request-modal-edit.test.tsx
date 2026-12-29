@@ -7,12 +7,13 @@ import { levelsFor } from "../levels";
 // The opt-in onEdit/onCancel footer added for the mobile request sheet. Desktop omits the props
 // (so its modal is unchanged); mobile passes them and the owner/admin gets Edit + Cancel.
 
+const viewer = vi.hoisted(() => ({ levels: undefined as unknown }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ users: [{ id: "u1", name: "Me" }], services: [] }),
   useRefresh: () => vi.fn(),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ user: { id: "u1" }, role: "user", levels: levelsFor("user"), setModalOpen: vi.fn() }),
+  usePortal: () => ({ user: { id: "u1" }, role: "user", levels: viewer.levels ?? levelsFor("user"), setModalOpen: vi.fn() }),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/app/(portal)/requests/actions", () => ({
@@ -44,6 +45,13 @@ describe("RequestModal — opt-in Edit/Cancel", () => {
     render(<RequestModal open mode="detail" request={request({ status: "approved" })} onClose={noop} onSubmit={noop} onAct={noop} onEdit={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Cancel request/ })).not.toBeInTheDocument();
+  });
+
+  it.each(["approved", "processing", "failed"] as const)("offers Cancel for a %s request with `library` write", (status) => {
+    viewer.levels = { ...levelsFor("user"), library: "write" };
+    render(<RequestModal open mode="detail" request={request({ status })} onClose={noop} onSubmit={noop} onAct={noop} onCancel={vi.fn()} />);
+    expect(screen.getByRole("button", { name: /Cancel request/ })).toBeInTheDocument();
+    viewer.levels = undefined;
   });
 
   it("shows neither for a non-owner member", () => {

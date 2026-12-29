@@ -866,5 +866,8 @@ describe("overseerrFillDetails", () => {
     expect(out[1]).toEqual(named);
     expect(out[2]).toEqual(unknown);
     expect(await overseerrFillDetails([named] as never)).toEqual([named]);
+    mockFetchJson.mockImplementation(async (url: string) => (url.endsWith("/api/v1/tv/994") ? { name: "Long", numberOfSeasons: 8 } : {}));
+    const waiting = { id: "os-80", title: "Long", kind: "series", status: "pending", seasons: [3], year: 2020, tmdbId: 994 };
+    expect(await overseerrFillDetails([waiting] as never)).toEqual([{ ...waiting, seasonCount: 8 }]);
   });
 });

@@ -364,6 +364,8 @@ export interface MediaRequest {
   portalUser?: string;
   /** Season numbers explicitly requested (TV only). */
   seasons?: number[];
+  /** How many seasons the show has; only read for one person's waiting and declined requests. */
+  seasonCount?: number;
   /** Overview/synopsis from Overseerr media enrichment. */
   overview?: string;
   /** Resolved quality profile name from the connected *arr service. */

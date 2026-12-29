@@ -35,6 +35,8 @@ export interface MyRequest {
   overview?: string;
   tmdbId?: number;
   seasons?: number[];
+  /** How many seasons the show has, for a request that can be changed or asked again. */
+  seasonCount?: number;
   /** When it was asked for, e.g. "14 Oct". */
   asked: string;
   state: RequestState;

@@ -83,7 +83,9 @@ function releaseOf(r: MediaRequest, movie: MovieFacts | undefined, seasons: Seas
 function queued(r: MediaRequest, downloads: Downloads | null): Standing | "unknown" | null {
   const service = r.kind === "movie" ? "radarr" : "sonarr";
   if (!downloads?.sources.find((s) => s.id === service)?.ok) return "unknown";
-  const items = downloads.items.filter((i) => i.serviceId === service && r.tmdbId != null && i.tmdbId === r.tmdbId);
+  // Another season of the same show is somebody else's download.
+  const wanted = (seasons?: number[]) => !r.seasons?.length || !seasons?.length || seasons.some((s) => r.seasons!.includes(s));
+  const items = downloads.items.filter((i) => i.serviceId === service && r.tmdbId != null && i.tmdbId === r.tmdbId && wanted(i.seasons));
   if (items.length === 0) return null;
   const moving = items.filter((i) => i.state === "downloading" || i.state === "queued" || i.state === "importing");
   if (moving.length > 0) {
@@ -135,7 +137,8 @@ function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: D
   let since: number;
   if (state === "declined") since = decision?.at.getTime() ?? time(r.modified);
   else if (state === "ready") {
-    const file = r.tmdbId != null ? facts.movies?.get(r.tmdbId)?.fileAdded : undefined;
+    // Movie and series ids overlap: only a movie may look itself up in Radarr's list.
+    const file = r.kind === "movie" && r.tmdbId != null ? facts.movies?.get(r.tmdbId)?.fileAdded : undefined;
     const aired = r.kind === "series" ? (seasonsOf(r, facts.series) ?? []).map((s) => s.previousAiring) : [];
     since = latest(r.modified, r.addedAt, file, ...aired);
   } else return false;
@@ -164,6 +167,7 @@ export function myRequestList(requests: MediaRequest[], facts: Facts, decisions:
       overview: r.overview,
       tmdbId: r.tmdbId,
       seasons: r.seasons,
+      seasonCount: r.seasonCount,
       asked: r.requested,
       plexUrl: r.plexUrl,
       jellyfinItemId: r.jellyfinItemId,

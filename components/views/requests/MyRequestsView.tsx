@@ -51,7 +51,8 @@ function pickOf(r: MyRequest): DiscoverItem {
     state: null,
     overview: r.overview ?? "",
     art: r.art,
-    seasons: r.seasons?.length ? Math.max(...r.seasons) : undefined,
+    // The show's seasons, not just the ones asked for, so more can be added.
+    seasons: r.kind === "series" ? Math.max(r.seasonCount ?? 1, ...(r.seasons ?? [])) : undefined,
   };
 }
 

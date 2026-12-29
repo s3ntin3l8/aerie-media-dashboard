@@ -29,6 +29,7 @@ interface EnrichedDetails {
   arrId?: number;
   partial?: boolean;
   backdropPath?: string;
+  seasonCount?: number;
 }
 const enrichCache = new Map<string, EnrichedDetails>();
 const ENRICH_TTL = 60 * 60 * 1000;
@@ -83,6 +84,7 @@ async function enrichMedia(afetchJson: ServiceClient["json"], baseUrl: string, a
         state: mediaStatusToState(mi?.status),
         partial: type === "tv" && mi?.status === PARTIALLY_AVAILABLE,
         backdropPath: details.backdropPath ?? undefined,
+        seasonCount: details.numberOfSeasons,
         plexUrl: mi?.mediaUrl ?? mi?.plexUrl,
         jellyfinItemId: mi?.jellyfinMediaId,
         serviceUrl: mi?.serviceUrl,
@@ -245,6 +247,7 @@ interface OverseerrMediaDetails {
   releaseDate?: string;  // movies
   firstAirDate?: string; // tv shows
   overview?: string;
+  numberOfSeasons?: number; // tv shows
   mediaInfo?: { status?: number; mediaUrl?: string; plexUrl?: string; jellyfinMediaId?: string; ratingKey?: string; serviceUrl?: string; externalServiceId?: number };
 }
 
@@ -378,18 +381,22 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
 
 /**
  * The list is served before all titles and posters are read. For the few requests of one
- * person it is worth waiting for them.
+ * person it is worth waiting for them, and for the season count of a show that can still be
+ * changed or asked for again.
  */
 export async function overseerrFillDetails(requests: MediaRequest[]): Promise<MediaRequest[]> {
-  const bare = (r: MediaRequest) => r.tmdbId != null && r.title === `Request ${r.id.replace(/^os-/, "")}`;
-  if (!requests.some(bare)) return requests;
+  const bare = (r: MediaRequest) => r.title === `Request ${r.id.replace(/^os-/, "")}`;
+  const open = (r: MediaRequest) => r.kind === "series" && (r.status === "pending" || r.status === "declined");
+  const wanted = (r: MediaRequest) => r.tmdbId != null && (bare(r) || open(r));
+  if (!requests.some(wanted)) return requests;
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
   return Promise.all(requests.map(async (r) => {
-    if (!bare(r)) return r;
+    if (!wanted(r)) return r;
     const d = await enrichMedia(json, baseUrl, apiKey!, r.kind === "series" ? "tv" : "movie", r.tmdbId!);
-    if (!d.title) return r;
+    const counted = open(r) && d.seasonCount ? { ...r, seasonCount: d.seasonCount } : r;
+    if (!bare(r) || !d.title) return counted;
     return {
-      ...r,
+      ...counted,
       title: d.title,
       year: d.year ?? r.year,
       overview: d.overview,
