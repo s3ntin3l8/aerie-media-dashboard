@@ -12,6 +12,7 @@ import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoFriend } from "./friend.mjs";
+import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
 import { FRIEND } from "./catalog.mjs";
 
@@ -283,11 +284,12 @@ async function bootDemo({ webPort, webEnv, quiet, timeoutMs, spawnServer, spawnF
  * means a complete first page load. `onSessionWritten` fires as soon as the session file exists
  * (see createDemoAdmin), so a failure after that point, such as the warm-up, still cleans it up.
  *
- * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, onSessionWritten: () => void }} options
+ * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, databaseUrl: string, onSessionWritten: () => void }} options
  */
-async function signInDemoAdmin({ timeoutMs, onSessionWritten, ...admin }) {
+async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, ...admin }) {
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
+  await createDemoMembers({ databaseUrl });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
@@ -534,6 +536,7 @@ export async function startDemo({
         login,
         storageStatePath,
         timeoutMs,
+        databaseUrl: webEnv.DATABASE_URL,
         onSessionWritten: () => (wroteState = Boolean(storageStatePath)),
       });
     }

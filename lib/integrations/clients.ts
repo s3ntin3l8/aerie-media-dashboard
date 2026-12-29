@@ -40,6 +40,7 @@ export { arrQueue, arrDiskSpace, arrHealth, arrCalendar, arrHistory, radarrMovie
 // — Overseerr —
 export type { OverseerrRequestDetails, OverseerrUser, OverseerrQuotaSettings, RequestCounts } from "./clients/overseerr";
 export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrMediaByTmdb, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrRequestCounts, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrComment, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
+export { overseerrPermissions, overseerrSetPermissions } from "./clients/overseerr-permissions";
 
 // — Recently added, for the start page —
 export { tautulliAddedSince, jellyfinAddedSince } from "./clients/recent";
