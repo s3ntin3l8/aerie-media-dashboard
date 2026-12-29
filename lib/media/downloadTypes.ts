@@ -9,8 +9,8 @@ export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "i
 
 /** The download in its download client. The browser of a non-admin gets no `itemId`. */
 export interface DownloadClientItem {
-  /** "s10" (NZBGet) and "s11" (qBittorrent) for someone who may not see that service. */
-  serviceId?: "nzbget" | "qbittorrent" | "s10" | "s11";
+  /** "nzbget" or "qbittorrent"; its alias (lib/sourceAlias.ts) for someone who may not see that service. */
+  serviceId?: string;
   /** The torrent hash or NZBID. */
   itemId?: string;
   /** bytes per second */

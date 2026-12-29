@@ -197,6 +197,10 @@ describe("matching a download to its client", () => {
       return "k";
     }) as never);
     expect((await items())[0]).toMatchObject({ title: "Film 1" });
+    await expect(pauseDownload(target(1, HASH.toUpperCase()))).resolves.toEqual({
+      ok: false,
+      message: "It couldn’t be paused. The download client didn’t answer.",
+    });
   });
 
   it("asks NZBGet without a password, qBittorrent only with one", async () => {

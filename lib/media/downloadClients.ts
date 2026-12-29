@@ -133,15 +133,17 @@ async function configured(): Promise<ClientId[]> {
 
 export async function readClients(): Promise<ClientIndex> {
   let ids: ClientId[] = [];
+  let unknown = false;
   try {
     ids = await configured();
   } catch (e) {
+    unknown = true;
     console.warn(`[downloads] ${logText(e instanceof Error ? e.message : String(e))}`);
   }
   const results = await Promise.all(ids.map(async (id) => [id, await read(id)] as const));
   const by = new Map(results);
   return {
-    missing: results.some(([, entries]) => entries === null),
+    missing: unknown || results.some(([, entries]) => entries === null),
     find({ downloadId, protocol }) {
       if (!downloadId) return undefined;
       // Hashes differ in case between Radarr and the client; `drone` values don't.

@@ -43,5 +43,5 @@ export function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, h
 /** Speed and "paused" are for everyone who reads downloads; the client's own id for no one here. */
 function redactClient({ itemId: _itemId, serviceId, ...client }: DownloadClientItem, hidden: Hidden): DownloadClientItem {
   if (!serviceId) return client;
-  return { ...client, serviceId: hidden.has(serviceId) ? (sourceAlias(serviceId) as DownloadClientItem["serviceId"]) : serviceId };
+  return { ...client, serviceId: hidden.has(serviceId) ? sourceAlias(serviceId) : serviceId };
 }
