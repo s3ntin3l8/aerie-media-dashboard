@@ -52,17 +52,20 @@ export function checkAnnouncement(input: AnnouncementInput, now: Date): Announce
   if (!text) return { error: "Write a message." };
   if (textLength(text) > MAX_ANNOUNCEMENT) return { error: `Keep it to ${MAX_ANNOUNCEMENT} characters.` };
   if (typeof input.maintenance !== "boolean") return { error: "Say whether this is planned maintenance." };
-  const startsAt = input.startsAt === null ? now : instant(input.startsAt);
-  if (!startsAt) return { error: "Choose when it starts." };
-  const endsAt = input.endsAt === null ? null : instant(input.endsAt);
-  if (input.endsAt !== null && !endsAt) return { error: "Choose when it ends." };
-  if (input.maintenance && !endsAt) return { error: "Planned maintenance needs an end time." };
+  const from = input.startsAt === null ? now : instant(input.startsAt);
+  if (!from) return { error: "Choose when it starts." };
+  const until = input.endsAt === null ? null : instant(input.endsAt);
+  if (input.endsAt !== null && !until) return { error: "Choose when it ends." };
+  if (input.maintenance && !until) return { error: "Planned maintenance needs an end time." };
+  // Compared as they are stored, or an end inside this second could pass and be over once saved.
   const seconds = (date: Date) => new Date(Math.floor(date.getTime() / 1000) * 1000);
+  const startsAt = seconds(from);
+  const endsAt = until && seconds(until);
   if (endsAt) {
-    if (seconds(endsAt) <= seconds(startsAt)) return { error: "The end must be after the start." };
+    if (endsAt <= startsAt) return { error: "The end must be after the start." };
     if (endsAt <= now) return { error: "That end is already over." };
   }
-  return { text, startsAt: seconds(startsAt), endsAt: endsAt && seconds(endsAt), maintenance: input.maintenance };
+  return { text, startsAt, endsAt, maintenance: input.maintenance };
 }
 
 const sameDay = (a: Date, b: Date) =>

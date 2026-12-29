@@ -75,6 +75,12 @@ describe("checkAnnouncement", () => {
     expect(error({ maintenance: "yes" as never })).toBe("Say whether this is planned maintenance.");
   });
 
+  it("refuses an end that is over once cut to whole seconds", () => {
+    const half = new Date(NOW.getTime() + 500);
+    const result = checkAnnouncement(input({ startsAt: at(-1), endsAt: new Date(NOW.getTime() + 900).toISOString() }), half);
+    expect(result).toEqual({ error: "That end is already over." });
+  });
+
   it("lets a message stay until removed, but not maintenance", () => {
     expect(error({ endsAt: null })).toBeNull();
     expect(error({ endsAt: null, maintenance: true })).toBe("Planned maintenance needs an end time.");
@@ -206,6 +212,15 @@ describe("hiding", () => {
     as("friend", "read");
     await hideAnnouncement(second);
     expect(await hiddenOf("friend")).toBe(JSON.stringify([second]));
+
+    // One that ran out is forgotten too, though its row stays.
+    manager();
+    await createAnnouncement(input({ text: "Third", endsAt: at(5) }));
+    const third = (await rows()).find((r) => r.text === "Third")!.id;
+    as("friend", "read");
+    vi.setSystemTime(new Date(at(3)));
+    expect(await hideAnnouncement(third)).toEqual({ ok: true });
+    expect(await hiddenOf("friend")).toBe(JSON.stringify([third]));
   });
 
   it("refuses a guest and reports a failed write", async () => {

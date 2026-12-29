@@ -70,12 +70,12 @@ export async function currentAnnouncements(): Promise<{ notices: { id: number; t
   };
 }
 
-/** Remember that `userId` hid `id`. Ids of announcements that are gone are dropped, so the list doesn't grow. */
+/** Remember that `userId` hid `id`. Ids of announcements that are over or gone are dropped, so the list doesn't grow. */
 export async function saveHidden(userId: string, id: number): Promise<boolean> {
   await ensureDb();
-  const existing = new Set((await db.select({ id: schema.announcements.id }).from(schema.announcements)).map((row) => row.id));
-  if (!existing.has(id)) return false;
-  const hidden = JSON.stringify([...new Set([...(await hiddenIds(userId)).filter((old) => existing.has(old)), id])]);
+  const open = new Set((await openRows(new Date())).map((row) => row.id));
+  if (!open.has(id)) return false;
+  const hidden = JSON.stringify([...new Set([...(await hiddenIds(userId)).filter((old) => open.has(old)), id])]);
   await db
     .insert(schema.preferences)
     .values({ userId, hiddenAnnouncements: hidden })

@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, within, waitFor } from "@testing-library/react";
+import { render, renderHook, screen, fireEvent, within, waitFor } from "@testing-library/react";
 import React from "react";
 import { renderToString } from "react-dom/server";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -19,6 +19,7 @@ import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanne
 import { SystemAnnouncements } from "@/components/announcements/SystemAnnouncements";
 import { plannedChip } from "@/components/announcements/usePlannedBreak";
 import { SimpleStatusAnswers } from "@/components/status/SimpleStatusAnswers";
+import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
 import { AnnouncementsWidget } from "@/components/widgets";
 
 const HOUR = 3_600_000;
@@ -193,5 +194,19 @@ describe("the simple status", () => {
   it("gives the chip a short form", () => {
     expect(plannedChip("Planned break until 22:00")).toEqual({ text: "Planned break until 22:00", short: "Until 22:00" });
     expect(plannedChip("Planned break")).toEqual({ text: "Planned break", short: "Break" });
+  });
+});
+
+describe("a failed status poll", () => {
+  it("keeps the announcements it already had", async () => {
+    const notices = [{ id: 1, text: "Back soon" }];
+    const initial: SimpleStatus = {
+      chip: { tone: "ok", text: "Everything works", short: "All good" }, headline: "Everything works", detail: "",
+      answers: [], notices, checkedAt: new Date().toISOString(),
+    };
+    vi.stubGlobal("fetch", vi.fn(async () => new Response("no", { status: 500 })));
+    const { result } = renderHook(() => useSimpleStatus("/api/status/simple", true, initial));
+    await waitFor(() => expect(result.current?.headline).toBe("Can't check right now"));
+    expect(result.current?.notices).toEqual(notices);
   });
 });
