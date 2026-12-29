@@ -8,7 +8,7 @@
 import "server-only";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
-import type { NowPlaying } from "@/lib/types";
+import type { NowPlaying, StreamHistoryItem } from "@/lib/types";
 
 export interface AccountLink {
   portalUserId: string;
@@ -27,7 +27,7 @@ const idsOf = (link: AccountLink, src: string): string[] =>
     .map(clean)
     .filter(Boolean);
 
-function ownerOf(stream: NowPlaying, members: Member[], plexUsers: PlexUser[], links: AccountLink[]): string | undefined {
+function ownerOf(stream: Pick<NowPlaying, "src" | "sourceUserId">, members: Member[], plexUsers: PlexUser[], links: AccountLink[]): string | undefined {
   const id = clean(stream.sourceUserId);
   if (!id) return undefined;
   const linked = new Set(links.filter((l) => idsOf(l, stream.src).includes(id)).map((l) => l.portalUserId));
@@ -78,4 +78,32 @@ async function readLinks(): Promise<AccountLink[] | null> {
 export async function withStreamOwners(streams: NowPlaying[], members: Member[], plexUsers: PlexUser[]): Promise<NowPlaying[]> {
   if (!streams.some((s) => s.sourceUserId)) return streams;
   return matchStreamOwners(streams, members, plexUsers, await readLinks());
+}
+
+/**
+ * The history entries that are certainly this member's, by the same rules as a live
+ * stream (Tautulli's `user_id` is a Plex account's id). `links` as in matchStreamOwners.
+ */
+function ownedBy(
+  history: StreamHistoryItem[],
+  memberId: string,
+  members: Member[],
+  plexUsers: PlexUser[],
+  links: AccountLink[] | null,
+): StreamHistoryItem[] {
+  if (!links) return [];
+  return history.filter(
+    (h) => h.userId !== undefined && ownerOf({ src: "plex", sourceUserId: String(h.userId) }, members, plexUsers, links) === memberId,
+  );
+}
+
+/** `plexUsers` is null when Tautulli's user list could not be read: nothing is anyone's then. */
+export async function ownHistory(
+  history: StreamHistoryItem[],
+  memberId: string,
+  members: Member[],
+  plexUsers: PlexUser[] | null,
+): Promise<StreamHistoryItem[]> {
+  if (!plexUsers) return [];
+  return ownedBy(history, memberId, members, plexUsers, await readLinks());
 }
