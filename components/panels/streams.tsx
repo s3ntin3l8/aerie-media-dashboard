@@ -118,10 +118,7 @@ export function NowPlayingPanel({ big, onAll, fill, source, onSelect }: { role: 
   const everyone = atLeast(levels, "streams", "read");
   // Per-widget source pick: filter by the media server tag (src) when set; Auto = all.
   const sourced = source ? nowPlaying.filter((s) => sourceFromAlias(s.src) === sourceFromAlias(source)) : nowPlaying;
-  // NOTE: NowPlaying uses Plex/Jellyfin identity, not portal ids — this filter is a
-  // placeholder until that identity is linked (see plan "Out of scope"). Currently
-  // matches nothing without `streams` read, same as before.
-  const visible = everyone ? sourced : sourced.filter((s) => s.user === user.id);
+  const visible = everyone ? sourced : sourced.filter((s) => s.portalUser === user.id);
   return (
     <PanelShell
       fill={fill}
@@ -410,7 +407,7 @@ export function StreamsView() {
   const { nowPlaying, services: allServices, users } = useData();
   const { user, levels } = usePortal();
   const everyone = atLeast(levels, "streams", "read");
-  const visible = everyone ? nowPlaying : nowPlaying.filter((s) => s.user === user.id);
+  const visible = everyone ? nowPlaying : nowPlaying.filter((s) => s.portalUser === user.id);
   if (visible.length === 0) {
     // The page (views/Streams.tsx) already renders a PageHeader title, so render
     // the empty state bare — no second PanelShell title.

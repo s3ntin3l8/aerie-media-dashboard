@@ -7,7 +7,7 @@ import { hydrateRoot } from "react-dom/client";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
-const data = vi.hoisted(() => ({ requests: [] as unknown[], upcoming: [] as unknown[], discover: null as unknown }));
+const data = vi.hoisted(() => ({ nowPlaying: [] as unknown[], requests: [] as unknown[], upcoming: [] as unknown[], discover: null as unknown }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => refresh }));
@@ -34,6 +34,7 @@ const fetchMock = vi.fn(async (url: string) => new Response(JSON.stringify(feeds
 
 beforeEach(() => {
   viewer.levels = { ...NO_LEVELS, requests: "write", library: "read" };
+  data.nowPlaying = [];
   data.requests = [];
   data.upcoming = [];
   data.discover = null;
@@ -67,7 +68,15 @@ describe("Discover", () => {
     await act(async () => {});
     expect(screen.getByRole("heading", { level: 1, name: "What do you want to watch?" })).toBeInTheDocument();
     expect(screen.getByRole("search")).toBeInTheDocument();
-    for (const name of SECTIONS) expect(region(name)).toBeNull();
+    for (const name of ["You're watching", ...SECTIONS]) expect(region(name)).toBeNull();
+  });
+
+  it("puts the person's own stream between the search and their requests", async () => {
+    fill();
+    data.nowPlaying = [{ id: "s", title: "On Screen", kind: "movie", pos: 0.5, portalUser: "me" }];
+    render(<Discover />);
+    await act(async () => {});
+    expect(screen.getAllByRole("region").slice(0, 2).map((r) => r.getAttribute("aria-label") ?? r.textContent?.slice(0, 13))).toEqual(["You're watching", "Your requests"]);
   });
 
   it("shows each section in order when it has something", async () => {

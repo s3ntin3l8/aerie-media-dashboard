@@ -202,6 +202,10 @@ export interface NowPlaying {
   /** Plex rating key of the show (series), for resolving the show's TMDB id. */
   grandparentRatingKey?: string;
   user: string;
+  /** The playing account's id in its source (Plex, via Tautulli, or Jellyfin). Server and admins only. */
+  sourceUserId?: string;
+  /** Portal id of the member whose stream this is; only set when that is certain (lib/data/streamOwners.ts). */
+  portalUser?: string;
   src: string;
   device: string;
   res: string;

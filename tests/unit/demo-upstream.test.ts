@@ -10,10 +10,11 @@ import { mockClientsRegistry, mockEnv } from "./clientsMocks";
 
 const demo = vi.hoisted(() => ({ url: "", keys: {} as Record<string, string> }));
 
-vi.mock("@/lib/integrations/registry", () => mockClientsRegistry());
+vi.mock("@/lib/integrations/registry", () => ({ ...mockClientsRegistry(), getServiceConfigs: vi.fn() }));
 vi.mock("@/lib/env", () => mockEnv());
 
-import { getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { clearDownloads, getDownloads } from "@/lib/media/downloads";
 import {
   clearCache,
   clearTtlCache,
@@ -52,7 +53,7 @@ import {
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
-import { ADMIN, CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -148,8 +149,16 @@ describe("tautulli", () => {
     expect(a.wanKbps).toBeGreaterThan(0);
     expect(a.sessions.some((s) => s.paused)).toBe(true);
     expect(a.sessions.some((s) => s.play === "transcode")).toBe(true);
-    const names = new Set(USERS.map((u: { name: string }) => u.name));
-    for (const s of a.sessions) expect(names.has(s.user)).toBe(true);
+    // The admin, two members away from home and the preview's friend, each under their own account.
+    const [milo, ada] = [3, 2].map((id) => USERS.find((u: { id: number }) => u.id === id)!);
+    expect(a.sessions.map((s) => [s.sourceUserId, s.title, s.device, s.local, s.play])).toEqual([
+      [String(ADMIN.id), "Harbour Lights", "Living Room TV", true, "direct"],
+      [String(milo.id), "Midnight Ledger", "iPad", false, "transcode"],
+      [String(ada.id), "The Long Thaw", "Apple TV", false, "direct"],
+      [String(FRIEND.id), "Lantern Street", "Chrome", true, "direct"],
+    ]);
+    const accounts = await tautulliUsers();
+    for (const who of [ADMIN, FRIEND]) expect(accounts).toContainEqual(expect.objectContaining({ userId: String(who.id), email: who.email }));
     expect(a.sessions[0].art).toContain("/api/artwork?svc=tautulli");
 
     now += 10 * 60_000;
@@ -256,6 +265,25 @@ describe("sonarr and radarr", () => {
     const after = await arrQueue("sonarr");
     expect(after[0].pct).toBeGreaterThanOrEqual(before[0].pct);
     expect(after.map((i) => i.pct)).not.toEqual(before.map((i) => i.pct));
+  });
+
+  it("serves the complete queue with a season pack and the states a download can be in", async () => {
+    vi.mocked(getServiceConfigs).mockResolvedValue(["sonarr", "radarr"].map((id) => ({ id, name: id, active: true })) as never);
+    vi.mocked(getServiceSecret).mockImplementation(async (_id, kind) => (kind === "forwardAuth" ? null : "key"));
+    clearTtlCache();
+    clearDownloads();
+    // The import count is against local midnight, so the app's day has to be the demo's.
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const { items, sources, importedToday } = await getDownloads().finally(() => vi.useRealTimers());
+    expect(sources.every((s) => s.ok)).toBe(true);
+    expect(items.every((i) => i.tmdbId && i.art?.startsWith("/api/artwork?"))).toBe(true);
+    expect(items.find((i) => i.subtitle === "Season 2, 8 episodes")).toMatchObject({ queueIds: expect.any(Array), tvdbId: 79206 });
+    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued"]));
+    expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
+    expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
+    expect(importedToday).toBeGreaterThan(0);
+    // The dashboard panel's short read is left as it was.
+    expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });
 
   it("serves disk space, health, calendar and history", async () => {

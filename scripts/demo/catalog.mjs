@@ -55,7 +55,16 @@ export const USERS = [
  */
 export const ADMIN = { id: 1, name: "Demo Admin", username: "admin", email: "demo@aerie.invalid", color: "#7e57c2" };
 
-export const userById = (id) => [ADMIN, ...USERS].find((u) => u.id === Number(id));
+/**
+ * The second account of a branch preview, a member who is not an admin (see friend.mjs). Its
+ * own Overseerr and Plex user, so a friend preview has something of its own to show.
+ */
+export const FRIEND = { id: 8, name: "Demo Friend", username: "friend", email: "friend@aerie.invalid", color: "#3f6fb0" };
+
+/** Everyone who has an Overseerr and Plex account. */
+export const ACCOUNTS = [ADMIN, ...USERS, FRIEND];
+
+export const userById = (id) => ACCOUNTS.find((u) => u.id === Number(id));
 
 /** Library sizes (Tautulli `get_libraries`). */
 export const LIBRARIES = {
