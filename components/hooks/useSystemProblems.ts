@@ -11,7 +11,8 @@ import { systemDisks, systemProblems, systemSummary } from "@/lib/systemProblems
 
 export function useSystemProblems() {
   const { metrics, storage, arrHealth } = useData();
-  const services = useVisibleServices("status");
+  // Visibility only: `system` write sees every service it was sent, infrastructure included.
+  const services = useVisibleServices("bare");
   return useMemo(() => {
     const disks = systemDisks(metrics ?? null, storage ?? []);
     const problems = systemProblems({ services, disks, arrHealth: arrHealth ?? [] });

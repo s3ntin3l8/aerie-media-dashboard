@@ -1,7 +1,7 @@
-# Portainer — container restart (admin-only)
+# Portainer — container restart
 
-[Portainer](https://www.portainer.io/) powers an **admin-only** "restart container" control: when a
-service looks stuck or unhealthy on the **System** page, an admin can bounce its container from inside
+[Portainer](https://www.portainer.io/) powers the "restart container" control: when a
+service looks stuck or unhealthy on the **System** page, someone with `system` write can bounce its container from inside
 AERIE instead of SSHing to the host or opening Portainer.
 
 | Surfaces | Secret |
@@ -16,7 +16,7 @@ control beyond what the token allows. This is the safer of the two routes sketch
 
 Like every mutation in AERIE, the restart is a **server action** that checks permission server-side:
 it needs `system` write (`requireSection("system", "write")`), so the hidden button is defence in
-depth, not the gate. The button itself is currently only on the admin pages.
+depth, not the gate.
 
 ## Setup
 
@@ -47,8 +47,8 @@ The restart action resolves the single configured Portainer instance (an active 
 POST /api/endpoints/{endpointId}/docker/containers/{containerName}/restart   (X-API-Key: <token>)
 ```
 
-The button uses a **two-click confirm** (click → *Confirm*/*Cancel*) and disables while the restart
-is in flight, then shows a toast and refreshes the snapshot. Docker returns `204 No Content` on
+The button asks for confirmation (*Cancel*/*Restart*) and disables while the restart is in flight,
+then says how it went and refreshes the snapshot. Docker returns `204 No Content` on
 success.
 
 ## Notes

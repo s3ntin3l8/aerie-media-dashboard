@@ -152,15 +152,15 @@ directory or off loopback.
 app/
   (portal)/            authenticated shell (rail + ⌘K palette)
     page.tsx           Discover, the start page (dashboard/ holds the admins' widget dashboard)
-    services/          service launcher
+    system/            what needs attention, services and server
     s/[service]/       embed / launch service view
-    requests/  status/  admin/
+    requests/  status/  admin/     (status/ holds the simple status)
   login/               OIDC handoff or local-admin sign-in
 components/
   primitives.tsx       Icon, Btn, Pill, Heartbeat, Sparkline, PosterTile, …
   panels.tsx           NowPlaying, ServiceTiles, CentralServices, Status, …
   portal/              PortalProvider (theme/role/palette), Rail, CommandPalette
-  views/               Discover, Home (the dashboard), Launcher, Requests, Status, Admin, Login, shared
+  views/               Discover, Home (the dashboard), Launcher, Requests, System, Admin, Login, shared
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy

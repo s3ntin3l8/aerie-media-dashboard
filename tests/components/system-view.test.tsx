@@ -94,6 +94,13 @@ describe("System on desktop", () => {
     expect(screen.queryByText(/watching$/)).toBeNull();
   });
 
+  it("shows infrastructure services to a member with `system` write too", () => {
+    portal.value = admin({ role: "user", user: { id: "u2", name: "Bo" }, levels: { ...NO_LEVELS, system: "write" } });
+    data.value = { ...world(), services: [svc("traefik", { cat: "infra", beats: down })] };
+    render(<SystemView />);
+    expect(screen.getByRole("heading", { name: "Traefik isn’t responding" })).toBeInTheDocument();
+  });
+
   it("lists the services with problems first, in words and figures", () => {
     render(<SystemView />);
     expect(rows().map((r) => within(r).getByRole("button").textContent)).toEqual(["RadarrAutomation", "PlexStreaming", "GrafanaMonitoring"]);

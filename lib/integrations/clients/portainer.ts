@@ -1,6 +1,6 @@
 // ============================================================
 // AERIE — Portainer container control (server-only)
-// Powers the admin-only "restart container" action on System. Uses a stored
+// Powers the "restart container" action on System and in Admin (`system` write). Uses a stored
 // Portainer access token (X-API-Key) and the proxied Docker Engine API, so AERIE never
 // mounts the Docker socket and gains no host-level control beyond what the token allows.
 // All calls THROW on missing config / non-2xx; the data facade & action catch.
