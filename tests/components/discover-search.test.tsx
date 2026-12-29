@@ -12,13 +12,12 @@ vi.mock("next/navigation", () => ({
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => vi.fn() }));
-const submitRequest = vi.hoisted(() => vi.fn());
-vi.mock("@/app/(portal)/requests/actions", () => ({ submitRequest }));
+const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: false } }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
-vi.mock("@/components/modals/RequestModal", () => ({
-  RequestModal: ({ initialPick, onSubmit }: { initialPick: { title: string }; onSubmit: (p: unknown, q: string, s: Record<number, boolean>) => void }) => (
-    <div role="dialog" aria-label={initialPick.title}>
-      <button onClick={() => onSubmit(initialPick, "default", {})}>send</button>
+vi.mock("@/components/requests/RequestDialog", () => ({
+  RequestDialog: ({ target, onSent }: { target: { title: string }; onSent: (r: unknown) => void }) => (
+    <div role="dialog" aria-label={target.title}>
+      <button onClick={() => onSent(sent.result)}>send</button>
     </div>
   ),
 }));
@@ -56,7 +55,7 @@ beforeEach(() => {
   replies = [];
   fetchMock.mockClear();
   nav.push.mockClear();
-  submitRequest.mockReset().mockResolvedValue({ ok: true, message: "" });
+  sent.result = { ok: true, message: "", autoApproved: false };
   vi.stubGlobal("fetch", fetchMock);
   window.history.replaceState(null, "", "/");
 });

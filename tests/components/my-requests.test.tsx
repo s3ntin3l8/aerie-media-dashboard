@@ -5,7 +5,8 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { MyRequest, MyRequests } from "@/lib/media/requestStatusTypes";
 
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
-const actions = vi.hoisted(() => ({ deleteRequest: vi.fn(), editRequest: vi.fn(), submitRequest: vi.fn() }));
+const actions = vi.hoisted(() => ({ deleteRequest: vi.fn() }));
+const sent = vi.hoisted(() => ({ result: { ok: true, message: "" } }));
 const refresh = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
@@ -18,11 +19,13 @@ vi.mock("@/app/(portal)/requests/actions", () => actions);
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("@/components/views/Requests", () => ({ Requests: () => <div data-testid="approvals-desktop" /> }));
 vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="approvals-phone" /> }));
-vi.mock("@/components/modals/RequestModal", () => ({
-  RequestModal: ({ initialPick, initialSelectedSeasons, onSubmit, onClose }: { initialPick?: { title: string; state: unknown; seasons?: number }; initialSelectedSeasons?: number[]; onSubmit: (p: unknown, q: string, s: Record<number, boolean>) => void; onClose: () => void }) => (
+// The dialog has its own tests: here it only shows what it was opened with and reports a result.
+vi.mock("@/components/requests/RequestDialog", () => ({
+  changeTarget: (r: { id: string }) => ({ requestId: r.id }),
+  RequestDialog: ({ target, onSent, onClose }: { target: object; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label="request">
-      <span data-testid="pick">{JSON.stringify([initialPick?.title, initialPick?.state, initialPick?.seasons, initialSelectedSeasons])}</span>
-      <button onClick={() => onSubmit(initialPick, "default", { 1: true, 2: false })}>send</button>
+      <span data-testid="target">{JSON.stringify(target)}</span>
+      <button onClick={() => onSent(sent.result)}>send</button>
       <button onClick={onClose}>close</button>
     </div>
   ),
@@ -36,7 +39,7 @@ const row = (id: string, over: Partial<MyRequest>): MyRequest => ({ id, title: i
 const ITEMS = [
   row("Ready One", { state: "ready", jellyfinItemId: "abc" }),
   row("Coming", { state: "downloading", etaSec: 840, pct: 60 }),
-  row("Asked", { state: "waiting", kind: "series", seasons: [2], seasonCount: 8 }),
+  row("Asked", { state: "waiting", kind: "series", seasons: [2] }),
   row("Half", { state: "partial", kind: "series", episodes: { have: 6, total: 10 }, seasonDetails: [{ season: 1, have: 6, total: 10 }] }),
   row("Nope", { state: "declined", reason: "Too big" }),
 ];
@@ -54,8 +57,7 @@ beforeEach(() => {
   fail = false;
   vi.clearAllMocks();
   actions.deleteRequest.mockResolvedValue({ ok: true, message: "Request cancelled" });
-  actions.editRequest.mockResolvedValue({ ok: true, message: "Request updated" });
-  actions.submitRequest.mockResolvedValue({ ok: false, message: "Limit reached" });
+  sent.result = { ok: true, message: "Request updated" };
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -108,32 +110,45 @@ describe("MyRequestsView", () => {
     expect(screen.getByText("The request could not be cancelled. Please try again.")).toBeInTheDocument();
   });
 
-  it("changes a waiting request with its seasons chosen, out of all the show has", async () => {
+  it("changes a waiting request in the dialog and reads the list again", async () => {
     await open();
     fireEvent.click(rowOf("Asked").getByRole("button", { name: /Change/ }));
-    expect(screen.getByTestId("pick")).toHaveTextContent('["Asked",null,8,[2]]');
+    expect(screen.getByTestId("target")).toHaveTextContent('{"requestId":"Asked"}');
     await act(async () => fireEvent.click(screen.getByText("send")));
-    expect(actions.editRequest).toHaveBeenCalledWith("Asked", [1], "default");
+    expect(screen.getByText("Request updated")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
     fireEvent.click(screen.getByText("close"));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
-  it("asks again, and shows the reason when that fails", async () => {
+  it("asks again for the same title, and shows the reason when that fails", async () => {
+    sent.result = { ok: false, message: "Limit reached" };
     await open();
     fireEvent.click(rowOf("Nope").getByRole("button", { name: "Ask again" }));
+    expect(screen.getByTestId("target")).toHaveTextContent('"tmdbId":1,"kind":"movie","title":"Nope"');
     await act(async () => fireEvent.click(screen.getByText("send")));
-    expect(actions.submitRequest).toHaveBeenCalled();
     expect(screen.getByText("Limit reached")).toBeInTheDocument();
     expect(refresh).not.toHaveBeenCalled();
   });
 
-  it("opens an empty dialog to ask for something", async () => {
+  it("offers to change a waiting movie only to someone who can choose its quality", async () => {
+    body = { items: [row("Film", { state: "waiting" })], ok: true, linked: true };
+    const { unmount } = render(<MyRequestsView />);
+    await screen.findByRole("button", { name: "Cancel request" });
+    expect(screen.queryByRole("button", { name: /Change/ })).toBeNull();
+    unmount();
+    viewer.levels = { ...NO_LEVELS, requests: "write", library: "write" };
+    render(<MyRequestsView />);
+    expect(await screen.findByRole("button", { name: /Change/ })).toBeInTheDocument();
+  });
+
+  it("leads to the search to ask for something", async () => {
     body = { items: [], ok: true, linked: true };
     render(<MyRequestsView />);
     await screen.findByRole("heading", { level: 1, name: "Nothing asked for yet." });
     fireEvent.click(screen.getByRole("button", { name: /Ask for something/ }));
-    expect(screen.getByTestId("pick")).toHaveTextContent("[null,null,null,null]");
+    expect(push).toHaveBeenCalledWith("/");
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("keeps the last list when a later read fails", async () => {

@@ -10,7 +10,7 @@ import React, { useState } from "react";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
-import { RequestModal } from "@/components/modals/RequestModal";
+import { RequestDialog } from "@/components/requests/RequestDialog";
 import { Hero } from "@/components/views/discover/Hero";
 import { YoureWatching } from "@/components/views/discover/YoureWatching";
 import { YourRequests } from "@/components/views/discover/YourRequests";
@@ -20,7 +20,6 @@ import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
-import { submitRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
@@ -65,23 +64,16 @@ export function Discover() {
         </div>
       )}
       {dialog && (
-        <RequestModal
-          open
-          mode="request"
-          initialPick={dialog.pick}
+        <RequestDialog
+          target={{ tmdbId: Number(dialog.pick.id), kind: dialog.pick.kind, title: dialog.pick.title, year: dialog.pick.year, art: dialog.pick.art }}
           onClose={() => setDialog(null)}
-          onSubmit={async (pick, quality, seasons) => {
-            const picked = Object.keys(seasons).filter((k) => seasons[Number(k)]).map(Number);
-            const result = await submitRequest(pick, picked, quality);
-            if (result.ok) {
-              setSent((s) => ({ ...s, [titleKey(pick)]: result.autoApproved ? "approved" : "pending" }));
-              refresh();
-              watchlist.reload();
-              mine.reload();
-            }
-            return result;
+          onSent={(result) => {
+            if (!result.ok) return;
+            setSent((s) => ({ ...s, [titleKey(dialog.pick)]: result.autoApproved ? "approved" : "pending" }));
+            refresh();
+            watchlist.reload();
+            mine.reload();
           }}
-          onAct={() => {}}
         />
       )}
     </div>

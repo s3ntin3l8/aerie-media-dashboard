@@ -69,7 +69,7 @@ describe.each([["desktop", () => <Requests />], ["mobile", () => <MobileRequests
 describe("RequestModal", () => {
   it("opens a review read-only without `approvals` write", () => {
     levels({ approvals: "read" });
-    render(<RequestModal open mode="review" request={theirs} onClose={vi.fn()} onSubmit={vi.fn()} onAct={vi.fn()} />);
+    render(<RequestModal open mode="review" request={theirs} onClose={vi.fn()} onAct={vi.fn()} />);
     expect(screen.getByRole("heading", { name: "Request details" })).toBeInTheDocument();
     expect(button("approve")).toBeNull();
   });

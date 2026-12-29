@@ -1,6 +1,7 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
+import { NO_LEVELS } from "@/lib/auth/sections";
 
 // DashboardBody is pure wiring: it hands a DashboardApi to the GridDashboard and the four
 // dashboard modals. We stub the grid + modals so each test asserts the *contract* — which api
@@ -9,12 +10,12 @@ import React from "react";
 
 const push = vi.fn();
 const refresh = vi.fn();
-const submitRequest = vi.fn(async (..._a: unknown[]) => ({ ok: true }));
+const levels = vi.hoisted(() => ({ requests: "write" as "write" | "read" }));
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
 vi.mock("@/components/hooks/useRequestReview", () => ({ useRequestReview: () => ({ onAct: vi.fn() }) }));
-vi.mock("@/app/(portal)/requests/actions", () => ({ submitRequest: (...a: unknown[]) => submitRequest(...a) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: { ...NO_LEVELS, requests: levels.requests } }) }));
 
 vi.mock("@/components/portal/GridDashboard", () => ({
   GridDashboard: (p: { forceStacked?: boolean }) => <div data-testid="grid" data-force={String(!!p.forceStacked)} />,
@@ -40,14 +41,21 @@ vi.mock("@/components/modals/CardSettingsModal", () => ({
       </div>
     ) : null,
 }));
+vi.mock("@/components/requests/RequestDialog", () => ({
+  RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number }; onSent: () => void; onClose: () => void }) => (
+    <div data-testid="ask">
+      <span data-testid="ask-id">{target.tmdbId}</span>
+      <button onClick={onSent}>sent</button>
+      <button onClick={onClose}>close-req</button>
+    </div>
+  ),
+}));
 vi.mock("@/components/modals/RequestModal", () => ({
-  RequestModal: ({ open, onSubmit, onClose }: { open: boolean; onSubmit: (p: unknown, q: string, s: Record<number, boolean>) => Promise<unknown>; onClose: () => void }) =>
-    open ? (
-      <div data-testid="req">
-        <button onClick={() => onSubmit({ id: 7 }, "hd", { 1: true, 2: false, 3: true })}>submit-req</button>
-        <button onClick={onClose}>close-req</button>
-      </div>
-    ) : null,
+  RequestModal: ({ mode, onClose }: { mode: string; onClose: () => void }) => (
+    <div data-testid="look" data-mode={mode}>
+      <button onClick={onClose}>close-look</button>
+    </div>
+  ),
 }));
 vi.mock("@/components/modals/UpcomingDetailModal", () => ({
   UpcomingDetailModal: ({ onClose, onOpenService }: { onClose: () => void; onOpenService: (svc: string, at?: string) => void }) => (
@@ -94,7 +102,7 @@ function makeApi(over: Partial<DashboardApi> = {}): DashboardApi {
 beforeEach(() => {
   push.mockClear();
   refresh.mockClear();
-  submitRequest.mockClear();
+  levels.requests = "write";
 });
 
 describe("DashboardBody", () => {
@@ -130,14 +138,26 @@ describe("DashboardBody", () => {
     expect(api.setConfigUid).toHaveBeenCalledWith(null);
   });
 
-  it("submits a request: maps selected seasons, calls submitRequest then refresh", async () => {
-    const api = makeApi({ reqPick: { id: 7 } as never });
+  it("asks for a title nobody asked for yet, and refreshes once it is sent", () => {
+    const api = makeApi({ reqPick: { id: "7", state: null } as never });
     render(<DashboardBody api={api} />);
-    fireEvent.click(screen.getByText("submit-req"));
-    // seasons {1:true,2:false,3:true} → picked [1,3]; quality "hd".
-    await vi.waitFor(() => expect(submitRequest).toHaveBeenCalledWith({ id: 7 }, [1, 3], "hd"));
-    await vi.waitFor(() => expect(refresh).toHaveBeenCalled());
+    expect(screen.getByTestId("ask-id")).toHaveTextContent("7");
+    fireEvent.click(screen.getByText("sent"));
+    expect(refresh).toHaveBeenCalled();
     fireEvent.click(screen.getByText("close-req"));
+    expect(api.setReqPick).toHaveBeenCalledWith(null);
+  });
+
+  it.each([
+    ["a title that is already there", "available", "write" as const],
+    ["someone without `requests` write", null, "read" as const],
+  ])("only shows %s", (_name, state, level) => {
+    levels.requests = level;
+    const api = makeApi({ reqPick: { id: "7", state } as never });
+    render(<DashboardBody api={api} />);
+    expect(screen.getByTestId("look")).toHaveAttribute("data-mode", "detail");
+    expect(screen.queryByTestId("ask")).toBeNull();
+    fireEvent.click(screen.getByText("close-look"));
     expect(api.setReqPick).toHaveBeenCalledWith(null);
   });
 

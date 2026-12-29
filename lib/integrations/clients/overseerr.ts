@@ -28,7 +28,6 @@ interface EnrichedDetails {
   serviceUrl?: string;
   arrId?: number;
   backdropPath?: string;
-  seasonCount?: number;
 }
 const enrichCache = new Map<string, EnrichedDetails>();
 const ENRICH_TTL = 60 * 60 * 1000;
@@ -82,7 +81,6 @@ async function enrichMedia(afetchJson: ServiceClient["json"], baseUrl: string, a
         cachedAt: Date.now(),
         state: mediaStatusToState(type, mi?.status),
         backdropPath: details.backdropPath ?? undefined,
-        seasonCount: details.numberOfSeasons,
         plexUrl: mi?.mediaUrl ?? mi?.plexUrl,
         jellyfinItemId: mi?.jellyfinMediaId,
         serviceUrl: mi?.serviceUrl,
@@ -235,6 +233,9 @@ export interface OverseerrRequestDetails {
   requesterEmail?: string;
   status: MediaRequest["status"];
   seasons?: number[];
+  tmdbId?: number;
+  kind: MediaKind;
+  createdAt?: string;
 }
 
 interface OverseerrMediaDetails {
@@ -245,7 +246,6 @@ interface OverseerrMediaDetails {
   releaseDate?: string;  // movies
   firstAirDate?: string; // tv shows
   overview?: string;
-  numberOfSeasons?: number; // tv shows
   mediaInfo?: { status?: number; mediaUrl?: string; plexUrl?: string; jellyfinMediaId?: string; ratingKey?: string; serviceUrl?: string; externalServiceId?: number };
 }
 
@@ -378,22 +378,18 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
 
 /**
  * The list is served before all titles and posters are read. For the few requests of one
- * person it is worth waiting for them, and for the season count of a show that can still be
- * changed or asked for again.
+ * person it is worth waiting for them.
  */
 export async function overseerrFillDetails(requests: MediaRequest[]): Promise<MediaRequest[]> {
-  const bare = (r: MediaRequest) => r.title === `Request ${r.id.replace(/^os-/, "")}`;
-  const open = (r: MediaRequest) => r.kind === "series" && (r.status === "pending" || r.status === "declined");
-  const wanted = (r: MediaRequest) => r.tmdbId != null && (bare(r) || open(r));
-  if (!requests.some(wanted)) return requests;
+  const bare = (r: MediaRequest) => r.tmdbId != null && r.title === `Request ${r.id.replace(/^os-/, "")}`;
+  if (!requests.some(bare)) return requests;
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
   return Promise.all(requests.map(async (r) => {
-    if (!wanted(r)) return r;
+    if (!bare(r)) return r;
     const d = await enrichMedia(json, baseUrl, apiKey!, r.kind === "series" ? "tv" : "movie", r.tmdbId!);
-    const counted = open(r) && d.seasonCount ? { ...r, seasonCount: d.seasonCount } : r;
-    if (!bare(r) || !d.title) return counted;
+    if (!d.title) return r;
     return {
-      ...counted,
+      ...r,
       title: d.title,
       year: d.year ?? r.year,
       overview: d.overview,
@@ -467,8 +463,11 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
     service: "overseerr",
     headers: { "X-Api-Key": apiKey },
   });
-  const seasons = r.seasons?.map((s) => s.seasonNumber).filter((n) => n > 0);
+  const seasons = r.seasons?.map((s) => s.seasonNumber);
   return {
+    tmdbId: r.media?.tmdbId,
+    kind: r.type === "tv" ? "series" : "movie",
+    createdAt: r.createdAt,
     id: r.id,
     requesterId: r.requestedBy?.id,
     requesterEmail: r.requestedBy?.email,
@@ -477,10 +476,11 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
   };
 }
 
-export async function overseerrEditRequest(requestId: number, changes: { seasons?: number[]; profileId?: number }): Promise<void> {
+export async function overseerrEditRequest(requestId: number, changes: { mediaType: "movie" | "tv"; seasons?: number[]; profileId?: number }): Promise<void> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-  const body: Record<string, unknown> = {};
-  if (changes.seasons !== undefined) body.seasons = changes.seasons.length ? changes.seasons : "all";
+  // Overseerr changes nothing without the media type.
+  const body: Record<string, unknown> = { mediaType: changes.mediaType };
+  if (changes.seasons !== undefined) body.seasons = changes.seasons;
   if (changes.profileId !== undefined) body.profileId = changes.profileId;
   await afetchJson(`${baseUrl}/api/v1/request/${requestId}`, { service: "overseerr", method: "PUT", headers: { "X-Api-Key": apiKey }, body });
 }
@@ -558,7 +558,7 @@ export async function overseerrWatchlist(userId: number): Promise<DiscoverItem[]
 export async function overseerrCreateRequest(input: { tmdbId: number; mediaType: "movie" | "tv"; seasons?: number[]; userId?: number; profileId?: number }): Promise<{ status: number; mediaStatus?: number }> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   const body: Record<string, unknown> = { mediaType: input.mediaType, mediaId: input.tmdbId };
-  if (input.mediaType === "tv") body.seasons = input.seasons && input.seasons.length ? input.seasons : "all";
+  if (input.mediaType === "tv") body.seasons = input.seasons;
   if (input.profileId) body.profileId = input.profileId;
   // A bare API key acts as the first administrator. X-API-User makes Overseerr apply that user's own
   // permissions and limits. No `userId` in the body: it is refused without manage-requests rights.
@@ -567,7 +567,9 @@ export async function overseerrCreateRequest(input: { tmdbId: number; mediaType:
   // The POST response is the created MediaRequest: `status` is 1 pending / 2 approved
   // (auto-approve), so the caller can tell whether the request needs approval.
   const res = await afetchJson<{ status?: number; media?: { status?: number } }>(`${baseUrl}/api/v1/request`, { service: "overseerr", method: "POST", headers, body });
-  return { status: typeof res?.status === "number" ? res.status : 1, mediaStatus: res?.media?.status };
+  // A 202 "No seasons available to request" creates nothing and carries no status.
+  if (typeof res?.status !== "number") throw new IntegrationError("overseerr", "Overseerr created no request");
+  return { status: res.status, mediaStatus: res?.media?.status };
 }
 
 export async function overseerrReview(requestId: number, action: "approve" | "decline"): Promise<void> {
