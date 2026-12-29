@@ -22,6 +22,7 @@ export interface JellyfinLibraryItem {
   Overview?: string;
   Genres?: string[];
   SeriesId?: string;
+  ProviderIds?: { Tmdb?: string };
   UserData?: { Played?: boolean; PlayedPercentage?: number; PlaybackPositionTicks?: number; LastPlayedDate?: string };
 }
 

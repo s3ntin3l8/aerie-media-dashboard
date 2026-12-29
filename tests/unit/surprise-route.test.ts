@@ -27,7 +27,7 @@ let truncated: boolean;
 let seen: URL[];
 
 /** Jellyfin's movies and series, with what each account played. */
-let jfItems: { Id: string; Name: string; Type: "Movie" | "Series"; Genres: string[]; playedBy?: string[]; startedBy?: string[] }[];
+let jfItems: { Id: string; Name: string; Type: "Movie" | "Series"; Genres: string[]; playedBy?: string[]; startedBy?: string[]; ProviderIds?: { Tmdb?: string } }[];
 let jfRecent: Record<string, unknown[]>;
 
 function tautulliReply(q: URLSearchParams): unknown {
@@ -47,7 +47,7 @@ function tautulliReply(q: URLSearchParams): unknown {
       return { data: (q.get("section_id") === "1" ? Object.keys(MOVIES) : ["8", "9"]).map((rating_key) => ({ rating_key })) };
     case "get_metadata": {
       const key = q.get("rating_key")!;
-      return { rating_key: key, title: `Title ${key}`, year: "2024", duration: "5400000", summary: "About it.", genres: MOVIES[key] ?? ["Crime"], thumb: `/library/metadata/${key}/thumb/1`, art: `/library/metadata/${key}/art/1` };
+      return { rating_key: key, title: `Title ${key}`, year: "2024", duration: "5400000", summary: "About it.", genres: MOVIES[key] ?? ["Crime"], guids: ["imdb://tt1", `tmdb://${key}00`], thumb: `/library/metadata/${key}/thumb/1`, art: `/library/metadata/${key}/art/1` };
     }
     case "get_history": {
       const own = watched[q.get("user_id")!];
@@ -79,6 +79,7 @@ const fakeFetch = vi.fn(async (input: string | URL) => {
     if (tautulliDown.includes(q.get("cmd")!)) return new Response("no", { status: 500 });
     return Response.json({ response: { result: "success", data: tautulliReply(q) ?? null } });
   }
+  if (url.hostname === "sonarr.test") return Response.json([{ tvdbId: 7900, tmdbId: 900, title: "Title 9" }, { tvdbId: 7003, title: "New" }]);
   return Response.json(jellyfinReply(url) as object);
 });
 
@@ -256,6 +257,28 @@ describe("GET /api/discover/surprise", () => {
     // An admin sees every service, and gets the pictures' real names.
     as("mia", { library: "write" }, "admin");
     expect((await ask()).title.backdrop).toContain("svc=tautulli");
+  });
+});
+
+describe("the link to a title's page", () => {
+  it("goes by the movie's TMDB id, from either library", async () => {
+    expect((await ask()).title.tmdbId).toBeGreaterThanOrEqual(200);
+    await off("tautulli");
+    await service("jellyfin");
+    jfItems = [{ Id: "m1", Name: "One", Type: "Movie", Genres: [], ProviderIds: { Tmdb: "55" } }];
+    expect((await ask()).title.tmdbId).toBe(55);
+    expect(seen.some((u) => u.searchParams.get("Fields")?.includes("ProviderIds"))).toBe(true);
+  });
+
+  it("goes by the series' TVDB id, which only Sonarr's list gives", async () => {
+    expect((await ask("kind=series")).title.tvdbId).toBeUndefined();
+    await service("sonarr", { cat: "automation" });
+    expect((await ask("kind=series")).title).toMatchObject({ id: "a-9", tvdbId: 7900 });
+    // Without a TMDB id: by its name.
+    await off("tautulli");
+    await service("jellyfin");
+    jfItems = [{ Id: "s3", Name: "New", Type: "Series", Genres: [] }];
+    expect((await ask("kind=series")).title.tvdbId).toBe(7003);
   });
 });
 

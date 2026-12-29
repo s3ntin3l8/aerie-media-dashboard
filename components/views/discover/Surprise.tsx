@@ -8,6 +8,7 @@ import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
+import { TitleLink } from "@/components/title/TitleLink";
 import { useData } from "@/components/portal/DataProvider";
 import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
@@ -150,7 +151,9 @@ function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boo
         )}
       </div>
       <div className="surp-body">
-        <h3>{title.title}</h3>
+        <h3>
+          <TitleLink kind={title.kind} tmdbId={title.tmdbId} tvdbId={title.tvdbId}>{title.title}</TitleLink>
+        </h3>
         {facts && <p className="surp-facts">{facts}</p>}
         {unwatched && <p className="surp-new">You haven’t watched this yet.</p>}
         {title.overview && <p>{title.overview}</p>}

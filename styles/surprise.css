@@ -16,6 +16,7 @@
 .surp-picture img.surp-poster { object-fit: contain; object-position: center; }
 .surp-body { padding: 18px 20px 20px; }
 .surp-body h3 { margin: 0; font-family: var(--font-headline); font-size: 26px; font-weight: 800; line-height: 1.15; color: var(--on-surface); overflow-wrap: anywhere; }
+.surp-body h3 .title-link { display: inline-flex; align-items: center; min-height: 44px; }
 .surp-body p { margin: 10px 0 0; font-size: 15px; line-height: 1.5; color: var(--on-surface-variant); }
 .surp-body p.surp-facts { margin-top: 6px; font-size: 14px; }
 .surp-body p.surp-new { font-weight: 700; color: var(--originator-own); }

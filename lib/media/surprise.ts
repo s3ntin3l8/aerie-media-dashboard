@@ -8,6 +8,7 @@ import "server-only";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { neutralArtwork } from "@/lib/data/redact";
+import { withSeriesIds } from "@/lib/media/seriesIds";
 import { jellyfinSurprise, tautulliSurprise, type Candidate, type SurpriseLibrary } from "@/lib/media/surpriseSources";
 import type { Surprise, SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
 import type { AppUser } from "@/lib/types";
@@ -91,12 +92,20 @@ async function libraries(user: AppUser, kind: SurpriseKind): Promise<(() => Prom
   return out;
 }
 
+/** A series' page goes by its TVDB id, which neither library gives. */
+async function linked(title: SurpriseTitle): Promise<SurpriseTitle> {
+  const key = title.kind !== "series" ? null : title.tmdbId ? { tmdbId: title.tmdbId } : { title: title.title };
+  return (await withSeriesIds([title], () => key))[0];
+}
+
 export async function surprise(user: AppUser, kind: SurpriseKind, skip: string[], random: Random = Math.random): Promise<Surprise> {
   let failed = false;
   for (const open of await libraries(user, kind)) {
     try {
       const result = await chooseFrom(await open(), skip, random);
-      if (result.status === "ok") return user.role === "admin" ? result : neutralArtwork(result);
+      if (result.status !== "ok") continue;
+      const found = { ...result, title: await linked(result.title) };
+      return user.role === "admin" ? found : neutralArtwork(found);
     } catch (e) {
       failed = true;
       // Tautulli takes its key in the address, which the error repeats.

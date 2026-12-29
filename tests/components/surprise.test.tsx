@@ -3,7 +3,8 @@ import { render, screen, fireEvent, waitFor, act } from "@testing-library/react"
 import React from "react";
 
 const data = vi.hoisted(() => ({ services: [] as unknown[] }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn() }) }));
+const portal = vi.hoisted(() => ({ levels: undefined as Record<string, string> | undefined }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn(), levels: portal.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 
 import { Surprise } from "@/components/views/discover/Surprise";
@@ -28,6 +29,7 @@ beforeEach(() => {
   replies.length = 0;
   fetchMock.mockClear();
   data.services = [];
+  portal.levels = undefined;
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -84,6 +86,16 @@ describe("Surprise me", () => {
     expect(screen.queryByText(/haven’t watched/)).toBeNull();
     expect(screen.getByText("2023 · 48 min an episode")).toBeTruthy();
     expect(screen.getByRole("link", { name: "Watch" }).getAttribute("href")).toBe(`/s/jellyfin?at=${encodeURIComponent("/web/#/details?id=m1")}`);
+  });
+
+  it("links the name to the title's page, where there is one", async () => {
+    portal.levels = { library: "read" };
+    replies.push(ok(film({ tmdbId: 9103 })), ok(film({ id: "a-2", title: "Second" })));
+    start();
+    expect((await screen.findByRole("link", { name: "Salt Meridian" })).getAttribute("href")).toBe("/library/movie/9103");
+    press("Another one");
+    await screen.findByRole("heading", { name: "Second" });
+    expect(screen.queryByRole("link", { name: "Second" })).toBeNull();
   });
 
   it("falls back to the poster, then to an icon", async () => {
