@@ -50,6 +50,16 @@ const click = (name: string | RegExp) => act(async () => fireEvent.click(screen.
 const dialog = () => within(screen.getByRole("dialog"));
 
 describe("InboxView", () => {
+  it("brings the request a notification named into view, once", async () => {
+    const into = vi.fn();
+    Element.prototype.scrollIntoView = into;
+    window.history.replaceState(null, "", "/requests?request=os-2");
+    await open();
+    expect(into).toHaveBeenCalledTimes(1);
+    expect((into.mock.contexts[0] as HTMLElement).dataset.request).toBe("os-2");
+    expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeInTheDocument();
+  });
+
   it("shows each request with its size, the free space and the used limit, and the switch", async () => {
     viewer.levels = { ...NO_LEVELS, approvals: "write", requests: "read" };
     await open();
