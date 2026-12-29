@@ -35,6 +35,13 @@ describe("mirrorUser", () => {
     expect(update).not.toHaveBeenCalled();
   });
 
+  it("writes a changed name, role and groups from the session", async () => {
+    const change = { name: "Ada L.", role: "admin" as const, groups: ["helpers"] };
+    vi.mocked(auth).mockResolvedValue({ user: { ...ada, ...change } } as never);
+    await getSessionUser();
+    expect(await stored()).toMatchObject(change);
+  });
+
   it.each([
     ["name", { name: "Ada L." }],
     ["e-mail", { email: "ada@y" }],
