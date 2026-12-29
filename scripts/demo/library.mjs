@@ -20,8 +20,10 @@ const SEASONS = {
   [PARTIAL.tmdbId]: [[PARTIAL.have, PARTIAL.total, PARTIAL.total, true]],
 };
 
-function file(t, name) {
-  const uhd = t.year >= 2024;
+/** Night Tram to Veldt is here in 1080p while the 4K one is still downloading (./upstream.mjs). */
+const UPGRADING = 9104;
+
+function file(t, name, uhd = t.year >= 2024, subtitles = "eng/ger/fre") {
   const height = uhd ? 2160 : 1080;
   return {
     quality: { quality: { name: `${uhd ? "WEBDL" : "Bluray"}-${height}p`, resolution: height } },
@@ -30,7 +32,7 @@ function file(t, name) {
       audioCodec: uhd ? "EAC3 Atmos" : "DTS-HD MA",
       audioChannels: 5.1,
       audioLanguages: "eng/ger",
-      subtitles: "eng/ger/fre",
+      subtitles,
       resolution: uhd ? "3840x2160" : "1920x1080",
       videoDynamicRange: uhd ? "HDR" : "",
       videoDynamicRangeType: uhd ? "DV HDR10" : "",
@@ -58,7 +60,8 @@ function facts(t, now) {
 }
 
 function movieRecord(t, status, now) {
-  const here = status >= 4;
+  const upgrading = t.tmdbId === UPGRADING && status < 4;
+  const here = status >= 4 || upgrading;
   return {
     ...facts(t, now),
     id: t.tmdbId,
@@ -66,8 +69,8 @@ function movieRecord(t, status, now) {
     hasFile: here,
     qualityProfileId: t.year >= 2024 ? 2 : 1,
     path: `/data/media/movies/${t.title} (${t.year})`,
-    sizeOnDisk: here ? Math.round((t.year >= 2024 ? 22 : 8) * GiB) : 0,
-    ...(here ? { movieFile: file(t, `${dotted(t.title)}.${t.year}`) } : {}),
+    sizeOnDisk: here ? Math.round((t.year >= 2024 && !upgrading ? 22 : 8) * GiB) : 0,
+    ...(here ? { movieFile: file(t, `${dotted(t.title)}.${t.year}`, ...(upgrading ? [false, "eng/fre"] : [])) } : {}),
   };
 }
 

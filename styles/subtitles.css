@@ -1,0 +1,19 @@
+/* AERIE — subtitles on a title's page (components/title/Subtitles.tsx) */
+.subs { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.subs-has { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.title-section .subs-missing, .title-season ul.subs-missing { list-style: none; margin: 0; padding: 0; }
+.subs-missing li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; font-size: 14px; color: var(--on-surface); }
+.subs-get { min-height: 44px; font-size: 13px; }
+.subs-note { margin: 0; padding: 4px 0; font-size: 13.5px; font-weight: 700; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.subs-note--found { color: var(--originator-own); }
+.subs-note--searching { color: var(--primary); }
+.subs-note--failed, .subs-note--unsaved { color: var(--error); }
+
+/* An episode's subtitles take their own line under its row. */
+.title-episode:has(.subs-episode) { flex-wrap: wrap; }
+.title-episode > .subs-episode { flex: 0 0 100%; padding-left: 40px; }
+
+@media (max-width: 768px) {
+  .title-episode > .subs-episode { padding-left: 34px; }
+  .subs-missing li { justify-content: space-between; }
+}

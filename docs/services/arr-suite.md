@@ -1,7 +1,7 @@
 # The *arr suite & automation companions
 
 The "automation" category covers the *arr media managers and their companions. They share a common
-shape: an **API key** (most send it as the `X-Api-Key` header), read-only data in AERIE, and a
+shape: an **API key** (most send it as the `X-Api-Key` header), data in AERIE that is read-only unless noted below, and a
 graceful empty state until the key is stored in **Admin → Services**.
 
 | Service | Surfaces | Secret |
@@ -12,7 +12,7 @@ graceful empty state until the key is stored in **Admin → Services**.
 | **LazyLibrarian** | book/audiobook totals (books, authors, wanted, snatched) | API key |
 | **Prowlarr** | indexer health + grab/query stats | API key |
 | **NZBHydra2** | indexer health (enabled/total/errored) | API key |
-| **Bazarr** | wanted (missing) subtitle counts (episodes, movies) | API key |
+| **Bazarr** | wanted (missing) subtitle counts (episodes, movies); a title's subtitles, and searching for a missing one | API key |
 | **Agregarr** | collection sync status (active/running/progress/last sync) | API key |
 | **Wizarr** | invite/user stats (users, invites, pending, expired) | API key |
 
@@ -34,4 +34,8 @@ graceful empty state until the key is stored in **Admin → Services**.
 - **Download Queue source** — Sonarr/Radarr/Listenarr, NZBGet, and qBittorrent all expose queue
   progress; only one feeds the panel at a time (the `queueSource` deployment setting). See
   [`download-clients.md`](download-clients.md).
-- All data is read-only and degrades per-panel: a dead or unconfigured app only blanks its own widget.
+- The data degrades per-panel: a dead or unconfigured app only blanks its own widget.
+- **Bazarr is also written to.** A title's page lists its subtitles (people with `library` read), and
+  people with `library` write can use "Get subtitles", which asks Bazarr to search for one missing
+  language (`PATCH /api/{movies,episodes}/subtitles`, recorded in the action log). Radarr or Sonarr
+  must be configured too: they give Aerie the ids.
