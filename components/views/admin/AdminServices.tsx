@@ -7,6 +7,7 @@ import type { Service, TraefikRoute } from "@/lib/types";
 import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { setServiceActive, setServiceKeepAlive, dismissTraefikHost, restoreTraefikHost, restartServiceContainer } from "@/app/(portal)/admin/actions";
+import { useFlash } from "@/components/hooks/useFlash";
 import { Icon, Eyebrow, Pill, CatBadge, ExpandableSection, Divider, TRUNCATE, listDivider } from "@/components/primitives";
 import { Toggle, ModalShell } from "@/components/modals/ModalShell";
 import { Toast } from "@/components/modals/Toast";
@@ -118,8 +119,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
   // re-checks admin server-side.
   const [restartFor, setRestartFor] = useState<Service | null>(null);
   const [restarting, startRestart] = useTransition();
-  const [restartToast, setRestartToast] = useState<string | null>(null);
-  const flashRestart = (msg: string) => { setRestartToast(msg); setTimeout(() => setRestartToast(null), 2600); };
+  const [restartToast, flashRestart] = useFlash();
   const doRestart = (s: Service) => {
     startRestart(async () => {
       try {

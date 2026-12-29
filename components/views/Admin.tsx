@@ -11,6 +11,7 @@ import { Icon } from "@/components/primitives";
 import { PageHeader } from "@/components/views/shared";
 import { ServiceModal, type ServiceForm } from "@/components/modals/ServiceModal";
 import { Toast } from "@/components/modals/Toast";
+import { useFlash } from "@/components/hooks/useFlash";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminServices } from "@/components/views/admin/AdminServices";
 import { AdminMembers } from "@/components/views/admin/AdminMembers";
@@ -51,7 +52,7 @@ export function Admin() {
   // The id auto-saved by "Test connection" in add mode — lets a subsequent save/test of the
   // same id reconcile idempotently instead of tripping the duplicate-id guard.
   const lastAutoSavedId = useRef<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const [toast, flash] = useFlash();
   // The Plex Maintenance tab only appears once a Plex token is stored (maintenance actions need it).
   const plexConfigured = allServices.some((s) => s.id === "plex" && s.hasSecret);
   const tabs: [string, string, string, string][] = [
@@ -63,10 +64,6 @@ export function Admin() {
     ["operations", "Operations", "Operations", "history"],
   ];
   const openService = (s: Service) => router.push(`/s/${s.id}`);
-  const flash = (msg: string) => {
-    setToast(msg);
-    setTimeout(() => setToast(null), 2600);
-  };
 
   // Build the per-group visibility map the modal seeds from.
   const visForService = (id: string) => {
