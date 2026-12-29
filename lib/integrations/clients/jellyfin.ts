@@ -32,6 +32,8 @@ interface JellyfinSession {
   Client?: string;
   ApplicationVersion?: string;
   RemoteEndPoint?: string;
+  /** false: the player takes no commands, so it can't be stopped */
+  SupportsRemoteControl?: boolean;
   /** present when the user has a profile photo */
   UserPrimaryImageTag?: string;
   NowPlayingItem?: {
@@ -146,6 +148,7 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         pos,
         dur: durMin,
         paused: Boolean(s.PlayState?.IsPaused),
+        canStop: s.SupportsRemoteControl !== false,
         art: item.Id ? `/api/artwork?svc=jellyfin&ref=${encodeURIComponent(kind === "series" && item.SeriesId ? item.SeriesId : item.Id)}` : undefined,
         backdrop: backdropId ? `/api/artwork?svc=jellyfin&kind=backdrop&ref=${encodeURIComponent(backdropId)}` : undefined,
         // — title detail —

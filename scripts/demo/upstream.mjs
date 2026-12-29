@@ -81,6 +81,7 @@ function tautulliSession(s, t, elapsedSec) {
   const episodeTitle = EPISODE_NAMES[(s.tmdbId + s.key.length) % EPISODE_NAMES.length];
   return {
     session_key: s.key,
+    session_id: `demo-${s.key}`,
     full_title: isTv ? `${title.title} - ${episodeTitle}` : title.title,
     title: isTv ? episodeTitle : title.title,
     media_type: isTv ? "episode" : "movie",
@@ -221,6 +222,9 @@ function tautulli(cmd, q, ctx) {
       const wan = sessions.filter((s) => s.location === "wan").reduce((sum, s) => sum + Number(s.bandwidth), 0);
       return { stream_count: String(sessions.length), total_bandwidth: total, wan_bandwidth: wan, sessions };
     }
+    // Accepted and forgotten: the demo's streams never change.
+    case "terminate_session":
+      return {};
     case "get_users":
       return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":

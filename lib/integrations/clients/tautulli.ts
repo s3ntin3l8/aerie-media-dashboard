@@ -10,8 +10,9 @@ import type { MediaKind, NowPlaying, StreamGeo, StreamHistoryItem, LibraryStat, 
 
 // ── Tautulli — per-service health + heartbeat ─────────────────
 
-interface TautulliSession {
+export interface TautulliSession {
   session_key: string;
+  session_id?: string;
   full_title: string;
   title: string;
   media_type: string;
@@ -91,7 +92,7 @@ const ttBool = (v: string | number | undefined): boolean => v === "1" || v === 1
 /** Parse a Tautulli numeric-ish field to a number, or undefined when empty. */
 const ttNum = (v: string | number | undefined): number | undefined => (v != null && v !== "" ? n(v) : undefined);
 
-function mapTautulliSession(s: TautulliSession): NowPlaying {
+export function mapTautulliSession(s: TautulliSession): NowPlaying {
   const kind: MediaKind = s.media_type === "episode" ? "series" : s.media_type === "track" ? "track" : "movie";
   const thumb = kind === "series" ? s.grandparent_thumb || s.thumb : s.thumb;
   // Wide backdrop/fanart: series art lives on the grandparent (show), movies on the item.
@@ -119,6 +120,7 @@ function mapTautulliSession(s: TautulliSession): NowPlaying {
     pos: s.progress_percent ? Number(s.progress_percent) / 100 : 0,
     dur: s.duration ? Math.round(Number(s.duration) / 60000) : 0,
     paused: s.state === "paused",
+    canStop: true,
     art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined,
     backdrop: wideArt ? `/api/artwork?svc=tautulli&kind=backdrop&ref=${encodeURIComponent(wideArt)}` : undefined,
     // — title detail —

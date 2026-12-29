@@ -217,6 +217,8 @@ export interface NowPlaying {
   /** duration in minutes */
   dur: number;
   paused: boolean;
+  /** Its server can end it. Only people with `system` write are sent this (lib/data/scrub.ts). */
+  canStop?: boolean;
   /** proxied cover-art URL (/api/artwork?…), if available */
   art?: string;
   /** proxied wide backdrop/fanart URL (/api/artwork?…&kind=backdrop), if available */
