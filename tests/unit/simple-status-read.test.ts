@@ -79,7 +79,9 @@ describe("getSimpleStatus", () => {
     expect(status.answers.find((a) => a.key === "titles")?.text).toBe(
       "Part of the download system is down. The server is nearly out of space. Your requests are saved.",
     );
-    expect(JSON.stringify(status)).not.toMatch(/qbittorrent|sonarr|internal\.example|\/data|95/i);
+    // Without the times: "19.595Z" holds a 95 too.
+    const text = JSON.stringify(status).replace(/\d{4}-\d\d-\d\dT[\d:.]+Z/g, "");
+    expect(text).not.toMatch(/qbittorrent|sonarr|internal\.example|\/data|95/i);
   });
 
   it("ignores an unknown service, whose beats are not proof", async () => {
