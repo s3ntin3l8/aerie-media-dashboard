@@ -1,0 +1,34 @@
+/* ============================================================
+   AERIE — problem reports (components/issues/)
+   ============================================================ */
+.report-button { min-height: 44px; justify-content: center; gap: 8px; }
+.disc-watching .report-button { margin-top: 10px; }
+
+.report-where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.report-where label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+.report-where select { width: 100%; min-height: 44px; box-sizing: border-box; font-size: 16px; }
+
+.report-kinds { margin: 0; padding: 0; border: none; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.report-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.report-kind { display: flex; align-items: center; gap: 16px; min-height: 60px; padding: 6px 16px; border: 2px solid transparent; border-radius: var(--radius-md); background: var(--surface-container-low); cursor: pointer; }
+.report-kind.is-on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.report-icon { display: flex; color: var(--on-surface-variant); }
+.report-kind.is-on .report-icon { color: var(--primary); }
+.report-kind-text { flex: 1; min-width: 0; display: flex; flex-direction: column; font-size: 14px; color: var(--on-surface-variant); }
+.report-kind-text strong { font-size: 15px; color: var(--on-surface); }
+.report-kind input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--primary); }
+
+.report-entry { display: flex; flex-direction: column; gap: 6px; }
+.report-entry p { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.report-entry .report-state { font-size: 15px; font-weight: 700; color: var(--on-surface); }
+.report-entry .report-state--resolved { color: var(--primary); }
+.report-thread { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 14px; line-height: 1.5; color: var(--on-surface); }
+.report-thread li { padding: 8px 12px; border-radius: var(--radius-md); background: var(--surface-container-low); white-space: pre-wrap; overflow-wrap: anywhere; }
+.report-thread strong { display: block; font-size: 12px; color: var(--on-surface-variant); }
+
+.myreq-group h2.report-heading { position: static; width: auto; height: auto; clip-path: none; }
+.myreq-row.report-row { align-items: flex-start; }
+
+@media (max-width: 768px) {
+  .myreq-group h2.report-heading { font-size: 20px; }
+}

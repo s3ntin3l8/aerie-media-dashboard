@@ -18,6 +18,9 @@ export interface SurpriseTitle {
   overview?: string;
   art?: string;
   backdrop?: string;
+  /** for the link to its page: a movie's TMDB id, a series' TVDB id */
+  tmdbId?: number;
+  tvdbId?: number;
   /** where to watch it: at least one is there */
   plexUrl?: string;
   jellyfinItemId?: string;

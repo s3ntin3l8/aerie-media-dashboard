@@ -18,8 +18,10 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
+import { createNzbget } from "./nzbget.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 
@@ -357,7 +359,6 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
-  if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
   const media = /^(movie|tv)\/(\d+)$/.exec(path);
   if (media) {
     const t = titleById(media[2]);
@@ -367,7 +368,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
-      mediaInfo: { status: mediaStatusOf(t.tmdbId) },
+      mediaInfo: { id: mediaIdOf(t.tmdbId), status: mediaStatusOf(t.tmdbId) },
       ...(t.type === "tv" ? { externalIds: { tvdbId: tvdbIdOf(t.tmdbId) } } : {}),
     };
     return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
@@ -462,7 +463,8 @@ function arrQueue(svc, q, ctx) {
         size: r.size,
         sizeleft: Math.round(r.size * (1 - pct / 100)),
         timeleft: hms(etaSec),
-        estimatedCompletionTime: r.rate ? iso(ctx.now + etaSec * 1000) : undefined,
+        // From the app's clock, which runs while this one may stand: the time left stays what it is here.
+        estimatedCompletionTime: r.rate ? iso(ctx.appNow + etaSec * 1000) : undefined,
         status: r.status ?? (r.done === 1 ? "completed" : "downloading"),
         trackedDownloadStatus: r.message ? "warning" : "ok",
         trackedDownloadState: r.state ?? "downloading",
@@ -638,11 +640,6 @@ function arr(svc, parts, q, ctx, monitoring) {
 function nzbget(method, ctx) {
   const t = ctx.now / 1000;
   switch (method) {
-    case "listgroups":
-      return [
-        { NZBName: "Saltwater.Kin.S01E06.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
-        { NZBName: "Midnight.Ledger.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
-      ];
     case "status":
       return {
         DownloadRate: Math.round((9 + 5 * wobble(t, 3)) * 1_048_576),
@@ -768,16 +765,20 @@ const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
  * between frozen and live with `POST /__clock/<mode>`; the answer says whether the mode changed.
  * Resolves to `{ url, port, close() }`; `url` has no trailing slash.
  *
- * @param {{ port?: number, clock?: () => number, control?: { set(mode: string): boolean } | null }} [options]
+ * `appClock` is the app server's clock, which runs while a frozen `clock` stands.
+ *
+ * @param {{ port?: number, clock?: () => number, appClock?: () => number, control?: { set(mode: string): boolean } | null }} [options]
  */
-export async function startUpstream({ port = 0, clock = Date.now, control = null } = {}) {
+export async function startUpstream({ port = 0, clock = Date.now, appClock = clock, control = null } = {}) {
   const startedAt = clock();
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
   const monitoring = createMonitoring(library);
   const queueControl = createQueueControl();
+  const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const issues = createIssues();
   const bazarr = createBazarr();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -823,7 +824,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
 
     try {
       const now = clock();
-      const ctx = { now, elapsedSec: (now - startedAt) / 1000 };
+      const ctx = { now, appNow: appClock(), elapsedSec: (now - startedAt) / 1000 };
       // Artwork first: Tautulli's image proxy and the *arr mediacover API.
       if (svc === "tautulli" && q.get("cmd") === "pms_image_proxy") {
         const img = q.get("img") ?? "";
@@ -851,6 +852,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
+        data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
@@ -861,7 +863,8 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
-        const result = nzbget(JSON.parse(raw || "{}").method, ctx);
+        const { method, params } = JSON.parse(raw || "{}");
+        const result = nzbgetQueue.call(method, params, ctx.elapsedSec) ?? nzbget(method, ctx);
         if (result !== undefined) return json({ version: "1.1", result });
       } else if (svc === "gatus" && parts[0] === "api") {
         if (parts.join("/") === "api/v1/endpoints/statuses") data = gatusStatuses(ctx.now);

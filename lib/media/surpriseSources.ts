@@ -9,6 +9,7 @@ import "server-only";
 import { cached } from "@/lib/integrations/clients/cache";
 import { tautulliUsers } from "@/lib/integrations/clients";
 import { jellyfinItems as items, jellyfinUsers as readJellyfinUsers, tautulliCommand as tautulli, type JellyfinLibraryItem as Item } from "@/lib/integrations/clients/surprise";
+import { tmdbFromGuids } from "@/lib/integrations/clients/ui-helpers";
 import { getMembers } from "@/lib/integrations/registry";
 import { withStreamOwners } from "@/lib/data/streamOwners";
 import type { SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
@@ -85,6 +86,7 @@ interface Metadata {
   genres?: string[];
   thumb?: string;
   art?: string;
+  guids?: string[];
 }
 const metadata = (key: string) => cached(`surprise:tautulli:meta:${key}`, DETAIL_TTL, () => tautulli<Metadata>("get_metadata", { rating_key: key }));
 
@@ -151,6 +153,7 @@ export async function tautulliSurprise(userId: string, kind: SurpriseKind): Prom
         year: Number(m.year) || undefined,
         runtime: Math.round(Number(m.duration) / 60_000) || undefined,
         overview: m.summary || undefined,
+        tmdbId: tmdbFromGuids(m.guids),
         genres: m.genres ?? [],
         art: picture(m.thumb),
         backdrop: picture(m.art, "&kind=backdrop"),
@@ -207,7 +210,7 @@ export async function jellyfinSurprise(userId: string, kind: SurpriseKind): Prom
       const { TotalRecordCount = 0 } = await cached(`surprise:jellyfin:count:${kind}`, LIST_TTL, () => items({ ...type, Limit: 0 }));
       return Array.from({ length: Math.ceil(TotalRecordCount / PAGE) }, (_, i) => async () => {
         const key = `surprise:jellyfin:list:${person?.account ?? ""}:${kind}:${i}`;
-        const rows = await cached(key, HISTORY_TTL, async () => (await items({ ...account, ...type, SortBy: "SortName", StartIndex: i * PAGE, Limit: PAGE, Fields: "Genres,Overview" })).Items ?? []);
+        const rows = await cached(key, HISTORY_TTL, async () => (await items({ ...account, ...type, SortBy: "SortName", StartIndex: i * PAGE, Limit: PAGE, Fields: "Genres,Overview,ProviderIds" })).Items ?? []);
         return rows.map((item): Candidate => {
           known.set(item.Id, item);
           if (seen(kind, item.UserData)) watched.add(item.Id);
@@ -226,6 +229,7 @@ export async function jellyfinSurprise(userId: string, kind: SurpriseKind): Prom
         year: item.ProductionYear,
         runtime: Math.round((item.RunTimeTicks ?? 0) / 600_000_000) || undefined,
         overview: item.Overview || undefined,
+        tmdbId: Number(item.ProviderIds?.Tmdb) || undefined,
         genres: item.Genres ?? [],
         art: `/api/artwork?svc=jellyfin&ref=${ref}`,
         backdrop: `/api/artwork?svc=jellyfin&kind=backdrop&ref=${ref}`,

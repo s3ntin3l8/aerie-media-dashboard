@@ -4,7 +4,8 @@
 // Those not filled render nothing yet. A feature puts its own component
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
-import type React from "react";
+import React from "react";
+import { TitleReport } from "@/components/issues/TitleReport";
 import { FollowButton } from "@/components/title/FollowButton";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
 import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
@@ -17,6 +18,7 @@ export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode
     <>
       <TitleSearch title={title} />
       <FollowButton title={title} />
+      <TitleReport title={title} />
     </>
   );
 }

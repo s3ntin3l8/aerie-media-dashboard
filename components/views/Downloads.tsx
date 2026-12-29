@@ -7,7 +7,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { atLeast } from "@/lib/auth/sections";
@@ -24,13 +23,8 @@ import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes
 type Kind = "all" | "movies" | "series";
 const KINDS: [Kind, string][] = [["all", "All"], ["movies", "Movies"], ["series", "Series"]];
 
-/** What the download clients say they fetch per second, if one of them says. */
-function useTotalSpeed(): number | null {
-  const { nzbgetStatus, qbittorrent } = useData();
-  if (!nzbgetStatus && !qbittorrent) return null;
-  const usenet = nzbgetStatus && !nzbgetStatus.paused && !nzbgetStatus.standby ? nzbgetStatus.downloadRate : 0;
-  return usenet + (qbittorrent?.dlSpeed ?? 0);
-}
+/** What the listed downloads fetch per second, not everything their clients do. */
+const totalSpeed = (items: DownloadItem[]) => items.reduce((sum, i) => sum + (i.client?.speedBps ?? 0), 0);
 
 const matches = (item: DownloadItem, kind: Kind, text: string) =>
   (kind === "all" || isMovie(item.serviceId) === (kind === "movies")) &&
@@ -68,7 +62,6 @@ export function Downloads() {
   const mayChange = atLeast(levels, "downloads", "write");
   const actions = useDownloadActions(reload);
   const phone = useIsMobile();
-  const speed = useTotalSpeed();
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
 
@@ -90,7 +83,8 @@ export function Downloads() {
   const onWay = shown.filter((i) => i.state !== "attention");
   const downloading = items.filter((i) => i.state === "downloading").length;
   const counts = data && sources.length > 0 && !unreadable ? `${downloading} downloading, ${data.importedToday} finished today` : null;
-  const rate = speed && downloading ? fmtSpeed(speed) : null;
+  const speed = totalSpeed(items);
+  const rate = speed ? fmtSpeed(speed) : null;
 
   return (
     <div className="aerie-dl custom-scrollbar" data-phone={phone || undefined} data-write={mayChange || undefined}>

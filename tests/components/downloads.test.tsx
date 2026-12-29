@@ -134,23 +134,23 @@ describe("the two sections", () => {
     expect(screen.queryByRole("link", { name: "Night Tram" })).toBeNull();
   });
 
-  it("gives the total speed when a client says it, and none otherwise", async () => {
-    state.data.qbittorrent = { dlSpeed: 1_048_576 };
-    state.data.nzbgetStatus = { downloadRate: 2 * 1_048_576, paused: false, standby: false };
-    const view = await draw(queue([film]));
+  it("totals what the listed downloads fetch, and says nothing without a speed", async () => {
+    // What a client does besides these isn't counted.
+    state.data.qbittorrent = { dlSpeed: 50 * 1_048_576 };
+    const with_ = (speedBps: number) => ({ paused: false, pausable: true, speedBps });
+    const view = await draw(
+      queue([{ ...film, client: with_(1_048_576) }, { ...show, client: with_(2 * 1_048_576) }, stuck]),
+    );
     expect(screen.getByText("3.0 MB/s")).toBeInTheDocument();
     expect(screen.getByText("1 downloading, 9 finished today")).toBeInTheDocument();
     view.unmount();
-    state.data.qbittorrent = null;
-    state.data.nzbgetStatus = null;
     await draw(queue([film]));
     expect(screen.queryByText(/MB\/s/)).toBeNull();
   });
 
   it("uses cards on a phone, with a short quality and the speed by the list", async () => {
     state.phone = true;
-    state.data.nzbgetStatus = { downloadRate: 1_048_576, paused: false, standby: false };
-    const { container } = await draw(queue([film, stuck]));
+    const { container } = await draw(queue([{ ...film, client: { paused: false, pausable: true, speedBps: 1_048_576 } }, stuck]));
     expect(container.querySelector(".aerie-dl")).toHaveAttribute("data-phone", "true");
     expect(screen.getByText("4K")).toBeInTheDocument();
     expect(screen.getByText("1.0 MB/s")).toBeInTheDocument();

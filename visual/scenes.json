@@ -34,6 +34,18 @@
       ]
     },
     {
+      "name": "report-dialog",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "click": "role=button[name=\"Something’s wrong with Harbour Lights\"]" },
+        { "waitFor": "text=Tell us more, if you like" },
+        { "click": "text=Sound or language" },
+        { "fill": "role=textbox[name=\"Tell us more, if you like\"]", "value": "It is only in Italian for me." }
+      ]
+    },
+    {
       "name": "search",
       "path": "/?q=night",
       "tags": ["check", "audit"],
@@ -59,8 +71,7 @@
       "name": "downloads",
       "path": "/downloads",
       "tags": ["check", "audit"],
-      "settle": "text=Winter Signal",
-      "mask": ["[data-eta]"]
+      "settle": "text=Winter Signal"
     },
     {
       "name": "downloads-remove",

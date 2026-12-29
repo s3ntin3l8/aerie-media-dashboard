@@ -2,7 +2,7 @@
 // What the Downloads page does to a download: which rows are busy, the open dialog and the toast.
 import { useCallback, useRef, useState } from "react";
 import { useRefresh } from "@/components/portal/DataProvider";
-import { grabNow, removeDownload } from "@/app/(portal)/downloads/actions";
+import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(portal)/downloads/actions";
 import type { DownloadItem, DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
 
 const UNSENT: DownloadResult = { ok: false, message: "That couldn’t be sent. Please try again." };
@@ -51,7 +51,12 @@ export function useDownloadActions(reload: () => void) {
   );
   const start = useCallback((item: DownloadItem) => void run(item, grabNow), [run]);
 
-  return { busy, toast, removing, setRemoving, remove, start };
+  const setPaused = useCallback(
+    (item: DownloadItem, paused: boolean) => void run(item, paused ? pauseDownload : resumeDownload),
+    [run],
+  );
+
+  return { busy, toast, removing, setRemoving, remove, start, setPaused };
 }
 
 export type DownloadActions = ReturnType<typeof useDownloadActions>;

@@ -26,6 +26,13 @@ format.
 - The torrent list only fires when qBittorrent is the active **queue source**; global stats fire
   whenever it's configured.
 
+## Pause and resume
+
+The **Downloads** page matches Radarr's and Sonarr's downloads to these clients (the torrent hash,
+or NZBGet's `drone` parameter, else the NZBID). A matched download shows its speed and can be paused
+and resumed by anyone with `downloads` write; qBittorrent 4 and 5 both work. A client that doesn't
+answer within 2 seconds is left alone for 30, and the queue stays complete without speed and pause.
+
 ## Queue source
 
 Sonarr/Radarr/Listenarr ("arr"), NZBGet, and qBittorrent all surface queue progress, but only one

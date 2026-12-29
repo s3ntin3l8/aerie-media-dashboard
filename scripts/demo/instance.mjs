@@ -484,7 +484,7 @@ export async function startDemo({
 
     upstream = await startUpstream({
       port: preview ? 0 : Number(DEMO_UPSTREAM_PORT),
-      ...(demoClock && { clock: demoClock.now, control: demoClock }),
+      ...(demoClock && { clock: demoClock.now, control: demoClock, appClock: () => anchor + (Date.now() - clockBase) }),
     });
     upstreamUrl = upstream.url;
     if (preview) buildFiles = await preparePreviewDist(REPO_ROOT, webPort);

@@ -16,6 +16,7 @@ vi.mock("@/lib/env", () => mockEnv());
 import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
 import { clearDownloads, getDownloads } from "@/lib/media/downloads";
 import { overseerrTitle } from "@/lib/integrations/clients/overseerr-title";
+import { overseerrCreateIssue, overseerrIssue, overseerrIssueList, overseerrIssueTitle } from "@/lib/integrations/clients/overseerr-issues";
 import {
   clearCache,
   clearTtlCache,
@@ -50,6 +51,8 @@ import {
   nzbgetStatus,
   nzbgetQueue,
 } from "@/lib/integrations/clients";
+import { nzbgetItems, nzbgetSetPaused } from "@/lib/integrations/clients/download";
+import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
@@ -263,6 +266,19 @@ describe("asking for a title", () => {
   });
 });
 
+describe("problem reports", () => {
+  it("serves a title's media id and each person's own reports, and keeps a new one", async () => {
+    const title = await overseerrIssueTitle(9201, "series");
+    expect(title).toMatchObject({ title: "Harbour Lights", mediaId: 201, tvdbId: 79201 });
+    expect(title?.seasons.find((s) => s.season === 2)?.episodes).toBeGreaterThanOrEqual(5);
+    expect((await overseerrIssueList({ createdBy: FRIEND.id })).map((i) => i.tmdbId)).toEqual([9101]);
+    const id = await overseerrCreateIssue({ userId: FRIEND.id, mediaId: 201, type: 2, message: "No sound", season: 2, episode: 5 });
+    expect(await overseerrIssue(id)).toMatchObject({ tmdbId: 9201, authorId: FRIEND.id, season: 2, episode: 5, comments: [{ message: "No sound" }] });
+    expect(await overseerrIssueList({ filter: "open", createdBy: FRIEND.id })).toHaveLength(2);
+    await expect(overseerrIssue(999)).rejects.toThrow("404");
+  });
+});
+
 describe("the start page's data", () => {
   it("has a month of additions, with episodes of one series to count", async () => {
     const items = await tautulliAddedSince(now - 30 * 86_400_000);
@@ -336,7 +352,31 @@ describe("nzbget", () => {
     const s = await nzbgetStatus();
     expect(s.downloadRate).toBeGreaterThan(0);
     expect(s.paused).toBe(false);
-    expect(await nzbgetQueue()).toHaveLength(2);
+    // Every download of the arr queue that NZBGet fetches, each with its `drone` value.
+    expect(await nzbgetQueue()).toHaveLength(9);
+  });
+
+  it("pauses and resumes a group, matched to the arr queue by `drone`", async () => {
+    const { items } = await nzbgetItems();
+    const downloadIds = new Set((await arrQueueAll("radarr")).map((r) => r.downloadId));
+    const film = items.find((i) => i.drone && downloadIds.has(i.drone) && i.status === "DOWNLOADING")!;
+    const status = async () => (await nzbgetItems()).items.find((i) => i.id === film.id)!.status;
+    await nzbgetSetPaused(film.id, true);
+    expect(await status()).toBe("PAUSED");
+    await nzbgetSetPaused(film.id, false);
+    expect(await status()).toBe("DOWNLOADING");
+    await expect(nzbgetSetPaused(999, true)).rejects.toThrow("refused to pause");
+    // Fourth Ferry starts paused, so there is something to resume.
+    expect(items.some((i) => i.status === "PAUSED")).toBe(true);
+  });
+
+  it("gives the time left on the app's clock, however long this one has stood", async () => {
+    const frozen = await startUpstream({ port: 0, clock: () => now, appClock: () => now + 3_600_000 });
+    const res = await fetch(`${frozen.url}/radarr/api/v3/queue?includeMovie=true`);
+    const { records } = (await res.json()) as { records: { estimatedCompletionTime?: string }[] };
+    await frozen.close();
+    const first = Date.parse(records[0].estimatedCompletionTime!);
+    expect(first - now).toBeGreaterThan(3_600_000);
   });
 });
 

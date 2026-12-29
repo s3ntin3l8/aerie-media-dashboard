@@ -92,8 +92,9 @@
   .title-footer { position: sticky; bottom: 0; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
   .title-footer:has(.title-actions:empty) { display: none; }
   .title-footer .title-actions { margin: 0; flex-wrap: wrap; }
-  /* The first action is the wide one, the others share rows. */
+  /* The first action gets its own row; the others share rows, so the bar stays low. */
   .title-footer .title-action { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
   .title-footer .title-action:not(:first-child) { font-size: 13px; }
   .title-footer .title-action:first-child { flex-basis: 100%; }
+  .title-footer .follow-note { order: 1; }
 }

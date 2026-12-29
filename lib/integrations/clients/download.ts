@@ -14,7 +14,7 @@ import type { QueueItem, NzbgetStatus, QbittorrentStats } from "@/lib/types";
 // NZBGet has no API key: it authenticates with HTTP Basic auth
 // (ControlUsername/ControlPassword), so the stored secret holds
 // "username:password" (same convention as Beszel's email:password).
-async function nzbgetRpc<T>(method: string): Promise<T> {
+async function nzbgetRpc<T>(method: string, params: unknown[] = [], timeoutMs?: number): Promise<T> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("nzbget", { requireKey: false });
   // apiKey is null when NZBGet auth is disabled — omit the Authorization header.
   const hdrs: Record<string, string> = { "Content-Type": "application/json" };
@@ -22,7 +22,8 @@ async function nzbgetRpc<T>(method: string): Promise<T> {
   const res = await afetchJson<{ result: T }>(`${baseUrl}/jsonrpc`, {
     method: "POST",
     headers: hdrs,
-    body: { method, params: [] },
+    body: { method, params },
+    timeoutMs,
   });
   return res.result;
 }
@@ -69,6 +70,55 @@ export async function nzbgetStatus(): Promise<NzbgetStatus> {
   };
 }
 
+/** A group as pause/resume and the Downloads page need it. */
+export interface NzbgetItem {
+  id: number;
+  /** The `drone` parameter Radarr and Sonarr set, if they did. */
+  drone?: string;
+  status: string;
+  activeDownloads: number;
+}
+
+export interface NzbgetItems {
+  items: NzbgetItem[];
+  /** bytes/sec, of the whole server */
+  rate: number;
+  /** The server as a whole is paused. */
+  held: boolean;
+}
+
+interface NzbgetItemRecord {
+  NZBID?: number;
+  Status?: string;
+  ActiveDownloads?: number;
+  Parameters?: { Name?: string; Value?: unknown }[];
+}
+
+export async function nzbgetItems(timeoutMs?: number): Promise<NzbgetItems> {
+  const [groups, status] = await Promise.all([
+    nzbgetRpc<NzbgetItemRecord[]>("listgroups", [], timeoutMs),
+    nzbgetRpc<NzbgetStatusResponse>("status", [], timeoutMs),
+  ]);
+  return {
+    items: (groups ?? []).flatMap((g) => {
+      if (!isNzbId(g.NZBID)) return [];
+      const drone = g.Parameters?.find((p) => p.Name === "drone")?.Value;
+      return [{ id: g.NZBID, ...(drone ? { drone: String(drone) } : {}), status: g.Status ?? "", activeDownloads: g.ActiveDownloads ?? 0 }];
+    }),
+    rate: status?.DownloadRate ?? 0,
+    held: status?.DownloadPaused ?? false,
+  };
+}
+
+const isNzbId = (id: unknown): id is number => Number.isInteger(id) && (id as number) > 0;
+
+/** Pause or resume one group. NZBGet answers `false` when it did nothing. */
+export async function nzbgetSetPaused(id: number, paused: boolean): Promise<void> {
+  if (!isNzbId(id)) throw new IntegrationError("nzbget", "not a download id");
+  const done = await nzbgetRpc<boolean>("editqueue", [paused ? "GroupPause" : "GroupResume", "", [id]]);
+  if (done !== true) throw new IntegrationError("nzbget", `refused to ${paused ? "pause" : "resume"} the download`);
+}
+
 // ── qBittorrent — WebUI v2 cookie-session download client ──
 // qBittorrent has no API key: it authenticates via a form-POST login that returns
 // a session cookie (SID in <5.x, QBT_SID_<port> in ≥5.x). The stored secret holds
@@ -93,7 +143,7 @@ const qbitSidCache = createAuthCache<{ cookie: string; at: number }>({
  * Obtain a valid qBittorrent session cookie string (e.g. "QBT_SID_8080=abc…"),
  * caching it until 30 s before expiry. Returns the full "name=value" pair.
  */
-async function qbitAuth(svc: ServiceClient, force = false): Promise<string> {
+async function qbitAuth(svc: ServiceClient, force = false, timeoutMs?: number): Promise<string> {
   const base = svc.baseUrl;
   const { username, password } = splitQbitCreds(svc.apiKey ?? "");
   const { cookie } = await qbitSidCache.get(
@@ -102,6 +152,7 @@ async function qbitAuth(svc: ServiceClient, force = false): Promise<string> {
       const res = await svc.raw(`${base}/api/v2/auth/login`, {
         service: "qbittorrent",
         method: "POST",
+        timeoutMs,
         headers: {
           "Content-Type": "application/x-www-form-urlencoded",
           Referer: base,
@@ -125,16 +176,17 @@ async function qbitAuth(svc: ServiceClient, force = false): Promise<string> {
  * Authenticated JSON GET against qBittorrent, with one re-auth retry on 403/401
  * (expired SID). Sends Cookie + Referer + Origin on every request.
  */
-async function qbitGet<T>(svc: ServiceClient, path: string): Promise<T> {
+async function qbitGet<T>(svc: ServiceClient, path: string, timeoutMs?: number): Promise<T> {
   const base = svc.baseUrl;
-  const cookie = await qbitAuth(svc);
+  const cookie = await qbitAuth(svc, false, timeoutMs);
   try {
-    return await svc.json<T>(`${base}${path}`, { service: "qbittorrent", headers: { Cookie: cookie, Referer: base, Origin: base } });
+    return await svc.json<T>(`${base}${path}`, { service: "qbittorrent", timeoutMs, headers: { Cookie: cookie, Referer: base, Origin: base } });
   } catch (e) {
     if (e instanceof IntegrationError && (e.status === 403 || e.status === 401)) {
-      const fresh = await qbitAuth(svc, true);
+      const fresh = await qbitAuth(svc, true, timeoutMs);
       return await svc.json<T>(`${base}${path}`, {
         service: "qbittorrent",
+        timeoutMs,
         headers: { Cookie: fresh, Referer: base, Origin: base },
       });
     }
@@ -199,4 +251,57 @@ export async function qbittorrentStats(): Promise<QbittorrentStats> {
     torrents: list.length,
     connectionStatus: info.connection_status ?? "unknown",
   };
+}
+
+/** A torrent as pause/resume and the Downloads page need it. */
+export interface QbitItem {
+  /** lower case, as qBittorrent's own API writes it */
+  hash: string;
+  state: string;
+  /** bytes/sec */
+  speed: number;
+  /** 0 to 1 */
+  progress: number;
+}
+
+/** A v1 or v2 info hash. Keeps `all` and an empty `hashes` from ever being sent. */
+const HASH = /^(?:[0-9a-f]{40}|[0-9a-f]{64})$/;
+
+export async function qbittorrentItems(timeoutMs?: number): Promise<QbitItem[]> {
+  const svc = await serviceClient("qbittorrent");
+  const torrents = await qbitGet<QbitTorrentRecord[]>(svc, "/api/v2/torrents/info", timeoutMs);
+  return (torrents ?? []).flatMap((t) => {
+    const hash = t.hash?.toLowerCase() ?? "";
+    return HASH.test(hash) ? [{ hash, state: t.state ?? "", speed: t.dlspeed ?? 0, progress: t.progress ?? 0 }] : [];
+  });
+}
+
+/**
+ * Pause or resume one torrent. qBittorrent 5 says stop/start, version 4 pause/resume and answers
+ * `404` to the new paths. It also answers 200 for a hash it doesn't know, so the caller has to have
+ * seen the torrent right before.
+ */
+export async function qbittorrentSetPaused(hash: string, paused: boolean): Promise<void> {
+  if (!HASH.test(hash)) throw new IntegrationError("qbittorrent", "not a torrent hash");
+  const svc = await serviceClient("qbittorrent");
+  const base = svc.baseUrl;
+  const post = async (verb: string, force: boolean) =>
+    svc.raw(`${base}/api/v2/torrents/${verb}`, {
+      service: "qbittorrent",
+      method: "POST",
+      headers: {
+        Cookie: await qbitAuth(svc, force),
+        "Content-Type": "application/x-www-form-urlencoded",
+        Referer: base,
+        Origin: base,
+      },
+      body: `hashes=${hash}`,
+    });
+  const send = async (verb: string) => {
+    const res = await post(verb, false);
+    return res.status === 401 || res.status === 403 ? post(verb, true) : res;
+  };
+  let res = await send(paused ? "stop" : "start");
+  if (res.status === 404) res = await send(paused ? "pause" : "resume");
+  if (!res.ok) throw new IntegrationError("qbittorrent", `HTTP ${res.status}`, res.status);
 }
