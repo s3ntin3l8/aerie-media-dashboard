@@ -6,7 +6,9 @@
 import "server-only";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { neutralArtwork } from "@/lib/data/redact";
+import { logText } from "@/lib/logText";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { cached } from "@/lib/integrations/clients/cache";
 import {
   ISSUE_RESOLVED,
   overseerrIssue,
@@ -19,11 +21,14 @@ import type { AppUser } from "@/lib/types";
 
 /** Newest reports shown; each one is read on its own for its answers. */
 const SHOWN = 20;
+/** The Requests page polls, and each report is its own read. */
+const DETAIL_TTL = 60_000;
 
 /** One report with its texts and title, or null when it isn't `accountId`'s. */
 async function reportOf(issue: OverseerrIssue, accountId: number): Promise<ProblemReport | null> {
   const [detail, title] = await Promise.all([
-    overseerrIssue(issue.id),
+    // The list says when it was resolved or changed; an answer alone shows after the TTL.
+    cached(`overseerr:issue:${issue.id}:${issue.status}:${issue.updatedAt}`, DETAIL_TTL, () => overseerrIssue(issue.id)),
     // Without its title a report is still worth showing.
     issue.tmdbId ? overseerrIssueTitleCached(issue.tmdbId, issue.kind).catch(() => null) : null,
   ]);
@@ -49,7 +54,14 @@ async function reportOf(issue: OverseerrIssue, accountId: number): Promise<Probl
 /** The reports of these issues that are `accountId`'s, as this person may get them. */
 export async function reportsFor(user: AppUser, accountId: number, issues: OverseerrIssue[]): Promise<ProblemReport[]> {
   const own = issues.filter((i) => i.authorId === accountId);
-  const reports = (await Promise.all(own.map((i) => reportOf(i, accountId)))).filter((r): r is ProblemReport => r !== null);
+  // One report that can't be read (deleted meanwhile) must not hide the others.
+  const read = await Promise.allSettled(own.map((i) => reportOf(i, accountId)));
+  const failed = read.filter((r) => r.status === "rejected");
+  if (failed.length > 0) {
+    if (failed.length === read.length) throw failed[0].reason;
+    console.warn(`[reports] ${failed.length} not read: ${logText(failed[0].reason)}`);
+  }
+  const reports = read.flatMap((r) => (r.status === "fulfilled" && r.value ? [r.value] : []));
   // Covers are addressed by their service's id, which not everyone may see.
   return user.role === "admin" ? reports : neutralArtwork(reports);
 }
@@ -65,7 +77,7 @@ export async function getMyReports(user: AppUser): Promise<MyReports> {
     const issues = await overseerrIssueList({ createdBy: account.id });
     return { ...empty, reports: await reportsFor(user, account.id, issues.slice(0, SHOWN)) };
   } catch (e) {
-    console.warn(`[reports] not read: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[reports] not read: ${logText(e)}`);
     return { ...empty, ok: false };
   }
 }

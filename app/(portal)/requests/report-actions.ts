@@ -86,6 +86,7 @@ export async function getReportOptions(subject: ReportSubject): Promise<ReportOp
 }
 
 // One person's reports of one title are checked and sent one at a time, so two at once make one.
+// Within this process only: Aerie runs as one.
 const queues = new Map<string, Promise<unknown>>();
 function oneAtATime<T>(key: string, fn: () => Promise<T>): Promise<T> {
   const next = (queues.get(key) ?? Promise.resolve()).then(fn, fn);

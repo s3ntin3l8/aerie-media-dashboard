@@ -254,6 +254,25 @@ describe("getMyReports", () => {
     expect(JSON.stringify(mine)).not.toMatch(/secret|Somebody/);
   });
 
+  it("leaves out only the report that can't be read", async () => {
+    issues = [issue(2), issue(1)];
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/issue/2") ? json({}, 500) : upstream(url, init))));
+    const mine = await getMyReports(member);
+    expect(mine.ok).toBe(true);
+    expect(mine.reports.map((r) => r.id)).toEqual([1]);
+    clearTtlCache();
+    vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (/issue\/\d+$/.test(url) ? json({}, 500) : upstream(url, init))));
+    expect(await getMyReports(member)).toMatchObject({ ok: false, reports: [] });
+  });
+
+  it("doesn't read a report's details again on the next poll", async () => {
+    issues = [issue(1)];
+    await getMyReports(member);
+    await getMyReports(member);
+    const details = vi.mocked(fetch).mock.calls.filter(([url]) => String(url).endsWith("/issue/1"));
+    expect(details).toHaveLength(1);
+  });
+
   it("drops a report whose own record names another author", async () => {
     issues = [issue(1)];
     listIgnoresAuthor = false;
