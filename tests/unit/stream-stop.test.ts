@@ -16,6 +16,7 @@ vi.mock("@/lib/integrations/registry", () => ({
 }));
 
 import { stopStream } from "@/app/(portal)/streams/actions";
+import { tautulliLiveStreams } from "@/lib/integrations/clients/streamStop";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { db, schema } from "@/lib/db/client";
@@ -85,6 +86,13 @@ describe("Plex", () => {
   it("never stops by the reusable session key", async () => {
     sessions = [{ ...plexSession, session_id: undefined }];
     expect(await stopStream("tt-101", { ...plexShown, playbackId: undefined }, "")).toEqual({ ok: false, message: "This stream can't be stopped." });
+    expect(stops()).toEqual([]);
+  });
+
+  it("sends nothing for a session without an id, even when asked directly", async () => {
+    sessions = [{ ...plexSession, session_id: undefined }];
+    const [live] = await tautulliLiveStreams();
+    await expect(live.stop("")).rejects.toThrow("no session id");
     expect(stops()).toEqual([]);
   });
 

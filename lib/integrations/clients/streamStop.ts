@@ -20,7 +20,8 @@ interface TautulliAnswer {
   response?: { result?: string; message?: string | null };
 }
 
-async function tautulliStop(sessionId: string, message: string): Promise<void> {
+async function tautulliStop(sessionId: string | undefined, message: string): Promise<void> {
+  if (!sessionId) throw new IntegrationError("tautulli", "the stream has no session id");
   const { baseUrl, apiKey, raw } = await serviceClient("tautulli");
   const query = new URLSearchParams({
     apikey: apiKey,
@@ -43,8 +44,7 @@ export async function tautulliLiveStreams(): Promise<LiveStream[]> {
   const data = await json<{ response?: { data?: { sessions?: TautulliSession[] } } }>(`${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_activity`);
   const sessions = data?.response?.data?.sessions;
   if (!sessions) throw new IntegrationError("tautulli", "the current streams could not be read");
-  // Without a `session_id`, mapTautulliSession() leaves `canStop` off and `stop` is never called.
-  return sessions.map((session) => ({ stream: mapTautulliSession(session), stop: (message) => tautulliStop(session.session_id ?? "", message) }));
+  return sessions.map((session) => ({ stream: mapTautulliSession(session), stop: (message) => tautulliStop(session.session_id, message) }));
 }
 
 async function jellyfinStop(sessionId: string, message: string): Promise<void> {

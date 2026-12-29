@@ -32,7 +32,7 @@ const UNAVAILABLE: StopResult = { ok: false, message: "Streams can't be stopped 
 function failure(e: unknown, media: string, hidden: Hidden): StopResult {
   const text = safeErrorText(e);
   console.warn(`[streams] stop failed: ${logText(text)}`);
-  if (/plex pass/i.test(text)) {
+  if (media === "plex" && /plex pass/i.test(text)) {
     return { ok: false, message: `${hidden.has(media) ? "The media server needs a paid pass" : "Plex needs a Plex Pass"} to stop a stream.` };
   }
   const said = text.replace(/^\[[\w-]+\] /, "");
