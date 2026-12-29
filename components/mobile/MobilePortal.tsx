@@ -10,7 +10,6 @@ import React from "react";
 import { usePathname } from "next/navigation";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
 import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
-import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
 
 export function MobilePortal({ phone, children }: { phone: boolean; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -23,8 +22,6 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
       return <MobileDashboard />;
     case "/streams":
       return <MobileStreams />;
-    case "/requests":
-      return <MobileRequests />;
     default:
       return <>{children}</>;
   }

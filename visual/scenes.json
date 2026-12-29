@@ -32,7 +32,7 @@
       "name": "dashboard",
       "path": "/dashboard",
       "tags": ["check", "audit"],
-      "settle": "text=Brightwater Station"
+      "settle": "text=Under the Tin Moon"
     },
     {
       "name": "streams",
@@ -42,9 +42,8 @@
     },
     {
       "name": "requests",
-      "path": "/requests",
+      "path": "/requests?view=yours",
       "tags": ["presentation", "check", "audit"],
-      "viewports": ["desktop"],
       "settle": "text=Brightwater Station"
     },
     {

@@ -14,7 +14,7 @@ import {
   tautulliShowTmdb,
   arrCalendar,
   overseerrSearch,
-  overseerrRequests,
+  overseerrRequests, overseerrFillDetails,
   matchOverseerrUserId,
   bustCache,
   clearCache,
@@ -477,15 +477,30 @@ it("maps height to resolution labels", async () => {
       expect(results[3].status).toBe("failed");
     });
 
+    it("keeps a waiting or declined request so, whatever the title does meanwhile", async () => {
+      mockGetCreds.mockResolvedValue({ baseUrl: "http://os", apiKey: "key", insecureTls: false });
+      mockFetchJson.mockImplementation(async (url: string) =>
+        url.includes("/api/v1/request?")
+          ? { results: [
+              { id: 20, type: "tv", status: 1, media: { tmdbId: 5, status: 4 } },
+              { id: 21, type: "movie", status: 3, media: { tmdbId: 6, status: 3 } },
+              { id: 22, type: "movie", status: 5, media: { tmdbId: 7, status: 2, mediaAddedAt: "2026-01-02T00:00:00Z" } },
+            ] }
+          : {});
+      const results = await overseerrRequests();
+      expect(results.map((r) => r.status)).toEqual(["pending", "declined", "approved"]);
+      expect(results[2].addedAt).toBe("2026-01-02T00:00:00Z");
+    });
+
     it("maps media status 5 → available, 3/4 → processing", async () => {
       mockGetCreds.mockResolvedValue({ baseUrl: "http://os", apiKey: "key", insecureTls: false });
       mockFetchJson.mockImplementation(async (url: string) => {
         if (typeof url === "string" && url.includes("/api/v1/request?")) {
           return {
             results: [
-              { id: 10, type: "movie", status: 1, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 1, email: "x@x.com" }, media: { tmdbId: 1, status: 5 } },
-              { id: 11, type: "tv", status: 1, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 2, email: "y@y.com" }, media: { tmdbId: 2, status: 3 } },
-              { id: 12, type: "tv", status: 1, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 3, email: "z@z.com" }, media: { tmdbId: 3, status: 4 } },
+              { id: 10, type: "movie", status: 2, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 1, email: "x@x.com" }, media: { tmdbId: 1, status: 5 } },
+              { id: 11, type: "tv", status: 2, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 2, email: "y@y.com" }, media: { tmdbId: 2, status: 3 } },
+              { id: 12, type: "tv", status: 2, createdAt: "2024-01-01T00:00:00Z", requestedBy: { id: 3, email: "z@z.com" }, media: { tmdbId: 3, status: 4 } },
             ],
           };
         }
@@ -835,5 +850,24 @@ describe("tautulliShowTmdb", () => {
     mockGetCreds.mockResolvedValue({ baseUrl: "http://tautulli", apiKey: "key", insecureTls: false });
     mockFetchJson.mockResolvedValue({ response: { data: { guids: ["imdb://tt9999999"] } } });
     expect(await tautulliShowTmdb("99")).toBeUndefined();
+  });
+});
+
+describe("overseerrFillDetails", () => {
+  it("waits for the titles the list served without", async () => {
+    mockGetCreds.mockResolvedValue({ baseUrl: "http://os", apiKey: "key", insecureTls: false });
+    mockFetchJson.mockImplementation(async (url: string) =>
+      url.endsWith("/api/v1/tv/991") ? { name: "Filled", firstAirDate: "2025-01-01", posterPath: "/f.jpg" } : {});
+    const bare = { id: "os-77", title: "Request 77", kind: "series", year: 2000, tmdbId: 991 };
+    const named = { id: "os-78", title: "Already", kind: "movie", year: 2000, tmdbId: 992 };
+    const unknown = { id: "os-79", title: "Request 79", kind: "movie", year: 2000, tmdbId: 993 };
+    const out = await overseerrFillDetails([bare, named, unknown] as never);
+    expect(out[0]).toMatchObject({ title: "Filled", year: 2025, art: "/api/artwork?svc=overseerr&ref=%2Ff.jpg" });
+    expect(out[1]).toEqual(named);
+    expect(out[2]).toEqual(unknown);
+    expect(await overseerrFillDetails([named] as never)).toEqual([named]);
+    mockFetchJson.mockImplementation(async (url: string) => (url.endsWith("/api/v1/tv/994") ? { name: "Long", numberOfSeasons: 8 } : {}));
+    const waiting = { id: "os-80", title: "Long", kind: "series", status: "pending", seasons: [3], year: 2020, tmdbId: 994 };
+    expect(await overseerrFillDetails([waiting] as never)).toEqual([{ ...waiting, seasonCount: 8 }]);
   });
 });
