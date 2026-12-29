@@ -72,8 +72,9 @@ export async function followedShows(
     let next: Keys = { ...held, tmdbId, at: now };
     if (tmdbId) {
       try {
+        // An answer replaces both keys: one it no longer gives is gone. A failed read keeps them.
         const found = await mediaKeys(tmdbId);
-        next = { ...next, plex: found.plex ?? held?.plex, jellyfin: found.jellyfin ?? held?.jellyfin };
+        next = { ...next, plex: found.plex, jellyfin: found.jellyfin };
       } catch (e) {
         signal.throwIfAborted();
         console.warn(`[background] "requests": followed series ${tvdbId} not found: ${errorText(e)}`);

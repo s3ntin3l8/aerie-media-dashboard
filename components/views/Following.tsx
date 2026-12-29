@@ -62,7 +62,7 @@ export function Following({ items }: { items: FollowedItem[] | null }) {
                   <strong>{name}</strong>
                   {item.year ? <span>{item.year}</span> : null}
                 </Link>
-                <button type="button" className="btn btn-tonal" disabled={busy !== null} aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
+                <button type="button" className="btn btn-tonal" aria-busy={busy === item.tvdbId} aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
                   Stop
                 </button>
               </li>

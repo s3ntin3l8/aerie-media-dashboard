@@ -811,6 +811,31 @@ describe("followed series", () => {
     expect(await follows()).toEqual(["cleo", "unseen"]);
   });
 
+  it("leaves no count behind for who stopped following", async () => {
+    const counts = async () => (await db.select().from(schema.backgroundState)).map((r) => r.key).filter((k) => /:(lost|gone):/.test(k));
+    await follow("milo");
+    await follow("cleo");
+    await after(1);
+    expect(await counts()).toEqual(["requests:lost:milo"]);
+    await db.delete(schema.seriesFollows).where(eq(schema.seriesFollows.userId, "milo"));
+    await after(1);
+    expect(await counts()).toEqual([]);
+    await follow("milo");
+    await after(1);
+    await db.delete(schema.seriesFollows);
+    await after(1);
+    expect(await counts()).toEqual([]);
+  });
+
+  it("takes the keys Overseerr gives now, also when one is gone", async () => {
+    await follow("cleo");
+    await after(1);
+    noKeys.add(2);
+    await after(6 * 60);
+    const [row] = await db.select().from(schema.backgroundState).where(eq(schema.backgroundState.key, "requests:f:70002"));
+    expect(row.value).not.toHaveProperty("plex");
+  });
+
   it("ends when the series left the library, never for a failed or empty read", async () => {
     await follow("cleo");
     down.add("sonarr");

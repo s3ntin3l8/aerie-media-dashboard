@@ -36,13 +36,15 @@ async function lostAccess(state: State, follows: Follow[]): Promise<void> {
   // Unknown groups are "not seen yet", not "may not".
   const unseen = new Set(rows.filter((r) => r.role !== "admin" && r.groups == null).map((r) => r.id));
   const known = await state.entries<number>("lost:");
-  for (const userId of new Set(follows.map((f) => f.userId))) {
+  const followers = new Set(follows.map((f) => f.userId));
+  for (const userId of followers) {
     const user = viewers.get(userId);
     const key = `lost:${userId}`;
     if (user && !unseen.has(userId) && !atLeast(user.levels, "library", "read")) {
       if (await seen(state, key, known)) await removeFollowsOfUser(userId);
     } else if (known.has(key)) await state.delete(key);
   }
+  for (const key of known.keys()) if (!followers.has(key.slice(5))) await state.delete(key);
 }
 
 async function leftLibrary(state: State, follows: Follow[], now: number): Promise<void> {
@@ -68,7 +70,11 @@ async function leftLibrary(state: State, follows: Follow[], now: number): Promis
 export async function pruneFollows(state: State, signal: AbortSignal): Promise<void> {
   try {
     const follows = await allFollows();
-    if (follows.length === 0) return;
+    if (follows.length === 0) {
+      // A count left over would end a later follow a check too early.
+      for (const prefix of ["lost:", "gone:"]) for (const key of (await state.entries(prefix)).keys()) await state.delete(key);
+      return;
+    }
     for (const step of [() => lostAccess(state, follows), () => leftLibrary(state, follows, Date.now())]) {
       try {
         await step();
