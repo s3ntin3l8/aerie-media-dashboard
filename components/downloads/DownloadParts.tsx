@@ -82,7 +82,8 @@ export function DownloadRow({ item, phone, actions, menu }: { item: DownloadItem
           <Details item={item} />
         </div>
       </div>
-      <p className="aerie-dl-quality">{quality}</p>
+      {/* Empty on a desktop it still holds its column. */}
+      {(quality || !phone) && <p className="aerie-dl-quality">{quality}</p>}
       <div className="aerie-dl-progress">
         <div role="progressbar" aria-label={`${item.title} progress`} aria-valuenow={item.pct} aria-valuemin={0} aria-valuemax={100}>
           <ProgressBar pct={item.pct} color={item.state === "downloading" || item.state === "importing" ? "var(--primary)" : "var(--on-surface-variant)"} h={6} />

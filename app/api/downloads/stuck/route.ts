@@ -15,6 +15,8 @@ export async function GET() {
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
   const user = await getSessionUser();
   if (!atLeast(user.levels, "downloads", "read")) return reply({ error: "forbidden" }, 403);
+  // The whole read, history included: it is shared with the Downloads page's for 3 s,
+  // so a count-only read would fetch the queues a second time while that page is open.
   const { items } = await getDownloads();
   return reply({ stuck: items.filter((i) => i.state === "attention").length });
 }

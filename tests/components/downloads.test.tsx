@@ -86,6 +86,8 @@ beforeEach(() => {
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();
+  // Back to the document's own `hidden`.
+  delete (document as { hidden?: boolean }).hidden;
 });
 
 describe("the headline", () => {
@@ -159,6 +161,17 @@ describe("the two sections", () => {
     const { container } = await draw(queue([film]));
     expect(container.querySelector(".aerie-dl")).not.toHaveAttribute("data-phone");
     expect(screen.getByText("Progress")).toBeInTheDocument();
+  });
+});
+
+describe("a download without a quality", () => {
+  it("keeps the column on a desktop and leaves it out on a phone", () => {
+    const bare = { ...film, quality: undefined };
+    const desktop = render(<ul><DownloadRow item={bare} phone={false} /></ul>);
+    expect(desktop.container.querySelector(".aerie-dl-quality")).toBeEmptyDOMElement();
+    desktop.unmount();
+    const { container } = render(<ul><DownloadRow item={bare} phone /></ul>);
+    expect(container.querySelector(".aerie-dl-quality")).toBeNull();
   });
 });
 
