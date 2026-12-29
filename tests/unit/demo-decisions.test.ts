@@ -7,6 +7,7 @@ import { createClient } from "@libsql/client";
 import { createDemoDecisions } from "../../scripts/demo/decisions.mjs";
 import { createRequesting } from "../../scripts/demo/requesting.mjs";
 import { REQUESTS } from "../../scripts/demo/catalog.mjs";
+import { myRequestList } from "@/lib/media/requestStatus";
 
 describe("createDemoDecisions", () => {
   it("stores a reason for the declined requests of the admin and the friend, once", async () => {
@@ -15,9 +16,16 @@ describe("createDemoDecisions", () => {
     const client = createClient({ url: databaseUrl });
     try {
       await client.execute("CREATE TABLE request_decisions (request_id integer PRIMARY KEY, decision text, reason text, by_user_id text, at integer)");
-      await createDemoDecisions({ databaseUrl });
-      await createDemoDecisions({ databaseUrl });
-      const { rows } = await client.execute("SELECT request_id, decision FROM request_decisions ORDER BY request_id");
+      const now = Date.parse("2026-10-15T10:00:00Z");
+      await createDemoDecisions({ databaseUrl, now });
+      await createDemoDecisions({ databaseUrl, now });
+      const { rows } = await client.execute("SELECT request_id, decision, reason, at FROM request_decisions ORDER BY request_id");
+      // Recent enough on the demo's clock for the person who asked to still see them.
+      const declined = rows.map((r) => ({ id: `os-${r.request_id}`, title: "x", kind: "movie" as const, year: 2025, status: "declined" as const, user: "1", requested: "" }));
+      const decisions = new Map(rows.map((r) => [Number(r.request_id), { decision: "declined" as const, reason: String(r.reason), at: new Date(Number(r.at) * 1000) }]));
+      const shown = myRequestList(declined, { movies: null, series: null, downloads: null }, decisions, now);
+      expect(shown.map((r) => r.id).sort()).toEqual(["os-29", "os-42"]);
+      expect(shown.every((r) => r.reason)).toBe(true);
       expect(rows.map((r) => [r.request_id, r.decision])).toEqual([[29, "declined"], [42, "declined"]]);
       for (const row of rows) expect(REQUESTS.find((r) => r.id === row.request_id)?.status).toBe(3);
     } finally {

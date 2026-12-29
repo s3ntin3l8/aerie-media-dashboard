@@ -58,7 +58,8 @@ export async function expectedSize(request: { kind: MediaKind; tmdbId?: number; 
   if (!request.tmdbId || !request.seasons?.length) return undefined;
   const perEpisode = await episodeSize();
   if (!perEpisode) return undefined;
-  const { seasons } = await overseerrTitle(request.tmdbId, "series");
+  // The inbox polls; the episode counts hardly ever change.
+  const seasons = await cached(`requests:seasons:${request.tmdbId}`, TTL_MS, async () => (await overseerrTitle(request.tmdbId!, "series")).seasons);
   const wanted = seasons.filter((s) => request.seasons!.includes(s.seasonNumber));
   // A season without an episode count would make the size too small.
   if (wanted.length !== request.seasons.length || wanted.some((s) => !s.episodeCount)) return undefined;

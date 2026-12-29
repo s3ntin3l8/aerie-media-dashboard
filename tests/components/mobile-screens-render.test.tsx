@@ -4,7 +4,7 @@ import React from "react";
 import { levelsFor } from "../levels";
 
 // Smoke: render every mobile screen with a realistic snapshot so their composition runs
-// (the real useVisibleServices / useRequestReview / useStreamProgress hooks run against the
+// (the real useVisibleServices / useDashboard / useStreamProgress hooks run against the
 // mocked providers). Catches mobile render/prop regressions.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));

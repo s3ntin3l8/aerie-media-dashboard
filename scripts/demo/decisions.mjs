@@ -3,7 +3,7 @@
  * page. Aerie keeps this itself (Overseerr has no reason), so it goes into the scratch database.
  */
 import { createClient } from "@libsql/client";
-import { ADMIN } from "./catalog.mjs";
+import { ADMIN, REQUESTS } from "./catalog.mjs";
 
 /** By request id, see REQUESTS in ./catalog.mjs: the admin's Paper Harbour and the friend's Glasswing. */
 const REASONS = {
@@ -11,14 +11,19 @@ const REASONS = {
   42: "We had it once and nobody finished it. Tell me if you really want to.",
 };
 
-/** The database must already be migrated, which it is once the admin exists. */
-export async function createDemoDecisions({ databaseUrl }) {
+/**
+ * The database must already be migrated, which it is once the admin exists. `now` is the demo's
+ * clock: a declined request is only shown for a while after it was decided.
+ */
+export async function createDemoDecisions({ databaseUrl, now = Date.now() }) {
+  /** Decided half way between asking and now. */
+  const decidedAt = (id) => Math.floor(now / 1000 - (REQUESTS.find((r) => r.id === id).ageHours * 3600) / 2);
   const client = createClient({ url: databaseUrl });
   try {
     await client.batch(
       Object.entries(REASONS).map(([id, reason]) => ({
         sql: "INSERT OR IGNORE INTO request_decisions (request_id, decision, reason, by_user_id, at) VALUES (?, 'declined', ?, ?, ?)",
-        args: [Number(id), reason, ADMIN.email, 1_750_000_000],
+        args: [Number(id), reason, ADMIN.email, decidedAt(Number(id))],
       })),
       "write",
     );
