@@ -1,9 +1,12 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
-import { tautulliStreamHistory } from "@/lib/integrations/clients";
+import { tautulliStreamHistory, tautulliUsers } from "@/lib/integrations/clients";
+import { getMembers } from "@/lib/integrations/registry";
+import { ownHistory } from "@/lib/data/streamOwners";
 import { atLeast } from "@/lib/auth/sections";
 import { basicHistoryItem } from "@/lib/data/scrub";
+import type { StreamHistoryItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
@@ -14,11 +17,21 @@ export async function GET() {
   if (!session?.user) return new NextResponse("Unauthorized", { status: 401 });
   const user = await getSessionUser();
 
-  // Everybody's history: only Who's watching shows it, and that needs `streams` read.
-  if (!atLeast(user.levels, "streams", "read")) return new NextResponse("Forbidden", { status: 403 });
-
-  let history = await tautulliStreamHistory();
+  // Everybody's history needs `streams` read; without it a person gets their own entries only.
+  let history: StreamHistoryItem[];
+  if (atLeast(user.levels, "streams", "read")) {
+    history = await tautulliStreamHistory();
+  } else {
+    const [all, members, plexUsers] = await Promise.all([
+      tautulliStreamHistory().catch(() => []),
+      getMembers(),
+      tautulliUsers().catch(() => null),
+    ]);
+    history = await ownHistory(all, user.id, members, plexUsers);
+  }
   if (!atLeast(user.levels, "system", "write")) history = history.map(basicHistoryItem);
+  // The upstream account id is for admins only (basicHistoryItem drops it too).
+  if (user.role !== "admin") history = history.map(({ userId: _userId, ...h }) => h);
 
   return NextResponse.json({ history }, { headers: { "Cache-Control": "no-store" } });
 }
