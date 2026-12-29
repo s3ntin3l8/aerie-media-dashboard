@@ -39,6 +39,7 @@
 .disc-state { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
 .disc-state--ready { color: var(--originator-own); }
 .disc-state--way { color: var(--primary); }
+.disc-state--plain { color: var(--on-surface); }
 /* Amber text alone is too faint on the light theme. */
 .disc-state--waiting { color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
 .disc-row .disc-name { margin-top: 10px; }

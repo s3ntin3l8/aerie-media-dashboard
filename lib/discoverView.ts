@@ -3,7 +3,7 @@
 // ============================================================
 import { dayOf, formatDay, DAY_MS } from "@/lib/days";
 import type { NewHereItem } from "@/lib/data/newHere";
-import type { DiscoverItem, MediaKind, MediaRequest, RequestStatus, UpcomingItem } from "@/lib/types";
+import type { DiscoverItem, MediaKind, RequestStatus, UpcomingItem } from "@/lib/types";
 
 export const titleKey = (item: Pick<DiscoverItem, "id" | "kind">) => `${item.kind}:${item.id}`;
 
@@ -21,39 +21,6 @@ export function titleState(item: DiscoverItem, sent?: RequestStatus): TitleState
   if (state === "available") return { kind: "library", text: "In the library" };
   if (state === "pending" || state === "approved" || state === "processing") return { kind: "way", text: "On its way" };
   return { kind: "requestable", text: "Request" };
-}
-
-export const REQUESTS_SHOWN = 3;
-
-/** This person's requests, most recently changed first. */
-export function ownRequests(requests: MediaRequest[], userId: string): MediaRequest[] {
-  return requests
-    .filter((r) => r.portalUser === userId)
-    .sort((a, b) => Date.parse(b.modified ?? "") - Date.parse(a.modified ?? "") || 0)
-    .slice(0, REQUESTS_SHOWN);
-}
-
-export function requestState(r: MediaRequest): { text: string; tone: "ready" | "way" | "waiting" | "off" } {
-  if (r.partial) return { text: partialText(r), tone: "way" };
-  switch (r.status) {
-    case "available":
-      return { text: "Ready to watch", tone: "ready" };
-    case "approved":
-    case "processing":
-      return { text: "On its way", tone: "way" };
-    case "pending":
-      return { text: "Waiting for approval", tone: "waiting" };
-    case "declined":
-      return { text: "Declined", tone: "off" };
-    default:
-      return { text: "Could not be added", tone: "off" };
-  }
-}
-
-export function requestSubtitle(r: MediaRequest): string {
-  if (r.kind !== "series") return r.year ? `Movie, ${r.year}` : "Movie";
-  if (!r.seasons?.length) return "Series";
-  return r.seasons.length === 1 ? `Season ${r.seasons[0]}` : `Seasons ${r.seasons.join(", ")}`;
 }
 
 export const POPULAR_SHOWN = 12;

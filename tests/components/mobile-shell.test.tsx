@@ -28,7 +28,6 @@ const snap = vi.hoisted(() => ({
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
 vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => <div data-testid="m-streams" /> }));
-vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="m-requests" /> }));
 vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
@@ -109,7 +108,7 @@ describe("shell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "aerie-content");
   });
 
-  it.each([["/streams", "m-streams"], ["/requests", "m-requests"], ["/status", "m-services"], ["/services", "m-services"]])(
+  it.each([["/streams", "m-streams"], ["/status", "m-services"], ["/services", "m-services"]])(
     "keeps the phone screen for %s",
     (path, id) => {
       nav.path = path;
@@ -124,10 +123,10 @@ describe("shell", () => {
     expect(screen.getByTestId("page")).toBeInTheDocument();
   });
 
-  it("shows no phone screen for Requests to someone without any level", () => {
-    nav.path = "/requests";
+  it("shows no phone screen for Streams to someone without any level", () => {
+    nav.path = "/streams";
     shell({ phone: true, levels: NO_LEVELS, role: "user" });
-    expect(screen.queryByTestId("m-requests")).toBeNull();
+    expect(screen.queryByTestId("m-streams")).toBeNull();
     expect(screen.getByTestId("page")).toBeInTheDocument();
   });
 

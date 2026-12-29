@@ -40,10 +40,10 @@ describe("RequestModal — opt-in Edit/Cancel", () => {
     expect(onCancel).toHaveBeenCalled();
   });
 
-  it("hides Edit (not Cancel) once the request is approved", () => {
+  it("hides Edit and Cancel once the request is approved, without `library` write", () => {
     render(<RequestModal open mode="detail" request={request({ status: "approved" })} onClose={noop} onSubmit={noop} onAct={noop} onEdit={vi.fn()} onCancel={vi.fn()} />);
     expect(screen.queryByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
-    expect(screen.getByRole("button", { name: /Cancel request/ })).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Cancel request/ })).not.toBeInTheDocument();
   });
 
   it("shows neither for a non-owner member", () => {

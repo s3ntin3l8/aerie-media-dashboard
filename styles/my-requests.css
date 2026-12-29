@@ -1,0 +1,44 @@
+/* ============================================================
+   AERIE — your requests (components/views/requests/)
+   Desktop first; the phone layout is at the end. 768px matches
+   the shell's breakpoint.
+   ============================================================ */
+.myreq { flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); }
+.myreq-page { max-width: 1440px; margin: 0 auto; padding: 40px 40px 56px; display: flex; flex-direction: column; gap: 40px; }
+.myreq ul { list-style: none; margin: 0; padding: 0; }
+.myreq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 24px; }
+.myreq-head h1 { margin: 0 auto 0 0; font-family: var(--font-headline); font-size: clamp(30px, 4.4vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); }
+.myreq-head p { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.myreq .btn, .myreq-actions a.btn { min-height: 44px; }
+.myreq-note { margin: 0; font-size: 15px; color: var(--on-surface-variant); }
+.myreq-group h2 { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--outline-variant); font-family: var(--font-headline); font-size: 24px; font-weight: 800; color: var(--on-surface); }
+.myreq-row { display: flex; align-items: center; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--outline-variant); }
+.myreq-row .disc-cover { width: 84px; flex-shrink: 0; }
+.myreq-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 6px; }
+.myreq-body h3 { margin: 0; font-family: var(--font-headline); font-size: 20px; font-weight: 800; color: var(--on-surface); overflow-wrap: anywhere; }
+.myreq-body h3 span { font-family: var(--font-body); font-size: 14px; font-weight: 400; color: var(--on-surface-variant); }
+.myreq-body .disc-state { font-size: 15px; }
+.myreq-body p { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+.myreq-body .disc-progress { max-width: 560px; }
+.myreq ul.myreq-seasons { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--on-surface-variant); }
+.myreq-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.myreq-actions:empty { display: none; }
+
+@media (max-width: 768px) {
+  /* The phone's page area scrolls itself. */
+  .myreq { overflow-y: visible; flex: none; }
+  .myreq-page { padding: 16px 18px 24px; gap: 20px; }
+  .myreq-head { flex-direction: column; align-items: flex-start; gap: 8px; }
+  .myreq-head h1 { margin: 0; }
+  /* The main action stays within thumb reach. */
+  .myreq .myreq-ask { position: fixed; right: 18px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; border-radius: 9999px; box-shadow: var(--shadow-lg); }
+  .myreq-page { padding-bottom: 80px; }
+  /* The list runs through without headings; screen readers keep them. */
+  .myreq-group h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .myreq-group + .myreq-group { margin-top: -20px; }
+  .myreq-row { display: grid; grid-template-columns: 72px minmax(0, 1fr); gap: 10px 14px; padding: 14px 0; }
+  .myreq-row .disc-cover { width: 72px; align-self: start; }
+  .myreq-body h3 { font-size: 17px; }
+  .myreq-body h3 span { display: block; }
+  .myreq-actions { grid-column: 2; justify-content: flex-start; }
+}

@@ -1,7 +1,9 @@
 import { guardPage } from "@/lib/auth/pageGuard";
-import { Requests } from "@/components/views/Requests";
+import { RequestsScreen } from "@/components/views/requests/RequestsScreen";
+import "@/styles/discover.css";
+import "@/styles/my-requests.css";
 
-export default async function RequestsPage() {
+export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   await guardPage("requests", "read");
-  return <Requests />;
+  return <RequestsScreen yours={(await searchParams).view === "yours"} />;
 }

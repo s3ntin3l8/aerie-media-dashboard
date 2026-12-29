@@ -34,9 +34,12 @@ function RequestCard({
   const { users } = useData();
   const u = users.find((x) => x.id === r.portalUser);
   const isOwner = r.portalUser === portalUserId;
-  // Changing someone else's request stays admin-only.
-  const canCancel = (isAdmin || isOwner) && (r.status === "pending" || r.status === "approved");
-  const canEdit = (isAdmin || isOwner) && r.status === "pending";
+  const { levels } = usePortal();
+  const mayRequest = atLeast(levels, "requests", "write");
+  // Changing someone else's request stays admin-only. An approved request's download goes on,
+  // so only `library` write may still delete it.
+  const canCancel = mayRequest && (isAdmin || isOwner) && (r.status === "pending" || (r.status === "approved" && atLeast(levels, "library", "write")));
+  const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending";
   return (
     <div
       className="req-card"

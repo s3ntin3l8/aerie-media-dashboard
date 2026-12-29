@@ -1,0 +1,69 @@
+"use client";
+import React from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/primitives";
+import { MediaLinks } from "@/components/modals/MediaLinks";
+import { useData } from "@/components/portal/DataProvider";
+import { Cover } from "@/components/views/discover/Cover";
+import { RequestStanding } from "@/components/views/requests/RequestStanding";
+import { linkCtxFromServices, mediaLinks } from "@/lib/media/links";
+import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
+
+/** `write` is `requests` write: the server refuses the actions without it. */
+export function RequestRow({ request: r, write, onChange, onCancel, onAskAgain }: {
+  request: MyRequest;
+  write: boolean;
+  onChange: (r: MyRequest) => void;
+  onCancel: (r: MyRequest) => void;
+  onAskAgain: (r: MyRequest) => void;
+}) {
+  const { services } = useData();
+  const router = useRouter();
+  const watch =
+    r.state === "ready" || r.state === "partial"
+      ? mediaLinks(
+          { kind: r.kind, state: "available", tmdbId: r.tmdbId, plexUrl: r.plexUrl, jellyfinItemId: r.jellyfinItemId },
+          linkCtxFromServices(services),
+        ).filter((l) => l.role === "watch")
+      : [];
+  return (
+    <li className="myreq-row">
+      <Cover art={r.art} kind={r.kind} />
+      <div className="myreq-body">
+        <h3>
+          {r.title} <span>{requestKindText(r)}</span>
+        </h3>
+        <RequestStanding request={r} />
+        {r.state === "waiting" && r.asked && <p>You asked on {r.asked}.</p>}
+        {r.reason && <p>“{r.reason}”</p>}
+        {r.state !== "ready" && r.seasonDetails && (
+          <ul className="myreq-seasons" aria-label={`Seasons of ${r.title}`}>
+            {r.seasonDetails.map((s) => (
+              <li key={s.season}>
+                Season {s.season}: {s.have} of {s.total}
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+      <div className="myreq-actions">
+        <MediaLinks links={watch} onOpenService={(svc, at) => router.push(at ? `/s/${svc}?at=${encodeURIComponent(at)}` : `/s/${svc}`)} />
+        {write && r.state === "waiting" && (
+          <>
+            <button type="button" className="btn btn-secondary" onClick={() => onChange(r)}>
+              <Icon name="edit" size={15} /> Change
+            </button>
+            <button type="button" className="btn btn-secondary" onClick={() => onCancel(r)}>
+              Cancel request
+            </button>
+          </>
+        )}
+        {write && r.state === "declined" && r.tmdbId != null && (
+          <button type="button" className="btn btn-secondary" onClick={() => onAskAgain(r)}>
+            Ask again
+          </button>
+        )}
+      </div>
+    </li>
+  );
+}

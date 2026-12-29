@@ -601,8 +601,9 @@ export function RequestModal({
   if ((review || detail) && request && (onEdit || onCancel) && !decision) {
     const isOwner = request.portalUser === user.id;
     const admin = role === "admin";
-    const canEditReq = (admin || isOwner) && request.status === "pending";
-    const canCancelReq = (admin || isOwner) && (request.status === "pending" || request.status === "approved");
+    const canEditReq = mayRequest && (admin || isOwner) && request.status === "pending";
+    // An approved request's download goes on, so only `library` write may still delete it.
+    const canCancelReq = mayRequest && (admin || isOwner) && (request.status === "pending" || (request.status === "approved" && atLeast(levels, "library", "write")));
     if ((onEdit && canEditReq) || (onCancel && canCancelReq)) {
       footer = (
         <>
