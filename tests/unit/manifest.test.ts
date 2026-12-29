@@ -13,7 +13,7 @@ describe("app/manifest.ts", () => {
     expect(m.name).toBe("AERIE — Media Command Center");
     expect(m.short_name).toBe("AERIE");
     expect(m.description).toBeTruthy();
-    expect(m.start_url).toBe("/");
+    expect(m.start_url).toBe("/?launch=home");
     expect(m.display).toBe("standalone");
   });
 

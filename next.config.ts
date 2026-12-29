@@ -9,7 +9,19 @@ const nextConfig: NextConfig = {
   // main's render (#337). Each switch drops one block; the second also turns off Next's upgrade reminders.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The browser must see a new service worker at once.
+  headers: async () => [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }],
 };
+
+/**
+ * Names this build for the service worker's cache (lib/offline/swUrl.ts). Kept in the environment so
+ * that the build's worker processes, which load this file again, agree. Not set in `next dev`, where
+ * stored files would break reloading.
+ */
+function buildConfig(): NextConfig {
+  process.env.AERIE_BUILD_ID ||= Date.now().toString(36);
+  return { ...nextConfig, env: { NEXT_PUBLIC_AERIE_BUILD: process.env.AERIE_BUILD_ID } };
+}
 
 /**
  * The demo's branch preview (`scripts/demo/instance.mjs --preview`) is reached through a proxy under a
@@ -31,5 +43,6 @@ function demoPreview(port: string): NextConfig {
 
 export default function config(phase: string): NextConfig {
   const port = process.env.AERIE_DEMO_PREVIEW;
-  return phase === PHASE_DEVELOPMENT_SERVER && port ? demoPreview(port) : nextConfig;
+  if (phase !== PHASE_DEVELOPMENT_SERVER) return buildConfig();
+  return port ? demoPreview(port) : nextConfig;
 }

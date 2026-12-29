@@ -232,6 +232,11 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
   levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
   opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.
+- Without a connection: `public/sw.js` stores only build assets, icons and `public/offline.html` (never `/api/*`,
+  pages or RSC; nothing in `next dev`). The last known state is one localStorage entry (`lib/offline/store.ts`,
+  repeated in `offline.html`, whose inline script is allowed by hash in `lib/offline/offlinePage.ts`). Anything
+  personal you keep in the browser needs an `aerie.` key, so sign-out deletes it. A button that changes something
+  and has none of the classes in `lib/offline/guard.ts` needs `data-changes`.
 - `app/api/artwork/route.ts` — server-side cover-art proxy; resolves upstream image URLs with
   stored credentials (never exposed to the client) and streams bytes back. Used by `PosterTile`.
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,
