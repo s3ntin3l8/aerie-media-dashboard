@@ -10,6 +10,7 @@ import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry
 import { arrHistory, arrPoster } from "@/lib/integrations/clients/arr";
 import { arrQueueAll, type ArrQueueEntry } from "@/lib/integrations/clients/arrQueueFull";
 import { fmtPercent } from "@/lib/format";
+import { readClients, withClient } from "@/lib/media/downloadClients";
 import type { DownloadItem, DownloadSource, DownloadState, Downloads } from "@/lib/media/downloadTypes";
 
 type ArrId = "sonarr" | "radarr";
@@ -40,6 +41,7 @@ export function getDownloads(): Promise<Downloads> {
 
 async function readDownloads(): Promise<Downloads> {
   const configs = await getServiceConfigs();
+  const clients = readClients();
   const reads = await Promise.all(
     SERVICES.map(async (id) => {
       const config = configs.find((c) => c.id === id);
@@ -50,8 +52,9 @@ async function readDownloads(): Promise<Downloads> {
     }),
   );
   const configured = reads.filter((r) => r !== null);
+  const index = await clients;
   return {
-    items: configured.flatMap((r) => r.items),
+    items: configured.flatMap((r) => r.items).map((item) => withClient(item, index.find(item))),
     sources: configured.map((r) => r.source),
     importedToday: configured.reduce((sum, r) => sum + r.imported, 0),
   };

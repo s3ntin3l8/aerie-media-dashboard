@@ -7,6 +7,19 @@
 /** `attention`: stuck or failed, `problem` says why. */
 export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "importing" | "attention";
 
+/** The download in its download client. The browser of a non-admin gets no `itemId`. */
+export interface DownloadClientItem {
+  /** "nzbget" or "qbittorrent"; its alias (lib/sourceAlias.ts) for someone who may not see that service. */
+  serviceId?: string;
+  /** The torrent hash or NZBID. */
+  itemId?: string;
+  /** bytes per second */
+  speedBps?: number;
+  paused: boolean;
+  /** Pausing or resuming it would do something. */
+  pausable: boolean;
+}
+
 /** One download, however many queue records Radarr or Sonarr has for it (a season pack has one per episode). */
 export interface DownloadItem {
   /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id and for non-admins. */
@@ -30,6 +43,8 @@ export interface DownloadItem {
   art?: string;
   quality?: string;
   clientName?: string;
+  /** Only when a download client has it. */
+  client?: DownloadClientItem;
   indexer?: string;
   protocol?: string;
   /** 0 to 100 */

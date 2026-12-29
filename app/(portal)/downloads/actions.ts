@@ -8,6 +8,8 @@ import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { requireSection } from "@/lib/auth/permissions";
 import { arrQueueGrab, arrQueueRemove, arrSearch, searchCommand } from "@/lib/integrations/clients/arrQueueActions";
 import { logText } from "@/lib/logText";
+import { nzbgetSetPaused, qbittorrentSetPaused } from "@/lib/integrations/clients/download";
+import { clearClientReads, readClients } from "@/lib/media/downloadClients";
 import { findDownload, isTarget, type FoundDownload } from "@/lib/media/downloadControl";
 import { clearDownloads } from "@/lib/media/downloads";
 import type { DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
@@ -47,6 +49,7 @@ async function withDownload(
     return await fn(found, user);
   } finally {
     clearDownloads();
+    clearClientReads();
     bustTitleOf(found);
   }
 }
@@ -110,5 +113,39 @@ export async function grabNow(target: DownloadTarget): Promise<DownloadResult> {
       return failure(user, e, "It couldn’t be started.");
     }
     return { ok: true, message: "Starting it now." };
+  });
+}
+
+export async function pauseDownload(target: DownloadTarget): Promise<DownloadResult> {
+  return setPaused(target, true);
+}
+
+export async function resumeDownload(target: DownloadTarget): Promise<DownloadResult> {
+  return setPaused(target, false);
+}
+
+/**
+ * Only the download client can pause. Its item is looked up now, from the download id the queue
+ * has (a season pack's records share one, so it is paused once).
+ */
+async function setPaused(target: DownloadTarget, paused: boolean): Promise<DownloadResult> {
+  return withDownload(target, async (found, user) => {
+    const message = paused ? "It couldn’t be paused." : "It couldn’t be resumed.";
+    clearClientReads();
+    const clients = await readClients();
+    const item = clients.find(found.item);
+    if (!item) {
+      return { ok: false, message: clients.missing ? `${message} The download client didn’t answer.` : `${message} It isn’t in a download client any more.` };
+    }
+    if (!item.pausable) return { ok: false, message };
+    const action = paused ? "Pause download" : "Resume download";
+    try {
+      await runOperation({ ...operation(action, found), serviceId: item.serviceId }, () =>
+        item.serviceId === "nzbget" ? nzbgetSetPaused(Number(item.itemId), paused) : qbittorrentSetPaused(item.itemId, paused),
+      );
+    } catch (e) {
+      return failure(user, e, message);
+    }
+    return { ok: true, message: paused ? "Paused." : "Resumed." };
   });
 }

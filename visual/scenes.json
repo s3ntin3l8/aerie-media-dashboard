@@ -59,8 +59,7 @@
       "name": "downloads",
       "path": "/downloads",
       "tags": ["check", "audit"],
-      "settle": "text=Winter Signal",
-      "mask": ["[data-eta]"]
+      "settle": "text=Winter Signal"
     },
     {
       "name": "downloads-remove",

@@ -7,6 +7,8 @@ export interface MenuEntry {
   label: string;
   icon: string;
   onSelect: () => void;
+  /** It changes something right away: off while Aerie is unreachable (lib/offline/guard.ts). */
+  changes?: boolean;
 }
 
 export function RowMenu({ name, entries, disabled }: { name: string; entries: MenuEntry[]; disabled?: boolean }) {
@@ -45,6 +47,7 @@ export function RowMenu({ name, entries, disabled }: { name: string; entries: Me
             <li key={entry.label}>
               <button
                 type="button"
+                data-changes={entry.changes || undefined}
                 onClick={() => {
                   setOpen(false);
                   // Focus returns here when a dialog opened by the entry closes.
