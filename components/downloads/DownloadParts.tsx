@@ -14,6 +14,8 @@ export interface DownloadSlots {
   actions?: React.ReactNode;
   /** phone only */
   menu?: React.ReactNode;
+  /** something is being done to it */
+  busy?: boolean;
 }
 
 const poster = (item: DownloadItem, w: number) => (
@@ -43,9 +45,9 @@ function Details({ item }: { item: DownloadItem }) {
   );
 }
 
-export function StuckCard({ item, phone, actions, menu }: { item: DownloadItem; phone: boolean } & DownloadSlots) {
+export function StuckCard({ item, phone, actions, menu, busy }: { item: DownloadItem; phone: boolean } & DownloadSlots) {
   return (
-    <li className="aerie-dl-stuck">
+    <li className="aerie-dl-stuck" aria-busy={busy || undefined}>
       {poster(item, 56)}
       <div className="aerie-dl-text">
         <h3>
@@ -68,10 +70,10 @@ export function StuckCard({ item, phone, actions, menu }: { item: DownloadItem; 
   );
 }
 
-export function DownloadRow({ item, phone, actions, menu }: { item: DownloadItem; phone: boolean } & DownloadSlots) {
+export function DownloadRow({ item, phone, actions, menu, busy }: { item: DownloadItem; phone: boolean } & DownloadSlots) {
   const quality = item.quality && (phone ? shortQuality(item.quality) : item.quality);
   return (
-    <li className="aerie-dl-row" data-state={item.state}>
+    <li className="aerie-dl-row" data-state={item.state} aria-busy={busy || undefined}>
       <div className="aerie-dl-title">
         {poster(item, phone ? 64 : 48)}
         <div className="aerie-dl-text">

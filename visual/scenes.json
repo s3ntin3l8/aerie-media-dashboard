@@ -52,6 +52,16 @@
       "mask": ["[data-eta]"]
     },
     {
+      "name": "downloads-remove",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Remove Winter Signal 2019\"]" },
+        { "waitFor": "role=dialog[name=\"Remove Winter Signal?\"]" }
+      ]
+    },
+    {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],

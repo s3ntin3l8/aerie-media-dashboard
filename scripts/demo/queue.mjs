@@ -13,3 +13,31 @@ export const HALTED_QUEUE = {
     { ...torrent, title: "Fourth.Ferry.2022.2160p.BluRay.x265-DEMO", tmdbId: 9103, size: 21.3 * GiB, done: 0.47, status: "paused" },
   ],
 };
+
+/**
+ * The changes the demo takes: removing queue records, starting a delayed one and
+ * search commands. Removed records stay gone for as long as the demo runs.
+ */
+export function createQueueControl() {
+  const removed = { sonarr: new Set(), radarr: new Set() };
+  return {
+    /** The answer to a queue change; undefined for any other request. */
+    async handle(req, svc, path) {
+      if (req.method === "DELETE" && path === "api/v3/queue/bulk") {
+        let raw = "";
+        for await (const chunk of req) raw += chunk;
+        for (const id of JSON.parse(raw || "{}").ids ?? []) removed[svc].add(id);
+        return {};
+      }
+      if (req.method === "POST" && /^api\/v3\/queue\/grab\/\d+$/.test(path)) return {};
+      if (req.method === "POST" && path === "api/v3/command") return { id: 1, status: "queued" };
+      return undefined;
+    },
+    /** The queue answer without what was removed. */
+    apply(svc, path, data) {
+      if (path !== "api/v3/queue" || !removed[svc].size) return data;
+      const records = data.records.filter((r) => !removed[svc].has(r.id));
+      return { ...data, records, totalRecords: records.length };
+    },
+  };
+}

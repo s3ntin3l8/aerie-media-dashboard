@@ -84,7 +84,7 @@ async function importsToday(id: ArrId): Promise<number> {
   }
 }
 
-function toItems(serviceId: ArrId, records: ArrQueueEntry[]): DownloadItem[] {
+export function toItems(serviceId: ArrId, records: ArrQueueEntry[]): DownloadItem[] {
   const groups = new Map<string, ArrQueueEntry[]>();
   for (const r of records) {
     const key = `${serviceId}:${r.downloadId || `q${r.id}`}`;
@@ -127,6 +127,7 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
     etaSec: Number.isNaN(done) ? undefined : Math.max(0, Math.round((done - Date.now()) / 1000)),
     state,
     problem: state === "attention" ? problemOf(lead) : undefined,
+    ...(state === "attention" && stalledOrFailed(lead) ? { retryable: true } : {}),
   };
 }
 
@@ -147,6 +148,13 @@ function stateOf(r: ArrQueueEntry): DownloadState {
   if (r.status === "paused") return "paused";
   if (r.status === "queued") return "queued";
   return "downloading";
+}
+
+/** Stuck while fetching, or failed: another release can help. One that is only waiting to be added can't. */
+function stalledOrFailed(r: ArrQueueEntry): boolean {
+  const tracked = r.trackedDownloadState ?? "";
+  if (tracked === "failed" || tracked === "failedPending" || r.status === "failed") return true;
+  return r.status !== "completed" && !IMPORTING_STATES.includes(tracked) && !ATTENTION_STATES.includes(tracked);
 }
 
 /** The first status message; a title alone is usually just the file's name. Links are cut out. */
