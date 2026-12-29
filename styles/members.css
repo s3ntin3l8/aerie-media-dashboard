@@ -1,0 +1,20 @@
+/* AERIE — Admin · Members */
+.member-page { display: flex; flex-direction: column; gap: 14px; min-width: 0; font-size: 13px; color: var(--on-surface); }
+.member-page p { margin: 0; }
+.member-cards { display: flex; flex-direction: column; gap: 12px; }
+.member-card { padding: 15px; border: 1px solid var(--outline-variant); border-radius: 18px; background: var(--surface-container-lowest); }
+.member-table td { vertical-align: top; }
+.member-table td.member-who { min-width: 230px; }
+.member-table td.member-limits { min-width: 260px; }
+.member-seg { width: 100%; }
+.member-table .member-seg { min-width: 180px; max-width: 250px; }
+.member-seg .perm-opt span { line-height: 1.3; padding: 4px 8px; }
+.member-seg input:disabled, .member-seg input:disabled + span { cursor: default; }
+.member-row { display: flex; align-items: center; gap: 10px; margin-top: 10px; }
+.member-row-label { width: 48px; flex-shrink: 0; font-weight: 600; }
+.member-row .member-seg { flex: 1; min-width: 0; width: auto; }
+.member-row .perm-opt span { min-height: 44px; }
+.member-unlinked { display: flex; align-items: flex-start; gap: 8px; color: var(--amber); }
+.member-error { margin-top: 8px; }
+.member-note { display: flex; align-items: flex-start; gap: 8px; color: var(--on-surface-variant); line-height: 1.5; }
+.member-note button { flex-shrink: 0; }

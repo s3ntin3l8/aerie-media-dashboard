@@ -28,6 +28,8 @@ import {
   overseerrRequests,
   overseerrRequestCounts,
   overseerrUsers,
+  overseerrPermissions,
+  overseerrSetPermissions,
   overseerrIssues,
   overseerrVersion,
   overseerrUserQuota,
@@ -191,6 +193,14 @@ describe("tautulli", () => {
 });
 
 describe("overseerr", () => {
+  it("keeps a user's permissions as written, and refuses to change the owner", async () => {
+    expect(await overseerrPermissions(3)).toBe(32);
+    await overseerrSetPermissions(3, 32 + 512);
+    expect(await overseerrPermissions(3)).toBe(32 + 512);
+    await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
+    expect(await overseerrPermissions(FRIEND.id)).toBe(32);
+  });
+
   it("resolves every request to a catalogue title once enrichment lands", async () => {
     let requests = await overseerrRequests();
     for (let i = 0; i < 50 && requests.some((r) => /^Request \d+$/.test(r.title)); i++) {

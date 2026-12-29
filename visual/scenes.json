@@ -63,6 +63,12 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "members",
+      "path": "/admin?tab=members",
+      "tags": ["check", "audit"],
+      "settle": "text=Approved automatically"
+    },
+    {
       "name": "admin-permissions",
       "path": "/admin?tab=permissions",
       "tags": ["check", "audit"],
