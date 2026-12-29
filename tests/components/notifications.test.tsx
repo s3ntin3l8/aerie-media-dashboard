@@ -189,6 +189,15 @@ describe("the other states", () => {
     expect(await screen.findByText(/Settings app/)).toBeInTheDocument();
   });
 
+  it("can still take off a device that was blocked since", async () => {
+    browser({ permission: "denied" });
+    subscription = makeSubscription();
+    actions.getNotificationStateAction.mockResolvedValue(state([device()]));
+    view();
+    fireEvent.click(await screen.findByRole("button", { name: "Turn off" }));
+    await waitFor(() => expect(actions.removeEndpointAction).toHaveBeenCalledWith("https://push.example.com/a"));
+  });
+
   it("says when the browser can't do it", async () => {
     browser({ push: false });
     view();

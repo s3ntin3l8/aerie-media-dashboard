@@ -15,6 +15,7 @@ import { and, eq, inArray } from "drizzle-orm";
 import { storedViewers } from "@/lib/auth/storedViewer";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { db, schema } from "@/lib/db/client";
+import { env } from "@/lib/env";
 import { mayGetKind, type NotificationKind } from "@/lib/notifications/kinds";
 import { isAppPath } from "@/lib/notifications/path";
 import { sendPush, type PushOutcome, type PushPayload } from "@/lib/notifications/push";
@@ -46,6 +47,8 @@ const clip = (text: string, max: number) => (text.length > max ? `${text.slice(0
 async function deliver(rows: Row[], message: PushPayload): Promise<NotifyResult> {
   const result: NotifyResult = { sent: 0, removed: 0, failed: 0, skipped: 0 };
   if (rows.length === 0) return result;
+  // Off: nothing to sign, so no key pair is made or read.
+  if (env.pushOff) return { ...result, skipped: rows.length };
   const vapid = await vapidKeys();
   const payload = { ...message, title: clip(message.title, 120), body: clip(message.body, 500) };
   const record = async (row: Row, outcome: PushOutcome) => {

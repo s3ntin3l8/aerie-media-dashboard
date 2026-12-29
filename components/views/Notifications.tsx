@@ -184,6 +184,16 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
         </Card>
       )}
 
+      {/* Blocked or unsupported since it was turned on: the device can still be taken off the list. */}
+      {current && !on && browser !== "checking" && (
+        <Card icon="notifications_paused" title="This device is still on your list">
+          <p>Nothing can arrive here at the moment.</p>
+          <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+            Turn off
+          </button>
+        </Card>
+      )}
+
       <p className="aerie-notify-result" role="status" data-tone={result && !result.ok ? "bad" : undefined}>
         {result?.message}
       </p>

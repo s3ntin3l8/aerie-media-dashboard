@@ -73,7 +73,8 @@ export async function sendPush(target: PushTarget, payload: PushPayload, vapid: 
     // Node's network errors can name the host: that is part of the endpoint.
     const code = (e as NodeJS.ErrnoException).code;
     const host = URL.canParse(target.endpoint) ? new URL(target.endpoint).hostname : "";
-    const text = code ?? logText(e);
+    // A timeout is a DOMException, whose `code` is a number that says nothing.
+    const text = typeof code === "string" ? code : logText(e);
     console.warn(`[notifications] sending failed: ${host ? text.replaceAll(host, "<push service>") : text}`);
   }
   return "failed";

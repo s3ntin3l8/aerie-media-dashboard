@@ -138,13 +138,16 @@ describe("notify", () => {
     });
     lookup.mockReturnValue(new Promise(() => {}));
     expect(await notify(message)).toMatchObject({ failed: 1 });
+    expect(vi.mocked(console.warn).mock.calls.flat().join(" ")).toContain("timed out");
   });
 
   it("sends nothing where push is off, and never counts that as delivered", async () => {
     await device("ada", "one.example.com");
     setPushOff(true);
+    await db.delete(schema.backgroundState);
     expect(await notify(message)).toEqual({ sent: 0, removed: 0, failed: 0, skipped: 1 });
     expect(sent).toHaveLength(0);
+    expect(await db.select().from(schema.backgroundState)).toEqual([]);
   });
 
   it("refuses an address outside Aerie", async () => {
