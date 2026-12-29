@@ -132,7 +132,7 @@ describe("while an action runs", () => {
     expect(button("Remove Hollow")).toBeEnabled();
     await act(async () => finish({ ok: false, message: "No search." }));
     expect(row("Winter")).not.toHaveAttribute("aria-busy");
-    expect(screen.getByRole("status")).toHaveTextContent("No search.");
+    expect(screen.getByRole("alert").textContent).toContain("No search.");
     expect(fetchMock.mock.calls.length).toBeGreaterThan(reads);
   });
 
@@ -142,7 +142,7 @@ describe("while an action runs", () => {
     fireEvent.click(button("Start now"));
     await tick();
     expect(grabNow).toHaveBeenCalledWith({ serviceId: "radarr", queueId: 5, shown: { title: "Tram", release: "Tram.REL" } });
-    expect(screen.getByRole("status")).toHaveTextContent("That couldn’t be sent. Please try again.");
+    expect(screen.getByRole("alert")).toHaveTextContent("That couldn’t be sent. Please try again.");
   });
 });
 

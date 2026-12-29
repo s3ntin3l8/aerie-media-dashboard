@@ -25,4 +25,12 @@ describe("retryable", () => {
   ])("is absent when %s", (_, over) => {
     expect(item(over).retryable).toBeUndefined();
   });
+
+  it("is true for a pack with one failed record beside one blocked at import", () => {
+    const [pack] = toItems("sonarr", [
+      { id: 1, downloadId: "p", title: "R", trackedDownloadState: "importBlocked" },
+      { id: 2, downloadId: "p", title: "R", status: "failed" },
+    ]);
+    expect(pack.retryable).toBe(true);
+  });
 });

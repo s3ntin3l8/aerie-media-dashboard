@@ -9,7 +9,7 @@ export function Toast({ message, failed = false }: { message: string | null; fai
   if (!message) return null;
   return (
     <div
-      role="status"
+      role={failed ? "alert" : "status"}
       className="slide-in-right"
       style={{
         position: "fixed",
@@ -31,7 +31,9 @@ export function Toast({ message, failed = false }: { message: string | null; fai
         maxWidth: "90vw",
       }}
     >
-      <Icon name={failed ? "error" : "check_circle"} size={16} color={failed ? "var(--error)" : "var(--originator-own)"} />
+      <span aria-hidden="true" style={{ display: "inline-flex" }}>
+        <Icon name={failed ? "error" : "check_circle"} size={16} color={failed ? "var(--error)" : "var(--originator-own)"} />
+      </span>
       {message}
     </div>
   );

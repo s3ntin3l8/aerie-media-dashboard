@@ -57,6 +57,7 @@
       "tags": ["check", "audit"],
       "settle": "text=Winter Signal",
       "steps": [
+        { "fill": "role=searchbox[name=\"Filter by title or release\"]", "value": "Winter" },
         { "click": "role=button[name=\"Remove Winter Signal 2019\"]" },
         { "waitFor": "role=dialog[name=\"Remove Winter Signal?\"]" }
       ]

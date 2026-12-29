@@ -127,7 +127,7 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
     etaSec: Number.isNaN(done) ? undefined : Math.max(0, Math.round((done - Date.now()) / 1000)),
     state,
     problem: state === "attention" ? problemOf(lead) : undefined,
-    ...(state === "attention" && stalledOrFailed(lead) ? { retryable: true } : {}),
+    ...(group.some((r, i) => states[i] === "attention" && stalledOrFailed(r)) ? { retryable: true } : {}),
   };
 }
 
