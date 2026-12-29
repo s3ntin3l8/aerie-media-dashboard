@@ -328,10 +328,38 @@ export async function getMembers(): Promise<MemberRow[]> {
   }
 }
 
-/** Upsert the signed-in user into the members table (called on each request). */
-export async function mirrorUser(u: { id: string; name: string; email: string; role: "admin" | "user"; groups: string[] }): Promise<void> {
+type MirroredUser = { id: string; name: string; email: string; role: "admin" | "user"; groups: string[] };
+
+/** True when the stored row and its account link already say what `u` says. Group order means nothing. */
+async function isMirrored(u: MirroredUser): Promise<boolean> {
+  const [row] = await db
+    .select({
+      name: schema.users.name,
+      email: schema.users.email,
+      role: schema.users.role,
+      groups: schema.users.groups,
+      link: schema.accountLinks.portalUserId,
+    })
+    .from(schema.users)
+    .leftJoin(schema.accountLinks, eq(schema.users.id, schema.accountLinks.portalUserId))
+    .where(eq(schema.users.id, u.id));
+  const key = (groups: string[]) => JSON.stringify([...groups].sort());
+  return (
+    !!row && row.link !== null && row.name === u.name && row.email === u.email && row.role === u.role &&
+    // null means "never seen" (lib/auth/storedViewer.ts), which is not the same as no groups.
+    row.groups !== null && key(row.groups) === key(u.groups)
+  );
+}
+
+/**
+ * Upsert the signed-in user into the members table. Runs on every request, polls included, so it
+ * only writes when the stored row differs. It compares by reading rather than remembering what was
+ * written: a removed or changed row, or a restored database, is written again.
+ */
+export async function mirrorUser(u: MirroredUser): Promise<void> {
   try {
     await ensureDb();
+    if (await isMirrored(u)) return;
     await db
       .insert(schema.users)
       .values({ id: u.id, name: u.name, email: u.email, role: u.role, groups: u.groups, createdAt: new Date() })
