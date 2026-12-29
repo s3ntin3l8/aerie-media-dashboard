@@ -113,6 +113,7 @@ export const preferences = sqliteTable("preferences", {
   theme: text("theme").notNull().default("dark"),
   favorites: text("favorites"), // JSON array of service ids
   dashboards: text("dashboards"), // JSON { admin: Tile[], user: Tile[] } — modular homescreen layout per role
+  hiddenAnnouncements: text("hidden_announcements"), // JSON array of announcement ids hidden on Discover
 });
 
 // Deployment-wide key-value settings (not per-user).
@@ -135,6 +136,30 @@ export const actionLog = sqliteTable("action_log", {
   error: text("error"),
 });
 
+// The latest decision on a media request, with the reason its requester gets to read. `requestId`
+// is the request's number in Overseerr. No foreign key, so a decision outlives a deleted user.
+export const requestDecisions = sqliteTable("request_decisions", {
+  requestId: integer("request_id").primaryKey(),
+  decision: text("decision").$type<"approved" | "declined">().notNull(),
+  reason: text("reason"),
+  byUserId: text("by_user_id").notNull(),
+  at: integer("at", { mode: "timestamp" }).notNull(),
+});
+
+// Messages to everyone, and planned maintenance. Times are UTC; without an end one stays until
+// it is removed. No foreign key, as above.
+export const announcements = sqliteTable("announcements", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  text: text("text").notNull(), // at most 280 characters, checked by the action
+  startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
+  endsAt: integer("ends_at", { mode: "timestamp" }),
+  maintenance: integer("maintenance", { mode: "boolean" }).notNull().default(false),
+  createdBy: text("created_by").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+});
+
+export type RequestDecisionRow = typeof requestDecisions.$inferSelect;
+export type AnnouncementRow = typeof announcements.$inferSelect;
 export type ServiceRow = typeof services.$inferSelect;
 export type UserRow = typeof users.$inferSelect;
 export type AccountLinkRow = typeof accountLinks.$inferSelect;
