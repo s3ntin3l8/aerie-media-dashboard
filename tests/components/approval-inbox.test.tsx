@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
@@ -59,6 +59,7 @@ describe("InboxView", () => {
     onTestFinished(() => void delete (Element.prototype as Partial<Element>).scrollIntoView);
     window.history.replaceState(null, "", "/requests?request=os-2");
     await open();
+    await waitFor(() => expect(into).toHaveBeenCalled());
     expect(into).toHaveBeenCalledTimes(1);
     expect((into.mock.contexts[0] as HTMLElement).dataset.request).toBe("os-2");
     expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeInTheDocument();

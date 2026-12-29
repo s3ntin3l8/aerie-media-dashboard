@@ -29,10 +29,11 @@ const SOUND: InboxReport = {
 const SUBS: InboxReport = { id: 8, title: "Copper Hollow", kind: "series", type: "subtitles", state: "resolved", season: 1, reporterName: "Ada", note: "", answers: [] };
 
 let body: InboxReports;
+let waiting: object[];
 let fail: boolean;
 let asked: string[];
 const fetchMock = vi.fn(async (url: string) => {
-  if (url.startsWith("/api/requests/waiting")) return new Response(JSON.stringify({ items: [], ok: true }));
+  if (url.startsWith("/api/requests/waiting")) return new Response(JSON.stringify({ items: waiting, ok: true }));
   asked.push(url);
   if (fail) throw new Error("offline");
   return new Response(JSON.stringify(body));
@@ -43,6 +44,7 @@ beforeEach(() => {
   viewer.phone = false;
   viewer.data = { requests: [], issues: null };
   body = { reports: [SOUND, SUBS], ok: true };
+  waiting = [];
   fail = false;
   asked = [];
   vi.clearAllMocks();
@@ -75,6 +77,17 @@ describe("the reports in the inbox", () => {
     expect(screen.getByText("WEBDL-1080p · 3 GB · Sound: Italian · Subtitles: none")).toBeInTheDocument();
     expect(screen.getByText("Closed")).toBeInTheDocument();
     for (const who of ["You", "Answer"]) expect(screen.getAllByText(who).length).toBeGreaterThan(0);
+  });
+
+  it.each([
+    [false, ["Something’s wrong with", "Would like to watch"]],
+    [true, ["Would like to watch", "Something’s wrong with"]],
+  ])("reads in the order it shows (phone: %s)", async (phone, order) => {
+    viewer.phone = phone;
+    waiting = [{ id: "os-1", title: "Paper Cranes", kind: "series", year: 2025, requesterName: "Milo" }];
+    await open();
+    await screen.findByRole("heading", { name: "Would like to watch" });
+    expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(order);
   });
 
   it("links the title only with `library` read", async () => {

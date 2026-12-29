@@ -100,6 +100,34 @@ export function InboxView() {
   const openReports = listed.filter((r) => r.state === "open").length;
   const dialog = listed.find((r) => r.id === answering);
 
+  const reportSection = listed.length > 0 && (
+    <section key="reports" className="myreq-group inbox-group" aria-labelledby="inbox-wrong">
+      <h2 id="inbox-wrong">Something’s wrong with</h2>
+      <ul>
+        {listed.map((r) => (
+          <ReportRow
+            key={r.id}
+            report={r}
+            write={actions.write}
+            actions={reportActions}
+            onAnswer={(x) => setAnswering(x.id)}
+            onOpen={phone ? showReport : undefined}
+          />
+        ))}
+      </ul>
+    </section>
+  );
+  const waitingSection = items.length > 0 && (
+    <section key="waiting" className="myreq-group inbox-group" aria-labelledby="inbox-watch">
+      <h2 id="inbox-watch">Would like to watch</h2>
+      <ul>
+        {items.map((r) => (
+          <WaitingRow key={r.id} request={r} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
+        ))}
+      </ul>
+    </section>
+  );
+
   return (
     <div className="myreq inbox custom-scrollbar">
       {selected ? (
@@ -114,33 +142,8 @@ export function InboxView() {
           </header>
           {data?.ok && items.length === 0 && listed.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
           {reports.data && !reports.data.ok && listed.length === 0 && <p className="myreq-note">The problem reports can’t be read right now.</p>}
-          {listed.length > 0 && (
-            <section className="myreq-group inbox-group inbox-reports" aria-labelledby="inbox-wrong">
-              <h2 id="inbox-wrong">Something’s wrong with</h2>
-              <ul>
-                {listed.map((r) => (
-                  <ReportRow
-                    key={r.id}
-                    report={r}
-                    write={actions.write}
-                    actions={reportActions}
-                    onAnswer={(x) => setAnswering(x.id)}
-                    onOpen={phone ? showReport : undefined}
-                  />
-                ))}
-              </ul>
-            </section>
-          )}
-          {items.length > 0 && (
-            <section className="myreq-group inbox-group" aria-labelledby="inbox-watch">
-              <h2 id="inbox-watch">Would like to watch</h2>
-              <ul>
-                {items.map((r) => (
-                  <WaitingRow key={r.id} request={r} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
-                ))}
-              </ul>
-            </section>
-          )}
+          {/* Requests first on a phone, within reach of the thumb. */}
+          {phone ? [waitingSection, reportSection] : [reportSection, waitingSection]}
         </div>
       )}
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
