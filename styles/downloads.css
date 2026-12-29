@@ -60,6 +60,10 @@
 .aerie-dl [aria-busy="true"] { opacity: 0.55; }
 .aerie-dl-stuck .aerie-dl-actions { margin-top: 12px; }
 .aerie-dl-menu { position: absolute; top: 6px; right: 0; }
+.aerie-dl-pause { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 9999px; background: none; color: var(--on-surface-variant); cursor: pointer; }
+.aerie-dl-pause:hover:enabled { background: var(--surface-container-highest); color: var(--on-surface); }
+.aerie-dl-pause:disabled { cursor: default; opacity: 0.45; }
+.aerie-dl-rowmenu li button:disabled { cursor: default; opacity: 0.45; }
 .aerie-dl-rowmenu { position: relative; }
 .aerie-dl-rowmenu > button { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 9999px; background: none; color: var(--on-surface-variant); cursor: pointer; }
 .aerie-dl-rowmenu > button[aria-expanded="true"] { background: var(--surface-container-highest); color: var(--on-surface); }

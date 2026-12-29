@@ -50,6 +50,8 @@ import {
   nzbgetStatus,
   nzbgetQueue,
 } from "@/lib/integrations/clients";
+import { nzbgetItems, nzbgetSetPaused } from "@/lib/integrations/clients/download";
+import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
@@ -336,7 +338,31 @@ describe("nzbget", () => {
     const s = await nzbgetStatus();
     expect(s.downloadRate).toBeGreaterThan(0);
     expect(s.paused).toBe(false);
-    expect(await nzbgetQueue()).toHaveLength(2);
+    // Every download of the arr queue that NZBGet fetches, each with its `drone` value.
+    expect(await nzbgetQueue()).toHaveLength(9);
+  });
+
+  it("pauses and resumes a group, matched to the arr queue by `drone`", async () => {
+    const { items } = await nzbgetItems();
+    const downloadIds = new Set((await arrQueueAll("radarr")).map((r) => r.downloadId));
+    const film = items.find((i) => i.drone && downloadIds.has(i.drone) && i.status === "DOWNLOADING")!;
+    const status = async () => (await nzbgetItems()).items.find((i) => i.id === film.id)!.status;
+    await nzbgetSetPaused(film.id, true);
+    expect(await status()).toBe("PAUSED");
+    await nzbgetSetPaused(film.id, false);
+    expect(await status()).toBe("DOWNLOADING");
+    await expect(nzbgetSetPaused(999, true)).rejects.toThrow("refused to pause");
+    // Fourth Ferry starts paused, so there is something to resume.
+    expect(items.some((i) => i.status === "PAUSED")).toBe(true);
+  });
+
+  it("gives the time left on the app's clock, however long this one has stood", async () => {
+    const frozen = await startUpstream({ port: 0, clock: () => now, appClock: () => now + 3_600_000 });
+    const res = await fetch(`${frozen.url}/radarr/api/v3/queue?includeMovie=true`);
+    const { records } = (await res.json()) as { records: { estimatedCompletionTime?: string }[] };
+    await frozen.close();
+    const first = Date.parse(records[0].estimatedCompletionTime!);
+    expect(first - now).toBeGreaterThan(3_600_000);
   });
 });
 
