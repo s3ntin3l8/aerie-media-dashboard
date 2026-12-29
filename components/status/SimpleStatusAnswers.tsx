@@ -7,9 +7,11 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { StatusNotices } from "@/components/announcements/StatusNotices";
+import { usePlannedBreak } from "@/components/announcements/usePlannedBreak";
 import type { QuestionKey, SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 
-export const TONE_ICON: Record<StatusTone, string> = { ok: "check", warn: "warning", bad: "error", unknown: "help" };
+export const TONE_ICON: Record<StatusTone, string> = { ok: "check", warn: "warning", bad: "error", unknown: "help", planned: "schedule" };
 const QUESTION_ICON: Record<QuestionKey, string> = { watching: "play_circle", requesting: "bookmark", titles: "download", speed: "bolt" };
 
 /** A reading that told us nothing was only tried, not checked. */
@@ -26,9 +28,10 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
   headingId?: string;
   onNavigate?: () => void;
 }) {
+  const planned = usePlannedBreak(status.plannedUntil);
   return (
     <div className="aerie-status">
-      <Heading id={headingId} className="aerie-status-headline">{status.headline}</Heading>
+      <Heading id={headingId} className="aerie-status-headline">{status.chip.tone === "planned" ? planned : status.headline}</Heading>
       <p className="aerie-status-detail">{status.detail}</p>
       {status.link && (
         <Link href={status.link.href} className="aerie-status-link" onClick={onNavigate}>
@@ -36,6 +39,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
           {status.link.label}
         </Link>
       )}
+      <StatusNotices notices={status.notices} />
       {status.answers.length > 0 && (
         <ul className="aerie-status-list">
           {status.answers.map((a) => (
@@ -48,7 +52,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
                 <span aria-hidden="true"><Icon name={TONE_ICON[a.tone]} size={16} /></span>
                 {a.word}
               </span>
-              <span className="aerie-status-text">{a.text}</span>
+              <span className="aerie-status-text">{a.tone === "planned" ? `${planned}.` : a.text}</span>
             </li>
           ))}
         </ul>

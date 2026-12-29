@@ -21,7 +21,12 @@ export function useSimpleStatus(url: string, enabled: boolean, initial: SimpleSt
           setRead({ url, status: (await res.json()) as SimpleStatus });
         })
         .catch(() => {
-          if (!ctrl.signal.aborted) setRead({ url, status: cantCheck(new Date().toISOString()) });
+          if (ctrl.signal.aborted) return;
+          // The announcements stay: a failed read says nothing about them.
+          setRead((last) => ({
+            url,
+            status: { ...cantCheck(new Date().toISOString()), notices: last?.url === url ? last.status.notices : undefined },
+          }));
         });
     };
     load();

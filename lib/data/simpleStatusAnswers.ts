@@ -25,6 +25,8 @@ export interface StatusInput {
   diskLow: boolean;
   /** Processor load above 90% for 5 minutes; null when nothing measures it. */
   busy: boolean | null;
+  /** ISO end of the planned maintenance going on now; null without one. */
+  maintenanceUntil?: string | null;
   checkedAt: string;
 }
 
@@ -146,8 +148,27 @@ function summary(answers: StatusAnswer[], stream: Group): Summary {
   return { chip: chip("ok", "Everything works", "All good"), headline: "Everything works", detail: "There's nothing to report." };
 }
 
+/**
+ * During planned maintenance nothing raises an alarm: what would is a planned break, in the answers,
+ * the chip and the headline. The browser adds "until 22:00": only it knows the person's time zone.
+ */
+function planned(answers: StatusAnswer[], stream: Group): Summary & Pick<SimpleStatus, "answers"> {
+  const watching = answers.find((a) => a.key === "watching");
+  const other = watching?.tone !== "ok" ? stream.up.find((s) => s.visible) : undefined;
+  return {
+    chip: chip("planned", "Planned break", "Break"),
+    headline: "Planned break",
+    detail:
+      watching?.tone === "ok" ? "You can watch as usual."
+      : other ? `${other.name} still works, so you can keep watching there.`
+      : "Please try again later.",
+    link: other && { label: `Open ${other.name}`, href: `/s/${other.id}` },
+    answers: answers.map((a) => (a.tone === "ok" ? a : answer(a.key, a.title, "planned", "Planned break", ""))),
+  };
+}
+
 /** A question without a monitored service behind it is left out; with none monitored we can't check. */
-export function answerQuestions({ services, diskLow, busy, checkedAt }: StatusInput): SimpleStatus {
+export function answerQuestions({ services, diskLow, busy, maintenanceUntil, checkedAt }: StatusInput): SimpleStatus {
   const monitored = services.filter((s) => s.checks.length > 0);
   if (monitored.length === 0) return cantCheck(checkedAt);
 
@@ -162,5 +183,6 @@ export function answerQuestions({ services, diskLow, busy, checkedAt }: StatusIn
   ].filter((a) => a !== null);
   if (answers.length === 0) return cantCheck(checkedAt);
 
-  return { ...summary(answers, stream), answers, checkedAt };
+  if (!maintenanceUntil || answers.every((a) => a.tone === "ok")) return { ...summary(answers, stream), answers, checkedAt };
+  return { ...planned(answers, stream), plannedUntil: maintenanceUntil, checkedAt };
 }

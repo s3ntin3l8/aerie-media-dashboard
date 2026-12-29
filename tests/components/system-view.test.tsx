@@ -11,6 +11,7 @@ const actions = vi.hoisted(() => ({
   setBeszelSystem: vi.fn(async () => {}),
 }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
+vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));
 const phone = vi.hoisted(() => ({ value: false }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/system" }));

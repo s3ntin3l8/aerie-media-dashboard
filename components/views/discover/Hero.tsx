@@ -10,6 +10,7 @@ export function Hero({
   query,
   onQuery,
   onSearch,
+  notice,
 }: {
   image?: string;
   canSearch: boolean;
@@ -18,6 +19,8 @@ export function Hero({
   onQuery: (query: string) => void;
   /** Enter or the Search button: don't wait for typing to pause. */
   onSearch: () => void;
+  /** Above the headline and the search field. */
+  notice?: React.ReactNode;
 }) {
   const [failed, setFailed] = useState<string>();
   const searching = canSearch && query.trim() !== "";
@@ -29,6 +32,7 @@ export function Hero({
       )}
       {!searching && <div className="disc-hero-shade" />}
       <div className="disc-hero-body">
+        {notice}
         <h1>{searching ? "Is it here?" : "What do you want to watch?"}</h1>
         {canSearch && (
           <>

@@ -13,6 +13,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user:
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => refresh }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: true } }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));
 // The dialog has its own tests: here it only shows what it was opened with and reports a result.
 vi.mock("@/components/requests/RequestDialog", () => ({
   RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number; kind: string }; onSent: (r: unknown) => void; onClose: () => void }) => (
@@ -140,7 +141,7 @@ describe("Discover", () => {
     expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/new"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/new"]);
   });
 
   it("leaves New here and Coming soon out without `library` read", async () => {
@@ -150,7 +151,7 @@ describe("Discover", () => {
     await screen.findByRole("region", { name: "Your watchlist" });
     expect(region("New here")).toBeNull();
     expect(region("Coming soon")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/watchlist", "/api/requests/mine"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/watchlist", "/api/requests/mine"]);
   });
 
   it("stays usable when a route fails", async () => {

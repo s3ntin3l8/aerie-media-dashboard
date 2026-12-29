@@ -6,6 +6,7 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 const data = vi.hoisted(() => ({ requests: [], upcoming: [], discover: null, nowPlaying: [], services: [] as unknown[] }));
 const nav = vi.hoisted(() => ({ push: vi.fn() }));
+vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));
 vi.mock("next/navigation", () => ({
   useRouter: () => nav,
   useSearchParams: () => new URLSearchParams(window.location.search),
