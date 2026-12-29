@@ -79,7 +79,11 @@ export function bustTitle(kind: TitleKind, id: number): void {
 }
 
 async function share<T>(key: string, read: () => Promise<T>): Promise<T> {
-  const get = () => cached(key, FRESH_MS, async () => ({ at: Date.now(), value: await read() }));
+  // Stamped when the answer arrives, so a slow read isn't old already.
+  const get = () => cached(key, FRESH_MS, async () => {
+    const value = await read();
+    return { at: Date.now(), value };
+  });
   let entry = await get();
   if (Date.now() - entry.at > STALE_MS) {
     bustCache(key);
@@ -459,7 +463,7 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
   const [asked, history, downloads] = await Promise.all([
     overseerrOn && tmdbId ? answer("overseerr", share(keys.request, () => readOverseerr(kind, tmdbId))) : null,
     recordId ? answer(service, share(keys.history, () => readHistory(kind, recordId))) : null,
-    arrOn ? answer(service, getDownloads()) : null,
+    found ? answer(service, getDownloads()) : null,
   ]);
   if (asked?.ok === false) failed.add("overseerr");
   if (history?.ok === false) failed.add(service);
@@ -489,7 +493,7 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
     library: library && download ? { ...library, state: "downloading" } : library,
     libraryKnown,
     slug: found?.record.titleSlug,
-    download: library ? download : undefined,
+    download,
     requests: media ? requestsOf(media) : [],
     history: history?.ok ? history.value : [],
     plexUrl: media?.mediaInfo?.mediaUrl ?? media?.mediaInfo?.plexUrl,

@@ -10,7 +10,7 @@ import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { hiddenServices, neutralArtwork, tagFor } from "@/lib/data/redact";
-import { downloadsForMember } from "@/lib/data/downloads";
+import { redactItem } from "@/lib/data/downloads";
 import type { FullTitle, TitleRequestRecord } from "@/lib/media/title";
 import type { TitleDetail, TitleDownload, TitleLibrary, TitleRequest } from "@/lib/media/titleTypes";
 import type { AppUser } from "@/lib/types";
@@ -42,7 +42,7 @@ export async function titleForViewer(full: FullTitle, user: AppUser): Promise<Ti
   if (download) {
     const readsDownloads = atLeast(user.levels, "downloads", "read");
     // The same key the person gets from /api/downloads.
-    const item = admin ? download : (await downloadsForMember({ items: [download], sources: [], importedToday: 0 }, user)).items[0];
+    const item = admin ? download : redactItem(download, hidden);
     shownDownload = {
       ...(readsDownloads ? { key: item.key } : {}),
       state: item.state,

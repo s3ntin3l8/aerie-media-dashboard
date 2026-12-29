@@ -307,6 +307,13 @@ describe("a title that isn't there", () => {
     expect(up.arr.mock.calls.map((c) => c[1])).toContain("/api/v3/series/lookup?term=tvdb:200");
   });
 
+  it("doesn't ask the queue, so a queue that fails leaves nothing incomplete", async () => {
+    arr["/api/v3/movie?"] = [];
+    vi.mocked(getDownloads).mockRejectedValue(new Error("down"));
+    expect(await movieFor()).toMatchObject({ library: null, incomplete: false });
+    expect(getDownloads).not.toHaveBeenCalled();
+  });
+
   it("is unknown when nobody knows it", async () => {
     arr["/api/v3/movie?"] = [];
     arr["/api/v3/movie/lookup"] = new IntegrationError("radarr", "no", 404);
@@ -425,6 +432,17 @@ describe("sharing reads", () => {
     bustTitle("movie", 100);
     await getMovieTitle(100);
     expect(up.arr).toHaveBeenCalledTimes(calls * 2);
+  });
+
+  it("shares a slow read: its age counts from the answer", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    up.arr.mockImplementation(async (_id: string, path: string) => {
+      if (path.startsWith("/api/v3/movie?")) vi.advanceTimersByTime(30_000);
+      return answers(path);
+    });
+    await getMovieTitle(100);
+    const reads = () => up.arr.mock.calls.filter((c) => c[1].startsWith("/api/v3/movie?")).length;
+    expect(reads()).toBe(1);
   });
 
   it("reads again rather than answering with something old", async () => {
