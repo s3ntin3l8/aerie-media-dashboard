@@ -504,6 +504,13 @@ export async function startDemo({
       PORT: webPort,
       // next.config.ts: allow the preview proxy's host name, in this dev server only.
       ...(preview && { AERIE_DEMO_PREVIEW: webPort }),
+      // The login page's one-click buttons (lib/auth/demoPreview.ts); only a preview has a friend.
+      ...(friend && {
+        AERIE_DEMO_ADMIN_EMAIL: login.email,
+        AERIE_DEMO_ADMIN_PASSWORD: login.password,
+        AERIE_DEMO_FRIEND_EMAIL: friend.email,
+        AERIE_DEMO_FRIEND_PASSWORD: friend.password,
+      }),
       // Overseerr posters: see fetch-hook.mjs.
       DEMO_UPSTREAM_URL: upstreamUrl,
       // The preloads reach `next dev`'s worker processes too. freeze-time moves the server's clock to DEMO_NOW.

@@ -107,6 +107,45 @@ describe("startDemo failure", () => {
   }, 30_000);
 });
 
+describe("the logins handed to next dev", () => {
+  const bootEnv = async (preview: boolean) => {
+    let webEnv: Record<string, string | undefined> = {};
+    const savedPort = process.env.PORT;
+    process.env.PORT = String(Number(process.env.DEMO_WEB_PORT) + 2);
+    try {
+      // Stops the boot as soon as the environment is known, before anything needs a server.
+      await expect(
+        startDemo({
+          quiet: true,
+          preview,
+          boot: async (ctx) => {
+            webEnv = ctx.webEnv as Record<string, string | undefined>;
+            throw new Error("enough");
+          },
+        }),
+      ).rejects.toThrow("enough");
+    } finally {
+      if (savedPort === undefined) delete process.env.PORT;
+      else process.env.PORT = savedPort;
+    }
+    return Object.keys(webEnv).filter((key) => key.startsWith("AERIE_DEMO_")).sort();
+  };
+
+  it("are there with --preview", async () => {
+    expect(await bootEnv(true)).toEqual([
+      "AERIE_DEMO_ADMIN_EMAIL",
+      "AERIE_DEMO_ADMIN_PASSWORD",
+      "AERIE_DEMO_FRIEND_EMAIL",
+      "AERIE_DEMO_FRIEND_PASSWORD",
+      "AERIE_DEMO_PREVIEW",
+    ]);
+  }, 30_000);
+
+  it("are not there for make demo", async () => {
+    expect(await bootEnv(false)).toEqual([]);
+  }, 30_000);
+});
+
 describe("stopping the demo with a signal", () => {
   // The audit capture stops the demo by signalling its whole process group, which reaches the
   // demo directly and again via `make`. That must be one graceful stop, not a hard stop.
