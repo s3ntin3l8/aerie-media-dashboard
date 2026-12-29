@@ -676,8 +676,10 @@ function prometheus(parts, q, ctx) {
     const start = Number(q.get("start"));
     const end = Number(q.get("end"));
     const step = Number(q.get("step")) || 60;
+    // The values end at the demo's clock, not at the caller's, so a frozen demo shows the same figures every time.
+    const last = Math.floor((end - start) / step);
     const values = [];
-    for (let t = start; t <= end; t += step) values.push([t, String(promValue(query, t))]);
+    for (let i = 0; i <= last; i++) values.push([start + i * step, String(promValue(query, ctx.now / 1000 - (last - i) * step))]);
     return { status: "success", data: { resultType: "matrix", result: [{ metric: {}, values }] } };
   }
   return undefined;
