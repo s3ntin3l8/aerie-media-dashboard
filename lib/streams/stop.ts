@@ -16,13 +16,14 @@ export interface ShownStream {
   ep?: string;
   season?: number;
   episode?: number;
+  playbackId?: string;
 }
 
-export const shownOf = ({ user, title, ep, season, episode }: NowPlaying): ShownStream => ({ user, title, ep, season, episode });
+export const shownOf = ({ user, title, ep, season, episode, playbackId }: NowPlaying): ShownStream => ({ user, title, ep, season, episode, playbackId });
 
 export function sameAsShown(stream: NowPlaying, shown: ShownStream): boolean {
   const now = shownOf(stream);
-  return (["user", "title", "ep", "season", "episode"] as const).every((k) => now[k] === shown[k]);
+  return (["user", "title", "ep", "season", "episode", "playbackId"] as const).every((k) => now[k] === shown[k]);
 }
 
 export interface StopResult {

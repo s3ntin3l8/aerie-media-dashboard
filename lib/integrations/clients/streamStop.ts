@@ -20,13 +20,13 @@ interface TautulliAnswer {
   response?: { result?: string; message?: string | null };
 }
 
-async function tautulliStop(session: TautulliSession, message: string): Promise<void> {
+async function tautulliStop(sessionId: string, message: string): Promise<void> {
   const { baseUrl, apiKey, raw } = await serviceClient("tautulli");
-  // `session_id` names one playback; the key is reused by later ones.
   const query = new URLSearchParams({
     apikey: apiKey,
     cmd: "terminate_session",
-    ...(session.session_id ? { session_id: session.session_id } : { session_key: session.session_key }),
+    // Not `session_key`: later playbacks reuse it.
+    session_id: sessionId,
     // Plex shows its own text for an empty one.
     ...(message ? { message } : {}),
   });
@@ -43,7 +43,8 @@ export async function tautulliLiveStreams(): Promise<LiveStream[]> {
   const data = await json<{ response?: { data?: { sessions?: TautulliSession[] } } }>(`${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_activity`);
   const sessions = data?.response?.data?.sessions;
   if (!sessions) throw new IntegrationError("tautulli", "the current streams could not be read");
-  return sessions.map((session) => ({ stream: mapTautulliSession(session), stop: (message) => tautulliStop(session, message) }));
+  // Without a `session_id`, mapTautulliSession() leaves `canStop` off and `stop` is never called.
+  return sessions.map((session) => ({ stream: mapTautulliSession(session), stop: (message) => tautulliStop(session.session_id ?? "", message) }));
 }
 
 async function jellyfinStop(sessionId: string, message: string): Promise<void> {

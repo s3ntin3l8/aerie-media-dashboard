@@ -6,6 +6,7 @@ vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn() }));
 vi.mock("@/lib/integrations/forwardAuth", () => ({ getForwardAuthConfig: vi.fn(async () => null), forwardAuthHeaders: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({
   getServiceConfigs: vi.fn(async () => [
+    { id: "plex", name: "Plex", host: "plex.lan", cat: "stream" },
     { id: "tautulli", name: "Tautulli", host: "tautulli.lan", cat: "system" },
     { id: "jellyfin", name: "Jellyfin", host: "jellyfin.lan", cat: "stream" },
   ]),
@@ -30,12 +31,12 @@ const plexSession = {
   session_key: "101", session_id: "abc", media_type: "movie", title: "Dune", full_title: "Dune",
   user: "ada@example.com", player: "TV", state: "playing",
 };
-const plexShown = { user: "ada@example.com", title: "Dune" };
+const plexShown = { user: "ada@example.com", title: "Dune", playbackId: "abc" };
 const jfSession = {
   Id: "s9", UserId: "u9", UserName: "Milo", DeviceName: "Phone", SupportsRemoteControl: true,
   NowPlayingItem: { Id: "i1", Name: "Low Water", Type: "Episode", SeriesName: "Ledger", ParentIndexNumber: 3, IndexNumber: 2 },
 };
-const jfShown = { user: "Milo", title: "Ledger", ep: "Low Water", season: 3, episode: 2 };
+const jfShown = { user: "Milo", title: "Ledger", ep: "Low Water", season: 3, episode: 2, playbackId: "i1" };
 
 let sessions: unknown[] = [plexSession];
 let terminate: () => Response;
@@ -76,10 +77,15 @@ describe("Plex", () => {
     expect(await rows()).toMatchObject([{ userName: "Bo", action: "Stop stream", serviceId: "tautulli", target: "ada: Dune", ok: true }]);
   });
 
-  it("falls back to the session key and sends no empty message", async () => {
-    sessions = [{ ...plexSession, session_id: undefined }];
+  it("sends no empty message", async () => {
     expect((await stopStream("tt-101", plexShown, "  ")).ok).toBe(true);
-    expect(Object.fromEntries(stops()[0].searchParams)).toEqual({ apikey: "secret-key", cmd: "terminate_session", session_key: "101" });
+    expect(Object.fromEntries(stops()[0].searchParams)).toEqual({ apikey: "secret-key", cmd: "terminate_session", session_id: "abc" });
+  });
+
+  it("never stops by the reusable session key", async () => {
+    sessions = [{ ...plexSession, session_id: undefined }];
+    expect(await stopStream("tt-101", { ...plexShown, playbackId: undefined }, "")).toEqual({ ok: false, message: "This stream can't be stopped." });
+    expect(stops()).toEqual([]);
   });
 
   it.each([200, 400])("says that Plex needs a Plex Pass (HTTP %i)", async (status) => {
@@ -88,11 +94,21 @@ describe("Plex", () => {
     expect(await rows()).toMatchObject([{ ok: false }]);
   });
 
-  it("names no hidden service", async () => {
-    vi.mocked(getServiceAccess).mockResolvedValue((s) => s.id !== "tautulli");
+  it("names no hidden media server", async () => {
+    vi.mocked(getServiceAccess).mockResolvedValue((s) => s.id !== "plex");
     terminate = () => Response.json({ response: { result: "error", message: "No Plex Pass subscription" } });
     expect((await stopStream("tt-101", plexShown, "")).message).toBe("The media server needs a paid pass to stop a stream.");
     terminate = () => Response.json({ response: { result: "error", message: "boom" } });
+    expect((await stopStream("tt-101", plexShown, "")).message).toBe("The stream could not be stopped. Please try again.");
+  });
+
+  it("still gives the reason when only the reporting tool is hidden", async () => {
+    vi.mocked(getServiceAccess).mockResolvedValue((s) => s.id !== "tautulli");
+    terminate = () => Response.json({ response: { result: "error", message: "No Plex Pass subscription" } });
+    expect((await stopStream("tt-101", plexShown, "")).message).toBe("Plex needs a Plex Pass to stop a stream.");
+    terminate = () => Response.json({ response: { result: "error", message: "boom" } });
+    expect((await stopStream("tt-101", plexShown, "")).message).toBe("The stream could not be stopped: boom");
+    terminate = () => Response.json({ response: { result: "error", message: "Tautulli is restarting" } });
     expect((await stopStream("tt-101", plexShown, "")).message).toBe("The stream could not be stopped. Please try again.");
   });
 
@@ -118,6 +134,7 @@ describe("Plex", () => {
   it.each([
     ["another title", { title: "Salt", full_title: "Salt" }],
     ["another person", { user: "milo@example.com" }],
+    ["a later playback of the same title", { session_id: "def" }],
     ["the next episode", { media_type: "episode", grandparent_title: "Dune", parent_media_index: "1", media_index: "2" }],
   ])("stops nothing when the key now means %s", async (_name, change) => {
     sessions = [{ ...plexSession, ...change }];
@@ -161,7 +178,7 @@ describe("Jellyfin", () => {
 
   it("leaves a player that takes no commands alone", async () => {
     fetchMock.mockResolvedValueOnce(Response.json([{ ...jfSession, SupportsRemoteControl: false }]));
-    expect((await stopStream("jf-s9", jfShown, "")).ok).toBe(false);
+    expect((await stopStream("jf-s9", jfShown, "")).message).toBe("This stream can't be stopped.");
     expect(stops()).toEqual([]);
   });
 });
@@ -189,7 +206,7 @@ describe("refusals", () => {
 
   it("asks nothing of an unconfigured service", async () => {
     vi.mocked(getServiceSecret).mockResolvedValue(null);
-    expect((await stopStream("tt-101", plexShown, "")).ok).toBe(false);
+    expect((await stopStream("tt-101", plexShown, "")).message).toBe("Streams can't be stopped right now.");
     expect(fetchMock).not.toHaveBeenCalled();
   });
 });

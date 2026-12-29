@@ -228,6 +228,16 @@ describe("scrubForMember", () => {
     expect(scrubForMember(s, watcher, all).activeStreams).toBe(2);
   });
 
+  it("tells only people with `system` write how to stop a stream", () => {
+    const stream = { ...makeStream("tt-1", "Me", "u2"), canStop: true, playbackId: "abc" };
+    const s = makeSnapshot({ nowPlaying: [stream] });
+    const [basic] = scrubForMember(s, member, all).nowPlaying;
+    expect(basic).not.toHaveProperty("canStop");
+    expect(basic).not.toHaveProperty("playbackId");
+    const fixer = { ...member, levels: { ...member.levels, system: "write" as const } };
+    expect(scrubForMember(s, fixer, all).nowPlaying[0]).toMatchObject({ canStop: true, playbackId: "abc" });
+  });
+
   it("does not leak unrecognized future snapshot fields (allowlist not denylist)", () => {
     const s = { ...makeSnapshot(), futureSensitiveField: "secret-value" } as unknown as Snapshot;
     const scrubbed = scrubForMember(s, member, all);

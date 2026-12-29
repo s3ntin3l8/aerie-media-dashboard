@@ -7,39 +7,37 @@
 // ============================================================
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { requireSection } from "@/lib/auth/permissions";
-import { getServiceAccess, type ServiceCheck } from "@/lib/auth/serviceAccess";
-import { hiddenServices, idFor } from "@/lib/data/redact";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { hiddenServices, type Hidden } from "@/lib/data/redact";
 import { jellyfinLiveStreams, tautulliLiveStreams, type LiveStream } from "@/lib/integrations/clients/streamStop";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
 import { MAX_STOP_MESSAGE, sameAsShown, type ShownStream, type StopResult } from "@/lib/streams/stop";
 
-/** The services that can end a stream, by the start of their stream keys. */
+/** What can end a stream, by the start of its stream keys. `media` is what the person is watching on. */
 const SOURCES = [
-  { service: "tautulli", prefix: "tt", read: tautulliLiveStreams },
-  { service: "jellyfin", prefix: "jf", read: jellyfinLiveStreams },
+  { service: "tautulli", media: "plex", prefix: "tt-", read: tautulliLiveStreams },
+  { service: "jellyfin", media: "jellyfin", prefix: "jf-", read: jellyfinLiveStreams },
 ];
 
 const ENDED: StopResult = { ok: false, message: "This stream has already ended." };
 const CHANGED: StopResult = { ok: false, message: "Something else is playing there now, so nothing was stopped." };
+const UNSTOPPABLE: StopResult = { ok: false, message: "This stream can't be stopped." };
+const UNAVAILABLE: StopResult = { ok: false, message: "Streams can't be stopped right now." };
 
-/** The source a key belongs to, and whether this person may know it. A hidden one has a neutral tag in its keys. */
-async function sourceOf(id: string, sees: ServiceCheck) {
-  const configs = await getServiceConfigs();
-  const hidden = hiddenServices(configs, sees);
-  // A key starts with "tt-" or "jf-"; redactStream() renames it only for a hidden source (lib/data/scrub.ts).
-  const source = SOURCES.find((s) => id.startsWith(idFor(`${s.prefix}-`, hidden)));
-  return source && { ...source, hidden: hidden.has(source.service) };
-}
-
-/** Admins and visible services get the upstream's own words; a hidden one only plain ones. */
-function failure(e: unknown, hidden: boolean): StopResult {
+/**
+ * The upstream's own words, unless they would name a service this person may not see.
+ * Which media server it is decides that, not the tool that reports on it.
+ */
+function failure(e: unknown, media: string, hidden: Hidden): StopResult {
   const text = safeErrorText(e);
   console.warn(`[streams] stop failed: ${logText(text)}`);
   if (/plex pass/i.test(text)) {
-    return { ok: false, message: `${hidden ? "The media server needs a paid pass" : "Plex needs a Plex Pass"} to stop a stream.` };
+    return { ok: false, message: `${hidden.has(media) ? "The media server needs a paid pass" : "Plex needs a Plex Pass"} to stop a stream.` };
   }
-  return { ok: false, message: hidden ? "The stream could not be stopped. Please try again." : `The stream could not be stopped: ${text}` };
+  const said = text.replace(/^\[[\w-]+\] /, "");
+  const plain = hidden.has(media) || hidden.mentions(said);
+  return { ok: false, message: plain ? "The stream could not be stopped. Please try again." : `The stream could not be stopped: ${said}` };
 }
 
 export async function stopStream(id: string, shown: ShownStream, message: string): Promise<StopResult> {
@@ -53,18 +51,19 @@ export async function stopStream(id: string, shown: ShownStream, message: string
   }
   if (typeof id !== "string" || !shown || typeof message !== "string") return ENDED;
 
-  const source = await sourceOf(id, await getServiceAccess(user));
+  const source = SOURCES.find((s) => id.startsWith(s.prefix));
   if (!source) return ENDED;
-  if ((await getServiceSecret(source.service)) == null) return ENDED;
+  if ((await getServiceSecret(source.service)) == null) return UNAVAILABLE;
+  const hidden = hiddenServices(await getServiceConfigs(), await getServiceAccess(user));
 
   let live: LiveStream | undefined;
   try {
-    const key = id.slice(id.indexOf("-") + 1);
-    live = (await source.read()).find((l) => l.stream.id === `${source.prefix}-${key}`);
+    live = (await source.read()).find((l) => l.stream.id === id);
   } catch (e) {
-    return failure(e, source.hidden);
+    return failure(e, source.media, hidden);
   }
-  if (!live?.stream.canStop) return ENDED;
+  if (!live) return ENDED;
+  if (!live.stream.canStop) return UNSTOPPABLE;
   const { stream, stop } = live;
   if (!sameAsShown(stream, shown)) return CHANGED;
 
@@ -75,7 +74,7 @@ export async function stopStream(id: string, shown: ShownStream, message: string
       stop(message.trim().slice(0, MAX_STOP_MESSAGE)),
     );
   } catch (e) {
-    return failure(e, source.hidden);
+    return failure(e, source.media, hidden);
   }
   return { ok: true, message: "The stream was stopped." };
 }

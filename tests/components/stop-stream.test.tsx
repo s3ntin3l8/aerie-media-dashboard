@@ -20,7 +20,7 @@ import { Streams } from "@/components/views/Streams";
 import { setStreamDetails } from "@/components/streams/useDetailsSwitch";
 
 const base = { user: "ada@x", src: "plex", device: "TV", res: "4k", play: "direct", bitrate: "18.0", codec: "HEVC", pos: 0.5, dur: 100, paused: false };
-const film = { ...base, id: "tt-1", title: "Dune", kind: "movie", year: 2021, canStop: true } as NowPlaying;
+const film = { ...base, id: "tt-1", title: "Dune", kind: "movie", year: 2021, canStop: true, playbackId: "abc" } as NowPlaying;
 const book = { ...base, id: "abs-1", title: "A Book", kind: "track", src: "audiobookshelf" } as NowPlaying;
 const flush = () => act(async () => {});
 const open = () => fireEvent.click(screen.getByRole("button", { name: "Stop this stream: Dune, ada" }));
@@ -65,7 +65,7 @@ describe("desktop", () => {
     expect(dialog.textContent).toContain("ada is watching Dune Movie, 2021");
     expect(within(dialog).getByRole("textbox", { name: "Message" })).toHaveValue("The server needs a short break.");
     await confirm();
-    expect(mocks.stopStream).toHaveBeenCalledWith("tt-1", { user: "ada@x", title: "Dune", ep: undefined, season: undefined, episode: undefined }, "The server needs a short break.");
+    expect(mocks.stopStream).toHaveBeenCalledWith("tt-1", { user: "ada@x", title: "Dune", ep: undefined, season: undefined, episode: undefined, playbackId: "abc" }, "The server needs a short break.");
     expect(mocks.refresh).toHaveBeenCalled();
     state.data = { ...state.data, nowPlaying: [] };
     view.rerender(<Streams />);

@@ -149,6 +149,7 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         dur: durMin,
         paused: Boolean(s.PlayState?.IsPaused),
         canStop: s.SupportsRemoteControl !== false,
+        playbackId: item.Id || undefined,
         art: item.Id ? `/api/artwork?svc=jellyfin&ref=${encodeURIComponent(kind === "series" && item.SeriesId ? item.SeriesId : item.Id)}` : undefined,
         backdrop: backdropId ? `/api/artwork?svc=jellyfin&kind=backdrop&ref=${encodeURIComponent(backdropId)}` : undefined,
         // — title detail —

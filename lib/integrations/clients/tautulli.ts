@@ -120,7 +120,9 @@ export function mapTautulliSession(s: TautulliSession): NowPlaying {
     pos: s.progress_percent ? Number(s.progress_percent) / 100 : 0,
     dur: s.duration ? Math.round(Number(s.duration) / 60000) : 0,
     paused: s.state === "paused",
-    canStop: true,
+    // Only `session_id` names one playback; without it nothing is stopped.
+    canStop: Boolean(s.session_id),
+    playbackId: s.session_id || undefined,
     art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined,
     backdrop: wideArt ? `/api/artwork?svc=tautulli&kind=backdrop&ref=${encodeURIComponent(wideArt)}` : undefined,
     // — title detail —
