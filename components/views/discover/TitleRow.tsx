@@ -2,6 +2,7 @@ import React from "react";
 import { Icon } from "@/components/primitives";
 import { Cover } from "@/components/views/discover/Cover";
 import { Section } from "@/components/views/discover/Section";
+import { TitleLink } from "@/components/title/TitleLink";
 import { titleKey, titleState } from "@/lib/discoverView";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
@@ -31,7 +32,9 @@ export function TitleRow({
           return (
             <li key={titleKey(item)}>
               <Cover art={item.art} kind={item.kind} />
-              <div className="disc-name">{item.title}</div>
+              <div className="disc-name">
+                <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+              </div>
               <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
               {state.kind === "requestable" ? (
                 onRequest && (

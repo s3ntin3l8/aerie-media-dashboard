@@ -7,6 +7,7 @@
 import React from "react";
 import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
+import { TitleLink } from "@/components/title/TitleLink";
 
 export function YoureWatching({ userId }: { userId: string }) {
   const streams = useData().nowPlaying.filter((s) => s.portalUser === userId);
@@ -21,7 +22,9 @@ export function YoureWatching({ userId }: { userId: string }) {
               <Cover art={s.art} kind={s.kind} />
               <div>
                 <div className="disc-sub">You&apos;re watching</div>
-                <div className="disc-name">{s.title}</div>
+                <div className="disc-name">
+                  <TitleLink kind={s.kind} tmdbId={s.tmdbId} tvdbId={s.tvdbId}>{s.title}</TitleLink>
+                </div>
                 <div className="disc-progress" role="progressbar" aria-label={`${s.title}: progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
                   <span style={{ width: `${pct}%` }} />
                 </div>

@@ -6,6 +6,7 @@ import { MediaLinks } from "@/components/modals/MediaLinks";
 import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
 import { RequestStanding } from "@/components/views/requests/RequestStanding";
+import { TitleLink } from "@/components/title/TitleLink";
 import { linkCtxFromServices, mediaLinks } from "@/lib/media/links";
 import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
 import { youAsked } from "@/lib/requests/waitingTypes";
@@ -35,7 +36,7 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
       <Cover art={r.art} kind={r.kind} />
       <div className="myreq-body">
         <h3>
-          {r.title} <span>{requestKindText(r)}</span>
+          <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink> <span>{requestKindText(r)}</span>
         </h3>
         <RequestStanding request={r} />
         {asked && <p>{asked}</p>}

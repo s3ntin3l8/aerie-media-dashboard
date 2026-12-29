@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
+import { TitleLink } from "@/components/title/TitleLink";
 import type { Search } from "@/components/views/discover/useSearch";
 import { titleKey } from "@/lib/discoverView";
 import { searchAnswer } from "@/lib/searchView";
@@ -86,7 +87,9 @@ export function SearchResults({
               <li key={titleKey(item)}>
                 <Cover art={item.art} kind={item.kind} />
                 <div className="disc-result-body">
-                  <h2 className="disc-name">{item.title}</h2>
+                  <h2 className="disc-name">
+                    <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+                  </h2>
                   <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
                   <div className={`disc-state disc-state--${TONE[answer.kind]}`}>
                     {icon && <Icon name={icon} size={16} />}

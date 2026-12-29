@@ -9,6 +9,7 @@ import "server-only";
 import { withEpisodeCounts } from "@/lib/data/episodes";
 import { findHealth } from "@/lib/data/gatusMatch";
 import { withStreamOwners } from "@/lib/data/streamOwners";
+import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
@@ -186,6 +187,9 @@ export async function safe<T>(fn: () => Promise<T>): Promise<T | null> {
 // Opt-in perf tracing (AERIE_PERF_LOG=1). Times individual upstream calls and the
 // snapshot's phase boundaries so we can see which section dominates a cold load.
 // Off by default → zero overhead in normal runs.
+/** How long a snapshot waits for TVDB ids; later ones are there on the next poll. */
+const SERIES_ID_WAIT_MS = 500;
+
 const PERF = process.env.AERIE_PERF_LOG === "1" || process.env.AERIE_PERF_LOG === "true";
 function perf<T>(label: string, p: Promise<T>): Promise<T> {
   if (!PERF) return p;
@@ -672,14 +676,22 @@ export async function getSnapshot(): Promise<Snapshot> {
     ? { ...ttTop, users: ttTop.users.map((u) => ({ ...u, avatar: avatarFor(undefined, u.name) })) }
     : null;
 
-  const discover = osOn && (osTrending || osPopularMovies || osPopularTv || osUpcomingMovies)
-    ? {
-        trending: await counted(osTrending ?? []),
-        popularMovies: osPopularMovies ?? [],
-        popularTv: await counted(osPopularTv ?? []),
-        upcomingMovies: osUpcomingMovies ?? [],
-      }
-    : null;
+  // Series pages go by TVDB id, which neither Overseerr's feeds nor a media server's streams carry.
+  const linked = (items: DiscoverItem[]) => withSeriesIds(items, discoverSeries, SERIES_ID_WAIT_MS);
+  const [discover, playing] = await Promise.all([
+    osOn && (osTrending || osPopularMovies || osPopularTv || osUpcomingMovies)
+      ? Promise.all([
+          Promise.resolve(counted(osTrending ?? [])).then(linked),
+          Promise.resolve(counted(osPopularTv ?? [])).then(linked),
+        ]).then(([trending, popularTv]) => ({
+          trending,
+          popularMovies: osPopularMovies ?? [],
+          popularTv,
+          upcomingMovies: osUpcomingMovies ?? [],
+        }))
+      : null,
+    withSeriesIds(nowPlaying, namedSeries, SERIES_ID_WAIT_MS),
+  ]);
 
   // Host metrics per source, so a Host Stats tile can pick Prometheus or Beszel
   // (Auto = the active metricsSource). The active source is metricsResult; the
@@ -687,7 +699,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   const metricsBySource = buildMetricsBySource(metricsSource, metricsResult ?? null, altMetricsResult ?? null);
 
   const snapshot: Snapshot = {
-    services, nowPlaying, activeStreams: nowPlaying.length, requests, requestsOk, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
+    services, nowPlaying: playing, activeStreams: playing.length, requests, requestsOk, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
     storage, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
     groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null, metricsBySource,
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,

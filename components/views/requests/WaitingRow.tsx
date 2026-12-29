@@ -2,6 +2,7 @@
 import React from "react";
 import { Avatar, Icon } from "@/components/primitives";
 import { Cover } from "@/components/views/discover/Cover";
+import { TitleLink } from "@/components/title/TitleLink";
 import { requestKindText } from "@/lib/media/requestStatusTypes";
 import { aboutSize, askedAgo, freeText, quotaText, sizeBasis, type WaitingRequest } from "@/lib/requests/waitingTypes";
 
@@ -50,7 +51,7 @@ export function WaitingRow({ request: r, onOpen, ...actions }: WaitingActions & 
               {r.title}
             </button>
           ) : (
-            r.title
+            <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink>
           )}{" "}
           <span>{requestKindText(r)}</span>
         </h3>

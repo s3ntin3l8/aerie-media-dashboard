@@ -22,6 +22,9 @@ export interface WaitingRequest {
   kind: MediaKind;
   year: number;
   art?: string;
+  tmdbId?: number;
+  /** Series: the TVDB id, when known. */
+  tvdbId?: number;
   seasons?: number[];
   requesterName: string;
   /** ISO time it was asked for. */
