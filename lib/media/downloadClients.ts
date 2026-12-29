@@ -42,7 +42,9 @@ interface Read {
   until: number;
   result: Promise<Entries | null>;
 }
-const reads = new Map<ClientId, Read>();
+// One per process, as in ./downloads.ts.
+const shared = globalThis as typeof globalThis & { __aerieClientReads?: Map<ClientId, Read> };
+const reads = (shared.__aerieClientReads ??= new Map());
 
 /** Ask the clients again on the next call, also one that failed. */
 export function clearClientReads(): void {
