@@ -51,11 +51,18 @@ const dialog = () => within(screen.getByRole("dialog"));
 
 describe("InboxView", () => {
   it("shows each request with its size, the free space and the used limit, and the switch", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "write", requests: "read" };
     await open();
     expect(screen.getByText("About 24 GB in 4K. Based on similar movies. 1.6 TB is free. 2 of 5 movies used this week.")).toBeInTheDocument();
     expect(screen.getByText("Seasons 1 and 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("href", "/requests?view=yours");
     expect(screen.getByRole("link", { name: "Waiting" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("has no switch without `requests` read, but still decides", async () => {
+    await open();
+    expect(screen.queryByRole("navigation", { name: "Which requests" })).toBeNull();
+    expect(screen.getByRole("button", { name: "Approve Tin Moon" })).toBeInTheDocument();
   });
 
   it("has no buttons with `approvals` read", async () => {

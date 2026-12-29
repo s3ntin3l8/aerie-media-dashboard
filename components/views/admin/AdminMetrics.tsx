@@ -39,7 +39,7 @@ export function AdminMetrics({ isMobile }: { isMobile: boolean }) {
         </div>
 
         {/* Source toggle — only shown when both sources are configured */}
-        {bothConfigured && (
+        {bothConfigured && metricsSource && (
           <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
             <Eyebrow>Source</Eyebrow>
             <SourceToggle current={metricsSource} />

@@ -208,6 +208,12 @@ describe("RequestsScreen", () => {
     expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("aria-current", "page");
   });
 
+  it("keeps someone without `requests` read on the inbox, even at ?view=yours", () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "write" };
+    render(<RequestsScreen yours />);
+    expect(screen.getByTestId("inbox")).toBeInTheDocument();
+  });
+
   it("shows only their own list without `approvals`, whatever the address says", async () => {
     render(<RequestsScreen yours={false} />);
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });

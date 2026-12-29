@@ -7,7 +7,7 @@
 // client-safe: it only decides what to show — the pages check again on
 // the server (lib/auth/pageGuard.ts).
 // ============================================================
-import { atLeast, NO_LEVELS, type Level, type Section, type SectionLevels } from "@/lib/auth/sections";
+import { atLeast, meetsAny, NO_LEVELS, type Requirement, type SectionLevels } from "@/lib/auth/sections";
 import type { Role } from "@/lib/types";
 
 export interface NavItem {
@@ -24,14 +24,20 @@ export interface NavItem {
    * Undefined = no keyboard shortcut.
    */
   gKey?: string;
-  /** The section level needed to open the page. Undefined = everyone signed in. */
-  requires?: { section: Section; level: Level };
+  /** Any one of these levels opens the page. Undefined = everyone signed in. */
+  requires?: readonly Requirement[];
   /** Returns true when the current pathname should make this item active. */
   isActive: (pathname: string) => boolean;
 }
 
 /** True for `base` itself and anything below it. */
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
+
+/** What opens /requests: one's own list, or the inbox of waiting requests. */
+export const REQUESTS_ACCESS: readonly Requirement[] = [
+  { section: "requests", level: "read" },
+  { section: "approvals", level: "read" },
+];
 
 // Library (`library` read) and Downloads (`downloads` read) join when their pages exist.
 export const NAV_ITEMS: NavItem[] = [
@@ -49,7 +55,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "bookmark",
     label: "Requests",
     gKey: "r",
-    requires: { section: "requests", level: "read" },
+    requires: REQUESTS_ACCESS,
     isActive: (p) => under(p, "/requests"),
   },
   {
@@ -58,7 +64,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "monitor_heart",
     label: "System",
     gKey: "s",
-    requires: { section: "system", level: "write" },
+    requires: [{ section: "system", level: "write" }],
     // /status and /services server-redirect here; kept for client-side transitions.
     isActive: (p) => under(p, "/system") || p === "/status" || p === "/services",
   },
@@ -76,7 +82,7 @@ export const SETTINGS_ITEM: NavItem = {
 
 /** The sections this person can open, in navigation order. */
 export function navItemsFor(levels: Readonly<SectionLevels> = NO_LEVELS): NavItem[] {
-  return NAV_ITEMS.filter((item) => !item.requires || atLeast(levels, item.requires.section, item.requires.level));
+  return NAV_ITEMS.filter((item) => !item.requires || meetsAny(levels, item.requires));
 }
 
 /** Sections plus Settings for admins — what shortcuts and the palette offer. */
@@ -96,5 +102,5 @@ export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_L
   // No section entry of its own: reached from System and the now-playing chip.
   if (under(pathname, "/streams")) return atLeast(levels, "streams", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
-  return !item?.requires || atLeast(levels, item.requires.section, item.requires.level);
+  return !item?.requires || meetsAny(levels, item.requires);
 }

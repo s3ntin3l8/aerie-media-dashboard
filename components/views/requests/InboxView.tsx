@@ -68,7 +68,7 @@ export function InboxView() {
         <div className="myreq-page">
           <header className="myreq-head">
             <h1>{inboxHeadline(data)}</h1>
-            <RequestsSwitch yours={false} />
+            {atLeast(levels, "requests", "read") && <RequestsSwitch yours={false} />}
           </header>
           {data?.ok && items.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
           {items.length > 0 && (

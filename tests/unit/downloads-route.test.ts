@@ -19,6 +19,7 @@ const item = (serviceId: "sonarr" | "radarr", over = {}) => ({
   key: `${serviceId}:abc`,
   serviceId,
   queueIds: [1],
+  downloadId: "abc",
   title: "T",
   release: "T.2025",
   art: `/api/artwork?svc=${serviceId}&ref=${encodeURIComponent(`/${serviceId}/MediaCover/1/poster.jpg`)}`,
@@ -91,15 +92,15 @@ describe("GET /api/downloads", () => {
     const res = await GET();
     expect(res.status).toBe(200);
     const body = await res.json();
-    expect(body.items[0]).toMatchObject({ key: "s5:abc", serviceId: "s5", problem: "Needs a look by an admin" });
+    expect(body.items[0]).toMatchObject({ key: "s5:q1", serviceId: "s5", problem: "Needs a look by an admin" });
     expect(body.items[0].clientName).toBeUndefined();
     expect(body.items[0].indexer).toBeUndefined();
     expect(body.items[0].art).toBe(`/api/artwork?svc=s5&ref=${encodeURIComponent("/MediaCover/1/poster.jpg")}`);
-    expect(body.items[1]).toMatchObject({ key: "radarr:abc", serviceId: "radarr", clientName: "NZBGet", indexer: "Idx", problem: "No space left" });
+    expect(body.items[1]).toMatchObject({ key: "radarr:q1", serviceId: "radarr", clientName: "NZBGet", indexer: "Idx", problem: "No space left" });
     expect(body.sources).toEqual([
       { id: "s5", name: "Series", ok: false, error: "could not be reached" },
       { id: "radarr", name: "Radarr", ok: true },
     ]);
-    expect(JSON.stringify(body)).not.toMatch(/sonarr|qbittorrent|prowlarr/i);
+    expect(JSON.stringify(body)).not.toMatch(/sonarr|qbittorrent|prowlarr|abc/i); // nor the download id
   });
 });

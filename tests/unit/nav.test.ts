@@ -20,6 +20,12 @@ describe("navItemsFor", () => {
     expect(labels(navItemsFor(undefined))).toEqual(["Discover"]);
   });
 
+  it("opens Requests with `approvals` alone, for the inbox", () => {
+    const approver = { ...NO_LEVELS, approvals: "read" as const };
+    expect(labels(navItemsFor(approver))).toEqual(["Discover", "Requests"]);
+    expect(canOpen("/requests", approver)).toBe(true);
+  });
+
   it("needs write, not read, on system", () => {
     expect(labels(navItemsFor({ ...NO_LEVELS, system: "read" }))).toEqual(["Discover"]);
   });

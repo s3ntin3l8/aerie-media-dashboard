@@ -97,7 +97,9 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 | `streams` | See who's watching what | (same as read) | none | none |
 | `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
 
-The table describes what each level is for. The System page (`/system`) needs `system` write and the
+The table describes what each level is for. The Requests page (`/requests`) opens with `requests` or
+`approvals` read: `approvals` shows the requests waiting for a decision, `requests` one's own, and with
+both there is a switch. The System page (`/system`) needs `system` write and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.

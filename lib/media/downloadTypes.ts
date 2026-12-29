@@ -9,12 +9,13 @@ export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "i
 
 /** One download, however many queue records Radarr or Sonarr has for it (a season pack has one per episode). */
 export interface DownloadItem {
-  /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id. */
+  /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id and for non-admins. */
   key: string;
   /** "s5" (Sonarr) and "s6" (Radarr) in the browser of someone who may not see that service. */
   serviceId: "sonarr" | "radarr" | "s5" | "s6";
   /** Every queue record behind this item. */
   queueIds: number[];
+  /** Admins only. */
   downloadId?: string;
   title: string;
   /** The year, "S02E04", or "Season 1, 8 episodes". */

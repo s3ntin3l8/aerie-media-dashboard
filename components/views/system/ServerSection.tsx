@@ -2,7 +2,8 @@
 // ============================================================
 // AERIE — the server's figures: processor, memory, disks, network
 // From Prometheus or Beszel; admins choose which. Disks that only
-// Radarr and Sonarr report are listed too.
+// Radarr and Sonarr report are listed too. Someone who may not see the
+// source reads the figures without its name.
 // ============================================================
 import React from "react";
 import { Icon, ProgressBar, Sparkline } from "@/components/primitives";
@@ -60,17 +61,22 @@ function Disks({ disks }: { disks: Disk[] }) {
 }
 
 export function ServerSection({ disks }: { disks: Disk[] }) {
-  const { metrics, metricsSource, prometheusConfigured, beszelConfigured, beszelSystemId } = useData();
+  const { services, metrics, metricsSource, prometheusConfigured, beszelConfigured, beszelSystemId } = useData();
   const isAdmin = usePortal().role === "admin"; // choosing the source is an admin setting
   const age = useSecondsAgo(metrics);
   const beszel = metricsSource === "beszel";
-  const empty = beszel
-    ? beszelConfigured
-      ? "Beszel unreachable or no system data — check the credentials and that a system is reporting."
-      : "Beszel not configured — add the service in Admin → Services with the API key set to email:password."
-    : prometheusConfigured
-      ? "Prometheus unreachable — check the service baseUrl in Admin → Services."
-      : "Prometheus not configured — add the service and set a baseUrl in Admin → Services.";
+  const named = isAdmin || services.some((s) => s.id === metricsSource);
+  const source = !named ? "Server figures" : beszel ? "Beszel" : "Prometheus";
+  // Only an admin can do something about the source.
+  const empty = !isAdmin
+    ? "The server’s figures aren’t available right now."
+    : beszel
+      ? beszelConfigured
+        ? "Beszel unreachable or no system data — check the credentials and that a system is reporting."
+        : "Beszel not configured — add the service in Admin → Services with the API key set to email:password."
+      : prometheusConfigured
+        ? "Prometheus unreachable — check the service baseUrl in Admin → Services."
+        : "Prometheus not configured — add the service and set a baseUrl in Admin → Services.";
   const load = metrics && [
     metrics.load5 != null ? `Load ${metrics.load5.toFixed(2)} over 5 minutes` : null,
     metrics.load15 != null ? `${metrics.load15.toFixed(2)} over 15` : null,
@@ -83,8 +89,8 @@ export function ServerSection({ disks }: { disks: Disk[] }) {
         <h2 id="system-server">Server</h2>
       </div>
       <div className="aerie-system-source">
-        <span>{beszel ? "Beszel" : "Prometheus"}{metrics && ` · ${metrics.instance ?? "all nodes"} · ${age}`}</span>
-        {isAdmin && prometheusConfigured && beszelConfigured && <SourceToggle current={metricsSource} />}
+        <span>{[source, metrics && named && (metrics.instance ?? "all nodes"), metrics && age].filter(Boolean).join(" · ")}</span>
+        {isAdmin && metricsSource && prometheusConfigured && beszelConfigured && <SourceToggle current={metricsSource} />}
         {isAdmin && metrics && (beszel ? <BeszelSystemSelect current={beszelSystemId} /> : <InstanceSelect current={metrics.instance} />)}
       </div>
       {!metrics && <p className="aerie-system-empty">{empty}</p>}

@@ -102,8 +102,11 @@ const RULES: Rules = {
       may(who, "system", "write") && !hidden.has(source) ? s.metricsBySource[source] : null;
     return { prometheus: read("prometheus"), beszel: read("beszel") };
   },
-  // "prometheus" is the constant everyone without the figures gets too.
-  metricsSource: (s, who, hidden) => (may(who, "system", "write") && !hidden.has(s.metricsSource) ? s.metricsSource : "prometheus"),
+  // null: a source they may not see. Without the figures it is a constant that says nothing.
+  metricsSource: (s, who, hidden) => {
+    if (!may(who, "system", "write")) return "prometheus";
+    return s.metricsSource && hidden.has(s.metricsSource) ? null : s.metricsSource;
+  },
   prometheusConfigured: (s, who, hidden) => may(who, "system", "write") && !hidden.has("prometheus") && s.prometheusConfigured,
   beszelConfigured: (s, who, hidden) => may(who, "system", "write") && !hidden.has("beszel") && s.beszelConfigured,
   storage: (s, who, hidden) =>
@@ -241,7 +244,7 @@ function redactRecent(r: RecentItem, hidden: Hidden): RecentItem {
 }
 
 function hostFigures(metrics: Snapshot["metrics"], source: Snapshot["metricsSource"], hidden: Hidden): Snapshot["metrics"] {
-  return metrics && hidden.has(source) ? { ...metrics, instance: null } : metrics;
+  return metrics && source && hidden.has(source) ? { ...metrics, instance: null } : metrics;
 }
 
 /** A name that is really an e-mail address is cut down to the part before the "@". */

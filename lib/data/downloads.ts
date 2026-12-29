@@ -24,14 +24,15 @@ export async function downloadsForMember(downloads: Downloads, user: Pick<AppUse
   });
 }
 
-/** Also for a visible service: its download client, indexer and messages can name hidden ones. */
-function redactItem(item: DownloadItem, hidden: Hidden): DownloadItem {
+/** Also for a visible service: its download client, indexer and messages can name hidden ones.
+ *  The download id (a torrent hash or NZB id) names the release, so it stays here, also as part of `key`. */
+function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: Hidden): DownloadItem {
   const keep = (text: string | undefined) => (hidden.mentions(text) ? undefined : text);
   const serviceId = hidden.has(item.serviceId) ? (sourceAlias(item.serviceId) as DownloadItem["serviceId"]) : item.serviceId;
   return {
     ...item,
     serviceId,
-    key: `${serviceId}${item.key.slice(item.serviceId.length)}`,
+    key: `${serviceId}:q${item.queueIds[0]}`,
     clientName: keep(item.clientName),
     indexer: keep(item.indexer),
     problem: hidden.mentions(item.problem) ? "Needs a look by an admin" : item.problem,

@@ -36,7 +36,18 @@ export function isLevel(value: unknown): value is Level {
   return (LEVELS as readonly unknown[]).includes(value);
 }
 
+/** A section level that opens something. */
+export interface Requirement {
+  section: Section;
+  level: Level;
+}
+
 /** True when `levels` grants at least `level` on `section`. */
 export function atLeast(levels: Readonly<SectionLevels>, section: Section, level: Level): boolean {
   return LEVELS.indexOf(levels[section]) >= LEVELS.indexOf(level);
+}
+
+/** True when `levels` meets at least one of `needs`. */
+export function meetsAny(levels: Readonly<SectionLevels>, needs: readonly Requirement[]): boolean {
+  return needs.some((n) => atLeast(levels, n.section, n.level));
 }

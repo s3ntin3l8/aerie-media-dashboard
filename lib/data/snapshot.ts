@@ -126,8 +126,8 @@ export interface Snapshot {
   metrics: NodeMetrics | null;
   /** host metrics per source (Auto = the active metricsSource), for a per-tile Host Stats source pick */
   metricsBySource: { prometheus: NodeMetrics | null; beszel: NodeMetrics | null };
-  /** which source fills `metrics` (the active source; toggle when both are configured) */
-  metricsSource: "prometheus" | "beszel";
+  /** which source fills `metrics` (the active source; toggle when both are configured); null when it is hidden from the person */
+  metricsSource: "prometheus" | "beszel" | null;
   /** Prometheus service exists in config (drives the source toggle's visibility) */
   prometheusConfigured: boolean;
   /** Beszel service has a stored secret (it can't run no-auth, so gate on the secret) */

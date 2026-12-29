@@ -211,6 +211,36 @@ describe("System on desktop", () => {
     expect(screen.getByText(words, { exact: false })).toBeInTheDocument();
   });
 
+  describe("for a member with `system` write", () => {
+    const server = () => screen.getByRole("region", { name: "Server" });
+    beforeEach(() => {
+      portal.value = admin({ role: "user", levels: { ...NO_LEVELS, system: "write" } });
+    });
+
+    // null: the active source is hidden. "prometheus": nothing is set up, or it isn't in their list.
+    it.each([null, "prometheus", "beszel"])("names no source they can't see (%s)", (source) => {
+      const hidden = { ...world(), metricsSource: source, prometheusConfigured: false, beszelConfigured: false };
+      data.value = { ...hidden, metrics: { ...metrics, instance: null } };
+      const { unmount } = render(<SystemView />);
+      expect(within(server()).getByText(/^Server figures · /)).toBeInTheDocument();
+      expect(within(server()).getByText("34%")).toBeInTheDocument();
+      expect(server()).not.toHaveTextContent(/prometheus|beszel|admin|all nodes/i);
+      unmount();
+
+      data.value = { ...hidden, metrics: null };
+      render(<SystemView />);
+      expect(within(server()).getByText("The server’s figures aren’t available right now.")).toBeInTheDocument();
+      expect(server()).not.toHaveTextContent(/prometheus|beszel|admin/i);
+    });
+
+    it("names a source they can see, without the admin's settings", () => {
+      data.value = { ...world(), metricsSource: "beszel", services: [svc("beszel", { cat: "monitor" })] };
+      render(<SystemView />);
+      expect(within(server()).getByText(/^Beszel · node-a · /)).toBeInTheDocument();
+      expect(within(server()).queryByRole("button")).toBeNull();
+    });
+  });
+
   it("is honest without any service", () => {
     data.value = { ...world(), services: [], metrics: null, nowPlaying: [] };
     render(<SystemView />);

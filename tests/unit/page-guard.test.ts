@@ -43,6 +43,11 @@ describe("page guards", () => {
     for (const page of [SystemPage, StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 
+  it("lets someone with only `approvals` open Requests", async () => {
+    as({ ...NO_LEVELS, approvals: "write" });
+    await expect(requestsPage()).resolves.toBeTruthy();
+  });
+
   it("serves every page to an admin", async () => {
     as(ADMIN_LEVELS);
     await expect(SystemPage()).resolves.toBeTruthy();

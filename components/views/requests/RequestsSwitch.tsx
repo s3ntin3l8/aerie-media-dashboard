@@ -1,4 +1,4 @@
-// Between everyone's waiting requests and one's own, for people with `approvals` read.
+// Between everyone's waiting requests and one's own, for people with `approvals` and `requests` read.
 import React from "react";
 import Link from "next/link";
 
