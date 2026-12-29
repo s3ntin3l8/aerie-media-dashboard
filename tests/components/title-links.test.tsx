@@ -24,6 +24,7 @@ import { RequestRow } from "@/components/views/requests/RequestRow";
 import { WaitingRow } from "@/components/views/requests/WaitingRow";
 import { WaitingDetail } from "@/components/views/requests/WaitingDetail";
 import { StreamItem } from "@/components/streams/StreamItem";
+import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 
 beforeEach(() => {
   viewer.levels = { ...NO_LEVELS, library: "read" };
@@ -92,5 +93,17 @@ describe("title links", () => {
     expect(href("Playing")).toBe("/library/movie/8");
     view.rerender(<StreamItem s={s} person="a" href="/streams?stream=s" />);
     expect(screen.getAllByRole("link")).toHaveLength(1);
+  });
+
+  it("are on downloads, a film by its TMDB id and a series by its TVDB id", () => {
+    const item = { key: "k", serviceId: "radarr" as const, queueIds: [1], title: "Film", release: "R", tmdbId: 9, pct: 1, sizeBytes: 1, leftBytes: 1, state: "downloading" as const };
+    render(
+      <ul>
+        <DownloadRow item={item} phone={false} />
+        <StuckCard item={{ ...item, key: "s", serviceId: "s5", title: "Show", tmdbId: undefined, tvdbId: 700, state: "attention" }} phone />
+      </ul>,
+    );
+    expect(href("Film")).toBe("/library/movie/9");
+    expect(href("Show")).toBe("/library/series/700");
   });
 });
