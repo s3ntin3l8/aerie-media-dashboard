@@ -45,6 +45,13 @@
       "settle": "text=Under the Tin Moon"
     },
     {
+      "name": "downloads",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "mask": ["[data-eta]"]
+    },
+    {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],

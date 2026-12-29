@@ -308,7 +308,7 @@ describe("sonarr and radarr", () => {
     expect(sources.every((s) => s.ok)).toBe(true);
     expect(items.every((i) => i.tmdbId && i.art?.startsWith("/api/artwork?"))).toBe(true);
     expect(items.find((i) => i.subtitle === "Season 2, 8 episodes")).toMatchObject({ queueIds: expect.any(Array), tvdbId: 79206 });
-    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued"]));
+    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued", "paused"]));
     expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
     expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
     expect(importedToday).toBeGreaterThan(0);
