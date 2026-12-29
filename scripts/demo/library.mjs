@@ -20,18 +20,22 @@ const SEASONS = {
   [PARTIAL.tmdbId]: [[PARTIAL.have, PARTIAL.total, PARTIAL.total, true]],
 };
 
+/** Lantern Street only came with Italian sound: what the friend's report is about (./issues.mjs). */
+const ITALIAN_ONLY = 9101;
+
 /** Night Tram to Veldt is here in 1080p while the 4K one is still downloading (./upstream.mjs). */
 const UPGRADING = 9104;
 
 function file(t, name, uhd = t.year >= 2024, subtitles = "eng/ger/fre") {
   const height = uhd ? 2160 : 1080;
   return {
+    size: Math.round((uhd ? 22 : 8) * GiB),
     quality: { quality: { name: `${uhd ? "WEBDL" : "Bluray"}-${height}p`, resolution: height } },
     sceneName: `${name}.${height}p.${uhd ? "WEB-DL.DDP5.1.Atmos.DV.HEVC" : "BluRay.DTS-HD.x264"}-DEMO`,
     mediaInfo: {
       audioCodec: uhd ? "EAC3 Atmos" : "DTS-HD MA",
       audioChannels: 5.1,
-      audioLanguages: "eng/ger",
+      audioLanguages: t.tmdbId === ITALIAN_ONLY ? "ita" : "eng/ger",
       subtitles,
       resolution: uhd ? "3840x2160" : "1920x1080",
       videoDynamicRange: uhd ? "HDR" : "",
@@ -162,7 +166,9 @@ export function createLibrary(statusOf) {
         const t = titleById(q.get("seriesId"));
         if (!held(t, "tv")) return [];
         const number = Number(q.get("seasonNumber"));
-        return episodes(seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
+        const list = episodes(seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
+        if (q.get("includeEpisodeFile") !== "true") return list;
+        return list.map((e) => (e.hasFile ? { ...e, episodeFile: file(t, `${dotted(t.title)}.E${pad(e.episodeNumber)}`) } : e));
       }
       if (path === "api/v3/episodefile") {
         const t = titleById(q.get("seriesId"));

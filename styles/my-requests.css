@@ -47,6 +47,11 @@
 .myreq-switch { display: inline-flex; gap: 4px; padding: 4px; border-radius: 9999px; background: var(--surface-container-lowest); border: 1px solid var(--outline-variant); }
 .myreq-switch a { display: inline-flex; align-items: center; justify-content: center; min-width: 88px; min-height: 44px; padding: 0 16px; border-radius: 9999px; font-size: 14px; font-weight: 700; color: var(--on-surface-variant); text-decoration: none; }
 .myreq-switch a[aria-current="page"] { background: var(--primary); color: var(--on-primary); }
+.inbox-closed { font-weight: 700; color: var(--primary); }
+.myreq-body .inbox-complaint { color: var(--on-surface); overflow-wrap: anywhere; }
+.inbox-detail .inbox-complaint, .inbox-detail .inbox-file { margin: 0; font-size: 15px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }
+.inbox-detail .inbox-file strong { display: block; font-size: 13px; color: var(--on-surface-variant); }
+.myreq-row.report-row .report-thread { max-width: 640px; }
 .inbox-asker { font-size: 14px; color: var(--on-surface-variant); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
 .inbox-open { min-height: 44px; padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; }
@@ -69,4 +74,7 @@
   .inbox-group h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
   .myreq .inbox-actions { grid-column: 2; }
   .myreq .inbox-detail .inbox-actions { grid-column: auto; }
+  /* Requests first on a phone, within reach of the thumb. */
+  .inbox-reports { order: 1; }
+  .inbox-detail-foot { display: flex; flex-direction: column; gap: 8px; }
 }

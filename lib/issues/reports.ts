@@ -16,6 +16,7 @@ import {
   overseerrIssueTitleCached,
   type OverseerrIssue,
 } from "@/lib/integrations/clients/overseerr-issues";
+import { answerMarks, type AnswerMark } from "@/lib/issues/marks";
 import { problemOfIssueType, type MyReports, type ProblemReport } from "@/lib/issues/types";
 import type { AppUser } from "@/lib/types";
 
@@ -25,7 +26,7 @@ const SHOWN = 20;
 const DETAIL_TTL = 60_000;
 
 /** One report with its texts and title, or null when it isn't `accountId`'s. */
-async function reportOf(issue: OverseerrIssue, accountId: number): Promise<ProblemReport | null> {
+async function reportOf(issue: OverseerrIssue, accountId: number, userId: string, sent: AnswerMark[]): Promise<ProblemReport | null> {
   const [detail, title] = await Promise.all([
     // The list says when it was resolved or changed; an answer alone shows after the TTL.
     cached(`overseerr:issue:${issue.id}:${issue.status}:${issue.updatedAt}`, DETAIL_TTL, () => overseerrIssue(issue.id)),
@@ -34,6 +35,11 @@ async function reportOf(issue: OverseerrIssue, accountId: number): Promise<Probl
   ]);
   if (detail.authorId !== accountId) return null;
   const [first, ...rest] = detail.comments;
+  // An answer sent through Aerie can carry the key owner's name, who may be the reporter.
+  const own = (c: (typeof rest)[number]) => {
+    const mark = sent.find((m) => m.message === c.message);
+    return mark ? mark.by === userId : c.authorId === accountId;
+  };
   return {
     id: detail.id,
     title: title?.title || (detail.kind === "series" ? "A series" : "A movie"),
@@ -47,7 +53,7 @@ async function reportOf(issue: OverseerrIssue, accountId: number): Promise<Probl
     ...(detail.season ? { season: detail.season, episode: detail.episode || undefined } : {}),
     sentAt: detail.createdAt,
     note: first?.message ?? "",
-    answers: rest.map((c) => ({ who: c.authorId === accountId ? ("you" as const) : ("answer" as const), message: c.message, at: c.createdAt })),
+    answers: rest.map((c) => ({ who: own(c) ? ("you" as const) : ("answer" as const), message: c.message, at: c.createdAt })),
   };
 }
 
@@ -55,7 +61,10 @@ async function reportOf(issue: OverseerrIssue, accountId: number): Promise<Probl
 export async function reportsFor(user: AppUser, accountId: number, issues: OverseerrIssue[]): Promise<ProblemReport[]> {
   const own = issues.filter((i) => i.authorId === accountId);
   // One report that can't be read (deleted meanwhile) must not hide the others.
-  const read = await Promise.allSettled(own.map((i) => reportOf(i, accountId)));
+  // Unreadable marks only cost a name: the reports are still shown.
+  const sent = own.length > 0 ? await answerMarks().catch(() => new Map<string, AnswerMark>()) : new Map<string, AnswerMark>();
+  const marksOf = (id: number) => [...sent].flatMap(([key, mark]) => (key.startsWith(`a:${id}:`) ? [mark] : []));
+  const read = await Promise.allSettled(own.map((i) => reportOf(i, accountId, user.id, marksOf(i.id))));
   const failed = read.filter((r) => r.status === "rejected");
   if (failed.length > 0) {
     if (failed.length === read.length) throw failed[0].reason;

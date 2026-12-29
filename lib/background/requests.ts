@@ -3,6 +3,7 @@
 // (1) read Overseerr and compare with what is remembered,
 // (2) decide who hears of it, (3) write it. Without an answer from
 // Overseerr nothing changes. The first run only records.
+// Problem reports are the job's other half (./reportNews/).
 // ============================================================
 import "server-only";
 import { eq } from "drizzle-orm";
@@ -13,6 +14,7 @@ import { newEpisodes } from "@/lib/background/requestNews/series";
 import { approvedText, askedText, declinedText, readyText } from "@/lib/background/requestNews/texts";
 import { errorText, type Job } from "@/lib/background/scheduler";
 import { jobState } from "@/lib/background/state";
+import { reportNews } from "@/lib/background/reportNews";
 import { pruneFollows } from "@/lib/follows/prune";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { db, schema } from "@/lib/db/client";
@@ -80,7 +82,7 @@ async function read(known: Map<string, RequestMemo>, signal: AbortSignal): Promi
   return { requests, gone };
 }
 
-async function run(signal: AbortSignal): Promise<void> {
+async function requestNews(signal: AbortSignal): Promise<void> {
   await ensureDb();
   const state = jobState("requests", signal);
   // Also without Overseerr: it needs none.
@@ -125,6 +127,20 @@ async function run(signal: AbortSignal): Promise<void> {
 
   if (since === undefined) await state.set("init", now);
   await newEpisodes({ state, requests: after.values(), people, since: since ?? now, signal });
+}
+
+/** Requests, then problem reports: one failing doesn't stop the other. */
+async function run(signal: AbortSignal): Promise<void> {
+  const failed: unknown[] = [];
+  for (const part of [requestNews, reportNews]) {
+    signal.throwIfAborted();
+    try {
+      await part(signal);
+    } catch (e) {
+      failed.push(e);
+    }
+  }
+  if (failed.length > 0) throw failed[0];
 }
 
 export const requestsJob: Job = { name: "requests", run };

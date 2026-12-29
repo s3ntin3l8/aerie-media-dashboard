@@ -1,8 +1,8 @@
 // ============================================================
 // AERIE — Overseerr's problem reports (server-only)
 // Read with the API key, which sees everyone's: whoever shows a
-// report must check whose it is (lib/issues/reports.ts). Only
-// creating one is done as a person (X-API-User).
+// report must check whose it is (lib/issues/reports.ts). Creating
+// and answering one is done as a person (X-API-User) where it can.
 // ============================================================
 import "server-only";
 import { serviceClient } from "../serviceClient";
@@ -31,6 +31,8 @@ export interface OverseerrIssue {
   kind: MediaKind;
   authorId?: number;
   authorName?: string;
+  /** Who last closed or opened it. */
+  modifiedById?: number;
   createdAt?: string;
   updatedAt?: string;
   /** 0 for a movie. */
@@ -66,6 +68,7 @@ interface RawIssue {
   createdAt?: string;
   updatedAt?: string;
   createdBy?: RawUser;
+  modifiedBy?: RawUser | null;
   media?: { id?: number; tmdbId?: number; tvdbId?: number; mediaType?: string };
   comments?: { id: number; message?: string; createdAt?: string; user?: RawUser }[];
 }
@@ -82,6 +85,7 @@ const issueOf = (r: RawIssue): OverseerrIssue => ({
   kind: r.media?.mediaType === "tv" ? "series" : "movie",
   authorId: r.createdBy?.id,
   authorName: nameOf(r.createdBy),
+  modifiedById: r.modifiedBy?.id,
   createdAt: r.createdAt,
   updatedAt: r.updatedAt,
   season: r.problemSeason ?? 0,
@@ -110,6 +114,64 @@ export async function overseerrIssueList(options: { filter?: "open" | "resolved"
   }
   throw new IntegrationError("overseerr", "issue list did not end");
 }
+
+/** One page: the newest `take` reports by when they were made (`added`) or last changed. */
+export async function overseerrIssuePage(options: { filter: "open" | "resolved" | "all"; sort: "added" | "modified"; take: number }): Promise<OverseerrIssue[]> {
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  const { filter, sort, take } = options;
+  const data = await json<{ results?: RawIssue[] }>(`${baseUrl}/api/v1/issue?take=${take}&skip=0&filter=${filter}&sort=${sort}`, {
+    service: "overseerr",
+    headers: { "X-Api-Key": apiKey },
+    timeoutMs: TIMEOUT_MS,
+  });
+  if (!Array.isArray(data?.results)) throw new IntegrationError("overseerr", "issue list has no results");
+  return data.results.map(issueOf);
+}
+
+/** Overseerr says 500 "Issue not found." for one that was deleted. */
+export const isGoneIssue = (e: unknown) => e instanceof IntegrationError && (e.status === 404 || (e.status === 500 && /not found/i.test(e.detail ?? "")));
+
+/** Whether a comment with this number exists. Their numbers only go up, across all reports. */
+export async function overseerrCommentExists(id: number): Promise<boolean> {
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  try {
+    await json(`${baseUrl}/api/v1/issueComment/${id}`, { service: "overseerr", headers: { "X-Api-Key": apiKey } });
+    return true;
+  } catch (e) {
+    if (e instanceof IntegrationError && (e.status === 404 || e.status === 500)) return false;
+    throw e;
+  }
+}
+
+/**
+ * A change to someone's report, made as `userId` when Overseerr allows that account to: it needs
+ * MANAGE_ISSUES for a report that isn't its own. Refused (401/403: nothing was written), or
+ * without an account, it is sent with the key alone, which Overseerr shows as its owner.
+ */
+async function asPersonOrKey(path: string, body: unknown, userId: number | undefined): Promise<void> {
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  const send = (as?: number) =>
+    json(`${baseUrl}/api/v1/issue/${path}`, {
+      service: "overseerr",
+      method: "POST",
+      headers: { "X-Api-Key": apiKey, "Content-Type": "application/json", ...(as ? { "X-API-User": String(as) } : {}) },
+      body,
+      timeoutMs: TIMEOUT_MS,
+    });
+  if (userId && Number.isInteger(userId) && userId > 0) {
+    try {
+      await send(userId);
+      return;
+    } catch (e) {
+      if (!(e instanceof IntegrationError && (e.status === 401 || e.status === 403))) throw e;
+    }
+  }
+  await send();
+}
+
+export const overseerrCommentIssue = (id: number, message: string, userId?: number) => asPersonOrKey(`${id}/comment`, { message }, userId);
+
+export const overseerrSetIssueState = (id: number, state: "open" | "resolved", userId?: number) => asPersonOrKey(`${id}/${state}`, undefined, userId);
 
 export async function overseerrIssue(id: number): Promise<OverseerrIssueDetail> {
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
