@@ -123,6 +123,8 @@ describe("Tell everyone", () => {
     submit(dialog);
     await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent("No."));
     actions.createAnnouncement.mockRejectedValue(new Error("offline"));
+    // The message shows a moment before the button stops saying "Saving…".
+    await within(dialog).findByRole("button", { name: "Show message" });
     submit(dialog);
     await waitFor(() => expect(within(dialog).getByRole("alert")).toHaveTextContent("That didn't work."));
   });
