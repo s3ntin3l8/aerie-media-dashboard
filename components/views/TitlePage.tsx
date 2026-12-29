@@ -2,8 +2,8 @@
 // ============================================================
 // AERIE — one movie or series
 // One tree for desktop and phone (styles/title.css). On a phone
-// the actions sit at the bottom, in reach of the thumb. The server
-// already leaves out what a person may not read.
+// the main action stays at the bottom, in reach of the thumb; the others
+// are in the page. The server already leaves out what a person may not read.
 // ============================================================
 import React from "react";
 import Link from "next/link";
@@ -58,12 +58,13 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   }
 
   const note = missing(title, manages);
-  const actions = <TitleActions title={title} />;
   return (
     <TitleContext.Provider value={data}>
       <SearchProvider key={`${kind}:${id}`} refresh={data.refresh}>
         <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
-          <TitleHeader title={title}>{!phone && actions}</TitleHeader>
+          <TitleHeader title={title}>
+            <TitleActions title={title} part={phone ? "rest" : undefined} />
+          </TitleHeader>
           <div className="title-body">
             {note && (
               <p className="title-note" role="status">
@@ -74,7 +75,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
             {manages && <TitleInfo title={title} />}
             <ExtraSections title={title} />
           </div>
-          {phone && <div className="title-footer">{actions}</div>}
+          {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
         </div>
       </SearchProvider>
     </TitleContext.Provider>

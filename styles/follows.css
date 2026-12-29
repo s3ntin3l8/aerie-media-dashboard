@@ -3,7 +3,10 @@
    page, and the list at /following
    ============================================================ */
 
-.title-actions .follow-note { flex-basis: 100%; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--on-surface); }
+/* After all buttons, so that it moves none of them to another line. */
+.title-actions .follow-note { order: 1; flex-basis: 100%; margin: 0; font-size: 13.5px; font-weight: 700; color: var(--on-surface); }
+/* As wide as "Following", for the same reason. */
+.follow-button { min-width: 142px; justify-content: center; }
 .follow-note:empty { display: none; }
 .follow-note a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; }
 .title-actions .follow-note[data-tone="bad"] { color: var(--error); }

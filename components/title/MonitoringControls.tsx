@@ -22,10 +22,15 @@ function useManages(): boolean {
   return atLeast(usePortal().levels, "library", "write");
 }
 
-export function TitleSearch({ title }: { title: TitleDetail }) {
+/** Whether `TitleSearch` shows a button for this title. */
+export function canSearch(title: TitleDetail, manages: boolean): boolean {
+  return manages && title.library != null && titleTarget(title) != null;
+}
+
+export function TitleSearch({ title, primary }: { title: TitleDetail; primary?: boolean }) {
   const manages = useManages();
   const target = titleTarget(title);
-  return manages && title.library && target ? <SearchButton target={target} /> : null;
+  return target && canSearch(title, manages) ? <SearchButton target={target} primary={primary} /> : null;
 }
 
 export function TitleMonitoring({ title }: { title: TitleDetail }) {

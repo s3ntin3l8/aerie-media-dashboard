@@ -36,6 +36,11 @@
 .title-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .title-actions:empty { display: none; }
 .title-action { min-height: 48px; padding-inline: 22px; }
+/* The hero grows upwards: a message takes the free space below the buttons instead of lifting them. */
+@media (min-width: 769px) {
+  .title-actions > :is(.follow-note, .search-note):not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 44px; }
+  .title-actions:has(> :is(.follow-note, .search-note):not(:empty)) { margin-bottom: -54px; }
+}
 
 .title-body { max-width: 1440px; margin: 0 auto; padding: 24px 40px 56px; display: flex; flex-direction: column; gap: 36px; }
 .title-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 0; font-size: 14px; color: var(--on-surface-variant); }
@@ -72,14 +77,14 @@
 
 @media (max-width: 768px) {
   /* The phone's page area scrolls itself. */
-  .title-page { overflow-y: visible; }
+  .title-page { min-height: 100%; overflow-y: visible; display: flex; flex-direction: column; }
   .title-page--empty { padding: 12px 18px; }
   .title-hero { min-height: 0; display: block; }
   .title-hero-image { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
   .title-hero-shade { display: none; }
   .title-hero-body { padding: 4px 18px 8px; gap: 10px; }
   .title-download { width: 100%; }
-  .title-body { padding: 12px 18px 24px; gap: 28px; }
+  .title-body { width: 100%; padding: 12px 18px 24px; gap: 28px; }
   .title-section h2 { font-size: 21px; }
   .title-columns, .title-rows { grid-template-columns: minmax(0, 1fr); }
   .title-season h3 button { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "icon name state" "icon count state"; }
@@ -89,12 +94,12 @@
   .title-season h3 button .title-state { grid-area: state; }
   .title-season ul { padding-left: 0; }
   .title-episode { gap: 10px; }
-  .title-footer { position: sticky; bottom: 0; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
+  /* At the bottom edge on a short page too. */
+  .title-footer { position: sticky; bottom: 0; margin-top: auto; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
   .title-footer:has(.title-actions:empty) { display: none; }
-  .title-footer .title-actions { margin: 0; flex-wrap: wrap; }
-  /* The first action gets its own row; the others share rows, so the bar stays low. */
-  .title-footer .title-action { flex: 1 1 auto; justify-content: center; padding-inline: 8px; }
-  .title-footer .title-action:not(:first-child) { font-size: 13px; }
-  .title-footer .title-action:first-child { flex-basis: 100%; }
-  .title-footer .follow-note { order: 1; }
+  .title-footer .title-actions { margin: 0; }
+  .title-footer .title-action { flex: 1 1 100%; justify-content: center; }
+  .title-hero .title-actions { width: 100%; }
+  .title-hero .title-action { flex: 1 1 auto; justify-content: center; min-height: 44px; padding-inline: 10px; font-size: 13px; }
+  .title-hero .follow-button { flex-basis: 120px; min-width: 0; }
 }

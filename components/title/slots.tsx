@@ -12,11 +12,11 @@ import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
-/** Beside Watch and Request. */
-export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
+/** Beside Watch and Request; without the search where that is the main action. */
+export function ExtraActions({ title, search = true }: { title: TitleDetail; search?: boolean }): React.ReactNode {
   return (
     <>
-      <TitleSearch title={title} />
+      {search && <TitleSearch title={title} />}
       <FollowButton title={title} />
       <TitleReport title={title} />
     </>

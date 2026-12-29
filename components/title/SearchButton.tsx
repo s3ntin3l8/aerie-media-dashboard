@@ -10,11 +10,13 @@ export function SearchButton({
   target,
   className = "title-action",
   of,
+  primary = false,
 }: {
   target: MonitorTarget;
   className?: string;
   /** An icon alone, named "… for {of}". */
   of?: string;
+  primary?: boolean;
 }) {
   const { run, start } = useSearches();
   const state = run(target);
@@ -24,7 +26,7 @@ export function SearchButton({
     <>
       <button
         type="button"
-        className={`btn btn-secondary ${of ? "monitor-icon" : className}`}
+        className={`btn ${primary ? "btn-primary" : "btn-secondary"} ${of ? "monitor-icon" : className}`}
         aria-busy={busy || undefined}
         aria-label={of ? `${busy ? "Searching" : "Search automatically"} for ${of}` : undefined}
         onClick={() => start(target)}

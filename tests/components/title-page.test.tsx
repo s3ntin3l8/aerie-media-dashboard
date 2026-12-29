@@ -239,12 +239,25 @@ describe("TitlePage layouts", () => {
     expect(container.querySelector(".title-footer")).toBeNull();
   });
 
-  it("has them at the bottom on a phone", async () => {
+  const buttons = (container: HTMLElement, at: string) =>
+    [...container.querySelectorAll(`${at} .title-action`)].map((b) => b.textContent!.replace(/^\S+ /, ""));
+
+  it.each<[string, Partial<SectionLevels>, Partial<TitleDetail>, string[], string[]]>([
+    ["Watch for a friend", { library: "read" }, {}, ["Watch on Plex"], ["Something’s wrong"]],
+    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Search automatically", "Something’s wrong", "Open in Radarr"]],
+    ["Request", { library: "read" }, { library: null, request: null, links: {} }, ["Request"], []],
+    ["the search where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Search automatically"], ["Open in Radarr"]],
+    ["nothing at all", { library: "read" }, { library: { ...movie().library!, state: "missing", file: null } }, [], []],
+  ])("keeps only the main action at the bottom on a phone: %s", async (_name, levels, over, bottom, page) => {
     viewer.phone = true;
+    viewer.levels = { ...NO_LEVELS, requests: "write", ...levels };
+    answer = movie(over);
     const { container } = await show_();
-    expect(container.querySelector(".title-footer .title-actions")).not.toBeNull();
-    expect(container.querySelector(".title-hero .title-actions")).toBeNull();
-    expect(container.querySelector("[data-phone]")).not.toBeNull();
+    expect(buttons(container, ".title-footer")).toEqual(bottom);
+    expect(buttons(container, ".title-hero")).toEqual(page);
+    // Empty ones are hidden by the styles.
+    expect(container.querySelector(".title-footer .title-actions")!.childNodes.length > 0).toBe(bottom.length > 0);
+    if (page.length) expect(container.querySelector(".title-overview")!.nextElementSibling).toHaveClass("title-actions");
   });
 });
 

@@ -19,7 +19,8 @@
 
 .search-note { font-size: 14px; font-weight: 700; color: var(--on-surface); }
 .search-note:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }
-.title-actions .search-note:not(:empty) { flex-basis: 100%; }
+/* After all buttons, so that it moves none of them to another line. */
+.title-actions .search-note:not(:empty) { order: 1; flex-basis: 100%; }
 /* Beside the controls, so the row keeps its columns; on a phone below them. */
 .monitor-episode .search-note { text-align: right; font-size: 13px; }
 .monitor-episode .search-note:not(:empty) { order: -1; }

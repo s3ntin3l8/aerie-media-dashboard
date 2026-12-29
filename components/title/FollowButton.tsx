@@ -84,7 +84,7 @@ export function FollowButton({ title }: { title: TitleDetail }) {
     <>
       <button
         type="button"
-        className="btn btn-secondary title-action"
+        className="btn btn-secondary title-action follow-button"
         aria-pressed={following}
         aria-busy={busy}
         onClick={() => void toggle(tvdbId)}
