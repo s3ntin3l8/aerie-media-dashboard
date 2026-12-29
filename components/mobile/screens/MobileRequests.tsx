@@ -1,24 +1,26 @@
 "use client";
 import React, { useEffect, useMemo, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon, Eyebrow, Avatar } from "@/components/primitives";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { ApprovalRow, MiniStat } from "@/components/mobile/mcommon";
 import { useRequestReview } from "@/components/hooks/useRequestReview";
 import { RequestModal } from "@/components/modals/RequestModal";
+import { changeTarget, RequestDialog } from "@/components/requests/RequestDialog";
 import { Toast } from "@/components/modals/Toast";
-import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
-import type { DiscoverItem, MediaRequest, RequestStatus } from "@/lib/types";
+import { deleteRequest } from "@/app/(portal)/requests/actions";
+import type { MediaRequest, RequestStatus } from "@/lib/types";
 import { atLeast } from "@/lib/auth/sections";
 import { UNLINKED_ACCOUNT } from "@/lib/display";
 
 type Filter = "all" | RequestStatus;
 type SortOrder = "added" | "modified";
-// Caller-side modal modes: "edit" reopens the request flow with the existing item pre-filled
-// (maps to the modal's "request" mode), like the desktop Requests view.
-type ModalState = { mode: "request" | "review" | "detail" | "edit"; request?: MediaRequest };
+// "edit" opens the request dialog for the existing request, like the desktop Requests view.
+type ModalState = { mode: "review" | "detail" | "edit"; request: MediaRequest };
 
 export function MobileRequests() {
+  const router = useRouter();
   const { requests, users, issues, requestCounts } = useData();
   const { levels, user } = usePortal();
   const everyone = atLeast(levels, "approvals", "read");
@@ -35,20 +37,6 @@ export function MobileRequests() {
   useEffect(() => { if (!everyone) setRequesterFilter(null); }, [everyone]);
 
   const flash = (msg: string) => { setToast(msg); setTimeout(() => setToast(null), 2600); };
-
-  const handleSubmit = async (pick: DiscoverItem, quality: string, seasons: Record<number, boolean>) => {
-    const picked = Object.keys(seasons).filter((k) => seasons[Number(k)]).map(Number);
-    if (reqModal?.mode === "edit" && reqModal.request) {
-      const r = await editRequest(reqModal.request.id, picked, quality);
-      flash(r.message);
-      if (r.ok) refresh();
-      return r;
-    }
-    const r = await submitRequest(pick, picked, quality);
-    flash(r.message);
-    refresh();
-    return r;
-  };
 
   const handleCancel = (r: MediaRequest) => {
     void deleteRequest(r.id).then((res) => {
@@ -322,7 +310,7 @@ export function MobileRequests() {
 
       {/* FAB — request new media */}
       <button
-        onClick={() => setReqModal({ mode: "request" })}
+        onClick={() => router.push("/")}
         style={{
           position: "fixed",
           bottom: 88,
@@ -346,28 +334,17 @@ export function MobileRequests() {
         <Icon name="add" size={26} />
       </button>
 
-      {reqModal && (
+      {reqModal?.mode === "edit" ? (
+        <RequestDialog target={changeTarget(reqModal.request)} onClose={() => setReqModal(null)} onSent={(r) => { if (r.ok) refresh(); }} />
+      ) : reqModal && (
         <RequestModal
           open
-          mode={reqModal.mode === "edit" ? "request" : reqModal.mode}
-          request={reqModal.mode === "review" || reqModal.mode === "detail" ? reqModal.request : undefined}
-          initialPick={reqModal.mode === "edit" && reqModal.request ? {
-            id: reqModal.request.id.replace(/^os-/, ""),
-            title: reqModal.request.title,
-            kind: reqModal.request.kind,
-            year: reqModal.request.year,
-            rating: 0,
-            state: reqModal.request.status,
-            overview: reqModal.request.overview ?? "",
-            art: reqModal.request.art,
-            seasons: reqModal.request.seasons?.length ? Math.max(...reqModal.request.seasons) : undefined,
-          } : undefined}
-          initialSelectedSeasons={reqModal.mode === "edit" ? reqModal.request?.seasons : undefined}
+          mode={reqModal.mode}
+          request={reqModal.request}
           onClose={() => setReqModal(null)}
-          onSubmit={handleSubmit}
           onAct={onAct}
-          onEdit={reqModal.request ? () => setReqModal({ mode: "edit", request: reqModal.request }) : undefined}
-          onCancel={reqModal.request ? () => handleCancel(reqModal.request!) : undefined}
+          onEdit={() => setReqModal({ mode: "edit", request: reqModal.request })}
+          onCancel={() => handleCancel(reqModal.request)}
         />
       )}
       <Toast message={toast} />

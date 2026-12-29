@@ -15,6 +15,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
 import { clearDownloads, getDownloads } from "@/lib/media/downloads";
+import { overseerrTitle } from "@/lib/integrations/clients/overseerr-title";
 import {
   clearCache,
   clearTtlCache,
@@ -231,6 +232,38 @@ describe("overseerr", () => {
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
     }
+  });
+});
+
+describe("asking for a title", () => {
+  const api = (path: string, init?: RequestInit) => fetch(`${demo.url}/overseerr/api/v1/${path}`, init).then((r) => r.json());
+  const post = (asUser: number, body: unknown) => api("request", { method: "POST", headers: { "X-API-User": String(asUser) }, body: JSON.stringify(body) });
+
+  it("has a series of which some seasons are here or asked for", async () => {
+    const t = await overseerrTitle(9208, "series");
+    expect(t.seasons).toHaveLength(11);
+    expect([...t.seasonStatus]).toEqual([[2, 5], [3, 2]]);
+  });
+
+  it("keeps a new request while it runs: the friend's waits for an OK and counts, and can be changed", async () => {
+    const before = await api(`user/${FRIEND.id}/quota`);
+    const made = await post(FRIEND.id, { mediaType: "tv", mediaId: 9208, seasons: [1, 4] });
+    expect(made.status).toBe(1);
+    expect((await api(`user/${FRIEND.id}/quota`)).tv.used).toBe(before.tv.used + 2);
+    expect((await overseerrTitle(9208, "series")).requests).toEqual([{ id: made.id, seasons: [1, 4] }]);
+    await api(`request/${made.id}`, { method: "PUT", body: JSON.stringify({ seasons: [4] }) });
+    expect((await api(`request/${made.id}`)).seasons).toEqual([{ seasonNumber: 4 }]);
+    expect((await api("request")).results).toHaveLength(REQUESTS.length + 1);
+    await api(`request/${made.id}`, { method: "DELETE" });
+    expect((await api("request")).results).toHaveLength(REQUESTS.length);
+  });
+
+  it("approves the admin's at once and reads a catalogue request", async () => {
+    const made = await post(ADMIN.id, { mediaType: "movie", mediaId: 9103 });
+    expect(made.status).toBe(2);
+    expect((await overseerrTitle(9103, "movie")).requests).toEqual([{ id: made.id, seasons: [] }]);
+    await api(`request/${made.id}`, { method: "DELETE" });
+    expect(await api(`request/${REQUESTS[0].id}`)).toMatchObject({ id: REQUESTS[0].id, media: { tmdbId: REQUESTS[0].tmdbId } });
   });
 });
 

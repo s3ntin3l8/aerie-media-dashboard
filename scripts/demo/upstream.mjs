@@ -14,6 +14,7 @@
  */
 import http from "node:http";
 import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, userById } from "./catalog.mjs";
+import { createRequesting } from "./requesting.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -299,10 +300,13 @@ function overseerrResult(t) {
   };
 }
 
-function overseerr(parts, q, ctx, asUser) {
+function overseerr(parts, q, ctx, asUser, requesting) {
   const path = parts.join("/");
   if (path === "request") {
-    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: REQUESTS.map((r) => overseerrRequest(r, ctx.now)) };
+    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
+      ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
+      ...REQUESTS.map((r) => overseerrRequest(r, ctx.now)),
+    ] };
   }
   if (path === "request/count") {
     const count = (fn) => REQUESTS.filter(fn).length;
@@ -323,10 +327,11 @@ function overseerr(parts, q, ctx, asUser) {
   }
   const quota = /^user\/(\d+)\/quota$/.exec(path);
   if (quota) {
-    const used = Number(quota[1]) % 4;
+    const base = Number(quota[1]) % 4;
+    const limit = (max, used) => ({ limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max });
     return {
-      movie: { limit: 5, days: 7, used, remaining: 5 - used, restricted: false },
-      tv: { limit: 3, days: 7, used: used % 3, remaining: 3 - (used % 3), restricted: false },
+      movie: limit(5, base + requesting.used(Number(quota[1]), "movie")),
+      tv: limit(3, (base % 3) + requesting.used(Number(quota[1]), "tv")),
     };
   }
   if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
@@ -334,13 +339,14 @@ function overseerr(parts, q, ctx, asUser) {
   if (media) {
     const t = titleById(media[2]);
     if (!t) return undefined;
-    return {
+    const answer = {
       ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: Math.max(2, ...REQUESTS.filter((r) => r.tmdbId === t.tmdbId).flatMap((r) => r.seasons ?? [])) } : { title: t.title, releaseDate: `${t.year}-04-18` }),
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
       mediaInfo: { status: mediaStatusOf(t.tmdbId) },
     };
+    return requesting.title(answer, t.type, t.tmdbId);
   }
   const movies = CATALOG.filter((t) => t.type === "movie");
   const shows = CATALOG.filter((t) => t.type === "tv");
@@ -729,6 +735,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
+  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -795,7 +802,8 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
-        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
+        data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
+        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         data = arr(svc, parts, q, ctx);
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {

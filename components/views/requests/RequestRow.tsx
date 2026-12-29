@@ -10,9 +10,11 @@ import { linkCtxFromServices, mediaLinks } from "@/lib/media/links";
 import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
 
 /** `write` is `requests` write: the server refuses the actions without it. */
-export function RequestRow({ request: r, write, onChange, onCancel, onAskAgain }: {
+export function RequestRow({ request: r, write, canQuality, onChange, onCancel, onAskAgain }: {
   request: MyRequest;
   write: boolean;
+  /** `library` write: a movie has only its quality to change. */
+  canQuality: boolean;
   onChange: (r: MyRequest) => void;
   onCancel: (r: MyRequest) => void;
   onAskAgain: (r: MyRequest) => void;
@@ -50,9 +52,11 @@ export function RequestRow({ request: r, write, onChange, onCancel, onAskAgain }
         <MediaLinks links={watch} onOpenService={(svc, at) => router.push(at ? `/s/${svc}?at=${encodeURIComponent(at)}` : `/s/${svc}`)} />
         {write && r.state === "waiting" && (
           <>
-            <button type="button" className="btn btn-secondary" onClick={() => onChange(r)}>
-              <Icon name="edit" size={15} /> Change
-            </button>
+            {(r.kind === "series" || canQuality) && (
+              <button type="button" className="btn btn-secondary" onClick={() => onChange(r)}>
+                <Icon name="edit" size={15} /> Change
+              </button>
+            )}
             <button type="button" className="btn btn-secondary" onClick={() => onCancel(r)}>
               Cancel request
             </button>

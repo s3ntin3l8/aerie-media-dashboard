@@ -82,7 +82,7 @@ describe("overseerrRequestDetails", () => {
       seasons: [{ seasonNumber: 1 }, { seasonNumber: 2 }, { seasonNumber: 0 }],
     } as never);
     const d = await overseerrRequestDetails(10);
-    expect(d.seasons).toEqual([1, 2]);
+    expect(d.seasons).toEqual([1, 2, 0]);
   });
 });
 
@@ -90,28 +90,19 @@ describe("overseerrRequestDetails", () => {
 describe("overseerrEditRequest", () => {
   it("sends PUT with seasons list", async () => {
     mockFetchJson.mockResolvedValue({} as never);
-    await overseerrEditRequest(3, { seasons: [1, 2] });
+    await overseerrEditRequest(3, { mediaType: "tv", seasons: [1, 2] });
     expect(mockFetchJson).toHaveBeenCalledWith(
       `${BASE}/api/v1/request/3`,
-      expect.objectContaining({ method: "PUT", body: expect.objectContaining({ seasons: [1, 2] }) }),
+      expect.objectContaining({ method: "PUT", body: { mediaType: "tv", seasons: [1, 2] } }),
     );
   });
 
   it("sends PUT with profileId", async () => {
     mockFetchJson.mockResolvedValue({} as never);
-    await overseerrEditRequest(4, { profileId: 99 });
+    await overseerrEditRequest(4, { mediaType: "movie", profileId: 99 });
     expect(mockFetchJson).toHaveBeenCalledWith(
       expect.anything(),
       expect.objectContaining({ body: expect.objectContaining({ profileId: 99 }) }),
-    );
-  });
-
-  it("sends empty-array seasons as 'all'", async () => {
-    mockFetchJson.mockResolvedValue({} as never);
-    await overseerrEditRequest(5, { seasons: [] });
-    expect(mockFetchJson).toHaveBeenCalledWith(
-      expect.anything(),
-      expect.objectContaining({ body: expect.objectContaining({ seasons: "all" }) }),
     );
   });
 });
@@ -125,19 +116,17 @@ describe("overseerrCreateRequest", () => {
     expect(r.mediaStatus).toBe(5);
   });
 
-  it("defaults status to 1 when the response omits it", async () => {
-    mockFetchJson.mockResolvedValue({} as never);
-    const r = await overseerrCreateRequest({ tmdbId: 5678, mediaType: "movie" });
-    expect(r.status).toBe(1);
-    expect(r.mediaStatus).toBeUndefined();
+  it("fails when the answer says nothing was created (202, no seasons available)", async () => {
+    mockFetchJson.mockResolvedValue({ message: "No seasons available to request" } as never);
+    await expect(overseerrCreateRequest({ tmdbId: 1, mediaType: "tv", seasons: [1] })).rejects.toThrow("created no request");
   });
 
-  it("sends seasons='all' for TV when no seasons specified", async () => {
+  it("sends exactly the seasons chosen, never 'all'", async () => {
     mockFetchJson.mockResolvedValue({ status: 1 } as never);
-    await overseerrCreateRequest({ tmdbId: 9999, mediaType: "tv" });
+    await overseerrCreateRequest({ tmdbId: 1, mediaType: "tv", seasons: [2, 0] });
     expect(mockFetchJson).toHaveBeenCalledWith(
-      expect.stringContaining("/api/v1/request"),
-      expect.objectContaining({ body: expect.objectContaining({ seasons: "all" }) }),
+      expect.anything(),
+      expect.objectContaining({ body: { mediaType: "tv", mediaId: 1, seasons: [2, 0] } }),
     );
   });
 

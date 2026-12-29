@@ -4,7 +4,7 @@
 // ============================================================
 import React, { useState, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
-import type { DiscoverItem, MediaRequest, RequestStatus } from "@/lib/types";
+import type { MediaRequest } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { useRequestReview } from "@/components/hooks/useRequestReview";
@@ -12,9 +12,10 @@ import { Icon, Pill, Avatar, SearchField } from "@/components/primitives";
 import { PageHeader, StatTile } from "@/components/views/shared";
 import { Empty, REQ_TONE, REQ_LABEL } from "@/components/panels";
 import { RequestModal } from "@/components/modals/RequestModal";
+import { changeTarget, RequestDialog } from "@/components/requests/RequestDialog";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
 import { Toast } from "@/components/modals/Toast";
-import { submitRequest, deleteRequest, editRequest } from "@/app/(portal)/requests/actions";
+import { deleteRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { UNLINKED_ACCOUNT } from "@/lib/display";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
@@ -39,7 +40,8 @@ function RequestCard({
   // Changing someone else's request stays admin-only. An approved request's download goes on,
   // so only `library` write may still delete it.
   const canCancel = mayRequest && (isAdmin || isOwner) && (r.status === "pending" || (r.status !== "available" && r.status !== "declined" && atLeast(levels, "library", "write")));
-  const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending";
+  // A movie has only its quality to change, which takes `library` write.
+  const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending" && (r.kind === "series" || atLeast(levels, "library", "write"));
   return (
     <div
       className="req-card"
@@ -112,7 +114,7 @@ export function Requests() {
   const [filter, setFilter] = useState<RequestStatusFilter>("all");
   const [sort, setSort] = useState<SortOrder>("added");
   const [requesterFilter, setRequesterFilter] = useState<string | null>(null);
-  const [reqModal, setReqModal] = useState<{ mode: "request" | "review" | "edit" | "detail"; request?: MediaRequest } | null>(null);
+  const [reqModal, setReqModal] = useState<{ mode: "review" | "edit" | "detail"; request: MediaRequest } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const { acted, onAct, applyActed } = useRequestReview();
   const refresh = useRefresh();
@@ -172,7 +174,7 @@ export function Requests() {
         accent="var(--originator-court)"
         sub={canApprove ? "Approve incoming requests and track fulfilment across all members." : everyone ? "Track requests and fulfilment across all members." : "Track what you’ve asked for and what’s ready to watch."}
       >
-        <SearchField asButton onClick={() => setReqModal({ mode: "request" })} placeholder="Search movies & shows to request…" width={300} />
+        <SearchField asButton onClick={() => router.push("/")} placeholder="Search movies & shows to request…" width={300} />
         {canOpenOverseerr && (
           <button onClick={() => router.push("/s/overseerr")} className="btn btn-secondary btn-sm">
             <Icon name="open_in_full" size={15} /> Open Overseerr
@@ -299,39 +301,10 @@ export function Requests() {
         </div>
       </div>
 
-      {reqModal && (
-        <RequestModal
-          open
-          mode={reqModal.mode === "edit" ? "request" : reqModal.mode}
-          request={reqModal.mode === "review" || reqModal.mode === "detail" ? reqModal.request : undefined}
-          initialPick={reqModal.mode === "edit" && reqModal.request ? {
-            id: reqModal.request.id.replace(/^os-/, ""),
-            title: reqModal.request.title,
-            kind: reqModal.request.kind,
-            year: reqModal.request.year,
-            rating: 0,
-            state: reqModal.request.status as RequestStatus,
-            overview: reqModal.request.overview ?? "",
-            art: reqModal.request.art,
-            seasons: reqModal.request.seasons?.length ? Math.max(...reqModal.request.seasons) : undefined,
-          } : undefined}
-          initialSelectedSeasons={reqModal.mode === "edit" ? reqModal.request?.seasons : undefined}
-          onClose={() => setReqModal(null)}
-          onSubmit={async (pick: DiscoverItem, quality: string, seasons: Record<number, boolean>) => {
-            const picked = Object.keys(seasons).filter((k) => seasons[Number(k)]).map(Number);
-            if (reqModal.mode === "edit" && reqModal.request) {
-              const r = await editRequest(reqModal.request.id, picked, quality);
-              flash(r.message);
-              if (r.ok) refresh();
-              return r;
-            }
-            const r = await submitRequest(pick, picked, quality);
-            flash(r.message);
-            refresh();
-            return r;
-          }}
-          onAct={onAct}
-        />
+      {reqModal?.mode === "edit" ? (
+        <RequestDialog target={changeTarget(reqModal.request)} onClose={() => setReqModal(null)} onSent={(r) => { if (r.ok) refresh(); }} />
+      ) : reqModal && (
+        <RequestModal open mode={reqModal.mode} request={reqModal.request} onClose={() => setReqModal(null)} onAct={onAct} />
       )}
       <Toast message={toast} />
     </section>

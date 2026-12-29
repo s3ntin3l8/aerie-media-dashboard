@@ -5,18 +5,19 @@
 // levels only decide what to show: the server checks every action.
 // ============================================================
 import React, { useState } from "react";
+import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
-import { RequestModal } from "@/components/modals/RequestModal";
+import { changeTarget, RequestDialog, type RequestTarget } from "@/components/requests/RequestDialog";
 import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { RequestRow } from "@/components/views/requests/RequestRow";
 import { useMyRequests } from "@/components/views/requests/useMyRequests";
-import { deleteRequest, editRequest, submitRequest } from "@/app/(portal)/requests/actions";
+import { deleteRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { UNLINKED_ACCOUNT } from "@/lib/display";
 import { requestGroup, type MyRequest, type MyRequests, type RequestGroup } from "@/lib/media/requestStatusTypes";
-import type { DiscoverItem } from "@/lib/types";
+import { periodText } from "@/lib/requests/dialog";
 
 const GROUPS: [RequestGroup, string][] = [["ready", "Ready"], ["way", "On their way"], ["off", "Needs another look"]];
 const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -36,30 +37,17 @@ export function allowanceText(left: MyRequests["left"]): string | null {
     left.movies != null && `${left.movies} ${left.movies === 1 ? "movie" : "movies"}`,
     left.seasons != null && `${left.seasons} ${left.seasons === 1 ? "season" : "seasons"}`,
   ].filter(Boolean);
-  const window = left.days === 7 ? " this week" : left.days ? ` in these ${left.days} days` : "";
-  return `${parts.join(" and ")} left to ask for${window}`;
+  return `${parts.join(" and ")} left to ask for${periodText(left.days ?? 0)}`;
 }
 
-/** The request dialog's picture of a request that already exists. */
-function pickOf(r: MyRequest): DiscoverItem {
-  return {
-    id: String(r.tmdbId ?? r.id),
-    title: r.title,
-    kind: r.kind,
-    year: r.year,
-    rating: 0,
-    state: null,
-    overview: r.overview ?? "",
-    art: r.art,
-    // The show's seasons, not just the ones asked for, so more can be added.
-    seasons: r.kind === "series" ? Math.max(r.seasonCount ?? 1, ...(r.seasons ?? [])) : undefined,
-  };
-}
+/** A declined request is asked for anew. */
+const askAgainTarget = (r: MyRequest): RequestTarget => ({ tmdbId: r.tmdbId, kind: r.kind, title: r.title, year: r.year, art: r.art });
 
-type Dialog = { mode: "new" } | { mode: "change" | "again"; request: MyRequest };
+type Dialog = { mode: "change" | "again"; request: MyRequest };
 
 export function MyRequestsView() {
   const { levels } = usePortal();
+  const router = useRouter();
   const refresh = useRefresh();
   const { data, reload } = useMyRequests(atLeast(levels, "requests", "read"));
   const write = atLeast(levels, "requests", "write");
@@ -83,7 +71,6 @@ export function MyRequestsView() {
 
   const items = data?.items ?? [];
   const allowance = allowanceText(data?.left);
-  const chosen = dialog && dialog.mode !== "new" ? dialog.request : undefined;
 
   return (
     <div className="myreq custom-scrollbar">
@@ -92,7 +79,7 @@ export function MyRequestsView() {
           <h1>{headline(data)}</h1>
           {allowance && <p>{allowance}</p>}
           {write && (
-            <button type="button" className="btn btn-primary myreq-ask" onClick={() => setDialog({ mode: "new" })}>
+            <button type="button" className="btn btn-primary myreq-ask" onClick={() => router.push("/")}>
               <Icon name="search" size={16} /> Ask for something
             </button>
           )}
@@ -111,6 +98,7 @@ export function MyRequestsView() {
                     key={r.id}
                     request={r}
                     write={write}
+                    canQuality={atLeast(levels, "library", "write")}
                     onChange={(request) => setDialog({ mode: "change", request })}
                     onCancel={cancel}
                     onAskAgain={(request) => setDialog({ mode: "again", request })}
@@ -122,20 +110,13 @@ export function MyRequestsView() {
         })}
       </div>
       {dialog && (
-        <RequestModal
-          open
-          mode="request"
-          initialPick={chosen ? pickOf(chosen) : undefined}
-          initialSelectedSeasons={chosen?.seasons}
+        <RequestDialog
+          target={dialog.mode === "change" ? changeTarget(dialog.request) : askAgainTarget(dialog.request)}
           onClose={() => setDialog(null)}
-          onSubmit={async (pick, quality, seasons) => {
-            const picked = Object.keys(seasons).filter((k) => seasons[Number(k)]).map(Number);
-            const result = dialog.mode === "change" ? await editRequest(dialog.request.id, picked, quality) : await submitRequest(pick, picked, quality);
+          onSent={(result) => {
             flash(result.message);
             if (result.ok) changed();
-            return result;
           }}
-          onAct={() => {}}
         />
       )}
       <Toast message={toast} />
