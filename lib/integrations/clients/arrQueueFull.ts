@@ -29,9 +29,12 @@ export interface ArrQueueEntry {
   indexer?: string;
   quality?: { quality?: { name?: string } };
   seasonNumber?: number;
+  movieId?: number;
+  seriesId?: number;
+  episodeId?: number;
   movie?: { title?: string; year?: number; tmdbId?: number; images?: ArrImage[] };
   series?: { title?: string; tmdbId?: number; tvdbId?: number; images?: ArrImage[] };
-  episode?: { seasonNumber?: number; episodeNumber?: number };
+  episode?: { id?: number; seasonNumber?: number; episodeNumber?: number };
 }
 
 const INCLUDE = {

@@ -7,6 +7,7 @@ import { byEpisode, type RequestMemo } from "@/lib/background/requestNews/compar
 import type { People } from "@/lib/background/requestNews/people";
 import { atLeast } from "@/lib/auth/sections";
 import { titleHref } from "@/lib/media/titleHref";
+import type { NotificationKind } from "@/lib/notifications/kinds";
 
 export interface Decided {
   decision: "approved" | "declined";
@@ -38,14 +39,41 @@ export function covers(memo: RequestMemo, season: number): boolean {
   return memo.seasons.length === 0 ? season > 0 : memo.seasons.includes(season);
 }
 
-/** Everyone due news of one season, each once. */
-export function episodeRecipients(requests: RequestMemo[], season: number, people: People): Set<string> {
-  const ids = new Set<string>();
-  for (const memo of requests) {
+export interface SeasonRecipient {
+  userId: string;
+  kinds: NotificationKind[];
+  /** How many of the episodes are news to this person. */
+  count: number;
+}
+
+/**
+ * Everyone due news of one season, each once: who asked, and who follows the series (never of
+ * specials). Each hears of what arrived since they asked or started to follow.
+ */
+export function seasonRecipients(
+  show: { requests: RequestMemo[]; followers: ReadonlyMap<string, number> },
+  season: number,
+  held: { episodes: number[]; added?: Record<number, number> },
+  people: People,
+): SeasonRecipient[] {
+  const asked = new Map<string, number>();
+  for (const memo of show.requests) {
     const user = covers(memo, season) ? people.of(memo.by) : undefined;
-    if (user) ids.add(user.id);
+    if (user) asked.set(user.id, Math.min(memo.created, asked.get(user.id) ?? Infinity));
   }
-  return ids;
+  const followers = season > 0 ? show.followers : new Map<string, number>();
+  return [...new Set([...asked.keys(), ...followers.keys()])].flatMap((userId) => {
+    const own = asked.get(userId);
+    const followed = followers.get(userId);
+    const from = Math.min(own ?? Infinity, followed ?? Infinity);
+    const count = held.episodes.filter((n) => {
+      const added = held.added?.[n];
+      // Held from before arrival times were kept: only for who asked.
+      return added === undefined ? own !== undefined : added >= from;
+    }).length;
+    const kinds: NotificationKind[] = [...(own !== undefined ? ["requests" as const] : []), ...(followed !== undefined ? ["follows" as const] : [])];
+    return count > 0 ? [{ userId, kinds, count }] : [];
+  });
 }
 
 export const REQUESTS_PAGE = "/requests?view=yours";

@@ -5,10 +5,11 @@
 import React from "react";
 import { Icon } from "@/components/primitives";
 
-export function Toast({ message }: { message: string | null }) {
+export function Toast({ message, failed = false }: { message: string | null; failed?: boolean }) {
   if (!message) return null;
   return (
     <div
+      role={failed ? "alert" : "status"}
       className="slide-in-right"
       style={{
         position: "fixed",
@@ -30,7 +31,9 @@ export function Toast({ message }: { message: string | null }) {
         maxWidth: "90vw",
       }}
     >
-      <Icon name="check_circle" size={16} color="var(--originator-own)" />
+      <span aria-hidden="true" style={{ display: "inline-flex" }}>
+        <Icon name={failed ? "error" : "check_circle"} size={16} color={failed ? "var(--error)" : "var(--originator-own)"} />
+      </span>
       {message}
     </div>
   );

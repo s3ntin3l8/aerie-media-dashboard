@@ -31,7 +31,8 @@ export interface NotifyResult {
 
 export interface Notification {
   userIds: readonly string[];
-  kind: NotificationKind;
+  /** With several, a device that has any one of them on gets the message, once. */
+  kind: NotificationKind | readonly NotificationKind[];
   title: string;
   body: string;
   /** A path inside Aerie, e.g. "/requests". */
@@ -76,15 +77,22 @@ async function deliver(rows: Row[], message: PushPayload): Promise<NotifyResult>
   return result;
 }
 
-/** To every device of these people that has the kind turned on. Levels are checked now. */
+/** To every device of these people that has the kind turned on. Levels are checked now, per kind. */
 export async function notify({ userIds, kind, title, body, url }: Notification): Promise<NotifyResult> {
   if (!isAppPath(url)) throw new Error("a notification's url must be a path inside Aerie");
   await ensureDb();
   const wanted = new Set(userIds);
-  const allowed = (await storedViewers()).filter((u) => wanted.has(u.id) && mayGetKind(u.levels, kind)).map((u) => u.id);
-  if (allowed.length === 0) return deliver([], { title, body, kind, url });
-  const rows = await db.select().from(table).where(inArray(table.userId, allowed));
-  return deliver(rows.filter((r) => r.kinds.includes(kind)), { title, body, kind, url });
+  const kinds = [kind].flat();
+  const message = { title, body, kind: kinds[0], url };
+  const allowed = new Map(
+    (await storedViewers())
+      .filter((u) => wanted.has(u.id))
+      .map((u) => [u.id, kinds.filter((k) => mayGetKind(u.levels, k))] as const)
+      .filter(([, own]) => own.length > 0),
+  );
+  if (allowed.size === 0) return deliver([], message);
+  const rows = await db.select().from(table).where(inArray(table.userId, [...allowed.keys()]));
+  return deliver(rows.filter((r) => allowed.get(r.userId)!.some((k) => r.kinds.includes(k))), message);
 }
 
 /** The test button: one of the person's own devices, whatever kinds it has on. */

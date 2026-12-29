@@ -235,7 +235,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Background check: `instrumentation.ts` starts `lib/background/` (every 60 s, one process only). A job is
   `{name, run(signal)}`, listed in `lib/background/jobs.ts`, keeps what it reported in `jobState(name, signal)` and
   sends through its `once()` (record first, then send). Request messages:
-  `requests.ts` with `requestNews/` (compare, recipients, texts, new episodes).
+  `requests.ts` with `requestNews/` (compare, recipients, texts, new episodes). Followed series: `lib/follows/`
+  (the button is `components/title/FollowButton.tsx`, the list `/following`).
 - Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
   levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
   opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.

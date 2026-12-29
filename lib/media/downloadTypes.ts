@@ -40,6 +40,8 @@ export interface DownloadItem {
   state: DownloadState;
   /** The first upstream status message, only with `attention`. */
   problem?: string;
+  /** Stalled or failed: looking for another release can help. */
+  retryable?: boolean;
 }
 
 /** Whether a service's queue could be read. `error` is a short reason, never a URL. */
@@ -55,4 +57,22 @@ export interface Downloads {
   sources: DownloadSource[];
   /** Imports since local midnight. */
   importedToday: number;
+}
+
+/** How the browser names a download it wants changed. */
+export interface DownloadTarget {
+  /** As the item carries it, so possibly an alias. */
+  serviceId: string;
+  /** Admins only; everyone else names a queue record. */
+  downloadId?: string;
+  queueId?: number;
+  /** What the page showed, only compared with what the queue says now. */
+  shown: { title: string; release: string };
+}
+
+export type RemoveMode = "remove" | "block" | "block-and-search";
+
+export interface DownloadResult {
+  ok: boolean;
+  message: string;
 }

@@ -5,13 +5,14 @@
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
 import type React from "react";
+import { FollowButton } from "@/components/title/FollowButton";
 import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
 /** Beside Watch and Request. */
-export function ExtraActions(_props: { title: TitleDetail }): React.ReactNode {
-  return null;
+export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
+  return <FollowButton title={title} />;
 }
 
 /** Sections below the title's own. */
