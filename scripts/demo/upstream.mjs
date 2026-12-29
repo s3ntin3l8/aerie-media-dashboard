@@ -17,6 +17,7 @@ import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_
 import { createRequesting } from "./requesting.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
+import { surpriseTautulli } from "./surprise.mjs";
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
@@ -214,6 +215,8 @@ function recentlyAdded({ tmdbId, ageDays, grain }, now) {
 }
 
 function tautulli(cmd, q, ctx) {
+  const surprise = surpriseTautulli(cmd, q, ctx.now);
+  if (surprise !== undefined) return surprise;
   switch (cmd) {
     case "get_activity": {
       const sessions = STREAMS.map((s) => tautulliSession(s, ctx.now, ctx.elapsedSec));
@@ -225,9 +228,9 @@ function tautulli(cmd, q, ctx) {
       return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
       return [
-        { section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
-        { section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count), child_count: String(LIBRARIES.shows.episodes) },
-        { section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists), parent_count: String(LIBRARIES.music.albums), child_count: String(LIBRARIES.music.tracks) },
+        { section_id: "1", section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
+        { section_id: "2", section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count), child_count: String(LIBRARIES.shows.episodes) },
+        { section_id: "3", section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists), parent_count: String(LIBRARIES.music.albums), child_count: String(LIBRARIES.music.tracks) },
       ];
     case "get_history": {
       const afterMs = q.get("after") ? Date.parse(q.get("after")) : 0;
@@ -249,6 +252,7 @@ function tautulli(cmd, q, ctx) {
       ];
     }
     case "get_metadata":
+      // A key that is no catalogue title (see ./surprise.mjs for those).
       return { guids: [`tmdb://${q.get("rating_key")}`] };
     case "get_geoip_lookup":
       return q.get("ip_address") === "198.51.100.7"
