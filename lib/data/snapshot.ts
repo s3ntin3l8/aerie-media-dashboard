@@ -195,7 +195,8 @@ function perf<T>(label: string, p: Promise<T>): Promise<T> {
 
 export function padBeats(beats: number[]): number[] {
   if (beats.length >= 30) return beats.slice(-30);
-  return [...Array(30 - beats.length).fill(1), ...beats];
+  // Missing history is "no data" (-1), never shown as passed checks.
+  return [...Array(30 - beats.length).fill(-1), ...beats];
 }
 
 /** Scope aggregator Traefik nodes to only those that route at least one configured service.

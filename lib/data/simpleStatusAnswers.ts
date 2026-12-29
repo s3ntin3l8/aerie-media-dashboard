@@ -4,6 +4,7 @@
 // ============================================================
 import "server-only";
 import { cantCheck, type SimpleStatus, type StatusAnswer, type StatusTone } from "@/lib/simpleStatus";
+import { isDown } from "@/lib/systemProblems";
 import type { Category } from "@/lib/types";
 
 export interface StatusService {
@@ -25,11 +26,6 @@ export interface StatusInput {
   /** Processor load above 90% for 5 minutes; null when nothing measures it. */
   busy: boolean | null;
   checkedAt: string;
-}
-
-/** One failed check doesn't raise an alarm, two in a row do. */
-export function isDown(checks: number[]): boolean {
-  return checks.length >= 2 && checks.slice(-2).every((c) => c === 0);
 }
 
 interface Group {
@@ -147,13 +143,13 @@ function summary(answers: StatusAnswer[], stream: Group): Summary {
   if (wrong(by.speed)) {
     return { chip: chip("warn", "Server is busy", "Busy"), headline: "The server is busy", detail: "Playback may stutter." };
   }
-  return { chip: chip("ok", "All good", "All good"), headline: "Everything works", detail: "There's nothing to report." };
+  return { chip: chip("ok", "Everything works", "All good"), headline: "Everything works", detail: "There's nothing to report." };
 }
 
 /** A question without a monitored service behind it is left out; with none monitored we can't check. */
-export function answerQuestions({ services, diskLow, busy, checkedAt }: StatusInput): SimpleStatus & { problems: number } {
+export function answerQuestions({ services, diskLow, busy, checkedAt }: StatusInput): SimpleStatus {
   const monitored = services.filter((s) => s.checks.length > 0);
-  if (monitored.length === 0) return { ...cantCheck(checkedAt), problems: 0 };
+  if (monitored.length === 0) return cantCheck(checkedAt);
 
   const stream = group(monitored.filter((s) => s.cat === "stream"));
   const request = group(monitored.filter((s) => s.cat === "request"));
@@ -164,9 +160,7 @@ export function answerQuestions({ services, diskLow, busy, checkedAt }: StatusIn
     fetch.all.length > 0 ? titles(fetch, diskLow) : null,
     busy === null ? null : speed(busy),
   ].filter((a) => a !== null);
-  if (answers.length === 0) return { ...cantCheck(checkedAt), problems: 0 };
+  if (answers.length === 0) return cantCheck(checkedAt);
 
-  const behind = new Set([...stream.down, ...request.down, ...fetch.down].map((s) => s.id));
-  const problems = behind.size + (diskLow && fetch.all.length > 0 ? 1 : 0) + (busy ? 1 : 0);
-  return { ...summary(answers, stream), answers, problems, checkedAt };
+  return { ...summary(answers, stream), answers, checkedAt };
 }

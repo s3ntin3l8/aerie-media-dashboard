@@ -2,7 +2,8 @@ import { describe, it, expect, vi } from "vitest";
 
 vi.mock("server-only", () => ({}));
 
-import { answerQuestions, isDown, type StatusInput, type StatusService } from "@/lib/data/simpleStatusAnswers";
+import { answerQuestions, type StatusInput, type StatusService } from "@/lib/data/simpleStatusAnswers";
+import { isDown } from "@/lib/systemProblems";
 
 const AT = "2026-10-15T10:00:00.000Z";
 const UP = [1, 1, 1];
@@ -43,8 +44,7 @@ describe("all well", () => {
       ["Speed", "Good", "The server isn't busy."],
     ]);
     expect(status.headline).toBe("Everything works");
-    expect(status.chip).toEqual({ tone: "ok", text: "All good", short: "All good" });
-    expect(status.problems).toBe(0);
+    expect(status.chip).toEqual({ tone: "ok", text: "Everything works", short: "All good" });
     expect(status.link).toBeUndefined();
     expect(status.checkedAt).toBe(AT);
   });
@@ -58,7 +58,6 @@ describe("watching", () => {
     expect(status.detail).toBe("Jellyfin still works, so you can keep watching there.");
     expect(status.link).toEqual({ label: "Open Jellyfin", href: "/s/jellyfin" });
     expect(status.chip.text).toBe("Plex is partly down");
-    expect(status.problems).toBe(1);
   });
 
   it("is not working with all down, and says what still is", () => {
@@ -67,7 +66,6 @@ describe("watching", () => {
     expect(status.headline).toBe("Watching isn't working right now");
     expect(status.detail).toBe("You can still ask for new titles.");
     expect(status.link).toBeUndefined();
-    expect(status.problems).toBe(2);
   });
 
   it("asks to try later when requests are down too", () => {
@@ -104,7 +102,6 @@ describe("new titles", () => {
   it("is delayed when a disk is nearly full", () => {
     const status = ask({ diskLow: true });
     expect(row(status, "titles")?.text).toBe("The server is nearly out of space. Your requests are saved.");
-    expect(status.problems).toBe(1);
   });
 
   it("doesn't promise watching when nothing watched is monitored", () => {
@@ -119,7 +116,6 @@ describe("speed", () => {
     const status = ask({ busy: true });
     expect(row(status, "speed")).toMatchObject({ word: "Busy", text: "The server is busy, so playback may stutter." });
     expect(status.headline).toBe("The server is busy");
-    expect(status.problems).toBe(1);
   });
 });
 
@@ -140,7 +136,7 @@ describe("what isn't monitored", () => {
 
   it("can't check when no service has a reading, even with other figures", () => {
     const status = ask({ services: world().map((s) => ({ ...s, checks: [] })), diskLow: true });
-    expect(status).toMatchObject({ headline: "Can't check right now", answers: [], problems: 0 });
+    expect(status).toMatchObject({ headline: "Can't check right now", answers: [] });
     expect(status.chip.tone).toBe("unknown");
   });
 

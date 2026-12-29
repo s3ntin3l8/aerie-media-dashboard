@@ -2,7 +2,7 @@
 // AERIE — keep-alive indicator derivation (pure, client-safe)
 // ------------------------------------------------------------
 // Derives the visual state for the keep-alive flag surfaced on the rail,
-// /services cards and the /status health rows. Two sub-states:
+// the System page's service details and Admin. Two sub-states:
 //   - flagged: admin toggled `keepAlive` on, but its iframe isn't mounted yet
 //   - live:    its iframe is currently kept alive in EmbedHost (id in keptAliveIds)
 // Pure so it's unit-testable in isolation (mirrors embedAuth.ts).

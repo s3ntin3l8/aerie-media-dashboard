@@ -82,7 +82,7 @@ describe("PortalProvider", () => {
     renderAs("admin");
     fireEvent.keyDown(window, { key: "g" });
     fireEvent.keyDown(window, { key: "s" });
-    expect(push).toHaveBeenCalledWith("/status");
+    expect(push).toHaveBeenCalledWith("/system");
   });
 
   it("g shortcuts offer only what the person can open", () => {

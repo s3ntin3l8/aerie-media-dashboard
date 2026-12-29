@@ -2,8 +2,8 @@
 // ============================================================
 // AERIE — the short status in the top bar, desktop and phone
 // Opens the four answers: a panel on desktop, a bottom sheet on a
-// phone. People with `system` write get the number of problems and a
-// link to the services page instead.
+// phone. People with `system` write get the System page's problem
+// count (lib/systemProblems.ts) and a link to it instead.
 // ============================================================
 import React, { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
@@ -13,48 +13,53 @@ import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
+import { useSystemProblems } from "@/components/hooks/useSystemProblems";
 import { SimpleStatusAnswers, TONE_ICON } from "@/components/status/SimpleStatusAnswers";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
-import type { SimpleStatus } from "@/lib/simpleStatus";
+import type { SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 
 /** Where the chip leads for people with `system` write. */
-export const SERVICES_PAGE = "/status";
+export const SERVICES_PAGE = "/system";
 
 export function SimpleStatusChip({ phone = false }: { phone?: boolean }) {
-  const { levels = NO_LEVELS, role, realRole } = usePortal();
-  const previewing = realRole === "admin" && role !== "admin";
-  const url = previewing ? "/api/status/simple?as=friend" : "/api/status/simple";
-  const reads = atLeast(levels, "system", "read");
-  const status = useSimpleStatus(url, reads);
-  const pathname = usePathname();
-  // Open on the page it was opened on: going elsewhere closes it.
-  const [openOn, setOpenOn] = useState<string | null>(null);
-  // The marker lets a screenshot wait for the chip (visual/hooks.mjs).
-  if (!status) return reads ? <span hidden data-status-loading="" /> : null;
-  const open = openOn === pathname;
-  const manages = atLeast(levels, "system", "write");
+  const { levels = NO_LEVELS } = usePortal();
+  if (!atLeast(levels, "system", "read")) return null;
+  return atLeast(levels, "system", "write") ? <ManagerChip phone={phone} /> : <PlainChip phone={phone} />;
+}
 
-  const problems = manages ? (status.problems ?? 0) : 0;
-  const count = `${problems} ${problems === 1 ? "problem" : "problems"}`;
-  const text = problems > 0 ? count : status.chip.text;
-  const short = problems > 0 ? count : status.chip.short;
-  const body = (
+function ChipBody({ tone, text, short, phone }: { tone: StatusTone; text: string; short: string; phone: boolean }) {
+  return (
     <>
       <span className="aerie-status-glyph" aria-hidden="true">
-        <Icon name={TONE_ICON[status.chip.tone]} size={18} />
+        <Icon name={TONE_ICON[tone]} size={18} />
       </span>
       <span aria-hidden="true">{phone ? short : text}</span>
       <span className="sr-only">Status: {text}</span>
     </>
   );
+}
 
-  if (manages) {
-    return (
-      <Link href={SERVICES_PAGE} className="aerie-status-chip" data-tone={status.chip.tone}>
-        {body}
-      </Link>
-    );
-  }
+/** For people with `system` write: what System lists, and the way there. */
+function ManagerChip({ phone }: { phone: boolean }) {
+  const { tone, chip } = useSystemProblems().summary;
+  return (
+    <Link href={SERVICES_PAGE} className="aerie-status-chip" data-tone={tone}>
+      <ChipBody tone={tone} text={chip} short={tone === "unknown" ? "Unknown" : chip} phone={phone} />
+    </Link>
+  );
+}
+
+function PlainChip({ phone }: { phone: boolean }) {
+  const { role, realRole } = usePortal();
+  const previewing = realRole === "admin" && role !== "admin";
+  const status = useSimpleStatus(previewing ? "/api/status/simple?as=friend" : "/api/status/simple", true);
+  const pathname = usePathname();
+  // Open on the page it was opened on: going elsewhere closes it.
+  const [openOn, setOpenOn] = useState<string | null>(null);
+  // The marker lets a screenshot wait for the chip (visual/hooks.mjs).
+  if (!status) return <span hidden data-status-loading="" />;
+  const open = openOn === pathname;
+
   return (
     <div className="aerie-status-anchor">
       <button
@@ -65,7 +70,7 @@ export function SimpleStatusChip({ phone = false }: { phone?: boolean }) {
         aria-expanded={open}
         onClick={() => setOpenOn(open ? null : pathname)}
       >
-        {body}
+        <ChipBody tone={status.chip.tone} text={status.chip.text} short={status.chip.short} phone={phone} />
       </button>
       {open && <StatusDialog status={status} phone={phone} onClose={() => setOpenOn(null)} />}
     </div>

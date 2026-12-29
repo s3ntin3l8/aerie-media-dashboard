@@ -112,7 +112,7 @@ describe("see all links", () => {
   };
 
   it("lead to every page the person can open", () => {
-    expect(all(() => true)).toEqual(new Set(["/status", "/streams", "/requests"]));
+    expect(all(() => true)).toEqual(new Set(["/system", "/streams", "/requests"]));
   });
 
   it("are left out for pages the person can't open", () => {

@@ -17,7 +17,6 @@ const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value }));
 vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => null }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
-vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";

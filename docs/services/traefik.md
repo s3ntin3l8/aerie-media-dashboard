@@ -36,12 +36,11 @@ optional, a renamed instance with no key shows a neutral **"No key"** (not a war
 
 ## Where it shows up
 
-- **Status** view — each service row gains compact badges next to its host: an
-  `SSO` shield (forward-auth), a `route` chip when the router/backend is unhealthy,
-  and a `cert NNd` chip.
+- **System** page — a service's details show its certificate and sign-in, and a `route`
+  chip when the router/backend is unhealthy. A certificate with under 14 days gets a problem card.
 - **Admin → Services** — the same badges under each service (table and mobile card).
 - **`GET /api/traefik/routes`** — an admin-only JSON endpoint returning the raw
-  correlated routers (for debugging). The Status/Admin data is the source of truth;
+  correlated routers (for debugging). The System/Admin data is the source of truth;
   this just exposes it directly.
 
 ### Discovered routers (one-click add)

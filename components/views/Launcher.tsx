@@ -2,8 +2,7 @@
 // ============================================================
 // AERIE — Service embed/launch view (/s/[id])
 // The browse+launch grid formerly here (Launcher/LauncherCard)
-// has moved to components/views/Status.tsx (merged Services page
-// at /status). This file now only hosts the /s/[id] embed host.
+// lives in components/views/system/ (the System page). This file now only hosts the /s/[id] embed host.
 // It draws no bar: the app's name and tools are in the shell's top bar.
 // ============================================================
 import { useEffect, useSyncExternalStore } from "react";

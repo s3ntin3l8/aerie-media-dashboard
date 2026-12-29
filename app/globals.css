@@ -107,18 +107,6 @@ textarea.input {
   gap: 12px;
 }
 
-/* Prometheus metric cards: fit as many as the width allows (~4 on a MacBook), 1 on phones */
-.aerie-metrics-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-  gap: 14px;
-}
-@media (max-width: 560px) {
-  .aerie-metrics-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Horizontal stat-tile row wraps on narrow screens */
 .aerie-stat-row {
   display: flex;

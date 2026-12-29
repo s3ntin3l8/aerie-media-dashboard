@@ -97,8 +97,8 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 | `streams` | See who's watching what | (same as read) | none | none |
 | `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
 
-The table describes what each level is for. Until the System page exists, the Services and Streams
-pages need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
+The table describes what each level is for. The System page (`/system`) needs `system` write and the
+Streams page `streams` read; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
 Choosing a quality profile when asking for a title needs `library` write as well; without it the

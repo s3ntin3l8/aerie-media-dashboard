@@ -464,7 +464,7 @@ function arrQueue(svc, q, ctx) {
 }
 
 const DISKS = [
-  { path: "/data/media", label: "Media", freeSpace: Math.round(11.4 * TiB), totalSpace: Math.round(48 * TiB) },
+  { path: "/data/media", label: "Media", freeSpace: Math.round(4.32 * TiB), totalSpace: Math.round(48 * TiB) },
   { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
   { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
 ];
@@ -669,7 +669,7 @@ function gatusUptime(parts) {
 
 const RAM = 64 * GiB;
 const MOUNTS = [
-  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 36.6 * TiB },
+  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 43.68 * TiB },
   { mountpoint: "/mnt/archive", device: "/dev/md2", size: 16 * TiB, used: 11.2 * TiB },
   { mountpoint: "/mnt/downloads", device: "/dev/nvme1n1p1", size: 8 * TiB, used: 5.9 * TiB },
   { mountpoint: "/", device: "/dev/nvme0n1p2", size: 1 * TiB, used: 0.31 * TiB },
@@ -710,8 +710,10 @@ function prometheus(parts, q, ctx) {
     const start = Number(q.get("start"));
     const end = Number(q.get("end"));
     const step = Number(q.get("step")) || 60;
+    // The values end at the demo's clock, not at the caller's, so a frozen demo shows the same figures every time.
+    const last = Math.floor((end - start) / step);
     const values = [];
-    for (let t = start; t <= end; t += step) values.push([t, String(promValue(query, t))]);
+    for (let i = 0; i <= last; i++) values.push([start + i * step, String(promValue(query, ctx.now / 1000 - (last - i) * step))]);
     return { status: "success", data: { resultType: "matrix", result: [{ metric: {}, values }] } };
   }
   return undefined;

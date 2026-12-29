@@ -1,6 +1,6 @@
 # Monitoring & host metrics — Gatus, Prometheus, Beszel
 
-These drive the **Status** view's service health and the **System Status** host-metric cards.
+These drive the service health and the server figures on the **System** page.
 
 | Service | Surfaces | Secret |
 |---|---|---|
@@ -18,7 +18,7 @@ heartbeat. Disabling the Gatus row stops **all** heartbeats portal-wide (intende
 
 ## Prometheus & Beszel — host metrics
 
-Prometheus and Beszel are **interchangeable** sources for the System Status cards. When both are
+Prometheus and Beszel are **interchangeable** sources for the System page's server figures. When both are
 configured a **Prometheus ⇄ Beszel toggle** appears (default Prometheus); the active source +
 selected node/system persist as deployment settings (`metricsSource`, `prometheusInstance`,
 `beszelSystem`).

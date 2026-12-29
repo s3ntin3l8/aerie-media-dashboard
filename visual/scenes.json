@@ -63,10 +63,9 @@
       "settle": "text=Little Orbit"
     },
     {
-      "name": "status",
-      "path": "/status",
+      "name": "system",
+      "path": "/system",
       "tags": ["presentation", "check", "audit"],
-      "viewports": ["desktop"],
       "settle": "text=NZBGet"
     },
     {
@@ -100,11 +99,6 @@
       "path": "/admin?tab=permissions",
       "tags": ["check", "audit"],
       "settle": "text=People in none of these groups"
-    },
-    {
-      "name": "services",
-      "path": "/services",
-      "tags": ["audit"]
     },
     {
       "name": "embed-sonarr",

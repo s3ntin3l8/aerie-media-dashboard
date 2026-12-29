@@ -33,8 +33,7 @@ export interface NavItem {
 /** True for `base` itself and anything below it. */
 const under = (pathname: string, base: string) => pathname === base || pathname.startsWith(`${base}/`);
 
-// Library (`library` read), Downloads (`downloads` read) and System (`system` write) join
-// when their pages exist. Until then Services and Streams stay reachable for `system` write.
+// Library (`library` read) and Downloads (`downloads` read) join when their pages exist.
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "home",
@@ -54,22 +53,14 @@ export const NAV_ITEMS: NavItem[] = [
     isActive: (p) => under(p, "/requests"),
   },
   {
-    id: "status",
-    href: "/status",
+    id: "system",
+    href: "/system",
     icon: "monitor_heart",
-    label: "Services",
+    label: "System",
     gKey: "s",
     requires: { section: "system", level: "write" },
-    // /services server-redirects to /status; kept for client-side transitions.
-    isActive: (p) => under(p, "/status") || p === "/services",
-  },
-  {
-    id: "streams",
-    href: "/streams",
-    icon: "play_circle",
-    label: "Streams",
-    requires: { section: "system", level: "write" },
-    isActive: (p) => under(p, "/streams"),
+    // /status and /services server-redirect here; kept for client-side transitions.
+    isActive: (p) => under(p, "/system") || p === "/status" || p === "/services",
   },
 ];
 
@@ -102,6 +93,8 @@ export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_L
   if (role && role !== "admin" && under(pathname, DASHBOARD_ITEM.href)) return false;
   // The plain status lies under /status, but reading it is enough.
   if (under(pathname, "/status/simple")) return atLeast(levels, "system", "read");
+  // No section entry of its own: reached from System and the now-playing chip.
+  if (under(pathname, "/streams")) return atLeast(levels, "streams", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
   return !item?.requires || atLeast(levels, item.requires.section, item.requires.level);
 }

@@ -167,7 +167,7 @@ export function Home() {
         onToggleEdit={api.toggleEdit}
         onReset={api.resetLayout}
       />
-      <HealthTicker onOpenStatus={canOpen("/status", levels) ? () => router.push("/status") : undefined} />
+      <HealthTicker onOpenStatus={canOpen("/system", levels) ? () => router.push("/system") : undefined} />
 
       <div className="custom-scrollbar" style={{ flex: 1, overflowY: "auto" }}>
         <div className="aerie-page-pad aerie-page-pad--wide" style={{ paddingBottom: editing ? 110 : undefined }}>

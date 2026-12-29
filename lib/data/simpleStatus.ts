@@ -11,7 +11,6 @@ import { safe } from "@/lib/data/snapshot";
 import { arrDiskSpace, beszelMetrics, gatusHealth, prometheusMetrics } from "@/lib/integrations/clients";
 import { configMatchesLogo, getAllServiceSecrets, getDeploymentSetting, getServiceConfigs } from "@/lib/integrations/registry";
 import { cantCheck, type SimpleStatus } from "@/lib/simpleStatus";
-import { atLeast } from "@/lib/auth/sections";
 import type { AppUser } from "@/lib/types";
 
 const FETCHERS = ["radarr", "sonarr", "nzbget", "qbittorrent", "sabnzbd", "transmission", "deluge"];
@@ -21,7 +20,7 @@ const BUSY_PCT = 90;
 const BUSY_SAMPLES = 5;
 
 /** Who the answers are for. `friend` is what an admin gets to see how a friend sees it. */
-export type StatusViewer = Pick<AppUser, "role" | "groups" | "levels">;
+export type StatusViewer = Pick<AppUser, "role" | "groups">;
 export const FRIEND_VIEWER = { role: "user", groups: ["friends"] } as const;
 
 /** A history of only zeros is a failed query, not an idle processor. */
@@ -72,8 +71,7 @@ async function read(viewer: Pick<AppUser, "role" | "groups">) {
 export async function getSimpleStatus(viewer: StatusViewer): Promise<SimpleStatus> {
   const checkedAt = new Date().toISOString();
   try {
-    const { problems, ...status } = answerQuestions({ ...(await read(viewer)), checkedAt });
-    return atLeast(viewer.levels, "system", "write") ? { ...status, problems } : status;
+    return answerQuestions({ ...(await read(viewer)), checkedAt });
   } catch (e) {
     console.warn(`[status] not readable: ${e instanceof Error ? e.message : String(e)}`);
     return cantCheck(checkedAt);
@@ -83,6 +81,5 @@ export async function getSimpleStatus(viewer: StatusViewer): Promise<SimpleStatu
 /** The answers for `user`, or, for an admin asking how friends see it, a friend's. */
 export async function statusFor(user: AppUser, asFriend: boolean): Promise<SimpleStatus> {
   if (!asFriend || user.role !== "admin") return getSimpleStatus(user);
-  // A friend's levels never include `system` write, so no problem count goes along.
-  return getSimpleStatus({ ...FRIEND_VIEWER, groups: [...FRIEND_VIEWER.groups], levels: { ...user.levels, system: "read" } });
+  return getSimpleStatus({ ...FRIEND_VIEWER, groups: [...FRIEND_VIEWER.groups] });
 }
