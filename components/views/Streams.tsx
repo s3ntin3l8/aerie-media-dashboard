@@ -1,68 +1,107 @@
 "use client";
 // ============================================================
-// AERIE — Streams view (desktop)
-// Full-width now-playing panel; the mobile shell renders
-// MobileStreams at this pathname instead.
+// AERIE — Who's watching, one tree for desktop and phone
+// Needs `streams` read. Technical details need `system` write; the
+// server sends their fields to nobody else (lib/data/scrub.ts).
+// A phone shows them on a page of their own (?stream=<id>).
 // ============================================================
 import React, { useState } from "react";
+import Link from "next/link";
+import { useSearchParams } from "next/navigation";
+import { Icon } from "@/components/primitives";
+import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { StreamsView } from "@/components/panels/streams";
-import { PageHeader } from "@/components/views/shared";
-import { HistoryList } from "@/components/streams/HistoryList";
-import { atLeast } from "@/lib/auth/sections";
+import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { EarlierToday } from "@/components/streams/EarlierToday";
+import { personOf, StreamItem } from "@/components/streams/StreamItem";
+import { StreamColumns, StreamPage } from "@/components/streams/StreamDetails";
+import { setStreamDetails, useDetailsSwitch } from "@/components/streams/useDetailsSwitch";
+import { fmtMbps } from "@/lib/streams/details";
+import { sourceFromAlias } from "@/lib/sourceAlias";
+import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
+import type { NowPlaying } from "@/lib/types";
 
-type Tab = "live" | "history";
+const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
-function TabBar({ tab, setTab }: { tab: Tab; setTab: (t: Tab) => void }) {
-  const btn = (t: Tab, label: string) => (
-    <button
-      key={t}
-      onClick={() => setTab(t)}
-      style={{
-        background: tab === t ? "color-mix(in srgb, var(--primary) 14%, transparent)" : "none",
-        border: "none",
-        borderRadius: 8,
-        padding: "5px 14px",
-        fontFamily: "var(--font-headline)",
-        fontWeight: 700,
-        fontSize: 12,
-        color: tab === t ? "var(--primary)" : "var(--on-surface-variant)",
-        cursor: "pointer",
-        transition: "background 0.15s, color 0.15s",
-      }}
-    >
-      {label}
-    </button>
-  );
+function headline(streams: NowPlaying[]): string {
+  const people = new Set(streams.map((s) => s.portalUser ?? s.user)).size;
+  if (people === 0) return "Nobody is watching.";
+  if (people === 1) return "One person is watching.";
+  return `${WORDS[people] ?? people} people are watching.`;
+}
+
+/** The total comes from Tautulli, so it is left out when something plays from elsewhere. */
+function Total({ streams, bandwidth }: { streams: NowPlaying[]; bandwidth: { totalMbps: number; wanMbps: number } | null }) {
+  const total = bandwidth && fmtMbps(bandwidth.totalMbps);
+  if (!bandwidth || !total || streams.length === 0 || streams.some((s) => sourceFromAlias(s.src) !== "plex")) return null;
+  const wan = fmtMbps(bandwidth.wanMbps);
   return (
-    <div style={{ display: "flex", gap: 4, marginBottom: 16 }}>
-      {btn("live", "Live")}
-      {btn("history", "History")}
-    </div>
+    <p className="aerie-watch-total">
+      <strong>{total} Mbps</strong>
+      <span>{wan ? `${wan} Mbps over the internet` : "None of it over the internet"}</span>
+    </p>
   );
 }
 
 export function Streams() {
-  const { levels, role } = usePortal();
-  const [tab, setTab] = useState<Tab>("live");
-  const everyone = atLeast(levels, "streams", "read");
+  const { nowPlaying, users = [], bandwidth } = useData();
+  const { levels = NO_LEVELS, role, user } = usePortal();
+  const phone = useIsMobile();
+  const picked = useSearchParams().get("stream");
+  const saved = useDetailsSwitch();
+  // A link to one stream's details opens them on a wide screen too, until switched.
+  const [linked, setLinked] = useState(Boolean(picked));
 
+  const streams = atLeast(levels, "streams", "read") ? nowPlaying : nowPlaying.filter((s) => s.portalUser === user.id);
+  const technical = atLeast(levels, "system", "write");
+  const details = technical && !phone && (saved || linked);
+
+  if (phone && technical && picked) return <StreamPage id={picked} streams={streams} users={users} />;
+
+  const back = atLeast(levels, "system", "write") ? { href: "/system", label: "System" } : { href: "/", label: "Back" };
   return (
-    <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
-      <PageHeader
-        eyebrow={everyone ? "Tautulli / Plex · streams" : "Your streams"}
-        title={everyone ? "Streams" : "Your Streams"}
-        icon="play_circle"
-        accent="var(--primary)"
-        back={{ href: "/", label: "Dashboard" }}
-      />
-      <div
-        className="custom-scrollbar aerie-page-pad aerie-page-pad--wide"
-        style={{ flex: 1, overflowY: "auto", width: "100%" }}
-      >
-        <TabBar tab={tab} setTab={setTab} />
-        {tab === "live" ? <StreamsView /> : <HistoryList isAdmin={everyone} names={role === "admin"} />}
-      </div>
-    </section>
+    <div className="aerie-watch custom-scrollbar" data-phone={phone || undefined}>
+      <Link href={back.href} className="aerie-watch-back">
+        <span aria-hidden="true"><Icon name="chevron_left" size={20} /></span>
+        {back.label}
+      </Link>
+      <header className="aerie-watch-head">
+        <h1>{headline(streams)}</h1>
+        {technical && !phone && (
+          <button
+            type="button"
+            role="switch"
+            aria-checked={details}
+            className="aerie-watch-switch"
+            onClick={() => {
+              setLinked(false);
+              setStreamDetails(!details);
+            }}
+          >
+            Technical details
+            <span aria-hidden="true" />
+          </button>
+        )}
+        <Total streams={streams} bandwidth={bandwidth} />
+      </header>
+
+      {streams.length > 0 && (
+        <ul className="aerie-watch-list">
+          {streams.map((s) => (
+            <li key={s.id}>
+              <StreamItem
+                s={s}
+                person={personOf(s, users)}
+                href={phone && technical ? `/streams?stream=${encodeURIComponent(s.id)}` : undefined}
+                about={details}
+              />
+              {details && <StreamColumns s={s} />}
+            </li>
+          ))}
+        </ul>
+      )}
+
+      <EarlierToday names={role === "admin"} />
+    </div>
   );
 }

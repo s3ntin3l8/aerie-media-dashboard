@@ -23,9 +23,8 @@ vi.mock("@/app/(portal)/requests/actions", () => ({
 import { Requests } from "@/components/views/Requests";
 import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
 import { MyRequestsPanel, CentralServices, QueuePanel, StatusPanel } from "@/components/panels";
-import { NowPlayingPanel, StreamsView } from "@/components/panels/streams";
+import { NowPlayingPanel } from "@/components/panels/streams";
 import { RequestModal } from "@/components/modals/RequestModal";
-import { StreamTech } from "@/components/streams/StreamDetail";
 
 const theirs = { id: "os-1", title: "Dune", kind: "movie", year: 2021, user: "2", status: "pending", requested: "1d", portalUser: "requester-2", requesterName: "Sam" } as MediaRequest;
 const service = { id: "plex", name: "Plex", cat: "stream", icon: "dns", host: "plex.test", scheme: "https", status: "up", uptime: 0, ms: 0, beats: new Array(30).fill(-1), version: "", note: "", active: true, central: true, embeddable: false } as unknown as Service;
@@ -76,21 +75,16 @@ describe("RequestModal", () => {
 });
 
 describe("streams", () => {
-  it.each([["panel", () => <NowPlayingPanel role="user" />], ["page", () => <StreamsView />]])("shows other people's in the %s only with `streams` read", (_n, view) => {
-    const first = render(view());
+  it("shows other people's in the panel only with `streams` read", () => {
+    const first = render(<NowPlayingPanel role="user" />);
     expect(screen.queryByText("Arrival")).toBeNull();
     first.unmount();
     levels({ streams: "read" });
-    const { container } = render(view());
+    const { container } = render(<NowPlayingPanel role="user" />);
     expect(screen.getByText("Arrival")).toBeInTheDocument();
     expect(container.textContent).toContain("Sam");
     // the neutral values of a cut-down stream are never shown as facts
     expect(container.textContent).not.toMatch(/0 Mbps|—\s*Mbps|SW/);
-  });
-
-  it("shows no engine row when the engine isn't known", () => {
-    const { container } = render(<StreamTech s={stream} />);
-    expect(container.textContent).toBe("");
   });
 });
 

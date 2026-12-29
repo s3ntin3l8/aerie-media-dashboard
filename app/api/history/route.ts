@@ -14,21 +14,11 @@ export async function GET() {
   if (!session?.user) return new NextResponse("Unauthorized", { status: 401 });
   const user = await getSessionUser();
 
+  // Everybody's history: only Who's watching shows it, and that needs `streams` read.
+  if (!atLeast(user.levels, "streams", "read")) return new NextResponse("Forbidden", { status: 403 });
+
   let history = await tautulliStreamHistory();
-
-  if (!atLeast(user.levels, "streams", "read")) {
-    // Without `streams` read: only their own streams, matched by username.
-    // Tautulli's friendly_name may differ from the portal display name,
-    // so we match case-insensitively against both name and email local-part.
-    const needle = user.name.toLowerCase();
-    const emailLocal = user.email.split("@")[0].toLowerCase();
-    history = history.filter((r) => {
-      const u = r.user.toLowerCase();
-      return u === needle || u === emailLocal;
-    });
-  }
-
   if (!atLeast(user.levels, "system", "write")) history = history.map(basicHistoryItem);
 
-  return NextResponse.json({ history });
+  return NextResponse.json({ history }, { headers: { "Cache-Control": "no-store" } });
 }

@@ -11,6 +11,7 @@ import type { MediaKind, NowPlaying, LibraryStat, RecentItem } from "@/lib/types
 // ── Jellyfin — now-playing sessions ────────────────────────
 interface JellyfinMediaStream {
   Type: string; // "Video" | "Audio" | "Subtitle"
+  Index?: number;
   Codec?: string;
   Height?: number;
   Width?: number;
@@ -52,7 +53,7 @@ interface JellyfinSession {
     Genres?: string[];
     MediaStreams?: JellyfinMediaStream[];
   };
-  PlayState?: { IsPaused?: boolean; PositionTicks?: number; PlayMethod?: string };
+  PlayState?: { IsPaused?: boolean; PositionTicks?: number; PlayMethod?: string; SubtitleStreamIndex?: number };
   TranscodingInfo?: {
     Bitrate?: number;
     VideoCodec?: string;
@@ -61,6 +62,7 @@ interface JellyfinSession {
     IsVideoDirect?: boolean;
     IsAudioDirect?: boolean;
     AudioChannels?: number;
+    Height?: number;
     Framerate?: number;
     CompletionPercentage?: number;
     HardwareAccelerationType?: string;
@@ -109,7 +111,9 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
       const pos = item.RunTimeTicks && s.PlayState?.PositionTicks ? s.PlayState.PositionTicks / item.RunTimeTicks : 0;
       const video = item.MediaStreams?.find((m) => m.Type === "Video");
       const audio = item.MediaStreams?.find((m) => m.Type === "Audio");
-      const sub = item.MediaStreams?.find((m) => m.Type === "Subtitle");
+      // Only the track the player shows; Jellyfin doesn't say whether it is burned in.
+      const subIndex = s.PlayState?.SubtitleStreamIndex;
+      const sub = subIndex == null ? undefined : item.MediaStreams?.find((m) => m.Type === "Subtitle" && m.Index === subIndex);
       const ti = s.TranscodingInfo;
       const method = s.PlayState?.PlayMethod;
       const transcoding = method === "Transcode";
@@ -163,7 +167,7 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         // — transcode detail —
         videoDecision: trackDecision(ti?.IsVideoDirect),
         audioDecision: trackDecision(ti?.IsAudioDirect),
-        hwTranscode: Boolean(ti?.HardwareAccelerationType),
+        hwTranscode: ti ? Boolean(ti.HardwareAccelerationType) : undefined,
         transcodeProgress: ti?.CompletionPercentage != null ? Math.round(ti.CompletionPercentage) : undefined,
         // — stream specs —
         dynamicRange: range || undefined,
@@ -171,12 +175,13 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         sourceContainer: item.Container || undefined,
         streamContainer: ti?.Container || undefined,
         streamCodec: ti?.VideoCodec?.toUpperCase() || undefined,
+        streamRes: transcoding && ti?.Height ? heightToRes(ti.Height) : undefined,
         audioCodec: audio?.Codec?.toUpperCase() || undefined,
         streamAudioCodec: ti?.AudioCodec?.toUpperCase() || undefined,
         audioChannels: audio?.Channels,
         streamAudioChannels: ti?.AudioChannels,
         audioLayout: cleanLayout(audio?.ChannelLayout) || chLayout(audio?.Channels),
-        subtitle: sub ? { codec: sub.Codec?.toUpperCase() || undefined, language: sub.Language || undefined, transcode: transcoding } : undefined,
+        subtitle: sub ? { codec: sub.Codec?.toUpperCase() || undefined, language: sub.Language || undefined } : subIndex === -1 ? null : undefined,
       } satisfies NowPlaying;
     });
 }

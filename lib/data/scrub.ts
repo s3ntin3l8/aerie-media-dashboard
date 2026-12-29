@@ -11,6 +11,7 @@ import "server-only";
 import type { Snapshot } from "@/lib/data/snapshot";
 import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import type { ServiceCheck } from "@/lib/auth/serviceAccess";
+import { playbackOf } from "@/lib/streams/playback";
 import { hiddenServices, idFor, neutralArtwork, redactRoute, tagFor, withoutHiddenLinks, type Hidden } from "@/lib/data/redact";
 import type { AppUser, DiscoverItem, LibraryStat, MediaRequest, NowPlaying, RecentItem, Service, StreamHistoryItem } from "@/lib/types";
 
@@ -160,7 +161,7 @@ export function basicHistoryItem(h: StreamHistoryItem): StreamHistoryItem {
     year: h.year,
     thumb: h.thumb,
     ratingKey: h.ratingKey,
-    user: h.user,
+    user: h.user.split("@")[0],
     started: h.started,
     stopped: h.stopped,
     duration: h.duration,
@@ -217,6 +218,8 @@ function basicStream(np: NowPlaying): NowPlaying {
     dur: np.dur,
     paused: np.paused,
     play: np.play,
+    // The figures behind it (resolutions, the player's limit) stay on the server.
+    playback: playbackOf(np),
     // Required by the type: the values the views already treat as "not reported".
     res: "—",
     bitrate: "0",

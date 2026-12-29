@@ -4,7 +4,7 @@
 // ------------------------------------------------------------
 // Live playback position interpolation, extracted from the
 // NowPlayingPanel render loop. Both NowPlayingPanel and
-// MobileStreams derive their progress bars and elapsed-time
+// Who's watching derive their progress bars and elapsed-time
 // counters from this hook — one source of truth.
 //
 // Design notes:
