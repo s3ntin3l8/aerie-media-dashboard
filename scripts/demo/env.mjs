@@ -18,7 +18,13 @@ import path from "node:path";
 const PASSTHROUGH = ["PATH", "LANG", "LC_ALL", "TERM", "TZ"];
 
 /** Secret-looking keys the demo is allowed to set, always with generated values. */
-const GENERATED_SECRETS = new Set(["AUTH_SECRET", "ENCRYPTION_KEY"]);
+const GENERATED_SECRETS = new Set([
+  "AUTH_SECRET",
+  "ENCRYPTION_KEY",
+  // A preview's one-click sign-in (lib/auth/demoPreview.ts).
+  "AERIE_DEMO_ADMIN_PASSWORD",
+  "AERIE_DEMO_FRIEND_PASSWORD",
+]);
 
 const SECRET_KEY = /(SECRET|PASSWORD|_KEY|_TOKEN|_PAT)$|ENCRYPTION/;
 const PATH_KEY = /(_DIR|_PATH|_FILE)$/;

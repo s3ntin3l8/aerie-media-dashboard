@@ -124,7 +124,8 @@ from `make demo` in these ways:
 - It has a second account, **friend** (`friend@aerie.invalid`): a member who is not an admin and counts as the
   group `friends` (the `fallbackGroup` setting), so you see what a friend really gets. "Preview as member" on the
   admin account only changes the display.
-- Both throwaway logins are printed below the `DEMO_READY` line.
+- The login page has **Continue as admin** and **Continue as friend** buttons above the form: one click
+  signs in. Both throwaway logins are also printed below the `DEMO_READY` line.
 - It can be opened through a proxy under another host name: the dev server's origin checks
   (`allowedDevOrigins`, server actions) accept any dotted host name. This applies to `next dev` in preview mode
   only, never to a build.

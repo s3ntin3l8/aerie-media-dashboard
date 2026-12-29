@@ -7,6 +7,7 @@ import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { authConfigured } from "@/lib/env";
+import { demoPreviewLogin } from "@/lib/auth/demoPreview";
 import { createLocalAdmin, localAdminExists } from "@/lib/integrations/registry";
 import { validateName, validateEmail, validatePassword, validatePasswordConfirm } from "@/lib/auth/validation";
 
@@ -18,6 +19,18 @@ export async function signInWithPassword(_prev: LoginState, formData: FormData):
   const email = String(formData.get("email") ?? "").trim();
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
+  return signInAndRedirect(email, password);
+}
+
+/** A demo preview's one-click sign-in: the form says which account, the login is read on the server. */
+export async function signInToDemo(_prev: LoginState, formData: FormData): Promise<LoginState> {
+  const login = demoPreviewLogin(formData.get("account"));
+  if (!login) return { error: "This demo sign-in is not available." };
+  return signInAndRedirect(login.email, login.password);
+}
+
+/** Not exported: every export of this file is callable from the browser. */
+async function signInAndRedirect(email: string, password: string): Promise<LoginState> {
   try {
     await signIn("credentials", { email, password, redirect: false });
   } catch (error) {
