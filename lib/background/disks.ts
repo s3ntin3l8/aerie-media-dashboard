@@ -100,14 +100,18 @@ function match(disks: Disk[], known: Map<string, Seen>): Map<Disk, string> {
   return found;
 }
 
-/** Those with `system` write, less anyone for whom the path names a hidden service. */
-async function audience(configs: ServiceConfig[], name: string): Promise<string[]> {
+/** Those with `system` write, each with what stays hidden from them. */
+async function systemWriters(configs: ServiceConfig[]) {
   const people = (await storedViewers()).filter((u) => atLeast(u.levels, "system", "write"));
-  const allowed = await Promise.all(
-    people.map(async (u) => (hiddenServices(configs, await getServiceAccess(u)).mentions(name) ? null : u.id)),
-  );
-  return allowed.filter((id): id is string => id !== null);
+  return Promise.all(people.map(async (u) => ({ id: u.id, hidden: hiddenServices(configs, await getServiceAccess(u)) })));
 }
+
+/** Worth a write? `used` drifts all the time: half of what still counts as the same disk is enough. */
+const changed = (before: Seen, after: Seen) =>
+  before.level !== after.level ||
+  before.total !== after.total ||
+  before.names.join("\n") !== after.names.join("\n") ||
+  Math.abs(before.used - after.used) > after.total * 0.005;
 
 async function run(signal: AbortSignal): Promise<void> {
   const configs = (await getServiceConfigs()).filter((c) => c.active);
@@ -119,6 +123,8 @@ async function run(signal: AbortSignal): Promise<void> {
   const heard = (await state.get<string[]>("sources")) ?? [];
   const known = await state.entries<Seen>("d:");
   const matched = match(disks, known);
+  // Read once, and only in a run that has something to say.
+  let writers: ReturnType<typeof systemWriters> | undefined;
 
   for (const disk of disks) {
     const key = matched.get(disk) ?? `d:${disk.name}`;
@@ -130,10 +136,11 @@ async function run(signal: AbortSignal): Promise<void> {
     const starting = !seen && reporting.every((s) => !heard.includes(s.id));
     try {
       if (starting || level <= (seen?.level ?? 0)) {
-        await state.set(key, after);
+        if (!seen || changed(seen, after)) await state.set(key, after);
         continue;
       }
-      const userIds = await audience(configs, disk.name);
+      // A path that names a hidden service is not said to that person.
+      const userIds = (await (writers ??= systemWriters(configs))).filter((w) => !w.hidden.mentions(disk.name)).map((w) => w.id);
       await state.once(key, after, () =>
         notify({
           userIds,

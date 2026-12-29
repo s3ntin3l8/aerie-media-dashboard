@@ -245,6 +245,15 @@ describe("disks", () => {
     expect(notify).not.toHaveBeenCalled();
   });
 
+  it("rewrites a disk only when something worth keeping changed", async () => {
+    const written = async () => (await db.select().from(schema.backgroundState)).find((r) => r.key === "disks:d:/mnt/media")!.value;
+    await at(50);
+    await at(50.4);
+    expect(await written()).toMatchObject({ used: 500 });
+    await at(51);
+    expect(await written()).toMatchObject({ used: 510 });
+  });
+
   it("knows a renamed disk by its size and fill", async () => {
     await at(92);
     host(fs(92, "/srv/media"));
