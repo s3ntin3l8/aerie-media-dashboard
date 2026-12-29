@@ -13,6 +13,7 @@ import { newEpisodes } from "@/lib/background/requestNews/series";
 import { approvedText, askedText, declinedText, readyText } from "@/lib/background/requestNews/texts";
 import { errorText, type Job } from "@/lib/background/scheduler";
 import { jobState } from "@/lib/background/state";
+import { pruneFollows } from "@/lib/follows/prune";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { db, schema } from "@/lib/db/client";
 import { overseerrRawRequest, overseerrRecentRequests, type RawRequest } from "@/lib/integrations/clients/overseerr-requests";
@@ -81,10 +82,12 @@ async function read(known: Map<string, RequestMemo>, signal: AbortSignal): Promi
 
 async function run(signal: AbortSignal): Promise<void> {
   await ensureDb();
+  const state = jobState("requests", signal);
+  // Also without Overseerr: it needs none.
+  await pruneFollows(state, signal);
   const configs = await getServiceConfigs();
   if (!configs.some((c) => c.id === "overseerr" && c.active) || (await getServiceSecret("overseerr")) == null) return;
 
-  const state = jobState("requests", signal);
   const since = await state.get<number>("init");
   const known = await state.entries<RequestMemo>("r:");
   // Can't be reached: throws, and nothing changes.

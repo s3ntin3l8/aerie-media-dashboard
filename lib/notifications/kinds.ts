@@ -5,12 +5,13 @@
 // ============================================================
 import { atLeast, type Requirement, type SectionLevels } from "../auth/sections";
 
-export const NOTIFICATION_KINDS = ["requests", "announcements", "approvals", "system"] as const;
+export const NOTIFICATION_KINDS = ["requests", "follows", "announcements", "approvals", "system"] as const;
 export type NotificationKind = (typeof NOTIFICATION_KINDS)[number];
 
 /** `requires: null` → everyone signed in. */
 export const KIND_INFO: Record<NotificationKind, { label: string; requires: Requirement | null }> = {
   requests: { label: "My requests and reports", requires: { section: "requests", level: "write" } },
+  follows: { label: "Series I follow", requires: { section: "library", level: "read" } },
   announcements: { label: "Announcements", requires: null },
   approvals: { label: "New requests and reports", requires: { section: "approvals", level: "write" } },
   system: { label: "Services and disks", requires: { section: "system", level: "write" } },

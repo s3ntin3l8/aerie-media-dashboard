@@ -1,0 +1,64 @@
+"use client";
+// The menu of one download row. More entries go in `entries`.
+import React, { useEffect, useRef, useState } from "react";
+import { Icon } from "@/components/primitives";
+
+export interface MenuEntry {
+  label: string;
+  icon: string;
+  onSelect: () => void;
+}
+
+export function RowMenu({ name, entries, disabled }: { name: string; entries: MenuEntry[]; disabled?: boolean }) {
+  const [open, setOpen] = useState(false);
+  const box = useRef<HTMLDivElement>(null);
+  const button = useRef<HTMLButtonElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const outside = (e: Event) => {
+      if (!box.current?.contains(e.target as Node)) setOpen(false);
+    };
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      setOpen(false);
+      button.current?.focus();
+    };
+    document.addEventListener("pointerdown", outside);
+    document.addEventListener("focusin", outside);
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.removeEventListener("pointerdown", outside);
+      document.removeEventListener("focusin", outside);
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [open]);
+
+  return (
+    <div className="aerie-dl-rowmenu" ref={box}>
+      <button ref={button} type="button" aria-label={`Actions for ${name}`} aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}>
+        <Icon name="more_vert" size={20} />
+      </button>
+      {open && !disabled && (
+        <ul>
+          {entries.map((entry) => (
+            <li key={entry.label}>
+              <button
+                type="button"
+                onClick={() => {
+                  setOpen(false);
+                  // Focus returns here when a dialog opened by the entry closes.
+                  button.current?.focus();
+                  entry.onSelect();
+                }}
+              >
+                <span aria-hidden="true"><Icon name={entry.icon} size={18} /></span>
+                {entry.label}
+              </button>
+            </li>
+          ))}
+        </ul>
+      )}
+    </div>
+  );
+}

@@ -5,13 +5,19 @@
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
 import type React from "react";
+import { FollowButton } from "@/components/title/FollowButton";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
 /** Beside Watch and Request. */
 export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
-  return <TitleSearch title={title} />;
+  return (
+    <>
+      <TitleSearch title={title} />
+      <FollowButton title={title} />
+    </>
+  );
 }
 
 /** Sections below the title's own. */

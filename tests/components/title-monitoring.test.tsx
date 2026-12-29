@@ -8,6 +8,7 @@ import type { TitleDetail } from "@/lib/media/titleTypes";
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
 const actions = vi.hoisted(() => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
+vi.mock("@/app/(portal)/library/follow-actions", () => ({ getFollowStateAction: async () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));

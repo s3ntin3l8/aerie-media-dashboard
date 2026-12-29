@@ -18,7 +18,7 @@ import { createRequesting } from "./requesting.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
-import { HALTED_QUEUE } from "./queue.mjs";
+import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 
@@ -473,10 +473,12 @@ function arrQueue(svc, q, ctx) {
       };
       if (!full) return record;
       const t = titleById(r.tmdbId);
-      if (svc === "radarr") return { ...record, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
+      if (svc === "radarr") return { ...record, movieId: t.tmdbId, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
       return {
         ...record,
         seasonNumber: r.season,
+        seriesId: t.tmdbId,
+        episodeId: t.tmdbId * 100 + r.episode,
         episode: { seasonNumber: r.season, episodeNumber: r.episode },
         series: { title: t.title, tmdbId: t.tmdbId, tvdbId: tvdbIdOf(t.tmdbId), images: cover(t.tmdbId) },
       };
@@ -773,6 +775,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
   const monitoring = createMonitoring(library);
+  const queueControl = createQueueControl();
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -843,8 +846,10 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
+        // Monitoring first: it answers every command under its own number.
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
-        data ??= arr(svc, parts, q, ctx, monitoring);
+        data ??= await queueControl.handle(req, svc, parts.join("/"));
+        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
