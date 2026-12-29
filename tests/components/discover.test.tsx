@@ -11,15 +11,14 @@ const data = vi.hoisted(() => ({ nowPlaying: [] as unknown[], requests: [] as un
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => refresh }));
-const submitRequest = vi.hoisted(() => vi.fn());
-vi.mock("@/app/(portal)/requests/actions", () => ({ submitRequest }));
+const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: true } }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
-// The dialog has its own tests: here it only shows what it was opened with and submits it.
-vi.mock("@/components/modals/RequestModal", () => ({
-  RequestModal: ({ initialQuery, initialPick, onSubmit, onClose }: { initialQuery?: string; initialPick?: { id: string; kind: string }; onSubmit: (p: unknown, q: string, s: Record<number, boolean>) => void; onClose: () => void }) => (
+// The dialog has its own tests: here it only shows what it was opened with and reports a result.
+vi.mock("@/components/requests/RequestDialog", () => ({
+  RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number; kind: string }; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label="request">
-      <span data-testid="query">{initialQuery}</span>
-      <button onClick={() => onSubmit(initialPick, "default", { 1: true, 2: false })}>send</button>
+      <span data-testid="target">{`${target.kind}-${target.tmdbId}`}</span>
+      <button onClick={() => onSent(sent.result)}>send</button>
       <button onClick={onClose}>close</button>
     </div>
   ),
@@ -42,7 +41,7 @@ beforeEach(() => {
   feeds["/api/discover/watchlist"] = [];
   fetchMock.mockClear();
   refresh.mockClear();
-  submitRequest.mockReset().mockResolvedValue({ ok: true, message: "" });
+  sent.result = { ok: true, message: "", autoApproved: true };
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -104,7 +103,7 @@ describe("Discover", () => {
     const popular = () => within(region("Popular right now")!);
     fireEvent.click(popular().getByRole("button", { name: "Request Title 3" }));
     await act(async () => fireEvent.click(screen.getByText("send")));
-    expect(submitRequest).toHaveBeenCalledWith(expect.objectContaining({ id: "3" }), [1], "default");
+    expect(screen.getByTestId("target")).toHaveTextContent("movie-3");
     expect(popular().queryByRole("button", { name: "Request Title 3" })).toBeNull();
     expect(popular().getAllByText("On its way")).toHaveLength(2);
     expect(refresh).toHaveBeenCalled();
@@ -113,7 +112,7 @@ describe("Discover", () => {
 
   it("keeps the button when the request fails", async () => {
     fill();
-    submitRequest.mockResolvedValue({ ok: false, message: "no" });
+    sent.result = { ok: false, message: "no", autoApproved: false };
     render(<Discover />);
     fireEvent.click(screen.getByRole("button", { name: "Request Title 3" }));
     await act(async () => fireEvent.click(screen.getByText("send")));

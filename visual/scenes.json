@@ -29,6 +29,16 @@
       "settle": "text=Not here yet"
     },
     {
+      "name": "request-dialog",
+      "path": "/?q=paper%20harbour",
+      "tags": ["check", "audit"],
+      "settle": "text=Not here yet",
+      "steps": [
+        { "click": "role=button[name=\"Request The Paper Harbour\"]" },
+        { "waitFor": "text=seasons used this week" }
+      ]
+    },
+    {
       "name": "dashboard",
       "path": "/dashboard",
       "tags": ["check", "audit"],

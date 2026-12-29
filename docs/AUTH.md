@@ -101,6 +101,9 @@ The table describes what each level is for. Until the System page exists, the Se
 pages need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
+Choosing a quality profile when asking for a title needs `library` write as well; without it the
+request service's default profile applies.
+
 Change the levels in **Admin → Permissions** (`/admin?tab=permissions`). A change applies on the
 person's next request or poll; they don't have to sign in again.
 

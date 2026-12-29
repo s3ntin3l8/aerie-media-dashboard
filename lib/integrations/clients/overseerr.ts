@@ -220,6 +220,9 @@ export interface OverseerrRequestDetails {
   requesterEmail?: string;
   status: MediaRequest["status"];
   seasons?: number[];
+  tmdbId?: number;
+  kind: MediaKind;
+  createdAt?: string;
 }
 
 interface OverseerrMediaDetails {
@@ -426,8 +429,11 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
     service: "overseerr",
     headers: { "X-Api-Key": apiKey },
   });
-  const seasons = r.seasons?.map((s) => s.seasonNumber).filter((n) => n > 0);
+  const seasons = r.seasons?.map((s) => s.seasonNumber);
   return {
+    tmdbId: r.media?.tmdbId,
+    kind: r.type === "tv" ? "series" : "movie",
+    createdAt: r.createdAt,
     id: r.id,
     requesterId: r.requestedBy?.id,
     requesterEmail: r.requestedBy?.email,
@@ -438,10 +444,11 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
   };
 }
 
-export async function overseerrEditRequest(requestId: number, changes: { seasons?: number[]; profileId?: number }): Promise<void> {
+export async function overseerrEditRequest(requestId: number, changes: { mediaType: "movie" | "tv"; seasons?: number[]; profileId?: number }): Promise<void> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-  const body: Record<string, unknown> = {};
-  if (changes.seasons !== undefined) body.seasons = changes.seasons.length ? changes.seasons : "all";
+  // Overseerr changes nothing without the media type.
+  const body: Record<string, unknown> = { mediaType: changes.mediaType };
+  if (changes.seasons !== undefined) body.seasons = changes.seasons;
   if (changes.profileId !== undefined) body.profileId = changes.profileId;
   await afetchJson(`${baseUrl}/api/v1/request/${requestId}`, { service: "overseerr", method: "PUT", headers: { "X-Api-Key": apiKey }, body });
 }
@@ -519,7 +526,7 @@ export async function overseerrWatchlist(userId: number): Promise<DiscoverItem[]
 export async function overseerrCreateRequest(input: { tmdbId: number; mediaType: "movie" | "tv"; seasons?: number[]; userId?: number; profileId?: number }): Promise<{ status: number; mediaStatus?: number }> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   const body: Record<string, unknown> = { mediaType: input.mediaType, mediaId: input.tmdbId };
-  if (input.mediaType === "tv") body.seasons = input.seasons && input.seasons.length ? input.seasons : "all";
+  if (input.mediaType === "tv") body.seasons = input.seasons;
   if (input.profileId) body.profileId = input.profileId;
   // A bare API key acts as the first administrator. X-API-User makes Overseerr apply that user's own
   // permissions and limits. No `userId` in the body: it is refused without manage-requests rights.
@@ -528,7 +535,9 @@ export async function overseerrCreateRequest(input: { tmdbId: number; mediaType:
   // The POST response is the created MediaRequest: `status` is 1 pending / 2 approved
   // (auto-approve), so the caller can tell whether the request needs approval.
   const res = await afetchJson<{ status?: number; media?: { status?: number } }>(`${baseUrl}/api/v1/request`, { service: "overseerr", method: "POST", headers, body });
-  return { status: typeof res?.status === "number" ? res.status : 1, mediaStatus: res?.media?.status };
+  // A 202 "No seasons available to request" creates nothing and carries no status.
+  if (typeof res?.status !== "number") throw new IntegrationError("overseerr", "Overseerr created no request");
+  return { status: res.status, mediaStatus: res?.media?.status };
 }
 
 export async function overseerrReview(requestId: number, action: "approve" | "decline"): Promise<void> {

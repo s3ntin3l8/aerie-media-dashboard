@@ -102,7 +102,7 @@ export const PARTIAL = { tmdbId: 9202, have: 6, total: 10 };
 export const ALSO_FOUND = { night: [9206, 9104, 9102, 9202, 9107, 9110, 9103] };
 
 /** Titles the library doesn't have and nobody asked for: they get a Request button. */
-export const NOT_HERE = [9103];
+export const NOT_HERE = [9103, 9208];
 
 /** Each person's watchlist, by Overseerr user id. */
 export const WATCHLISTS = { 1: [9110, 9203, 9209, 9103], 2: [9210, 9111], 4: [9109] };
