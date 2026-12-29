@@ -4,7 +4,7 @@
 // Turn them on for this device, choose the kinds, send a test, and
 // remove other devices. The browser is asked only after a tap.
 // ============================================================
-import React, { useCallback, useEffect, useState } from "react";
+import React, { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { Icon } from "@/components/primitives";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { currentSubscription, deviceName, isInstalled, isIos, pushSupported, stopPushOnThisDevice, subscribeThisDevice } from "@/components/notifications/pushClient";
@@ -28,6 +28,20 @@ function detect(): Browser {
   return Notification.permission === "denied" ? "denied" : "ready";
 }
 
+/** The browser reports no changes of its own: it is read again on each render. */
+const noSubscription = () => () => {};
+
+/** The person's settings as the server has them, or null when they can't be read. */
+async function read(off: boolean): Promise<NotificationState | null> {
+  try {
+    // An instance that sends nothing never touches the browser's push service.
+    const subscription = off ? null : await currentSubscription().catch(() => null);
+    return await getNotificationStateAction(subscription?.endpoint ?? null);
+  } catch {
+    return null;
+  }
+}
+
 const failed: ActionResult = { ok: false, message: "That didn't work. Please try again." };
 
 const date = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
@@ -46,28 +60,21 @@ function Card({ icon, title, children }: { icon: string; title: string; children
 
 export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: boolean }) {
   const phone = useIsMobile();
-  const [browser, setBrowser] = useState<Browser>("checking");
+  // "checking" on the server and while hydrating, which know nothing of this browser.
+  const browser = useSyncExternalStore<Browser>(noSubscription, () => (off ? "ready" : detect()), () => "checking");
   const [state, setState] = useState<NotificationState | null>(null);
   const [unreadable, setUnreadable] = useState(false);
   const [busy, setBusy] = useState(false);
   const [result, setResult] = useState<ActionResult | null>(null);
 
-  const load = useCallback(async () => {
-    try {
-      // An instance that sends nothing never touches the browser's push service.
-      const subscription = off ? null : await currentSubscription().catch(() => null);
-      const next = await getNotificationStateAction(subscription?.endpoint ?? null);
-      setState(next);
-      setUnreadable(!next);
-    } catch {
-      setUnreadable(true);
-    }
-  }, [off]);
+  const show = useCallback((next: NotificationState | null) => {
+    if (next) setState(next);
+    setUnreadable(!next);
+  }, []);
 
   useEffect(() => {
-    setBrowser(off ? "ready" : detect());
-    void load();
-  }, [off, load]);
+    void read(off).then(show);
+  }, [off, show]);
 
   const current = state?.devices.find((d) => d.current);
   const others = state?.devices.filter((d) => !d.current) ?? [];
@@ -82,7 +89,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
     } catch {
       setResult(failed);
     }
-    await load();
+    show(await read(off));
     setBusy(false);
   }
 
@@ -91,11 +98,10 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
       if (off) return { ok: false, message: "This is a demo: it sends no notifications." };
       // First, while the tap still counts.
       const permission = await Notification.requestPermission();
+      // A refusal shows by itself: the new result renders, and the browser is read again.
       if (permission !== "granted") {
-        setBrowser(detect());
         return permission === "denied" ? { ok: true } : { ok: false, message: "Notifications stay off until you allow them." };
       }
-      setBrowser("ready");
       const subscription = await subscribeThisDevice(state!.publicKey);
       const { endpoint, keys } = subscription.toJSON();
       const saved = await saveDeviceAction({ endpoint: endpoint!, keys: { p256dh: keys!.p256dh!, auth: keys!.auth! }, name: deviceName() }).catch(() => failed);
