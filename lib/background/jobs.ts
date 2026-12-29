@@ -2,7 +2,8 @@
 import "server-only";
 import { announcementsJob } from "@/lib/background/announcements";
 import { disksJob } from "@/lib/background/disks";
+import { requestsJob } from "@/lib/background/requests";
 import type { Job } from "@/lib/background/scheduler";
 import { servicesJob } from "@/lib/background/services";
 
-export const JOBS: readonly Job[] = [servicesJob, disksJob, announcementsJob];
+export const JOBS: readonly Job[] = [servicesJob, disksJob, announcementsJob, requestsJob];

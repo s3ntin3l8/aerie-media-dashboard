@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -50,6 +50,18 @@ const click = (name: string | RegExp) => act(async () => fireEvent.click(screen.
 const dialog = () => within(screen.getByRole("dialog"));
 
 describe("InboxView", () => {
+  it("brings the request a notification named into view, once", async () => {
+    const into = vi.fn();
+    // jsdom has none to spy on.
+    Element.prototype.scrollIntoView = into;
+    onTestFinished(() => void delete (Element.prototype as Partial<Element>).scrollIntoView);
+    window.history.replaceState(null, "", "/requests?request=os-2");
+    await open();
+    expect(into).toHaveBeenCalledTimes(1);
+    expect((into.mock.contexts[0] as HTMLElement).dataset.request).toBe("os-2");
+    expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeInTheDocument();
+  });
+
   it("shows each request with its size, the free space and the used limit, and the switch", async () => {
     viewer.levels = { ...NO_LEVELS, approvals: "write", requests: "read" };
     await open();

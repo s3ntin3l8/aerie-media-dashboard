@@ -4,7 +4,7 @@
 // For people with `approvals` read. On a phone a request opens its
 // own page; ?request=<id> keeps the back button working.
 // ============================================================
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -52,6 +52,16 @@ export function InboxView() {
     if (!gone) return;
     window.history.replaceState(null, "", "/requests");
   }, [gone]);
+
+  // With room for the whole list, a request named by the address is brought into view, once.
+  const shown = useRef<string | null>(null);
+  useEffect(() => {
+    if (phone || !open || shown.current === open) return;
+    const row = [...document.querySelectorAll<HTMLElement>("[data-request]")].find((el) => el.dataset.request === open);
+    if (!row) return;
+    shown.current = open;
+    row.scrollIntoView({ block: "center" });
+  }, [phone, open, data]);
 
   const actions: WaitingActions = {
     write: atLeast(levels, "approvals", "write"),

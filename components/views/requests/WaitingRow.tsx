@@ -41,7 +41,7 @@ export function Asker({ request: r }: { request: WaitingRequest }) {
 
 export function WaitingRow({ request: r, onOpen, ...actions }: WaitingActions & { request: WaitingRequest; onOpen?: (r: WaitingRequest) => void }) {
   return (
-    <li className="myreq-row inbox-row">
+    <li className="myreq-row inbox-row" data-request={r.id}>
       <Cover art={r.art} kind={r.kind} />
       <div className="myreq-body">
         <h3>
