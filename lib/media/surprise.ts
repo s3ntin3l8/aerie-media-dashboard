@@ -15,6 +15,8 @@ import type { AppUser } from "@/lib/types";
 /** Bounds one tap: pages of the library read, and titles looked up one by one. */
 const MAX_PAGES = 3;
 const MAX_LOOKUPS = 12;
+/** After this long no further title is looked up, however slow the server is. */
+const LOOKUP_BUDGET_MS = 8000;
 
 type Random = () => number;
 
@@ -35,7 +37,9 @@ async function pickFrom(lib: SurpriseLibrary, candidates: Candidate[], genres: S
   order.sort((a, b) => Number(shares(b.genres)) - Number(shares(a.genres)));
   let fallback: SurpriseTitle | null = null;
   let failed = 0;
+  const started = Date.now();
   for (const candidate of order.slice(0, MAX_LOOKUPS)) {
+    if (Date.now() - started > LOOKUP_BUDGET_MS) break;
     const found = await lib.details(candidate.key).catch(() => {
       failed++;
       return null;

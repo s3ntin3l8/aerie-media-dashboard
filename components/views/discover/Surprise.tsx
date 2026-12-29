@@ -4,7 +4,7 @@
 // Movie or series first, then one suggestion. A full page on a
 // phone, with Watch at the bottom (styles/surprise.css).
 // ============================================================
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -39,6 +39,11 @@ export function Surprise() {
   // Only the answer to the latest question counts.
   const asked = useRef(0);
   const opener = useRef<HTMLButtonElement>(null);
+  // The button under the suggestion stays in place while the next one is read, so it keeps the focus.
+  const again = useRef<HTMLButtonElement>(null);
+  useEffect(() => {
+    if (kind) again.current?.focus();
+  }, [kind]);
 
   async function ask(of: SurpriseKind) {
     const question = ++asked.current;
@@ -70,21 +75,27 @@ export function Surprise() {
   }
 
   const found = !loading && answer?.status === "ok" ? answer : undefined;
+  const none = !loading && answer?.status === "none";
+  const label = loading ? "Looking…" : none ? "Choose again" : found ? "Another one" : "Try again";
   let footer: React.ReactNode = null;
-  if (kind && !loading) {
+  if (kind) {
     footer = (
       <div className="surp-foot">
         {found && <Watch title={found.title} />}
-        {answer?.status !== "none" && (
-          <button type="button" className={`btn ${found ? "btn-tonal" : "btn-primary"} surp-action`} onClick={() => ask(kind)}>
-            <Glyph name="refresh" size={18} /> {found ? "Another one" : "Try again"}
-          </button>
-        )}
-        {answer?.status === "none" && (
-          <button type="button" className="btn btn-tonal surp-action" onClick={() => { setKind(undefined); setAnswer(undefined); }}>
-            Choose again
-          </button>
-        )}
+        <button
+          ref={again}
+          type="button"
+          className={`btn ${found || none ? "btn-tonal" : "btn-primary"} surp-action`}
+          aria-disabled={loading}
+          onClick={() => {
+            if (loading) return;
+            if (!none) return void ask(kind);
+            setKind(undefined);
+            setAnswer(undefined);
+          }}
+        >
+          {!none && <Glyph name="refresh" size={18} />} {label}
+        </button>
       </div>
     );
   }

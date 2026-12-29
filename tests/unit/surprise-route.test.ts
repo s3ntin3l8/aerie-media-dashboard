@@ -233,6 +233,20 @@ describe("GET /api/discover/surprise", () => {
     list.mockRestore();
   });
 
+  it("stops looking titles up once a slow server has used up the time", async () => {
+    let now = 1_000_000;
+    const clock = vi.spyOn(Date, "now").mockImplementation(() => (now += 5000));
+    try {
+      // Every look at the clock is 5s later than the last, so there is time for one title only.
+      expect(await ask()).toMatchObject({ status: "ok" });
+      // 1 and 8 are what was watched, read for their genres.
+      const looked = seen.filter((u) => u.searchParams.get("cmd") === "get_metadata" && !["1", "8"].includes(u.searchParams.get("rating_key")!));
+      expect(looked).toHaveLength(1);
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
   it("suggests nothing the person has no watch link for", async () => {
     await service("plex");
     await hide("plex");

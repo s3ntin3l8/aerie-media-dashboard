@@ -6,9 +6,9 @@
 // is uncertain the history counts as unreadable.
 // ============================================================
 import "server-only";
-import { serviceClient } from "@/lib/integrations/serviceClient";
 import { cached } from "@/lib/integrations/clients/cache";
 import { tautulliUsers } from "@/lib/integrations/clients";
+import { jellyfinItems as items, jellyfinUsers as readJellyfinUsers, tautulliCommand as tautulli, type JellyfinLibraryItem as Item } from "@/lib/integrations/clients/surprise";
 import { getMembers } from "@/lib/integrations/registry";
 import { withStreamOwners } from "@/lib/data/streamOwners";
 import type { SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
@@ -50,14 +50,6 @@ async function accountsOf(userId: string, src: "plex" | "jellyfin", accounts: { 
 }
 
 // ── Plex, through Tautulli ──────────────────────────────────
-
-async function tautulli<T>(cmd: string, params: Record<string, string | number> = {}): Promise<T> {
-  const { apiKey, json } = await serviceClient("tautulli");
-  const query = new URLSearchParams({ apikey: apiKey, cmd, ...Object.fromEntries(Object.entries(params).map(([k, v]) => [k, String(v)])) });
-  const reply = await json<{ response: { result?: string; data?: T } }>(`/api/v2?${query}`, { timeoutMs: 10_000 });
-  if (reply.response?.result === "error" || reply.response?.data == null) throw new Error(`tautulli ${cmd} failed`);
-  return reply.response.data;
-}
 
 interface PlayRow {
   rating_key?: number | string;
@@ -170,29 +162,7 @@ export async function tautulliSurprise(userId: string, kind: SurpriseKind): Prom
 
 // ── Jellyfin ────────────────────────────────────────────────
 
-interface Item {
-  Id: string;
-  Name?: string;
-  ProductionYear?: number;
-  RunTimeTicks?: number;
-  Overview?: string;
-  Genres?: string[];
-  SeriesId?: string;
-  UserData?: { Played?: boolean; PlayedPercentage?: number; PlaybackPositionTicks?: number; LastPlayedDate?: string };
-}
-
-async function items(params: Record<string, string | number>): Promise<{ Items?: Item[]; TotalRecordCount?: number }> {
-  const { apiKey, json } = await serviceClient("jellyfin");
-  const query = new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]));
-  return json(`/Items?${query}`, { headers: { Authorization: `MediaBrowser Token="${apiKey}"` }, timeoutMs: 10_000 });
-}
-
-const jellyfinUsers = () =>
-  cached("surprise:jellyfin:users", LIST_TTL, async () => {
-    const { apiKey, json } = await serviceClient("jellyfin");
-    const users = await json<{ Id: string }[]>("/Users", { headers: { Authorization: `MediaBrowser Token="${apiKey}"` } });
-    return users.map((u) => ({ userId: u.Id }));
-  });
+const jellyfinUsers = () => cached("surprise:jellyfin:users", LIST_TTL, async () => (await readJellyfinUsers()).map((u) => ({ userId: u.Id })));
 
 /** A movie once played; a series once anything of it was. */
 const seen = (kind: SurpriseKind, d: Item["UserData"]) =>

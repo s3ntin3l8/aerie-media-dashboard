@@ -62,6 +62,20 @@ describe("Surprise me", () => {
     ]);
   });
 
+  it("keeps the focus on the button under the suggestion while the next one is read", async () => {
+    replies.push(ok(), ok(film({ id: "a-2", title: "Second" })));
+    start();
+    await screen.findByRole("heading", { name: "Salt Meridian" });
+    const button = screen.getByRole("button", { name: "Another one" });
+    expect(document.activeElement).toBe(button);
+    press("Another one");
+    expect(button.getAttribute("aria-disabled")).toBe("true");
+    fireEvent.click(button);
+    await screen.findByRole("heading", { name: "Second" });
+    expect(document.activeElement).toBe(button);
+    expect(urls()).toHaveLength(2);
+  });
+
   it("claims nothing about an unread history, and opens Jellyfin inside the portal", async () => {
     data.services = [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "jf.test" }];
     replies.push(ok(film({ kind: "series", runtime: 48, plexUrl: undefined, jellyfinItemId: "m1" }), { unwatched: false }));
