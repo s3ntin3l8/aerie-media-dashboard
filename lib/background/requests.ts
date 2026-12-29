@@ -58,7 +58,7 @@ async function message(news: RequestNews, id: number, memo: RequestMemo, raw: Ra
 }
 
 /** The newest requests, and some of the open ones that are older. `gone` no longer exist. */
-async function read(known: Map<string, RequestMemo>): Promise<{ requests: RawRequest[]; gone: string[] }> {
+async function read(known: Map<string, RequestMemo>, signal: AbortSignal): Promise<{ requests: RawRequest[]; gone: string[] }> {
   const requests = await overseerrRecentRequests();
   const listed = new Set(requests.map((r) => r.id));
   const older = [...known]
@@ -67,6 +67,7 @@ async function read(known: Map<string, RequestMemo>): Promise<{ requests: RawReq
     .slice(0, OLDER_PER_RUN);
   const gone: string[] = [];
   for (const [key] of older) {
+    signal.throwIfAborted();
     try {
       const one = await overseerrRawRequest(idOf(key));
       if (one) requests.push(one);
@@ -87,7 +88,7 @@ async function run(signal: AbortSignal): Promise<void> {
   const since = await state.get<number>("init");
   const known = await state.entries<RequestMemo>("r:");
   // Can't be reached: throws, and nothing changes.
-  const { requests, gone } = await read(known);
+  const { requests, gone } = await read(known, signal);
   const now = Date.now();
 
   let found: Promise<People> | undefined;

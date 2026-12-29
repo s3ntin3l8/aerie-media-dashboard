@@ -1,6 +1,7 @@
 // The `requests` job with its real reads against a real database: only fetch, the stored
 // credentials and the sending are stubbed.
-import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, onTestFinished, vi } from "vitest";
+import { eq } from "drizzle-orm";
 import { rmSync } from "node:fs";
 
 // A file, not :memory:, so that a restart (new modules, new connection) finds the same database.
@@ -311,6 +312,19 @@ describe("a decision", () => {
     expect(sent()[0]).toMatchObject({ body: "Tap to see your requests." });
   });
 
+  it("says approved only once a failed one works, and never twice", async () => {
+    decide({ status: 4 });
+    await run();
+    expect(notify).not.toHaveBeenCalled();
+    decide({ status: 2 });
+    await after(1);
+    decide({ status: 4 });
+    await after(1);
+    decide({ status: 2 });
+    await after(1);
+    expect(titles()).toEqual(["Night Tram to Veldt was approved"]);
+  });
+
   it("says nothing about one's own decision", async () => {
     await record("approved", "sofia");
     decide({ status: 2 });
@@ -386,6 +400,11 @@ describe("a request seen for the first time", () => {
 
   it("sends nothing without a match", async () => {
     accounts.push({ id: 5, email: "shared@example.test" });
+    onTestFinished(() => void accounts.pop());
+    await db.insert(schema.users).values({ id: "shared", name: "Shared", email: "shared@example.test", role: "user", groups: ["t-watchers"], createdAt: new Date(START) });
+    onTestFinished(async () => void (await db.delete(schema.users).where(eq(schema.users.id, "shared"))));
+    // The accounts were read by the first run.
+    clearTtlCache();
     await db.insert(schema.accountLinks).values([
       { portalUserId: "sofia", overseerrUserId: "3" },
       { portalUserId: "admin", overseerrUserId: "3" },
@@ -394,7 +413,6 @@ describe("a request seen for the first time", () => {
     list = [3, 4, 5, 99].map((by, i) => request({ id: 20 + i, status: 3, by }));
     await run();
     expect(notify).not.toHaveBeenCalled();
-    accounts.pop();
   });
 
   it("follows the stored link before the address", async () => {

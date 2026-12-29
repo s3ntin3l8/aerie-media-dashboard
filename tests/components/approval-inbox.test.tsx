@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
 import { render, screen, fireEvent, act, within } from "@testing-library/react";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -52,7 +52,9 @@ const dialog = () => within(screen.getByRole("dialog"));
 describe("InboxView", () => {
   it("brings the request a notification named into view, once", async () => {
     const into = vi.fn();
+    // jsdom has none to spy on.
     Element.prototype.scrollIntoView = into;
+    onTestFinished(() => void delete (Element.prototype as Partial<Element>).scrollIntoView);
     window.history.replaceState(null, "", "/requests?request=os-2");
     await open();
     expect(into).toHaveBeenCalledTimes(1);

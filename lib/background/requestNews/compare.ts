@@ -12,7 +12,8 @@ export const NEW_FOR_MS = 30 * DAY_MS;
 /** For the clocks of Overseerr and Aerie, when telling what was there before the first run. */
 const CLOCK_MS = 10 * 60_000;
 
-export type Standing = "pending" | "approved" | "declined";
+/** `failed`: Overseerr couldn't hand it on. No news of its own; "approved" goes out once it works. */
+export type Standing = "pending" | "approved" | "declined" | "failed";
 
 export interface RequestMemo {
   standing: Standing;
@@ -38,16 +39,18 @@ export interface RequestMemo {
 
 export type RequestNews = "asked" | "approved" | "declined" | "ready";
 
-export const isOpen = (m: RequestMemo) => m.standing === "pending" || (m.standing === "approved" && !m.done);
+export const isOpen = (m: RequestMemo) => m.standing === "pending" || (m.standing !== "declined" && !m.done);
 /** Series are told episode by episode, from what the media server has (./series.ts). */
 export const byEpisode = (m: Pick<RequestMemo, "type" | "is4k">) => m.type === "tv" && !m.is4k;
 
 export function memoOf(r: RawRequest, before: RequestMemo | undefined, now: number): RequestMemo {
-  const standing: Standing = r.status === 1 ? "pending" : r.status === 3 ? "declined" : "approved";
+  // One that was approved already stays so when handing it on fails: it isn't told twice.
+  const failed = before?.standing === "approved" ? "approved" : "failed";
+  const standing: Standing = r.status === 1 ? "pending" : r.status === 3 ? "declined" : r.status === 4 ? failed : "approved";
   const is4k = Boolean(r.is4k);
   const available = (is4k ? r.media?.status4k : r.media?.status) === 5;
   const type = r.type === "tv" ? "tv" : "movie";
-  const done = byEpisode({ type, is4k }) ? available : Boolean(before?.done) || (standing === "approved" && available);
+  const done = byEpisode({ type, is4k }) ? available : Boolean(before?.done) || (standing !== "pending" && standing !== "declined" && available);
   const created = Date.parse(r.createdAt ?? "");
   return {
     standing,
@@ -78,8 +81,9 @@ export function newsOf(before: RequestMemo | undefined, after: RequestMemo, sinc
     return ready ? "ready" : undefined;
   }
   if (after.standing === "declined") return before.standing === "declined" ? undefined : "declined";
-  if (after.standing !== "approved") return undefined;
+  if (after.standing === "pending") return undefined;
   if (ready && !before.done) return "ready";
+  if (after.standing !== "approved") return undefined;
   return before.standing === "approved" ? undefined : "approved";
 }
 
