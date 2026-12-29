@@ -11,6 +11,8 @@ import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from 
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
+import { createDemoFriend } from "./friend.mjs";
+import { preparePreviewDist, previewPort } from "./preview.mjs";
 
 /**
  * An isolated, throwaway Aerie instance: a fake upstream server with a fictional
@@ -19,6 +21,7 @@ import { createDemoClock, parseDemoNow } from "./clock.mjs";
  *
  *   make demo          # interactive: prints a URL and a throwaway login
  *   make screenshots   # renders the README set through visual-kit (visual/scenes.json)
+ *   PORT=4000 node scripts/demo/instance.mjs --preview   # a branch preview (see ./preview.mjs)
  *
  * Aerie has no mock fallback (panels are empty until an upstream answers), so the
  * fake upstream stands in for Tautulli, Overseerr, Sonarr, Radarr, Gatus, Prometheus
@@ -255,12 +258,12 @@ export async function waitForHttp(url, timeoutMs = DEFAULT_HEALTH_TIMEOUT_MS, si
 }
 
 /** Start `next dev` against the scratch env and wait until it answers. */
-async function bootDemo({ webEnv, quiet, timeoutMs, spawnServer, spawnFailed }) {
+async function bootDemo({ webPort, webEnv, quiet, timeoutMs, spawnServer, spawnFailed }) {
   console.log("[demo] starting web...");
   spawnServer(
     "web",
     BIN("next"),
-    ["dev", "-p", DEMO_WEB_PORT, "-H", "127.0.0.1"],
+    ["dev", "-p", webPort, "-H", "127.0.0.1"],
     { cwd: REPO_ROOT, env: webEnv },
     quiet,
   );
@@ -269,7 +272,7 @@ async function bootDemo({ webEnv, quiet, timeoutMs, spawnServer, spawnFailed }) 
   const stopPolling = new AbortController();
   spawnFailed.catch(() => stopPolling.abort());
   await Promise.race([
-    waitForHttp(`http://127.0.0.1:${DEMO_WEB_PORT}/api/health`, timeoutMs, stopPolling.signal),
+    waitForHttp(`http://127.0.0.1:${webPort}/api/health`, timeoutMs, stopPolling.signal),
     spawnFailed,
   ]);
 }
@@ -320,9 +323,13 @@ function ignoreClosedPipes() {
  * `boot` replaces the spawn/wait sequence, `createAdmin: false` skips the sign-in and `signIn`
  * replaces it; tests use them to exercise startup and teardown without the real server.
  *
+ * `preview` listens on `$PORT`, takes a free port for the fake upstream and adds the friend account
+ * (see ./preview.mjs and ./friend.mjs).
+ *
  * @param {{
  *   quiet?: boolean,
  *   keep?: boolean,
+ *   preview?: boolean,
  *   createAdmin?: boolean,
  *   signIn?: typeof signInDemoAdmin,
  *   storageStatePath?: string,
@@ -336,6 +343,7 @@ function ignoreClosedPipes() {
 export async function startDemo({
   quiet = false,
   keep = false,
+  preview = false,
   createAdmin = true,
   signIn = signInDemoAdmin,
   storageStatePath = process.env.DEMO_STORAGE_STATE ? path.resolve(process.env.DEMO_STORAGE_STATE) : undefined,
@@ -348,15 +356,17 @@ export async function startDemo({
   // Refused before anything is created: nothing to tear down yet.
   if (storageStatePath) assertStorageStatePath(storageStatePath);
   const timeoutMs = healthTimeoutMs();
-  await assertPortsFree([DEMO_WEB_PORT, DEMO_UPSTREAM_PORT]);
+  const webPort = preview ? previewPort(process.env.PORT) : DEMO_WEB_PORT;
+  await assertPortsFree(preview ? [webPort] : [webPort, DEMO_UPSTREAM_PORT]);
 
   // The real moment DEMO_NOW stands for; the Next server and the fake upstream both count from it. The
   // upstream stays frozen until a capture asks for `live` (see ./clock.mjs).
   const clockBase = Date.now();
   const demoClock = anchor === null ? null : createDemoClock(anchor);
   const demoDir = await mkdtemp(path.join(tmpdir(), "aerie-demo-"));
-  const upstreamUrl = `http://127.0.0.1:${DEMO_UPSTREAM_PORT}`;
-  const webUrl = `http://127.0.0.1:${DEMO_WEB_PORT}`;
+  const webUrl = `http://127.0.0.1:${webPort}`;
+  /** Known once the fake upstream listens: a preview lets it pick a free port. */
+  let upstreamUrl;
   /** The signed-in session, set once the admin exists. */
   let storageState;
   /** Whether this run wrote the session file (so it, and only it, may delete it). */
@@ -366,6 +376,13 @@ export async function startDemo({
     email: "demo@aerie.invalid",
     password: randomBytes(12).toString("base64url"),
   };
+  /** The member account; only a preview has one, so the screens of `make demo` stay as they are. */
+  const friend =
+    preview && createAdmin
+      ? { name: "Demo Friend", email: "friend@aerie.invalid", password: randomBytes(12).toString("base64url") }
+      : undefined;
+  /** The preview's own Next build directory and tsconfig, removed with the rest. */
+  let buildFiles = [];
 
   /** Every server process group started so far; teardown kills them all. */
   const children = [];
@@ -384,7 +401,9 @@ export async function startDemo({
     await killStrays(home);
     process.off("SIGINT", onSignal);
     process.off("SIGTERM", onSignal);
+    process.off("SIGHUP", onSignal);
     if (keep) return console.log(`[demo] kept ${demoDir}`);
+    for (const file of buildFiles) await rm(file, { recursive: true, force: true, maxRetries: 5, retryDelay: 300 });
     // Next's server worker can still write its config store under HOME just after
     // it is signalled, so delete until the directory stays gone.
     for (let attempt = 0; attempt < 5; attempt++) {
@@ -419,6 +438,7 @@ export async function startDemo({
         // A dying worker can recreate files just after the delete, so repeat it.
         for (const pid of strayPids(home)) signalPid(pid, "SIGKILL");
         rmSync(demoDir, { recursive: true, force: true });
+        for (const file of buildFiles) rmSync(file, { recursive: true, force: true });
         if (wroteState) rmSync(storageStatePath, { force: true });
         if (++attempts < 5)
           return setTimeout(() => (existsSync(demoDir) ? finish() : process.exit(130)), 500);
@@ -431,6 +451,8 @@ export async function startDemo({
   }
   process.on("SIGINT", onSignal);
   process.on("SIGTERM", onSignal);
+  // A preview's terminal is closed by its host, which hangs up rather than terminates.
+  if (preview) process.on("SIGHUP", onSignal);
 
   /** Rejects when a server fails to spawn; the catch below then runs the normal teardown. */
   let failSpawn;
@@ -453,6 +475,13 @@ export async function startDemo({
     if (anchor !== null) console.log(`[demo] clock fixed at ${new Date(anchor).toISOString()}`);
     for (const dir of ["home", "tmp"]) await mkdir(path.join(demoDir, dir), { recursive: true });
 
+    upstream = await startUpstream({
+      port: preview ? 0 : Number(DEMO_UPSTREAM_PORT),
+      ...(demoClock && { clock: demoClock.now, control: demoClock }),
+    });
+    upstreamUrl = upstream.url;
+    if (preview) buildFiles = await preparePreviewDist(REPO_ROOT, webPort);
+
     const configFile = path.join(demoDir, "aerie.yaml");
     await writeFile(configFile, aerieYaml(upstreamUrl));
     const webEnv = demoEnv(demoDir, {
@@ -467,7 +496,9 @@ export async function startDemo({
       OIDC_ISSUER: "",
       OIDC_CLIENT_ID: "",
       OIDC_CLIENT_SECRET: "",
-      PORT: DEMO_WEB_PORT,
+      PORT: webPort,
+      // next.config.ts: allow the preview proxy's host name, in this dev server only.
+      ...(preview && { AERIE_DEMO_PREVIEW: webPort }),
       // Overseerr posters: see fetch-hook.mjs.
       DEMO_UPSTREAM_URL: upstreamUrl,
       // The preloads reach `next dev`'s worker processes too. freeze-time moves the server's clock to DEMO_NOW.
@@ -485,12 +516,9 @@ export async function startDemo({
     });
     assertDemoEnv(webEnv, demoDir, { cwd: REPO_ROOT });
 
-    upstream = await startUpstream({
-      port: Number(DEMO_UPSTREAM_PORT),
-      ...(demoClock && { clock: demoClock.now, control: demoClock }),
-    });
     await (boot ?? bootDemo)({
       demoDir,
+      webPort,
       webEnv,
       quiet,
       timeoutMs,
@@ -508,6 +536,7 @@ export async function startDemo({
         onSessionWritten: () => (wroteState = Boolean(storageStatePath)),
       });
     }
+    if (friend) await createDemoFriend({ databaseUrl: webEnv.DATABASE_URL, login: friend });
   } catch (err) {
     // A stop (Ctrl-C/SIGTERM) mid-boot fails the step it killed; that is no startup failure.
     if (!stopping) console.error(`[demo] startup failed, tearing down: ${err?.message ?? err}`);
@@ -515,27 +544,39 @@ export async function startDemo({
     throw err;
   }
 
-  return { webUrl, upstreamUrl, demoDir, login, storageState, storageStatePath, stop };
+  return { webUrl, upstreamUrl, demoDir, login, friend, storageState, storageStatePath, stop };
 }
 
 const invokedDirectly = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 if (invokedDirectly) {
   const keep = process.argv.includes("--keep");
+  const preview = process.argv.includes("--preview");
   let demo;
   try {
-    demo = await startDemo({ keep });
-    // The throwaway login goes to a private file in the scratch dir (deleted on exit) rather
-    // than to the terminal. The admin already exists and a session is stored for a driver; the
-    // file is for a human who wants to sign in to the credentials form in their own browser.
-    const loginFile = path.join(demo.demoDir, "login.txt");
-    await writeFile(loginFile, `email    ${demo.login.email}\npassword ${demo.login.password}\n`, {
-      mode: 0o600,
-    });
-    console.log(`
+    demo = await startDemo({ keep, preview });
+    if (preview) {
+      // A preview is opened from another machine, so both logins are printed; they are throwaway and
+      // open nothing but this instance's invented data.
+      console.log(`
+[demo] Aerie demo is up: ${demo.webUrl}
+[demo] Ctrl-C stops it and deletes all demo data.
+DEMO_READY url=${demo.webUrl}
+[demo] admin   ${demo.login.email}  password ${demo.login.password}
+[demo] friend  ${demo.friend.email}  password ${demo.friend.password}`);
+    } else {
+      // The throwaway login goes to a private file in the scratch dir (deleted on exit) rather
+      // than to the terminal. The admin already exists and a session is stored for a driver; the
+      // file is for a human who wants to sign in to the credentials form in their own browser.
+      const loginFile = path.join(demo.demoDir, "login.txt");
+      await writeFile(loginFile, `email    ${demo.login.email}\npassword ${demo.login.password}\n`, {
+        mode: 0o600,
+      });
+      console.log(`
 [demo] Aerie demo is up: ${demo.webUrl}
 [demo] Admin already created; sign in with the throwaway login in ${loginFile}
 [demo] Ctrl-C stops it and deletes all demo data.
 DEMO_READY url=${demo.webUrl}`);
+    }
   } catch (err) {
     console.error(`[demo] ${err?.stack ?? err}`);
     await demo?.stop();

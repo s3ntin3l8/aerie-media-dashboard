@@ -1,0 +1,11 @@
+{
+  "controls": [
+    {
+      "id": "demo",
+      "title": "Demo",
+      "command": "node scripts/demo/instance.mjs --preview",
+      "preview": true,
+      "worktreeRefresh": true
+    }
+  ]
+}

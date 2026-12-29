@@ -1,4 +1,5 @@
 "use server";
+import { redirect } from "next/navigation";
 import { signOut } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { setFavorites, setDashboards, getFavorites, getServiceConfigs } from "@/lib/integrations/registry";
@@ -6,7 +7,9 @@ import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import type { DashboardStore } from "@/lib/types";
 
 export async function signOutAction() {
-  await signOut({ redirectTo: "/login" });
+  // A relative redirect of our own: see app/login/actions.ts.
+  await signOut({ redirect: false });
+  redirect("/login");
 }
 
 /** Persist the signed-in user's pinned-favorite service ids. */

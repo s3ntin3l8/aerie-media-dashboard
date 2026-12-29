@@ -3,6 +3,7 @@
 // AERIE — login server actions (local-credentials fallback)
 // Used only when OIDC is not configured.
 // ============================================================
+import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/auth";
 import { authConfigured } from "@/lib/env";
@@ -18,13 +19,14 @@ export async function signInWithPassword(_prev: LoginState, formData: FormData):
   const password = String(formData.get("password") ?? "");
   if (!email || !password) return { error: "Enter your email and password." };
   try {
-    await signIn("credentials", { email, password, redirectTo: "/" });
+    await signIn("credentials", { email, password, redirect: false });
   } catch (error) {
-    // signIn throws a redirect on success — let that propagate.
     if (error instanceof AuthError) return { error: "Invalid email or password." };
     throw error;
   }
-  return {};
+  // Our own redirect, not signIn's: that one is absolute, built from the Host header, which a proxy
+  // may have rewritten to an address the browser can't reach.
+  redirect("/");
 }
 
 export async function createInitialAdmin(_prev: LoginState, formData: FormData): Promise<LoginState> {
@@ -50,10 +52,10 @@ export async function createInitialAdmin(_prev: LoginState, formData: FormData):
   if (!created) return { error: "An admin account already exists." };
 
   try {
-    await signIn("credentials", { email, password, redirectTo: "/" });
+    await signIn("credentials", { email, password, redirect: false });
   } catch (error) {
     if (error instanceof AuthError) return { error: "Account created, but sign-in failed. Try logging in." };
     throw error;
   }
-  return {};
+  redirect("/");
 }
