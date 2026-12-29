@@ -73,6 +73,12 @@ export function askedAgo(iso: string | undefined, now = Date.now()): string | nu
   return days === 1 ? "Yesterday" : `${days} days ago`;
 }
 
+/** For the person who asked: how long ago on the same day (in the browser's time zone), later the date. */
+export function youAsked(r: { asked: string; askedAt?: string }, now = Date.now()): string | null {
+  if (r.askedAt && new Date(r.askedAt).toDateString() === new Date(now).toDateString()) return `You asked ${askedAgo(r.askedAt, now)}.`;
+  return r.asked ? `You asked on ${r.asked}.` : null;
+}
+
 export function inboxHeadline(data: WaitingList | null): string {
   if (!data) return "Waiting";
   if (data.off) return "Requests aren’t set up.";

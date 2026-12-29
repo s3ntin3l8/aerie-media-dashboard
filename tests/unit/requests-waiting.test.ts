@@ -19,7 +19,7 @@ import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { expectedSize, freeSpace, MIN_COMPARABLE } from "@/lib/requests/sizes";
 import { EXTRA_WAIT_MS, getWaiting } from "@/lib/requests/waiting";
-import { aboutSize, askedAgo, freeText, inboxHeadline, quotaText } from "@/lib/requests/waitingTypes";
+import { aboutSize, askedAgo, freeText, inboxHeadline, quotaText, youAsked } from "@/lib/requests/waitingTypes";
 
 const GB = 1024 ** 3;
 const admin = { role: "admin" } as never;
@@ -140,5 +140,18 @@ describe("the inbox's texts", () => {
     expect(inboxHeadline({ ok: true, items: [] })).toBe("Nobody is waiting.");
     expect(inboxHeadline({ ok: true, items: [{} as never] })).toBe("One request is waiting.");
     expect(inboxHeadline({ ok: true, items: [{} as never, {} as never] })).toBe("Friends are waiting.");
+  });
+});
+
+describe("youAsked", () => {
+  it("says how long ago on the same day, and the date after that", () => {
+    const now = new Date(2026, 9, 15, 10, 0).getTime();
+    const at = (day: number, hour: number) => ({ asked: `${day} Oct`, askedAt: new Date(2026, 9, day, hour).toISOString() });
+    expect(youAsked(at(15, 7), now)).toBe("You asked 3 hours ago.");
+    expect(youAsked(at(15, 10), now)).toBe("You asked just now.");
+    // Less than a day ago, but not today.
+    expect(youAsked(at(14, 23), now)).toBe("You asked on 14 Oct.");
+    expect(youAsked({ asked: "14 Oct" }, now)).toBe("You asked on 14 Oct.");
+    expect(youAsked({ asked: "" }, now)).toBeNull();
   });
 });

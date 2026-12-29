@@ -199,3 +199,9 @@ describe("texts", () => {
     expect([requestGroup("ready"), requestGroup("partial"), requestGroup("declined")]).toEqual(["ready", "way", "off"]);
   });
 });
+
+it("passes on when it was asked for, as a date and as a time", () => {
+  const request = { id: "os-1", title: "x", kind: "movie" as const, year: 2025, status: "pending" as const, user: "1", requested: "15 Oct", createdAt: "2026-10-15T07:00:00.000Z" };
+  const [row] = myRequestList([request], { movies: null, series: null, downloads: null }, new Map(), Date.parse("2026-10-15T10:00:00Z"));
+  expect(row).toMatchObject({ state: "waiting", asked: "15 Oct", askedAt: "2026-10-15T07:00:00.000Z" });
+});

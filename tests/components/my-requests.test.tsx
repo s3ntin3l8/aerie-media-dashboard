@@ -81,6 +81,13 @@ describe("MyRequestsView", () => {
     expect(push).toHaveBeenCalledWith(expect.stringContaining("/s/jellyfin?at="));
   });
 
+  it("says how long ago a request from today was made", async () => {
+    body = { ...body, items: [ITEMS[0], row("Fresh", { askedAt: new Date().toISOString() })] };
+    await open();
+    expect(rowOf("Fresh").getByText("You asked just now.")).toBeInTheDocument();
+    expect(rowOf("Fresh").queryByText(/14 Oct/)).toBeNull();
+  });
+
   it("offers change and cancel only while waiting", async () => {
     await open();
     expect(screen.getAllByRole("button", { name: /Cancel request|Change/ })).toHaveLength(2);

@@ -10,6 +10,7 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { requireSection } from "@/lib/auth/permissions";
 import type { Section } from "@/lib/auth/sections";
+import { logText } from "@/lib/logText";
 import type { AppUser } from "@/lib/types";
 
 const KEEP_ROWS = 1000;
@@ -55,7 +56,7 @@ async function record(user: AppUser, op: Operation, error: string | null): Promi
       .delete(schema.actionLog)
       .where(lt(schema.actionLog.id, sql`(select id from action_log order by id desc limit 1 offset ${KEEP_ROWS - 1})`));
   } catch (e) {
-    console.warn(`[operations] failed to record "${op.action}": ${safeErrorText(e)}`);
+    console.warn(`[operations] failed to record "${logText(op.action)}": ${logText(safeErrorText(e))}`);
   }
 }
 

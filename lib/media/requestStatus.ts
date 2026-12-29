@@ -168,6 +168,7 @@ export function myRequestList(requests: MediaRequest[], facts: Facts, decisions:
       tmdbId: r.tmdbId,
       seasons: r.seasons,
       asked: r.requested,
+      askedAt: r.createdAt,
       plexUrl: r.plexUrl,
       jellyfinItemId: r.jellyfinItemId,
       ...standing,

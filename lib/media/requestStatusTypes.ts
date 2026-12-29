@@ -37,6 +37,8 @@ export interface MyRequest {
   seasons?: number[];
   /** When it was asked for, e.g. "14 Oct". */
   asked: string;
+  /** The same as an ISO time, for "3 hours ago". */
+  askedAt?: string;
   state: RequestState;
   /** The date it is released or first airs, with `release`. */
   releaseDay?: string;

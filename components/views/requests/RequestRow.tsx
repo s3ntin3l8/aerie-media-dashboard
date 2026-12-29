@@ -8,6 +8,7 @@ import { Cover } from "@/components/views/discover/Cover";
 import { RequestStanding } from "@/components/views/requests/RequestStanding";
 import { linkCtxFromServices, mediaLinks } from "@/lib/media/links";
 import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
+import { youAsked } from "@/lib/requests/waitingTypes";
 
 /** `write` is `requests` write: the server refuses the actions without it. */
 export function RequestRow({ request: r, write, canQuality, onChange, onCancel, onAskAgain }: {
@@ -28,6 +29,7 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
           linkCtxFromServices(services),
         ).filter((l) => l.role === "watch")
       : [];
+  const asked = r.state === "waiting" ? youAsked(r) : null;
   return (
     <li className="myreq-row">
       <Cover art={r.art} kind={r.kind} />
@@ -36,7 +38,7 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
           {r.title} <span>{requestKindText(r)}</span>
         </h3>
         <RequestStanding request={r} />
-        {r.state === "waiting" && r.asked && <p>You asked on {r.asked}.</p>}
+        {asked && <p>{asked}</p>}
         {r.reason && <p>“{r.reason}”</p>}
         {r.state !== "ready" && r.seasonDetails && (
           <ul className="myreq-seasons" aria-label={`Seasons of ${r.title}`}>

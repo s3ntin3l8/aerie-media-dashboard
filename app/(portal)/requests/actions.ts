@@ -15,6 +15,7 @@ import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
+import { logText } from "@/lib/logText";
 import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
 import { MAX_REASON } from "@/lib/requests/waitingTypes";
@@ -41,7 +42,7 @@ async function permitted(section: Section, level: Level): Promise<AppUser | null
 /** Upstream errors carry service names and hosts: only admins get them. */
 function failure(user: AppUser, e: unknown, message: string, fallback: string): SubmitResult {
   if (user.role === "admin") return { ok: false, message };
-  console.warn(`[requests] ${fallback} ${e instanceof Error ? e.message : String(e)}`);
+  console.warn(`[requests] ${fallback} ${logText(e)}`);
   return { ok: false, message: fallback };
 }
 
@@ -163,7 +164,7 @@ export async function getRequestOptions(input: { tmdbId?: number; kind?: MediaKi
     ]);
     return { status: "ready", kind, tmdbId, ...title, quota, own: own?.seasons ?? [] };
   } catch (e) {
-    console.warn(`[requests] options: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[requests] options: ${logText(e)}`);
     return { status: "failed", message: UNREADABLE };
   }
 }
@@ -209,7 +210,7 @@ export async function submitRequest(pick: Pick<DiscoverItem, "id" | "kind">, sea
     });
   } catch (e) {
     // Upstream errors carry host names and status codes: logged here, not passed on.
-    console.warn(`[requests] request not created: ${e instanceof Error ? e.message : String(e)}${e instanceof IntegrationError && e.detail ? ` (${e.detail})` : ""}`);
+    console.warn(`[requests] request not created: ${logText(e)}${e instanceof IntegrationError && e.detail ? ` (${logText(e.detail)})` : ""}`);
     return { ok: false, message: "The request could not be sent. Please try again." };
   }
 }
@@ -229,7 +230,7 @@ async function saveDecision(requestId: number, decision: "approved" | "declined"
     await db.insert(schema.requestDecisions).values({ requestId, ...row }).onConflictDoUpdate({ target: schema.requestDecisions.requestId, set: row });
     return true;
   } catch (e) {
-    console.warn(`[requests] decision not saved: ${e instanceof Error ? e.message : String(e)}`);
+    console.warn(`[requests] decision not saved: ${logText(e)}`);
     return false;
   }
 }
