@@ -68,7 +68,7 @@ describe.each([
   it("offers an admin every section, with the number of pending requests", () => {
     as(admin);
     draw();
-    expect(hrefs()).toEqual(["/", "/requests", "/system"]);
+    expect(hrefs()).toEqual(["/", "/requests", "/downloads", "/system"]);
     expect(sections()[1]).toHaveTextContent("1 waiting");
   });
 
@@ -226,6 +226,16 @@ describe("AccountMenu", () => {
     expect(p.signOut).toHaveBeenCalled();
     expect(screen.queryByRole("menu")).toBeNull();
     expect(p.setModalOpen).toHaveBeenLastCalledWith(false);
+  });
+
+  it.each([false, true])("leads everyone to their notifications (phone: %s)", (phone) => {
+    as(friend);
+    render(<AccountMenu phone={phone} />);
+    open();
+    const item = screen.getByRole("menuitem", { name: /notifications/i });
+    expect(item).toHaveAttribute("href", "/notifications");
+    fireEvent.click(item);
+    expect(screen.queryByRole("menu")).toBeNull();
   });
 
   it("gives an admin the preview, and Settings on phones only", () => {

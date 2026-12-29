@@ -224,7 +224,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
-  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/s/a`).
+  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/d/s/a`).
   The shell is one tree for desktop and phone (`components/mobile/MobileShell.tsx`); sections and the
   levels they need live in `lib/nav.ts`, and a new section page calls `guardPage()` (`lib/auth/pageGuard.ts`). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
   is open (`modalOpen`).
@@ -232,6 +232,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   `setVisibility`, `upsertService`, `deleteService` — all `requireAdmin()`-guarded, call
   `revalidatePath`) and `app/(portal)/actions.ts` (`signOutAction`). After a mutation, call
   `useRefresh()` client-side to pull a fresh snapshot.
+- Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
+  levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
+  opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.
 - `app/api/artwork/route.ts` — server-side cover-art proxy; resolves upstream image URLs with
   stored credentials (never exposed to the client) and streams bytes back. Used by `PosterTile`.
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,

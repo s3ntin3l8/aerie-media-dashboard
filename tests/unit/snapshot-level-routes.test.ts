@@ -6,9 +6,14 @@ vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { email: "mia@x" } }
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/db/client", () => ({ db: {}, schema: {} }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
-vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: vi.fn(async () => "secret"), getServiceConfigs: vi.fn(async () => []) }));
+vi.mock("@/lib/integrations/registry", () => ({
+  getServiceSecret: vi.fn(async () => "secret"),
+  getServiceConfigs: vi.fn(async () => []),
+  getMembers: vi.fn(async () => []),
+}));
 vi.mock("@/lib/integrations/clients", () => ({
   tautulliStreamHistory: vi.fn(),
+  tautulliUsers: vi.fn(async () => []),
   overseerrSearch: vi.fn(),
   overseerrMediaByTmdb: vi.fn(),
 }));
@@ -40,10 +45,9 @@ const history = async () => (await (await historyGET()).json()).history as Recor
 const search = () => discoverGET({ nextUrl: new URL("http://x/api/discover?q=d") } as never);
 
 describe("GET /api/history", () => {
-  it("403s without `streams` read, before reading", async () => {
+  it("sends nobody else's entries without `streams` read", async () => {
     as({ system: "write" });
-    expect((await historyGET()).status).toBe(403);
-    expect(tautulliStreamHistory).not.toHaveBeenCalled();
+    expect(await history()).toEqual([]);
   });
 
   it("cuts a name that is an e-mail address without `system` write", async () => {
@@ -59,9 +63,13 @@ describe("GET /api/history", () => {
     for (const h of all) for (const k of ["ipAddress", "player", "platform", "bitrate", "userId"]) expect(h).not.toHaveProperty(k);
   });
 
-  it("includes IP, player and bitrate with `system` write", async () => {
+  it("includes IP, player and bitrate with `system` write, but the account id for admins only", async () => {
     as({ streams: "read", system: "write" });
-    expect((await history())[0]).toMatchObject({ ipAddress: "203.0.113.7", player: "Sam's iPad", bitrate: 8000 });
+    const [first] = await history();
+    expect(first).toMatchObject({ ipAddress: "203.0.113.7", player: "Sam's iPad", bitrate: 8000 });
+    expect(first).not.toHaveProperty("userId");
+    as({}, "admin");
+    expect((await history())[0]).toMatchObject({ userId: 42 });
   });
 });
 

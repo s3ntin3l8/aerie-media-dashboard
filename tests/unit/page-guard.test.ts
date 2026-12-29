@@ -13,6 +13,7 @@ vi.mock("@/components/views/requests/RequestsScreen", () => ({ RequestsScreen: (
 vi.mock("@/components/views/system/SystemView", () => ({ SystemView: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 vi.mock("@/components/views/TitlePage", () => ({ TitlePage: () => null }));
+vi.mock("@/components/views/Downloads", () => ({ Downloads: () => null }));
 
 const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
 vi.mock("@/lib/data/simpleStatus", () => ({ statusFor }));
@@ -22,6 +23,7 @@ import SimpleStatusRoute from "@/app/(portal)/status/simple/page";
 import RequestsPage from "@/app/(portal)/requests/page";
 import StatusPage from "@/app/(portal)/status/page";
 import StreamsPage from "@/app/(portal)/streams/page";
+import DownloadsPage from "@/app/(portal)/downloads/page";
 import ServicesPage from "@/app/(portal)/services/page";
 import MoviePage from "@/app/(portal)/library/movie/[id]/page";
 import SeriesPage from "@/app/(portal)/library/series/[id]/page";
@@ -100,5 +102,14 @@ describe("title pages", () => {
       await expect(open(page, "9104")).resolves.toMatchObject({ props: { id: 9104 } });
       await expect(open(page, "abc")).rejects.toThrow("NEXT_NOT_FOUND");
     }
+  });
+});
+
+describe("the downloads page", () => {
+  it("needs downloads read", async () => {
+    as({ ...NO_LEVELS, downloads: "read" });
+    await expect(DownloadsPage()).resolves.toBeTruthy();
+    as(DEFAULT_SECTION_LEVELS.friends);
+    await expect(DownloadsPage()).rejects.toThrow("NEXT_NOT_FOUND");
   });
 });

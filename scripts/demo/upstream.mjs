@@ -17,6 +17,7 @@ import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_
 import { createRequesting } from "./requesting.mjs";
 import { createLibrary } from "./library.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
+import { HALTED_QUEUE } from "./queue.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
 const MIN = 60_000;
@@ -85,6 +86,7 @@ function tautulliSession(s, t, elapsedSec) {
   const episodeTitle = EPISODE_NAMES[(s.tmdbId + s.key.length) % EPISODE_NAMES.length];
   return {
     session_key: s.key,
+    session_id: `demo-${s.key}`,
     full_title: isTv ? `${title.title} - ${episodeTitle}` : title.title,
     title: isTv ? episodeTitle : title.title,
     media_type: isTv ? "episode" : "movie",
@@ -225,6 +227,9 @@ function tautulli(cmd, q, ctx) {
       const wan = sessions.filter((s) => s.location === "wan").reduce((sum, s) => sum + Number(s.bandwidth), 0);
       return { stream_count: String(sessions.length), total_bandwidth: total, wan_bandwidth: wan, sessions };
     }
+    // Accepted and forgotten: the demo's streams never change.
+    case "terminate_session":
+      return {};
     case "get_users":
       return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
@@ -436,7 +441,7 @@ const MORE_QUEUE = {
 
 function arrQueue(svc, q, ctx) {
   const full = q.get(svc === "sonarr" ? "includeSeries" : "includeMovie") === "true";
-  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc]] : QUEUE[svc];
+  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc], ...HALTED_QUEUE[svc]] : QUEUE[svc];
   return {
     page: 1,
     pageSize: Number(q.get("pageSize")) || 10,
@@ -456,8 +461,8 @@ function arrQueue(svc, q, ctx) {
         trackedDownloadStatus: r.message ? "warning" : "ok",
         trackedDownloadState: r.state ?? "downloading",
         statusMessages: r.message ? [{ title: r.title, messages: [r.message] }] : [],
-        protocol: "usenet",
-        downloadClient: "NZBGet",
+        protocol: r.protocol ?? "usenet",
+        downloadClient: r.client ?? "NZBGet",
         indexer: "Northgate (demo)",
         quality: { quality: { name: r.title.includes("2160p") ? "WEBDL-2160p" : r.title.includes("BluRay") ? "Bluray-1080p" : "WEBDL-1080p" } },
       };

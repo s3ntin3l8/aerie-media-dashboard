@@ -65,11 +65,6 @@ describe("GET /api/history", () => {
     expect(body.history).toHaveLength(2);
   });
 
-  it("403s someone without `streams` read", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({ ...user("Ada", "ada@x"), levels: {} } as never);
-    expect((await historyGET()).status).toBe(403);
-    expect(tautulliStreamHistory).not.toHaveBeenCalled();
-  });
 });
 
 describe("admin-gated proxy routes", () => {

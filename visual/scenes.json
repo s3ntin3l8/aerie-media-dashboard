@@ -45,6 +45,13 @@
       "settle": "text=Under the Tin Moon"
     },
     {
+      "name": "downloads",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "mask": ["[data-eta]"]
+    },
+    {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],
@@ -107,6 +114,12 @@
       "path": "/status/simple",
       "tags": ["check", "audit"],
       "settle": "text=Checked"
+    },
+    {
+      "name": "notifications",
+      "path": "/notifications",
+      "tags": ["check", "audit"],
+      "settle": "text=Turn on notifications"
     },
     {
       "name": "home-live",

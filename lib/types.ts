@@ -219,6 +219,10 @@ export interface NowPlaying {
   /** duration in minutes */
   dur: number;
   paused: boolean;
+  /** Its server can end it. Only people with `system` write are sent this (lib/data/scrub.ts). */
+  canStop?: boolean;
+  /** Tells one playback from a later one under the same `id`: Plex's session id, Jellyfin's item id. Sent like `canStop`. */
+  playbackId?: string;
   /** proxied cover-art URL (/api/artwork?…), if available */
   art?: string;
   /** proxied wide backdrop/fanart URL (/api/artwork?…&kind=backdrop), if available */

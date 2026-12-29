@@ -39,7 +39,7 @@ export const REQUESTS_ACCESS: readonly Requirement[] = [
   { section: "approvals", level: "read" },
 ];
 
-// Library (`library` read) and Downloads (`downloads` read) join when their pages exist.
+// Library (`library` read) joins when its page exists.
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "home",
@@ -57,6 +57,15 @@ export const NAV_ITEMS: NavItem[] = [
     gKey: "r",
     requires: REQUESTS_ACCESS,
     isActive: (p) => under(p, "/requests"),
+  },
+  {
+    id: "downloads",
+    href: "/downloads",
+    icon: "download",
+    label: "Downloads",
+    gKey: "d",
+    requires: [{ section: "downloads", level: "read" }],
+    isActive: (p) => under(p, "/downloads"),
   },
   {
     id: "system",

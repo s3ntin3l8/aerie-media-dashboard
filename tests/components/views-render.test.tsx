@@ -20,6 +20,7 @@ vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
     "getSeasonQuality", "getMediaDetail", "resolveDiscoverItem",
   ].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn(), setDashboardsAction: vi.fn() }));
+vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 
 const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [], initialDashboards: null };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
