@@ -38,7 +38,7 @@ const quota = { limit: 5, days: 7, used: 0, remaining: 5, restricted: false };
 let tvQuota: typeof quota | null;
 let tvInfo: Record<string, unknown>;
 let movieInfo: Record<string, unknown> | undefined;
-let pending: { seasons: number[]; type: "tv" | "movie" };
+let pending: { seasons: number[]; type: "tv" | "movie"; createdAt?: string };
 let createdStatus: number;
 const seasonList = [0, 1, 2, 3, 4].map((seasonNumber) => ({ seasonNumber, episodeCount: 8 }));
 
@@ -65,7 +65,7 @@ async function upstream(input: string, init?: RequestInit): Promise<Response> {
   if (url.pathname === "/api/v1/request" && init?.method === "POST") return json({ status: createdStatus }, 201);
   if (url.pathname === "/api/v1/request/9") {
     return json({
-      id: 9, type: pending.type, status: 1, createdAt: new Date().toISOString(), requestedBy: { id: 99, email: "member@x" },
+      id: 9, type: pending.type, status: 1, createdAt: pending.createdAt ?? new Date().toISOString(), requestedBy: { id: 99, email: "member@x" },
       seasons: pending.seasons.map((seasonNumber) => ({ seasonNumber })),
       media: { tmdbId: pending.type === "tv" ? 1399 : 603, status: 2 },
     });
@@ -209,7 +209,7 @@ describe("what can be asked for is checked again on the server", () => {
     ["no season (not 'all')", [], "Choose at least one season."],
     ["a season that doesn't exist", [9], "One of those seasons doesn’t exist."],
     ["a season already here", [1], "Season 1 is already here."],
-    ["a season partly here", [2], "Season 2 is already here."],
+    ["a season partly here", [2], "Season 2 is partly here."],
     ["a season someone asked for", [3], "Season 3 has already been asked for."],
     ["a season waiting in the media state", [4], "Season 4 has already been asked for."],
   ])("refuses %s", async (_name, seasons, message) => {
@@ -306,6 +306,13 @@ describe("editRequest follows the same rules", () => {
     tvInfo = { requests: [{ id: 9, status: 1, seasons: [{ seasonNumber: 2 }] }, { id: 8, status: 2, seasons: [{ seasonNumber: 3 }] }] };
     expect(await editRequest("os-9", seasons)).toEqual({ ok: false, message });
     expect(put()).toBeUndefined();
+  });
+
+  it("keeps the seasons of a request older than the limit's period, but counts added ones", async () => {
+    pending = { type: "tv", seasons: [1, 2], createdAt: "2020-01-01T00:00:00Z" };
+    tvQuota = { ...quota, limit: 2, used: 2, restricted: true };
+    expect(await editRequest("os-9", [1, 3])).toMatchObject({ ok: false, message: expect.stringContaining("no seasons left") });
+    expect(await editRequest("os-9", [1])).toMatchObject({ ok: true });
   });
 
   it("changes only the quality of a movie, and only for `library` write", async () => {

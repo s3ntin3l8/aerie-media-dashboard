@@ -40,7 +40,8 @@ function RequestCard({
   // Changing someone else's request stays admin-only. An approved request's download goes on,
   // so only `library` write may still delete it.
   const canCancel = mayRequest && (isAdmin || isOwner) && (r.status === "pending" || (r.status !== "available" && r.status !== "declined" && atLeast(levels, "library", "write")));
-  const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending";
+  // A movie has only its quality to change, which takes `library` write.
+  const canEdit = mayRequest && (isAdmin || isOwner) && r.status === "pending" && (r.kind === "series" || atLeast(levels, "library", "write"));
   return (
     <div
       className="req-card"

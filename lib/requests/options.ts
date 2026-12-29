@@ -49,9 +49,11 @@ export async function readQuota(overseerrUserId: number, kind: MediaKind, own?: 
   const quotas = await overseerrUserQuota(overseerrUserId);
   const q = kind === "series" ? quotas.tv : quotas.movie;
   if (q.limit == null) return null;
-  // Overseerr counts the seasons of requests made within the period, this one included.
-  const counted = own?.createdAt && q.days && Date.now() - Date.parse(own.createdAt) < q.days * 86_400_000 ? own.seasons.length : 0;
-  const used = Math.max(0, q.used - counted);
-  const left = q.restricted && !counted ? 0 : Math.max(0, q.limit - used);
-  return { limit: q.limit, used: q.used, left, days: q.days };
+  const left = Math.max(0, q.limit - q.used);
+  const base = { limit: q.limit, used: q.used, days: q.days };
+  if (!own) return { ...base, left: q.restricted ? 0 : left };
+  // Overseerr counts the seasons of requests made within the period (all of them without one).
+  const counted = !q.days || (!!own.createdAt && Date.now() - Date.parse(own.createdAt) < q.days * 86_400_000);
+  // Counted ones can be given up for others; older ones can only be kept, and cost nothing.
+  return counted ? { ...base, left: left + own.seasons.length } : { ...base, left, free: own.seasons };
 }

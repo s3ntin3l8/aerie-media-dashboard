@@ -46,7 +46,7 @@ export function RequestDialog({ target, onClose, onSent }: {
   const [options, setOptions] = useState<RequestOptions | null>(null);
   const [chosen, setChosen] = useState<number[]>([]);
   const [all, setAll] = useState(false);
-  const [profiles, setProfiles] = useState<QualityProfile[]>([]);
+  const [profiles, setProfiles] = useState<QualityProfile[] | null>(null);
   const [quality, setQuality] = useState("");
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<SubmitResult | null>(null);
@@ -76,7 +76,10 @@ export function RequestDialog({ target, onClose, onSent }: {
     let live = true;
     getQualityProfiles(kind === "series" ? "tv" : "movie")
       .then((p) => live && setProfiles(p.filter((x) => x.id !== "default")))
-      .catch(reloadIfStale);
+      .catch((e) => {
+        reloadIfStale(e);
+        if (live) setProfiles([]);
+      });
     return () => {
       live = false;
     };
@@ -84,10 +87,9 @@ export function RequestDialog({ target, onClose, onSent }: {
 
   const ready = options?.status === "ready" ? options : null;
   const series = kind === "series";
-  const count = series ? chosen.length : 1;
   // A change to a movie only has its quality, which was counted when it was asked for.
   const movieChange = !series && !!requestId;
-  const over = ready && !movieChange ? overLimit(kind, ready.quota, count) : null;
+  const over = ready && !movieChange ? overLimit(kind, ready.quota, chosen) : null;
   const nothingToDo = !!ready && ((!series && !!ready.blocked) || (movieChange && !advanced));
   const incomplete = (series && chosen.length === 0) || (movieChange && !quality);
 
@@ -181,7 +183,8 @@ export function RequestDialog({ target, onClose, onSent }: {
               </p>
             )}
             {movieChange && !advanced && <p className="reqd-note">There is nothing to change for a movie.</p>}
-            {advanced && !nothingToDo && profiles.length > 0 && (
+            {movieChange && advanced && profiles?.length === 0 && <p className="reqd-note" role="alert">The quality choices couldn’t be read. Close this and try again.</p>}
+            {advanced && !nothingToDo && !!profiles?.length && (
               <details className="reqd-more">
                 <summary>More options</summary>
                 <label>

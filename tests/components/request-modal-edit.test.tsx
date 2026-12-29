@@ -24,7 +24,7 @@ vi.mock("@/app/(portal)/requests/actions", () => ({
 import { RequestModal } from "@/components/modals/RequestModal";
 
 const request = (over: Partial<MediaRequest> = {}): MediaRequest => ({
-  id: "os-1", title: "Dune", kind: "movie", year: 2021, user: "u1", portalUser: "u1",
+  id: "os-1", title: "Dune", kind: "series", year: 2021, user: "u1", portalUser: "u1",
   status: "pending", requested: "1 Jan", overview: "Spice.", ...over,
 });
 
@@ -43,6 +43,16 @@ describe("RequestModal — opt-in Edit/Cancel", () => {
     expect(onEdit).toHaveBeenCalled();
     fireEvent.click(screen.getByRole("button", { name: /Cancel request/ }));
     expect(onCancel).toHaveBeenCalled();
+  });
+
+  it("offers Edit on a movie only with `library` write", () => {
+    const movie = <RequestModal open mode="detail" request={request({ kind: "movie" })} onClose={noop} onAct={noop} onEdit={vi.fn()} onCancel={vi.fn()} />;
+    const { unmount } = render(movie);
+    expect(screen.queryByRole("button", { name: /Edit/ })).not.toBeInTheDocument();
+    unmount();
+    viewer.levels = { ...levelsFor("user"), library: "write" };
+    render(movie);
+    expect(screen.getByRole("button", { name: /Edit/ })).toBeInTheDocument();
   });
 
   it("hides Edit and Cancel once the request is approved, without `library` write", () => {

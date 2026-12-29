@@ -6,7 +6,7 @@ import { levelsFor } from "../levels";
 
 const push = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
-const pending: MediaRequest = { id: "os-4", title: "Dune", kind: "movie", year: 2021, user: "u1", status: "pending", requested: "1 Jan", portalUser: "u1" };
+const pending: MediaRequest = { id: "os-4", title: "Dune", kind: "series", year: 2021, user: "u1", status: "pending", requested: "1 Jan", portalUser: "u1" };
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/requests" }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ requests: [pending], users: [{ id: "u1", name: "Me", linked: true }], issues: null, requestCounts: null, services: [] }),

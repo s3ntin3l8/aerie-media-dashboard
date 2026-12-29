@@ -243,7 +243,8 @@ export function RequestModal({
   if (request && (onEdit || onCancel) && !decision) {
     const isOwner = request.portalUser === user.id;
     const admin = role === "admin";
-    const canEditReq = mayRequest && (admin || isOwner) && request.status === "pending";
+    // A movie has only its quality to change, which takes `library` write.
+    const canEditReq = mayRequest && (admin || isOwner) && request.status === "pending" && (request.kind === "series" || atLeast(levels, "library", "write"));
     // An approved request's download goes on, so only `library` write may still delete it.
     const canCancelReq = mayRequest && (admin || isOwner) && (request.status === "pending" || (request.status !== "available" && request.status !== "declined" && atLeast(levels, "library", "write")));
     if ((onEdit && canEditReq) || (onCancel && canCancelReq)) {

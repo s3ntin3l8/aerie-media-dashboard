@@ -181,6 +181,14 @@ describe("RequestDialog", () => {
     expect(actions.editRequest).toHaveBeenCalledWith("os-5", [], "4");
   });
 
+  it("says so when a movie change can't read the quality choices", async () => {
+    viewer.levels = { ...NO_LEVELS, requests: "write", library: "write" };
+    actions.getQualityProfiles.mockRejectedValue(new Error("x"));
+    actions.getRequestOptions.mockResolvedValue(ready({ kind: "movie", seasons: [] }));
+    await open({ ...MOVIE, requestId: "os-5" });
+    expect(screen.getByRole("alert")).toHaveTextContent("quality choices couldn’t be read");
+  });
+
   it("has nothing to change for a friend's movie", async () => {
     actions.getRequestOptions.mockResolvedValue(ready({ kind: "movie", seasons: [] }));
     await open({ ...MOVIE, requestId: "os-5" });

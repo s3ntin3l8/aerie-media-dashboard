@@ -21,6 +21,8 @@ export interface RequestQuota {
   /** how many can be chosen now */
   left: number;
   days: number;
+  /** seasons of the request being changed that don't count against `left` */
+  free?: number[];
 }
 
 export interface RequestTitle {
@@ -74,8 +76,10 @@ export const usedText = (kind: MediaKind, q: RequestQuota) =>
   `${q.used} of ${q.limit} ${unit(kind, q.limit)} used${periodText(q.days)}`;
 
 /** Why this many can't be asked for now, or null. */
-export function overLimit(kind: MediaKind, q: RequestQuota | null, count: number): string | null {
-  if (!q || count <= q.left) return null;
+export function overLimit(kind: MediaKind, q: RequestQuota | null, seasons: number[]): string | null {
+  if (!q) return null;
+  const count = kind === "movie" ? 1 : seasons.filter((n) => !q.free?.includes(n)).length;
+  if (count <= q.left) return null;
   if (q.left === 0) return `You have no ${unit(kind, 2)} left${periodText(q.days)}. Try again later.`;
   return `You have ${q.left} ${unit(kind, q.left)} left${periodText(q.days)}. Choose fewer seasons.`;
 }
@@ -85,16 +89,16 @@ export function refusal(kind: MediaKind, t: RequestTitle, seasons: number[], quo
   if (kind === "movie") {
     if (t.blocked === "requested") return `“${t.title}” has already been asked for.`;
     if (t.blocked) return `“${t.title}” is already here.`;
-    return overLimit(kind, quota, 1);
+    return overLimit(kind, quota, []);
   }
   if (seasons.length === 0) return "Choose at least one season.";
   for (const n of seasons) {
     const season = t.seasons.find((s) => s.number === n);
     if (!season) return "One of those seasons doesn’t exist.";
     if (season.blocked === "requested") return `${seasonName(n)} has already been asked for.`;
-    if (season.blocked) return `${seasonName(n)} is already here.`;
+    if (season.blocked) return `${seasonName(n)} is ${season.blocked === "partly" ? "partly" : "already"} here.`;
   }
-  return overLimit(kind, quota, seasons.length);
+  return overLimit(kind, quota, seasons);
 }
 
 /** The label of the one main button. */

@@ -28,6 +28,7 @@ describe("preselect", () => {
 });
 
 describe("the limit in words", () => {
+  const many = (n: number) => Array.from({ length: n }, (_, i) => i + 1);
   const quota = { limit: 10, used: 3, left: 7, days: 7 };
 
   it("says what is used in its period", () => {
@@ -36,11 +37,17 @@ describe("the limit in words", () => {
     expect([periodText(1), periodText(14), periodText(0)]).toEqual([" today", " in these 14 days", ""]);
   });
 
+  it("doesn't count seasons that are free to keep", () => {
+    const q = { ...quota, left: 1, free: [1, 2] };
+    expect(overLimit("series", q, [1, 2, 3])).toBeNull();
+    expect(overLimit("series", q, [1, 3, 4])).toContain("1 season left");
+  });
+
   it("says why a selection is too much", () => {
-    expect(overLimit("series", quota, 7)).toBeNull();
-    expect(overLimit("series", null, 99)).toBeNull();
-    expect(overLimit("series", { ...quota, left: 1 }, 2)).toBe("You have 1 season left this week. Choose fewer seasons.");
-    expect(overLimit("series", { ...quota, left: 0 }, 1)).toBe("You have no seasons left this week. Try again later.");
+    expect(overLimit("series", quota, many(7))).toBeNull();
+    expect(overLimit("series", null, many(99))).toBeNull();
+    expect(overLimit("series", { ...quota, left: 1 }, many(2))).toBe("You have 1 season left this week. Choose fewer seasons.");
+    expect(overLimit("series", { ...quota, left: 0 }, many(1))).toBe("You have no seasons left this week. Try again later.");
   });
 
   it("labels the button after what is chosen", () => {
