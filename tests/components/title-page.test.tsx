@@ -10,6 +10,7 @@ const push = vi.hoisted(() => vi.fn());
 const data = vi.hoisted(() => ({
   services: ["plex", "radarr", "sonarr"].map((id) => ({ id, active: true, embeddable: false, scheme: "https", host: `${id}.x` })),
 }));
+vi.mock("@/app/(portal)/library/actions", () => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));

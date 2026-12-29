@@ -72,12 +72,12 @@ export function TitleActions({ title }: { title: TitleDetail }) {
           <Icon name="add" size={18} /> Request
         </button>
       )}
+      <ExtraActions title={title} />
       {links
         .filter((l) => l.role === "service")
         .map((l) => (
           <LinkButton key={l.svc} link={l} primary={false} />
         ))}
-      <ExtraActions title={title} />
       {asking && title.tmdbId && (
         <RequestDialog
           target={{ tmdbId: title.tmdbId, kind: title.kind, title: title.title ?? "This title", year: title.year, art: title.poster }}

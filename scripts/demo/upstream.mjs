@@ -16,6 +16,7 @@ import http from "node:http";
 import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 import { createRequesting } from "./requesting.mjs";
 import { createLibrary } from "./library.mjs";
+import { createMonitoring } from "./monitoring.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE } from "./queue.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
@@ -579,9 +580,9 @@ function arrHistory(svc, now) {
   };
 }
 
-function arr(svc, parts, q, ctx) {
+function arr(svc, parts, q, ctx, monitoring) {
   const path = parts.join("/");
-  const single = library.arr(svc, path, q, ctx.now);
+  const single = monitoring.read(svc, path, q, library.arr(svc, path, q, ctx.now));
   if (single !== undefined) return single;
   switch (path) {
     case "api/v3/queue":
@@ -771,6 +772,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
+  const monitoring = createMonitoring(library);
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -841,7 +843,8 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
-        data = arr(svc, parts, q, ctx);
+        data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
+        data ??= arr(svc, parts, q, ctx, monitoring);
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
