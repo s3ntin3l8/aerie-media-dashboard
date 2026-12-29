@@ -1,4 +1,4 @@
-import { describe, it, expect, vi } from "vitest";
+import { afterEach, describe, it, expect, vi } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 import type { MediaRequest } from "@/lib/types";
@@ -30,6 +30,10 @@ const request = (over: Partial<MediaRequest> = {}): MediaRequest => ({
 
 const noop = vi.fn();
 
+afterEach(() => {
+  viewer.levels = undefined;
+});
+
 describe("RequestModal — opt-in Edit/Cancel", () => {
   it("shows Edit + Cancel for the owner on a pending request and fires the callbacks", () => {
     const onEdit = vi.fn();
@@ -51,7 +55,6 @@ describe("RequestModal — opt-in Edit/Cancel", () => {
     viewer.levels = { ...levelsFor("user"), library: "write" };
     render(<RequestModal open mode="detail" request={request({ status })} onClose={noop} onSubmit={noop} onAct={noop} onCancel={vi.fn()} />);
     expect(screen.getByRole("button", { name: /Cancel request/ })).toBeInTheDocument();
-    viewer.levels = undefined;
   });
 
   it("shows neither for a non-owner member", () => {
