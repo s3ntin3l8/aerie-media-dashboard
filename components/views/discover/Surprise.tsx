@@ -41,8 +41,9 @@ export function Surprise() {
   const opener = useRef<HTMLButtonElement>(null);
   // The button under the suggestion stays in place while the next one is read, so it keeps the focus.
   const again = useRef<HTMLButtonElement>(null);
+  const first = useRef<HTMLButtonElement>(null);
   useEffect(() => {
-    if (kind) again.current?.focus();
+    (kind ? again : first).current?.focus();
   }, [kind]);
 
   async function ask(of: SurpriseKind) {
@@ -112,7 +113,7 @@ export function Surprise() {
               <div className="surp-kinds" role="group" aria-label="What would you like?">
                 <p>What would you like?</p>
                 {KINDS.map((k) => (
-                  <button key={k.kind} type="button" className="btn btn-tonal surp-kind" onClick={() => ask(k.kind)}>
+                  <button key={k.kind} ref={k.kind === KINDS[0].kind ? first : undefined} type="button" className="btn btn-tonal surp-kind" onClick={() => ask(k.kind)}>
                     <Glyph name={k.icon} size={28} /> {k.label}
                   </button>
                 ))}

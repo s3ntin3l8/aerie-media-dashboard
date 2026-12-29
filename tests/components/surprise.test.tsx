@@ -105,6 +105,7 @@ describe("Surprise me", () => {
     expect(screen.queryByRole("button", { name: /Another one/ })).toBeNull();
     press("Choose again");
     expect(screen.getByRole("group", { name: "What would you like?" })).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Movie" }));
   });
 
   it("can be tried again after a failure", async () => {
