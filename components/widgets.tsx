@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import { useData } from "@/components/portal/DataProvider";
+import { useAnnouncements } from "@/components/announcements/useAnnouncements";
 import { PanelShell, Empty, useTick } from "@/components/panels";
 import { fmtBytes, fmtPercent, fmtMbps } from "@/lib/format";
 import { Icon, Eyebrow, StatusDot, listDivider } from "@/components/primitives";
@@ -232,11 +233,22 @@ export function ShortcutsWidget({ fill, links = [] }: { fill?: boolean; links?: 
   );
 }
 
-// ── ANNOUNCEMENTS (backend deferred) ───────────────────────
+// ── ANNOUNCEMENTS ──────────────────────────────────────────
 export function AnnouncementsWidget({ fill }: { fill?: boolean } = {}) {
+  const current = useAnnouncements().items.filter((a) => a.current);
   return (
     <PanelShell fill={fill} title="Announcements" icon="campaign" accent="var(--amber)">
-      <Empty art icon="campaign" line="No announcements" sub="Broadcast notices will appear here once they can be posted from Admin." />
+      {current.length === 0 ? (
+        <Empty art icon="campaign" line="No announcements" sub="What you tell everyone on System shows here." />
+      ) : (
+        <ul style={{ listStyle: "none", margin: 0, padding: "4px 14px" }}>
+          {current.map((a, i) => (
+            <li key={a.id} style={{ padding: "10px 0", borderTop: i ? "1px solid var(--outline-variant)" : "none", fontSize: 13, color: "var(--on-surface)", whiteSpace: "pre-line", overflowWrap: "anywhere" }}>
+              {a.text}
+            </li>
+          ))}
+        </ul>
+      )}
     </PanelShell>
   );
 }

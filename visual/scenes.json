@@ -63,6 +63,18 @@
       "settle": "text=NZBGet"
     },
     {
+      "name": "announcement",
+      "path": "/system",
+      "tags": ["check", "audit"],
+      "settle": "text=NZBGet",
+      "steps": [
+        { "click": "role=button[name=\"Tell everyone\"]" },
+        { "waitFor": "role=dialog[name=\"Tell everyone\"]" },
+        { "fill": "role=textbox[name=\"Message\"]", "value": "Short break tonight from 22:00 to 23:00" },
+        { "click": "text=This is planned maintenance" }
+      ]
+    },
+    {
       "name": "simple-status",
       "path": "/status/simple",
       "tags": ["check", "audit"],

@@ -1,0 +1,54 @@
+/* ============================================================
+   AERIE — announcements: banner on Discover, dialog and list on System
+   ============================================================ */
+
+.ann-banner { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-bottom: 20px; }
+.ann-banner ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; max-width: 100%; }
+.ann-banner li {
+  display: flex; align-items: center; gap: 10px; max-width: min(680px, 100%); padding: 0 4px 0 16px; border-radius: 22px;
+  background: var(--surface-container-low); color: var(--on-surface); font-size: 14px; font-weight: 700;
+}
+.ann-banner li > span { display: inline-flex; color: var(--amber); }
+.ann-banner li p { margin: 0; padding: 12px 0; min-width: 0; line-height: 1.4; white-space: pre-line; overflow-wrap: anywhere; }
+.ann-banner button {
+  display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; width: 44px; height: 44px;
+  border: none; border-radius: 9999px; background: none; color: var(--on-surface-variant); cursor: pointer;
+}
+.ann-banner button:hover { background: var(--surface-container-high); }
+
+.ann-error { margin: 8px 0 0; font-size: 13.5px; font-weight: 700; color: var(--error); }
+
+.ann-tell { gap: 8px; margin-left: auto; }
+.aerie-system[data-phone] .ann-tell { width: 100%; }
+.ann-list { flex-basis: 100%; list-style: none; margin: 4px 0 0; padding: 0; }
+.ann-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; padding: 10px 0; border-top: 1px solid var(--outline-variant); }
+.ann-list li > div { flex: 1 1 220px; min-width: 0; }
+/* On a phone the text takes the row, and the two buttons share the next one. */
+.aerie-system[data-phone] .ann-list li > div { flex-basis: 100%; }
+.aerie-system[data-phone] .ann-list li > button { flex: 1; }
+.ann-list p { margin: 0; font-size: 14px; color: var(--on-surface); white-space: pre-line; overflow-wrap: anywhere; }
+.ann-list small { font-size: 12.5px; color: var(--on-surface-variant); }
+
+.aerie-status-sheet.aerie-system-dialog.ann-dialog { width: min(560px, calc(100vw - 32px)); max-height: 90dvh; }
+.ann-dialog fieldset { min-width: 0; margin: 14px 0 0; padding: 0; border: none; }
+.ann-dialog legend { padding: 0; }
+.ann-label { display: block; margin: 16px 0 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+.ann-dialog fieldset .ann-label { margin-top: 0; }
+.ann-dialog .input { width: 100%; min-height: 44px; font-size: 16px; }
+.ann-dialog textarea.input { resize: vertical; line-height: 1.45; }
+.ann-count, .ann-hint { margin: 6px 0 0; font-size: 12px; color: var(--on-surface-variant); }
+.ann-count { text-align: right; }
+.ann-count[data-over] { color: var(--error); font-weight: 700; }
+.ann-choices { display: flex; flex-wrap: wrap; gap: 8px; }
+.ann-choices button {
+  min-height: 44px; padding: 0 16px; border: 1px solid var(--outline-variant); border-radius: var(--radius-md);
+  background: none; color: var(--on-surface); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.ann-choices button[aria-pressed="true"] { background: var(--primary); border-color: var(--primary); color: var(--on-primary); }
+.ann-choices + .input { margin-top: 8px; }
+.ann-check { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-top: 16px; cursor: pointer; }
+.ann-check > span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; color: var(--on-surface-variant); }
+.ann-check strong { font-size: 14px; color: var(--on-surface); }
+.ann-check input { flex-shrink: 0; width: 24px; height: 24px; accent-color: var(--primary); }
+/* The main action stays in reach when the sheet scrolls. */
+.ann-actions { position: sticky; bottom: calc(-16px - env(safe-area-inset-bottom, 0px)); padding: 12px 0; background: var(--surface-container); }

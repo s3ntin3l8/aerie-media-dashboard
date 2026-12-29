@@ -153,7 +153,7 @@ describe("GET /api/status/simple", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toContain("no-store");
     const body = await res.json();
-    expect(Object.keys(body).sort()).toEqual(["answers", "checkedAt", "chip", "detail", "headline"]);
+    expect(Object.keys(body).sort()).toEqual(["answers", "checkedAt", "chip", "detail", "headline", "notices"]);
     expect(JSON.stringify(body)).not.toMatch(/qbittorrent|sonarr|internal\.example/i);
   });
 

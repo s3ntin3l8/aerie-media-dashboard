@@ -10,6 +10,7 @@ import React, { useState } from "react";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
+import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanner";
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { Hero } from "@/components/views/discover/Hero";
 import { YoureWatching } from "@/components/views/discover/YoureWatching";
@@ -50,7 +51,7 @@ export function Discover() {
 
   return (
     <div className="disc custom-scrollbar">
-      <Hero image={hero} canSearch={canSearch} canRequest={write} query={query} onQuery={setQuery} onSearch={search.now} />
+      <Hero image={hero} canSearch={canSearch} canRequest={write} query={query} onQuery={setQuery} onSearch={search.now} notice={<AnnouncementBanner />} />
       {searching ? (
         <SearchResults search={search} sent={sent} onRequest={onRequest} />
       ) : (
