@@ -1,0 +1,167 @@
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import React from "react";
+import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
+
+const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
+const reviewRequest = vi.hoisted(() => vi.fn());
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useRefresh: () => refresh }));
+vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest, deleteRequest: vi.fn() }));
+vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
+
+import { InboxView } from "@/components/views/requests/InboxView";
+import { WAITING_POLL_MS } from "@/components/views/requests/useWaiting";
+
+const GB = 1024 ** 3;
+const FILM: WaitingRequest = { id: "os-1", title: "Tin Moon", kind: "movie", year: 2026, requesterName: "Cleo", sizeBytes: 24 * GB, freeBytes: 1600 * GB, quota: { used: 2, limit: 5, days: 7 } };
+const SHOW: WaitingRequest = { id: "os-2", title: "Paper Cranes", kind: "series", year: 2025, seasons: [1, 2], requesterName: "Milo" };
+let body: WaitingList;
+let fail = false;
+const fetchMock = vi.fn(async () => {
+  if (fail) throw new Error("offline");
+  return new Response(JSON.stringify(body));
+});
+
+beforeEach(() => {
+  viewer.levels = { ...NO_LEVELS, approvals: "write" };
+  viewer.phone = false;
+  body = { items: [FILM, SHOW], ok: true };
+  fail = false;
+  vi.clearAllMocks();
+  reviewRequest.mockResolvedValue({ ok: true, message: "Request approved" });
+  vi.stubGlobal("fetch", fetchMock);
+  window.history.replaceState(null, "", "/requests");
+});
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.useRealTimers();
+});
+
+const open = async () => {
+  const view = render(<InboxView />);
+  await screen.findByRole("heading", { level: 1, name: "Friends are waiting." });
+  return view;
+};
+const click = (name: string | RegExp) => act(async () => fireEvent.click(screen.getByRole("button", { name })));
+const dialog = () => within(screen.getByRole("dialog"));
+
+describe("InboxView", () => {
+  it("shows each request with its size, the free space and the used limit, and the switch", async () => {
+    await open();
+    expect(screen.getByText("About 24 GB in 4K. Based on similar movies. 1.6 TB is free. 2 of 5 movies used this week.")).toBeInTheDocument();
+    expect(screen.getByText("Seasons 1 and 2")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("href", "/requests?view=yours");
+    expect(screen.getByRole("link", { name: "Waiting" })).toHaveAttribute("aria-current", "page");
+  });
+
+  it("has no buttons with `approvals` read", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "read" };
+    await open();
+    expect(screen.queryByRole("button", { name: /Approve|Decline/ })).toBeNull();
+  });
+
+  it("approves with one tap and reads the list again", async () => {
+    await open();
+    await click("Approve Tin Moon");
+    expect(reviewRequest).toHaveBeenCalledWith("os-1", "approve", undefined);
+    expect(screen.getByText("Request approved")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("asks for a reason before declining, and says who reads it", async () => {
+    await open();
+    await click("Decline Tin Moon");
+    expect(dialog().getByText(/Cleo will read this/)).toBeInTheDocument();
+    expect(dialog().getByRole("button", { name: "Decline" })).toBeDisabled();
+    expect(dialog().getByLabelText("Reason")).toHaveAttribute("maxlength", "300");
+    await act(async () => fireEvent.click(dialog().getByRole("button", { name: "We already have something like it." })));
+    await act(async () => fireEvent.click(dialog().getByRole("button", { name: "Decline" })));
+    expect(reviewRequest).toHaveBeenCalledWith("os-1", "decline", "We already have something like it.");
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("keeps the dialog open with the reason it failed", async () => {
+    reviewRequest.mockRejectedValue(new Error("x"));
+    await open();
+    await click("Decline Tin Moon");
+    fireEvent.change(dialog().getByLabelText("Reason"), { target: { value: "Not now" } });
+    await act(async () => fireEvent.click(dialog().getByRole("button", { name: "Decline" })));
+    expect(dialog().getByRole("alert")).toHaveTextContent("That couldn’t be sent. Please try again.");
+    expect(refresh).not.toHaveBeenCalled();
+  });
+
+  it("says a request is already decided and reads the list again", async () => {
+    reviewRequest.mockResolvedValue({ ok: false, decided: true, message: "Someone else has already decided this request." });
+    await open();
+    await click("Approve Tin Moon");
+    expect(screen.getByText("Someone else has already decided this request.")).toBeInTheDocument();
+    expect(refresh).toHaveBeenCalled();
+    expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("says when nobody waits, keeps the last list when a read fails, and admits it can't read", async () => {
+    vi.useFakeTimers();
+    render(<InboxView />);
+    await act(async () => {});
+    fail = true;
+    await act(async () => vi.advanceTimersByTime(WAITING_POLL_MS));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Friends are waiting.");
+    fail = false;
+    body = { items: [], ok: true };
+    await act(async () => vi.advanceTimersByTime(WAITING_POLL_MS));
+    expect(screen.getByRole("heading", { level: 1 })).toHaveTextContent("Nobody is waiting.");
+  });
+
+  it("says so when the list can't be read at all", async () => {
+    fail = true;
+    render(<InboxView />);
+    expect(await screen.findByRole("heading", { level: 1, name: "The requests can’t be read right now." })).toBeInTheDocument();
+  });
+});
+
+describe("InboxView on a phone", () => {
+  beforeEach(() => {
+    viewer.phone = true;
+  });
+
+  it("opens a request as its own page with Decline and Approve, and goes back", async () => {
+    await open();
+    expect(screen.getByText("About 24 GB")).toBeInTheDocument();
+    await click("Tin Moon");
+    expect(window.location.search).toBe("?request=os-1");
+    const page = within(screen.getByRole("region", { name: "Tin Moon" }));
+    expect(page.getByText("About 24 GB in 4K")).toBeInTheDocument();
+    expect(page.getByText("Based on similar movies. 1.6 TB is free.")).toBeInTheDocument();
+    expect(page.getByText("2 of 5 movies used this week")).toBeInTheDocument();
+    expect(page.getByRole("button", { name: "Decline Tin Moon" })).toBeInTheDocument();
+    await act(async () => {
+      fireEvent.click(page.getByRole("button", { name: /2 waiting/ }));
+      await new Promise((r) => window.addEventListener("popstate", r, { once: true }));
+    });
+    expect(screen.queryByRole("region", { name: "Tin Moon" })).toBeNull();
+  });
+
+  it("opens from its address, and closes once the request is gone", async () => {
+    window.history.replaceState(null, "", "/requests?request=os-2");
+    render(<InboxView />);
+    await screen.findByRole("region", { name: "Paper Cranes" });
+    body = { items: [FILM], ok: true };
+    await click("Approve Paper Cranes");
+    expect(screen.queryByRole("region", { name: "Paper Cranes" })).toBeNull();
+    expect(window.location.search).toBe("");
+  });
+
+  it("goes back from a page opened by its address", async () => {
+    window.history.replaceState(null, "", "/requests?request=os-1");
+    body = { items: [{ ...FILM, sizeBytes: undefined }], ok: true };
+    render(<InboxView />);
+    await screen.findByText("1.6 TB is free.");
+    await click(/1 waiting/);
+    expect(screen.queryByRole("region", { name: "Tin Moon" })).toBeNull();
+  });
+});

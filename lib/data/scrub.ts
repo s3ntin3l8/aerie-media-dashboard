@@ -53,7 +53,6 @@ const RULES: Rules = {
       .filter((r) => may(who, "approvals") || (r.portalUser === who.id && may(who, "requests")))
       .map((r) => withoutHiddenLinks(scrubRequest(r, who), hidden)),
   requestsOk: (s) => s.requestsOk, // harmless: only says whether the read worked
-  requestCounts: needs("requestCounts", "approvals", null),
   issues: needs("issues", "approvals", null),
   // Public titles. A person's watchlist is not here: /api/discover/watchlist reads their own.
   discover: (s, _who, hidden) => {

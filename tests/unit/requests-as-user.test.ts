@@ -175,7 +175,7 @@ describe("without the section level", () => {
   it("refuses every request and review action and sends nothing upstream", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(nobody);
     expect(await submitRequest(movie, [])).toEqual({ ok: false, message: "You don't have permission to request titles." });
-    expect(await reviewRequest("os-9", "approve", "note", 1)).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
+    expect(await reviewRequest("os-9", "approve", "note")).toEqual({ ok: false, message: "You don't have permission to approve or decline requests." });
     expect(await editRequest("os-9", [1])).toEqual({ ok: false, message: "You don't have permission to change requests." });
     expect(await deleteRequest("os-9")).toEqual({ ok: false, message: "You don't have permission to cancel requests." });
     expect(await getQualityProfiles("movie")).toEqual([]);

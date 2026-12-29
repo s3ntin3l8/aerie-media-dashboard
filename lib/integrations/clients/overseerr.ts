@@ -363,7 +363,7 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
         return pid != null ? (map[pid] ?? `Profile ${pid}`) : undefined;
       })(),
       ...(r.type === "tv" && r.media?.status === PARTIALLY_AVAILABLE ? { partial: true } : {}),
-      mediaOverseerrId: r.media?.id,
+      createdAt: r.createdAt,
       tmdbId: r.media?.tmdbId,
       plexUrl: r.media?.mediaUrl ?? r.media?.plexUrl,
       jellyfinItemId: r.media?.jellyfinMediaId,
@@ -485,34 +485,6 @@ export async function overseerrEditRequest(requestId: number, changes: { mediaTy
   await afetchJson(`${baseUrl}/api/v1/request/${requestId}`, { service: "overseerr", method: "PUT", headers: { "X-Api-Key": apiKey }, body });
 }
 
-// ── Overseerr — request counts ────────────────────────────────
-export interface RequestCounts {
-  total: number;
-  pending: number;
-  approved: number;
-  processing: number;
-  failed: number;
-  available: number;
-}
-
-export async function overseerrRequestCounts(): Promise<RequestCounts> {
-  return cached("overseerr:requestCounts", 3 * 60 * 1000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-    const data = await afetchJson<Record<string, number>>(`${baseUrl}/api/v1/request/count`, {
-      service: "overseerr",
-      headers: { "X-Api-Key": apiKey },
-    });
-    return {
-      total: data.total ?? 0,
-      pending: data.pending ?? 0,
-      approved: data.approved ?? 0,
-      processing: data.processing ?? 0,
-      failed: (data.failed ?? 0) + (data.unavailable ?? 0),
-      available: data.available ?? 0,
-    };
-  });
-}
-
 // ── Overseerr — Plex watchlist ────────────────────────────────
 // Read as the person (X-API-User): a bare API key would answer with the administrator's list, so
 // there is no way to call this without saying whose. Cached per person.
@@ -575,11 +547,6 @@ export async function overseerrCreateRequest(input: { tmdbId: number; mediaType:
 export async function overseerrReview(requestId: number, action: "approve" | "decline"): Promise<void> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   await afetchJson(`${baseUrl}/api/v1/request/${requestId}/${action}`, { service: "overseerr", method: "POST", headers: { "X-Api-Key": apiKey } });
-}
-
-export async function overseerrComment(mediaId: number, message: string): Promise<void> {
-  const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-  await afetchJson(`${baseUrl}/api/v1/comment`, { service: "overseerr", method: "POST", headers: { "X-Api-Key": apiKey }, body: { message, mediaId } });
 }
 
 // ── Overseerr — users (for portal↔Overseerr identity matching) ──

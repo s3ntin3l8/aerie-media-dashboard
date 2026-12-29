@@ -27,7 +27,6 @@ import {
   tautulliRecentlyAdded,
   tautulliHomeStats,
   overseerrRequests,
-  overseerrRequestCounts,
   overseerrUsers,
   overseerrPermissions,
   overseerrSetPermissions,
@@ -217,10 +216,7 @@ describe("overseerr", () => {
     expect(requests.map((r) => r.status)).toEqual(expect.arrayContaining(["pending", "available", "processing"]));
   });
 
-  it("serves counts, users, quota, issues, version and the discover feeds", async () => {
-    const counts = await overseerrRequestCounts();
-    expect(counts.total).toBe(REQUESTS.length);
-    expect(counts.pending).toBeGreaterThan(0);
+  it("serves users, quota, issues, version and the discover feeds", async () => {
     const users = await overseerrUsers();
     expect(users.map((u) => u.email)).toContain("demo@aerie.invalid");
     const quota = await overseerrUserQuota(2);

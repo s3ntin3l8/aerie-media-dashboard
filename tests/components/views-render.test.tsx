@@ -46,7 +46,7 @@ const SNAP = {
   visibility: [], adminGroup: "admins",
   metrics, metricsSource: "prometheus", prometheusConfigured: true, beszelConfigured: false, beszelSystemId: null,
   arrHealth: [{ svc: "sonarr", type: "warning", message: "Indexer slow" }],
-  nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], requestCounts: null, issues: null,
+  nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], issues: null,
   library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
   upcoming: [], downloads: [], queue: [], storage: [], plays24h: [1, 2, 3], topStats: { users: [], media: [] },
   discover: null, qbittorrent: null, nzbgetStatus: null, lazylibrarian: null, listenarr: null, wizarr: null, prowlarr: null,

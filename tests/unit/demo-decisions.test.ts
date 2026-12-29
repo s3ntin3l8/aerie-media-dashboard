@@ -1,0 +1,51 @@
+// The demo's decline reasons, and approving and declining in a running demo.
+import { describe, it, expect } from "vitest";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import path from "node:path";
+import { createClient } from "@libsql/client";
+import { createDemoDecisions } from "../../scripts/demo/decisions.mjs";
+import { createRequesting } from "../../scripts/demo/requesting.mjs";
+import { REQUESTS } from "../../scripts/demo/catalog.mjs";
+
+describe("createDemoDecisions", () => {
+  it("stores a reason for the declined requests of the admin and the friend, once", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "decisions-"));
+    const databaseUrl = `file:${path.join(dir, "demo.db")}`;
+    const client = createClient({ url: databaseUrl });
+    try {
+      await client.execute("CREATE TABLE request_decisions (request_id integer PRIMARY KEY, decision text, reason text, by_user_id text, at integer)");
+      await createDemoDecisions({ databaseUrl });
+      await createDemoDecisions({ databaseUrl });
+      const { rows } = await client.execute("SELECT request_id, decision FROM request_decisions ORDER BY request_id");
+      expect(rows.map((r) => [r.request_id, r.decision])).toEqual([[29, "declined"], [42, "declined"]]);
+      for (const row of rows) expect(REQUESTS.find((r) => r.id === row.request_id)?.status).toBe(3);
+    } finally {
+      client.close();
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+describe("deciding in a running demo", () => {
+  const post = { method: "POST" } as never;
+
+  it("keeps what was decided about a catalogue request", async () => {
+    const requesting = createRequesting({ adminId: 1, requests: REQUESTS });
+    const waiting = REQUESTS.find((r) => r.id === 36)!;
+    expect(await requesting.handle(post, "request/36/approve", undefined, [])).toMatchObject({ id: 36, status: 2 });
+    expect(requesting.current(waiting).status).toBe(2);
+    expect(await requesting.handle({ method: "GET" } as never, "request/36", undefined, [])).toMatchObject({ status: 2 });
+    expect(waiting.status).toBe(1);
+    expect(await requesting.handle(post, "request/999/decline", undefined, [])).toBeUndefined();
+  });
+
+  it("decides a request made while it runs", async () => {
+    const requesting = createRequesting({ adminId: 1, requests: REQUESTS });
+    const body = (async function* () {
+      yield JSON.stringify({ mediaType: "movie", mediaId: 9103 });
+    })();
+    const made = await requesting.handle(Object.assign(body, { method: "POST" }) as never, "request", "3", []);
+    expect(await requesting.handle(post, `request/${made!.id}/decline`, undefined, [])).toMatchObject({ status: 3 });
+  });
+});

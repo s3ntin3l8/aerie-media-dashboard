@@ -11,6 +11,7 @@ import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from 
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
+import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
@@ -290,6 +291,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, ...ad
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
+  await createDemoDecisions({ databaseUrl });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
