@@ -358,7 +358,8 @@ function overseerr(parts, q, ctx, asUser) {
 }
 
 /** Admin for the owner; the others may request (32), some with auto-approval for movies (256) or series (512). */
-const PERMISSIONS = [[ADMIN.id, 2], ...USERS.map((u) => [u.id, 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)])];
+const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)]);
+const FORBIDDEN = Symbol("forbidden");
 
 /** GET user/{id} and POST user/{id}/settings/permissions; undefined for any other path. */
 async function userPermissions(req, path, permissions) {
@@ -368,7 +369,7 @@ async function userPermissions(req, path, permissions) {
   if (!match[2]) return { id, permissions: permissions.get(id) };
   if (req.method === "POST") {
     // As Overseerr: nobody changes the owner.
-    if (id === ADMIN.id) return undefined;
+    if (id === ADMIN.id) return FORBIDDEN;
     let raw = "";
     for await (const chunk of req) raw += chunk;
     permissions.set(id, JSON.parse(raw).permissions);
@@ -756,6 +757,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         if (data !== undefined) return json({ response: { result: "success", message: null, data } });
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
+        if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         data = arr(svc, parts, q, ctx);

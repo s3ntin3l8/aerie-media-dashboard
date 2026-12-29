@@ -81,9 +81,11 @@ export function useApprovals(): Approvals {
 export function approvalNote(approvals: Approvals, userId: string): React.ReactNode {
   if (!approvals.people) return <span className="perm-muted">{approvals.loadError ? "Not available right now." : "Loading…"}</span>;
   const state = approvals.people[userId];
-  if (state?.status === "choice") return null;
-  if (state?.status === "always") return <span className="perm-muted">{ALWAYS_TEXT[state.reason]}</span>;
-  if (state?.status === "unlinked")
+  // Someone who appeared after the choices were read.
+  if (!state) return <span className="perm-muted">Reload to see their choices.</span>;
+  if (state.status === "choice") return null;
+  if (state.status === "always") return <span className="perm-muted">{ALWAYS_TEXT[state.reason]}</span>;
+  if (state.status === "unlinked")
     return (
       <span className="member-unlinked">
         <Icon name="link_off" size={15} />

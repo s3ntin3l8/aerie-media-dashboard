@@ -69,6 +69,14 @@ describe.each([
   });
 });
 
+describe("AdminMembers newcomers", () => {
+  it("asks for a reload for someone who appeared after the read", async () => {
+    vi.mocked(useData).mockReturnValue({ users: [member("new", "New")] } as never);
+    render(<AdminMembers isMobile />);
+    expect(await screen.findByText("Reload to see their choices.")).toBeInTheDocument();
+  });
+});
+
 describe("AdminMembers order", () => {
   it("lists admins after the people with something to choose", () => {
     vi.mocked(useData).mockReturnValue({ users: [{ ...member("boss", "Boss"), role: "admin" }, member("ada", "Ada")] } as never);

@@ -139,6 +139,12 @@ describe("setAutoApprove", () => {
     expect(await choose("ada", "movies", true)).toMatchObject({ ok: false, error: expect.stringContaining("couldn't be confirmed") });
   });
 
+  it("doesn't blame Overseerr for a failure of its own", async () => {
+    vi.spyOn(db, "select").mockImplementationOnce(() => { throw new Error("disk full"); });
+    expect(await choose("ada", "movies", true)).toEqual({ ok: false, error: "The change couldn't be saved. Try again." });
+    expect(posts).toEqual([]);
+  });
+
   it("never writes when the current number can't be read", async () => {
     permissions.delete(5);
     expect(await choose("ada", "movies", true)).toMatchObject({ ok: false });

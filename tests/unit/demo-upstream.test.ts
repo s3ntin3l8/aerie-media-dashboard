@@ -197,7 +197,8 @@ describe("overseerr", () => {
     expect(await overseerrPermissions(3)).toBe(32);
     await overseerrSetPermissions(3, 32 + 512);
     expect(await overseerrPermissions(3)).toBe(32 + 512);
-    await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("404");
+    await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
+    expect(await overseerrPermissions(FRIEND.id)).toBe(32);
   });
 
   it("resolves every request to a catalogue title once enrichment lands", async () => {

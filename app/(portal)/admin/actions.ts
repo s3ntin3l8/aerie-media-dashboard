@@ -11,6 +11,7 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { encrypt } from "@/lib/crypto";
 import { parseForwardAuthConfig, getForwardAuthConfig, type ForwardAuthConfig } from "@/lib/integrations/forwardAuth";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
+import { IntegrationError } from "@/lib/integrations/http";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { alwaysApproved, approvalState, withApproval, type ApprovalKind, type ApprovalRead, type ApprovalSave, type ApprovalState } from "@/lib/admin/autoApprove";
@@ -105,7 +106,10 @@ export async function setAutoApprove({ userId, kind, on }: { userId: string; kin
     revalidatePath("/admin");
     return { ok: true, state };
   } catch (e) {
-    return { ok: false, error: e instanceof ApprovalError ? e.message : `Overseerr didn't accept the change: ${safeErrorText(e)}` };
+    if (e instanceof ApprovalError) return { ok: false, error: e.message };
+    if (e instanceof IntegrationError) return { ok: false, error: `Overseerr didn't accept the change: ${safeErrorText(e)}` };
+    console.warn(`[approval] save failed: ${safeErrorText(e)}`);
+    return { ok: false, error: "The change couldn't be saved. Try again." };
   }
 }
 
