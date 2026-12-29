@@ -1,12 +1,13 @@
 "use client";
 // ============================================================
 // AERIE — where a title page takes what comes later
-// A feature puts its own component
+// Those not filled render nothing yet. A feature puts its own component
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
 import React from "react";
 import { TitleReport } from "@/components/issues/TitleReport";
 import { FollowButton } from "@/components/title/FollowButton";
+import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
 import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
@@ -15,6 +16,7 @@ import type { TitleEpisode } from "@/lib/media/episodeTypes";
 export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
   return (
     <>
+      <TitleSearch title={title} />
       <FollowButton title={title} />
       <TitleReport title={title} />
     </>
@@ -28,10 +30,20 @@ export function ExtraSections({ title }: { title: TitleDetail }): React.ReactNod
 
 /** In an opened season, above its episodes. */
 export function SeasonSlot({ title, season }: { title: TitleDetail; season: TitleSeason }): React.ReactNode {
-  return <SeasonSubtitles title={title} season={season} />;
+  return (
+    <>
+      <SeasonControls title={title} season={season} />
+      <SeasonSubtitles title={title} season={season} />
+    </>
+  );
 }
 
 /** At the end of an episode's row. */
 export function EpisodeSlot({ title, episode }: { title: TitleDetail; episode: TitleEpisode }): React.ReactNode {
-  return <EpisodeSubtitles title={title} episode={episode} />;
+  return (
+    <>
+      <EpisodeControls title={title} episode={episode} />
+      <EpisodeSubtitles title={title} episode={episode} />
+    </>
+  );
 }

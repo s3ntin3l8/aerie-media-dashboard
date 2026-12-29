@@ -19,21 +19,24 @@ const SHARE_MS = 3_000;
 /** History records read for `importedToday`; a season pack is one per episode. */
 const HISTORY_PAGE = 200;
 
-let shared: { at: number; result: Promise<Downloads> } | null = null;
+// One per process: Next loads this module separately for server actions and for route handlers, and
+// what an action clears is what the page's route reads.
+const store = globalThis as typeof globalThis & { __aerieDownloads?: { at: number; result: Promise<Downloads> } };
 
 /** Drop the shared result, so the next call reads the queues again. */
 export function clearDownloads(): void {
-  shared = null;
+  store.__aerieDownloads = undefined;
 }
 
 /** The queues of every configured service. Callers within 3 seconds share one read; don't mutate the result. */
 export function getDownloads(): Promise<Downloads> {
+  let shared = store.__aerieDownloads;
   if (!shared || Date.now() - shared.at >= SHARE_MS) {
     const result = readDownloads();
-    shared = { at: Date.now(), result };
+    shared = store.__aerieDownloads = { at: Date.now(), result };
     // A failed read is not worth sharing.
     result.catch(() => {
-      if (shared?.result === result) shared = null;
+      if (store.__aerieDownloads?.result === result) store.__aerieDownloads = undefined;
     });
   }
   return shared.result;
