@@ -53,10 +53,10 @@ export function SearchResults({
   const { services } = useData();
   const links = linkCtxFromServices(services ?? []);
   const { items, loading, failed, answered } = search;
-  // While the next search runs, only titles already found stay; "nothing" and "not working" don't.
+  // While the next search runs the titles found before stay, under a note that says so.
   const note =
-    items.length > 0 ? null
-    : loading ? "Searching…"
+    loading ? "Searching…"
+    : items.length > 0 ? null
     : failed ? "Searching doesn’t work right now."
     : `Nothing found for “${answered}”.`;
 

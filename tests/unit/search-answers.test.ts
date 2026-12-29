@@ -25,7 +25,7 @@ beforeEach(() => {
 });
 afterEach(() => vi.useRealTimers());
 
-const all = { requests: true };
+const all = { requests: true, library: true };
 
 describe("searchAnswers", () => {
   it("adds the resolution of movies, and of series whose seasons agree", async () => {
@@ -67,6 +67,12 @@ describe("searchAnswers", () => {
     expect((await result).map((i) => i.quality)).toEqual(["4K", undefined, undefined]);
   });
 
+  it("leaves the quality out without `library` read", async () => {
+    const [out] = await searchAnswers([item("1", { state: "available" })], { requests: true, library: false });
+    expect(out.quality).toBeUndefined();
+    expect(C.arrMovieIndexes).not.toHaveBeenCalled();
+  });
+
   it("adds episode counts to a partly available series", async () => {
     const [out] = await searchAnswers([item("8", { kind: "series", state: "partial", arrId: 7 })], all);
     expect(out.episodes).toEqual({ have: 6, total: 10 });
@@ -95,7 +101,7 @@ describe("searchAnswers", () => {
 
   it("says nothing about requests to someone who may not read them", async () => {
     queue(download({}));
-    const out = await searchAnswers([item("1", { state: "approved" }), item("2", { state: "pending" }), item("3", { state: "available" })], { requests: false });
+    const out = await searchAnswers([item("1", { state: "approved" }), item("2", { state: "pending" }), item("3", { state: "available" })], { requests: false, library: true });
     expect(out.map((i) => i.state)).toEqual([null, null, "available"]);
     expect(out[0].progress).toBeUndefined();
     expect(getDownloads).not.toHaveBeenCalled();

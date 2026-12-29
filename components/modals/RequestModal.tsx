@@ -9,7 +9,7 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { DiscoverItem, DiscoverState, MediaRequest, QualityProfile, RequestStatus, User } from "@/lib/types";
+import type { DiscoverItem, DiscoverState, MediaRequest, QualityProfile, User } from "@/lib/types";
 import { Icon, Pill, Eyebrow, Avatar, Chip, PosterTile, ProgressBar, Divider, TRUNCATE } from "@/components/primitives";
 import { ModalShell, SectionLabel, Field, fieldInput } from "@/components/modals/ModalShell";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";

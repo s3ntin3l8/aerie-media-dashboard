@@ -77,12 +77,15 @@ function progressOf(item: DiscoverItem, downloads: DownloadItem[]): number | und
 const COMING = new Set<DiscoverItem["state"]>(["approved", "processing"]);
 const REQUEST_STATES = new Set<DiscoverItem["state"]>(["pending", "approved", "processing", "declined", "failed"]);
 
-/** `requests`: whether the person may read them. Without it nothing says a title was asked for. */
-export async function searchAnswers(found: DiscoverItem[], { requests }: { requests: boolean }): Promise<DiscoverItem[]> {
+/**
+ * `requests` and `library`: what the person may read. Without `requests` nothing says a title was asked
+ * for; without `library` the answer doesn't say in which quality it is here.
+ */
+export async function searchAnswers(found: DiscoverItem[], { requests, library }: { requests: boolean; library: boolean }): Promise<DiscoverItem[]> {
   const items = requests ? found : found.map((i) => (REQUEST_STATES.has(i.state) ? { ...i, state: null } : i));
   const [counted, quality, downloads] = await Promise.all([
     within<DiscoverItem[]>(withEpisodeCounts(items), items),
-    qualities(items).catch(() => new Map<string, string>()),
+    library ? qualities(items).catch(() => new Map<string, string>()) : new Map<string, string>(),
     items.some((i) => COMING.has(i.state))
       ? within(getDownloads().then((d) => d.items), [] as DownloadItem[])
       : Promise.resolve([] as DownloadItem[]),

@@ -16,12 +16,13 @@ export async function GET(req: NextRequest) {
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const user = await getSessionUser();
   const requests = atLeast(user.levels, "requests", "read");
-  if (!requests && !atLeast(user.levels, "library", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const library = atLeast(user.levels, "library", "read");
+  if (!requests && !library) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const q = (req.nextUrl.searchParams.get("q") || "").trim();
 
   try {
     if ((await getServiceSecret("overseerr")) == null) throw new Error("not configured");
-    const found = await searchAnswers(rankByTitle(await overseerrSearch(q), q), { requests });
+    const found = await searchAnswers(rankByTitle(await overseerrSearch(q), q), { requests, library });
     return NextResponse.json(user.role === "admin" ? found : await discoverForMember(found, user), { headers: NO_STORE });
   } catch {
     return NextResponse.json({ error: "search_unavailable" }, { status: 503, headers: NO_STORE });

@@ -125,6 +125,13 @@ describe("Discover search", () => {
     expect(row("Missing").getByText("Not here yet")).toBeInTheDocument();
   });
 
+  it("says it is searching while older titles are still shown", async () => {
+    await searched();
+    type("other");
+    expect(screen.getByRole("status")).toHaveTextContent("Searching…");
+    expect(screen.getByRole("heading", { name: "Missing" })).toBeInTheDocument();
+  });
+
   it("never lets an older answer replace a newer one", async () => {
     render(<Discover />);
     type("old");

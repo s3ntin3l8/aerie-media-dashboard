@@ -359,7 +359,7 @@ function overseerr(parts, q, ctx, asUser) {
       return feed((WATCHLISTS[asUser ?? ADMIN.id] ?? []).map(titleById));
     case "search": {
       const needle = (q.get("query") ?? "").toLowerCase();
-      return feed(ALSO_FOUND[needle]?.map(titleById) ?? CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
+      return feed(Object.hasOwn(ALSO_FOUND, needle) ? ALSO_FOUND[needle].map(titleById) : CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
     }
     default:
       return undefined;
