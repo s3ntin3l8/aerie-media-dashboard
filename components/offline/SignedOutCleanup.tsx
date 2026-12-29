@@ -6,8 +6,15 @@ import { forget, setPendingSignOut } from "@/lib/offline/store";
 
 export function SignedOutCleanup() {
   useEffect(() => {
-    forget();
-    setPendingSignOut(false);
+    const clear = () => {
+      forget();
+      setPendingSignOut(false);
+    };
+    clear();
+    // Again on sign-in: this page may have been open since before another tab signed out offline,
+    // and that note must not sign the new session out.
+    window.addEventListener("submit", clear, true);
+    return () => window.removeEventListener("submit", clear, true);
   }, []);
   return null;
 }

@@ -161,6 +161,13 @@ describe("signing out", () => {
     expect(localStorage.length).toBe(0);
   });
 
+  it("a sign-in from a page opened before clears a later note", () => {
+    render(<SignedOutCleanup />);
+    localStorage.setItem(PENDING_KEY, "1");
+    window.dispatchEvent(new Event("submit"));
+    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
+  });
+
   it("copes with a browser without storage", () => {
     const blocked = () => {
       throw new Error("blocked");
