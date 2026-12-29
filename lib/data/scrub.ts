@@ -206,7 +206,7 @@ function basicStream(np: NowPlaying): NowPlaying {
     grandparentRatingKey: np.grandparentRatingKey,
     art: np.art,
     backdrop: np.backdrop,
-    user: np.user,
+    user: np.user.split("@")[0], // never someone's e-mail address
     portalUser: np.portalUser, // cut to the person's own by ownerOnly()
     userAvatar: np.userAvatar,
     // Which media server: already part of the artwork address, and widgets filter on it.

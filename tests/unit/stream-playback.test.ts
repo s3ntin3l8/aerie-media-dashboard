@@ -21,7 +21,7 @@ const converted = stream({
 const lines = (s: NowPlaying) => Object.fromEntries(detailGroups(s).map((g) => [g.title, g.rows.map((r) => r.line ?? r.value).filter(Boolean)]));
 
 describe("resolutions", () => {
-  it.each([["4k", "2160p", "4K"], ["1080", "1080p", "HD"], ["720p", "720p", "HD"], ["SD", "SD", "SD"], ["480", "480p", "SD"]])("%s", (res, exact, plain) => {
+  it.each([["4k", "2160p", "4K"], ["1080", "1080p", "HD"], ["720p", "720p", "HD"], ["SD", "SD", "SD"], ["480", "480p", "SD"], ["2K", "2K", "HD"], ["2k", "2K", "HD"]])("%s", (res, exact, plain) => {
     expect(exactResolution(res)).toBe(exact);
     expect(plainResolution(res)).toBe(plain);
   });
@@ -88,6 +88,7 @@ describe("technical details", () => {
     expect(detailGroups(stream({ res: "—" }))).toEqual([]);
     expect(fmtMbps(0)).toBeUndefined();
     expect(fmtMbps(NaN)).toBeUndefined();
+    expect(fmtMbps(0.04)).toBeUndefined();
   });
 
   it("works with the little an audiobook has", () => {
@@ -109,6 +110,11 @@ describe("the snapshot for `streams` read without `system` write", () => {
     expect(playbackOf(np).text).toBe(np.playback!.text);
     expect(JSON.stringify({ ...np, playback: undefined })).not.toMatch(/4k|1080|HEVC|H264|HDR|TRUEHD|PGS|Lyon|203\.0|iOS|8\.4|58000|3\.2/);
     expect(detailGroups(np)).toEqual([{ title: "Connection", rows: [{ label: "Connection", value: "Internet", problem: undefined }] }]);
+  });
+
+  it("cuts a name that is an e-mail address", () => {
+    const s = { ...snapshot, nowPlaying: [stream({ user: "sam@example.com" })] } as Snapshot;
+    expect(scrubForMember(s, { id: "mia", role: "user", levels: { ...NO_LEVELS, streams: "read" } }, () => true).nowPlaying[0].user).toBe("sam");
   });
 
   it("carries the figures with `system` write", () => {

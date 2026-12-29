@@ -37,7 +37,9 @@ function channels(count: number | undefined): string | undefined {
 /** Mbps as people read it: whole from 10 up, one decimal below. */
 export function fmtMbps(mbps: number): string | undefined {
   if (!(mbps > 0)) return undefined;
-  return mbps >= 10 ? String(Math.round(mbps)) : String(Math.round(mbps * 10) / 10);
+  const rounded = mbps >= 10 ? Math.round(mbps) : Math.round(mbps * 10) / 10;
+  // What would read as zero is left out.
+  return rounded > 0 ? String(rounded) : undefined;
 }
 
 function picture(s: NowPlaying): DetailRow[] {

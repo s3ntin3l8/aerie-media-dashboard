@@ -75,6 +75,8 @@ export function Streams() {
             className="aerie-watch-switch"
             onClick={() => {
               setLinked(false);
+              // Or a reload would switch them on again, whatever the device remembers.
+              if (picked) window.history.replaceState(null, "", "/streams");
               setStreamDetails(!details);
             }}
           >

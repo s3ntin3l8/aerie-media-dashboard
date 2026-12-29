@@ -11,6 +11,8 @@ export function exactResolution(res: string | undefined): string | undefined {
   if (!r || r === "—") return undefined;
   if (r === "4k") return "2160p";
   if (r === "sd") return "SD";
+  // Tautulli's name for 2048 wide.
+  if (r === "2k") return "2K";
   return /^\d+$/.test(r) ? `${r}p` : r;
 }
 
@@ -19,6 +21,7 @@ export function plainResolution(res: string | undefined): string | undefined {
   const exact = exactResolution(res);
   if (!exact) return undefined;
   if (exact === "SD") return "SD";
+  if (exact === "2K") return "HD";
   const height = parseInt(exact, 10);
   if (!height) return undefined;
   return height >= 2160 ? "4K" : height >= 720 ? "HD" : "SD";

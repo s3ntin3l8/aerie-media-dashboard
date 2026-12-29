@@ -111,12 +111,14 @@ describe("the switch", () => {
 
   it("starts on for a link to one stream, and can still be switched off", async () => {
     state.query = "stream=a";
+    const replace = vi.spyOn(window.history, "replaceState");
     render(<Streams />);
     await flush();
     const toggle = screen.getByRole("switch");
     expect(toggle).toHaveAttribute("aria-checked", "true");
     fireEvent.click(toggle);
     expect(toggle).toHaveAttribute("aria-checked", "false");
+    expect(replace).toHaveBeenCalledWith(null, "", "/streams");
   });
 
   it("holds without storage", () => {
@@ -158,6 +160,7 @@ describe("phone", () => {
     state.query = "stream=gone";
     render(<Streams />);
     expect(screen.getByRole("status")).toHaveTextContent("This stream has ended.");
+    expect(screen.getByRole("heading", { level: 1 })).toBeInTheDocument();
   });
 
   it("flags a conversion that can't keep up in words", () => {

@@ -87,7 +87,10 @@ export function StreamPage({ id, streams, users }: { id: string; streams: NowPla
           </dl>
         </>
       ) : (
-        <p className="aerie-watch-note" role="status">This stream has ended.</p>
+        <>
+          {!s && <h1 className="sr-only">Stream details</h1>}
+          <p className="aerie-watch-note" role="status">This stream has ended.</p>
+        </>
       )}
     </div>
   );
