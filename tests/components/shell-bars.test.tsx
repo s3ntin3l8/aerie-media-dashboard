@@ -68,7 +68,7 @@ describe.each([
   it("offers an admin every section, with the number of pending requests", () => {
     as(admin);
     draw();
-    expect(hrefs()).toEqual(["/", "/requests", "/system"]);
+    expect(hrefs()).toEqual(["/", "/requests", "/downloads", "/system"]);
     expect(sections()[1]).toHaveTextContent("1 waiting");
   });
 
