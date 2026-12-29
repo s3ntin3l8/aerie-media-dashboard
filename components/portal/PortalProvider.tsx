@@ -11,6 +11,7 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
+import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
 
 type Theme = "dark" | "light";
@@ -158,9 +159,15 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     if (realRole !== "admin") return;
     setPreviewing((p) => !p);
   };
+  // A signed-out device gets no more notifications. Browsers without a service worker have none.
   const signOut = () => {
-    void signOutAction();
+    if (!("serviceWorker" in navigator)) void signOutAction();
+    else void stopPushOnThisDevice().finally(() => signOutAction());
   };
+  // And one left subscribed by someone else (their session ran out) is ended.
+  useEffect(() => {
+    void releaseForeignPush();
+  }, [user.id]);
   // Optimistic: show the pins at once and persist the full array. If the save fails, go back to
   // what the server holds, unless something newer has happened since.
   const saveFavorites = async (next: string[]) => {

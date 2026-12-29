@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 
 const push = vi.fn();
@@ -7,6 +7,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: ()
 const signOutAction = vi.fn();
 const setFavoritesAction = vi.fn();
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: () => signOutAction(), setFavoritesAction: (a: unknown) => setFavoritesAction(a) }));
+
+vi.mock("@/app/(portal)/notifications/actions", () => ({ removeEndpointAction: vi.fn(), releaseForeignEndpointAction: vi.fn(async () => false) }));
 
 import { PortalProvider, usePortal } from "@/components/portal/PortalProvider";
 import { ADMIN_LEVELS } from "@/lib/auth/sections";
@@ -150,6 +152,21 @@ describe("PortalProvider", () => {
     expect(setFavoritesAction).toHaveBeenCalledWith(["radarr"]);
     fireEvent.click(screen.getByText("so"));
     expect(signOutAction).toHaveBeenCalled();
+  });
+
+  it("ends this device's notifications before signing out", async () => {
+    signOutAction.mockClear();
+    const unsubscribe = vi.fn().mockResolvedValue(true);
+    const subscription = { endpoint: "https://push.example.com/a", unsubscribe };
+    Object.defineProperty(navigator, "serviceWorker", {
+      configurable: true,
+      value: { getRegistration: async () => ({ pushManager: { getSubscription: async () => subscription } }) },
+    });
+    renderAs("admin");
+    fireEvent.click(screen.getByText("so"));
+    await waitFor(() => expect(signOutAction).toHaveBeenCalled());
+    expect(unsubscribe).toHaveBeenCalled();
+    Reflect.deleteProperty(navigator, "serviceWorker");
   });
 });
 

@@ -50,6 +50,10 @@ export const env = {
    */
   sessionMaxAge: Number(trim(process.env.AUTH_SESSION_MAX_AGE)) || 60 * 60 * 24,
 
+  // ── Notifications ──
+  /** Sends no push message at all. The demo sets it, so it never reaches a real push service. */
+  pushOff: trim(process.env.AERIE_PUSH_OFF) === "1",
+
   // ── Persistence ──
   databaseUrl: trim(process.env.DATABASE_URL) || "file:./data/aerie.db",
   /** 32-byte hex/base64 key for AES-256-GCM service-secret encryption. */

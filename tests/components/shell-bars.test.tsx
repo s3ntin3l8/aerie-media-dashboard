@@ -228,6 +228,16 @@ describe("AccountMenu", () => {
     expect(p.setModalOpen).toHaveBeenLastCalledWith(false);
   });
 
+  it.each([false, true])("leads everyone to their notifications (phone: %s)", (phone) => {
+    as(friend);
+    render(<AccountMenu phone={phone} />);
+    open();
+    const item = screen.getByRole("menuitem", { name: /notifications/i });
+    expect(item).toHaveAttribute("href", "/notifications");
+    fireEvent.click(item);
+    expect(screen.queryByRole("menu")).toBeNull();
+  });
+
   it("gives an admin the preview, and Settings on phones only", () => {
     const p = as(admin);
     const { unmount } = render(<AccountMenu phone />);

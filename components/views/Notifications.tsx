@@ -1,0 +1,206 @@
+"use client";
+// ============================================================
+// AERIE — Notifications, one view for desktop and phone
+// Turn them on for this device, choose the kinds, send a test, and
+// remove other devices. The browser is asked only after a tap.
+// ============================================================
+import React, { useCallback, useEffect, useState } from "react";
+import { Icon } from "@/components/primitives";
+import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { currentSubscription, deviceName, isInstalled, isIos, pushSupported, stopPushOnThisDevice, subscribeThisDevice } from "@/components/notifications/pushClient";
+import {
+  getNotificationStateAction,
+  removeDeviceAction,
+  saveDeviceAction,
+  sendTestAction,
+  setKindsAction,
+  type ActionResult,
+  type NotificationState,
+} from "@/app/(portal)/notifications/actions";
+import { KIND_INFO, type NotificationKind } from "@/lib/notifications/kinds";
+
+/** What this browser allows. `ready` covers "not asked yet" and "allowed". */
+type Browser = "checking" | "ready" | "install" | "unsupported" | "denied";
+
+function detect(): Browser {
+  if (isIos() && !isInstalled()) return "install";
+  if (!pushSupported()) return "unsupported";
+  return Notification.permission === "denied" ? "denied" : "ready";
+}
+
+const failed: ActionResult = { ok: false, message: "That didn't work. Please try again." };
+
+const date = (ms: number) => new Date(ms).toLocaleDateString("en-GB", { day: "numeric", month: "short", year: "numeric" });
+
+function Card({ icon, title, children }: { icon: string; title: string; children: React.ReactNode }) {
+  return (
+    <section className="aerie-notify-card">
+      <span className="aerie-notify-mark" aria-hidden="true"><Icon name={icon} size={24} /></span>
+      <div>
+        <h2>{title}</h2>
+        {children}
+      </div>
+    </section>
+  );
+}
+
+export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: boolean }) {
+  const phone = useIsMobile();
+  const [browser, setBrowser] = useState<Browser>("checking");
+  const [state, setState] = useState<NotificationState | null>(null);
+  const [unreadable, setUnreadable] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [result, setResult] = useState<ActionResult | null>(null);
+
+  const load = useCallback(async () => {
+    try {
+      // An instance that sends nothing never touches the browser's push service.
+      const subscription = off ? null : await currentSubscription().catch(() => null);
+      const next = await getNotificationStateAction(subscription?.endpoint ?? null);
+      setState(next);
+      setUnreadable(!next);
+    } catch {
+      setUnreadable(true);
+    }
+  }, [off]);
+
+  useEffect(() => {
+    setBrowser(off ? "ready" : detect());
+    void load();
+  }, [off, load]);
+
+  const current = state?.devices.find((d) => d.current);
+  const others = state?.devices.filter((d) => !d.current) ?? [];
+  // A subscription the person has since blocked in the browser no longer delivers.
+  const on = Boolean(current) && browser === "ready";
+
+  async function act(fn: () => Promise<ActionResult>) {
+    setBusy(true);
+    setResult(null);
+    try {
+      setResult(await fn());
+    } catch {
+      setResult(failed);
+    }
+    await load();
+    setBusy(false);
+  }
+
+  const turnOn = () =>
+    act(async () => {
+      if (off) return { ok: false, message: "This is a demo: it sends no notifications." };
+      // First, while the tap still counts.
+      const permission = await Notification.requestPermission();
+      if (permission !== "granted") {
+        setBrowser(detect());
+        return permission === "denied" ? { ok: true } : { ok: false, message: "Notifications stay off until you allow them." };
+      }
+      setBrowser("ready");
+      const subscription = await subscribeThisDevice(state!.publicKey);
+      const { endpoint, keys } = subscription.toJSON();
+      const saved = await saveDeviceAction({ endpoint: endpoint!, keys: { p256dh: keys!.p256dh!, auth: keys!.auth! }, name: deviceName() }).catch(() => failed);
+      if (!saved.ok) await subscription.unsubscribe();
+      return saved.ok ? { ok: true, message: "Notifications are on for this device." } : saved;
+    });
+
+  const turnOff = () =>
+    act(async () => {
+      await stopPushOnThisDevice();
+      return { ok: true, message: "Notifications are off for this device." };
+    });
+
+  // The boxes stay enabled while saving (disabling would drop keyboard focus); a second tap waits.
+  const toggle = (kind: NotificationKind, checked: boolean) => {
+    if (busy) return;
+    const next = checked ? [...current!.kinds, kind] : current!.kinds.filter((k) => k !== kind);
+    setState((s) => s && { ...s, devices: s.devices.map((d) => (d.current ? { ...d, kinds: next } : d)) });
+    void act(() => setKindsAction(current!.id, next));
+  };
+
+  return (
+    <div className="aerie-notify custom-scrollbar" data-phone={phone || undefined}>
+      <header>
+        <h1>Notifications</h1>
+        <p>Hear from Aerie on this device, even when it is closed.</p>
+      </header>
+
+      {browser === "install" && (
+        <Card icon="add_to_home_screen" title="Add Aerie to your home screen first">
+          <p>On an iPhone or iPad, notifications only work from the home screen:</p>
+          <ol>
+            <li>Open Aerie in Safari and tap the Share button.</li>
+            <li>Choose “Add to Home Screen”.</li>
+            <li>Open Aerie from its new icon and come back to this page.</li>
+          </ol>
+        </Card>
+      )}
+      {browser === "unsupported" && (
+        <Card icon="notifications_off" title="This browser can't show notifications">
+          <p>Try another browser, or update this one.</p>
+        </Card>
+      )}
+      {browser === "denied" && (
+        <Card icon="notifications_off" title="Notifications are blocked on this device">
+          <p>
+            {isIos()
+              ? "Open the Settings app, choose Notifications, then Aerie, and allow them. Then come back here."
+              : "Open your browser's site settings (the icon next to the address), allow notifications for this site, then reload the page."}
+          </p>
+        </Card>
+      )}
+      {browser === "ready" && !on && state && (
+        <Card icon="notifications" title="Turn them on for this device">
+          <p>Your browser will ask you to allow notifications.</p>
+          <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={turnOn}>
+            Turn on notifications
+          </button>
+        </Card>
+      )}
+      {on && current && (
+        <Card icon="notifications_active" title="On for this device">
+          <fieldset aria-busy={busy}>
+            <legend>Tell me about</legend>
+            {kinds.map((kind) => (
+              <label key={kind}>
+                <input type="checkbox" checked={current.kinds.includes(kind)} onChange={(e) => toggle(kind, e.target.checked)} />
+                <span>{KIND_INFO[kind].label}</span>
+              </label>
+            ))}
+          </fieldset>
+          <div className="aerie-notify-actions">
+            <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={() => act(() => sendTestAction(current.id))}>
+              Send a test
+            </button>
+            <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+              Turn off
+            </button>
+          </div>
+        </Card>
+      )}
+
+      <p className="aerie-notify-result" role="status" data-tone={result && !result.ok ? "bad" : undefined}>
+        {result?.message}
+      </p>
+      {unreadable && <p className="aerie-notify-result" role="alert" data-tone="bad">Your notification settings can&apos;t be read right now. Please try again later.</p>}
+
+      {others.length > 0 && (
+        <section aria-labelledby="notify-others">
+          <h2 id="notify-others">Your other devices</h2>
+          <ul>
+            {others.map((d) => (
+              <li key={d.id}>
+                <div>
+                  <strong>{d.name}</strong>
+                  <span>Added {date(d.createdAt)}</span>
+                </div>
+                <button type="button" className="aerie-notify-btn" disabled={busy} aria-label={`Remove ${d.name}, added ${date(d.createdAt)}`} onClick={() => act(() => removeDeviceAction(d.id))}>
+                  Remove
+                </button>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}
