@@ -34,6 +34,7 @@ export function MonitoringSwitch({
   const [asked, setAsked] = useState<{ value: boolean; settled: object | null } | null>(null);
   const latest = useRef(source);
   const busy = useRef(false);
+  const [sending, setSending] = useState(false);
   useEffect(() => {
     latest.current = source;
   }, [source]);
@@ -42,10 +43,12 @@ export function MonitoringSwitch({
   const toggle = async () => {
     if (busy.current) return;
     busy.current = true;
+    setSending(true);
     const next = !value;
     setAsked({ value: next, settled: null });
     const result = await setMonitored(target, next).catch(() => ({ ok: false as const, message: "That couldn't be changed. Please try again." }));
     busy.current = false;
+    setSending(false);
     if (result.ok) {
       setAsked({ value: next, settled: latest.current });
     } else {
@@ -58,7 +61,7 @@ export function MonitoringSwitch({
   const hint = typeof visible === "object" ? visible.hint : value ? "Monitored" : "Not monitored";
   return (
     <>
-      <button type="button" role="switch" aria-checked={value} aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
+      <button type="button" role="switch" aria-checked={value} aria-busy={sending || undefined} aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
         <span className="monitor-track" aria-hidden="true">
           <span />
         </span>

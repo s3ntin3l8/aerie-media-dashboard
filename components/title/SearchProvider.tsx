@@ -47,6 +47,8 @@ const keyOf = (t: MonitorTarget) =>
 /** Resolves after `ms`, and then only while the tab is shown; rejects when the page closes. */
 function pause(ms: number, signal: AbortSignal): Promise<void> {
   return new Promise((resolve, reject) => {
+    // Closed during a request: a listener added now would never be told.
+    if (signal.aborted) return reject(new Error("closed"));
     const stop = () => {
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", visible);

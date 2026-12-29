@@ -110,6 +110,7 @@ describe("Look for better versions", () => {
     fireEvent.click(sw);
     fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("false");
+    expect(sw.getAttribute("aria-busy")).toBe("true");
     expect(actions.setMonitored).toHaveBeenCalledOnce();
     expect(actions.setMonitored).toHaveBeenCalledWith({ kind: "movie", tmdbId: 9104 }, false);
     const before = fetchMock.mock.calls.length;
@@ -118,6 +119,7 @@ describe("Look for better versions", () => {
     await tick();
     expect(fetchMock.mock.calls.length).toBeGreaterThan(before);
     expect(sw.getAttribute("aria-checked")).toBe("true");
+    expect(sw.getAttribute("aria-busy")).toBeNull();
   });
 
   it("moves back with the reason when the change fails", async () => {
@@ -218,6 +220,17 @@ describe("Search automatically", () => {
     view.unmount();
     await tick(SEARCH_POLL_MS * 4);
     expect(polls()).toBe(1);
+  });
+
+  it("waits for nothing when the page closes during a request", async () => {
+    const view = await open();
+    let answer!: (r: Response) => void;
+    fetchMock.mockImplementationOnce(() => new Promise<Response>((r) => (answer = r)));
+    await press();
+    await tick(SEARCH_POLL_MS);
+    view.unmount();
+    await act(async () => answer(Response.json({ status: "started" })));
+    expect(vi.getTimerCount()).toBe(0);
   });
 
   it("shows the reason when it couldn't start", async () => {
