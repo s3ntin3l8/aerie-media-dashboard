@@ -16,6 +16,7 @@ vi.mock("@/lib/env", () => mockEnv());
 import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
 import { clearDownloads, getDownloads } from "@/lib/media/downloads";
 import { overseerrTitle } from "@/lib/integrations/clients/overseerr-title";
+import { overseerrCreateIssue, overseerrIssue, overseerrIssueList, overseerrIssueTitle } from "@/lib/integrations/clients/overseerr-issues";
 import {
   clearCache,
   clearTtlCache,
@@ -262,6 +263,19 @@ describe("asking for a title", () => {
     expect((await overseerrTitle(9103, "movie")).requests).toEqual([{ id: made.id, seasons: [] }]);
     await api(`request/${made.id}`, { method: "DELETE" });
     expect(await api(`request/${REQUESTS[0].id}`)).toMatchObject({ id: REQUESTS[0].id, media: { tmdbId: REQUESTS[0].tmdbId } });
+  });
+});
+
+describe("problem reports", () => {
+  it("serves a title's media id and each person's own reports, and keeps a new one", async () => {
+    const title = await overseerrIssueTitle(9201, "series");
+    expect(title).toMatchObject({ title: "Harbour Lights", mediaId: 201, tvdbId: 79201 });
+    expect(title?.seasons.find((s) => s.season === 2)?.episodes).toBeGreaterThanOrEqual(5);
+    expect((await overseerrIssueList({ createdBy: FRIEND.id })).map((i) => i.tmdbId)).toEqual([9101]);
+    const id = await overseerrCreateIssue({ userId: FRIEND.id, mediaId: 201, type: 2, message: "No sound", season: 2, episode: 5 });
+    expect(await overseerrIssue(id)).toMatchObject({ tmdbId: 9201, authorId: FRIEND.id, season: 2, episode: 5, comments: [{ message: "No sound" }] });
+    expect(await overseerrIssueList({ filter: "open", createdBy: FRIEND.id })).toHaveLength(2);
+    await expect(overseerrIssue(999)).rejects.toThrow("404");
   });
 });
 

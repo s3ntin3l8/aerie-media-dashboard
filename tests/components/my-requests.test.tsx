@@ -10,12 +10,13 @@ const sent = vi.hoisted(() => ({ result: { ok: true, message: "" } }));
 const refresh = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
   useRefresh: () => refresh,
 }));
 vi.mock("@/app/(portal)/requests/actions", () => actions);
+vi.mock("@/app/(portal)/requests/report-actions", () => ({ getReportOptions: vi.fn(async () => ({ status: "no-account" })), reportProblem: vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("@/components/views/requests/InboxView", () => ({ InboxView: () => <div data-testid="inbox" /> }));
 // The dialog has its own tests: here it only shows what it was opened with and reports a result.
@@ -44,6 +45,7 @@ const ITEMS = [
 ];
 let body: MyRequests;
 let fail = false;
+let reports: unknown;
 const fetchMock = vi.fn(async () => {
   if (fail) throw new Error("offline");
   return new Response(JSON.stringify(body));
@@ -57,7 +59,8 @@ beforeEach(() => {
   vi.clearAllMocks();
   actions.deleteRequest.mockResolvedValue({ ok: true, message: "Request cancelled" });
   sent.result = { ok: true, message: "Request updated" };
-  vi.stubGlobal("fetch", fetchMock);
+  reports = { reports: [], ok: true, linked: true };
+  vi.stubGlobal("fetch", (url: string) => (url === "/api/issues/mine" ? Promise.resolve(new Response(JSON.stringify(reports))) : fetchMock()));
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -219,5 +222,21 @@ describe("RequestsScreen", () => {
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
     expect(screen.queryByTestId("inbox")).toBeNull();
     expect(screen.queryByRole("link", { name: "Waiting" })).toBeNull();
+  });
+});
+
+describe("problem reports on the Requests page", () => {
+  it("lists the person's reports below the requests", async () => {
+    reports = { ok: true, linked: true, reports: [{ id: 4, title: "Broken One", kind: "movie", type: "subtitles", state: "open", note: "Late", answers: [] }] };
+    await open();
+    expect(await screen.findByRole("region", { name: "Your reports" })).toHaveTextContent("Waiting for an answer");
+  });
+
+  it("opens the report dialog from a ready request", async () => {
+    await open();
+    await act(async () => fireEvent.click(rowOf("Ready One").getByRole("button", { name: "Something’s wrong with Ready One" })));
+    const dialog = await screen.findByRole("dialog", { name: "What’s wrong with it?" });
+    await act(async () => fireEvent.click(within(dialog).getAllByRole("button", { name: /Close/ })[0]));
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 });

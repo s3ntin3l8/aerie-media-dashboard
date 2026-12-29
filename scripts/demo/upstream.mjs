@@ -17,6 +17,7 @@ import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_
 import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
+import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
@@ -357,7 +358,6 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
-  if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
   const media = /^(movie|tv)\/(\d+)$/.exec(path);
   if (media) {
     const t = titleById(media[2]);
@@ -367,7 +367,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
-      mediaInfo: { status: mediaStatusOf(t.tmdbId) },
+      mediaInfo: { id: mediaIdOf(t.tmdbId), status: mediaStatusOf(t.tmdbId) },
       ...(t.type === "tv" ? { externalIds: { tvdbId: tvdbIdOf(t.tmdbId) } } : {}),
     };
     return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
@@ -776,6 +776,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const issues = createIssues();
   const bazarr = createBazarr();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
@@ -849,6 +850,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
+        data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
