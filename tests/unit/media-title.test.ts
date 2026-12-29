@@ -491,3 +491,12 @@ describe("GET /api/media/[kind]/[id]", () => {
     expect(body.library).not.toHaveProperty("path");
   });
 });
+
+describe("sizes on disk", () => {
+  it("are read with `library` write only", async () => {
+    const friend = (await seriesFor(member("read"))).library!;
+    expect(friend.sizeBytes).toBe(0);
+    expect(friend.seasons!.map((season) => season.sizeBytes)).toEqual([0, 0, 0]);
+    expect((await movieFor(member("read"))).library!.sizeBytes).toBe(0);
+  });
+});

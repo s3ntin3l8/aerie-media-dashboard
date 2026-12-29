@@ -59,6 +59,8 @@ export async function titleForViewer(full: FullTitle, user: AppUser): Promise<Ti
     const { release, ...plainFile } = file ?? { audioLanguages: [], subtitles: [] };
     shownLibrary = {
       ...rest,
+      // Sizes on disk are part of what only `library` write reads.
+      ...(manages ? {} : { sizeBytes: 0, ...(rest.seasons ? { seasons: rest.seasons.map((s) => ({ ...s, sizeBytes: 0 })) } : {}) }),
       file: file ? { ...plainFile, ...(manages && release ? { release } : {}) } : null,
       ...(manages ? { id, ...(hidden.mentions(path) ? {} : { path }) } : {}),
       ...(shownDownload ? { download: shownDownload } : {}),

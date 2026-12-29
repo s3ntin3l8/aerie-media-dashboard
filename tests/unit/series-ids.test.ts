@@ -195,3 +195,11 @@ it("takes only a plain number as a page's id", () => {
   expect(pageId("9104")).toBe(9104);
   for (const raw of ["0", "09", "a", "1.5", "-1", "12345678901"]) expect(pageId(raw)).toBeUndefined();
 });
+
+it("takes a Jellyfin movie's TMDB id, and none for an episode", async () => {
+  const { jellyfinRecentItem } = await import("@/lib/integrations/clients/jellyfin");
+  const item = { Id: "a", Name: "Film", ProviderIds: { Tmdb: "9104" } };
+  expect(jellyfinRecentItem({ ...item, Type: "Movie" }).tmdbId).toBe(9104);
+  expect(jellyfinRecentItem({ ...item, Type: "Episode" }).tmdbId).toBeUndefined();
+  expect(jellyfinRecentItem({ ...item, Type: "Movie", ProviderIds: undefined }).tmdbId).toBeUndefined();
+});
