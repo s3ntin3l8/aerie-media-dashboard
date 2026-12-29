@@ -54,6 +54,7 @@ export async function listAnnouncements(userId: string, planned: boolean): Promi
     startsAt: row.startsAt.toISOString(),
     endsAt: row.endsAt?.toISOString() ?? null,
     maintenance: row.maintenance,
+    notify: row.notify,
     current: isCurrent(row, now),
     hidden: hidden.has(row.id),
   }));
