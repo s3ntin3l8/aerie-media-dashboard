@@ -16,7 +16,7 @@
 .disc-result-body h2 { margin: 0; font-size: 17px; }
 .disc-result-body .disc-state { margin-top: 8px; }
 .disc-result-body .disc-progress { align-self: stretch; }
-.disc-action { min-height: 44px; margin-top: 10px; }
+.disc-action { min-height: 44px; margin-top: 10px; font-size: 13px; }
 
 @media (max-width: 768px) {
   .disc-hero--searching .disc-hero-body { padding-top: 20px; }
