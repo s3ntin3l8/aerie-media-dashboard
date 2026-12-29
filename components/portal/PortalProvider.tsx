@@ -11,6 +11,7 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
+import { endSession, leaveDevice } from "@/lib/offline/signOut";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
 
@@ -160,9 +161,11 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     setPreviewing((p) => !p);
   };
   // A signed-out device gets no more notifications. Browsers without a service worker have none.
+  // What the device keeps goes first, so neither waits for the other.
   const signOut = () => {
-    if (!("serviceWorker" in navigator)) void signOutAction();
-    else void stopPushOnThisDevice().finally(() => signOutAction());
+    leaveDevice();
+    if (!("serviceWorker" in navigator)) void endSession(signOutAction);
+    else void stopPushOnThisDevice().finally(() => endSession(signOutAction));
   };
   // And one left subscribed by someone else (their session ran out) is ended.
   useEffect(() => {

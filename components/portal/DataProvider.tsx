@@ -14,6 +14,7 @@ import React, { createContext, useCallback, useContext, useEffect, useLayoutEffe
 import type { Snapshot } from "@/lib/data/snapshot";
 import type { Service } from "@/lib/types";
 import { useReportAccess, type ViewerAccess } from "@/components/portal/viewerAccess";
+import { reportUnanswered } from "@/lib/offline/connection";
 
 const POLL_ACTIVE_MS = 3_000;
 const POLL_IDLE_MS = 12_000;
@@ -93,7 +94,7 @@ export function DataProvider({ initial, initialStale = false, children }: { init
     try {
       const res = await fetch("/api/snapshot", { cache: "no-store", signal: ac.signal });
       if (res.status === 401) { scheduleNext(dataRef.current); return; }
-      if (!res.ok) { scheduleNext(dataRef.current); return; }
+      if (!res.ok) { reportUnanswered(); scheduleNext(dataRef.current); return; }
       const { viewer, ...next } = (await res.json()) as Snapshot & { viewer?: ViewerAccess };
       if (viewer) reportAccess(viewer);
       // A failed request read arrives as an empty list; keep what we have. A successful
@@ -105,6 +106,7 @@ export function DataProvider({ initial, initialStale = false, children }: { init
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       /* keep last good snapshot, retry on next schedule */
+      reportUnanswered();
       scheduleNext(dataRef.current);
     }
   }, [scheduleNext, reportAccess]);

@@ -168,7 +168,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
             <legend>Tell me about</legend>
             {kinds.map((kind) => (
               <label key={kind}>
-                <input type="checkbox" checked={current.kinds.includes(kind)} onChange={(e) => toggle(kind, e.target.checked)} />
+                <input data-changes type="checkbox" checked={current.kinds.includes(kind)} onChange={(e) => toggle(kind, e.target.checked)} />
                 <span>{KIND_INFO[kind].label}</span>
               </label>
             ))}

@@ -125,3 +125,16 @@ describe("proxy middleware — CSP in development", () => {
     expect(scriptSrc(run("/login"))).not.toContain("unsafe-eval");
   });
 });
+
+describe("the offline page", () => {
+  it("needs no session and allows only its own script", async () => {
+    const res = await run("/offline.html", null);
+    expect(res.headers.get("location")).toBeNull();
+    expect(res.headers.get("content-security-policy")).toContain("script-src 'sha256-");
+  });
+
+  it.each(["/offline", "/offline.html/x"])("lets nothing else through: %s", async (path) => {
+    const res = await run(path, null);
+    expect(res.headers.get("location")).toContain("/login");
+  });
+});

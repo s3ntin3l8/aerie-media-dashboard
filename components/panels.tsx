@@ -923,7 +923,7 @@ function QueueSourceToggle({
   return (
     <div style={{ display: "inline-flex", borderRadius: 6, border: "1px solid var(--outline-variant)", overflow: "hidden", opacity: pending ? 0.5 : 1 }}>
       {opts.map((o) => (
-        <button
+        <button data-changes
           key={o.id}
           type="button"
           onClick={() => pick(o.id)}

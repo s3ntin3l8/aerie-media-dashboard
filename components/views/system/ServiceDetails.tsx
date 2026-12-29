@@ -58,7 +58,7 @@ export function ServiceDetails({ s }: { s: Service }) {
         <Link href={`/s/${s.id}`} className="aerie-system-btn aerie-system-btn--main">
           {s.embeddable ? "Open here" : "Open"}
         </Link>
-        <button type="button" className="aerie-system-btn" onClick={() => toggleFavorite(s.id)}>
+        <button data-changes type="button" className="aerie-system-btn" onClick={() => toggleFavorite(s.id)}>
           {pinned ? "Unpin" : "Pin"}
         </button>
       </div>

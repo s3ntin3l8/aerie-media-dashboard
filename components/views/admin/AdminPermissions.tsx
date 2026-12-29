@@ -18,7 +18,7 @@ function LevelChoice({ group, section, onChange }: { group: PermissionGroup; sec
     <div role="radiogroup" aria-label={`${SECTION_INFO[section].label} for ${titleOf(group)}`} className="perm-seg">
       {allowedLevels(section).map((level) => (
         <label key={level} className={`perm-opt perm-opt--${level}`}>
-          <input type="radio" name={name} value={level} checked={group.levels[section] === level} onChange={() => onChange(level)} />
+          <input data-changes type="radio" name={name} value={level} checked={group.levels[section] === level} onChange={() => onChange(level)} />
           <span>{LEVEL_LABELS[level]}</span>
         </label>
       ))}
@@ -255,7 +255,7 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
           <div className="perm-stack">
             <label className="perm-row">
               <span className="perm-row-name">People in none of these groups</span>
-              <select
+              <select data-changes
                 className="perm-field"
                 value={data.fallbackGroup ?? ""}
                 onChange={(e) => {

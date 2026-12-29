@@ -6,6 +6,8 @@
 // when there is a subscription, so the shell doesn't carry them.
 // ============================================================
 
+import { swUrl } from "@/lib/offline/swUrl";
+
 /** Sign-out must not hang on an unreachable server. */
 const LEAVE_TIMEOUT_MS = 4000;
 
@@ -50,7 +52,7 @@ const sameKey = (a: ArrayBuffer | null | undefined, b: Uint8Array) => {
 
 /** Subscribes with the server's key, replacing a subscription made with another one. */
 export async function subscribeThisDevice(publicKey: string): Promise<PushSubscription> {
-  await navigator.serviceWorker.register("/sw.js");
+  await navigator.serviceWorker.register(swUrl(), { updateViaCache: "none" });
   const registration = await navigator.serviceWorker.ready;
   const key = fromBase64Url(publicKey);
   const old = await registration.pushManager.getSubscription();
