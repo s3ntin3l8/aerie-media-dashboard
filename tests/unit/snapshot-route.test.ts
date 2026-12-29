@@ -73,6 +73,34 @@ describe("GET /api/snapshot", () => {
     expect((await (await GET()).json()).viewer).toEqual({ role: "user", levels });
   });
 
+  it("sends two members each their own stream, without account ids or the other's portal id", async () => {
+    const stream = (id: string, portalUser: string, sourceUserId: string) => ({ id, user: "Sam", src: "plex", portalUser, sourceUserId });
+    vi.mocked(getSnapshot).mockResolvedValue({
+      ...emptySnapshot(),
+      activeStreams: 3,
+      // Both are called Sam upstream; the third stream is nobody's.
+      nowPlaying: [stream("s1", "mia@x", "71"), stream("s2", "sam@x", "72"), { id: "s3", user: "Mia", src: "plex", sourceUserId: "73" }],
+    } as never);
+
+    for (const [email, id, other] of [["mia@x", "s1", "sam@x"], ["sam@x", "s2", "mia@x"]]) {
+      vi.mocked(auth).mockResolvedValue({ user: { name: "Sam", email, role: "user" } } as never);
+      vi.mocked(getSessionUser).mockResolvedValue({ id: email, name: "Sam", email, role: "user", groups: [], levels: { ...levelsFor("user"), streams: "none" } });
+      const body = await (await GET()).json();
+      expect(body.nowPlaying.map((p: { id: string }) => p.id)).toEqual([id]);
+      expect(body.nowPlaying[0].portalUser).toBe(email);
+      expect(body.activeStreams).toBe(1);
+      expect(JSON.stringify(body.nowPlaying)).not.toContain(other);
+      expect(JSON.stringify(body)).not.toContain("sourceUserId");
+
+      // With `streams` read the others arrive too, still without ids that aren't theirs.
+      vi.mocked(getSessionUser).mockResolvedValue({ id: email, name: "Sam", email, role: "user", groups: [], levels: { ...levelsFor("user"), streams: "read", system: "write" } });
+      const all = await (await GET()).json();
+      expect(all.nowPlaying).toHaveLength(3);
+      expect(JSON.stringify(all.nowPlaying)).not.toContain(other);
+      expect(JSON.stringify(all)).not.toContain("sourceUserId");
+    }
+  });
+
   it("401s for anonymous guests", async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
     const res = await GET();

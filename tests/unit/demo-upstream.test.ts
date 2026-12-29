@@ -50,7 +50,7 @@ import {
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
-import { ADMIN, CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -146,8 +146,16 @@ describe("tautulli", () => {
     expect(a.wanKbps).toBeGreaterThan(0);
     expect(a.sessions.some((s) => s.paused)).toBe(true);
     expect(a.sessions.some((s) => s.play === "transcode")).toBe(true);
-    const names = new Set(USERS.map((u: { name: string }) => u.name));
-    for (const s of a.sessions) expect(names.has(s.user)).toBe(true);
+    // The admin, two members away from home and the preview's friend, each under their own account.
+    const [milo, ada] = [3, 2].map((id) => USERS.find((u: { id: number }) => u.id === id)!);
+    expect(a.sessions.map((s) => [s.sourceUserId, s.title, s.device, s.local, s.play])).toEqual([
+      [String(ADMIN.id), "Harbour Lights", "Living Room TV", true, "direct"],
+      [String(milo.id), "Midnight Ledger", "iPad", false, "transcode"],
+      [String(ada.id), "The Long Thaw", "Apple TV", false, "direct"],
+      [String(FRIEND.id), "Lantern Street", "Chrome", true, "direct"],
+    ]);
+    const accounts = await tautulliUsers();
+    for (const who of [ADMIN, FRIEND]) expect(accounts).toContainEqual(expect.objectContaining({ userId: String(who.id), email: who.email }));
     expect(a.sessions[0].art).toContain("/api/artwork?svc=tautulli");
 
     now += 10 * 60_000;

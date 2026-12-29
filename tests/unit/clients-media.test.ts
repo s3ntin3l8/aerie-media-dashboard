@@ -52,10 +52,11 @@ describe("overseerrTrending", () => {
 describe("jellyfinNowPlaying", () => {
   it("maps active sessions, ignoring idle ones", async () => {
     mockJson.mockResolvedValue([
-      { NowPlayingItem: { Type: "Movie", Id: "i1", Name: "Film", RunTimeTicks: 36_000_000_000, MediaStreams: [{ Type: "Video", Codec: "h264" }, { Type: "Audio", Codec: "aac" }] }, PlayState: { PositionTicks: 18_000_000_000, PlayMethod: "DirectPlay" }, RemoteEndPoint: "1.2.3.4:5", UserName: "Ada" },
+      { NowPlayingItem: { Type: "Movie", Id: "i1", Name: "Film", RunTimeTicks: 36_000_000_000, MediaStreams: [{ Type: "Video", Codec: "h264" }, { Type: "Audio", Codec: "aac" }] }, PlayState: { PositionTicks: 18_000_000_000, PlayMethod: "DirectPlay" }, RemoteEndPoint: "1.2.3.4:5", UserName: "Ada", UserId: "a1b2" },
       { /* idle session, no NowPlayingItem */ },
     ] as never);
     const np = await jellyfinNowPlaying();
+    expect(np[0].sourceUserId).toBe("a1b2");
     expect(np).toHaveLength(1);
     expect(np[0]).toMatchObject({ kind: "movie", src: "jellyfin" });
   });
