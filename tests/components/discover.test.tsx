@@ -53,7 +53,7 @@ function fill() {
   data.requests = [{ id: "os-1", title: "Asked For", kind: "movie", year: 2025, status: "available", portalUser: "me", modified: soon(-1) }];
   data.upcoming = [{ id: "s-1", title: "Airing Show", kind: "series", when: soon(3), ep: "S02E09", svc: "s5", monitored: true }];
   data.discover = {
-    trending: [title("1", { state: "available", backdrop: "/api/artwork?svc=s4&kind=backdrop&ref=%2Fw.jpg" }), title("2", { state: "processing" }), title("3"), title("4", { kind: "series", state: "available", partial: true, episodes: { have: 6, total: 10 } })],
+    trending: [title("1", { state: "available", backdrop: "/api/artwork?svc=s4&kind=backdrop&ref=%2Fw.jpg" }), title("2", { state: "processing" }), title("3"), title("4", { kind: "series", state: "partial", episodes: { have: 6, total: 10 } })],
     popularMovies: [],
     popularTv: [],
   };

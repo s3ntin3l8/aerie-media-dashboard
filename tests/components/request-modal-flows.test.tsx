@@ -191,7 +191,7 @@ describe("RequestModal — without `requests` write", () => {
 
 describe("RequestModal — search results", () => {
   it("says a partly available series is partly available, not available", async () => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([{ ...series("available"), partial: true }]) }) as never;
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([{ ...series("available"), state: "partial" }]) }) as never;
     render(<RequestModal open mode="request" initialQuery="Thrones" onClose={noop} onSubmit={noop} onAct={noop} />);
     expect(await screen.findByText("Partly available")).toBeInTheDocument();
     expect(screen.queryByText("Available")).not.toBeInTheDocument();
