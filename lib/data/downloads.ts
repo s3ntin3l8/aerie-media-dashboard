@@ -26,7 +26,7 @@ export async function downloadsForMember(downloads: Downloads, user: Pick<AppUse
 
 /** Also for a visible service: its download client, indexer and messages can name hidden ones.
  *  The download id (a torrent hash or NZB id) names the release, so it stays here, also as part of `key`. */
-function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: Hidden): DownloadItem {
+export function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: Hidden): DownloadItem {
   const keep = (text: string | undefined) => (hidden.mentions(text) ? undefined : text);
   const serviceId = hidden.has(item.serviceId) ? (sourceAlias(item.serviceId) as DownloadItem["serviceId"]) : item.serviceId;
   return {
