@@ -100,6 +100,8 @@ export const DASHBOARD_ITEM = { href: "/dashboard", icon: "dashboard", label: "D
 /** False when `pathname` belongs to a section this person may not open. With `role`, the dashboard too. */
 export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_LEVELS, role?: Role): boolean {
   if (role && role !== "admin" && under(pathname, DASHBOARD_ITEM.href)) return false;
+  // The plain status lies under /status, but reading it is enough.
+  if (under(pathname, "/status/simple")) return atLeast(levels, "system", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
   return !item?.requires || atLeast(levels, item.requires.section, item.requires.level);
 }

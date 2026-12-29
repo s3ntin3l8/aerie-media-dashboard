@@ -34,6 +34,7 @@ function pending() {
   // Only the app on screen: hidden ones have no box. The text is what a base build from before the attribute shows.
   const embed = [...document.querySelectorAll("[data-embed-loading]")].some((el) => el.getClientRects().length > 0);
   if (embed || document.body.innerText.includes("Loading embedded session")) reasons.push("embedded app still loading");
+  if (document.querySelector("[data-status-loading]")) reasons.push("status not read yet");
   // Only what is in view: lazy images below the fold never load until scrolled to.
   const inView = (img) => {
     const r = img.getBoundingClientRect();

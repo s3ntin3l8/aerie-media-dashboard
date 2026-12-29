@@ -18,6 +18,7 @@ export const SERVICES = [
   { id: "radarr", name: "Radarr", cat: "automation", icon: "movie", logoSlug: "radarr", version: "5.21.1", note: "Movie automation", apiKey: "demo-radarr-key", embed: "fresh" }, // pragma: allowlist secret
   { id: "prowlarr", name: "Prowlarr", cat: "automation", icon: "travel_explore", logoSlug: "prowlarr", version: "1.32.2", note: "Indexer manager" },
   { id: "nzbget", name: "NZBGet", cat: "automation", icon: "download", logoSlug: "nzbget", version: "24.5", note: "Usenet downloader" },
+  { id: "qbittorrent", name: "qBittorrent", cat: "automation", icon: "downloading", logoSlug: "qbittorrent", version: "5.0.4", note: "Torrent downloader" },
   { id: "tautulli", name: "Tautulli", cat: "monitor", icon: "monitoring", logoSlug: "tautulli", version: "2.15.1", note: "Plex stats", apiKey: "demo-tautulli-key" }, // pragma: allowlist secret
   { id: "gatus", name: "Gatus", cat: "monitor", icon: "favorite", logoSlug: "gatus", version: "5.16.0", note: "Status engine" },
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
