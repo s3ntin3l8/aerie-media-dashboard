@@ -71,6 +71,24 @@ describe("the key pair", () => {
 });
 
 describe("notify", () => {
+  it("takes several kinds, sends once per device and checks the level of each", async () => {
+    await db.insert(schema.groups).values({ name: "reading" }).onConflictDoNothing();
+    await db.insert(schema.sectionPermissions).values({ groupName: "reading", section: "library", level: "read" });
+    await person("cleo", ["reading"]);
+    await device("cleo", "cleo.example.com");
+    await device("ada", "ada.example.com");
+    const both = { ...message, userIds: ["ada", "cleo"], kind: ["requests", "follows"] as const };
+    // ada has no library read, cleo no requests write: each counts by the kind they may have.
+    expect(await notify(both)).toMatchObject({ sent: 2 });
+    sent.length = 0;
+    await db.update(schema.pushDevices).set({ kinds: ["requests"] });
+    expect(await notify(both)).toMatchObject({ sent: 1 });
+    expect(sent[0].options.hostname).toBeDefined();
+    await db.update(schema.pushDevices).set({ kinds: ["follows"] });
+    expect(await notify({ ...message, userIds: ["cleo"], kind: "requests" })).toMatchObject({ sent: 0 });
+    expect(await notify({ ...message, userIds: ["cleo"], kind: ["requests", "follows"] })).toMatchObject({ sent: 1 });
+  });
+
   it("does not fail once a message is out, when the device can't be updated", async () => {
     await device("ada", "one.example.com");
     const update = vi.spyOn(db, "update").mockImplementation(() => { throw new Error("database is locked"); });

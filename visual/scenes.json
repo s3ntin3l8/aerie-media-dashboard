@@ -127,6 +127,12 @@
       "settle": "text=Checked"
     },
     {
+      "name": "following",
+      "path": "/following",
+      "tags": ["check", "audit"],
+      "settle": "text=The Long Thaw"
+    },
+    {
       "name": "notifications",
       "path": "/notifications",
       "tags": ["check", "audit"],

@@ -57,6 +57,8 @@ describe("title pages", () => {
   it("need library read, and add no navigation item", () => {
     expect(canOpen("/library/movie/9104", { ...NO_LEVELS, library: "read" })).toBe(true);
     expect(canOpen("/library/series/79201", { ...NO_LEVELS, requests: "write" })).toBe(false);
+    expect(canOpen("/following", { ...NO_LEVELS, library: "read" })).toBe(true);
+    expect(canOpen("/following", NO_LEVELS)).toBe(false);
     expect(navItemsFor({ ...NO_LEVELS, library: "write" }).map((i) => i.href)).not.toContain("/library");
   });
 });

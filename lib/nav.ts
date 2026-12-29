@@ -111,7 +111,7 @@ export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_L
   // No section entry of its own: reached from System and the now-playing chip.
   if (under(pathname, "/streams")) return atLeast(levels, "streams", "read");
   // Title pages: no navigation entry, reached from a title's name.
-  if (under(pathname, "/library")) return atLeast(levels, "library", "read");
+  if (under(pathname, "/library") || under(pathname, "/following")) return atLeast(levels, "library", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
   return !item?.requires || meetsAny(levels, item.requires);
 }

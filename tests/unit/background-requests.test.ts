@@ -54,6 +54,9 @@ let down: Set<string>;
 /** `season → episode → when added` of each show. */
 let library: Map<number, Map<number, Map<number, number>>>;
 let seasonDone: Set<string>;
+/** The series Sonarr lists, and those Overseerr has no media server key for. */
+let shelf: number[];
+let noKeys: Set<number>;
 let feed: { show: number; at: number }[];
 let reads: string[];
 
@@ -107,8 +110,15 @@ async function upstream(input: string): Promise<Response> {
     return json({
       title: TITLES[id],
       seasons: [1, 2].map((n) => ({ seasonNumber: n, episodeCount: 4 })),
-      mediaInfo: { seasons: [1, 2].map((n) => ({ seasonNumber: n, status: seasonDone.has(`${id}:${n}`) ? 5 : 4 })) },
+      mediaInfo: {
+        ...(noKeys.has(id) ? {} : { ratingKey: `${id}00` }),
+        seasons: [1, 2].map((n) => ({ seasonNumber: n, status: seasonDone.has(`${id}:${n}`) ? 5 : 4 })),
+      },
     });
+  }
+  if (host === "sonarr") {
+    const wanted = url.searchParams.get("tvdbId");
+    return json(shelf.map((id) => ({ tvdbId: 70_000 + id, tmdbId: id, title: TITLES[id] })).filter((s) => !wanted || s.tvdbId === Number(wanted)));
   }
   if (host === "tautulli") {
     if (url.searchParams.get("cmd") === "get_recently_added") {
@@ -188,6 +198,9 @@ beforeEach(async () => {
   down = new Set();
   library = new Map();
   seasonDone = new Set();
+  shelf = [1, 2, 3];
+  noKeys = new Set();
+  await db.delete(schema.seriesFollows);
   feed = [];
   reads = [];
   notify.mockReset().mockResolvedValue({ sent: 1, removed: 0, failed: 0, skipped: 0 });
@@ -629,5 +642,214 @@ describe("new episodes", () => {
     list.push(show({ id: 5, by: 3, seasons: [1] }));
     await after(11);
     expect(titles()).toEqual(["Copper Hollow was declined"]);
+  });
+});
+
+describe("followed series", () => {
+  const HOLLOW = 70_002;
+  const follow = (userId: string, tvdbId = HOLLOW) => db.insert(schema.seriesFollows).values({ userId, tvdbId, createdAt: new Date(now) });
+  const follows = async () => (await db.select().from(schema.seriesFollows)).map((f) => f.userId).sort();
+  const memos = async () => (await db.select().from(schema.backgroundState)).map((r) => r.key).filter((k) => k.startsWith("requests:s:"));
+  /** Let what arrived settle and be told. */
+  const settle = async () => {
+    await after(31);
+    await after(11);
+  };
+
+  beforeAll(async () => {
+    await db.insert(schema.groups).values({ name: "t-readers" }).onConflictDoNothing();
+    await db.insert(schema.sectionPermissions).values({ groupName: "t-readers", section: "library", level: "read" });
+    const person = { createdAt: new Date(START), role: "user" };
+    await db.insert(schema.users).values([
+      { ...person, id: "cleo", name: "Cleo", email: "cleo@example.test", groups: ["t-readers"] },
+      { ...person, id: "unseen", name: "Unseen", email: "unseen@example.test" },
+    ]);
+  });
+  beforeEach(async () => {
+    services.on = ["overseerr", "tautulli", "jellyfin", "sonarr"];
+    at(START - DAY);
+    add(2, 1, 1, 2);
+    add(2, 2, 1);
+    at(START);
+    await started();
+  });
+
+  it("tells a follower of what arrives, without any request", async () => {
+    await follow("cleo");
+    await after(1);
+    add(2, 2, 2, 3, 4);
+    await settle();
+    expect(sent()).toEqual([{ to: ["cleo"], kind: "follows", url: "/library/series/70002", title: "Copper Hollow, season 2: 3 new episodes", body: "Tap to watch." }]);
+    await after(60);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it("says nothing of specials or of what was there before the follow", async () => {
+    await follow("cleo");
+    add(2, 0, 1, 2);
+    await after(1);
+    await settle();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("counts for each follower only what arrived after they started", async () => {
+    await follow("cleo");
+    await after(1);
+    add(2, 2, 2);
+    await after(31);
+    await follow("sofia");
+    at(now + MIN);
+    add(2, 2, 3);
+    await settle();
+    expect(sent().map((m) => [m.to, m.title])).toEqual([
+      [["cleo"], "Copper Hollow, season 2: 2 new episodes"],
+      [["sofia"], "Copper Hollow, season 2: 1 new episode"],
+    ]);
+  });
+
+  it("sends two followers one message together", async () => {
+    await follow("cleo");
+    await follow("sofia");
+    await after(1);
+    add(2, 2, 2);
+    await settle();
+    expect(sent().map((m) => m.to)).toEqual([["cleo", "sofia"]]);
+  });
+
+  it("sends who asked and follows one message, for either kind", async () => {
+    list = [show({ id: 4 })];
+    await after(1);
+    await follow("sofia");
+    await follow("cleo");
+    at(now + MIN);
+    add(2, 2, 2);
+    await settle();
+    expect(sent().map((m) => [m.to, m.kind])).toEqual([
+      [["sofia"], ["requests", "follows"]],
+      [["cleo"], "follows"],
+    ]);
+  });
+
+  it("doesn't flood when someone starts to follow a series that was watched already", async () => {
+    list = [show({ id: 4 })];
+    await after(1);
+    add(2, 2, 2);
+    await settle();
+    at(now + DAY);
+    add(2, 1, 3);
+    at(now + DAY);
+    notify.mockClear();
+    await follow("cleo");
+    await settle();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("says nothing twice after a restart", async () => {
+    await follow("cleo");
+    await after(1);
+    add(2, 2, 2);
+    await after(31);
+    vi.stubEnv("DATABASE_URL", databaseUrl);
+    vi.resetModules();
+    const { requestsJob: restarted } = await import("@/lib/background/requests");
+    await after(11, restarted);
+    await after(24 * 60, restarted);
+    expect(notify).toHaveBeenCalledTimes(1);
+  });
+
+  it("finds a series that the media server gets later", async () => {
+    noKeys.add(3);
+    await follow("cleo", 70_003);
+    library.set(3, new Map([[1, new Map()]]));
+    await after(1);
+    add(3, 1, 1);
+    noKeys.clear();
+    await settle();
+    expect(titles()).toEqual(["The Paper Harbour, season 1: 1 new episode"]);
+  });
+
+  it("tries again after a failed read of the series", async () => {
+    down.add("titles");
+    await follow("cleo");
+    await after(1);
+    down.clear();
+    add(2, 2, 2);
+    await after(11);
+    await settle();
+    expect(titles()).toEqual(["Copper Hollow, season 2: 1 new episode"]);
+  });
+
+  it("looks a series up through a request's TMDB id when Sonarr doesn't answer, and again after a failure", async () => {
+    list = [show({ id: 4, status: 1 })];
+    await follow("cleo");
+    down.add("sonarr");
+    await after(1);
+    down.add("titles");
+    await after(6 * 60);
+    down.clear();
+    add(2, 2, 2);
+    await settle();
+    expect(titles().at(-1)).toBe("Copper Hollow, season 2: 1 new episode");
+  });
+
+  it("forgets the series once nobody follows it", async () => {
+    await follow("cleo");
+    await after(1);
+    expect(await memos()).toEqual(["requests:s:2"]);
+    await db.delete(schema.seriesFollows);
+    await after(1);
+    expect(await memos()).toEqual([]);
+  });
+
+  it("ends for who lost the library, seen twice, and not for who is unknown", async () => {
+    await follow("milo");
+    await follow("unseen");
+    await follow("cleo");
+    await after(1);
+    expect(await follows()).toEqual(["cleo", "milo", "unseen"]);
+    await after(1);
+    expect(await follows()).toEqual(["cleo", "unseen"]);
+  });
+
+  it("ends when the series left the library, never for a failed or empty read", async () => {
+    await follow("cleo");
+    down.add("sonarr");
+    await after(11);
+    await after(11);
+    down.clear();
+    shelf = [];
+    await after(11);
+    await after(11);
+    shelf = [1];
+    await after(11);
+    shelf = [1, 2];
+    await after(11);
+    shelf = [1];
+    await after(11);
+    expect(await follows()).toEqual(["cleo"]);
+    // Not again before the next comparison is due.
+    await after(1);
+    expect(await follows()).toEqual(["cleo"]);
+    await after(10);
+    expect(await follows()).toEqual([]);
+  });
+
+  it("ends a follow without Overseerr too", async () => {
+    services.on = ["sonarr"];
+    await follow("cleo");
+    shelf = [1];
+    await after(11);
+    await after(11);
+    expect(await follows()).toEqual([]);
+  });
+
+  it("goes on when the follows can't be checked", async () => {
+    await follow("cleo");
+    const spy = vi.spyOn(db, "select").mockImplementationOnce(() => {
+      throw new Error("locked");
+    });
+    await after(1);
+    spy.mockRestore();
+    expect(await follows()).toEqual(["cleo"]);
   });
 });

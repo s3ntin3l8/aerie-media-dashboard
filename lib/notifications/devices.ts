@@ -111,3 +111,17 @@ export async function setDeviceKinds(userId: string, levels: Readonly<SectionLev
   const changed = await db.update(table).set({ kinds: chosen }).where(and(eq(table.userId, userId), eq(table.id, id))).returning({ id: table.id });
   return changed.length > 0;
 }
+
+/**
+ * Turns one kind on for this person's device with this endpoint. False when they have no such
+ * device or may not have the kind.
+ */
+export async function addDeviceKind(userId: string, levels: Readonly<SectionLevels>, endpoint: string, kind: NotificationKind): Promise<boolean> {
+  if (!mayGetKind(levels, kind)) return false;
+  await ensureDb();
+  const own = and(eq(table.userId, userId), eq(table.endpoint, endpoint));
+  const [row] = await db.select().from(table).where(own);
+  if (!row) return false;
+  if (!row.kinds.includes(kind)) await db.update(table).set({ kinds: [...row.kinds, kind] }).where(own);
+  return true;
+}
