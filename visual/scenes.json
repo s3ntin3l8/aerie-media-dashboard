@@ -100,6 +100,12 @@
       "settle": "text=Checked"
     },
     {
+      "name": "notifications",
+      "path": "/notifications",
+      "tags": ["check", "audit"],
+      "settle": "text=Turn on notifications"
+    },
+    {
       "name": "home-live",
       "path": "/",
       "tags": ["presentation"],

@@ -2,7 +2,7 @@
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
 // Theme, "preview as member" (admins), "load pinned apps in advance" (not on
-// phones), Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
+// phones), Notifications, Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -110,6 +110,10 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
               </span>
             </button>
           )}
+          <Link role="menuitem" href="/notifications" className="aerie-menu-item" onClick={close}>
+            <Icon name="notifications" size={18} />
+            <span>Notifications</span>
+          </Link>
           {role === "admin" && (
             <Link role="menuitem" href={DASHBOARD_ITEM.href} className="aerie-menu-item" onClick={close}>
               <Icon name={DASHBOARD_ITEM.icon} size={18} />

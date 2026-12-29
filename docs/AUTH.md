@@ -104,6 +104,11 @@ Streams page (`/streams`, "Who's watching") `streams` read, with its history. Th
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
+The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
+a person can choose follows their levels, and the levels are checked again when a notification is sent:
+my requests and reports need `requests` write, new requests and reports `approvals` write, services and
+disks `system` write, announcements nothing.
+
 Choosing a quality profile when asking for a title needs `library` write as well; without it the
 request service's default profile applies.
 

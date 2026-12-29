@@ -502,6 +502,8 @@ export async function startDemo({
       OIDC_CLIENT_ID: "",
       OIDC_CLIENT_SECRET: "",
       PORT: webPort,
+      // Notifications: the demo never contacts a push service (lib/notifications/push.ts).
+      AERIE_PUSH_OFF: "1",
       // next.config.ts: allow the preview proxy's host name, in this dev server only.
       ...(preview && { AERIE_DEMO_PREVIEW: webPort }),
       // The login page's one-click buttons (lib/auth/demoPreview.ts); only a preview has a friend.

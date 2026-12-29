@@ -38,7 +38,8 @@ All vars are set in `.env` (copy from `.env.example`). The values are **not** ac
 | `AERIE_CONFIG_FILE` | No | `./config/aerie.yaml` | Path to declarative YAML config |
 | `PROMETHEUS_INSTANCE` | No | — | Filter node_exporter metrics to one instance label |
 | `AERIE_BRAND` | No | `AERIE` | Portal name shown in the UI |
-| `AERIE_PORTAL_URL` | No | — | Public URL (used in OG metadata) |
+| `AERIE_PORTAL_URL` | No | — | Public URL (used in OG metadata, and as the sender's contact address for web push when it is `https`) |
+| `AERIE_PUSH_OFF` | No | — | `1` sends no push notification at all (the demo sets it) |
 | `AERIE_PERF_LOG` | No | — | Set to any value to enable perf-timing `console.log` output |
 
 See also: [`docs/AUTH.md`](AUTH.md) for the full OIDC setup and group-mapping walk-through.
