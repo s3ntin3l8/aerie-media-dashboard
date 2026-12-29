@@ -179,6 +179,8 @@ export function RequestModal({
   // Without `approvals` write a review is only a look at the request.
   const canApprove = atLeast(levels, "approvals", "write");
   const review = mode === "review" && canApprove;
+  // The server refuses a change without `requests` write; don't offer one.
+  const mayRequest = atLeast(levels, "requests", "write");
   const detail = !review;
 
   // State-aware "open in" links (#27) — embed targets navigate the in-app embed.
@@ -241,8 +243,9 @@ export function RequestModal({
   if (request && (onEdit || onCancel) && !decision) {
     const isOwner = request.portalUser === user.id;
     const admin = role === "admin";
-    const canEditReq = (admin || isOwner) && request.status === "pending";
-    const canCancelReq = (admin || isOwner) && (request.status === "pending" || request.status === "approved");
+    const canEditReq = mayRequest && (admin || isOwner) && request.status === "pending";
+    // An approved request's download goes on, so only `library` write may still delete it.
+    const canCancelReq = mayRequest && (admin || isOwner) && (request.status === "pending" || (request.status !== "available" && request.status !== "declined" && atLeast(levels, "library", "write")));
     if ((onEdit && canEditReq) || (onCancel && canCancelReq)) {
       footer = (
         <>

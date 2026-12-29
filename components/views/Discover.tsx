@@ -14,25 +14,27 @@ import { RequestDialog } from "@/components/requests/RequestDialog";
 import { Hero } from "@/components/views/discover/Hero";
 import { YoureWatching } from "@/components/views/discover/YoureWatching";
 import { YourRequests } from "@/components/views/discover/YourRequests";
+import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
 import { atLeast } from "@/lib/auth/sections";
-import { ownRequests, popularTitles, titleKey } from "@/lib/discoverView";
+import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 export function Discover() {
   const { user, levels } = usePortal();
-  const { requests, upcoming, discover } = useData();
+  const { upcoming, discover } = useData();
   const refresh = useRefresh();
   const read = atLeast(levels, "requests", "read");
   const write = atLeast(levels, "requests", "write");
   const library = atLeast(levels, "library", "read");
   const newHere = useFeed<NewHereItem>("/api/discover/new", library);
   const watchlist = useFeed<DiscoverItem>("/api/discover/watchlist", read);
+  const mine = useMyRequests(read);
   const [dialog, setDialog] = useState<{ pick: DiscoverItem } | null>(null);
   // The feeds are cached upstream, so a request made here is remembered here.
   const [sent, setSent] = useState<Record<string, RequestStatus>>({});
@@ -54,7 +56,7 @@ export function Discover() {
       ) : (
         <div className="disc-sections">
           <YoureWatching userId={user.id} />
-          {read && <YourRequests requests={ownRequests(requests, user.id)} />}
+          {read && <YourRequests requests={mine.data?.items ?? []} />}
           {library && <NewHere items={newHere.items} />}
           {library && <ComingSoon upcoming={upcoming} />}
           <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
@@ -70,6 +72,7 @@ export function Discover() {
             setSent((s) => ({ ...s, [titleKey(dialog.pick)]: result.autoApproved ? "approved" : "pending" }));
             refresh();
             watchlist.reload();
+            mine.reload();
           }}
         />
       )}

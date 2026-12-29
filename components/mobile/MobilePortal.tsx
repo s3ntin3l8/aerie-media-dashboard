@@ -10,7 +10,6 @@ import React from "react";
 import { usePathname, useRouter } from "next/navigation";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
 import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
-import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
 import { MobileServices } from "@/components/mobile/screens/MobileServices";
 
 export function MobilePortal({ phone, children }: { phone: boolean; children: React.ReactNode }) {
@@ -25,8 +24,6 @@ export function MobilePortal({ phone, children }: { phone: boolean; children: Re
       return <MobileDashboard />;
     case "/streams":
       return <MobileStreams />;
-    case "/requests":
-      return <MobileRequests />;
     // /status and /services both render the merged screen (browse + health); /services
     // server-redirects to /status, this covers the client-side transition.
     case "/status":

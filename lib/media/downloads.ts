@@ -111,6 +111,7 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
     queueIds: group.map((r) => r.id),
     downloadId: lead.downloadId || undefined,
     title: media?.title || lead.title || "Unknown",
+    ...(serviceId === "sonarr" ? { seasons: seasonsOf(group) } : {}),
     subtitle: serviceId === "radarr" ? lead.movie?.year?.toString() : episodeLabel(group),
     release: lead.title ?? "",
     tmdbId: media?.tmdbId || undefined,
@@ -157,8 +158,12 @@ function problemOf(r: ArrQueueEntry): string | undefined {
 
 const pad = (n: number) => String(n).padStart(2, "0");
 
+function seasonsOf(group: ArrQueueEntry[]): number[] {
+  return [...new Set(group.map((r) => r.episode?.seasonNumber ?? r.seasonNumber).filter((n) => n != null))];
+}
+
 function episodeLabel(group: ArrQueueEntry[]): string | undefined {
-  const seasons = [...new Set(group.map((r) => r.episode?.seasonNumber ?? r.seasonNumber).filter((n) => n != null))];
+  const seasons = seasonsOf(group);
   if (group.length === 1) {
     const { seasonNumber, episodeNumber } = group[0].episode ?? {};
     if (seasonNumber != null && episodeNumber != null) return `S${pad(seasonNumber)}E${pad(episodeNumber)}`;

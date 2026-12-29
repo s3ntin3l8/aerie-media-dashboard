@@ -25,7 +25,7 @@ export interface RequestTarget {
 }
 
 /** The dialog's target for changing a request. */
-export const changeTarget = (r: MediaRequest): RequestTarget => ({ requestId: r.id, kind: r.kind, title: r.title, year: r.year, art: r.art });
+export const changeTarget = (r: Pick<MediaRequest, "id" | "kind" | "title" | "year" | "art">): RequestTarget => ({ requestId: r.id, kind: r.kind, title: r.title, year: r.year, art: r.art });
 
 /** More than this and the rest sit behind "Show more". */
 const SHOWN = 4;

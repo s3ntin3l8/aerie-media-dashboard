@@ -382,6 +382,8 @@ export interface MediaRequest {
   arrId?: number;
   /** ISO timestamp of last modification (status change etc.) — used for sort-by-modified. */
   modified?: string;
+  /** ISO timestamp the title first arrived in the library, per Overseerr. */
+  addedAt?: string;
   /** Actual downloaded file quality from Radarr (movies only). */
   fileInfo?: FileInfo;
   /** A series of which only some episodes are in the library. */

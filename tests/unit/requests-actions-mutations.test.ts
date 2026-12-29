@@ -129,6 +129,20 @@ describe("deleteRequest", () => {
     expect(C.overseerrDeleteRequest).not.toHaveBeenCalled();
   });
 
+  it.each(["approved", "processing", "failed"])("lets no one without `library` write cancel a %s request", async (status) => {
+    vi.mocked(C.overseerrRequestDetails).mockResolvedValue({ status, requesterEmail: "m@x" } as never);
+    expect(await deleteRequest("os-9")).toEqual({ ok: false, message: "This request is already approved, so it can't be cancelled any more." });
+    expect(C.overseerrDeleteRequest).not.toHaveBeenCalled();
+  });
+
+  it("lets a member cancel their own request while it waits, and `library` write after that", async () => {
+    vi.mocked(C.overseerrRequestDetails).mockResolvedValue({ status: "pending", requesterEmail: "m@x" } as never);
+    expect(await deleteRequest("os-9")).toMatchObject({ ok: true });
+    session.mockResolvedValue(admin);
+    vi.mocked(C.overseerrRequestDetails).mockResolvedValue({ status: "approved" } as never);
+    expect(await deleteRequest("os-9")).toMatchObject({ ok: true });
+  });
+
   it("forbids a member who doesn't own the request", async () => {
     vi.mocked(C.overseerrRequestDetails).mockResolvedValue({ status: "pending", requesterId: 99, requesterEmail: "other@x" } as never);
     expect(await deleteRequest("os-9")).toEqual({ ok: false, message: "forbidden" });

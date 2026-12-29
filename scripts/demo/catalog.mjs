@@ -79,7 +79,6 @@ export const LIBRARIES = {
  * @type {{ tmdbId: number, ageDays: number, grain?: "episode" | "season" | "show" }[]}
  */
 export const RECENTLY_ADDED = [
-  { tmdbId: 9104, ageDays: 0.6 },
   { tmdbId: 9204, ageDays: 0.9, grain: "episode" },
   { tmdbId: 9102, ageDays: 1.1 },
   { tmdbId: 9202, ageDays: 2, grain: "season" },
@@ -87,7 +86,6 @@ export const RECENTLY_ADDED = [
   { tmdbId: 9106, ageDays: 4 },
   { tmdbId: 9204, ageDays: 4.5, grain: "episode" },
   { tmdbId: 9206, ageDays: 6, grain: "season" },
-  { tmdbId: 9207, ageDays: 9, grain: "show" },
   { tmdbId: 9108, ageDays: 18 },
   { tmdbId: 9111, ageDays: 45 },
 ];
@@ -102,7 +100,7 @@ export const PARTIAL = { tmdbId: 9202, have: 6, total: 10 };
 export const ALSO_FOUND = { night: [9206, 9104, 9102, 9202, 9107, 9110, 9103] };
 
 /** Titles the library doesn't have and nobody asked for: they get a Request button. */
-export const NOT_HERE = [9103, 9208];
+export const NOT_HERE = [9103];
 
 /** Each person's watchlist, by Overseerr user id. */
 export const WATCHLISTS = { 1: [9110, 9203, 9209, 9103], 2: [9210, 9111], 4: [9109] };
@@ -111,21 +109,31 @@ export const WATCHLISTS = { 1: [9110, 9203, 9209, 9103], 2: [9210, 9111], 4: [91
  * Overseerr requests, newest first. `status`: 1 pending, 2 approved, 3 declined;
  * `mediaStatus`: 1 unknown, 2 pending, 3 processing, 4 partial, 5 available.
  * `ageHours` is relative to the demo server's start, so dates always look fresh.
+ * `seasons` of a series are season 1 unless said.
+ *
+ * The admin and the friend have one request in each state the Requests page knows; what makes
+ * the state (queue, files, release dates) is in ./upstream.mjs.
+ * @type {{ id: number, tmdbId: number, userId: number, status: number, mediaStatus: number, ageHours: number, seasons?: number[] }[]}
  */
 export const REQUESTS = [
-  { id: 41, tmdbId: 9110, userId: 5, status: 1, mediaStatus: 2, ageHours: 1 },
-  { id: 40, tmdbId: 9207, userId: 1, status: 1, mediaStatus: 2, ageHours: 3 },
+  { id: 41, tmdbId: 9110, userId: 1, status: 1, mediaStatus: 2, ageHours: 3 }, // waiting for an OK
+  { id: 40, tmdbId: 9207, userId: 1, status: 2, mediaStatus: 3, ageHours: 5 }, // not aired yet
   { id: 39, tmdbId: 9107, userId: 2, status: 2, mediaStatus: 3, ageHours: 6 },
+  { id: 45, tmdbId: 9107, userId: FRIEND.id, status: 2, mediaStatus: 3, ageHours: 7 }, // downloading
   { id: 38, tmdbId: 9210, userId: 6, status: 2, mediaStatus: 3, ageHours: 10 },
-  { id: 37, tmdbId: 9104, userId: 1, status: 2, mediaStatus: 5, ageHours: 20 },
-  { id: 36, tmdbId: 9203, userId: 7, status: 1, mediaStatus: 2, ageHours: 26 },
-  { id: 35, tmdbId: 9205, userId: 2, status: 2, mediaStatus: 5, ageHours: 40 },
+  { id: 37, tmdbId: 9104, userId: 1, status: 2, mediaStatus: 3, ageHours: 20 }, // downloading
+  { id: 36, tmdbId: 9203, userId: 3, status: 1, mediaStatus: 2, ageHours: 26 },
+  { id: 35, tmdbId: 9205, userId: 2, status: 1, mediaStatus: 5, ageHours: 40, seasons: [3] },
   { id: 34, tmdbId: 9106, userId: 6, status: 2, mediaStatus: 5, ageHours: 52 },
   { id: 33, tmdbId: 9209, userId: 3, status: 2, mediaStatus: 3, ageHours: 70 },
-  { id: 32, tmdbId: 9102, userId: 1, status: 2, mediaStatus: 5, ageHours: 96 },
+  { id: 44, tmdbId: 9209, userId: FRIEND.id, status: 2, mediaStatus: 3, ageHours: 72 }, // stuck
+  { id: 32, tmdbId: 9102, userId: 1, status: 2, mediaStatus: 5, ageHours: 96 }, // ready
+  { id: 43, tmdbId: 9101, userId: FRIEND.id, status: 2, mediaStatus: 5, ageHours: 100 }, // ready
   { id: 31, tmdbId: 9206, userId: 4, status: 2, mediaStatus: 5, ageHours: 130 },
+  { id: 27, tmdbId: 9202, userId: 1, status: 2, mediaStatus: 4, ageHours: 140 }, // some episodes
   { id: 30, tmdbId: 9109, userId: 7, status: 3, mediaStatus: 1, ageHours: 160 },
-  { id: 29, tmdbId: 9208, userId: 2, status: 2, mediaStatus: 5, ageHours: 200 },
+  { id: 42, tmdbId: 9109, userId: FRIEND.id, status: 3, mediaStatus: 1, ageHours: 170 }, // declined
+  { id: 29, tmdbId: 9208, userId: 1, status: 3, mediaStatus: 1, ageHours: 200, seasons: Array.from({ length: 11 }, (_, i) => i + 1) }, // declined
   { id: 28, tmdbId: 9108, userId: 6, status: 2, mediaStatus: 5, ageHours: 260 },
 ];
 

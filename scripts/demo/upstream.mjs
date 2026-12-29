@@ -269,7 +269,7 @@ function overseerrRequest(r, now) {
     createdAt: created,
     updatedAt: created,
     seasons: t.type === "tv" ? (r.seasons ?? [1]).map((seasonNumber) => ({ seasonNumber })) : undefined,
-    media: { id: r.tmdbId - 9000, status: r.mediaStatus, tmdbId: r.tmdbId, mediaType: t.type },
+    media: { id: r.tmdbId - 9000, status: r.mediaStatus, tmdbId: r.tmdbId, mediaType: t.type, ...(r.mediaStatus === 5 ? { mediaAddedAt: iso(now - (r.ageHours / 2) * HOUR) } : {}), ...(r.mediaStatus >= 4 ? { mediaUrl: `https://app.plex.tv/desktop/#!/demo/${r.tmdbId}` } : {}) },
     requestedBy: { id: u.id, displayName: u.name, plexUsername: u.username, email: u.email },
   };
 }
@@ -340,7 +340,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
     const t = titleById(media[2]);
     if (!t) return undefined;
     const answer = {
-      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18` } : { title: t.title, releaseDate: `${t.year}-04-18` }),
+      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: Math.max(2, ...REQUESTS.filter((r) => r.tmdbId === t.tmdbId).flatMap((r) => r.seasons ?? [])) } : { title: t.title, releaseDate: `${t.year}-04-18` }),
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
@@ -463,6 +463,22 @@ function arrQueue(svc, q, ctx) {
 
 const cover = (id) => [{ coverType: "poster", url: `/MediaCover/${id}/poster.jpg` }];
 
+/** The series that requests and partly available titles need: files and air dates per season. */
+function sonarrSeries(now) {
+  const row = (tmdbId, have, total, airs) => ({
+    id: tmdbId,
+    tmdbId,
+    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, ...airs } }],
+  });
+  return [
+    row(PARTIAL.tmdbId, PARTIAL.have, PARTIAL.total, { previousAiring: iso(now - 6 * DAY) }),
+    // Brightwater Station: nothing has aired yet.
+    row(9207, 0, 8, { nextAiring: iso(now + 40 * DAY) }),
+    row(9209, 0, 8, { previousAiring: iso(now - 20 * DAY) }),
+    row(9210, 6, 10, { previousAiring: iso(now - 2 * DAY) }),
+  ];
+}
+
 function sonarrCalendar(now) {
   const rows = [
     [9203, 4, 5, "The Origami Audit", 0.2],
@@ -515,7 +531,7 @@ function radarrCalendar(now) {
 }
 
 function arrHistory(svc, now) {
-  const ids = svc === "sonarr" ? [9203, 9201, 9204, 9205, 9210, 9202, 9206, 9209] : [9107, 9105, 9104, 9106, 9102, 9108];
+  const ids = svc === "sonarr" ? [9203, 9201, 9204, 9205, 9210, 9202, 9206, 9209] : [9107, 9105, 9106, 9102, 9108];
   return {
     records: ids.flatMap((tmdbId, i) => {
       const t = titleById(tmdbId);
@@ -548,7 +564,7 @@ function arr(svc, parts, q, ctx) {
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
     case "api/v3/series":
       if (svc !== "sonarr") return undefined;
-      return [{ id: PARTIAL.tmdbId, seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: PARTIAL.have, totalEpisodeCount: PARTIAL.total } }] }];
+      return sonarrSeries(ctx.now);
     case "api/v3/episode": {
       if (svc !== "sonarr") return undefined;
       // Two seasons in 4K for any series that is asked about.
@@ -563,13 +579,16 @@ function arr(svc, parts, q, ctx) {
     case "api/v3/movie":
       if (svc !== "radarr") return undefined;
       return CATALOG.filter((t) => t.type === "movie").map((t) => ({
+        inCinemas: iso(ctx.now - 90 * DAY),
+        digitalRelease: iso(ctx.now - 30 * DAY),
+        isAvailable: true,
         tmdbId: t.tmdbId,
         qualityProfileId: t.year >= 2024 ? 2 : 1,
         monitored: true,
         hasFile: mediaStatusOf(t.tmdbId) === 5,
         genres: t.genres,
         studio: t.studio,
-        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
+        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { dateAdded: iso(ctx.now - 2 * DAY), size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
       }));
     default:
       return undefined;
@@ -583,8 +602,8 @@ function nzbget(method, ctx) {
   switch (method) {
     case "listgroups":
       return [
-        { NZBName: "Brightwater.Station.S01E08.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
-        { NZBName: "The.Paper.Harbour.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
+        { NZBName: "Saltwater.Kin.S01E06.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
+        { NZBName: "Midnight.Ledger.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
       ];
     case "status":
       return {

@@ -11,7 +11,7 @@ const SEASONS = { 9208: [12, 12, 10, 10, 10, 10, 8, 8, 8, 8, 6] };
 const SEASON_STATUS = { 9208: { 2: 5, 3: 2 } };
 
 /**
- * @param {{ adminId: number, requests: { id: number, tmdbId: number, userId: number, status: number }[] }} demo
+ * @param {{ adminId: number, requests: { id: number, tmdbId: number, userId: number, status: number, ageHours: number, seasons?: number[] }[] }} demo
  */
 export function createRequesting({ adminId, requests }) {
   /** Requests made while the demo runs, newest first. */
@@ -49,10 +49,11 @@ export function createRequesting({ adminId, requests }) {
 
     /** The parts of GET tv/{id} and movie/{id} that asking needs, on top of the title's own answer. */
     title(media, type, tmdbId) {
-      const mine = made.filter((r) => r.tmdbId === tmdbId);
-      const requested = mine.map((r) => ({ id: r.id, status: r.status, seasons: seasonsOf(r) }));
+      const requested = [...made, ...requests]
+        .filter((r) => r.tmdbId === tmdbId)
+        .map((r) => ({ id: r.id, status: r.status, seasons: seasonsOf(type === "tv" ? { seasons: r.seasons ?? [1] } : {}) }));
       if (type !== "tv") return { ...media, mediaInfo: { ...media.mediaInfo, requests: requested } };
-      const counts = SEASONS[tmdbId] ?? [10, 8];
+      const counts = SEASONS[tmdbId] ?? Array.from({ length: media.numberOfSeasons ?? 2 }, (_, i) => (i === 0 ? 10 : 8));
       return {
         ...media,
         numberOfSeasons: counts.length,

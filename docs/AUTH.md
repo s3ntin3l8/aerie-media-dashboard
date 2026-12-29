@@ -90,7 +90,7 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 
 | Section | Read | Write | `friends` | `guests` |
 |---|---|---|---|---|
-| `requests` | See own requests | Ask for titles, change or cancel own requests, report a problem | write | none |
+| `requests` | See own requests | Ask for titles, change or cancel own requests until they are approved, report a problem | write | none |
 | `approvals` | See everyone's requests and reports | Approve, decline, answer reports | none | none |
 | `library` | See what's here and in which quality | Monitor, search, replace, add, delete | read | none |
 | `downloads` | See the queue | Pause, remove, block, import | none | none |

@@ -129,6 +129,18 @@ function queueEnrich(afetchJson: ServiceClient["json"], baseUrl: string, apiKey:
 
 const OVERSEERR_STATUS: Record<number, MediaRequest["status"]> = { 1: "pending", 2: "approved", 3: "declined", 4: "failed" };
 
+/**
+ * A request waiting for a decision, or declined, stays that whatever the title does: another
+ * season or another person's request can have put it in the library meanwhile.
+ */
+function requestStatus(r: OverseerrRequest): MediaRequest["status"] {
+  if (r.status === 1) return "pending";
+  if (r.status === 3) return "declined";
+  if (r.media?.status === 5) return "available";
+  if (r.media?.status === 3 || r.media?.status === 4) return "processing";
+  return OVERSEERR_STATUS[r.status] ?? "approved";
+}
+
 // Cache resolved quality profile names (profileId → name) for 1 hour.
 // Radarr (movies) and Sonarr (TV) have independent profile ID spaces so we keep
 // separate maps and select by request type when resolving a name.
@@ -204,6 +216,7 @@ interface OverseerrRequest {
     jellyfinMediaId?: string;
     ratingKey?: string;
     serviceUrl?: string;
+    mediaAddedAt?: string;
     /** the *arr's internal id (Radarr movie id / Sonarr series id). */
     externalServiceId?: number;
   };
@@ -335,9 +348,7 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
       kind: r.type === "tv" ? "series" : "movie",
       year: year ?? fallbackYear,
       user: String(r.requestedBy?.id ?? "unknown"),
-      status: r.media?.status === 5 ? "available"
-        : (r.media?.status === 3 || r.media?.status === 4) ? "processing"
-        : (OVERSEERR_STATUS[r.status] ?? "pending"),
+      status: requestStatus(r),
       requested: r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "",
       art: posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(posterPath)}` : undefined,
       requesterName: r.requestedBy?.displayName || r.requestedBy?.plexUsername || r.requestedBy?.email?.split("@")[0],
@@ -359,9 +370,32 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
       serviceUrl: r.media?.serviceUrl,
       arrId: r.media?.externalServiceId,
       modified: r.updatedAt ?? r.createdAt,
+      ...(r.media?.mediaAddedAt ? { addedAt: r.media.mediaAddedAt } : {}),
       fileInfo: r.type === "movie" && r.media?.tmdbId ? fileIndex.get(r.media.tmdbId) : undefined,
     };
   });
+}
+
+/**
+ * The list is served before all titles and posters are read. For the few requests of one
+ * person it is worth waiting for them.
+ */
+export async function overseerrFillDetails(requests: MediaRequest[]): Promise<MediaRequest[]> {
+  const bare = (r: MediaRequest) => r.tmdbId != null && r.title === `Request ${r.id.replace(/^os-/, "")}`;
+  if (!requests.some(bare)) return requests;
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  return Promise.all(requests.map(async (r) => {
+    if (!bare(r)) return r;
+    const d = await enrichMedia(json, baseUrl, apiKey!, r.kind === "series" ? "tv" : "movie", r.tmdbId!);
+    if (!d.title) return r;
+    return {
+      ...r,
+      title: d.title,
+      year: d.year ?? r.year,
+      overview: d.overview,
+      art: d.posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(d.posterPath)}` : r.art,
+    };
+  }));
 }
 
 // ── Overseerr — discover/search + request create/approve/decline ──
@@ -437,9 +471,7 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
     id: r.id,
     requesterId: r.requestedBy?.id,
     requesterEmail: r.requestedBy?.email,
-    status: r.media?.status === 5 ? "available"
-      : (r.media?.status === 3 || r.media?.status === 4) ? "processing"
-      : (OVERSEERR_STATUS[r.status] ?? "pending"),
+    status: requestStatus(r),
     seasons: seasons && seasons.length > 0 ? seasons : undefined,
   };
 }

@@ -65,8 +65,7 @@ export function periodText(days: number): string {
   if (!days) return "";
   if (days === 1) return " today";
   if (days === 7) return " this week";
-  if (days === 30 || days === 31) return " this month";
-  return ` in the last ${days} days`;
+  return ` in these ${days} days`;
 }
 
 const unit = (kind: MediaKind, n: number) => `${kind === "series" ? "season" : "movie"}${n === 1 ? "" : "s"}`;

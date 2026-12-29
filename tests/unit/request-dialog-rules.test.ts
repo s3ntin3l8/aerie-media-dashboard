@@ -32,8 +32,8 @@ describe("the limit in words", () => {
 
   it("says what is used in its period", () => {
     expect(usedText("series", quota)).toBe("3 of 10 seasons used this week");
-    expect(usedText("movie", { ...quota, limit: 1, days: 30 })).toBe("3 of 1 movie used this month");
-    expect([periodText(1), periodText(14), periodText(0)]).toEqual([" today", " in the last 14 days", ""]);
+    expect(usedText("movie", { ...quota, limit: 1, days: 30 })).toBe("3 of 1 movie used in these 30 days");
+    expect([periodText(1), periodText(14), periodText(0)]).toEqual([" today", " in these 14 days", ""]);
   });
 
   it("says why a selection is too much", () => {

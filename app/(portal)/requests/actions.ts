@@ -242,8 +242,12 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
   try {
     const allowed = await canMutateRequest(user, numeric);
     if (!allowed.ok) return { ok: false, message: allowed.message };
-    if (allowed.request.status !== "pending" && allowed.request.status !== "approved") {
+    if (allowed.request.status === "available" || allowed.request.status === "declined") {
       return { ok: false, message: "Cannot cancel this request" };
+    }
+    // Deleting an approved request doesn't stop its download, so only someone who can is allowed to.
+    if (allowed.request.status !== "pending" && !atLeast(user.levels, "library", "write")) {
+      return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
     }
     await overseerrDeleteRequest(numeric);
     bustCache("overseerr:requests");
