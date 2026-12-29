@@ -5,7 +5,7 @@
 // Built by lib/data/simpleStatus.ts.
 // ============================================================
 
-export type StatusTone = "ok" | "warn" | "bad" | "unknown";
+export type StatusTone = "ok" | "warn" | "bad" | "unknown" | "planned";
 export type QuestionKey = "watching" | "requesting" | "titles" | "speed";
 
 export interface StatusAnswer {
@@ -25,6 +25,10 @@ export interface SimpleStatus {
   /** A way on when something else still works. */
   link?: { label: string; href: string };
   answers: StatusAnswer[];
+  /** Announcements showing now, hidden on Discover or not. */
+  notices?: { id: number; text: string }[];
+  /** ISO end of the planned maintenance that some answers have the `planned` tone for. */
+  plannedUntil?: string;
   /** ISO time of the reading. */
   checkedAt: string;
 }

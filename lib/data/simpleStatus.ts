@@ -5,6 +5,7 @@
 // ============================================================
 import "server-only";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { currentAnnouncements } from "@/lib/data/announcements";
 import { findHealth } from "@/lib/data/gatusMatch";
 import { answerQuestions } from "@/lib/data/simpleStatusAnswers";
 import { safe } from "@/lib/data/snapshot";
@@ -70,11 +71,13 @@ async function read(viewer: Pick<AppUser, "role" | "groups">) {
 
 export async function getSimpleStatus(viewer: StatusViewer): Promise<SimpleStatus> {
   const checkedAt = new Date().toISOString();
+  // Never throws: the announcements show even when nothing else can be checked.
+  const { notices, maintenanceUntil } = await currentAnnouncements();
   try {
-    return answerQuestions({ ...(await read(viewer)), checkedAt });
+    return { ...answerQuestions({ ...(await read(viewer)), maintenanceUntil, checkedAt }), notices };
   } catch (e) {
     console.warn(`[status] not readable: ${e instanceof Error ? e.message : String(e)}`);
-    return cantCheck(checkedAt);
+    return { ...cantCheck(checkedAt), notices };
   }
 }
 

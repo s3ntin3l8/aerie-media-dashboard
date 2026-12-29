@@ -14,6 +14,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
 import { useSystemProblems } from "@/components/hooks/useSystemProblems";
+import { plannedChip, usePlannedBreak } from "@/components/announcements/usePlannedBreak";
 import { SimpleStatusAnswers, TONE_ICON } from "@/components/status/SimpleStatusAnswers";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { SimpleStatus, StatusTone } from "@/lib/simpleStatus";
@@ -56,9 +57,11 @@ function PlainChip({ phone }: { phone: boolean }) {
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
+  const planned = usePlannedBreak(status?.plannedUntil);
   // The marker lets a screenshot wait for the chip (visual/hooks.mjs).
   if (!status) return <span hidden data-status-loading="" />;
   const open = openOn === pathname;
+  const said = status.chip.tone === "planned" ? plannedChip(planned) : status.chip;
 
   return (
     <div className="aerie-status-anchor">
@@ -70,7 +73,7 @@ function PlainChip({ phone }: { phone: boolean }) {
         aria-expanded={open}
         onClick={() => setOpenOn(open ? null : pathname)}
       >
-        <ChipBody tone={status.chip.tone} text={status.chip.text} short={status.chip.short} phone={phone} />
+        <ChipBody tone={status.chip.tone} text={said.text} short={said.short} phone={phone} />
       </button>
       {open && <StatusDialog status={status} phone={phone} onClose={() => setOpenOn(null)} />}
     </div>

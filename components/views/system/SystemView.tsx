@@ -7,6 +7,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { SystemAnnouncements } from "@/components/announcements/SystemAnnouncements";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
@@ -44,6 +45,7 @@ export function SystemView() {
             )}
           </p>
         )}
+        <SystemAnnouncements phone={phone} />
       </header>
 
       <ProblemCards problems={problems} services={services} phone={phone} />

@@ -14,6 +14,7 @@
 .aerie-status-chip[data-tone="warn"] > .aerie-status-glyph { color: var(--warning); }
 .aerie-status-chip[data-tone="bad"] > .aerie-status-glyph { color: var(--error); }
 .aerie-status-chip[data-tone="unknown"] > .aerie-status-glyph { color: var(--on-surface-variant); }
+.aerie-status-chip[data-tone="planned"] > .aerie-status-glyph { color: var(--primary); }
 .aerie-phone-bar .aerie-status-chip { padding: 0 10px; font-size: 12px; gap: 5px; }
 
 .aerie-status-scrim {
@@ -44,6 +45,13 @@
   display: flex; align-items: center; justify-content: center; gap: 8px; min-height: 48px; margin-top: 16px;
   border-radius: var(--radius-md); background: var(--primary); color: var(--on-primary); font-weight: 700;
 }
+.aerie-status-notices { list-style: none; margin: 16px 0 0; padding: 0; display: flex; flex-direction: column; gap: 8px; }
+.aerie-status-notices li {
+  display: flex; gap: 10px; padding: 12px 14px; border-radius: var(--radius-md); background: var(--surface-container-high);
+  color: var(--on-surface); font-size: 13.5px; font-weight: 700; line-height: 1.45;
+}
+.aerie-status-notices li > span:first-child { display: inline-flex; color: var(--amber); }
+.aerie-status-notices li > span:last-child { min-width: 0; white-space: pre-line; overflow-wrap: anywhere; }
 .aerie-status-list { list-style: none; margin: 18px 0 0; padding: 0; display: flex; flex-direction: column; gap: 16px; }
 .aerie-status-list li {
   display: grid; grid-template-columns: 40px minmax(0, 1fr) auto; column-gap: 14px; align-items: center;
@@ -51,6 +59,7 @@
 }
 .aerie-status-list li[data-tone="warn"] { --tone: var(--warning); }
 .aerie-status-list li[data-tone="bad"] { --tone: var(--error); }
+.aerie-status-list li[data-tone="planned"] { --tone: var(--primary); }
 .aerie-status-mark {
   grid-row: span 2; align-self: start; display: flex; align-items: center; justify-content: center;
   width: 40px; height: 40px; border-radius: 9999px; color: var(--tone);
