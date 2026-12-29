@@ -603,7 +603,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   // An unconfigured Overseerr is not a failed read: its empty list is the real one.
   const requestsOk = !osOn || osReq !== null;
   // Partly available series get their episode counts from Sonarr (nothing is read when none is).
-  const counted = <T extends { partial?: boolean; arrId?: number }>(items: T[]) => (sonarrOn ? withEpisodeCounts(items) : items);
+  const counted = <T extends { partial?: boolean; state?: string | null; arrId?: number }>(items: T[]) => (sonarrOn ? withEpisodeCounts(items) : items);
   const requests: MediaRequest[] = await counted((osReq ?? []).map((r) => ({
     ...r,
     portalUser: r.requesterEmail ? emailToPortalId.get(r.requesterEmail.trim().toLowerCase()) : undefined,

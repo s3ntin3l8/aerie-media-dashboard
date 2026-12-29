@@ -5,25 +5,26 @@ import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { discoverForMember } from "@/lib/data/discover";
-import type { DiscoverItem } from "@/lib/types";
+import { searchAnswers } from "@/lib/data/search";
+import { rankByTitle } from "@/lib/searchView";
 
+const NO_STORE = { "Cache-Control": "no-store" };
+
+/** The titles found (an empty list: nothing matches), or 503 when searching doesn't work right now. */
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
   const user = await getSessionUser();
-  if (!atLeast(user.levels, "requests", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
+  const requests = atLeast(user.levels, "requests", "read");
+  const library = atLeast(user.levels, "library", "read");
+  if (!requests && !library) return NextResponse.json({ error: "forbidden" }, { status: 403 });
   const q = (req.nextUrl.searchParams.get("q") || "").trim();
 
-  const overseerrConfigured = (await getServiceSecret("overseerr")) != null;
-  if (overseerrConfigured) {
-    try {
-      const found = await overseerrSearch(q);
-      return NextResponse.json(user.role === "admin" ? found : await discoverForMember(found, user), { headers: { "Cache-Control": "no-store" } });
-    } catch {
-      /* upstream error → empty results */
-    }
+  try {
+    if ((await getServiceSecret("overseerr")) == null) throw new Error("not configured");
+    const found = await searchAnswers(rankByTitle(await overseerrSearch(q), q), { requests, library });
+    return NextResponse.json(user.role === "admin" ? found : await discoverForMember(found, user), { headers: NO_STORE });
+  } catch {
+    return NextResponse.json({ error: "search_unavailable" }, { status: 503, headers: NO_STORE });
   }
-
-  const results: DiscoverItem[] = [];
-  return NextResponse.json(results, { headers: { "Cache-Control": "no-store" } });
 }
