@@ -274,15 +274,17 @@ describe("nzbget", () => {
 });
 
 describe("gatus", () => {
-  it("reports every service, with exactly one blip in the recent beats", async () => {
+  it("reports every service, with one blip and qBittorrent down", async () => {
     const health = await gatusHealth();
     expect(health.map((h) => h.name).sort()).toEqual(SERVICES.map((s) => s.name).sort());
-    expect(health.every((h) => h.status === "up")).toBe(true);
+    expect(health.filter((h) => h.status !== "up").map((h) => h.name)).toEqual(["qBittorrent"]);
     expect(health.every((h) => h.beats.length === 30 && h.msHistory.length === 30)).toBe(true);
-    const blipped = health.filter((h) => h.beats.includes(0));
-    expect(blipped.map((h) => h.name)).toEqual(["NZBGet"]);
-    expect(blipped[0].uptime).toBeLessThan(100);
-    expect(blipped[0].lastIncidentAt).toBeTruthy();
+    const failing = health.filter((h) => h.beats.includes(0));
+    expect(failing.map((h) => h.name).sort()).toEqual(["NZBGet", "qBittorrent"]);
+    expect(failing.every((h) => h.uptime < 100 && h.lastIncidentAt)).toBe(true);
+    const down = health.find((h) => h.name === "qBittorrent")!;
+    expect(down.beats.slice(-6)).toEqual([1, 0, 0, 0, 0, 0]);
+    expect(down.uptime24h).toBeCloseTo(98.26);
     expect(health.find((h) => h.name === "Plex")?.uptime24h).toBe(100);
   });
 });

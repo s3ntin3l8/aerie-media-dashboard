@@ -9,6 +9,7 @@ import { BrandBadge } from "@/components/brand/Brand";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { AccountMenu } from "@/components/portal/AccountMenu";
+import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { reloadApp } from "@/components/portal/appReload";
 import type { Service } from "@/lib/types";
@@ -27,6 +28,7 @@ export function MobileAppBar({ app, onApps }: { app?: Service | null; onApps: ()
       <header className="aerie-phone-bar aerie-phone-bar--app">
         <ServiceLogo service={app} size={32} radius={9} />
         <h1>{app.name}</h1>
+        <SimpleStatusChip phone />
         {app.embeddable && (
           <button type="button" className="aerie-shell-btn" aria-label={`Reload ${app.name}`} onClick={() => reloadApp(app.id)}>
             <Icon name="refresh" size={22} />
@@ -44,6 +46,7 @@ export function MobileAppBar({ app, onApps }: { app?: Service | null; onApps: ()
         <span>Aerie</span>
       </Link>
       <span style={{ flex: 1 }} />
+      <SimpleStatusChip phone />
       <button type="button" className="aerie-shell-btn" aria-label="Search" onClick={() => setPaletteOpen(true)}>
         <Icon name="search" size={22} />
       </button>
