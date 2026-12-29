@@ -101,7 +101,7 @@ The table describes what each level is for. The Requests page (`/requests`) open
 `approvals` read: `approvals` shows the requests waiting for a decision, `requests` one's own, and with
 both there is a switch. The System page (`/system`) needs `system` write and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
-(codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
+(codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
 Choosing a quality profile when asking for a title needs `library` write as well; without it the

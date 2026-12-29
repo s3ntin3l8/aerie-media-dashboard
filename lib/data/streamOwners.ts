@@ -93,7 +93,8 @@ function ownedBy(
 ): StreamHistoryItem[] {
   if (!links) return [];
   return history.filter(
-    (h) => h.userId !== undefined && ownerOf({ src: "plex", sourceUserId: String(h.userId) }, members, plexUsers, links) === memberId,
+    // 0 is Tautulli's anonymous "Local" user: nobody, as for a live stream.
+    (h) => !!h.userId && ownerOf({ src: "plex", sourceUserId: String(h.userId) }, members, plexUsers, links) === memberId,
   );
 }
 
