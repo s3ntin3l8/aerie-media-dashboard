@@ -8,6 +8,9 @@ import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { setUserOverseerrQuota } from "@/app/(portal)/admin/actions";
 import { Icon, Eyebrow, Pill, Chip, Avatar, Divider, ProgressBar } from "@/components/primitives";
+import { APPROVAL_KINDS, ApprovalChoice, ApprovalSaveError, approvalNote, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
+import type { User } from "@/lib/types";
+import "@/styles/members.css";
 
 function QuotaEditor({ userId, linked, movieQuota, tvQuota, isMobile }: { userId: string; linked: boolean; movieQuota: OverseerrQuota | null; tvQuota: OverseerrQuota | null; isMobile: boolean }) {
   const refresh = useRefresh();
@@ -144,38 +147,131 @@ function QuotaEditor({ userId, linked, movieQuota, tvQuota, isMobile }: { userId
   );
 }
 
+function Person({ u, you }: { u: User; you: boolean }) {
+  return (
+    <>
+      <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
+        <Avatar name={u.name} src={u.avatar} size={38} color={u.role === "admin" ? "var(--primary)" : "var(--originator-court)"} you={you} />
+        <div style={{ flex: 1, minWidth: 0 }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
+            <span style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 14, color: "var(--on-surface)" }}>{u.name}</span>
+            {u.role === "admin" && <Pill tone="primary">Admin</Pill>}
+          </div>
+          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", overflowWrap: "anywhere" }}>{u.email}</div>
+        </div>
+      </div>
+      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
+        {u.groups.map((g) => (
+          <Chip key={g} icon="group">
+            {g}
+          </Chip>
+        ))}
+        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--font-mono)", fontSize: 11, color: u.linked ? "var(--originator-own)" : "var(--amber)" }}>
+          <Icon name={u.linked ? "link" : "link_off"} size={13} />
+          {u.linked ? "linked" : "unlinked"}
+        </span>
+      </div>
+    </>
+  );
+}
+
+const Limits = ({ u, isMobile }: { u: User; isMobile: boolean }) => (
+  <QuotaEditor userId={u.id} linked={u.linked} movieQuota={u.movieQuota} tvQuota={u.tvQuota} isMobile={isMobile} />
+);
+
+function MemberTable({ users, youId, approvals }: { users: User[]; youId: string; approvals: Approvals }) {
+  return (
+    <div className="aerie-x-scroll">
+      <table className="perm-table member-table">
+        <thead>
+          <tr>
+            <th scope="col">Person</th>
+            {APPROVAL_KINDS.map(({ kind, label }) => (
+              <th scope="col" key={kind}>{label}</th>
+            ))}
+            <th scope="col">Limits</th>
+          </tr>
+        </thead>
+        <tbody>
+          {users.map((u) => {
+            const note = approvalNote(approvals, u.id);
+            return (
+              <tr key={u.id}>
+                <td className="member-who">
+                  <Person u={u} you={u.id === youId} />
+                </td>
+                {note ? (
+                  <td colSpan={APPROVAL_KINDS.length}>
+                    {note}
+                    <ApprovalSaveError approvals={approvals} userId={u.id} />
+                  </td>
+                ) : (
+                  APPROVAL_KINDS.map(({ kind, label }) => (
+                    <td key={kind}>
+                      <ApprovalChoice approvals={approvals} userId={u.id} person={u.name} kind={kind} label={label} />
+                      {kind === "movies" && <ApprovalSaveError approvals={approvals} userId={u.id} />}
+                    </td>
+                  ))
+                )}
+                <td className="member-limits">
+                  <Limits u={u} isMobile={false} />
+                </td>
+              </tr>
+            );
+          })}
+        </tbody>
+      </table>
+    </div>
+  );
+}
+
+function MemberCards({ users, youId, approvals }: { users: User[]; youId: string; approvals: Approvals }) {
+  return (
+    <div className="member-cards">
+      {users.map((u) => (
+        <div key={u.id} className="member-card">
+          <Person u={u} you={u.id === youId} />
+          <Divider style={{ margin: "13px 0 11px" }} />
+          {approvalNote(approvals, u.id) ??
+            APPROVAL_KINDS.map(({ kind, label }) => (
+              <div key={kind} className="member-row">
+                <span className="member-row-label">{label}</span>
+                <ApprovalChoice approvals={approvals} userId={u.id} person={u.name} kind={kind} label={label} />
+              </div>
+            ))}
+          <ApprovalSaveError approvals={approvals} userId={u.id} />
+          <Limits u={u} isMobile />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export function AdminMembers({ isMobile }: { isMobile: boolean }) {
   const { users } = useData();
   const { user } = usePortal();
+  const approvals = useApprovals();
+  // Admins are usually always approved, so the people with something to choose come first.
+  const ordered = [...users].sort((a, b) => Number(a.role === "admin") - Number(b.role === "admin"));
+  const List = isMobile ? MemberCards : MemberTable;
   return (
-    <div style={{ display: "grid", gridTemplateColumns: isMobile ? "1fr" : "repeat(auto-fill, minmax(330px, 1fr))", gap: 12 }}>
-      {users.map((u) => (
-        <div key={u.id} style={{ padding: 15, borderRadius: isMobile ? 18 : 14, background: "var(--surface-container-lowest)", border: "1px solid var(--outline-variant)" }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-            <Avatar name={u.name} src={u.avatar} size={38} color={u.role === "admin" ? "var(--primary)" : "var(--originator-court)"} you={u.id === user.id} />
-            <div style={{ flex: 1, minWidth: 0 }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-                <span style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 14, color: "var(--on-surface)" }}>{u.name}</span>
-                {u.role === "admin" && <Pill tone="primary">Admin</Pill>}
-              </div>
-              <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)" }}>{u.email}</div>
-            </div>
-          </div>
-          <Divider style={{ margin: "13px 0 11px" }} />
-          <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-            {u.groups.map((g) => (
-              <Chip key={g} icon="group">
-                {g}
-              </Chip>
-            ))}
-            <span style={{ marginLeft: "auto", display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--font-mono)", fontSize: 11, color: u.linked ? "var(--originator-own)" : "var(--amber)" }}>
-              <Icon name={u.linked ? "link" : "link_off"} size={13} />
-              {u.linked ? "linked" : "unlinked"}
-            </span>
-          </div>
-          <QuotaEditor userId={u.id} linked={u.linked} movieQuota={u.movieQuota} tvQuota={u.tvQuota} isMobile={isMobile} />
-        </div>
-      ))}
+    <div className="member-page">
+      <p className="perm-muted">
+        Requests approved automatically start downloading straight away. The others wait for an OK in Requests.
+      </p>
+      {approvals.loadError && (
+        <p role="alert" className="member-note">
+          <span>{approvals.loadError}</span>
+          <button type="button" className="btn btn-sm" style={{ minHeight: isMobile ? 44 : undefined }} onClick={approvals.reload}>
+            Try again
+          </button>
+        </p>
+      )}
+      <List users={ordered} youId={user.id} approvals={approvals} />
+      <p className="member-note">
+        <Icon name="info" size={15} />
+        <span>Whether a request needs an OK is stored in Overseerr, so it applies there too.</span>
+      </p>
     </div>
   );
 }
