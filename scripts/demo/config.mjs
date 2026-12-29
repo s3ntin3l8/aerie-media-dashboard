@@ -22,6 +22,8 @@ export const SERVICES = [
   { id: "tautulli", name: "Tautulli", cat: "monitor", icon: "monitoring", logoSlug: "tautulli", version: "2.15.1", note: "Plex stats", apiKey: "demo-tautulli-key" }, // pragma: allowlist secret
   { id: "gatus", name: "Gatus", cat: "monitor", icon: "favorite", logoSlug: "gatus", version: "5.16.0", note: "Status engine" },
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
+  // Last, so the other services keep their place in the seeded status history.
+  { id: "bazarr", name: "Bazarr", cat: "automation", icon: "subtitles", logoSlug: "bazarr", version: "1.5.6", note: "Subtitles", apiKey: "demo-bazarr-key" }, // pragma: allowlist secret
 ];
 
 /** The apps the demo admin pins (see ./admin.mjs), in the order of the rail. */
