@@ -266,7 +266,7 @@ export function MobileStreams() {
   const everyone = atLeast(levels, "streams", "read");
   const streams = everyone
     ? nowPlaying
-    : nowPlaying.filter((s) => s.user === user.id);
+    : nowPlaying.filter((s) => s.portalUser === user.id);
 
   return (
     <div

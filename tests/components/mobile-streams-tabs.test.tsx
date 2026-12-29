@@ -54,4 +54,12 @@ describe("MobileStreams — tabs", () => {
     render(<MobileStreams />);
     expect(screen.getByText(/Nothing is playing right now/)).toBeInTheDocument();
   });
+
+  it("shows a member their own session by portal id, not by the server's user name", () => {
+    portal.role = "user";
+    portal.user = { id: "ada@x" };
+    vi.mocked(useData).mockReturnValue({ nowPlaying: [{ ...session, portalUser: "ada@x" }] } as never);
+    render(<MobileStreams />);
+    expect(screen.getByText("Inception")).toBeInTheDocument();
+  });
 });

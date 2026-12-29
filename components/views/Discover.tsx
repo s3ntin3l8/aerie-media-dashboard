@@ -12,6 +12,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
 import { RequestModal } from "@/components/modals/RequestModal";
 import { Hero } from "@/components/views/discover/Hero";
+import { YoureWatching } from "@/components/views/discover/YoureWatching";
 import { YourRequests } from "@/components/views/discover/YourRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
@@ -43,6 +44,7 @@ export function Discover() {
     <div className="disc custom-scrollbar">
       <Hero image={hero} canSearch={read} canRequest={write} onSearch={(query) => setDialog({ query })} />
       <div className="disc-sections">
+        <YoureWatching userId={user.id} />
         {read && <YourRequests requests={ownRequests(requests, user.id)} />}
         {library && <NewHere items={newHere.items} />}
         {library && <ComingSoon upcoming={upcoming} />}

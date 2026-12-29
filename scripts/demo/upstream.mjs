@@ -13,7 +13,7 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, titleById, userById } from "./catalog.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -55,12 +55,16 @@ const EPISODE_NAMES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter 
 
 // ── Tautulli ────────────────────────────────────────────────────────────────
 
-/** The four live Plex sessions. `kbps` wobbles over time; `startPct` is where playback began. */
+/**
+ * The four live Plex sessions: the demo admin, two members away from home and the preview's friend.
+ * `kbps` wobbles over time; `startPct` is where playback began.
+ */
 const STREAMS = [
-  { key: "101", tmdbId: 9101, userId: 2, startPct: 31, kbps: 38400, res: "4k", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing" },
-  { key: "102", tmdbId: 9201, userId: 4, startPct: 54, kbps: 8000, res: "1080", codec: "h264", decision: "transcode", player: "iPhone 15", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 2, episode: 5 },
-  { key: "103", tmdbId: 9202, userId: 5, startPct: 12, kbps: 12400, res: "1080", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "playing", season: 1, episode: 3 },
-  { key: "104", tmdbId: 9206, userId: 7, startPct: 73, kbps: 25200, res: "4k", codec: "hevc", decision: "direct play", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: true, state: "paused", season: 1, episode: 7 },
+  { key: "101", tmdbId: 9201, userId: ADMIN.id, startPct: 54, kbps: 38400, res: "4k", range: "Dolby Vision", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing", season: 2, episode: 5 },
+  // Converted from 4K to 1080p, held under an 8 Mbps limit.
+  { key: "102", tmdbId: 9206, userId: 3, startPct: 31, kbps: 7400, sourceKbps: 36000, quality: "8 Mbps 1080p", res: "4k", range: "SDR", codec: "hevc", decision: "transcode", player: "iPad", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 1, episode: 7 },
+  { key: "103", tmdbId: 9202, userId: 2, startPct: 12, kbps: 25200, res: "4k", range: "HDR10", codec: "hevc", decision: "direct play", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: false, state: "playing", season: 1, episode: 3 },
+  { key: "104", tmdbId: 9101, userId: FRIEND.id, startPct: 73, kbps: 12400, res: "1080", range: "SDR", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "paused" },
 ];
 
 const thumbOf = (tmdbId) => `/library/metadata/${tmdbId}/thumb/1`;
@@ -94,7 +98,7 @@ function tautulliSession(s, t, elapsedSec) {
     product: s.product,
     product_version: "9.31",
     device: s.platform,
-    quality_profile: s.decision === "transcode" ? "Original (transcoded)" : "Original",
+    quality_profile: s.quality ?? "Original",
     video_full_resolution: s.res,
     video_codec: s.codec,
     stream_video_codec: s.decision === "transcode" ? "h264" : s.codec,
@@ -103,7 +107,7 @@ function tautulliSession(s, t, elapsedSec) {
     audio_decision: "direct play",
     subtitle_decision: "",
     stream_bitrate: String(bandwidth),
-    bitrate: String(s.kbps),
+    bitrate: String(s.sourceKbps ?? s.kbps),
     bandwidth: String(bandwidth),
     progress_percent: progress.toFixed(1),
     duration: String(durationMs),
@@ -125,7 +129,7 @@ function tautulliSession(s, t, elapsedSec) {
     audio_channels: "6",
     stream_audio_channels: "6",
     audio_channel_layout: "5.1(side)",
-    video_dynamic_range: s.res === "4k" ? "HDR" : "SDR",
+    video_dynamic_range: s.range,
     video_framerate: "24p",
     location: s.local ? "lan" : "wan",
     ip_address_public: s.local ? "" : "203.0.113.24",
@@ -213,7 +217,7 @@ function tautulli(cmd, q, ctx) {
       return { stream_count: String(sessions.length), total_bandwidth: total, wan_bandwidth: wan, sessions };
     }
     case "get_users":
-      return [ADMIN, ...USERS].map((u) => ({ user_id: u.id, username: u.username ?? "admin", friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
+      return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
       return [
         { section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
@@ -306,7 +310,7 @@ function overseerr(parts, q, ctx, asUser) {
   }
   if (path === "status") return { version: "1.34.0" };
   if (path === "user") {
-    return { pageInfo: { results: USERS.length + 1 }, results: [ADMIN, ...USERS].map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username ?? "admin" })) };
+    return { pageInfo: { results: ACCOUNTS.length }, results: ACCOUNTS.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
   }
   const quota = /^user\/(\d+)\/quota$/.exec(path);
   if (quota) {

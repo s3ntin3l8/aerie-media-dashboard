@@ -106,6 +106,8 @@ function mapTautulliSession(s: TautulliSession): NowPlaying {
     ratingKey: s.rating_key != null ? String(s.rating_key) : undefined,
     grandparentRatingKey: s.grandparent_rating_key != null ? String(s.grandparent_rating_key) : undefined,
     user: s.user,
+    // 0 is Tautulli's anonymous "Local" user, which is nobody's account.
+    sourceUserId: s.user_id ? String(s.user_id) : undefined,
     src: "plex",
     device: s.player,
     res: s.video_full_resolution || "—",
@@ -238,6 +240,8 @@ interface TautulliUser {
 /** A Plex identity → proxied avatar, used to attach profile photos to portal
  *  users and request requesters (not just active streamers). */
 export interface PlexUserAvatar {
+  /** Plex account id, the `user_id` of a session */
+  userId?: string;
   email?: string;
   username?: string;
   friendlyName?: string;
@@ -256,6 +260,7 @@ export async function tautulliUsers(): Promise<PlexUserAvatar[]> {
     return (data.response?.data ?? []).map((u) => {
       const thumb = u.user_thumb || u.thumb;
       return {
+        userId: u.user_id ? String(u.user_id) : undefined,
         email: u.email || undefined,
         username: u.username || undefined,
         friendlyName: u.friendly_name || undefined,

@@ -22,7 +22,7 @@ import { QueuePanel } from "@/components/panels";
 import { ServiceViewById } from "@/components/views/Launcher";
 
 const stream = {
-  id: "s7-1", src: "s7", user: "u1", title: "Big Film", kind: "movie", device: "TV", res: "—", play: "direct",
+  id: "s7-1", src: "s7", user: "u1", portalUser: "u1", title: "Big Film", kind: "movie", device: "TV", res: "—", play: "direct",
   bitrate: "0", codec: "—", pos: 0.1, dur: 90, paused: false,
 };
 
