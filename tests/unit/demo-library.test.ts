@@ -36,7 +36,7 @@ afterAll(async () => {
 describe("demo title records", () => {
   it("has Night Tram to Veldt on its way", async () => {
     const title = await getMovieTitle(9104);
-    expect(title).toMatchObject({ title: "Night Tram to Veldt", library: { state: "downloading", file: null }, failed: [] });
+    expect(title).toMatchObject({ title: "Night Tram to Veldt", library: { state: "downloading", file: { quality: "Bluray-1080p" } }, failed: [] });
     expect(title!.download!.pct).toBeGreaterThan(0);
     expect(title!.requests[0]).toMatchObject({ name: "Demo Admin", status: "processing" });
     expect(title!.history.map((e) => e.event)).toEqual(["grabbed"]);

@@ -84,7 +84,10 @@
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
-      "settle": "text=Northgate"
+      "settle": "text=Northgate",
+      "steps": [
+        { "hover": "role=button[name=\"Get subtitles in German\"]" }
+      ]
     },
     {
       "name": "title-series",
@@ -93,7 +96,8 @@
       "settle": "text=Season 3",
       "steps": [
         { "click": "text=Season 3" },
-        { "waitFor": "text=The Tide Table" }
+        { "waitFor": "text=The Tide Table" },
+        { "hover": "role=button[name=\"Get subtitles in German for episode 2\"]" }
       ]
     },
     {

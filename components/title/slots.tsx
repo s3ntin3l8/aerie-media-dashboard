@@ -1,10 +1,11 @@
 "use client";
 // ============================================================
 // AERIE — where a title page takes what comes later
-// Each renders nothing yet. A feature puts its own component
+// A feature puts its own component
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
 import type React from "react";
+import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
@@ -14,16 +15,16 @@ export function ExtraActions(_props: { title: TitleDetail }): React.ReactNode {
 }
 
 /** Sections below the title's own. */
-export function ExtraSections(_props: { title: TitleDetail }): React.ReactNode {
-  return null;
+export function ExtraSections({ title }: { title: TitleDetail }): React.ReactNode {
+  return <MovieSubtitles title={title} />;
 }
 
 /** In an opened season, above its episodes. */
-export function SeasonSlot(_props: { title: TitleDetail; season: TitleSeason }): React.ReactNode {
-  return null;
+export function SeasonSlot({ title, season }: { title: TitleDetail; season: TitleSeason }): React.ReactNode {
+  return <SeasonSubtitles title={title} season={season} />;
 }
 
 /** At the end of an episode's row. */
-export function EpisodeSlot(_props: { title: TitleDetail; episode: TitleEpisode }): React.ReactNode {
-  return null;
+export function EpisodeSlot({ title, episode }: { title: TitleDetail; episode: TitleEpisode }): React.ReactNode {
+  return <EpisodeSubtitles title={title} episode={episode} />;
 }

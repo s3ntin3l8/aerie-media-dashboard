@@ -15,6 +15,7 @@
 import http from "node:http";
 import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 import { createRequesting } from "./requesting.mjs";
+import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE } from "./queue.mjs";
@@ -772,6 +773,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const bazarr = createBazarr();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -830,6 +832,12 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         return image(posterForRef(parts[3] ?? "", parts[4]?.startsWith("fanart") ? "backdrop" : "poster"));
       }
       if (svc === "overseerr" && parts[0] === "images") return image(posterForRef(parts.join("/")));
+
+      if (svc === "bazarr") {
+        const answer = bazarr.handle(req.method, parts.join("/"), q);
+        if (!answer) return notFound();
+        return answer.status === 204 ? res.writeHead(204).end() : json(answer.body, answer.status);
+      }
 
       let data;
       if (svc === "tautulli" && parts.join("/") === "api/v2") {
