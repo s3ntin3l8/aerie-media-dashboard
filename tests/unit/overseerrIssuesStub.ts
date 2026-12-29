@@ -97,7 +97,7 @@ export function overseerrStub() {
     if (path === "user") return json({ pageInfo: { results: ACCOUNTS.length }, results: ACCOUNTS });
     if (path === "request") return json({ results: [] });
     if (path === "movie/603" || path === "tv/1399") {
-      if (state.titlesGone) return json({ message: "Not found" }, 404);
+      if (state.titlesGone) return json({ message: "Unable to retrieve movie." }, 500);
       return path === "movie/603"
         ? json({ title: "The Matrix", releaseDate: "1999-03-31", posterPath: "/m.jpg", mediaInfo: { id: 500 } })
         : json({ name: "Thrones", externalIds: { tvdbId: 79201 }, mediaInfo: { id: 600 }, seasons: [{ seasonNumber: 1, episodeCount: 8 }] });
@@ -128,7 +128,7 @@ export function overseerrStub() {
     if (!one) return json({}, 404);
     const issue = state.issues.find((i) => i.id === Number(one[1]));
     if (!issue) return json({ message: "Issue not found." }, 500);
-    if (!one[2]) return json(issue);
+    if (!one[2]) return json({ ...issue, modifiedBy: undefined });
     const allowed = state.managers.has(as) || issue.createdBy.id === as;
     // Overseerr's own numbers: 403 for a comment, 401 for a state.
     if (!allowed) return json({ message: "You do not have permission" }, one[2] === "comment" ? 403 : 401);

@@ -15,7 +15,8 @@ import type { ProblemType, ReportFacts } from "@/lib/issues/types";
 import type { TitleKind } from "@/lib/media/titleTypes";
 
 const TIMEOUT_MS = 8_000;
-const TTL = 60_000;
+/** A file changes rarely, and each open inbox asks for all of them every few seconds. */
+const TTL = 5 * 60_000;
 
 export interface Subject {
   kind: TitleKind;
@@ -100,7 +101,7 @@ async function read(subject: Subject): Promise<FileFacts> {
     facts: {
       quality: [...count].sort((a, b) => b[1] - a[1])[0][0],
       sizeBytes: found.files.reduce((n, f) => n + (f.size ?? 0), 0) || undefined,
-      audioLanguages: union(parsed.map((f) => f.audioLanguages)),
+      audioLanguages: known ? union(parsed.map((f) => f.audioLanguages)) : [],
       // Unread is not "none".
       subtitles: known || subtitles?.length ? subtitles : undefined,
     },

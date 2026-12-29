@@ -34,7 +34,8 @@ export function createIssues() {
   let nextId = 100;
   /** Answers and state changes made while the demo runs, by report number. */
   const changes = new Map();
-  let nextComment = 1000;
+  // Past the seeded and made reports' own comments (r.id * 10).
+  let nextComment = 100_000;
   const changeOf = (id) => changes.get(id) ?? changes.set(id, { comments: [] }).get(id);
 
   const person = (id) => ({ id, displayName: userById(id)?.name });

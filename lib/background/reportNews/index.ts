@@ -69,6 +69,7 @@ async function listReports(state: State, known: Map<string, ReportMemo>, signal:
       if (!isGoneIssue(e)) console.warn(`[background] "requests": report ${idOf(key)} not read: ${errorText(e)}`);
       else {
         await state.delete(key);
+        for (const mark of (await state.entries(`a:${idOf(key)}:`)).keys()) await state.delete(mark);
         known.delete(key);
       }
     }
@@ -115,10 +116,18 @@ interface Look {
   now: number;
   sent: AnswerMark[];
   closing: StateMark | undefined;
+  /** As the list says it: the read of one report doesn't carry who changed it. */
+  modifiedById: number | undefined;
+}
+
+/** Who closed it, for a report that was read on its own: only a list says. */
+async function closerOf(id: number): Promise<number | undefined> {
+  const closed = await overseerrIssuePage({ filter: "resolved", sort: "modified", take: LISTED });
+  return closed.find((i) => i.id === id)?.modifiedById;
 }
 
 /** What this look at a report is worth telling, and to whom. */
-async function messagesOf({ detail, memo, next, since, now, sent, closing }: Look, people: () => Promise<People>): Promise<Notification[]> {
+async function messagesOf({ detail, memo, next, since, now, sent, closing, modifiedById }: Look, people: () => Promise<People>): Promise<Notification[]> {
   const made = Date.parse(detail.createdAt ?? "");
   const isNew = !memo && made > since && now - made < NEW_FOR_MS;
   const fresh = detail.comments
@@ -135,14 +144,20 @@ async function messagesOf({ detail, memo, next, since, now, sent, closing }: Loo
     const mark = sent.find((m) => m.message === c.message);
     return mark ? mark.by !== reporter?.id : c.authorId !== detail.authorId;
   });
-  const ownClose = closing?.to === "resolved" ? closing.by === reporter?.id : detail.modifiedById !== undefined && detail.modifiedById === detail.authorId;
+  let ownClose = false;
+  if (closing?.to === "resolved") ownClose = closing.by === reporter?.id;
+  else if (closed && reporter) {
+    const closer = modifiedById ?? (await closerOf(detail.id));
+    ownClose = closer !== undefined && closer === detail.authorId;
+  }
   const told = Boolean(reporter) && (answers.length > 0 || (closed && !ownClose));
   const authors = new Set(everyone.maybe(detail.authorId));
   const deciders = announce ? everyone.all.filter((u) => atLeast(u.levels, "approvals", "write") && !authors.has(u.id)).map((u) => u.id) : [];
   if (!told && deciders.length === 0) return [];
 
   // A title Overseerr no longer has is still worth telling about.
-  const known = detail.tmdbId ? await overseerrIssueTitleCached(detail.tmdbId, detail.kind) : null;
+  // Overseerr answers 500 for a title TMDB can't resolve, every time.
+  const known = detail.tmdbId ? await overseerrIssueTitleCached(detail.tmdbId, detail.kind).catch(() => null) : null;
   const title = known?.title || (detail.kind === "series" ? "a series" : "a movie");
   const messages: Notification[] = [];
   if (deciders.length > 0) {
@@ -204,7 +219,7 @@ export async function reportNews(signal: AbortSignal): Promise<void> {
       // An answer whose closing is still on its way: told together, next run.
       const halfway = closing?.to === "resolved" && detail.status === ISSUE_OPEN && now - closing.at < PENDING_MS;
       if (halfway && memo && highest > (memo.top ?? 0)) continue;
-      const messages = since === undefined ? [] : await messagesOf({ detail, memo, next, since, now, sent, closing }, people);
+      const messages = since === undefined ? [] : await messagesOf({ detail, memo, next, since, now, sent, closing, modifiedById: issue.modifiedById }, people);
       if (messages.length > 0) await state.once(key, next, () => sendAll(messages));
       else await state.set(key, next);
       const happened = closing && memo && memo.status !== detail.status;
@@ -216,10 +231,10 @@ export async function reportNews(signal: AbortSignal): Promise<void> {
     }
   }
 
-  // Deleted, or not listed for a month: forgotten.
+  // Deleted, or not listed for a month: forgotten. Answer marks stay: a report can be listed for
+  // as long as it exists, and without its mark an answer sent with the key would look like its owner's.
   const listed = new Set(issues.map((i) => `r:${i.id}`));
   for (const [key, memo] of known) if (!listed.has(key) && now - memo.seen >= NEW_FOR_MS) await state.delete(key);
-  for (const [key, mark] of sentMarks) if (now - mark.at >= NEW_FOR_MS) await state.delete(key);
 
   if (top > ((await state.get<number>("comment")) ?? -1)) await state.set("comment", top);
   if (since === undefined) await state.set("init", now);

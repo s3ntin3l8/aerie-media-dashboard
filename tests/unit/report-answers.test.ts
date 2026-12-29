@@ -300,6 +300,18 @@ describe("the list", () => {
     expect(unread.finding).toBeUndefined();
   });
 
+  it("names no sound when a file of the season has no media information", async () => {
+    stub.add(7, 2, { problemSeason: 1, media: { id: 600, tmdbId: 1399, mediaType: "tv", tvdbId: 79201 } });
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("episodefile")) return new Response(JSON.stringify([{ seasonNumber: 1, mediaInfo: { audioLanguages: "ita" } }, { seasonNumber: 1 }]));
+      return stub.handle(url, init);
+    });
+    const [report] = (await inbox()).body.reports;
+    expect(report.facts?.audioLanguages).toEqual([]);
+    expect(report.finding).toBeUndefined();
+  });
+
   it("claims nothing without media information or when Radarr is away", async () => {
     stub.add(7, 2);
     stub.state.down.add("radarr");
@@ -380,6 +392,42 @@ describe("the messages", () => {
     stub.close(issue, 1);
     await later();
     expect(sent().map((m) => [m.to, m.title])).toEqual([[["admin", "helper"], "Account 9 reported a problem with The Matrix"]]);
+  });
+
+  it("knows the reporter closed an older report that only a resolved list still names", async () => {
+    const issue = stub.add(7, 2);
+    await started();
+    // Out of the newest page: the job reads it on its own.
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("filter=all")) return new Response(JSON.stringify({ results: [] }));
+      return stub.handle(url, init);
+    });
+    stub.close(issue, 2);
+    await later();
+    expect(notify).not.toHaveBeenCalled();
+  });
+
+  it("tells of a report whose title can't be resolved", async () => {
+    await started();
+    stub.state.titlesGone = true;
+    stub.add(7, 2);
+    await later();
+    expect(sent().map((m) => m.title)).toEqual(["Fran reported a problem with a movie"]);
+  });
+
+  it("keeps who answered for as long as the report is there, and drops it with the report", async () => {
+    const issue = stub.add(7, 2);
+    await started();
+    await answerReport(7, "Looking.", "open");
+    const marks = async () => (await db.select().from(schema.backgroundState)).filter((r) => r.key.startsWith("reports:a:7:"));
+    tick(40 * 24 * 60);
+    await run();
+    expect(await marks()).toHaveLength(1);
+    stub.state.issues = stub.state.issues.filter((i) => i !== issue);
+    // No longer listed: read on its own, found gone.
+    await later();
+    expect(await marks()).toHaveLength(0);
   });
 
   it("waits for the closing that is on its way, so one message tells both", async () => {
