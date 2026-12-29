@@ -38,6 +38,8 @@ export interface WaitingList {
   items: WaitingRequest[];
   /** false when the requests could not be read, so an empty list says nothing. */
   ok: boolean;
+  /** No Overseerr to ask. */
+  off?: boolean;
 }
 
 /** "About 24 GB" */
@@ -73,6 +75,7 @@ export function askedAgo(iso: string | undefined, now = Date.now()): string | nu
 
 export function inboxHeadline(data: WaitingList | null): string {
   if (!data) return "Waiting";
+  if (data.off) return "Requests aren’t set up.";
   if (!data.ok && data.items.length === 0) return "The requests can’t be read right now.";
   if (data.items.length === 0) return "Nobody is waiting.";
   return data.items.length === 1 ? "One request is waiting." : "Friends are waiting.";

@@ -113,7 +113,9 @@ describe("getWaiting", () => {
     vi.mocked(C.overseerrRequests).mockRejectedValue(new Error("x"));
     expect(await getWaiting(admin)).toEqual({ items: [], ok: false });
     vi.mocked(getServiceSecret).mockResolvedValue(null);
-    expect(await getWaiting(admin)).toEqual({ items: [], ok: true });
+    const off = await getWaiting(admin);
+    expect(off).toEqual({ items: [], ok: true, off: true });
+    expect(inboxHeadline(off)).toBe("Requests aren’t set up.");
   });
 });
 

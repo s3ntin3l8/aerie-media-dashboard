@@ -55,7 +55,7 @@ async function waitingRequest(r: MediaRequest): Promise<WaitingRequest> {
 }
 
 export async function getWaiting(user: AppUser): Promise<WaitingList> {
-  if ((await getServiceSecret("overseerr")) == null) return { items: [], ok: true };
+  if ((await getServiceSecret("overseerr")) == null) return { items: [], ok: true, off: true };
   const all = await overseerrRequests().catch(() => null);
   if (!all) return { items: [], ok: false };
   const pending = all.filter((r) => r.status === "pending");
