@@ -11,7 +11,8 @@ export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "i
 export interface DownloadItem {
   /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id. */
   key: string;
-  serviceId: "sonarr" | "radarr";
+  /** "s5" (Sonarr) and "s6" (Radarr) in the browser of someone who may not see that service. */
+  serviceId: "sonarr" | "radarr" | "s5" | "s6";
   /** Every queue record behind this item. */
   queueIds: number[];
   downloadId?: string;
