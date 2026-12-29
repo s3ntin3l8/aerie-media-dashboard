@@ -133,8 +133,8 @@ describe("the whole way", () => {
     ]);
     // Hal's account may not touch another's report in Overseerr: sent with the key, recorded as Hal's.
     expect(stub.state.writes.map((w) => [w.path, w.as])).toEqual([["issue", 2], [`issue/${report.id}/comment`, 1], [`issue/${report.id}/resolved`, 1]]);
-    expect(await log()).toContain(`Hal: answer report report ${report.id} true`);
-    expect(await log()).toContain(`Hal: close report report ${report.id} true`);
+    expect(await log()).toContain(`Hal: Answer report report ${report.id} true`);
+    expect(await log()).toContain(`Hal: Close report report ${report.id} true`);
 
     as("friend");
     const mine = await getMyReports(session.user as never);
@@ -219,7 +219,7 @@ describe("the actions", () => {
     expect(await closeReport(7, "Hi")).toEqual({ ok: false, message: "That didn’t work. Please try again." });
     as("admin");
     expect((await answerReport(7, "Hi", "open")).message).toContain("HTTP 500");
-    expect(await log()).toContain("Hal: answer report report 7 false");
+    expect(await log()).toContain("Hal: Answer report report 7 false");
   });
 
   it("works for a title that no longer exists", async () => {

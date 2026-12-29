@@ -119,7 +119,7 @@ describe("reportProblem", () => {
     expect(posts).toHaveLength(1);
     expect(posts[0].headers["X-API-User"]).toBe("7");
     expect(posts[0].body).toEqual({ issueType: 3, message: "There is a problem with the subtitles.", mediaId: 500, problemSeason: 0, problemEpisode: 0 });
-    expect(logged).toHaveBeenCalledWith(expect.objectContaining({ action: "report problem", serviceId: "overseerr", target: "The Matrix", ok: true }));
+    expect(logged).toHaveBeenCalledWith(expect.objectContaining({ action: "Report problem", serviceId: "overseerr", target: "The Matrix", ok: true }));
   });
 
   it("reports an episode of a series known only by its TVDB id", async () => {

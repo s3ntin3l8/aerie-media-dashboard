@@ -6,19 +6,22 @@ import { OFFLINE_SCRIPT_HASH } from "@/lib/offline/offlinePage";
 import { MAX_AGE_MS, STORE_KEY } from "@/lib/offline/store";
 
 const html = readFileSync("public/offline.html", "utf8");
-const script = html.match(/<script>([\s\S]*?)<\/script>/)![1];
+const page = new DOMParser().parseFromString(html, "text/html");
+const script = page.querySelector("script")!.textContent!;
+page.querySelector("script")!.remove();
 const text = () => document.body.textContent!.replace(/\s+/g, " ");
 const online = (value: boolean) => Object.defineProperty(navigator, "onLine", { configurable: true, value });
 
 const listeners: [string, EventListenerOrEventListenerObject][] = [];
-function open() {
-  document.body.innerHTML = html.match(/<body>([\s\S]*?)<script>/)![1];
+/** `location` is handed in: jsdom's own can't be replaced in every Node version. */
+function open(location: Partial<Location> = window.location) {
+  document.body.innerHTML = page.body.innerHTML;
   const add = window.addEventListener.bind(window);
   const spy = vi.spyOn(window, "addEventListener").mockImplementation((type, fn) => {
     listeners.push([type, fn!]);
     add(type, fn!);
   });
-  new Function(script)();
+  new Function("location", script)(location);
   spy.mockRestore();
 }
 const keep = (age = 0) =>
@@ -84,10 +87,9 @@ describe("public/offline.html", () => {
   it("tells a missing network from an Aerie that doesn't answer, and reloads once it does", async () => {
     const replace = vi.fn();
     const reload = vi.fn();
-    vi.stubGlobal("location", { pathname: "/requests", replace, reload });
     const fetch = vi.fn().mockResolvedValue({ ok: false });
     vi.stubGlobal("fetch", fetch);
-    open();
+    open({ pathname: "/requests", replace, reload });
     await vi.advanceTimersByTimeAsync(10_000);
     expect(fetch).not.toHaveBeenCalled();
     online(true);

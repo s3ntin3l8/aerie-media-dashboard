@@ -124,7 +124,7 @@ export async function reportProblem(input: ReportInput): Promise<ReportResult> {
         return { ok: false, message: ALREADY, report };
       }
       const where = episodeText({ season, episode });
-      await runOperation({ action: "report problem", serviceId: "overseerr", target: [title.title, where].filter(Boolean).join(", "), section: "requests" }, () =>
+      await runOperation({ action: "Report problem", serviceId: "overseerr", target: [title.title, where].filter(Boolean).join(", "), section: "requests" }, () =>
         overseerrCreateIssue({ userId: accountId, mediaId: title.mediaId, type: problem.issueType, message: note || problem.message, season, episode }),
       );
       bustCache("overseerr:issues");

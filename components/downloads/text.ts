@@ -32,7 +32,7 @@ const PLAIN: [RegExp, string][] = [
 
 export function plainProblem({ problem, serviceId }: Pick<DownloadItem, "problem" | "serviceId">): string {
   const text = PLAIN.find(([pattern]) => pattern.test(problem ?? ""))?.[1] ?? "Something went wrong with this download.";
-  return text.replace("%", isMovie(serviceId) ? "movie" : "episode");
+  return text.replaceAll("%", isMovie(serviceId) ? "movie" : "episode");
 }
 
 export function timeLeft(sec: number): string {

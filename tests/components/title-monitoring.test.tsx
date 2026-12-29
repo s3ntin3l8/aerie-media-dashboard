@@ -247,7 +247,7 @@ describe("Search automatically", () => {
     await open("series");
     fireEvent.click(screen.getByRole("button", { name: "Search automatically for episode 3" }));
     await tick();
-    fireEvent.click(screen.getByRole("button", { name: /^expand_less Season 2|Season 2/ }));
+    fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     await tick();
     expect(screen.getByRole("button", { name: "Searching for episode 3" })).toBeTruthy();

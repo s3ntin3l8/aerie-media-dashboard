@@ -114,7 +114,7 @@ async function send({ user, issue, account }: Step, message: string): Promise<vo
   const key = answerKey(issue.id, at);
   await marks().set(key, { by: user.id, message, at });
   try {
-    await runOperation({ action: "answer report", serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
+    await runOperation({ action: "Answer report", serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
       overseerrCommentIssue(issue.id, message, account),
     );
   } catch (e) {
@@ -128,7 +128,7 @@ async function send({ user, issue, account }: Step, message: string): Promise<vo
 async function setState({ user, issue, account }: Step, to: ShownState): Promise<void> {
   await marks().set(stateKey(issue.id), { by: user.id, to, at: Date.now() });
   try {
-    const action = to === "resolved" ? "close report" : "reopen report";
+    const action = to === "resolved" ? "Close report" : "Reopen report";
     await runOperation({ action, serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
       overseerrSetIssueState(issue.id, to, account),
     );
