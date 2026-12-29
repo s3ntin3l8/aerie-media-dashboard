@@ -107,7 +107,8 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
 - `app/login/` — `page.tsx` resolves the auth **mode** server-side (`oidc` | `credentials` |
   `setup`, the last when no local admin exists yet) and renders `components/views/Login.tsx`.
   `actions.ts` has `signInWithPassword` and `createInitialAdmin` (the latter guarded: only when
-  `!authConfigured` and no admin exists). Registry helpers: `getUserByEmail`, `localAdminExists`,
+  `!authConfigured` and no admin exists), plus `signInToDemo`, the one-click sign-in of a demo branch preview
+  (preview-only, gated by `lib/auth/demoPreview.ts`). Registry helpers: `getUserByEmail`, `localAdminExists`,
   `createLocalAdmin`.
 - `proxy.ts` — route protection (Next.js proxy, formerly middleware; runs on Node.js). Auth is **always** required: redirects
   unauthenticated requests to `/login` (except `/login` + `/api/auth`) and blocks non-admins from

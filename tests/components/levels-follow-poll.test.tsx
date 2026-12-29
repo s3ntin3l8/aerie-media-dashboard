@@ -91,6 +91,16 @@ describe("section levels in an open browser", () => {
     expect(access()).toBe("user none/none");
   });
 
+  it("doesn't resume a preview when the admin role comes back", async () => {
+    render(tree(person("admin", ADMIN_LEVELS)));
+    fireEvent.click(screen.getByText("preview"));
+    answer = { role: "user", levels: DEFAULT_SECTION_LEVELS.guests };
+    await poll();
+    answer = { role: "admin", levels: ADMIN_LEVELS };
+    await poll();
+    expect(access()).toBe("admin write/write");
+  });
+
   it("keeps the services the server sent for a demoted admin's own groups", async () => {
     // The server already filtered this list, and qbittorrent is not visible to friends by default.
     services = [{ id: "qbittorrent", name: "qBittorrent", cat: "automation", active: true } as unknown as Service];

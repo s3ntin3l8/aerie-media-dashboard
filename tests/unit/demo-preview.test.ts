@@ -1,19 +1,19 @@
 // The demo's branch preview: its port, the friend account, and that the relaxed origin checks
 // exist in that dev server only.
-import { mkdtempSync, readFileSync, rmSync } from "node:fs";
+import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { createClient } from "@libsql/client";
 import { drizzle } from "drizzle-orm/libsql";
 import { migrate } from "drizzle-orm/libsql/migrator";
 import { PHASE_DEVELOPMENT_SERVER, PHASE_PRODUCTION_BUILD, PHASE_PRODUCTION_SERVER } from "next/constants";
-import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from "vitest";
 import { verifyPassword } from "@/lib/auth/password";
 import * as schema from "@/lib/db/schema";
 import { seed } from "@/lib/db/seed";
 import config from "@/next.config";
 import { createDemoFriend, demoPasswordHash } from "../../scripts/demo/friend.mjs";
-import { preparePreviewDist, previewDistDir, previewPort, previewTsconfig } from "../../scripts/demo/preview.mjs";
+import { keepNextEnv, preparePreviewDist, previewDistDir, previewPort, previewTsconfig } from "../../scripts/demo/preview.mjs";
 
 let dir: string;
 beforeAll(() => {
@@ -35,6 +35,30 @@ describe("preview build directory", () => {
     expect(previewDistDir("4001")).not.toBe(previewDistDir("4000"));
     expect(JSON.parse(readFileSync(files[1], "utf8"))).toEqual({ extends: "../tsconfig.json" });
   });
+});
+
+describe("next-env.d.ts after a preview", () => {
+  const file = () => path.join(dir, "next-env.d.ts");
+  const pointing = (at: string) => `import "./${at}/dev/types/routes.d.ts";\n`;
+  afterEach(() => rmSync(file(), { force: true }));
+
+  const after = (before: string | undefined, written: string) => {
+    if (before !== undefined) writeFileSync(file(), before);
+    const restore = keepNextEnv(dir, "400");
+    writeFileSync(file(), written);
+    restore();
+    return existsSync(file()) ? readFileSync(file(), "utf8") : undefined;
+  };
+
+  it("is put back as it was", () => expect(after(pointing(".next"), pointing(".next/demo-400"))).toBe(pointing(".next")));
+
+  it("is removed when there was none", () => expect(after(undefined, pointing(".next/demo-400"))).toBeUndefined());
+
+  it("is removed rather than pointed back at another preview's directory", () =>
+    expect(after(pointing(".next/demo-401"), pointing(".next/demo-400"))).toBeUndefined());
+
+  it("is left alone once another server has rewritten it", () =>
+    expect(after(pointing(".next"), pointing(".next/demo-4000"))).toBe(pointing(".next/demo-4000")));
 });
 
 describe("demo friend", () => {
