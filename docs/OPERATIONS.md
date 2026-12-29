@@ -11,6 +11,12 @@ Traefik (reverse proxy + TLS + forward-auth)
        └─ env: AUTH_SECRET, ENCRYPTION_KEY, OIDC_*, …
 ```
 
+### Run one Aerie container
+
+A deployment must run a **single** Aerie container (one process) per database: no replicas, no second instance on the same `data/`. Besides SQLite being a single file, the server runs a background check every 60 seconds (`lib/background/`) that sends notifications about services, disks and announcements. It remembers in the database what it has sent, but two processes checking at once would each send it.
+
+The check needs no setup and no open browser. It is off when `AERIE_PUSH_OFF=1`. The first run after an upgrade only records the current state, so nothing already down or full is announced.
+
 ---
 
 ## Environment variables

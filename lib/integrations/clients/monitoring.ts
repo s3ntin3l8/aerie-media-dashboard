@@ -111,7 +111,8 @@ async function prometheusFilesystems(diskFilter: string): Promise<{ mount: strin
   return out.sort((a, b) => b.totalBytes - a.totalBytes).slice(0, 8);
 }
 
-export async function prometheusMetrics(): Promise<NodeMetrics> {
+/** The configured node, and the block-device filesystems of it. */
+async function prometheusScope() {
   // null (no DB row) → use env fallback. "" (sentinel) → all nodes. "x" → filter to "x".
   const stored = await getDeploymentSetting("prometheusInstance");
   const inst = stored === null ? (env.prometheusInstance ?? null) : (stored || null);
@@ -122,6 +123,16 @@ export async function prometheusMetrics(): Promise<NodeMetrics> {
   // Exclude fuse aggregate mounts (shfs = Unraid array, fuse.* = mergerfs / sshfs / etc.)
   // so the query only sums underlying block-device filesystems and avoids double-counting.
   const diskFilter = `{fstype!~"tmpfs|overlay|squashfs|ramfs|shfs|fuse.*"${iq}}`;
+  return { inst, iq, isq, diskFilter };
+}
+
+/** Only the filesystems, for the background check. Throws when Prometheus can't be read. */
+export async function prometheusDisks() {
+  return prometheusFilesystems((await prometheusScope()).diskFilter);
+}
+
+export async function prometheusMetrics(): Promise<NodeMetrics> {
+  const { inst, iq, isq, diskFilter } = await prometheusScope();
 
   const safe = async <T>(fn: () => Promise<T>, fallback: T): Promise<T> => {
     try { return await fn(); } catch { return fallback; }

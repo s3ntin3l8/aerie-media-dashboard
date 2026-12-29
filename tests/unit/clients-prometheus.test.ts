@@ -7,6 +7,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { fetchJson } from "@/lib/integrations/http";
 import { getServiceCredentials, getDeploymentSetting } from "@/lib/integrations/registry";
+import { prometheusDisks } from "@/lib/integrations/clients/monitoring";
 import { clearCache, prometheusQuery, prometheusQueryAll, prometheusRange, prometheusInstances, prometheusMetrics } from "@/lib/integrations/clients";
 
 const mockJson = vi.mocked(fetchJson);
@@ -79,5 +80,15 @@ describe("prometheusMetrics", () => {
     expect(m.swapUsedBytes).toBe(0); // total(7) - free(7)
     expect(m.filesystems.map((f) => f.mount)).toEqual(["/", "/data"]);
     expect(m.filesystems[0]).toEqual({ mount: "/", usedBytes: 60, totalBytes: 100 });
+  });
+});
+
+describe("prometheusDisks", () => {
+  it("reads only the filesystems", async () => {
+    mockJson.mockImplementation(async (url: string) =>
+      ({ data: { result: [{ metric: { mountpoint: "/data" }, value: [0, url.includes("avail") ? "10" : "100"] }] } }) as never,
+    );
+    expect(await prometheusDisks()).toEqual([{ mount: "/data", usedBytes: 90, totalBytes: 100 }]);
+    expect(mockJson).toHaveBeenCalledTimes(2);
   });
 });

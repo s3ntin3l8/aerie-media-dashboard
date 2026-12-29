@@ -229,6 +229,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   `setVisibility`, `upsertService`, `deleteService` — all `requireAdmin()`-guarded, call
   `revalidatePath`) and `app/(portal)/actions.ts` (`signOutAction`). After a mutation, call
   `useRefresh()` client-side to pull a fresh snapshot.
+- Background check: `instrumentation.ts` starts `lib/background/` (every 60 s, one process only). A job is
+  `{name, run(signal)}`, listed in `lib/background/jobs.ts`, keeps what it reported in `jobState(name, signal)` and
+  sends through its `once()` (record first, then send).
 - Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
   levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
   opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.

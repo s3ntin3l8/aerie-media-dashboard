@@ -7,7 +7,7 @@
 // push service (not proof that anyone saw it), `removed` no longer exist,
 // `failed` could not be reached and `skipped` were not tried because this
 // instance sends nothing (the demo). All zero: nobody was due the message.
-// Throws when people or devices can't be read, or `url` is not a path
+// Throws only before anything was sent: when people or devices can't be read, or `url` is not a path
 // inside Aerie.
 // ============================================================
 import "server-only";
@@ -16,6 +16,7 @@ import { storedViewers } from "@/lib/auth/storedViewer";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { db, schema } from "@/lib/db/client";
 import { env } from "@/lib/env";
+import { logText } from "@/lib/logText";
 import { mayGetKind, type NotificationKind } from "@/lib/notifications/kinds";
 import { isAppPath } from "@/lib/notifications/path";
 import { sendPush, type PushOutcome, type PushPayload } from "@/lib/notifications/push";
@@ -51,6 +52,7 @@ async function deliver(rows: Row[], message: PushPayload): Promise<NotifyResult>
   if (env.pushOff) return { ...result, skipped: rows.length };
   const vapid = await vapidKeys();
   const payload = { ...message, title: clip(message.title, 120), body: clip(message.body, 500) };
+  // Never throws: once a message is out, a caller must not take the call for one that sent nothing.
   const record = async (row: Row, outcome: PushOutcome) => {
     // Matched on the endpoint too: the device may have been saved anew meanwhile.
     const same = and(eq(table.id, row.id), eq(table.endpoint, row.endpoint));
@@ -64,7 +66,12 @@ async function deliver(rows: Row[], message: PushPayload): Promise<NotifyResult>
     else result.failed++;
   };
   for (let i = 0; i < rows.length; i += AT_ONCE) {
-    await Promise.all(rows.slice(i, i + AT_ONCE).map(async (row) => record(row, await sendPush(row, payload, vapid))));
+    await Promise.all(
+      rows.slice(i, i + AT_ONCE).map(async (row) => {
+        const outcome = await sendPush(row, payload, vapid);
+        await record(row, outcome).catch((e) => console.warn(`[notifications] device not updated: ${logText(e)}`));
+      }),
+    );
   }
   return result;
 }
