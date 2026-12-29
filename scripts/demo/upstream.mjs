@@ -13,8 +13,9 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 import { createRequesting } from "./requesting.mjs";
+import { createLibrary } from "./library.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -51,6 +52,9 @@ function mediaStatusOf(tmdbId) {
   const r = REQUESTS.find((x) => x.tmdbId === tmdbId);
   return r ? r.mediaStatus : 5;
 }
+
+/** One title's records in Radarr, Sonarr and Overseerr. */
+const library = createLibrary(mediaStatusOf);
 
 const EPISODE_NAMES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter Rules", "Paper Boats", "The Long Way Round", "Lamp Oil", "Second Shift"];
 
@@ -354,7 +358,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       overview: t.overview,
       mediaInfo: { status: mediaStatusOf(t.tmdbId) },
     };
-    return requesting.title(answer, t.type, t.tmdbId);
+    return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
   }
   const movies = CATALOG.filter((t) => t.type === "movie");
   const shows = CATALOG.filter((t) => t.type === "tv");
@@ -463,7 +467,7 @@ function arrQueue(svc, q, ctx) {
         ...record,
         seasonNumber: r.season,
         episode: { seasonNumber: r.season, episodeNumber: r.episode },
-        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: t.tmdbId + 70_000, images: cover(t.tmdbId) },
+        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: tvdbIdOf(t.tmdbId), images: cover(t.tmdbId) },
       };
     }),
   };
@@ -564,6 +568,8 @@ function arrHistory(svc, now) {
 
 function arr(svc, parts, q, ctx) {
   const path = parts.join("/");
+  const single = library.arr(svc, path, q, ctx.now);
+  if (single !== undefined) return single;
   switch (path) {
     case "api/v3/queue":
       return arrQueue(svc, q, ctx);
