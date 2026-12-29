@@ -7,6 +7,7 @@
 // ============================================================
 import "server-only";
 import { withEpisodeCounts } from "@/lib/data/episodes";
+import { findHealth } from "@/lib/data/gatusMatch";
 import { withStreamOwners } from "@/lib/data/streamOwners";
 import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
@@ -64,7 +65,6 @@ import {
   qbittorrentQueue,
   qbittorrentStats,
   detectVersion,
-  type ServiceHealth,
   type NodeMetrics,
   type WizarrStats,
   type ProwlarrStats,
@@ -455,9 +455,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   // fabricate an "up / 100%" reading for an unmonitored service.
   const healthFor = (id: string, name: string, monitoringKey: string | null): Pick<Service, "status" | "ms" | "uptime" | "uptime24h" | "beats" | "lastIncidentAt" | "msHistory"> => {
     if (health) {
-      const h: ServiceHealth | undefined = monitoringKey
-        ? health.find((x) => x.key === monitoringKey)
-        : health.find((x) => x.key === id || x.name.toLowerCase() === name.toLowerCase());
+      const h = findHealth(health, { id, name, monitoringKey });
       if (h) return { status: h.status, ms: h.ms, uptime: h.uptime, uptime24h: h.uptime24h, beats: padBeats(h.beats), lastIncidentAt: h.lastIncidentAt, msHistory: h.msHistory };
     }
     return { status: "unknown", ms: 0, uptime: 0, beats: new Array(30).fill(-1), msHistory: [] };

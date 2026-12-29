@@ -600,14 +600,15 @@ function nzbget(method, ctx) {
 
 const gatusGroup = (name) => (["Gatus", "Prometheus", "Tautulli"].includes(name) ? "monitoring" : "media");
 const gatusKey = (name) => `${gatusGroup(name)}_${name.toLowerCase()}`;
-/** One service blips (a failed check ~3h ago); the rest are clean. */
+/** One service blips (a failed check ~3h ago) and one is down (its last checks failed); the rest are clean. */
 const BLIP = { NZBGet: 38 };
+const DOWN = { qBittorrent: 5 };
 
 function gatusStatuses(now) {
   return GATUS_NAMES.map((name, n) => {
     const rand = rng(900 + n);
     const results = Array.from({ length: 50 }, (_, i) => {
-      const fail = BLIP[name] === i;
+      const fail = BLIP[name] === i || i >= 50 - (DOWN[name] ?? 0);
       return {
         status: fail ? 503 : 200,
         success: !fail,
@@ -622,7 +623,10 @@ function gatusStatuses(now) {
 function gatusUptime(parts) {
   const m = /^api\/v1\/endpoints\/(.+)\/uptimes\/(24h|30d)$/.exec(parts.join("/"));
   if (!m) return undefined;
-  const blip = Object.keys(BLIP).some((name) => gatusKey(name) === decodeURIComponent(m[1]));
+  const is = (names) => Object.keys(names).some((name) => gatusKey(name) === decodeURIComponent(m[1]));
+  const blip = is(BLIP);
+  // Down for 25 minutes: that share of a day, and of 30 days.
+  if (is(DOWN)) return String(m[2] === "24h" ? 0.9826 : 0.999);
   const ratio = m[2] === "24h" ? (blip ? 0.9965 : 1) : blip ? 0.9981 : 0.9996;
   return String(ratio);
 }

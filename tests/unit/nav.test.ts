@@ -47,6 +47,15 @@ describe("canOpen", () => {
   });
 });
 
+describe("the plain status page", () => {
+  it("needs only system read, unlike the services page above it", () => {
+    const reader = { ...NO_LEVELS, system: "read" as const };
+    expect(canOpen("/status/simple", reader)).toBe(true);
+    expect(canOpen("/status", reader)).toBe(false);
+    expect(canOpen("/status/simple", NO_LEVELS)).toBe(false);
+  });
+});
+
 describe("active section", () => {
   const item = (id: string) => NAV_ITEMS.find((i) => i.id === id)!;
 
