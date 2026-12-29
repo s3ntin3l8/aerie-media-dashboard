@@ -65,6 +65,14 @@ export async function bazarrEpisodes(seriesId: number, timeoutMs = READ_TIMEOUT_
   return answer.data.filter((e) => e.sonarrSeriesId === seriesId);
 }
 
+/** One episode, so that waiting for a search doesn't read the whole series again and again. */
+export async function bazarrEpisode(seriesId: number, episodeId: number, timeoutMs = READ_TIMEOUT_MS): Promise<BazarrEpisode | undefined> {
+  const api = await request(timeoutMs);
+  const answer = await api.get<{ data?: BazarrEpisode[] }>(`/api/episodes?seriesid%5B%5D=${seriesId}&episodeid%5B%5D=${episodeId}`);
+  if (!Array.isArray(answer?.data)) throw new IntegrationError("bazarr", "unexpected answer");
+  return answer.data.find((e) => e.sonarrSeriesId === seriesId && e.sonarrEpisodeId === episodeId);
+}
+
 /** Ask for one subtitle. `timeoutMs` is how long an older Bazarr may take to search. */
 export async function bazarrDownloadSubtitle(
   target: BazarrTarget,
@@ -83,13 +91,18 @@ export async function bazarrDownloadSubtitle(
   await api.patch(`/api/${"radarrId" in target ? "movies" : "episodes"}/subtitles?${q}`);
 }
 
-/** The names of the jobs waiting or running; null when this Bazarr has no job list. */
-export async function bazarrOpenJobs(timeoutMs = READ_TIMEOUT_MS): Promise<string[] | null> {
+export interface BazarrJob {
+  id: number;
+  name: string;
+}
+
+/** The jobs waiting or running; null when this Bazarr has no job list. */
+export async function bazarrOpenJobs(timeoutMs = READ_TIMEOUT_MS): Promise<BazarrJob[] | null> {
   const api = await request(timeoutMs);
   const res = await api.raw("/api/system/jobs");
   if (res.status === 404) return null;
   if (!res.ok) throw new IntegrationError("bazarr", `HTTP ${res.status} for the job list`, res.status);
-  let body: { data?: { job_name?: string; status?: string }[] };
+  let body: { data?: { job_id?: number; job_name?: string; status?: string }[] };
   try {
     body = await res.json();
   } catch {
@@ -97,5 +110,7 @@ export async function bazarrOpenJobs(timeoutMs = READ_TIMEOUT_MS): Promise<strin
     return null;
   }
   if (!Array.isArray(body?.data)) return null;
-  return body.data.filter((j) => j.status === "pending" || j.status === "running").map((j) => j.job_name ?? "");
+  return body.data
+    .filter((j) => j.status === "pending" || j.status === "running")
+    .map((j) => ({ id: j.job_id ?? 0, name: j.job_name ?? "" }));
 }

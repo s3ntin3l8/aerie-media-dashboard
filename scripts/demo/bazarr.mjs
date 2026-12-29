@@ -55,12 +55,17 @@ export function createBazarr() {
       }
       if (path === "api/episodes") {
         const t = titleById(q.get("seriesid[]"));
-        return ok({ data: t?.type === "tv" ? episodes(t.tmdbId) : [] });
+        const one = Number(q.get("episodeid[]"));
+        const all = t?.type === "tv" ? episodes(t.tmdbId) : [];
+        return ok({ data: one ? all.filter((e) => e.sonarrEpisodeId === one) : all });
       }
       if (path === "api/system/jobs") return ok({ data: [] });
       if (path === "api/system/status") return ok({ data: { bazarr_version: "1.5.6" } });
       if (path === "api/episodes/wanted") return ok({ data: [], total: 14 });
-      if (path === "api/movies/wanted") return ok({ data: [], total: 3 });
+      if (path === "api/movies/wanted") {
+        const found = [...fetched].filter((key) => key.startsWith("movie:")).length;
+        return ok({ data: [], total: Math.max(0, 3 - found) });
+      }
       return undefined;
     },
   };

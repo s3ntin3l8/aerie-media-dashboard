@@ -8,11 +8,14 @@ import "server-only";
 import { bustCache } from "@/lib/integrations/clients/cache";
 import {
   bazarrDownloadSubtitle,
+  bazarrEpisode,
+  bazarrMovie,
   bazarrOpenJobs,
+  type BazarrTarget,
 } from "@/lib/integrations/clients/bazarrSubtitles";
 import { IntegrationError } from "@/lib/integrations/http";
 import { bustTitle } from "@/lib/media/title";
-import { readSubtitles, type Missing, type FoundItem } from "@/lib/media/subtitles";
+import { missingOf, type Missing, type FoundItem } from "@/lib/media/subtitles";
 import type { SubtitleRequest, SubtitleSearch } from "@/lib/media/subtitleTypes";
 import type { TitleKind } from "@/lib/media/titleTypes";
 
@@ -73,18 +76,30 @@ export function clearSearches(): void {
 const sleep = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
 
 /** Read again: is the language no longer missing? Undefined when Bazarr couldn't say. */
-async function arrived(r: SubtitleRequest): Promise<boolean | undefined> {
-  const read = await readSubtitles(r.kind, r.id, r.season);
-  if (read.state !== "ok") return undefined;
-  const item = read.items.find((i) => i.episode === r.episode);
-  return item ? !item.missing.some((m) => m.key === r.language) : undefined;
+async function arrived(target: BazarrTarget, language: string): Promise<boolean | undefined> {
+  try {
+    const record =
+      "radarrId" in target ? await bazarrMovie(target.radarrId) : await bazarrEpisode(target.seriesId, target.episodeId);
+    return record ? !missingOf(record.missing_subtitles).some((m) => m.key === language) : undefined;
+  } catch (e) {
+    console.warn(`[subtitles] bazarr: ${e instanceof Error ? e.message : String(e)}`);
+    return undefined;
+  }
 }
 
-/** Is our search among Bazarr's open jobs? A job is named "Searching subtitles", then "Searching DE:HI for …". */
-async function searching(language: Missing): Promise<boolean> {
-  const jobs = await bazarrOpenJobs();
+/**
+ * The ids of Bazarr's open search jobs for this language; a job is named "Searching subtitles"
+ * while it waits, then "Searching DE:HI for …". Empty without a job list, undefined when it
+ * couldn't be read.
+ */
+async function searchJobs(language: Missing): Promise<number[] | undefined> {
   const code = `${language.code2}${language.hi ? ":hi" : language.forced ? ":forced" : ""}`.toUpperCase();
-  return jobs?.some((name) => name === "Searching subtitles" || name.startsWith(`Searching ${code} for `)) ?? false;
+  try {
+    const jobs = (await bazarrOpenJobs()) ?? [];
+    return jobs.filter((j) => j.name === "Searching subtitles" || j.name.startsWith(`Searching ${code} for `)).map((j) => j.id);
+  } catch {
+    return undefined;
+  }
 }
 
 /**
@@ -96,6 +111,10 @@ export async function runSearch(
   item: FoundItem,
   language: Missing,
 ): Promise<"found" | "none" | "still"> {
+  // Jobs that were there before are someone else's search.
+  const before = new Set(await searchJobs(language));
+  // Ours: what is new at the first look afterwards.
+  let ours: Set<number> | undefined;
   const deadline = Date.now() + SEARCH_LIMIT_MS;
   let timedOut = false;
   try {
@@ -108,8 +127,10 @@ export async function runSearch(
 
   for (;;) {
     // The jobs first: once ours is gone, the record read after it is current.
-    const open = await searching(language).catch(() => undefined);
-    const here = await arrived(r);
+    const jobs = await searchJobs(language);
+    if (jobs && !ours) ours = new Set(jobs.filter((id) => !before.has(id)));
+    const open = jobs?.some((id) => ours?.has(id));
+    const here = await arrived(item.target, r.language);
     if (here) {
       bustTitle(r.kind, r.id);
       bustCache("bazarr:wanted");

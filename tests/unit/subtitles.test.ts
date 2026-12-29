@@ -185,6 +185,13 @@ describe("getting one", () => {
     expect((await rows())[0].target).toBe("Harbour S1E2: German (hearing impaired)");
   });
 
+  it("reads only the one episode again while it waits", async () => {
+    await getSubtitles(EPISODE);
+    await finish();
+    const reads = fetchMock.mock.calls.map(([u]) => new URL(u)).filter((u) => u.pathname === "/api/episodes");
+    expect(reads.at(-1)!.searchParams.get("episodeid[]")).toBe("32");
+  });
+
   it("claims nothing from a 204 alone", async () => {
     patch = nothing;
     await getSubtitles(MOVIE);
@@ -195,12 +202,18 @@ describe("getting one", () => {
 
   it("waits for the queued job of a newer Bazarr before it says anything", async () => {
     patch = nothing;
-    let open = [{ job_name: "Searching DE for Night Tram", status: "running" }];
+    // Ours is queued by the PATCH; someone else's search was already waiting and stays.
+    const other = { job_id: 1, job_name: "Searching subtitles", status: "pending" };
+    let open = [other];
+    patch = () => {
+      open = [other, { job_id: 2, job_name: "Searching DE for Night Tram", status: "running" }];
+      return nothing();
+    };
     jobs = () => Response.json({ data: open });
     await getSubtitles(MOVIE);
     await vi.advanceTimersByTimeAsync(5_000);
     expect(await states()).toEqual(["searching"]);
-    open = [{ job_name: "Searched DE for Night Tram", status: "completed" }];
+    open = [other, { job_id: 2, job_name: "Searched DE for Night Tram", status: "completed" }];
     await vi.advanceTimersByTimeAsync(3_000);
     expect(await states()).toEqual(["none"]);
   });

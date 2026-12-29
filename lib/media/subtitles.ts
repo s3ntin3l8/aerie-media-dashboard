@@ -44,7 +44,7 @@ function nameOf(l: BazarrLanguage): string | undefined {
   return on(l.hi) ? `${name} (hearing impaired)` : on(l.forced) ? `${name} (forced)` : name;
 }
 
-function missingOf(list: BazarrLanguage[] | undefined): Missing[] {
+export function missingOf(list: BazarrLanguage[] | undefined): Missing[] {
   const found = (list ?? []).flatMap((l) => {
     const name = nameOf(l);
     if (!name || !l.code2) return [];
