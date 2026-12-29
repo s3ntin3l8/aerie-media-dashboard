@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useRefresh: () => refresh }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest, deleteRequest: vi.fn() }));
+vi.mock("@/app/(portal)/requests/report-answer-actions", () => ({ answerReport: vi.fn(), closeReport: vi.fn(), reopenReport: vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 
 import { InboxView } from "@/components/views/requests/InboxView";
@@ -33,7 +34,8 @@ beforeEach(() => {
   fail = false;
   vi.clearAllMocks();
   reviewRequest.mockResolvedValue({ ok: true, message: "Request approved" });
-  vi.stubGlobal("fetch", fetchMock);
+  // The problem reports are read beside it and counted by their own tests.
+  vi.stubGlobal("fetch", (url: string) => (url.startsWith("/api/issues/") ? Promise.resolve(new Response(JSON.stringify({ reports: [], ok: true }))) : fetchMock()));
   window.history.replaceState(null, "", "/requests");
 });
 afterEach(() => {

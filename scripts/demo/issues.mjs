@@ -1,6 +1,7 @@
 /**
  * The demo's problem reports, as Overseerr keeps them: a few old ones by the admin and the friend,
- * and any made while the demo runs (in memory). Titles and people come from ./catalog.mjs.
+ * and any made while the demo runs (in memory), with their answers and state. Titles and people
+ * come from ./catalog.mjs.
  */
 import { ADMIN, FRIEND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 
@@ -31,29 +32,57 @@ export function createIssues() {
   /** Reports made while the demo runs, newest first. */
   const made = [];
   let nextId = 100;
+  /** Answers and state changes made while the demo runs, by report number. */
+  const changes = new Map();
+  let nextComment = 1000;
+  const changeOf = (id) => changes.get(id) ?? changes.set(id, { comments: [] }).get(id);
 
   const person = (id) => ({ id, displayName: userById(id)?.name });
   const answer = (r, now, comments) => {
     const t = titleById(r.tmdbId);
     const at = new Date(now - r.ageHours * HOUR).toISOString();
+    const change = changes.get(r.id);
     return {
       id: r.id,
       issueType: r.issueType,
-      status: r.status,
+      status: change?.status ?? r.status,
       problemSeason: r.season,
       problemEpisode: r.episode,
       createdAt: at,
-      updatedAt: at,
+      updatedAt: change?.at ?? at,
       createdBy: person(r.userId),
       media: { id: mediaIdOf(r.tmdbId), tmdbId: r.tmdbId, mediaType: t.type, ...(t.type === "tv" ? { tvdbId: tvdbIdOf(t.tmdbId) } : {}) },
-      ...(comments ? { comments: r.comments.map(([userId, message], i) => ({ id: r.id * 10 + i, message, user: person(userId), createdAt: at })) } : {}),
+      ...(change?.by ? { modifiedBy: person(change.by) } : {}),
+      ...(comments
+        ? {
+            comments: [
+              ...r.comments.map(([userId, message], i) => ({ id: r.id * 10 + i, message, user: person(userId), createdAt: at })),
+              ...(change?.comments ?? []),
+            ],
+          }
+        : {}),
     };
   };
 
   return {
-    /** GET issue, GET issue/{id} and POST issue; undefined for anything else. */
+    /** The reads of reports, POST issue, and answering, closing and opening one; else undefined. */
     async handle(req, path, q, asUser, now) {
       const all = () => [...made, ...SEEDED];
+      const change = /^issue\/(\d+)\/(comment|resolved|open)$/.exec(path);
+      if (change && req.method === "POST") {
+        const report = all().find((r) => r.id === Number(change[1]));
+        if (!report) return undefined;
+        const userId = Number(asUser) || ADMIN.id;
+        const at = new Date(now).toISOString();
+        if (change[2] === "comment") {
+          let raw = "";
+          for await (const chunk of req) raw += chunk;
+          changeOf(report.id).comments.push({ id: nextComment++, message: JSON.parse(raw || "{}").message, user: person(userId), createdAt: at });
+        } else {
+          Object.assign(changeOf(report.id), { status: change[2] === "open" ? 1 : 2, by: userId, at });
+        }
+        return answer(report, now, true);
+      }
       if (path === "issue" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
@@ -76,7 +105,8 @@ export function createIssues() {
       if (path === "issue") {
         const filter = q.get("filter");
         const by = q.get("createdBy");
-        const found = all().filter((r) => (filter === "open" ? r.status === 1 : filter === "resolved" ? r.status === 2 : true) && (!by || r.userId === Number(by)));
+        const statusOf = (r) => changes.get(r.id)?.status ?? r.status;
+        const found = all().filter((r) => (filter === "open" ? statusOf(r) === 1 : filter === "resolved" ? statusOf(r) === 2 : true) && (!by || r.userId === Number(by)));
         const skip = Number(q.get("skip") ?? 0);
         const take = Number(q.get("take") ?? 10);
         return { pageInfo: { results: found.length }, results: found.slice(skip, skip + take).map((r) => answer(r, now, false)) };

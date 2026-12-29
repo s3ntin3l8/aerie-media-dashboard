@@ -45,7 +45,7 @@ describe("demo title records", () => {
   it("has a movie with a file", async () => {
     const title = await getMovieTitle(9101);
     expect(title).toMatchObject({
-      library: { state: "available", qualityProfile: "Ultra-HD", file: { dynamicRange: "Dolby Vision", audioLanguages: ["English", "German"] } },
+      library: { state: "available", qualityProfile: "Ultra-HD", file: { dynamicRange: "Dolby Vision", audioLanguages: ["Italian"] } },
       plexUrl: expect.stringContaining("9101"),
       failed: [],
     });

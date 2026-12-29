@@ -112,7 +112,7 @@ const orUnknown = <T>(read: Promise<T>): Promise<T | null> =>
 
 // ── Radarr / Sonarr ─────────────────────────────────────────
 
-interface MediaInfo {
+export interface MediaInfo {
   audioCodec?: string;
   audioChannels?: number;
   audioLanguages?: string;
@@ -122,7 +122,8 @@ interface MediaInfo {
   videoDynamicRangeType?: string;
 }
 
-interface ArrFile {
+export interface ArrFile {
+  size?: number;
   quality?: { quality?: { name?: string; resolution?: number } };
   mediaInfo?: MediaInfo;
   sceneName?: string;
@@ -207,7 +208,7 @@ function dynamicRange(info: MediaInfo): string {
   return type || info.videoDynamicRange ? "HDR" : "SDR";
 }
 
-function fileOf(file: ArrFile): TitleFile {
+export function fileOf(file: ArrFile): TitleFile {
   const info = file.mediaInfo;
   const quality = file.quality?.quality;
   const sound = [info?.audioCodec, info?.audioChannels ? info.audioChannels.toFixed(1) : undefined].filter(Boolean).join(" ");

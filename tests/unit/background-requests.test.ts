@@ -97,6 +97,7 @@ async function upstream(input: string): Promise<Response> {
   if (down.has(host)) return json({}, 502);
   if (host === "overseerr") {
     if (path === "/api/v1/user") return json({ pageInfo: { results: accounts.length }, results: accounts });
+    if (path === "/api/v1/issue") return json({ results: [] });
     if (path === "/api/v1/request") return down.has("list") ? json({}) : json({ results: list.map(raw) });
     const one = /\/request\/(\d+)$/.exec(path);
     if (one) {

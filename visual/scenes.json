@@ -126,7 +126,8 @@
       "name": "approvals",
       "path": "/requests",
       "tags": ["check", "audit"],
-      "settle": "text=Little Orbit"
+      "settle": "text=Little Orbit",
+      "steps": [{ "waitFor": "text=Only Italian sound" }]
     },
     {
       "name": "system",

@@ -1,0 +1,60 @@
+"use client";
+// One report in the list. On a phone the title and "Answer" open the report's own page.
+import React from "react";
+import { TitleLink } from "@/components/title/TitleLink";
+import { Cover } from "@/components/views/discover/Cover";
+import { Answers, Complaint, Reporter, whereText } from "@/components/views/requests/ReportParts";
+import type { ReportActions } from "@/components/views/requests/useReportActions";
+import { factsText, type InboxReport } from "@/lib/issues/types";
+
+interface Props {
+  report: InboxReport;
+  /** `approvals` write; without it there are no buttons. */
+  write: boolean;
+  actions: ReportActions;
+  onAnswer: (r: InboxReport) => void;
+  onOpen?: (r: InboxReport) => void;
+}
+
+export function ReportRow({ report: r, write, actions, onAnswer, onOpen }: Props) {
+  const busy = actions.busy === r.id;
+  const where = whereText(r);
+  return (
+    <li className="myreq-row inbox-row report-row" data-report={r.id}>
+      <Cover art={r.art} kind={r.kind} />
+      <div className="myreq-body">
+        <h3>
+          {onOpen ? (
+            <button type="button" className="inbox-open" onClick={() => onOpen(r)}>
+              {r.title}
+            </button>
+          ) : (
+            <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink>
+          )}{" "}
+          {where && <span>{where}</span>}
+        </h3>
+        <Reporter report={r} />
+        <Complaint report={r} />
+        {r.facts && <p className="inbox-file">{factsText(r.facts)}</p>}
+        {!onOpen && <Answers report={r} />}
+      </div>
+      {write && (
+        <div className="inbox-actions">
+          <button type="button" className="btn btn-primary" aria-label={`Answer about ${r.title}`} disabled={busy} onClick={() => (onOpen ?? onAnswer)(r)}>
+            Answer
+          </button>
+          {!onOpen &&
+            (r.state === "open" ? (
+              <button type="button" className="btn btn-secondary" aria-label={`Close the report about ${r.title}`} disabled={busy} onClick={() => void actions.close(r)}>
+                Close
+              </button>
+            ) : (
+              <button type="button" className="btn btn-secondary" aria-label={`Open again: ${r.title}`} disabled={busy} onClick={() => void actions.reopen(r)}>
+                Open again
+              </button>
+            ))}
+        </div>
+      )}
+    </li>
+  );
+}
