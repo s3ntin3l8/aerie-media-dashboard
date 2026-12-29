@@ -2,6 +2,7 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
+import { ReportButton } from "@/components/issues/ReportProblem";
 import { MediaLinks } from "@/components/modals/MediaLinks";
 import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
@@ -12,7 +13,7 @@ import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes"
 import { youAsked } from "@/lib/requests/waitingTypes";
 
 /** `write` is `requests` write: the server refuses the actions without it. */
-export function RequestRow({ request: r, write, canQuality, onChange, onCancel, onAskAgain }: {
+export function RequestRow({ request: r, write, canQuality, onChange, onCancel, onAskAgain, onReport }: {
   request: MyRequest;
   write: boolean;
   /** `library` write: a movie has only its quality to change. */
@@ -20,6 +21,8 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
   onChange: (r: MyRequest) => void;
   onCancel: (r: MyRequest) => void;
   onAskAgain: (r: MyRequest) => void;
+  /** Offered on a title that is here. */
+  onReport?: (r: MyRequest) => void;
 }) {
   const { services } = useData();
   const router = useRouter();
@@ -65,6 +68,7 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
             </button>
           </>
         )}
+        {write && onReport && (r.state === "ready" || r.state === "partial") && r.tmdbId != null && <ReportButton title={r.title} onClick={() => onReport(r)} />}
         {write && r.state === "declined" && r.tmdbId != null && (
           <button type="button" className="btn btn-secondary" onClick={() => onAskAgain(r)}>
             Ask again

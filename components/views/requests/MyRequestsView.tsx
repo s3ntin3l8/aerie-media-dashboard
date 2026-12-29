@@ -7,6 +7,9 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
+import { ReportProblem } from "@/components/issues/ReportProblem";
+import { useMyReports } from "@/components/issues/useMyReports";
+import { YourReports } from "@/components/issues/YourReports";
 import { changeTarget, RequestDialog, type RequestTarget } from "@/components/requests/RequestDialog";
 import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -51,6 +54,8 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const refresh = useRefresh();
   const { data, reload } = useMyRequests(atLeast(levels, "requests", "read"));
   const write = atLeast(levels, "requests", "write");
+  const reports = useMyReports(atLeast(levels, "requests", "read"));
+  const [reporting, setReporting] = useState<MyRequest | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
   const [toast, setToast] = useState<string | null>(null);
   const flash = (message: string) => {
@@ -103,12 +108,14 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
                     onChange={(request) => setDialog({ mode: "change", request })}
                     onCancel={cancel}
                     onAskAgain={(request) => setDialog({ mode: "again", request })}
+                    onReport={setReporting}
                   />
                 ))}
               </ul>
             </section>
           );
         })}
+        <YourReports data={reports.data} />
       </div>
       {dialog && (
         <RequestDialog
@@ -118,6 +125,13 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
             flash(result.message);
             if (result.ok) changed();
           }}
+        />
+      )}
+      {reporting && (
+        <ReportProblem
+          target={{ kind: reporting.kind, tmdbId: reporting.tmdbId, tvdbId: reporting.tvdbId, title: reporting.title }}
+          onClose={() => setReporting(null)}
+          onSent={reports.reload}
         />
       )}
       <Toast message={toast} />

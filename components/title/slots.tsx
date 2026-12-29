@@ -4,13 +4,14 @@
 // Each renders nothing yet. A feature puts its own component
 // (in its own file) inside, and reads useTitlePage().
 // ============================================================
-import type React from "react";
+import React from "react";
+import { TitleReport } from "@/components/issues/TitleReport";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
 /** Beside Watch and Request. */
-export function ExtraActions(_props: { title: TitleDetail }): React.ReactNode {
-  return null;
+export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode {
+  return <TitleReport title={title} />;
 }
 
 /** Sections below the title's own. */
