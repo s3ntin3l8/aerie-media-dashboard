@@ -33,6 +33,16 @@ describe("createDemoDecisions", () => {
       await rm(dir, { recursive: true, force: true });
     }
   });
+
+  // The visual check starts this demo on the base branch's code too, which may be older than the table.
+  it("starts without reasons on a database that has no table for them", async () => {
+    const dir = await mkdtemp(path.join(tmpdir(), "decisions-"));
+    try {
+      await expect(createDemoDecisions({ databaseUrl: `file:${path.join(dir, "demo.db")}` })).resolves.toBeUndefined();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
 });
 
 describe("deciding in a running demo", () => {
