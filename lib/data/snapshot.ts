@@ -7,6 +7,7 @@
 // ============================================================
 import "server-only";
 import { withEpisodeCounts } from "@/lib/data/episodes";
+import { withStreamOwners } from "@/lib/data/streamOwners";
 import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
@@ -567,7 +568,11 @@ export async function getSnapshot(): Promise<Snapshot> {
     if (c.active) scheduleVersionRefresh(c.id);
   }
 
-  const nowPlaying: NowPlaying[] = [...(ttAct?.sessions ?? []), ...(jfNow ?? []), ...(absNow ?? [])];
+  const nowPlaying: NowPlaying[] = await withStreamOwners(
+    [...(ttAct?.sessions ?? []), ...(jfNow ?? []), ...(absNow ?? [])],
+    members,
+    ttUsers ?? [],
+  );
   // Only the active queue source fetched (the others resolved null), so this stays single-source.
   const queue: QueueItem[] = [...(sonarrQ ?? []), ...(radarrQ ?? []), ...(listenarrQ ?? []), ...(nzbgetQ ?? []), ...(qbitQ ?? [])];
   const bandwidth = ttAct ? { totalMbps: ttAct.totalKbps / 1000, wanMbps: ttAct.wanKbps / 1000 } : null;
@@ -626,7 +631,7 @@ export async function getSnapshot(): Promise<Snapshot> {
         groups: m.role === "admin" ? [env.adminGroup] : ["friends"],
         movieQuota: quota?.movie ?? null,
         tvQuota: quota?.tv ?? null,
-        watching: nowPlaying.find((np) => np.user === m.id)?.id ?? null,
+        watching: nowPlaying.find((np) => np.portalUser === m.id)?.id ?? null,
       };
     }),
   );

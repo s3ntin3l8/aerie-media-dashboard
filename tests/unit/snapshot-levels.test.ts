@@ -35,7 +35,7 @@ const service = {
   route: { router: "route-secret", hosts: ["sonarr.test"], middlewares: [] }, internalUrl: "http://10.9.9.9", containerName: "box-secret",
 };
 const stream = (id: string, user: string) => ({
-  id, user, title: `title-${id}`, kind: "movie", src: "plex", device: "TV", play: "transcode", pos: 0.5, dur: 100,
+  id, user, portalUser: id === "s2" ? "mia@x" : "sam@x", sourceUserId: `acct-${id}`, title: `title-${id}`, kind: "movie", src: "plex", device: "TV", play: "transcode", pos: 0.5, dur: 100,
   paused: false, res: "4K", bitrate: "20.0", codec: "HEVC", ipPublic: "203.0.113.7", geo: { city: "Townsville" },
   platform: "Android", productVersion: "9.9", sessionKbps: 20000, location: "wan", local: false,
 });
