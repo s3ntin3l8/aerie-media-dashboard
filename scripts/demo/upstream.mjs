@@ -355,28 +355,69 @@ function overseerr(parts, q, ctx, asUser) {
 
 // ── Sonarr / Radarr ─────────────────────────────────────────────────────────
 
-/** Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds). */
+/**
+ * Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds).
+ * `QUEUE` is all the short read (the dashboard panel) gets; a read that asks for the movies
+ * or series also gets `MORE_QUEUE`, with a season pack and the states a download can be in.
+ */
 const QUEUE = {
   sonarr: [
-    { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", size: 1.9 * GiB, base: 22, rate: 0.55 },
-    { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", size: 6.4 * GiB, base: 58, rate: 0.35 },
-    { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", size: 0.8 * GiB, base: 81, rate: 0.7 },
+    { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9203, season: 1, episode: 4, size: 1.9 * GiB, base: 22, rate: 0.55 },
+    { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9204, season: 1, episode: 7, size: 6.4 * GiB, base: 58, rate: 0.35 },
+    { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9205, season: 2, episode: 9, size: 0.8 * GiB, base: 81, rate: 0.7 },
   ],
   radarr: [
-    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", size: 18.2 * GiB, base: 37, rate: 0.25 },
-    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", size: 9.6 * GiB, base: 66, rate: 0.4 },
+    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", tmdbId: 9107, size: 18.2 * GiB, base: 37, rate: 0.25 },
+    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", tmdbId: 9105, size: 9.6 * GiB, base: 66, rate: 0.4 },
   ],
 };
 
-function arrQueue(svc, elapsedSec) {
+const MORE_QUEUE = {
+  sonarr: [
+    // A season pack: one record per episode, each with the size of the whole pack.
+    ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
+    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Not an upgrade for the existing episode file" },
+    { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
+  ],
+  radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
+};
+
+function arrQueue(svc, q, ctx) {
+  const full = q.get(svc === "sonarr" ? "includeSeries" : "includeMovie") === "true";
+  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc]] : QUEUE[svc];
   return {
     page: 1,
-    pageSize: 20,
-    totalRecords: QUEUE[svc].length,
-    records: QUEUE[svc].map((r, i) => {
-      const pct = (r.base + elapsedSec * r.rate) % 100;
-      const etaSec = ((100 - pct) / r.rate) | 0;
-      return { id: i + 1, title: r.title, size: r.size, sizeleft: Math.round(r.size * (1 - pct / 100)), timeleft: hms(etaSec), status: "downloading" };
+    pageSize: Number(q.get("pageSize")) || 10,
+    totalRecords: rows.length,
+    records: rows.map((r, i) => {
+      const pct = r.done === undefined ? (r.base + ctx.elapsedSec * r.rate) % 100 : r.done * 100;
+      const etaSec = r.rate ? ((100 - pct) / r.rate) | 0 : 0;
+      const record = {
+        id: i + 1,
+        downloadId: `demo-${r.pack ?? r.tmdbId}`,
+        title: r.title,
+        size: r.size,
+        sizeleft: Math.round(r.size * (1 - pct / 100)),
+        timeleft: hms(etaSec),
+        estimatedCompletionTime: r.rate ? iso(ctx.now + etaSec * 1000) : undefined,
+        status: r.status ?? (r.done === 1 ? "completed" : "downloading"),
+        trackedDownloadStatus: r.message ? "warning" : "ok",
+        trackedDownloadState: r.state ?? "downloading",
+        statusMessages: r.message ? [{ title: r.title, messages: [r.message] }] : [],
+        protocol: "usenet",
+        downloadClient: "NZBGet",
+        indexer: "Northgate (demo)",
+        quality: { quality: { name: r.title.includes("2160p") ? "WEBDL-2160p" : r.title.includes("BluRay") ? "Bluray-1080p" : "WEBDL-1080p" } },
+      };
+      if (!full) return record;
+      const t = titleById(r.tmdbId);
+      if (svc === "radarr") return { ...record, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
+      return {
+        ...record,
+        seasonNumber: r.season,
+        episode: { seasonNumber: r.season, episodeNumber: r.episode },
+        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: t.tmdbId + 70_000, images: cover(t.tmdbId) },
+      };
     }),
   };
 }
@@ -453,7 +494,7 @@ function arr(svc, parts, q, ctx) {
   const path = parts.join("/");
   switch (path) {
     case "api/v3/queue":
-      return arrQueue(svc, ctx.elapsedSec);
+      return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
       return [
         { path: "/data/media", label: "Media", freeSpace: Math.round(11.4 * TiB), totalSpace: Math.round(48 * TiB) },

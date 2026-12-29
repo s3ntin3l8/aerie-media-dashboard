@@ -10,10 +10,11 @@ import { mockClientsRegistry, mockEnv } from "./clientsMocks";
 
 const demo = vi.hoisted(() => ({ url: "", keys: {} as Record<string, string> }));
 
-vi.mock("@/lib/integrations/registry", () => mockClientsRegistry());
+vi.mock("@/lib/integrations/registry", () => ({ ...mockClientsRegistry(), getServiceConfigs: vi.fn() }));
 vi.mock("@/lib/env", () => mockEnv());
 
-import { getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { clearDownloads, getDownloads } from "@/lib/media/downloads";
 import {
   clearCache,
   clearTtlCache,
@@ -247,6 +248,25 @@ describe("sonarr and radarr", () => {
     const after = await arrQueue("sonarr");
     expect(after[0].pct).toBeGreaterThanOrEqual(before[0].pct);
     expect(after.map((i) => i.pct)).not.toEqual(before.map((i) => i.pct));
+  });
+
+  it("serves the complete queue with a season pack and the states a download can be in", async () => {
+    vi.mocked(getServiceConfigs).mockResolvedValue(["sonarr", "radarr"].map((id) => ({ id, name: id, active: true })) as never);
+    vi.mocked(getServiceSecret).mockImplementation(async (_id, kind) => (kind === "forwardAuth" ? null : "key"));
+    clearTtlCache();
+    clearDownloads();
+    // The import count is against local midnight, so the app's day has to be the demo's.
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const { items, sources, importedToday } = await getDownloads().finally(() => vi.useRealTimers());
+    expect(sources.every((s) => s.ok)).toBe(true);
+    expect(items.every((i) => i.tmdbId && i.art?.startsWith("/api/artwork?"))).toBe(true);
+    expect(items.find((i) => i.subtitle === "Season 2, 8 episodes")).toMatchObject({ queueIds: expect.any(Array), tvdbId: 79206 });
+    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued"]));
+    expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
+    expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
+    expect(importedToday).toBeGreaterThan(0);
+    // The dashboard panel's short read is left as it was.
+    expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });
 
   it("serves disk space, health, calendar and history", async () => {
