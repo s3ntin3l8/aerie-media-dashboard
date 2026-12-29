@@ -160,6 +160,10 @@ describe("getDownloads", () => {
     ["attention", { trackedDownloadState: "importBlocked" }],
     ["attention", { trackedDownloadState: "failed" }],
     ["attention", { trackedDownloadState: "failedPending" }],
+    ["attention", { trackedDownloadState: "ignored" }],
+    ["attention", { status: "failed" }],
+    ["attention", { status: "warning" }],
+    ["importing", { status: "completed" }],
     ["attention", { trackedDownloadStatus: "warning" }],
     ["attention", { trackedDownloadStatus: "error", trackedDownloadState: "importPending" }],
   ])("reports %s for %o", async (state, over) => {

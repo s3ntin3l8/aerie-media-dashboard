@@ -394,7 +394,7 @@ function arrQueue(svc, q, ctx) {
       const etaSec = r.rate ? ((100 - pct) / r.rate) | 0 : 0;
       const record = {
         id: i + 1,
-        downloadId: `demo-${svc}-${r.pack ?? r.tmdbId}`,
+        downloadId: `demo-${r.pack ?? r.tmdbId}`,
         title: r.title,
         size: r.size,
         sizeleft: Math.round(r.size * (1 - pct / 100)),

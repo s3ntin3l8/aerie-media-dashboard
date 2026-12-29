@@ -255,14 +255,16 @@ describe("sonarr and radarr", () => {
     vi.mocked(getServiceSecret).mockImplementation(async (_id, kind) => (kind === "forwardAuth" ? null : "key"));
     clearTtlCache();
     clearDownloads();
-    const { items, sources, importedToday } = await getDownloads();
+    // The import count is against local midnight, so the app's day has to be the demo's.
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const { items, sources, importedToday } = await getDownloads().finally(() => vi.useRealTimers());
     expect(sources.every((s) => s.ok)).toBe(true);
     expect(items.every((i) => i.tmdbId && i.art?.startsWith("/api/artwork?"))).toBe(true);
     expect(items.find((i) => i.subtitle === "Season 2, 8 episodes")).toMatchObject({ queueIds: expect.any(Array), tvdbId: 79206 });
     expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued"]));
     expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
     expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
-    expect(importedToday).toBeGreaterThanOrEqual(0);
+    expect(importedToday).toBeGreaterThan(0);
     // The dashboard panel's short read is left as it was.
     expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });

@@ -129,15 +129,19 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
   };
 }
 
-const ATTENTION_STATES = ["importBlocked", "failed", "failedPending"];
+const ATTENTION_STATES = ["importBlocked", "failed", "failedPending", "ignored"];
 const IMPORTING_STATES = ["importPending", "importing", "imported"];
 /** Queue `status` values that mean the download has not started. */
 const DELAYED = ["delay", "fallback", "downloadClientUnavailable"];
+/** Queue `status` values that are stuck even when the tracked state says nothing. */
+const STUCK = ["failed", "warning"];
 
 function stateOf(r: ArrQueueEntry): DownloadState {
   const tracked = r.trackedDownloadState ?? "";
-  if (ATTENTION_STATES.includes(tracked) || r.trackedDownloadStatus === "warning" || r.trackedDownloadStatus === "error") return "attention";
-  if (IMPORTING_STATES.includes(tracked)) return "importing";
+  const flagged = r.trackedDownloadStatus === "warning" || r.trackedDownloadStatus === "error";
+  if (flagged || ATTENTION_STATES.includes(tracked) || STUCK.includes(r.status ?? "")) return "attention";
+  // Finished in the client and not imported yet.
+  if (IMPORTING_STATES.includes(tracked) || r.status === "completed") return "importing";
   if (DELAYED.includes(r.status ?? "")) return "delayed";
   if (r.status === "paused") return "paused";
   if (r.status === "queued") return "queued";
