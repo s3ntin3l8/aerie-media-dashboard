@@ -247,7 +247,7 @@ describe("the start page's data", () => {
     const theirs = (await overseerrWatchlist(2)).map((i) => i.title);
     expect(mine).not.toEqual(theirs);
     const trending = await overseerrTrending();
-    expect(trending.find((i) => i.partial)).toMatchObject({ kind: "series", arrId: PARTIAL.tmdbId });
+    expect(trending.find((i) => i.state === "partial")).toMatchObject({ kind: "series", arrId: PARTIAL.tmdbId });
     expect(trending[0].backdrop).toContain("kind=backdrop");
     expect(trending.filter((i) => !i.state).length).toBeGreaterThan(1);
     expect((await sonarrEpisodeCounts()).get(PARTIAL.tmdbId)).toEqual({ have: PARTIAL.have, total: PARTIAL.total });

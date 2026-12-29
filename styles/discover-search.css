@@ -1,0 +1,26 @@
+/* ============================================================
+   AERIE — search on the start page (components/views/discover/SearchResults.tsx)
+   A grid on a desktop, a list on a phone. 768px as in discover.css.
+   ============================================================ */
+.disc-hero.disc-hero--searching { min-height: 0; background: none; }
+.disc-hero--searching .disc-hero-body { padding-top: 32px; padding-bottom: 16px; background: none; }
+.disc-hero.disc-hero--searching h1 { max-width: none; font-size: 32px; }
+.disc-hero--searching .disc-search { margin-top: 16px; }
+
+.disc-results-area { max-width: 1440px; margin: 0 auto; padding: 8px 40px 56px; }
+.disc-note { margin: 8px 0; font-size: 15px; color: var(--on-surface-variant); }
+.disc-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px 32px; }
+.disc-results li { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
+.disc-results .disc-cover { width: 104px; flex-shrink: 0; }
+.disc-result-body { flex: 1; min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
+.disc-result-body h2 { margin: 0; font-size: 17px; }
+.disc-result-body .disc-state { margin-top: 8px; }
+.disc-result-body .disc-progress { align-self: stretch; }
+.disc-action { min-height: 44px; margin-top: 10px; font-size: 13px; }
+
+@media (max-width: 768px) {
+  .disc-hero--searching .disc-hero-body { padding-top: 20px; }
+  .disc-results-area { padding: 8px 18px 32px; }
+  .disc-results { grid-template-columns: minmax(0, 1fr); gap: 20px; }
+  .disc-results .disc-cover { width: 92px; }
+}

@@ -3,7 +3,7 @@
 // ============================================================
 import { dayOf, formatDay, DAY_MS } from "@/lib/days";
 import type { NewHereItem } from "@/lib/data/newHere";
-import type { DiscoverItem, MediaKind, MediaRequest, RequestStatus, UpcomingItem } from "@/lib/types";
+import type { DiscoverItem, DiscoverState, MediaKind, MediaRequest, RequestStatus, UpcomingItem } from "@/lib/types";
 
 export const titleKey = (item: Pick<DiscoverItem, "id" | "kind">) => `${item.kind}:${item.id}`;
 
@@ -16,8 +16,8 @@ export type TitleState = { kind: "library" | "partial" | "way" | "requestable"; 
 
 /** `sent` is the state of a request made on this page a moment ago. */
 export function titleState(item: DiscoverItem, sent?: RequestStatus): TitleState {
-  if (item.partial) return { kind: "partial", text: partialText(item) };
-  const state = sent ?? item.state;
+  if (item.state === "partial") return { kind: "partial", text: partialText(item) };
+  const state: DiscoverState | null = sent ?? item.state;
   if (state === "available") return { kind: "library", text: "In the library" };
   if (state === "pending" || state === "approved" || state === "processing") return { kind: "way", text: "On its way" };
   return { kind: "requestable", text: "Request" };

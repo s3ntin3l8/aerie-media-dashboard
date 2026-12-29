@@ -190,8 +190,17 @@ describe("RequestModal — without `requests` write", () => {
 });
 
 describe("RequestModal — search results", () => {
+  it("says searching doesn't work when the request service doesn't answer", async () => {
+    for (const failing of [vi.fn().mockResolvedValue({ ok: false }), vi.fn().mockRejectedValue(new Error("offline"))]) {
+      global.fetch = failing as never;
+      const view = render(<RequestModal open mode="request" initialQuery="Dune" onClose={noop} onSubmit={noop} onAct={noop} />);
+      expect(await screen.findByText("Searching doesn’t work right now.")).toBeInTheDocument();
+      view.unmount();
+    }
+  });
+
   it("says a partly available series is partly available, not available", async () => {
-    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([{ ...series("available"), partial: true }]) }) as never;
+    global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([{ ...series("available"), state: "partial" }]) }) as never;
     render(<RequestModal open mode="request" initialQuery="Thrones" onClose={noop} onSubmit={noop} onAct={noop} />);
     expect(await screen.findByText("Partly available")).toBeInTheDocument();
     expect(screen.queryByText("Available")).not.toBeInTheDocument();
