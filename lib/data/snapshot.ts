@@ -7,6 +7,8 @@
 // ============================================================
 import "server-only";
 import { withEpisodeCounts } from "@/lib/data/episodes";
+import { findHealth } from "@/lib/data/gatusMatch";
+import { withStreamOwners } from "@/lib/data/streamOwners";
 import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
@@ -30,7 +32,6 @@ import {
   overseerrPopularMovies,
   overseerrPopularTv,
   overseerrUpcomingMovies,
-  overseerrRequestCounts,
   matchOverseerrUserId,
   arrQueue,
   nzbgetQueue,
@@ -63,7 +64,6 @@ import {
   qbittorrentQueue,
   qbittorrentStats,
   detectVersion,
-  type ServiceHealth,
   type NodeMetrics,
   type WizarrStats,
   type ProwlarrStats,
@@ -126,8 +126,8 @@ export interface Snapshot {
   metrics: NodeMetrics | null;
   /** host metrics per source (Auto = the active metricsSource), for a per-tile Host Stats source pick */
   metricsBySource: { prometheus: NodeMetrics | null; beszel: NodeMetrics | null };
-  /** which source fills `metrics` (the active source; toggle when both are configured) */
-  metricsSource: "prometheus" | "beszel";
+  /** which source fills `metrics` (the active source; toggle when both are configured); null when it is hidden from the person */
+  metricsSource: "prometheus" | "beszel" | null;
   /** Prometheus service exists in config (drives the source toggle's visibility) */
   prometheusConfigured: boolean;
   /** Beszel service has a stored secret (it can't run no-auth, so gate on the secret) */
@@ -136,8 +136,6 @@ export interface Snapshot {
   beszelSystemId: string | null;
   /** Overseerr discover feeds — null when Overseerr not configured */
   discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[]; upcomingMovies: DiscoverItem[] } | null;
-  /** Authoritative request counts from Overseerr — null when unconfigured */
-  requestCounts: { total: number; pending: number; approved: number; processing: number; failed: number; available: number } | null;
   /** Wizarr invite/user stats — null when unconfigured */
   wizarr: WizarrStats | null;
   /** Prowlarr indexer health + grab/query stats — null when unconfigured */
@@ -197,7 +195,8 @@ function perf<T>(label: string, p: Promise<T>): Promise<T> {
 
 export function padBeats(beats: number[]): number[] {
   if (beats.length >= 30) return beats.slice(-30);
-  return [...Array(30 - beats.length).fill(1), ...beats];
+  // Missing history is "no data" (-1), never shown as passed checks.
+  return [...Array(30 - beats.length).fill(-1), ...beats];
 }
 
 /** Scope aggregator Traefik nodes to only those that route at least one configured service.
@@ -376,7 +375,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     health, ttAct, jfNow, osReq, osUsers, sonarrQ, radarrQ, nzbgetQ, nzbgetStat, ttLibs, ttRecent, ttPlays, members, metricsResult,
     sonarrDisk, radarrDisk, sonarrHealth, radarrHealth, osIssues, sonarrCal, radarrCal, sonarrHist, radarrHist, ttTop,
     jfLibs, jfRecent, osVersion,
-    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies, osRequestCounts,
+    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies,
     wizarrData, prowlarrData, agregarrData, bazarrData, nzbhydraData,
     ttUsers, absNow, llStats,
     listenarrQ, listenarrHist, listenarrHealthIssues, listenarrData,
@@ -419,7 +418,6 @@ export async function getSnapshot(): Promise<Snapshot> {
     osOn ? safe(overseerrPopularMovies) : Promise.resolve(null),
     osOn ? safe(overseerrPopularTv) : Promise.resolve(null),
     osOn ? safe(overseerrUpcomingMovies) : Promise.resolve(null),
-    osOn ? safe(overseerrRequestCounts) : Promise.resolve(null),
     wizarrOn ? safe(wizarrStats) : Promise.resolve(null),
     prowlarrOn ? safe(prowlarrStats) : Promise.resolve(null),
     agregarrOn ? safe(agregarrStatus) : Promise.resolve(null),
@@ -454,9 +452,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   // fabricate an "up / 100%" reading for an unmonitored service.
   const healthFor = (id: string, name: string, monitoringKey: string | null): Pick<Service, "status" | "ms" | "uptime" | "uptime24h" | "beats" | "lastIncidentAt" | "msHistory"> => {
     if (health) {
-      const h: ServiceHealth | undefined = monitoringKey
-        ? health.find((x) => x.key === monitoringKey)
-        : health.find((x) => x.key === id || x.name.toLowerCase() === name.toLowerCase());
+      const h = findHealth(health, { id, name, monitoringKey });
       if (h) return { status: h.status, ms: h.ms, uptime: h.uptime, uptime24h: h.uptime24h, beats: padBeats(h.beats), lastIncidentAt: h.lastIncidentAt, msHistory: h.msHistory };
     }
     return { status: "unknown", ms: 0, uptime: 0, beats: new Array(30).fill(-1), msHistory: [] };
@@ -567,7 +563,11 @@ export async function getSnapshot(): Promise<Snapshot> {
     if (c.active) scheduleVersionRefresh(c.id);
   }
 
-  const nowPlaying: NowPlaying[] = [...(ttAct?.sessions ?? []), ...(jfNow ?? []), ...(absNow ?? [])];
+  const nowPlaying: NowPlaying[] = await withStreamOwners(
+    [...(ttAct?.sessions ?? []), ...(jfNow ?? []), ...(absNow ?? [])],
+    members,
+    ttUsers ?? [],
+  );
   // Only the active queue source fetched (the others resolved null), so this stays single-source.
   const queue: QueueItem[] = [...(sonarrQ ?? []), ...(radarrQ ?? []), ...(listenarrQ ?? []), ...(nzbgetQ ?? []), ...(qbitQ ?? [])];
   const bandwidth = ttAct ? { totalMbps: ttAct.totalKbps / 1000, wanMbps: ttAct.wanKbps / 1000 } : null;
@@ -599,7 +599,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   // An unconfigured Overseerr is not a failed read: its empty list is the real one.
   const requestsOk = !osOn || osReq !== null;
   // Partly available series get their episode counts from Sonarr (nothing is read when none is).
-  const counted = <T extends { partial?: boolean; arrId?: number }>(items: T[]) => (sonarrOn ? withEpisodeCounts(items) : items);
+  const counted = <T extends { partial?: boolean; state?: string | null; arrId?: number }>(items: T[]) => (sonarrOn ? withEpisodeCounts(items) : items);
   const requests: MediaRequest[] = await counted((osReq ?? []).map((r) => ({
     ...r,
     portalUser: r.requesterEmail ? emailToPortalId.get(r.requesterEmail.trim().toLowerCase()) : undefined,
@@ -626,7 +626,7 @@ export async function getSnapshot(): Promise<Snapshot> {
         groups: m.role === "admin" ? [env.adminGroup] : ["friends"],
         movieQuota: quota?.movie ?? null,
         tvQuota: quota?.tv ?? null,
-        watching: nowPlaying.find((np) => np.user === m.id)?.id ?? null,
+        watching: nowPlaying.find((np) => np.portalUser === m.id)?.id ?? null,
       };
     }),
   );
@@ -693,7 +693,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,
     queueSource, arrQueueConfigured: arrQueueOn, nzbgetConfigured: nzbgetOn, nzbgetStatus: nzbgetStat ?? null,
     qbittorrentConfigured: qbitOn, qbittorrent: qbStats ?? null,
-    discover, requestCounts: osRequestCounts ?? null,
+    discover,
     wizarr: wizarrData ?? null, prowlarr: prowlarrData ?? null,
     agregarr: agregarrData ?? null, bazarrWanted: bazarrData ?? null,
     nzbhydra: nzbhydraData ?? null,

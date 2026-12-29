@@ -11,8 +11,11 @@ import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from 
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
+import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoFriend } from "./friend.mjs";
+import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
+import { FRIEND } from "./catalog.mjs";
 
 /**
  * An isolated, throwaway Aerie instance: a fake upstream server with a fictional
@@ -282,11 +285,13 @@ async function bootDemo({ webPort, webEnv, quiet, timeoutMs, spawnServer, spawnF
  * means a complete first page load. `onSessionWritten` fires as soon as the session file exists
  * (see createDemoAdmin), so a failure after that point, such as the warm-up, still cleans it up.
  *
- * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, onSessionWritten: () => void }} options
+ * @param {Parameters<typeof createDemoAdmin>[0] & { timeoutMs: number, databaseUrl: string, onSessionWritten: () => void }} options
  */
-async function signInDemoAdmin({ timeoutMs, onSessionWritten, ...admin }) {
+async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, ...admin }) {
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
+  await createDemoMembers({ databaseUrl });
+  await createDemoDecisions({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
@@ -379,7 +384,7 @@ export async function startDemo({
   /** The member account; only a preview has one, so the screens of `make demo` stay as they are. */
   const friend =
     preview && createAdmin
-      ? { name: "Demo Friend", email: "friend@aerie.invalid", password: randomBytes(12).toString("base64url") }
+      ? { name: FRIEND.name, email: FRIEND.email, password: randomBytes(12).toString("base64url") }
       : undefined;
   /** The preview's own Next build directory and tsconfig, removed with the rest. */
   let buildFiles = [];
@@ -540,6 +545,8 @@ export async function startDemo({
         login,
         storageStatePath,
         timeoutMs,
+        databaseUrl: webEnv.DATABASE_URL,
+        now: anchor ?? clockBase,
         onSessionWritten: () => (wroteState = Boolean(storageStatePath)),
       });
     }

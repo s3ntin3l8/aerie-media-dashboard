@@ -27,7 +27,6 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefres
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Status } from "@/components/views/Status";
 import { Admin } from "@/components/views/Admin";
 import { Streams } from "@/components/views/Streams";
 import { Home } from "@/components/views/Home";
@@ -46,7 +45,7 @@ const SNAP = {
   visibility: [], adminGroup: "admins",
   metrics, metricsSource: "prometheus", prometheusConfigured: true, beszelConfigured: false, beszelSystemId: null,
   arrHealth: [{ svc: "sonarr", type: "warning", message: "Indexer slow" }],
-  nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], requestCounts: null, issues: null,
+  nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], issues: null,
   library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
   upcoming: [], downloads: [], queue: [], storage: [], plays24h: [1, 2, 3], topStats: { users: [], media: [] },
   discover: null, qbittorrent: null, nzbgetStatus: null, lazylibrarian: null, listenarr: null, wizarr: null, prowlarr: null,
@@ -56,25 +55,11 @@ const SNAP = {
 
 beforeEach(() => {
   vi.mocked(useData).mockReturnValue(SNAP as never);
-  // Status' InstanceSelect fetches the instance list.
+  // The metrics pickers fetch the instance list.
   vi.stubGlobal("fetch", vi.fn(async () => ({ json: async () => [] })) as never);
 });
 
 describe("view smoke renders", () => {
-  it("Status (merged Services) renders the header, a service card and metric cards (visible to all users)", () => {
-    render(<Status />);
-    // The merged view is now titled "Services" (not "System Status").
-    expect(screen.getByText("Services")).toBeInTheDocument();
-    expect(screen.getByText("Sonarr")).toBeInTheDocument();
-    // Metric cards are no longer admin-only; "System Metrics" heading replaces source-named heading.
-    expect(screen.getByText("System Metrics")).toBeInTheDocument();
-    expect(screen.getByText("CPU load")).toBeInTheDocument();
-    // "/" filesystem card (from filesystems: [{ mount: "/" }] in SNAP.metrics).
-    expect(screen.getByText("/")).toBeInTheDocument();
-    // Service Warnings still admin-only.
-    expect(screen.getByText("Indexer slow")).toBeInTheDocument();
-  });
-
   it("Admin renders without crashing and shows the managed service", () => {
     const { container } = render(<Admin />);
     expect(container.textContent).toBeTruthy();

@@ -90,16 +90,22 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 
 | Section | Read | Write | `friends` | `guests` |
 |---|---|---|---|---|
-| `requests` | See own requests | Ask for titles, change or cancel own requests, report a problem | write | none |
+| `requests` | See own requests | Ask for titles, change or cancel own requests until they are approved, report a problem | write | none |
 | `approvals` | See everyone's requests and reports | Approve, decline, answer reports | none | none |
 | `library` | See what's here and in which quality | Monitor, search, replace, add, delete | read | none |
 | `downloads` | See the queue | Pause, remove, block, import | none | none |
 | `streams` | See who's watching what | (same as read) | none | none |
 | `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
 
-The table describes what each level is for. Until the System page exists, the Services and Streams
-pages need `system` write; `system` read opens no page of its own. Not every operation listed exists yet, and editing
+The table describes what each level is for. The Requests page (`/requests`) opens with `requests` or
+`approvals` read: `approvals` shows the requests waiting for a decision, `requests` one's own, and with
+both there is a switch. The System page (`/system`) needs `system` write and the
+Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
+(codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
+
+Choosing a quality profile when asking for a title needs `library` write as well; without it the
+request service's default profile applies.
 
 Change the levels in **Admin → Permissions** (`/admin?tab=permissions`). A change applies on the
 person's next request or poll; they don't have to sign in again.

@@ -3,17 +3,17 @@ import { padBeats, safe, scopeTraefikInstances } from "@/lib/data/snapshot";
 import type { TraefikInstance, TraefikRoute } from "@/lib/types";
 
 describe("padBeats", () => {
-  it("pads a short array to 30 elements with leading 1s", () => {
+  it("pads a short array with no-data marks, never with passed checks", () => {
     const result = padBeats([1, 0, 1]);
     expect(result).toHaveLength(30);
-    expect(result.slice(0, 27)).toEqual(Array(27).fill(1));
+    expect(result.slice(0, 27)).toEqual(Array(27).fill(-1));
     expect(result.slice(27)).toEqual([1, 0, 1]);
   });
 
   it("returns a 30-element array when input is empty", () => {
     const result = padBeats([]);
     expect(result).toHaveLength(30);
-    expect(result.every((b) => b === 1)).toBe(true);
+    expect(result.every((b) => b === -1)).toBe(true);
   });
 
   it("truncates arrays longer than 30 to the last 30", () => {
@@ -32,7 +32,7 @@ describe("padBeats", () => {
   it("pads a single element", () => {
     const result = padBeats([0]);
     expect(result).toHaveLength(30);
-    expect(result.slice(0, 29)).toEqual(Array(29).fill(1));
+    expect(result.slice(0, 29)).toEqual(Array(29).fill(-1));
     expect(result[29]).toBe(0);
   });
 });

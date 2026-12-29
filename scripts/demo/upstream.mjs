@@ -13,7 +13,8 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, userById } from "./catalog.mjs";
+import { createRequesting } from "./requesting.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -55,12 +56,16 @@ const EPISODE_NAMES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter 
 
 // ── Tautulli ────────────────────────────────────────────────────────────────
 
-/** The four live Plex sessions. `kbps` wobbles over time; `startPct` is where playback began. */
+/**
+ * The four live Plex sessions: the demo admin, two members away from home and the preview's friend.
+ * `kbps` wobbles over time; `startPct` is where playback began.
+ */
 const STREAMS = [
-  { key: "101", tmdbId: 9101, userId: 2, startPct: 31, kbps: 38400, res: "4k", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing" },
-  { key: "102", tmdbId: 9201, userId: 4, startPct: 54, kbps: 8000, res: "1080", codec: "h264", decision: "transcode", player: "iPhone 15", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 2, episode: 5 },
-  { key: "103", tmdbId: 9202, userId: 5, startPct: 12, kbps: 12400, res: "1080", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "playing", season: 1, episode: 3 },
-  { key: "104", tmdbId: 9206, userId: 7, startPct: 73, kbps: 25200, res: "4k", codec: "hevc", decision: "direct play", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: true, state: "paused", season: 1, episode: 7 },
+  { key: "101", tmdbId: 9201, userId: ADMIN.id, startPct: 54, kbps: 22000, res: "4k", range: "Dolby Vision", codec: "hevc", decision: "direct play", player: "Living Room TV", platform: "Android", product: "Plex for Android (TV)", local: true, state: "playing", season: 2, episode: 5 },
+  // Converted from 4K to 1080p, held under an 8 Mbps limit.
+  { key: "102", tmdbId: 9206, userId: 3, startPct: 31, kbps: 7600, sourceKbps: 58000, quality: "8 Mbps 1080p", res: "4k", range: "HDR10", sent: { res: "1080p", range: "SDR", container: "mpegts", audio: "aac", channels: "2" }, sound: "truehd", soundChannels: "8", soundLayout: "7.1", subtitle: { codec: "pgs", decision: "burn" }, ip: "203.0.113.24", codec: "hevc", decision: "transcode", player: "iPad", platform: "iOS", product: "Plex for iOS", local: false, state: "playing", season: 1, episode: 7 },
+  { key: "103", tmdbId: 9202, userId: 2, startPct: 12, kbps: 18000, res: "4k", range: "HDR10", codec: "hevc", decision: "direct play", subtitle: { codec: "srt", language: "English", decision: "copy" }, ip: "198.51.100.7", player: "Apple TV", platform: "tvOS", product: "Plex for Apple TV", local: false, state: "playing", season: 1, episode: 3 },
+  { key: "104", tmdbId: 9101, userId: FRIEND.id, startPct: 73, kbps: 12400, res: "1080p", range: "SDR", codec: "h264", decision: "direct play", player: "Chrome", platform: "Chrome", product: "Plex Web", local: true, state: "paused" },
 ];
 
 const thumbOf = (tmdbId) => `/library/metadata/${tmdbId}/thumb/1`;
@@ -94,16 +99,18 @@ function tautulliSession(s, t, elapsedSec) {
     product: s.product,
     product_version: "9.31",
     device: s.platform,
-    quality_profile: s.decision === "transcode" ? "Original (transcoded)" : "Original",
+    quality_profile: s.quality ?? "Original",
     video_full_resolution: s.res,
     video_codec: s.codec,
-    stream_video_codec: s.decision === "transcode" ? "h264" : s.codec,
+    stream_video_codec: s.sent ? "h264" : s.codec,
+    stream_video_full_resolution: s.sent?.res ?? s.res,
+    stream_video_dynamic_range: s.sent?.range ?? s.range,
     transcode_decision: s.decision,
     video_decision: s.decision === "transcode" ? "transcode" : "direct play",
-    audio_decision: "direct play",
-    subtitle_decision: "",
+    audio_decision: s.sent ? "transcode" : "direct play",
+    subtitle_decision: s.subtitle?.decision ?? "",
     stream_bitrate: String(bandwidth),
-    bitrate: String(s.kbps),
+    bitrate: String(s.sourceKbps ?? s.kbps),
     bandwidth: String(bandwidth),
     progress_percent: progress.toFixed(1),
     duration: String(durationMs),
@@ -119,25 +126,27 @@ function tautulliSession(s, t, elapsedSec) {
     content_rating: isTv ? "TV-14" : "PG-13",
     genres: title.genres,
     container: "mkv",
-    stream_container: s.decision === "transcode" ? "mkv" : "mkv",
-    audio_codec: "eac3",
-    stream_audio_codec: "eac3",
-    audio_channels: "6",
-    stream_audio_channels: "6",
-    audio_channel_layout: "5.1(side)",
-    video_dynamic_range: s.res === "4k" ? "HDR" : "SDR",
+    stream_container: s.sent?.container ?? "mkv",
+    audio_codec: s.sound ?? "eac3",
+    stream_audio_codec: s.sent?.audio ?? "eac3",
+    audio_channels: s.soundChannels ?? "6",
+    stream_audio_channels: s.sent?.channels ?? "6",
+    audio_channel_layout: s.soundLayout ?? "5.1(side)",
+    video_dynamic_range: s.range,
     video_framerate: "24p",
     location: s.local ? "lan" : "wan",
-    ip_address_public: s.local ? "" : "203.0.113.24",
+    ip_address_public: s.ip ?? "",
     secure: "1",
     relayed: "0",
     local: s.local ? "1" : "0",
     transcode_hw_decoding: s.decision === "transcode" ? "1" : "0",
     transcode_hw_encoding: s.decision === "transcode" ? "1" : "0",
     transcode_throttled: "0",
-    transcode_speed: s.decision === "transcode" ? "2.4" : "",
+    transcode_speed: s.decision === "transcode" ? "3.2" : "",
     transcode_progress: s.decision === "transcode" ? String(Math.min(100, Math.round(progress + 4))) : "",
-    subtitles: "0",
+    subtitles: s.subtitle ? "1" : "0",
+    subtitle_codec: s.subtitle?.codec ?? "",
+    subtitle_language: s.subtitle?.language ?? "",
   };
 }
 
@@ -213,7 +222,7 @@ function tautulli(cmd, q, ctx) {
       return { stream_count: String(sessions.length), total_bandwidth: total, wan_bandwidth: wan, sessions };
     }
     case "get_users":
-      return [ADMIN, ...USERS].map((u) => ({ user_id: u.id, username: u.username ?? "admin", friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
+      return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
       return [
         { section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
@@ -242,7 +251,9 @@ function tautulli(cmd, q, ctx) {
     case "get_metadata":
       return { guids: [`tmdb://${q.get("rating_key")}`] };
     case "get_geoip_lookup":
-      return { city: "Lindenau", region: "Saxony", country: "Germany", code: "DE", latitude: 51.34, longitude: 12.37 };
+      return q.get("ip_address") === "198.51.100.7"
+        ? { city: "Ghent", region: "Flanders", country: "Belgium", code: "BE", latitude: 51.05, longitude: 3.72 }
+        : { city: "Lyon", region: "Auvergne-Rhône-Alpes", country: "France", code: "FR", latitude: 45.76, longitude: 4.84 };
     case "get_tautulli_info":
       return { tautulli_version: "v2.15.1" };
     default:
@@ -263,11 +274,14 @@ function overseerrRequest(r, now) {
     profileId: 1,
     createdAt: created,
     updatedAt: created,
-    seasons: t.type === "tv" ? [{ seasonNumber: 1 }] : undefined,
-    media: { id: r.tmdbId - 9000, status: r.mediaStatus, tmdbId: r.tmdbId, mediaType: t.type },
+    seasons: t.type === "tv" ? (r.seasons ?? [1]).map((seasonNumber) => ({ seasonNumber })) : undefined,
+    media: { id: r.tmdbId - 9000, status: r.mediaStatus, tmdbId: r.tmdbId, mediaType: t.type, ...(r.mediaStatus === 5 ? { mediaAddedAt: iso(now - (r.ageHours / 2) * HOUR) } : {}), ...(r.mediaStatus >= 4 ? { mediaUrl: `https://app.plex.tv/desktop/#!/demo/${r.tmdbId}` } : {}) },
     requestedBy: { id: u.id, displayName: u.name, plexUsername: u.username, email: u.email },
   };
 }
+
+/** Series Sonarr can be asked about (its series id is the TMDB id here). */
+const SONARR_SERIES = [PARTIAL.tmdbId, 9206];
 
 /** A discover/search/watchlist result for a catalogue title. */
 function overseerrResult(t) {
@@ -282,17 +296,26 @@ function overseerrResult(t) {
     overview: t.overview,
     posterPath: `/demo-${t.tmdbId}.jpg`,
     backdropPath: `/demo-${t.tmdbId}.jpg`,
-    mediaInfo: status > 1 ? { status, ...(t.tmdbId === PARTIAL.tmdbId ? { externalServiceId: t.tmdbId } : {}) } : undefined,
+    mediaInfo: status > 1
+      ? {
+          status,
+          ...(SONARR_SERIES.includes(t.tmdbId) ? { externalServiceId: t.tmdbId } : {}),
+          ...(status >= 4 ? { mediaUrl: `https://app.plex.tv/desktop#!/demo/${t.tmdbId}` } : {}),
+        }
+      : undefined,
   };
 }
 
-function overseerr(parts, q, ctx, asUser) {
+function overseerr(parts, q, ctx, asUser, requesting) {
   const path = parts.join("/");
   if (path === "request") {
-    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: REQUESTS.map((r) => overseerrRequest(r, ctx.now)) };
+    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
+      ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
+      ...REQUESTS.map((r) => overseerrRequest(requesting.current(r), ctx.now)),
+    ] };
   }
   if (path === "request/count") {
-    const count = (fn) => REQUESTS.filter(fn).length;
+    const count = (fn) => REQUESTS.map(requesting.current).filter(fn).length;
     return {
       total: REQUESTS.length,
       movie: count((r) => titleById(r.tmdbId).type === "movie"),
@@ -306,14 +329,17 @@ function overseerr(parts, q, ctx, asUser) {
   }
   if (path === "status") return { version: "1.34.0" };
   if (path === "user") {
-    return { pageInfo: { results: USERS.length + 1 }, results: [ADMIN, ...USERS].map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username ?? "admin" })) };
+    return { pageInfo: { results: ACCOUNTS.length }, results: ACCOUNTS.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
   }
   const quota = /^user\/(\d+)\/quota$/.exec(path);
   if (quota) {
-    const used = Number(quota[1]) % 4;
+    const base = Number(quota[1]) % 4;
+    const limit = (max, used) => ({ limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max });
+    // Milo waits for two seasons, so those count against their limit.
+    const tvBefore = Number(quota[1]) === 3 ? 2 : base % 3;
     return {
-      movie: { limit: 5, days: 7, used, remaining: 5 - used, restricted: false },
-      tv: { limit: 3, days: 7, used: used % 3, remaining: 3 - (used % 3), restricted: false },
+      movie: limit(5, base + requesting.used(Number(quota[1]), "movie")),
+      tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
   if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
@@ -321,13 +347,14 @@ function overseerr(parts, q, ctx, asUser) {
   if (media) {
     const t = titleById(media[2]);
     if (!t) return undefined;
-    return {
-      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: 2 } : { title: t.title, releaseDate: `${t.year}-04-18` }),
+    const answer = {
+      ...(t.type === "tv" ? { name: t.title, firstAirDate: `${t.year}-04-18`, numberOfSeasons: Math.max(2, ...REQUESTS.filter((r) => r.tmdbId === t.tmdbId).flatMap((r) => r.seasons ?? [])) } : { title: t.title, releaseDate: `${t.year}-04-18` }),
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
       mediaInfo: { status: mediaStatusOf(t.tmdbId) },
     };
+    return requesting.title(answer, t.type, t.tmdbId);
   }
   const movies = CATALOG.filter((t) => t.type === "movie");
   const shows = CATALOG.filter((t) => t.type === "tv");
@@ -346,42 +373,128 @@ function overseerr(parts, q, ctx, asUser) {
       return feed((WATCHLISTS[asUser ?? ADMIN.id] ?? []).map(titleById));
     case "search": {
       const needle = (q.get("query") ?? "").toLowerCase();
-      return feed(CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
+      return feed(Object.hasOwn(ALSO_FOUND, needle) ? ALSO_FOUND[needle].map(titleById) : CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
     }
     default:
       return undefined;
   }
 }
 
+/** Admin for the owner; the others may request (32), some with auto-approval for movies (256) or series (512). */
+const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)]);
+const FORBIDDEN = Symbol("forbidden");
+
+/** GET user/{id} and POST user/{id}/settings/permissions; undefined for any other path. */
+async function userPermissions(req, path, permissions) {
+  const match = /^user\/(\d+)(\/settings\/permissions)?$/.exec(path);
+  const id = Number(match?.[1]);
+  if (!match || !permissions.has(id)) return undefined;
+  if (!match[2]) return { id, permissions: permissions.get(id) };
+  if (req.method === "POST") {
+    // As Overseerr: nobody changes the owner.
+    if (id === ADMIN.id) return FORBIDDEN;
+    let raw = "";
+    for await (const chunk of req) raw += chunk;
+    permissions.set(id, JSON.parse(raw).permissions);
+  }
+  return { permissions: permissions.get(id) };
+}
+
 // ── Sonarr / Radarr ─────────────────────────────────────────────────────────
 
-/** Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds). */
+/**
+ * Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds).
+ * `QUEUE` is all the short read (the dashboard panel) gets; a read that asks for the movies
+ * or series also gets `MORE_QUEUE`, with a season pack and the states a download can be in.
+ */
 const QUEUE = {
   sonarr: [
-    { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", size: 1.9 * GiB, base: 22, rate: 0.55 },
-    { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", size: 6.4 * GiB, base: 58, rate: 0.35 },
-    { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", size: 0.8 * GiB, base: 81, rate: 0.7 },
+    { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9203, season: 1, episode: 4, size: 1.9 * GiB, base: 22, rate: 0.55 },
+    { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9204, season: 1, episode: 7, size: 6.4 * GiB, base: 58, rate: 0.35 },
+    { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9205, season: 2, episode: 9, size: 0.8 * GiB, base: 81, rate: 0.7 },
   ],
   radarr: [
-    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", size: 18.2 * GiB, base: 37, rate: 0.25 },
-    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", size: 9.6 * GiB, base: 66, rate: 0.4 },
+    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", tmdbId: 9107, size: 18.2 * GiB, base: 37, rate: 0.25 },
+    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", tmdbId: 9105, size: 9.6 * GiB, base: 66, rate: 0.4 },
   ],
 };
 
-function arrQueue(svc, elapsedSec) {
+const MORE_QUEUE = {
+  sonarr: [
+    // A season pack: one record per episode, each with the size of the whole pack.
+    ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
+    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Not an upgrade for the existing episode file" },
+    { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
+  ],
+  radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
+};
+
+function arrQueue(svc, q, ctx) {
+  const full = q.get(svc === "sonarr" ? "includeSeries" : "includeMovie") === "true";
+  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc]] : QUEUE[svc];
   return {
     page: 1,
-    pageSize: 20,
-    totalRecords: QUEUE[svc].length,
-    records: QUEUE[svc].map((r, i) => {
-      const pct = (r.base + elapsedSec * r.rate) % 100;
-      const etaSec = ((100 - pct) / r.rate) | 0;
-      return { id: i + 1, title: r.title, size: r.size, sizeleft: Math.round(r.size * (1 - pct / 100)), timeleft: hms(etaSec), status: "downloading" };
+    pageSize: Number(q.get("pageSize")) || 10,
+    totalRecords: rows.length,
+    records: rows.map((r, i) => {
+      const pct = r.done === undefined ? (r.base + ctx.elapsedSec * r.rate) % 100 : r.done * 100;
+      const etaSec = r.rate ? ((100 - pct) / r.rate) | 0 : 0;
+      const record = {
+        id: i + 1,
+        downloadId: `demo-${r.pack ?? r.tmdbId}`,
+        title: r.title,
+        size: r.size,
+        sizeleft: Math.round(r.size * (1 - pct / 100)),
+        timeleft: hms(etaSec),
+        estimatedCompletionTime: r.rate ? iso(ctx.now + etaSec * 1000) : undefined,
+        status: r.status ?? (r.done === 1 ? "completed" : "downloading"),
+        trackedDownloadStatus: r.message ? "warning" : "ok",
+        trackedDownloadState: r.state ?? "downloading",
+        statusMessages: r.message ? [{ title: r.title, messages: [r.message] }] : [],
+        protocol: "usenet",
+        downloadClient: "NZBGet",
+        indexer: "Northgate (demo)",
+        quality: { quality: { name: r.title.includes("2160p") ? "WEBDL-2160p" : r.title.includes("BluRay") ? "Bluray-1080p" : "WEBDL-1080p" } },
+      };
+      if (!full) return record;
+      const t = titleById(r.tmdbId);
+      if (svc === "radarr") return { ...record, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
+      return {
+        ...record,
+        seasonNumber: r.season,
+        episode: { seasonNumber: r.season, episodeNumber: r.episode },
+        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: t.tmdbId + 70_000, images: cover(t.tmdbId) },
+      };
     }),
   };
 }
 
+const DISKS = [
+  { path: "/data/media", label: "Media", freeSpace: Math.round(4.32 * TiB), totalSpace: Math.round(48 * TiB) },
+  { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
+  { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
+];
+
 const cover = (id) => [{ coverType: "poster", url: `/MediaCover/${id}/poster.jpg` }];
+
+/** The series that requests and partly available titles need: files and air dates per season. */
+function sonarrSeries(now) {
+  const row = (tmdbId, have, total, airs) => ({
+    id: tmdbId,
+    tmdbId,
+    // All kept in 4K: the approval inbox sizes a series by their episodes.
+    qualityProfileId: 2,
+    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
+  });
+  return [
+    row(9201, 10, 10, { previousAiring: iso(now - 60 * DAY) }),
+    row(PARTIAL.tmdbId, PARTIAL.have, PARTIAL.total, { previousAiring: iso(now - 6 * DAY) }),
+    // Brightwater Station: nothing has aired yet.
+    row(9207, 0, 8, { nextAiring: iso(now + 40 * DAY) }),
+    row(9209, 0, 8, { previousAiring: iso(now - 20 * DAY) }),
+    row(9210, 6, 10, { previousAiring: iso(now - 2 * DAY) }),
+  ];
+}
 
 function sonarrCalendar(now) {
   const rows = [
@@ -435,7 +548,7 @@ function radarrCalendar(now) {
 }
 
 function arrHistory(svc, now) {
-  const ids = svc === "sonarr" ? [9203, 9201, 9204, 9205, 9210, 9202, 9206, 9209] : [9107, 9105, 9104, 9106, 9102, 9108];
+  const ids = svc === "sonarr" ? [9203, 9201, 9204, 9205, 9210, 9202, 9206, 9209] : [9107, 9105, 9106, 9102, 9108];
   return {
     records: ids.flatMap((tmdbId, i) => {
       const t = titleById(tmdbId);
@@ -453,13 +566,11 @@ function arr(svc, parts, q, ctx) {
   const path = parts.join("/");
   switch (path) {
     case "api/v3/queue":
-      return arrQueue(svc, ctx.elapsedSec);
+      return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
-      return [
-        { path: "/data/media", label: "Media", freeSpace: Math.round(11.4 * TiB), totalSpace: Math.round(48 * TiB) },
-        { path: "/data/downloads", label: "Downloads", freeSpace: Math.round(2.1 * TiB), totalSpace: Math.round(8 * TiB) },
-        { path: "/data/archive", label: "Archive", freeSpace: Math.round(4.8 * TiB), totalSpace: Math.round(16 * TiB) },
-      ];
+      return DISKS;
+    case "api/v3/rootfolder":
+      return [{ id: 1, path: DISKS[0].path, freeSpace: DISKS[0].freeSpace, accessible: true }];
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]
@@ -468,7 +579,12 @@ function arr(svc, parts, q, ctx) {
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
     case "api/v3/series":
       if (svc !== "sonarr") return undefined;
-      return [{ id: PARTIAL.tmdbId, seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: PARTIAL.have, totalEpisodeCount: PARTIAL.total } }] }];
+      return sonarrSeries(ctx.now);
+    case "api/v3/episode": {
+      if (svc !== "sonarr") return undefined;
+      // Two seasons in 4K for any series that is asked about.
+      return [1, 2].map((seasonNumber) => ({ seasonNumber, hasFile: true, episodeFile: { size: 6 * GiB, quality: { quality: { resolution: 2160, source: "web" } } } }));
+    }
     case "api/v3/history":
       return arrHistory(svc, ctx.now);
     case "api/v3/qualityprofile":
@@ -478,13 +594,16 @@ function arr(svc, parts, q, ctx) {
     case "api/v3/movie":
       if (svc !== "radarr") return undefined;
       return CATALOG.filter((t) => t.type === "movie").map((t) => ({
+        inCinemas: iso(ctx.now - 90 * DAY),
+        digitalRelease: iso(ctx.now - 30 * DAY),
+        isAvailable: true,
         tmdbId: t.tmdbId,
         qualityProfileId: t.year >= 2024 ? 2 : 1,
         monitored: true,
         hasFile: mediaStatusOf(t.tmdbId) === 5,
         genres: t.genres,
         studio: t.studio,
-        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
+        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { dateAdded: iso(ctx.now - 2 * DAY), size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
       }));
     default:
       return undefined;
@@ -498,8 +617,8 @@ function nzbget(method, ctx) {
   switch (method) {
     case "listgroups":
       return [
-        { NZBName: "Brightwater.Station.S01E08.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
-        { NZBName: "The.Paper.Harbour.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
+        { NZBName: "Saltwater.Kin.S01E06.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
+        { NZBName: "Midnight.Ledger.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
       ];
     case "status":
       return {
@@ -521,14 +640,15 @@ function nzbget(method, ctx) {
 
 const gatusGroup = (name) => (["Gatus", "Prometheus", "Tautulli"].includes(name) ? "monitoring" : "media");
 const gatusKey = (name) => `${gatusGroup(name)}_${name.toLowerCase()}`;
-/** One service blips (a failed check ~3h ago); the rest are clean. */
+/** One service blips (a failed check ~3h ago) and one is down (its last checks failed); the rest are clean. */
 const BLIP = { NZBGet: 38 };
+const DOWN = { qBittorrent: 5 };
 
 function gatusStatuses(now) {
   return GATUS_NAMES.map((name, n) => {
     const rand = rng(900 + n);
     const results = Array.from({ length: 50 }, (_, i) => {
-      const fail = BLIP[name] === i;
+      const fail = BLIP[name] === i || i >= 50 - (DOWN[name] ?? 0);
       return {
         status: fail ? 503 : 200,
         success: !fail,
@@ -543,7 +663,10 @@ function gatusStatuses(now) {
 function gatusUptime(parts) {
   const m = /^api\/v1\/endpoints\/(.+)\/uptimes\/(24h|30d)$/.exec(parts.join("/"));
   if (!m) return undefined;
-  const blip = Object.keys(BLIP).some((name) => gatusKey(name) === decodeURIComponent(m[1]));
+  const is = (names) => Object.keys(names).some((name) => gatusKey(name) === decodeURIComponent(m[1]));
+  const blip = is(BLIP);
+  // Down for 25 minutes: that share of a day, and of 30 days.
+  if (is(DOWN)) return String(m[2] === "24h" ? 0.9826 : 0.999);
   const ratio = m[2] === "24h" ? (blip ? 0.9965 : 1) : blip ? 0.9981 : 0.9996;
   return String(ratio);
 }
@@ -552,7 +675,7 @@ function gatusUptime(parts) {
 
 const RAM = 64 * GiB;
 const MOUNTS = [
-  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 36.6 * TiB },
+  { mountpoint: "/mnt/media", device: "/dev/md1", size: 48 * TiB, used: 43.68 * TiB },
   { mountpoint: "/mnt/archive", device: "/dev/md2", size: 16 * TiB, used: 11.2 * TiB },
   { mountpoint: "/mnt/downloads", device: "/dev/nvme1n1p1", size: 8 * TiB, used: 5.9 * TiB },
   { mountpoint: "/", device: "/dev/nvme0n1p2", size: 1 * TiB, used: 0.31 * TiB },
@@ -593,8 +716,10 @@ function prometheus(parts, q, ctx) {
     const start = Number(q.get("start"));
     const end = Number(q.get("end"));
     const step = Number(q.get("step")) || 60;
+    // The values end at the demo's clock, not at the caller's, so a frozen demo shows the same figures every time.
+    const last = Math.floor((end - start) / step);
     const values = [];
-    for (let t = start; t <= end; t += step) values.push([t, String(promValue(query, t))]);
+    for (let i = 0; i <= last; i++) values.push([start + i * step, String(promValue(query, ctx.now / 1000 - (last - i) * step))]);
     return { status: "success", data: { resultType: "matrix", result: [{ metric: {}, values }] } };
   }
   return undefined;
@@ -625,6 +750,9 @@ const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
 export async function startUpstream({ port = 0, clock = Date.now, control = null } = {}) {
   const startedAt = clock();
 
+  /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
+  const permissions = new Map(PERMISSIONS);
+  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -689,7 +817,10 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
         data = tautulli(q.get("cmd"), q, ctx);
         if (data !== undefined) return json({ response: { result: "success", message: null, data } });
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
-        data = overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"]);
+        data = await userPermissions(req, parts.slice(2).join("/"), permissions);
+        if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
+        data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
+        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         data = arr(svc, parts, q, ctx);
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {

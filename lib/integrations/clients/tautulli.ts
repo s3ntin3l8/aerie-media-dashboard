@@ -73,6 +73,8 @@ interface TautulliSession {
   stream_container?: string;
   bitrate?: string; // source bitrate (kbps)
   stream_video_codec?: string;
+  stream_video_full_resolution?: string;
+  stream_video_dynamic_range?: string;
   audio_codec?: string;
   stream_audio_codec?: string;
   audio_channels?: string | number;
@@ -106,6 +108,8 @@ function mapTautulliSession(s: TautulliSession): NowPlaying {
     ratingKey: s.rating_key != null ? String(s.rating_key) : undefined,
     grandparentRatingKey: s.grandparent_rating_key != null ? String(s.grandparent_rating_key) : undefined,
     user: s.user,
+    // 0 is Tautulli's anonymous "Local" user, which is nobody's account.
+    sourceUserId: s.user_id ? String(s.user_id) : undefined,
     src: "plex",
     device: s.player,
     res: s.video_full_resolution || "—",
@@ -154,14 +158,16 @@ function mapTautulliSession(s: TautulliSession): NowPlaying {
     streamContainer: s.stream_container || undefined,
     sourceKbps: s.bitrate != null && s.bitrate !== "" ? n(s.bitrate) : undefined,
     streamCodec: s.stream_video_codec?.toUpperCase() || undefined,
+    streamRes: s.stream_video_full_resolution || undefined,
+    streamDynamicRange: s.stream_video_dynamic_range || undefined,
     audioCodec: s.audio_codec?.toUpperCase() || undefined,
     streamAudioCodec: s.stream_audio_codec?.toUpperCase() || undefined,
     audioChannels: s.audio_channels != null && s.audio_channels !== "" ? n(s.audio_channels) : undefined,
     streamAudioChannels: s.stream_audio_channels != null && s.stream_audio_channels !== "" ? n(s.stream_audio_channels) : undefined,
     audioLayout: cleanLayout(s.audio_channel_layout),
     subtitle: ttBool(s.subtitles)
-      ? { codec: s.subtitle_codec?.toUpperCase() || undefined, language: s.subtitle_language || undefined, transcode: s.subtitle_decision === "transcode" || s.subtitle_decision === "burn" }
-      : undefined,
+      ? { codec: s.subtitle_codec?.toUpperCase() || undefined, language: s.subtitle_language || undefined, burned: s.subtitle_decision === "burn" }
+      : s.subtitles != null && s.subtitles !== "" ? null : undefined,
   };
 }
 
@@ -238,6 +244,8 @@ interface TautulliUser {
 /** A Plex identity → proxied avatar, used to attach profile photos to portal
  *  users and request requesters (not just active streamers). */
 export interface PlexUserAvatar {
+  /** Plex account id, the `user_id` of a session */
+  userId?: string;
   email?: string;
   username?: string;
   friendlyName?: string;
@@ -256,6 +264,7 @@ export async function tautulliUsers(): Promise<PlexUserAvatar[]> {
     return (data.response?.data ?? []).map((u) => {
       const thumb = u.user_thumb || u.thumb;
       return {
+        userId: u.user_id ? String(u.user_id) : undefined,
         email: u.email || undefined,
         username: u.username || undefined,
         friendlyName: u.friendly_name || undefined,

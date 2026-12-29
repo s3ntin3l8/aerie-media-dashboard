@@ -10,19 +10,24 @@
 import React from "react";
 import { useRouter } from "next/navigation";
 import { useRefresh } from "@/components/portal/DataProvider";
-import { useRequestReview } from "@/components/hooks/useRequestReview";
 import { GridDashboard } from "@/components/portal/GridDashboard";
 import { AddWidgetModal } from "@/components/modals/AddWidgetModal";
 import { CardSettingsModal } from "@/components/modals/CardSettingsModal";
 import { RequestModal } from "@/components/modals/RequestModal";
 import { UpcomingDetailModal } from "@/components/modals/UpcomingDetailModal";
-import { submitRequest } from "@/app/(portal)/requests/actions";
+import { RequestDialog } from "@/components/requests/RequestDialog";
+import { DeclineDialog } from "@/components/requests/DeclineDialog";
+import { Toast } from "@/components/modals/Toast";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
 import type { DashboardApi } from "@/components/portal/useDashboard";
 
 export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceStacked?: boolean }) {
   const router = useRouter();
   const refresh = useRefresh();
-  const { onAct } = useRequestReview();
+  const { decisions } = api;
+  const { levels } = usePortal();
+  const mayRequest = atLeast(levels, "requests", "write");
 
   return (
     <>
@@ -50,21 +55,17 @@ export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceS
           api.setConfigUid(null);
         }}
       />
-      {api.reqPick && (
-        <RequestModal
-          open
-          mode="request"
-          initialPick={api.reqPick}
+      {api.reqPick && (mayRequest && !api.reqPick.state ? (
+        <RequestDialog
+          target={{ tmdbId: Number(api.reqPick.id), kind: api.reqPick.kind, title: api.reqPick.title, year: api.reqPick.year, art: api.reqPick.art }}
           onClose={() => api.setReqPick(null)}
-          onSubmit={async (pick, quality, seasons) => {
-            const picked = Object.keys(seasons).filter((k) => seasons[Number(k)]).map(Number);
-            const r = await submitRequest(pick, picked, quality);
-            refresh();
-            return r;
-          }}
-          onAct={onAct}
+          onSent={refresh}
         />
-      )}
+      ) : (
+        <RequestModal item={api.reqPick} onClose={() => api.setReqPick(null)} />
+      ))}
+      {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
+      <Toast message={decisions.toast} />
       {api.upcomingPick && (
         <UpcomingDetailModal
           item={api.upcomingPick}

@@ -5,7 +5,7 @@
 // the shared shell still lives there (one-way import; no cycle).
 // ============================================================
 import React from "react";
-import type { DiscoverItem, RequestStatus } from "@/lib/types";
+import type { DiscoverItem, DiscoverState } from "@/lib/types";
 import { useData } from "@/components/portal/DataProvider";
 import { useFeed } from "@/components/hooks/useFeed";
 import { Icon, Pill, PosterTile } from "@/components/primitives";
@@ -54,13 +54,15 @@ export function DiscoverFeedPanel({
   );
 }
 
-const DISCOVER_STATE_TONE: Partial<Record<RequestStatus, string>> = {
+const DISCOVER_STATE_TONE: Partial<Record<DiscoverState, string>> = {
+  partial: "originator-court",
   available: "originator-own",
   approved: "originator-court",
   pending: "amber",
   processing: "primary",
 };
-const DISCOVER_STATE_LABEL: Partial<Record<RequestStatus, string>> = {
+const DISCOVER_STATE_LABEL: Partial<Record<DiscoverState, string>> = {
+  partial: "Partly here",
   available: "In library",
   approved: "Approved",
   pending: "Requested",
@@ -96,7 +98,7 @@ export function DiscoverPanel({
       ) : (
         (() => {
           const renderItem = (d: DiscoverItem) => {
-            const requestable = !d.state || (d.state !== "available" && d.state !== "approved");
+            const requestable = !d.state || (d.state !== "available" && d.state !== "partial" && d.state !== "approved");
             const viewable = !!d.state && !requestable;
             const tone = d.state ? DISCOVER_STATE_TONE[d.state] : undefined;
             const label = d.state ? DISCOVER_STATE_LABEL[d.state] : undefined;

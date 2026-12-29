@@ -6,13 +6,21 @@
 import "server-only";
 import { notFound } from "next/navigation";
 import { getSessionUser } from "@/lib/session";
-import { atLeast, type Level, type Section } from "@/lib/auth/sections";
+import { meetsAny, type Level, type Requirement, type Section } from "@/lib/auth/sections";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getServiceConfigs } from "@/lib/integrations/registry";
+import type { AppUser } from "@/lib/types";
 
-export async function guardPage(section: Section, level: Level): Promise<void> {
+/** Returns the user, so a page that needs them doesn't read the session twice. */
+export async function guardPage(section: Section, level: Level): Promise<AppUser> {
+  return guardPageAny([{ section, level }]);
+}
+
+/** For a page that any one of several levels opens. */
+export async function guardPageAny(needs: readonly Requirement[]): Promise<AppUser> {
   const user = await getSessionUser();
-  if (!atLeast(user.levels, section, level)) notFound();
+  if (!meetsAny(user.levels, needs)) notFound();
+  return user;
 }
 
 /** A hidden, an inactive and an unknown service answer alike, so they can't be told apart. */

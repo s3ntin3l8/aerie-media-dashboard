@@ -39,6 +39,7 @@
 .disc-state { display: flex; align-items: center; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
 .disc-state--ready { color: var(--originator-own); }
 .disc-state--way { color: var(--primary); }
+.disc-state--plain { color: var(--on-surface); }
 /* Amber text alone is too faint on the light theme. */
 .disc-state--waiting { color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
 .disc-row .disc-name { margin-top: 10px; }
@@ -52,6 +53,13 @@
 .disc-sections ul.disc-requests { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px 40px; }
 .disc-requests li { display: flex; align-items: center; gap: 16px; min-width: 0; }
 .disc-requests .disc-cover { width: 72px; flex-shrink: 0; }
+
+.disc-sections ul.disc-watching { display: flex; flex-direction: column; gap: 12px; }
+.disc-watching li { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-container-low); }
+.disc-watching .disc-cover { width: 44px; flex-shrink: 0; }
+.disc-watching li > div:last-child { flex: 1; min-width: 0; }
+.disc-progress { height: 5px; margin-top: 8px; border-radius: 9999px; overflow: hidden; background: var(--surface-container-highest); }
+.disc-progress span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 
 .disc-sections ul.disc-soon { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 20px 24px; }
 .disc-soon li { display: flex; align-items: center; gap: 16px; min-width: 0; }
@@ -83,6 +91,7 @@
     display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px;
     scroll-snap-type: x proximity; scroll-padding-inline: 18px;
   }
+  .disc-watching li { gap: 14px; padding: 12px 14px; }
   .disc-row li { flex: 0 0 40%; scroll-snap-align: start; }
   .disc-sections ul.disc-requests, .disc-sections ul.disc-soon { grid-template-columns: minmax(0, 1fr); }
 }

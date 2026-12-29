@@ -9,17 +9,24 @@ const notFound = vi.fn(() => {
 });
 const redirect = vi.fn();
 vi.mock("next/navigation", () => ({ notFound: () => notFound(), redirect: (to: string) => redirect(to) }));
-vi.mock("@/components/views/Requests", () => ({ Requests: () => null }));
-vi.mock("@/components/views/Status", () => ({ Status: () => null }));
+vi.mock("@/components/views/requests/RequestsScreen", () => ({ RequestsScreen: () => null }));
+vi.mock("@/components/views/system/SystemView", () => ({ SystemView: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 
+const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
+vi.mock("@/lib/data/simpleStatus", () => ({ statusFor }));
+vi.mock("@/components/views/SimpleStatusPage", () => ({ SimpleStatusPage: () => null }));
+
+import SimpleStatusRoute from "@/app/(portal)/status/simple/page";
 import RequestsPage from "@/app/(portal)/requests/page";
 import StatusPage from "@/app/(portal)/status/page";
 import StreamsPage from "@/app/(portal)/streams/page";
 import ServicesPage from "@/app/(portal)/services/page";
+import SystemPage from "@/app/(portal)/system/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
-const pages = { RequestsPage, StatusPage, StreamsPage, ServicesPage };
+const requestsPage = () => RequestsPage({ searchParams: Promise.resolve({}) });
+const pages = { RequestsPage: requestsPage, SystemPage, StatusPage, StreamsPage, ServicesPage };
 
 beforeEach(() => vi.clearAllMocks());
 
@@ -32,16 +39,45 @@ describe("page guards", () => {
 
   it("lets a friend open Requests but no system page", async () => {
     as(DEFAULT_SECTION_LEVELS.friends);
-    await expect(RequestsPage()).resolves.toBeTruthy();
-    for (const page of [StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
+    await expect(requestsPage()).resolves.toBeTruthy();
+    for (const page of [SystemPage, StatusPage, StreamsPage, ServicesPage]) await expect(page()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("lets someone with only `approvals` open Requests", async () => {
+    as({ ...NO_LEVELS, approvals: "write" });
+    await expect(requestsPage()).resolves.toBeTruthy();
   });
 
   it("serves every page to an admin", async () => {
     as(ADMIN_LEVELS);
-    await expect(StatusPage()).resolves.toBeTruthy();
+    await expect(SystemPage()).resolves.toBeTruthy();
     await expect(StreamsPage()).resolves.toBeTruthy();
+    await StatusPage();
     await ServicesPage();
-    expect(redirect).toHaveBeenCalledWith("/status");
+    expect(redirect.mock.calls).toEqual([["/system"], ["/system"]]);
     expect(notFound).not.toHaveBeenCalled();
+  });
+});
+
+describe("the streams page", () => {
+  it("needs streams read, not system write", async () => {
+    as({ ...NO_LEVELS, streams: "read" });
+    await expect(StreamsPage()).resolves.toBeTruthy();
+    as({ ...NO_LEVELS, system: "write" });
+    await expect(StreamsPage()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("the plain status page", () => {
+  it("opens with system read and passes the friend's view along", async () => {
+    as(DEFAULT_SECTION_LEVELS.friends);
+    await expect(SimpleStatusRoute()).resolves.toBeTruthy();
+    expect(statusFor).toHaveBeenCalledWith(expect.objectContaining({ id: "u1" }), true);
+  });
+
+  it("is not found without it", async () => {
+    as(NO_LEVELS);
+    await expect(SimpleStatusRoute()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(statusFor).not.toHaveBeenCalled();
   });
 });

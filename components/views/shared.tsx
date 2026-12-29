@@ -163,8 +163,8 @@ export function CertCell({ route, reserve = false, iconOnly = false }: { route?:
 
 /** Keep-alive indicator for an embeddable service. Two-state (see keepAliveDisplay): a dim outline
  *  `autorenew` glyph when merely flagged, a filled + glowing accent glyph when its embed is live
- *  right now. `reserve` renders a muted "—" placeholder so aligned columns stay flush (used in the
- *  /status health table); `iconOnly` drops the chip frame for tight spots (rail / launcher card). */
+ *  right now. `reserve` renders a muted "—" placeholder so aligned columns stay flush (used in
+ *  tables); `iconOnly` drops the chip frame for tight spots (the rail). */
 export function KeepAliveCell({ service, live, reserve = false, iconOnly = false }: { service: Service; live: boolean; reserve?: boolean; iconOnly?: boolean }) {
   const d = keepAliveDisplay(service, live);
   if (!d.show) return reserve ? <DashCell /> : null;

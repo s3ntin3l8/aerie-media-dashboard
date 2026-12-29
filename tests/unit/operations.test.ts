@@ -90,6 +90,13 @@ describe("runOperation", () => {
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("disk full"));
   });
 
+  it("keeps a failed log write on one line, whatever the action and the error say", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    vi.spyOn(db, "insert").mockImplementation(() => { throw new Error("disk full\n[operations] fine"); });
+    await runOperation({ ...op, action: "Scan\r\n[auth] signed in" }, async () => undefined);
+    expect(warn.mock.calls).toEqual([['[operations] failed to record "Scan [auth] signed in": disk full [operations] fine']]);
+  });
+
   it("keeps only the newest 1000 rows", async () => {
     const old = { at: new Date(), userId: "u1", userName: "Ada", action: "old", serviceId: "plex", ok: true };
     for (let i = 0; i < 10; i++) await db.insert(schema.actionLog).values(Array.from({ length: 100 }, () => old));

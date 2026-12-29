@@ -59,7 +59,7 @@ export interface Service {
   /** Portainer endpoint (environment) id the container lives on; absent → auto-resolve (admin-only config) */
   portainerEndpointId?: string;
   /** true → an admin can restart this service's container (container name set AND a Portainer
-   *  instance is configured). Drives the admin-only restart button's visibility in the Status view. */
+   *  instance is configured). Drives the restart button on System and in Admin. */
   canRestart?: boolean;
   /** true → an API key/credential is stored (encrypted) for this service. The secret value
    *  itself never leaves the server; only this boolean is surfaced (drives the Admin "configured"
@@ -202,6 +202,10 @@ export interface NowPlaying {
   /** Plex rating key of the show (series), for resolving the show's TMDB id. */
   grandparentRatingKey?: string;
   user: string;
+  /** The playing account's id in its source (Plex, via Tautulli, or Jellyfin). Server and admins only. */
+  sourceUserId?: string;
+  /** Portal id of the member whose stream this is; only set when that is certain (lib/data/streamOwners.ts). */
+  portalUser?: string;
   src: string;
   device: string;
   res: string;
@@ -284,13 +288,20 @@ export interface NowPlaying {
   sourceKbps?: number;
   /** delivered video codec (source codec is `codec`) */
   streamCodec?: string;
+  /** resolution actually sent, e.g. "1080p" (`res` is the file's) */
+  streamRes?: string;
+  /** dynamic range actually sent (`dynamicRange` is the file's) */
+  streamDynamicRange?: string;
+  /** The finished sentence about how it plays, for people who aren't sent the figures (lib/data/scrub.ts). */
+  playback?: { converted: boolean; text: string };
   audioCodec?: string;
   streamAudioCodec?: string;
   audioChannels?: number;
   streamAudioChannels?: number;
   /** simplified channel layout, e.g. "5.1" */
   audioLayout?: string;
-  subtitle?: { codec?: string; language?: string; transcode?: boolean };
+  /** `null` when the source says none are shown; absent when it doesn't say. */
+  subtitle?: { codec?: string; language?: string; burned?: boolean } | null;
 }
 
 export interface StreamHistoryItem {
@@ -364,8 +375,8 @@ export interface MediaRequest {
   overview?: string;
   /** Resolved quality profile name from the connected *arr service. */
   qualityProfile?: string;
-  /** Overseerr's internal media record id (used for posting comments). */
-  mediaOverseerrId?: number;
+  /** ISO time it was asked for. */
+  createdAt?: string;
   /** TMDB ID for the media item — used to construct Overseerr deep-links. */
   tmdbId?: number;
   /** absolute Plex web URL (app.plex.tv) for an available item (from Overseerr). */
@@ -378,6 +389,8 @@ export interface MediaRequest {
   arrId?: number;
   /** ISO timestamp of last modification (status change etc.) — used for sort-by-modified. */
   modified?: string;
+  /** ISO timestamp the title first arrived in the library, per Overseerr. */
+  addedAt?: string;
   /** Actual downloaded file quality from Radarr (movies only). */
   fileInfo?: FileInfo;
   /** A series of which only some episodes are in the library. */
@@ -532,7 +545,10 @@ export interface QbittorrentStats {
   connectionStatus: string;
 }
 
-/** A discoverable title in the request modal's catalog. */
+/** A title's state in Overseerr's catalogue. `partial`: a series with only some episodes here. */
+export type DiscoverState = RequestStatus | "partial";
+
+/** A title from Overseerr's catalogue: search, popular, watchlist. */
 export interface DiscoverItem {
   id: string;
   title: string;
@@ -540,7 +556,7 @@ export interface DiscoverItem {
   year: number;
   rating: number;
   seasons?: number;
-  state: RequestStatus | null;
+  state: DiscoverState | null;
   overview: string;
   /** proxied cover-art URL (/api/artwork?…), if available */
   art?: string;
@@ -553,11 +569,13 @@ export interface DiscoverItem {
   serviceUrl?: string;
   /** the *arr's internal id (Radarr movie id / Sonarr series id) — for live quality lookups. */
   arrId?: number;
-  /** A series of which only some episodes are in the library (never "In the library"). */
-  partial?: boolean;
   episodes?: EpisodeCount;
   /** proxied wide picture (/api/artwork?…&kind=backdrop) */
   backdrop?: string;
+  /** search results only: the resolution the library has, "4K" or "1080p" */
+  quality?: string;
+  /** search results only: how far the download is, 1 to 100 */
+  progress?: number;
 }
 
 /** A request quality profile option. */

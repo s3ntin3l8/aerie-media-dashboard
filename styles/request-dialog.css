@@ -1,0 +1,50 @@
+/* ============================================================
+   AERIE — the request dialog (components/requests/RequestDialog.tsx)
+   A centred card on a desktop, a bottom sheet on a phone.
+   ============================================================ */
+.reqd { padding: 18px 20px; display: flex; flex-direction: column; gap: 16px; }
+.reqd-head { display: flex; align-items: center; gap: 16px; }
+.reqd-poster { width: 84px; aspect-ratio: 2 / 3; flex-shrink: 0; overflow: hidden; border-radius: var(--radius-md); display: flex; align-items: center; justify-content: center; background: var(--surface-container-high); color: var(--on-surface-variant); }
+.reqd-poster img { width: 100%; height: 100%; object-fit: cover; }
+.reqd-head > div:last-child { min-width: 0; }
+.reqd-head h3 { margin: 0; font-family: var(--font-headline); font-size: 22px; font-weight: 800; line-height: 1.15; color: var(--on-surface); overflow-wrap: anywhere; }
+.reqd-head p { margin: 6px 0 0; font-size: 14px; color: var(--on-surface-variant); }
+.reqd-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }
+
+.reqd-seasons { margin: 0; padding: 0; border: none; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
+.reqd-seasons legend { padding: 0; margin-bottom: 10px; font-family: var(--font-headline); font-size: 16px; font-weight: 800; color: var(--on-surface); }
+.reqd-season { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: var(--radius-md); border: 2px solid transparent; background: var(--surface-container-low); cursor: pointer; font-size: 14px; color: var(--on-surface-variant); }
+.reqd-season strong { font-size: 15px; color: var(--on-surface); margin-right: 8px; }
+.reqd-season input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--primary); }
+.reqd-season.is-on { border-color: var(--primary); background: color-mix(in srgb, var(--primary) 12%, transparent); }
+.reqd-season.is-off { cursor: default; background: transparent; border-color: var(--outline-variant); }
+.reqd-season.is-off strong { color: var(--on-surface-variant); }
+.reqd-all { align-self: flex-start; min-height: 44px; padding: 0; border: none; background: transparent; cursor: pointer; font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--primary); }
+
+.reqd-more summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-size: 14px; font-weight: 700; color: var(--primary); }
+.reqd-more label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+.reqd-more select { min-height: 44px; }
+
+.reqd-done { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 16px 0; text-align: center; color: var(--primary); }
+.reqd-done strong { font-family: var(--font-headline); font-size: 20px; color: var(--on-surface); }
+.reqd-done p { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
+
+.reqd-foot { display: flex; flex-direction: column; gap: 8px; width: 100%; }
+.reqd-main { width: 100%; min-height: 48px; justify-content: center; border-radius: 9999px; font-size: 15px; }
+.reqd-over { margin: 0; font-size: 13px; line-height: 1.4; color: var(--error); }
+
+.aerie-sheet-card button[title="Close (esc)"] { min-width: 44px; min-height: 44px; justify-content: center; }
+
+@media (max-width: 768px) {
+  /* ModalShell sets these inline. */
+  .aerie-sheet-scrim { align-items: flex-end !important; padding: 0 !important; }
+  .aerie-sheet-card { max-width: none !important; margin: 0 !important; max-height: 92dvh !important; border-radius: 20px 20px 0 0 !important; border-width: 1px 0 0 !important; }
+  .aerie-sheet-card .reqd-foot { padding-bottom: env(safe-area-inset-bottom); }
+}
+
+/* Declining a request (components/requests/DeclineDialog.tsx). */
+.decline-suggestions { display: flex; flex-direction: column; gap: 8px; }
+.decline-suggestions .btn { min-height: 44px; justify-content: flex-start; text-align: left; white-space: normal; }
+.decline-suggestions .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
+.decline-reason { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+.decline-reason textarea { width: 100%; box-sizing: border-box; resize: vertical; font-family: var(--font-body); font-size: 16px; line-height: 1.5; }

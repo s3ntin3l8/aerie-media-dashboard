@@ -40,11 +40,16 @@ const history = async () => (await (await historyGET()).json()).history as Recor
 const search = () => discoverGET({ nextUrl: new URL("http://x/api/discover?q=d") } as never);
 
 describe("GET /api/history", () => {
-  it("sends only the person's own entries without `streams` read", async () => {
-    as({});
-    const mine = await history();
-    expect(mine.map((h) => h.user)).toEqual(["Mia"]);
-    expect(JSON.stringify(mine)).not.toMatch(/Sam|203\.0|iOS|8000/);
+  it("403s without `streams` read, before reading", async () => {
+    as({ system: "write" });
+    expect((await historyGET()).status).toBe(403);
+    expect(tautulliStreamHistory).not.toHaveBeenCalled();
+  });
+
+  it("cuts a name that is an e-mail address without `system` write", async () => {
+    vi.mocked(tautulliStreamHistory).mockResolvedValue([entry("sam@example.com")] as never);
+    as({ streams: "read" });
+    expect((await history()).map((h) => h.user)).toEqual(["sam"]);
   });
 
   it("sends others' entries with `streams` read, still without IP, player or bitrate", async () => {
@@ -61,10 +66,15 @@ describe("GET /api/history", () => {
 });
 
 describe("GET /api/discover", () => {
-  it("403s without `requests` read, before searching", async () => {
-    as({ library: "write", approvals: "write" });
+  it("403s without `requests` or `library` read, before searching", async () => {
+    as({ approvals: "write", streams: "read" });
     expect((await search()).status).toBe(403);
     expect(overseerrSearch).not.toHaveBeenCalled();
+  });
+
+  it("searches with `library` read alone", async () => {
+    as({ library: "read" });
+    expect((await search()).status).toBe(200);
   });
 
   it("never sends a non-admin the Radarr/Sonarr address", async () => {

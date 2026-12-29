@@ -23,10 +23,26 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "search",
+      "path": "/?q=night",
+      "tags": ["check", "audit"],
+      "settle": "text=Not here yet"
+    },
+    {
+      "name": "request-dialog",
+      "path": "/?q=paper%20harbour",
+      "tags": ["check", "audit"],
+      "settle": "text=Not here yet",
+      "steps": [
+        { "click": "role=button[name=\"Request The Paper Harbour\"]" },
+        { "waitFor": "text=seasons used this week" }
+      ]
+    },
+    {
       "name": "dashboard",
       "path": "/dashboard",
       "tags": ["check", "audit"],
-      "settle": "text=Brightwater Station"
+      "settle": "text=Under the Tin Moon"
     },
     {
       "name": "streams",
@@ -35,18 +51,46 @@
       "settle": "text=Lantern Street"
     },
     {
+      "name": "streams-details",
+      "path": "/streams?stream=tt-102",
+      "tags": ["check", "audit"],
+      "settle": "text=203.0.113.24"
+    },
+    {
       "name": "requests",
-      "path": "/requests",
+      "path": "/requests?view=yours",
       "tags": ["presentation", "check", "audit"],
-      "viewports": ["desktop"],
       "settle": "text=Brightwater Station"
     },
     {
-      "name": "status",
-      "path": "/status",
+      "name": "approvals",
+      "path": "/requests",
+      "tags": ["check", "audit"],
+      "settle": "text=Little Orbit"
+    },
+    {
+      "name": "system",
+      "path": "/system",
       "tags": ["presentation", "check", "audit"],
-      "viewports": ["desktop"],
       "settle": "text=NZBGet"
+    },
+    {
+      "name": "announcement",
+      "path": "/system",
+      "tags": ["check", "audit"],
+      "settle": "text=NZBGet",
+      "steps": [
+        { "click": "role=button[name=\"Tell everyone\"]" },
+        { "waitFor": "role=dialog[name=\"Tell everyone\"]" },
+        { "fill": "role=textbox[name=\"Message\"]", "value": "Short break tonight from 22:00 to 23:00" },
+        { "click": "text=This is planned maintenance" }
+      ]
+    },
+    {
+      "name": "simple-status",
+      "path": "/status/simple",
+      "tags": ["check", "audit"],
+      "settle": "text=Checked"
     },
     {
       "name": "home-live",
@@ -63,15 +107,16 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "members",
+      "path": "/admin?tab=members",
+      "tags": ["check", "audit"],
+      "settle": "text=Approved automatically"
+    },
+    {
       "name": "admin-permissions",
       "path": "/admin?tab=permissions",
       "tags": ["check", "audit"],
       "settle": "text=People in none of these groups"
-    },
-    {
-      "name": "services",
-      "path": "/services",
-      "tags": ["audit"]
     },
     {
       "name": "embed-sonarr",

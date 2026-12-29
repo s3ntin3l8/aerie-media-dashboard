@@ -4,7 +4,7 @@ import React from "react";
 import { levelsFor } from "../levels";
 
 // Smoke: render every mobile screen with a realistic snapshot so their composition runs
-// (the real useVisibleServices / useRequestReview / useStreamProgress hooks run against the
+// (the real useVisibleServices / useDashboard / useStreamProgress hooks run against the
 // mocked providers). Catches mobile render/prop regressions.
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/" }));
@@ -26,10 +26,6 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefres
 
 import { useData } from "@/components/portal/DataProvider";
 import { MobileDashboard } from "@/components/mobile/screens/MobileDashboard";
-import { MobileStatus } from "@/components/mobile/screens/MobileStatus";
-import { MobileStreams } from "@/components/mobile/screens/MobileStreams";
-import { MobileRequests } from "@/components/mobile/screens/MobileRequests";
-import { MobileServices } from "@/components/mobile/screens/MobileServices";
 
 const service = { id: "sonarr", name: "Sonarr", cat: "automation", icon: "dns", host: "sonarr.test", scheme: "https", status: "up", uptime: 99.9, ms: 12, beats: new Array(30).fill(1), active: true, embeddable: false, keepAlive: false };
 // A second, fully-secured + keep-alive service so the mobile screens exercise the lock / shield /
@@ -44,7 +40,7 @@ const SNAP = {
   services: [service, mediaSvc], allServices: [service, mediaSvc], users: [{ id: "u1", name: "Ada", email: "a@x", role: "admin", avatar: undefined }],
   visibility: [], groups: [{ name: "admins", label: "Admins" }], adminGroup: "admins",
   nowPlaying: [], library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
-  requests: [], requestCounts: { total: 0, pending: 0, approved: 0, processing: 0, failed: 0, available: 0 }, issues: null,
+  requests: [], issues: null,
   bandwidth: { totalMbps: 0, wanMbps: 0 }, plays24h: [1, 2, 3], metrics: null, metricsSource: "prometheus",
   arrHealth: [], upcoming: [], downloads: [], queue: [], storage: [],
 };
@@ -56,17 +52,10 @@ beforeEach(() => {
 
 describe("mobile screen smoke renders", () => {
   it("MobileDashboard renders", () => { expect(render(<MobileDashboard />).container.textContent).toBeTruthy(); });
-  it("MobileStatus renders", () => { expect(render(<MobileStatus />).container.textContent).toBeTruthy(); });
-  it("MobileStreams renders", () => { expect(render(<MobileStreams />).container.textContent).toBeTruthy(); });
-  it("MobileRequests renders", () => { expect(render(<MobileRequests />).container.textContent).toBeTruthy(); });
-  it("MobileServices renders", () => { expect(render(<MobileServices onOpen={vi.fn()} />).container.textContent).toBeTruthy(); });
 
   // Each phone screen exposes exactly one level-one heading (2026-10 audit, #278).
   it.each([
     ["MobileDashboard", () => <MobileDashboard />],
-    ["MobileStreams", () => <MobileStreams />],
-    ["MobileRequests", () => <MobileRequests />],
-    ["MobileServices", () => <MobileServices onOpen={vi.fn()} />],
   ])("%s has one h1", (_name, el) => {
     render(el());
     expect(screen.getAllByRole("heading", { level: 1 })).toHaveLength(1);

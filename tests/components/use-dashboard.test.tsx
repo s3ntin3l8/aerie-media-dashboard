@@ -9,11 +9,10 @@ const push = vi.fn();
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin" }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(() => ({})), useRefresh: () => vi.fn() }));
-vi.mock("@/components/hooks/useRequestReview", () => ({ useRequestReview: () => ({ onAct: vi.fn() }) }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 const setDashboardsAction = vi.fn();
 vi.mock("@/app/(portal)/actions", () => ({ setDashboardsAction: (...a: unknown[]) => setDashboardsAction(...a) }));
-vi.mock("@/app/(portal)/requests/actions", () => ({ resolveDiscoverItem: vi.fn(async () => null) }));
+vi.mock("@/app/(portal)/requests/actions", () => ({ resolveDiscoverItem: vi.fn(async () => null), reviewRequest: vi.fn(async () => ({ ok: true, message: "Request approved" })) }));
 
 import { useDashboard } from "@/components/portal/useDashboard";
 

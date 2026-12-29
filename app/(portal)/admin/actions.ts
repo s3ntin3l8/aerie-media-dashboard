@@ -11,9 +11,12 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { encrypt } from "@/lib/crypto";
 import { parseForwardAuthConfig, getForwardAuthConfig, type ForwardAuthConfig } from "@/lib/integrations/forwardAuth";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
-import { runOperation } from "@/lib/admin/operations";
-import { setDeploymentSetting, getDeploymentSetting, invalidateRegistryCache, getServiceConfigs, getServiceSecret, configMatchesLogo } from "@/lib/integrations/registry";
-import { prometheusInstances, beszelSystems, detectVersion, probeVersion, overseerrUsers, overseerrUpdateUserQuota, matchOverseerrUserId, portainerEndpoints, portainerContainers, portainerRestartContainer } from "@/lib/integrations/clients";
+import { IntegrationError } from "@/lib/integrations/http";
+import { runOperation, safeErrorText } from "@/lib/admin/operations";
+import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
+import { alwaysApproved, approvalState, withApproval, type ApprovalKind, type ApprovalRead, type ApprovalSave, type ApprovalState } from "@/lib/admin/autoApprove";
+import { setDeploymentSetting, getDeploymentSetting, invalidateRegistryCache, isConfigured, getServiceConfigs, getServiceSecret, configMatchesLogo } from "@/lib/integrations/registry";
+import { prometheusInstances, beszelSystems, detectVersion, probeVersion, overseerrUsers, overseerrUpdateUserQuota, matchOverseerrUserId, portainerEndpoints, portainerContainers, portainerRestartContainer, overseerrPermissions, overseerrSetPermissions } from "@/lib/integrations/clients";
 import type { OverseerrQuotaSettings } from "@/lib/integrations/clients";
 
 /** Toggle whether a group can see a service. */
@@ -40,6 +43,95 @@ export async function setUserOverseerrQuota(userId: string, settings: OverseerrQ
   if (oUserId == null) throw new Error("User has no Overseerr account");
   await overseerrUpdateUserQuota(oUserId, settings);
   revalidatePath("/admin");
+}
+
+/** For each member, whether their movie and series requests need an OK. Read when the Members
+ *  tab opens, deliberately not part of the snapshot. */
+export async function getApprovalChoices(): Promise<ApprovalRead> {
+  await requireAdmin();
+  try {
+    await ensureDb();
+    if (!(await isConfigured("overseerr")) || !(await getServiceSecret("overseerr"))) {
+      return { ok: false, error: "Overseerr isn't set up, so there is nothing to choose yet." };
+    }
+    const members = await db.select({ id: schema.users.id, email: schema.users.email }).from(schema.users);
+    const people = await Promise.all(members.map(async (m): Promise<[string, ApprovalState]> => [m.id, await readApproval(m)]));
+    return { ok: true, people: Object.fromEntries(people) };
+  } catch (e) {
+    console.warn(`[approval] read failed: ${safeErrorText(e)}`);
+    return { ok: false, error: "The choices couldn't be read. Try again." };
+  }
+}
+
+async function readApproval(member: { id: string; email: string }): Promise<ApprovalState> {
+  const { id, failed } = await resolveOverseerrUserId(member);
+  if (failed) return { status: "unreadable" };
+  if (id == null) return { status: "unlinked" };
+  try {
+    return approvalState(id, await overseerrPermissions(id));
+  } catch (e) {
+    console.warn(`[approval] permissions read failed: ${safeErrorText(e)}`);
+    return { status: "unreadable" };
+  }
+}
+
+/** A refusal whose text is meant for the admin. */
+class ApprovalError extends Error {}
+
+// Both kinds live in one number, so two changes for a person must not read it at the same time.
+const approvalQueue = new Map<number, Promise<unknown>>();
+function inTurn<T>(key: number, fn: () => Promise<T>): Promise<T> {
+  const run = (approvalQueue.get(key) ?? Promise.resolve()).then(fn, fn);
+  const settled = run.catch(() => {});
+  approvalQueue.set(key, settled);
+  void settled.then(() => approvalQueue.get(key) === settled && approvalQueue.delete(key));
+  return run;
+}
+
+/** Choose whether a member's movie or series requests are approved automatically (stored in Overseerr). */
+export async function setAutoApprove({ userId, kind, on }: { userId: string; kind: ApprovalKind; on: boolean }): Promise<ApprovalSave> {
+  // Outside the try: a non-admin gets a thrown `forbidden`, not an `ok: false` result.
+  await requireAdmin();
+  if ((kind !== "movies" && kind !== "series") || typeof on !== "boolean") return { ok: false, error: "That isn't a choice." };
+  try {
+    await ensureDb();
+    const [person] = await db.select({ id: schema.users.id, name: schema.users.name, email: schema.users.email }).from(schema.users).where(eq(schema.users.id, userId)).limit(1);
+    if (!person) return { ok: false, error: "That person no longer exists." };
+    const operation = {
+      action: on ? "Approve requests automatically" : "Require an OK for requests",
+      serviceId: "overseerr",
+      target: `${person.name} (${kind})`,
+    };
+    const state = await runOperation(operation, () => changeApproval(person, kind, on));
+    revalidatePath("/admin");
+    return { ok: true, state };
+  } catch (e) {
+    if (e instanceof ApprovalError) return { ok: false, error: e.message };
+    if (e instanceof IntegrationError) return { ok: false, error: `Overseerr didn't accept the change: ${safeErrorText(e)}` };
+    console.warn(`[approval] save failed: ${safeErrorText(e)}`);
+    return { ok: false, error: "The change couldn't be saved. Try again." };
+  }
+}
+
+async function changeApproval(person: { id: string; email: string }, kind: ApprovalKind, on: boolean): Promise<ApprovalState> {
+  const { id, failed } = await resolveOverseerrUserId(person);
+  if (failed) throw new ApprovalError("Their Overseerr account couldn't be read. Nothing was changed.");
+  if (id == null) throw new ApprovalError("They have no Overseerr account.");
+  return inTurn(id, async () => {
+    const before = await overseerrPermissions(id);
+    if (alwaysApproved(id, before)) throw new ApprovalError("Overseerr always approves their requests. Nothing was changed.");
+    const wanted = withApproval(before, kind, on);
+    if (wanted === before) return approvalState(id, before);
+    await overseerrSetPermissions(id, wanted);
+    let after: number;
+    try {
+      after = await overseerrPermissions(id);
+    } catch {
+      throw new ApprovalError("The change was sent, but couldn't be confirmed. Reload to check.");
+    }
+    if (after !== wanted) throw new ApprovalError("Overseerr didn't keep the change. Reload to see what it holds.");
+    return approvalState(id, after);
+  });
 }
 
 /** Store (encrypted) or clear a service's API key. */
@@ -344,7 +436,7 @@ export async function setPrometheusInstance(instance: string | null): Promise<vo
     if (known && !known.includes(instance)) throw new Error(`Unknown Prometheus instance: ${instance}`);
   }
   await setDeploymentSetting("prometheusInstance", instance ?? "");
-  revalidatePath("/status");
+  revalidatePath("/system");
   revalidatePath("/admin");
 }
 
@@ -384,7 +476,7 @@ export async function setMetricsSource(source: "prometheus" | "beszel"): Promise
   await requireAdmin();
   if (source !== "prometheus" && source !== "beszel") throw new Error(`Unknown metrics source: ${source}`);
   await setDeploymentSetting("metricsSource", source);
-  revalidatePath("/status");
+  revalidatePath("/system");
   revalidatePath("/admin");
 }
 
@@ -407,6 +499,6 @@ export async function setBeszelSystem(systemId: string | null): Promise<void> {
     if (known && !known.some((s) => s.id === systemId)) throw new Error(`Unknown Beszel system: ${systemId}`);
   }
   await setDeploymentSetting("beszelSystem", systemId ?? "");
-  revalidatePath("/status");
+  revalidatePath("/system");
   revalidatePath("/admin");
 }

@@ -11,6 +11,7 @@ import "server-only";
 import type { Snapshot } from "@/lib/data/snapshot";
 import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import type { ServiceCheck } from "@/lib/auth/serviceAccess";
+import { playbackOf } from "@/lib/streams/playback";
 import { hiddenServices, idFor, neutralArtwork, redactRoute, tagFor, withoutHiddenLinks, type Hidden } from "@/lib/data/redact";
 import type { AppUser, DiscoverItem, LibraryStat, MediaRequest, NowPlaying, RecentItem, Service, StreamHistoryItem } from "@/lib/types";
 
@@ -35,12 +36,11 @@ const RULES: Rules = {
   services: (s, who, hidden) => s.services.filter((svc) => !hidden.has(svc.id)).map((svc) => scrubService(svc, who, hidden)),
 
   // ── streams ──
-  // `user` is the media server's user name, not a portal id, so "own" normally
-  // matches nothing until the two accounts can be linked.
+  // "Own" is `portalUser` (lib/data/streamOwners.ts), never the media server's user name.
   nowPlaying: (s, who, hidden) => {
     const visible = may(who, "streams") ? s.nowPlaying : ownStreams(s, who);
     const streams = may(who, "system", "write") ? visible : visible.map(basicStream);
-    return streams.map((np) => redactStream(np, hidden));
+    return streams.map((np) => redactStream(ownerOnly(np, who), hidden));
   },
   activeStreams: (s, who) => (may(who, "streams") ? s.activeStreams : ownStreams(s, who).length),
   plays24h: needs("plays24h", "streams", []),
@@ -54,7 +54,6 @@ const RULES: Rules = {
       .filter((r) => may(who, "approvals") || (r.portalUser === who.id && may(who, "requests")))
       .map((r) => withoutHiddenLinks(scrubRequest(r, who), hidden)),
   requestsOk: (s) => s.requestsOk, // harmless: only says whether the read worked
-  requestCounts: needs("requestCounts", "approvals", null),
   issues: needs("issues", "approvals", null),
   // Public titles. A person's watchlist is not here: /api/discover/watchlist reads their own.
   discover: (s, _who, hidden) => {
@@ -103,8 +102,11 @@ const RULES: Rules = {
       may(who, "system", "write") && !hidden.has(source) ? s.metricsBySource[source] : null;
     return { prometheus: read("prometheus"), beszel: read("beszel") };
   },
-  // "prometheus" is the constant everyone without the figures gets too.
-  metricsSource: (s, who, hidden) => (may(who, "system", "write") && !hidden.has(s.metricsSource) ? s.metricsSource : "prometheus"),
+  // null: a source they may not see. Without the figures it is a constant that says nothing.
+  metricsSource: (s, who, hidden) => {
+    if (!may(who, "system", "write")) return "prometheus";
+    return s.metricsSource && hidden.has(s.metricsSource) ? null : s.metricsSource;
+  },
   prometheusConfigured: (s, who, hidden) => may(who, "system", "write") && !hidden.has("prometheus") && s.prometheusConfigured,
   beszelConfigured: (s, who, hidden) => may(who, "system", "write") && !hidden.has("beszel") && s.beszelConfigured,
   storage: (s, who, hidden) =>
@@ -161,7 +163,7 @@ export function basicHistoryItem(h: StreamHistoryItem): StreamHistoryItem {
     year: h.year,
     thumb: h.thumb,
     ratingKey: h.ratingKey,
-    user: h.user,
+    user: h.user.split("@")[0],
     started: h.started,
     stopped: h.stopped,
     duration: h.duration,
@@ -173,8 +175,14 @@ export function basicHistoryItem(h: StreamHistoryItem): StreamHistoryItem {
   };
 }
 
+/** The person's own streams: theirs to see whatever their `streams` level is. */
 function ownStreams(s: Snapshot, who: Viewer): NowPlaying[] {
-  return s.nowPlaying.filter((np) => np.user === who.id);
+  return s.nowPlaying.filter((np) => np.portalUser === who.id);
+}
+
+/** No upstream account id for anyone but admins, and no other member's portal id (often their e-mail). */
+function ownerOnly({ sourceUserId: _sourceUserId, portalUser, ...np }: NowPlaying, who: Viewer): NowPlaying {
+  return portalUser === who.id ? { ...np, portalUser } : np;
 }
 
 /** What a stream carries for someone without `system` write. */
@@ -200,7 +208,8 @@ function basicStream(np: NowPlaying): NowPlaying {
     grandparentRatingKey: np.grandparentRatingKey,
     art: np.art,
     backdrop: np.backdrop,
-    user: np.user,
+    user: np.user.split("@")[0], // never someone's e-mail address
+    portalUser: np.portalUser, // cut to the person's own by ownerOnly()
     userAvatar: np.userAvatar,
     // Which media server: already part of the artwork address, and widgets filter on it.
     src: np.src,
@@ -211,6 +220,8 @@ function basicStream(np: NowPlaying): NowPlaying {
     dur: np.dur,
     paused: np.paused,
     play: np.play,
+    // The figures behind it (resolutions, the player's limit) stay on the server.
+    playback: playbackOf(np),
     // Required by the type: the values the views already treat as "not reported".
     res: "—",
     bitrate: "0",
@@ -233,7 +244,7 @@ function redactRecent(r: RecentItem, hidden: Hidden): RecentItem {
 }
 
 function hostFigures(metrics: Snapshot["metrics"], source: Snapshot["metricsSource"], hidden: Hidden): Snapshot["metrics"] {
-  return metrics && hidden.has(source) ? { ...metrics, instance: null } : metrics;
+  return metrics && source && hidden.has(source) ? { ...metrics, instance: null } : metrics;
 }
 
 /** A name that is really an e-mail address is cut down to the part before the "@". */

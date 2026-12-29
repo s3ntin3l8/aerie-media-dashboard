@@ -2,7 +2,7 @@
 // ============================================================
 // AERIE — Shared metrics-source controls
 // Layout-light pickers + helpers used by both the desktop
-// Status view and the mobile Status screen, so the
+// System page and Admin → Metrics, so the
 // source/instance/system selection logic stays single-sourced
 // while each surface owns its own metric-card layout.
 // ============================================================

@@ -39,7 +39,7 @@ Set **Host** and paste an **API token** (ABS → Settings → Users → your use
 When one of these services is open in its in-portal embed (`/s/<id>`), its active sessions also show
 as a compact live chip in the top bar (title + progress, ticking between polls; hidden in desktop
 windows 960px wide or narrower). A phone shows no chip while an app is open (its slim bar has no room); use
-Streams. Nothing shows when idle.
+the Streams page (`/streams`). Nothing shows when idle.
 
 ## Notes
 

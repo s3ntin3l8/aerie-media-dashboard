@@ -13,6 +13,10 @@ import { getFavorites, getDashboards } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
 import { authConfigured } from "@/lib/env";
 import "@/styles/shell.css";
+import "@/styles/system.css";
+import "@/styles/status.css";
+import "@/styles/request-dialog.css";
+import "@/styles/streams.css";
 
 // Session + live data are request-scoped; never prerender the shell.
 export const dynamic = "force-dynamic";

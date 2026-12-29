@@ -8,9 +8,6 @@ vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => ({}));
 vi.mock("@/app/(portal)/actions", () => ({}));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => null }));
-vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => null }));
-vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => null }));
-vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => null }));
 vi.mock("next/navigation", () => ({ usePathname: () => "/s/sonarr", useRouter: () => ({ push: vi.fn() }) }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
@@ -22,7 +19,7 @@ import { QueuePanel } from "@/components/panels";
 import { ServiceViewById } from "@/components/views/Launcher";
 
 const stream = {
-  id: "s7-1", src: "s7", user: "u1", title: "Big Film", kind: "movie", device: "TV", res: "—", play: "direct",
+  id: "s7-1", src: "s7", user: "u1", portalUser: "u1", title: "Big Film", kind: "movie", device: "TV", res: "—", play: "direct",
   bitrate: "0", codec: "—", pos: 0.1, dur: 90, paused: false,
 };
 

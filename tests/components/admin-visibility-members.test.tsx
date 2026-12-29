@@ -10,6 +10,8 @@ const mockRefresh = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => ({
   setVisibility: mockSetVisibility,
   setUserOverseerrQuota: mockSetUserOverseerrQuota,
+  getApprovalChoices: () => new Promise(() => {}),
+  setAutoApprove: vi.fn(),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: vi.fn(),

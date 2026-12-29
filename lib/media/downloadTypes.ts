@@ -1,0 +1,58 @@
+// ============================================================
+// AERIE — the complete download queue: types (client-safe)
+// Filled by lib/media/downloads.ts. The Downloads data and the state
+// of a request (lib/media/requestStatus.ts) are read from it.
+// ============================================================
+
+/** `attention`: stuck or failed, `problem` says why. */
+export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "importing" | "attention";
+
+/** One download, however many queue records Radarr or Sonarr has for it (a season pack has one per episode). */
+export interface DownloadItem {
+  /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id and for non-admins. */
+  key: string;
+  /** "s5" (Sonarr) and "s6" (Radarr) in the browser of someone who may not see that service. */
+  serviceId: "sonarr" | "radarr" | "s5" | "s6";
+  /** Every queue record behind this item. */
+  queueIds: number[];
+  /** Admins only. */
+  downloadId?: string;
+  title: string;
+  /** The year, "S02E04", or "Season 1, 8 episodes". */
+  subtitle?: string;
+  /** The season numbers of a series download, when Sonarr says. */
+  seasons?: number[];
+  /** The release name. Never for people without `downloads` read. */
+  release: string;
+  tmdbId?: number;
+  tvdbId?: number;
+  /** proxied cover-art URL (/api/artwork?…) */
+  art?: string;
+  quality?: string;
+  clientName?: string;
+  indexer?: string;
+  protocol?: string;
+  /** 0 to 100 */
+  pct: number;
+  sizeBytes: number;
+  leftBytes: number;
+  etaSec?: number;
+  state: DownloadState;
+  /** The first upstream status message, only with `attention`. */
+  problem?: string;
+}
+
+/** Whether a service's queue could be read. `error` is a short reason, never a URL. */
+export interface DownloadSource {
+  id: string;
+  name: string;
+  ok: boolean;
+  error?: string;
+}
+
+export interface Downloads {
+  items: DownloadItem[];
+  sources: DownloadSource[];
+  /** Imports since local midnight. */
+  importedToday: number;
+}

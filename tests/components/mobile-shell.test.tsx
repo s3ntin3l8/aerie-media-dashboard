@@ -1,7 +1,7 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { render, screen, fireEvent, act, waitFor } from "@testing-library/react";
 import React from "react";
-import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { ADMIN_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 
 // The real shell, provider, EmbedHost and ServiceView; only the page screens are stubbed.
@@ -27,9 +27,6 @@ const snap = vi.hoisted(() => ({
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
-vi.mock("@/components/mobile/screens/MobileStreams", () => ({ MobileStreams: () => <div data-testid="m-streams" /> }));
-vi.mock("@/components/mobile/screens/MobileRequests", () => ({ MobileRequests: () => <div data-testid="m-requests" /> }));
-vi.mock("@/components/mobile/screens/MobileServices", () => ({ MobileServices: () => <div data-testid="m-services" /> }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -95,7 +92,7 @@ describe("shell", () => {
   // For someone the server refused, `children` is its not-found answer. Anything else in its place
   // would turn the 404 into a 200.
   it.each([
-    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/status", "m-services"], [false, "/status", "m-services"],
+    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/streams", "m-home"], [false, "/streams", "m-home"],
   ])("leaves the answer to the server when a friend may not open a page (phone: %s, %s)", (phone, path, screenId) => {
     nav.path = path;
     shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
@@ -109,25 +106,9 @@ describe("shell", () => {
     expect(screen.getByRole("main")).toHaveAttribute("id", "aerie-content");
   });
 
-  it.each([["/streams", "m-streams"], ["/requests", "m-requests"], ["/status", "m-services"], ["/services", "m-services"]])(
-    "keeps the phone screen for %s",
-    (path, id) => {
-      nav.path = path;
-      shell({ phone: true });
-      expect(screen.getByTestId(id)).toBeInTheDocument();
-    },
-  );
-
-  it.each(["/admin", "/library", "/status/nope"])("renders the route's own page on a phone at %s", (path) => {
+  it.each(["/admin", "/library", "/system", "/requests"])("renders the route's own page on a phone at %s", (path) => {
     nav.path = path;
     shell({ phone: true });
-    expect(screen.getByTestId("page")).toBeInTheDocument();
-  });
-
-  it("shows no phone screen for Requests to someone without any level", () => {
-    nav.path = "/requests";
-    shell({ phone: true, levels: NO_LEVELS, role: "user" });
-    expect(screen.queryByTestId("m-requests")).toBeNull();
     expect(screen.getByTestId("page")).toBeInTheDocument();
   });
 

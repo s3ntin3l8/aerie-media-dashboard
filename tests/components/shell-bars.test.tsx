@@ -22,7 +22,7 @@ import { MobileAppBar } from "@/components/mobile/MobileAppBar";
 
 const service = (id: string, over: Record<string, unknown> = {}) => ({
   id, name: id, cat: "stream", icon: "dns", host: `${id}.test`, scheme: "https",
-  embeddable: true, active: true, keepAlive: false, status: "up", ...over,
+  embeddable: true, active: true, keepAlive: false, status: "up", beats: [1, 1], ...over,
 });
 
 const friend = { role: "user", realRole: "user", levels: DEFAULT_SECTION_LEVELS.friends };
@@ -68,7 +68,7 @@ describe.each([
   it("offers an admin every section, with the number of pending requests", () => {
     as(admin);
     draw();
-    expect(hrefs()).toEqual(["/", "/requests", "/status", "/streams"]);
+    expect(hrefs()).toEqual(["/", "/requests", "/system"]);
     expect(sections()[1]).toHaveTextContent("1 waiting");
   });
 
@@ -87,10 +87,10 @@ describe.each([
 });
 
 describe("TopBar actions", () => {
-  it("gives admins settings, with the number of services down", () => {
+  it("gives admins settings, leaving the problem count to the status chip", () => {
     as(admin);
     render(<TopBar onApps={vi.fn()} />);
-    expect(screen.getByRole("link", { name: "Settings, 1 services down" })).toHaveAttribute("href", "/admin");
+    expect(screen.getByRole("link", { name: "Settings" })).toHaveAttribute("href", "/admin");
   });
 
   it("gives friends no settings, and opens search", () => {

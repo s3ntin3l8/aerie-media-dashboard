@@ -1,6 +1,6 @@
 // ============================================================
 // AERIE — shared TTL cache infrastructure (server-only)
-// Generic module-scope TTL cache for slow-changing upstream reads. getSnapshot()
+// Generic in-process TTL cache for slow-changing upstream reads. getSnapshot()
 // polls every 3–12s, but disk space / calendars / leaderboards / issues change on
 // the order of minutes-to-hours — caching avoids hammering self-hosted upstreams.
 // Only successful results are cached (fn throws before we store), so a transient
@@ -8,8 +8,15 @@
 // ============================================================
 import "server-only";
 
-const ttlCache = new Map<string, { at: number; value: unknown }>();
-const ttlInflight = new Map<string, Promise<unknown>>();
+interface Store {
+  values: Map<string, { at: number; value: unknown }>;
+  inflight: Map<string, Promise<unknown>>;
+}
+
+// One store per process, not per module: Next loads this module separately for server actions and for
+// route handlers, so with a module-scope Map an action's bustCache() never reached what a route reads.
+const shared = globalThis as typeof globalThis & { __aerieTtlCache?: Store };
+const { values: ttlCache, inflight: ttlInflight } = (shared.__aerieTtlCache ??= { values: new Map(), inflight: new Map() });
 
 export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
   const hit = ttlCache.get(key);
@@ -17,13 +24,17 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   // Coalesce concurrent refreshes so overlapping polls don't stack duplicate upstream calls.
   let refresh = ttlInflight.get(key) as Promise<T> | undefined;
   if (!refresh) {
-    refresh = fn()
+    const started: Promise<T> = fn()
       .then((value) => {
-        ttlCache.set(key, { at: Date.now(), value });
+        // Busted meanwhile: this read may be from before the change, so it isn't kept.
+        if (ttlInflight.get(key) === started) ttlCache.set(key, { at: Date.now(), value });
         return value;
       })
-      .finally(() => ttlInflight.delete(key));
-    ttlInflight.set(key, refresh);
+      .finally(() => {
+        if (ttlInflight.get(key) === started) ttlInflight.delete(key);
+      });
+    refresh = started;
+    ttlInflight.set(key, started);
   }
   // Stale-while-revalidate: serve a stale value instantly and refresh in the background,
   // so an upstream that's slow only when cold (e.g. Overseerr after idle) never blocks the
@@ -36,8 +47,10 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   return refresh;
 }
 
+/** Forget `key`, and whatever a read already under way brings back for it: the next read asks again. */
 export function bustCache(key: string): void {
   ttlCache.delete(key);
+  ttlInflight.delete(key);
 }
 
 /** Drop every cached TTL entry. Tests use this between cases; do not call from request paths. */

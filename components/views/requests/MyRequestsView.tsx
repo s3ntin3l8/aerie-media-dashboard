@@ -1,0 +1,126 @@
+"use client";
+// ============================================================
+// AERIE — "your requests": where each one stands
+// One tree for desktop and phone (styles/my-requests.css). The
+// levels only decide what to show: the server checks every action.
+// ============================================================
+import React, { useState } from "react";
+import { useRouter } from "next/navigation";
+import { Icon } from "@/components/primitives";
+import { changeTarget, RequestDialog, type RequestTarget } from "@/components/requests/RequestDialog";
+import { Toast } from "@/components/modals/Toast";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { useRefresh } from "@/components/portal/DataProvider";
+import { RequestRow } from "@/components/views/requests/RequestRow";
+import { useMyRequests } from "@/components/views/requests/useMyRequests";
+import { deleteRequest } from "@/app/(portal)/requests/actions";
+import { atLeast } from "@/lib/auth/sections";
+import { UNLINKED_ACCOUNT } from "@/lib/display";
+import { requestGroup, type MyRequest, type MyRequests, type RequestGroup } from "@/lib/media/requestStatusTypes";
+import { periodText } from "@/lib/requests/dialog";
+
+const GROUPS: [RequestGroup, string][] = [["ready", "Ready"], ["way", "On their way"], ["off", "Needs another look"]];
+const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+
+export function headline(data: MyRequests | null): string {
+  if (!data) return "Your requests";
+  if (!data.ok && data.items.length === 0) return "Your requests can’t be read right now.";
+  const ready = data.items.filter((r) => r.state === "ready").length;
+  if (ready === 1) return "One is ready for you.";
+  if (ready > 1) return `${NUMBERS[ready - 1] ?? ready} are ready for you.`;
+  return data.items.length ? "Nothing new is ready yet." : "Nothing asked for yet.";
+}
+
+export function allowanceText(left: MyRequests["left"]): string | null {
+  if (!left) return null;
+  const parts = [
+    left.movies != null && `${left.movies} ${left.movies === 1 ? "movie" : "movies"}`,
+    left.seasons != null && `${left.seasons} ${left.seasons === 1 ? "season" : "seasons"}`,
+  ].filter(Boolean);
+  return `${parts.join(" and ")} left to ask for${periodText(left.days ?? 0)}`;
+}
+
+/** A declined request is asked for anew. */
+const askAgainTarget = (r: MyRequest): RequestTarget => ({ tmdbId: r.tmdbId, kind: r.kind, title: r.title, year: r.year, art: r.art });
+
+type Dialog = { mode: "change" | "again"; request: MyRequest };
+
+export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
+  const { levels } = usePortal();
+  const router = useRouter();
+  const refresh = useRefresh();
+  const { data, reload } = useMyRequests(atLeast(levels, "requests", "read"));
+  const write = atLeast(levels, "requests", "write");
+  const [dialog, setDialog] = useState<Dialog | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const flash = (message: string) => {
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
+  const changed = () => {
+    reload();
+    refresh();
+  };
+  const cancel = (r: MyRequest) =>
+    void deleteRequest(r.id)
+      .then((res) => {
+        flash(res.message);
+        changed();
+      })
+      .catch(() => flash("The request could not be cancelled. Please try again."));
+
+  const items = data?.items ?? [];
+  const allowance = allowanceText(data?.left);
+
+  return (
+    <div className="myreq custom-scrollbar">
+      <div className="myreq-page">
+        <header className="myreq-head">
+          <h1>{headline(data)}</h1>
+          {allowance && <p>{allowance}</p>}
+          {switcher}
+          {write && (
+            <button type="button" className="btn btn-primary myreq-ask" onClick={() => router.push("/")}>
+              <Icon name="search" size={16} /> Ask for something
+            </button>
+          )}
+        </header>
+        {data && !data.linked && <p className="myreq-note">{UNLINKED_ACCOUNT}</p>}
+        {data && data.ok && data.linked && items.length === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
+        {GROUPS.map(([group, title]) => {
+          const rows = items.filter((r) => requestGroup(r.state) === group);
+          if (rows.length === 0) return null;
+          return (
+            <section key={group} className="myreq-group" aria-labelledby={`myreq-${group}`}>
+              <h2 id={`myreq-${group}`}>{title}</h2>
+              <ul>
+                {rows.map((r) => (
+                  <RequestRow
+                    key={r.id}
+                    request={r}
+                    write={write}
+                    canQuality={atLeast(levels, "library", "write")}
+                    onChange={(request) => setDialog({ mode: "change", request })}
+                    onCancel={cancel}
+                    onAskAgain={(request) => setDialog({ mode: "again", request })}
+                  />
+                ))}
+              </ul>
+            </section>
+          );
+        })}
+      </div>
+      {dialog && (
+        <RequestDialog
+          target={dialog.mode === "change" ? changeTarget(dialog.request) : askAgainTarget(dialog.request)}
+          onClose={() => setDialog(null)}
+          onSent={(result) => {
+            flash(result.message);
+            if (result.ok) changed();
+          }}
+        />
+      )}
+      <Toast message={toast} />
+    </div>
+  );
+}

@@ -10,10 +10,12 @@ import { mockClientsRegistry, mockEnv } from "./clientsMocks";
 
 const demo = vi.hoisted(() => ({ url: "", keys: {} as Record<string, string> }));
 
-vi.mock("@/lib/integrations/registry", () => mockClientsRegistry());
+vi.mock("@/lib/integrations/registry", () => ({ ...mockClientsRegistry(), getServiceConfigs: vi.fn() }));
 vi.mock("@/lib/env", () => mockEnv());
 
-import { getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { getServiceConfigs, getServiceCredentials, getServiceSecret, getDeploymentSetting } from "@/lib/integrations/registry";
+import { clearDownloads, getDownloads } from "@/lib/media/downloads";
+import { overseerrTitle } from "@/lib/integrations/clients/overseerr-title";
 import {
   clearCache,
   clearTtlCache,
@@ -25,8 +27,9 @@ import {
   tautulliRecentlyAdded,
   tautulliHomeStats,
   overseerrRequests,
-  overseerrRequestCounts,
   overseerrUsers,
+  overseerrPermissions,
+  overseerrSetPermissions,
   overseerrIssues,
   overseerrVersion,
   overseerrUserQuota,
@@ -50,7 +53,7 @@ import {
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
-import { ADMIN, CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -86,7 +89,7 @@ describe("catalogue", () => {
   it("only references titles and people it defines", () => {
     const ids = new Set(CATALOG.map((t: { tmdbId: number }) => t.tmdbId));
     for (const r of REQUESTS) expect(ids.has(r.tmdbId)).toBe(true);
-    const people = new Set([ADMIN, ...USERS].map((u: { id: number }) => u.id));
+    const people = new Set(ACCOUNTS.map((u: { id: number }) => u.id));
     for (const r of REQUESTS) expect(people.has(r.userId)).toBe(true);
     expect(SETTLE_TITLES).toHaveLength(3);
   });
@@ -146,8 +149,16 @@ describe("tautulli", () => {
     expect(a.wanKbps).toBeGreaterThan(0);
     expect(a.sessions.some((s) => s.paused)).toBe(true);
     expect(a.sessions.some((s) => s.play === "transcode")).toBe(true);
-    const names = new Set(USERS.map((u: { name: string }) => u.name));
-    for (const s of a.sessions) expect(names.has(s.user)).toBe(true);
+    // The admin, two members away from home and the preview's friend, each under their own account.
+    const [milo, ada] = [3, 2].map((id) => USERS.find((u: { id: number }) => u.id === id)!);
+    expect(a.sessions.map((s) => [s.sourceUserId, s.title, s.device, s.local, s.play])).toEqual([
+      [String(ADMIN.id), "Harbour Lights", "Living Room TV", true, "direct"],
+      [String(milo.id), "Midnight Ledger", "iPad", false, "transcode"],
+      [String(ada.id), "The Long Thaw", "Apple TV", false, "direct"],
+      [String(FRIEND.id), "Lantern Street", "Chrome", true, "direct"],
+    ]);
+    const accounts = await tautulliUsers();
+    for (const who of [ADMIN, FRIEND]) expect(accounts).toContainEqual(expect.objectContaining({ userId: String(who.id), email: who.email }));
     expect(a.sessions[0].art).toContain("/api/artwork?svc=tautulli");
 
     now += 10 * 60_000;
@@ -182,6 +193,14 @@ describe("tautulli", () => {
 });
 
 describe("overseerr", () => {
+  it("keeps a user's permissions as written, and refuses to change the owner", async () => {
+    expect(await overseerrPermissions(3)).toBe(32);
+    await overseerrSetPermissions(3, 32 + 512);
+    expect(await overseerrPermissions(3)).toBe(32 + 512);
+    await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
+    expect(await overseerrPermissions(FRIEND.id)).toBe(32);
+  });
+
   it("resolves every request to a catalogue title once enrichment lands", async () => {
     let requests = await overseerrRequests();
     for (let i = 0; i < 50 && requests.some((r) => /^Request \d+$/.test(r.title)); i++) {
@@ -197,10 +216,7 @@ describe("overseerr", () => {
     expect(requests.map((r) => r.status)).toEqual(expect.arrayContaining(["pending", "available", "processing"]));
   });
 
-  it("serves counts, users, quota, issues, version and the discover feeds", async () => {
-    const counts = await overseerrRequestCounts();
-    expect(counts.total).toBe(REQUESTS.length);
-    expect(counts.pending).toBeGreaterThan(0);
+  it("serves users, quota, issues, version and the discover feeds", async () => {
     const users = await overseerrUsers();
     expect(users.map((u) => u.email)).toContain("demo@aerie.invalid");
     const quota = await overseerrUserQuota(2);
@@ -212,6 +228,38 @@ describe("overseerr", () => {
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
     }
+  });
+});
+
+describe("asking for a title", () => {
+  const api = (path: string, init?: RequestInit) => fetch(`${demo.url}/overseerr/api/v1/${path}`, init).then((r) => r.json());
+  const post = (asUser: number, body: unknown) => api("request", { method: "POST", headers: { "X-API-User": String(asUser) }, body: JSON.stringify(body) });
+
+  it("has a series of which some seasons are here or asked for", async () => {
+    const t = await overseerrTitle(9208, "series");
+    expect(t.seasons).toHaveLength(11);
+    expect([...t.seasonStatus]).toEqual([[2, 5], [3, 2]]);
+  });
+
+  it("keeps a new request while it runs: the friend's waits for an OK and counts, and can be changed", async () => {
+    const before = await api(`user/${FRIEND.id}/quota`);
+    const made = await post(FRIEND.id, { mediaType: "tv", mediaId: 9208, seasons: [1, 4] });
+    expect(made.status).toBe(1);
+    expect((await api(`user/${FRIEND.id}/quota`)).tv.used).toBe(before.tv.used + 2);
+    expect((await overseerrTitle(9208, "series")).requests).toEqual([{ id: made.id, seasons: [1, 4] }]);
+    await api(`request/${made.id}`, { method: "PUT", body: JSON.stringify({ seasons: [4] }) });
+    expect((await api(`request/${made.id}`)).seasons).toEqual([{ seasonNumber: 4 }]);
+    expect((await api("request")).results).toHaveLength(REQUESTS.length + 1);
+    await api(`request/${made.id}`, { method: "DELETE" });
+    expect((await api("request")).results).toHaveLength(REQUESTS.length);
+  });
+
+  it("approves the admin's at once and reads a catalogue request", async () => {
+    const made = await post(ADMIN.id, { mediaType: "movie", mediaId: 9103 });
+    expect(made.status).toBe(2);
+    expect((await overseerrTitle(9103, "movie")).requests).toEqual([{ id: made.id, seasons: [] }]);
+    await api(`request/${made.id}`, { method: "DELETE" });
+    expect(await api(`request/${REQUESTS[0].id}`)).toMatchObject({ id: REQUESTS[0].id, media: { tmdbId: REQUESTS[0].tmdbId } });
   });
 });
 
@@ -228,7 +276,7 @@ describe("the start page's data", () => {
     const theirs = (await overseerrWatchlist(2)).map((i) => i.title);
     expect(mine).not.toEqual(theirs);
     const trending = await overseerrTrending();
-    expect(trending.find((i) => i.partial)).toMatchObject({ kind: "series", arrId: PARTIAL.tmdbId });
+    expect(trending.find((i) => i.state === "partial")).toMatchObject({ kind: "series", arrId: PARTIAL.tmdbId });
     expect(trending[0].backdrop).toContain("kind=backdrop");
     expect(trending.filter((i) => !i.state).length).toBeGreaterThan(1);
     expect((await sonarrEpisodeCounts()).get(PARTIAL.tmdbId)).toEqual({ have: PARTIAL.have, total: PARTIAL.total });
@@ -247,6 +295,25 @@ describe("sonarr and radarr", () => {
     const after = await arrQueue("sonarr");
     expect(after[0].pct).toBeGreaterThanOrEqual(before[0].pct);
     expect(after.map((i) => i.pct)).not.toEqual(before.map((i) => i.pct));
+  });
+
+  it("serves the complete queue with a season pack and the states a download can be in", async () => {
+    vi.mocked(getServiceConfigs).mockResolvedValue(["sonarr", "radarr"].map((id) => ({ id, name: id, active: true })) as never);
+    vi.mocked(getServiceSecret).mockImplementation(async (_id, kind) => (kind === "forwardAuth" ? null : "key"));
+    clearTtlCache();
+    clearDownloads();
+    // The import count is against local midnight, so the app's day has to be the demo's.
+    vi.useFakeTimers({ toFake: ["Date"], now });
+    const { items, sources, importedToday } = await getDownloads().finally(() => vi.useRealTimers());
+    expect(sources.every((s) => s.ok)).toBe(true);
+    expect(items.every((i) => i.tmdbId && i.art?.startsWith("/api/artwork?"))).toBe(true);
+    expect(items.find((i) => i.subtitle === "Season 2, 8 episodes")).toMatchObject({ queueIds: expect.any(Array), tvdbId: 79206 });
+    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["downloading", "attention", "queued"]));
+    expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
+    expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
+    expect(importedToday).toBeGreaterThan(0);
+    // The dashboard panel's short read is left as it was.
+    expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });
 
   it("serves disk space, health, calendar and history", async () => {
@@ -274,15 +341,17 @@ describe("nzbget", () => {
 });
 
 describe("gatus", () => {
-  it("reports every service, with exactly one blip in the recent beats", async () => {
+  it("reports every service, with one blip and qBittorrent down", async () => {
     const health = await gatusHealth();
     expect(health.map((h) => h.name).sort()).toEqual(SERVICES.map((s) => s.name).sort());
-    expect(health.every((h) => h.status === "up")).toBe(true);
+    expect(health.filter((h) => h.status !== "up").map((h) => h.name)).toEqual(["qBittorrent"]);
     expect(health.every((h) => h.beats.length === 30 && h.msHistory.length === 30)).toBe(true);
-    const blipped = health.filter((h) => h.beats.includes(0));
-    expect(blipped.map((h) => h.name)).toEqual(["NZBGet"]);
-    expect(blipped[0].uptime).toBeLessThan(100);
-    expect(blipped[0].lastIncidentAt).toBeTruthy();
+    const failing = health.filter((h) => h.beats.includes(0));
+    expect(failing.map((h) => h.name).sort()).toEqual(["NZBGet", "qBittorrent"]);
+    expect(failing.every((h) => h.uptime < 100 && h.lastIncidentAt)).toBe(true);
+    const down = health.find((h) => h.name === "qBittorrent")!;
+    expect(down.beats.slice(-6)).toEqual([1, 0, 0, 0, 0, 0]);
+    expect(down.uptime24h).toBeCloseTo(98.26);
     expect(health.find((h) => h.name === "Plex")?.uptime24h).toBe(100);
   });
 });

@@ -39,7 +39,7 @@ Built with **Next.js (App Router, TypeScript)**.
 | Cover art | Tautulli/Jellyfin/ABS proxy (`/api/artwork`) with placeholder fallback |
 | Embedding | Real `<iframe>` + Traefik `frame-ancestors` middleware + OIDC forward-auth (`docs/EMBEDDING.md`) |
 | Admin | Add/edit/remove **service modal** (wired to `upsertService`/`setServiceSecret`/`deleteService`), persisted visibility matrix |
-| Requests | **Request modal** (member discover→confirm→submit) + **review modal** (admin approve/decline); real Overseerr search/create/review when configured |
+| Requests | **request dialog** (seasons and limits, checked on the server) + **approval inbox** (approve, or decline with a reason); real Overseerr search/create/review when configured |
 | Deploy | Standalone Dockerfile + `docker-compose.yml` behind Traefik (`docker-compose.traefik.example.yml` is the security-reviewed internet-facing reference); `.env.example` |
 
 ## Configure for production
@@ -58,7 +58,7 @@ Built with **Next.js (App Router, TypeScript)**.
 
 ### Host metrics: Prometheus or Beszel
 
-The admin **System Status** page renders host metric cards (CPU, memory, network, disk, load,
+The **System** page (`/system`) renders host metric cards (CPU, memory, network, disk, load,
 uptime, filesystems). Two interchangeable sources can fill them:
 
 - **Prometheus** — `apiKey` optional (only for bearer auth); a node/instance picker scopes the query.
@@ -153,15 +153,15 @@ directory or off loopback.
 app/
   (portal)/            authenticated shell (rail + ⌘K palette)
     page.tsx           Discover, the start page (dashboard/ holds the admins' widget dashboard)
-    services/          service launcher
+    system/            what needs attention, services and server
     s/[service]/       embed / launch service view
-    requests/  status/  admin/
+    requests/  status/  admin/     (status/ holds the simple status)
   login/               OIDC handoff or local-admin sign-in
 components/
   primitives.tsx       Icon, Btn, Pill, Heartbeat, Sparkline, PosterTile, …
   panels.tsx           NowPlaying, ServiceTiles, CentralServices, Status, …
   portal/              PortalProvider (theme/role/palette), Rail, CommandPalette
-  views/               Discover, Home (the dashboard), Launcher, Requests, Status, Admin, Login, shared
+  views/               Discover, Home (the dashboard), Launcher, Requests, System, Admin, Login, shared
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy

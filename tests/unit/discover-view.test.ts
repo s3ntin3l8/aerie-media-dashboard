@@ -1,9 +1,9 @@
 import { resetZone, setZone } from "../zone";
 import { describe, it, expect, afterEach } from "vitest";
-import { comingSoon, newHereLine, ownRequests, popularTitles, requestState, requestSubtitle, titleState } from "@/lib/discoverView";
+import { comingSoon, newHereLine, popularTitles, titleState } from "@/lib/discoverView";
 import { dayOf, fmtDay, formatDay, localToday } from "@/lib/days";
 import { groupNewHere } from "@/lib/data/newHere";
-import type { DiscoverItem, MediaRequest, RecentItem, UpcomingItem } from "@/lib/types";
+import type { DiscoverItem, RecentItem, UpcomingItem } from "@/lib/types";
 
 afterEach(() => {
   resetZone();
@@ -24,39 +24,13 @@ describe("titleState", () => {
   });
 
   it("never calls a partly available series in the library", () => {
-    const partial = title({ kind: "series", state: "available", partial: true });
+    const partial = title({ kind: "series", state: "partial" });
     expect(titleState(partial)).toEqual({ kind: "partial", text: "Partly available" });
     expect(titleState({ ...partial, episodes: { have: 6, total: 10 } }).text).toBe("6 of 10 episodes");
   });
 
   it("uses the state of a request just sent", () => {
     expect(titleState(title(), "pending").text).toBe("On its way");
-  });
-});
-
-describe("your requests", () => {
-  const req = (id: string, portalUser: string, modified: string): MediaRequest =>
-    ({ id, title: id, kind: "movie", year: 2025, user: "1", status: "pending", requested: "", portalUser, modified });
-
-  it("shows up to three of the person's own, most recently changed first", () => {
-    const list = [req("old", "me", "2026-01-01T00:00:00Z"), req("theirs", "you", "2026-09-01T00:00:00Z"), req("new", "me", "2026-05-01T00:00:00Z"), req("mid", "me", "2026-03-01T00:00:00Z"), req("older", "me", "2025-01-01T00:00:00Z")];
-    expect(ownRequests(list, "me").map((r) => r.id)).toEqual(["new", "mid", "old"]);
-  });
-
-  it("says where each one stands in plain words", () => {
-    const r = req("a", "me", "");
-    const texts = (["available", "approved", "processing", "pending", "declined", "failed"] as const).map((status) => requestState({ ...r, status }).text);
-    expect(texts).toEqual(["Ready to watch", "On its way", "On its way", "Waiting for approval", "Declined", "Could not be added"]);
-    expect(requestState({ ...r, status: "processing", partial: true, episodes: { have: 2, total: 8 } }).text).toBe("2 of 8 episodes");
-  });
-
-  it("names the seasons of a series and the year of a movie", () => {
-    const r = req("a", "me", "");
-    expect(requestSubtitle(r)).toBe("Movie, 2025");
-    expect(requestSubtitle({ ...r, year: 0 })).toBe("Movie");
-    expect(requestSubtitle({ ...r, kind: "series" })).toBe("Series");
-    expect(requestSubtitle({ ...r, kind: "series", seasons: [1] })).toBe("Season 1");
-    expect(requestSubtitle({ ...r, kind: "series", seasons: [1, 2] })).toBe("Seasons 1, 2");
   });
 });
 

@@ -85,7 +85,6 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     beszelConfigured: false,
     beszelSystemId: null,
     discover: null,
-    requestCounts: null,
     wizarr: null,
     prowlarr: null,
     agregarr: null,
@@ -107,7 +106,7 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
 const member = { id: "u2", role: "user" as const, levels: { ...NO_LEVELS, requests: "write" as const, library: "read" as const, system: "read" as const } };
 
 const makeRequest = (over: Partial<MediaRequest>) => ({ title: "Dune", status: "pending", ...over }) as MediaRequest;
-const makeStream = (id: string, user: string) => ({ id, user }) as NowPlaying;
+const makeStream = (id: string, user: string, portalUser: string) => ({ id, user, portalUser }) as NowPlaying;
 
 describe("scrubForMember", () => {
   it.each([true, false])("keeps requestsOk=%s", (requestsOk) => {
@@ -191,16 +190,12 @@ describe("scrubForMember", () => {
     expect(scrubbed.metrics).toBeNull();
   });
 
-  it("keeps discover, and requestCounts only with `approvals` read", () => {
+  it("keeps discover", () => {
     const s = makeSnapshot({
       discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
-      requestCounts: { total: 5, pending: 1, approved: 2, processing: 1, failed: 0, available: 1 },
     });
     const scrubbed = scrubForMember(s, member, all);
     expect(scrubbed.discover).toBeDefined();
-    expect(scrubbed.requestCounts).toBeNull();
-    const approver = { ...member, levels: { ...member.levels, approvals: "read" as const } };
-    expect(scrubForMember(s, approver, all).requestCounts).toEqual(s.requestCounts);
   });
 
   it("keeps the member's own request, without its email", () => {
@@ -219,7 +214,7 @@ describe("scrubForMember", () => {
         makeRequest({ id: "nobody", requesterEmail: "ghost@x" }),
         makeRequest({ id: "mine", portalUser: "u2" }),
       ],
-      nowPlaying: [makeStream("s1", "Somebody Else"), makeStream("s2", "u2")],
+      nowPlaying: [makeStream("s1", "Somebody Else", "u3"), makeStream("s2", "Me", "u2")],
     });
     const scrubbed = scrubForMember(s, member, all);
     expect(scrubbed.requests.map((r) => r.id)).toEqual(["mine"]);
@@ -227,7 +222,7 @@ describe("scrubForMember", () => {
   });
 
   it("counts only the person's own streams without `streams` read", () => {
-    const s = makeSnapshot({ nowPlaying: [makeStream("s1", "Somebody Else"), makeStream("s2", "u2")], activeStreams: 2 });
+    const s = makeSnapshot({ nowPlaying: [makeStream("s1", "Somebody Else", "u3"), makeStream("s2", "Me", "u2")], activeStreams: 2 });
     expect(scrubForMember(s, member, all).activeStreams).toBe(1);
     const watcher = { ...member, levels: { ...member.levels, streams: "read" as const } };
     expect(scrubForMember(s, watcher, all).activeStreams).toBe(2);

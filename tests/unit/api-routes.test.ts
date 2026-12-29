@@ -65,12 +65,10 @@ describe("GET /api/history", () => {
     expect(body.history).toHaveLength(2);
   });
 
-  it("scopes a non-admin to their own streams (matching display name OR email local-part)", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue(user("Ada Lovelace", "ada@x") as never);
-    vi.mocked(tautulliStreamHistory).mockResolvedValue([{ user: "Ada Lovelace" }, { user: "ada" }, { user: "bob" }] as never);
-    const body = await (await historyGET()).json();
-    // "Ada Lovelace" matches the display name; "ada" matches the email local-part; "bob" is dropped.
-    expect(body.history.map((h: { user: string }) => h.user)).toEqual(["Ada Lovelace", "ada"]);
+  it("403s someone without `streams` read", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue({ ...user("Ada", "ada@x"), levels: {} } as never);
+    expect((await historyGET()).status).toBe(403);
+    expect(tautulliStreamHistory).not.toHaveBeenCalled();
   });
 });
 
@@ -181,21 +179,25 @@ describe("GET /api/loki/logs", () => {
 });
 
 describe("GET /api/discover", () => {
-  it("returns [] when Overseerr has no stored secret", async () => {
+  it("says searching is unavailable when Overseerr has no stored secret", async () => {
     vi.mocked(getServiceSecret).mockResolvedValue(null as never);
-    expect(await (await discoverGET(req("q=dune"))).json()).toEqual([]);
+    expect((await discoverGET(req("q=dune"))).status).toBe(503);
     expect(overseerrSearch).not.toHaveBeenCalled();
   });
 
   it("returns search results when configured", async () => {
     vi.mocked(getServiceSecret).mockResolvedValue("key" as never);
-    vi.mocked(overseerrSearch).mockResolvedValue([{ id: "1" }] as never);
-    expect(await (await discoverGET(req("q=dune"))).json()).toEqual([{ id: "1" }]);
+    vi.mocked(overseerrSearch).mockResolvedValue([{ id: "1", title: "Dune" }] as never);
+    expect(await (await discoverGET(req("q=dune"))).json()).toEqual([{ id: "1", title: "Dune" }]);
   });
 
-  it("swallows upstream errors into []", async () => {
+  it("tells an upstream failure from nothing found, without its message", async () => {
     vi.mocked(getServiceSecret).mockResolvedValue("key" as never);
-    vi.mocked(overseerrSearch).mockRejectedValue(new Error("boom"));
+    vi.mocked(overseerrSearch).mockRejectedValue(new Error("boom http://overseerr.lan"));
+    const res = await discoverGET(req("q=dune"));
+    expect(res.status).toBe(503);
+    expect(await res.json()).toEqual({ error: "search_unavailable" });
+    vi.mocked(overseerrSearch).mockResolvedValue([]);
     expect(await (await discoverGET(req("q=dune"))).json()).toEqual([]);
   });
 });

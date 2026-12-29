@@ -151,7 +151,7 @@ describe("GET /api/snapshot with hidden services", () => {
     expect([data.nzbgetStatus, data.qbittorrent, data.bazarrWanted, data.lazylibrarian, data.listenarr]).toEqual([null, null, null, null, null]);
     expect(data.storage.map((m) => m.path)).toEqual(["/data/media"]);
     expect(data.metrics).toEqual({ instance: null });
-    expect(data.metricsSource).toBe("prometheus");
+    expect(data.metricsSource).toBeNull(); // not "prometheus", which would be wrong
   });
 
   it("counts every group the person is in", async () => {

@@ -35,7 +35,7 @@ const service = {
   route: { router: "route-secret", hosts: ["sonarr.test"], middlewares: [] }, internalUrl: "http://10.9.9.9", containerName: "box-secret",
 };
 const stream = (id: string, user: string) => ({
-  id, user, title: `title-${id}`, kind: "movie", src: "plex", device: "TV", play: "transcode", pos: 0.5, dur: 100,
+  id, user, portalUser: id === "s2" ? "mia@x" : "sam@x", sourceUserId: `acct-${id}`, title: `title-${id}`, kind: "movie", src: "plex", device: "TV", play: "transcode", pos: 0.5, dur: 100,
   paused: false, res: "4K", bitrate: "20.0", codec: "HEVC", ipPublic: "203.0.113.7", geo: { city: "Townsville" },
   platform: "Android", productVersion: "9.9", sessionKbps: 20000, location: "wan", local: false,
 });
@@ -48,7 +48,6 @@ const full = emptySnapshot({
     { id: "theirs", user: "2", portalUser: "sam@x", requesterName: "Sam Other", requesterEmail: "sam@x", serviceUrl: "http://radarr.lan/2" },
     { id: "nobody", user: "3", requesterName: "ghost@x", requesterEmail: "ghost@x" },
   ] as never,
-  requestCounts: { total: 3 } as never,
   issues: { open: 1, items: [] },
   library: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
   libraryAll: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
@@ -109,8 +108,8 @@ type Row = [string, Section, Level, (s: Snapshot) => unknown, (s: Snapshot) => u
 const ROWS: Row[] = [
   ["own requests", "requests", "read", (s) => expect(s.requests.map((r) => r.id)).toEqual(["mine"]), (s) => expect(s.requests).toEqual([])],
   ["other people's requests, counts and issues", "approvals", "read",
-    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.requestCounts).not.toBeNull(); expect(s.issues).not.toBeNull(); },
-    (s) => { expect(s.requests).toEqual([]); expect(s.requestCounts).toBeNull(); expect(s.issues).toBeNull(); }],
+    (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.issues).not.toBeNull(); },
+    (s) => { expect(s.requests).toEqual([]); expect(s.issues).toBeNull(); }],
   ["library, recent and upcoming", "library", "read",
     (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toHaveLength(1); expect(s.bazarrWanted && s.lazylibrarian && s.listenarr).toBeTruthy(); },
     (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toEqual([]); expect([s.bazarrWanted, s.lazylibrarian, s.listenarr]).toEqual([null, null, null]); }],

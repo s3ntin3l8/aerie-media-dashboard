@@ -7,7 +7,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { fetchJson } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
-import { clearCache, tautulliHomeStats, overseerrRequestCounts, overseerrTrending, jellyfinNowPlaying, audiobookshelfNowPlaying } from "@/lib/integrations/clients";
+import { clearCache, tautulliHomeStats, overseerrTrending, jellyfinNowPlaying, audiobookshelfNowPlaying } from "@/lib/integrations/clients";
 
 const mockJson = vi.mocked(fetchJson);
 beforeEach(() => {
@@ -30,13 +30,6 @@ describe("tautulliHomeStats", () => {
   });
 });
 
-describe("overseerrRequestCounts", () => {
-  it("folds unavailable into failed", async () => {
-    mockJson.mockResolvedValue({ total: 10, pending: 2, approved: 3, processing: 1, failed: 1, unavailable: 1, available: 3 } as never);
-    expect(await overseerrRequestCounts()).toEqual({ total: 10, pending: 2, approved: 3, processing: 1, failed: 2, available: 3 });
-  });
-});
-
 describe("overseerrTrending", () => {
   it("keeps only movie/tv discover results", async () => {
     mockJson.mockResolvedValue({ results: [
@@ -52,10 +45,11 @@ describe("overseerrTrending", () => {
 describe("jellyfinNowPlaying", () => {
   it("maps active sessions, ignoring idle ones", async () => {
     mockJson.mockResolvedValue([
-      { NowPlayingItem: { Type: "Movie", Id: "i1", Name: "Film", RunTimeTicks: 36_000_000_000, MediaStreams: [{ Type: "Video", Codec: "h264" }, { Type: "Audio", Codec: "aac" }] }, PlayState: { PositionTicks: 18_000_000_000, PlayMethod: "DirectPlay" }, RemoteEndPoint: "1.2.3.4:5", UserName: "Ada" },
+      { NowPlayingItem: { Type: "Movie", Id: "i1", Name: "Film", RunTimeTicks: 36_000_000_000, MediaStreams: [{ Type: "Video", Codec: "h264" }, { Type: "Audio", Codec: "aac" }] }, PlayState: { PositionTicks: 18_000_000_000, PlayMethod: "DirectPlay" }, RemoteEndPoint: "1.2.3.4:5", UserName: "Ada", UserId: "a1b2" },
       { /* idle session, no NowPlayingItem */ },
     ] as never);
     const np = await jellyfinNowPlaying();
+    expect(np[0].sourceUserId).toBe("a1b2");
     expect(np).toHaveLength(1);
     expect(np[0]).toMatchObject({ kind: "movie", src: "jellyfin" });
   });

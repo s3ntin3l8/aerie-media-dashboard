@@ -28,6 +28,7 @@ export function ModalShell({
   footer,
   width = 600,
   headerActions,
+  sheet = false,
 }: {
   open: boolean;
   onClose: () => void;
@@ -41,6 +42,8 @@ export function ModalShell({
   footer?: React.ReactNode;
   width?: number;
   headerActions?: React.ReactNode;
+  /** a bottom sheet on a phone (styles/request-dialog.css) */
+  sheet?: boolean;
 }) {
   const { setModalOpen } = usePortal();
   // Let the portal know a modal owns the keyboard while open.
@@ -110,6 +113,7 @@ export function ModalShell({
   return (
     <div
       onMouseDown={onClose}
+      className={sheet ? "aerie-sheet-scrim" : undefined}
       style={{
         position: "fixed",
         inset: 0,
@@ -125,6 +129,7 @@ export function ModalShell({
     >
       <div
         ref={dialogRef}
+        className={sheet ? "aerie-sheet-card" : undefined}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
