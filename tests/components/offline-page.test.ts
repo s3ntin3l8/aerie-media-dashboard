@@ -64,7 +64,7 @@ describe("public/offline.html", () => {
     keep(MAX_AGE_MS + 1000);
     open();
     expect(text()).not.toContain("Paper Harbour");
-    expect(JSON.parse(localStorage.getItem(STORE_KEY)!)).toEqual({ owner: "u1", token: "t" });
+    expect(localStorage.getItem(STORE_KEY)).toBeNull();
   });
 
   it("shows nothing personal with nothing stored, or with an entry it can't read", () => {

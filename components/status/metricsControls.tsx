@@ -74,7 +74,7 @@ export function InstanceSelect({ current }: { current: string | null }) {
   }
 
   return (
-    <select aria-label="Prometheus node" value={value} onChange={handleChange} disabled={pending} style={{ ...PICKER_SELECT_STYLE, opacity: pending ? 0.5 : 1 }}>
+    <select data-changes aria-label="Prometheus node" value={value} onChange={handleChange} disabled={pending} style={{ ...PICKER_SELECT_STYLE, opacity: pending ? 0.5 : 1 }}>
       <option value="">All nodes</option>
       {instances.map((inst) => (
         <option key={inst} value={inst}>{inst}</option>
@@ -101,7 +101,7 @@ export function SourceToggle({ current }: { current: "prometheus" | "beszel" }) 
   return (
     <div style={{ display: "inline-flex", borderRadius: 6, border: "1px solid var(--outline-variant)", overflow: "hidden", opacity: pending ? 0.5 : 1 }}>
       {opts.map((o) => (
-        <button
+        <button data-changes
           key={o.id}
           type="button"
           onClick={() => pick(o.id)}
@@ -153,7 +153,7 @@ export function BeszelSystemSelect({ current }: { current: string | null }) {
   }
 
   return (
-    <select aria-label="Beszel system" value={effective} onChange={handleChange} disabled={pending} style={{ ...PICKER_SELECT_STYLE, opacity: pending ? 0.5 : 1 }}>
+    <select data-changes aria-label="Beszel system" value={effective} onChange={handleChange} disabled={pending} style={{ ...PICKER_SELECT_STYLE, opacity: pending ? 0.5 : 1 }}>
       {systems.map((s) => (
         <option key={s.id} value={s.id}>{s.name}</option>
       ))}

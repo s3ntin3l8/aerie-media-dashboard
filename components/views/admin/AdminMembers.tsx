@@ -91,14 +91,14 @@ function QuotaEditor({ userId, linked, movieQuota, tvQuota, isMobile }: { userId
           {linked && (
             <div style={{ display: "flex", alignItems: "center", gap: 8, paddingLeft: 20 }}>
               <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>
-                <input type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 16, height: 16, accentColor: "var(--primary)" }} />
+                <input data-changes type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 16, height: 16, accentColor: "var(--primary)" }} />
                 Unlimited
               </label>
               {!unlim && (
                 <>
-                  <input type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
+                  <input data-changes type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
                   <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>/</span>
-                  <input type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={inpStyle} />
+                  <input data-changes type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={inpStyle} />
                   <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>days</span>
                 </>
               )}
@@ -118,14 +118,14 @@ function QuotaEditor({ userId, linked, movieQuota, tvQuota, isMobile }: { userId
         {linked && (
           <>
             <label style={{ display: "inline-flex", alignItems: "center", gap: 3, cursor: "pointer", userSelect: "none", fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>
-              <input type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 12, height: 12, accentColor: "var(--primary)" }} />
+              <input data-changes type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 12, height: 12, accentColor: "var(--primary)" }} />
               ∞
             </label>
             {!unlim && (
               <>
-                <input type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
+                <input data-changes type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>/</span>
-                <input type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={{ ...inpStyle, width: 30 }} />
+                <input data-changes type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={{ ...inpStyle, width: 30 }} />
                 <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>d</span>
               </>
             )}

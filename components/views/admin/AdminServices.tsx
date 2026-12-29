@@ -258,7 +258,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
               <button onClick={() => onAddDiscovered(discoveredPrefill(r))} className="btn btn-ghost btn-sm" style={{ gap: 5 }} title={`Add ${r.hosts[0]} as a service`}>
                 <Icon name="add" size={14} /> Add
               </button>
-              <button onClick={() => dismissHost(r.hosts[0])} className="btn btn-ghost btn-sm" style={{ padding: 6, color: "var(--on-surface-variant)" }} title={`Dismiss ${r.hosts[0]} — stop suggesting it`}>
+              <button data-changes onClick={() => dismissHost(r.hosts[0])} className="btn btn-ghost btn-sm" style={{ padding: 6, color: "var(--on-surface-variant)" }} title={`Dismiss ${r.hosts[0]} — stop suggesting it`}>
                 <Icon name="close" size={14} />
               </button>
             </span>
@@ -275,7 +275,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
           </summary>
           <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 8 }}>
             {traefikDismissed.map((h) => (
-              <button key={h} onClick={() => restoreHost(h)} className="btn btn-ghost btn-sm" style={{ gap: 5, fontFamily: "var(--font-mono)", fontSize: 10.5 }} title={`Restore ${h} to suggestions`}>
+              <button data-changes key={h} onClick={() => restoreHost(h)} className="btn btn-ghost btn-sm" style={{ gap: 5, fontFamily: "var(--font-mono)", fontSize: 10.5 }} title={`Restore ${h} to suggestions`}>
                 <Icon name="undo" size={13} /> {h}
               </button>
             ))}
@@ -404,7 +404,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
               </div>
               <Divider style={{ margin: "12px 0 8px" }} />
               <div style={{ display: "flex", gap: 6 }}>
-                <button
+                <button data-changes
                   onClick={() => toggleFavorite(s.id)}
                   className="btn btn-ghost btn-sm"
                   style={{ width: 44, height: 44, justifyContent: "center", flexShrink: 0, background: "var(--surface-container-high)", borderRadius: 10, color: pinned ? "var(--amber)" : undefined }}
@@ -439,7 +439,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
                   </button>
                 )}
                 {s.canRestart && (
-                  <button
+                  <button data-changes
                     onClick={() => setRestartFor(s)}
                     className="btn btn-ghost btn-sm"
                     style={{ width: 44, height: 44, justifyContent: "center", flexShrink: 0, background: "var(--surface-container-high)", borderRadius: 10, color: "var(--error)" }}
@@ -531,7 +531,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
               </span>
               <span role="cell" style={{ display: "inline-flex" }}><KeyIndicator service={s} dim={dim} compact /></span>
               <div role="cell" style={{ display: "flex", justifyContent: "flex-end", gap: 2 }}>
-                <button onClick={() => toggleFavorite(s.id)} className="btn btn-ghost btn-sm" style={{ padding: 6, color: pinned ? "var(--amber)" : undefined }} title={pinned ? "Unpin from rail" : "Pin to rail"}>
+                <button data-changes onClick={() => toggleFavorite(s.id)} className="btn btn-ghost btn-sm" style={{ padding: 6, color: pinned ? "var(--amber)" : undefined }} title={pinned ? "Unpin from rail" : "Pin to rail"}>
                   <Icon name={pinned ? "star" : "star_border"} size={15} />
                 </button>
                 <button onClick={() => onOpenService(s)} className="btn btn-ghost btn-sm" style={{ padding: 6 }} title="Open">
@@ -543,7 +543,7 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
                   </button>
                 )}
                 {s.canRestart && (
-                  <button onClick={() => setRestartFor(s)} className="btn btn-ghost btn-sm" style={{ padding: 6, color: "var(--error)" }} title="Restart container">
+                  <button data-changes onClick={() => setRestartFor(s)} className="btn btn-ghost btn-sm" style={{ padding: 6, color: "var(--error)" }} title="Restart container">
                     <Icon name="restart_alt" size={15} />
                   </button>
                 )}

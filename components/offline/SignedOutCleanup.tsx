@@ -7,7 +7,7 @@ import { forget, setPendingSignOut } from "@/lib/offline/store";
 export function SignedOutCleanup() {
   useEffect(() => {
     forget();
-    setPendingSignOut(null);
+    setPendingSignOut(false);
   }, []);
   return null;
 }

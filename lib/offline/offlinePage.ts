@@ -1,7 +1,7 @@
 // The CSP of public/offline.html: its one inline script by hash, nothing from elsewhere.
 // tests/components/offline-page.test.ts fails when the script and the hash differ.
 export const OFFLINE_PATH = "/offline.html";
-export const OFFLINE_SCRIPT_HASH = "sha256-ya9wgNhPAf3uc6MHzPTkKLiuM+mDMUWMr+XiADrpR7A="; // pragma: allowlist secret
+export const OFFLINE_SCRIPT_HASH = "sha256-SeeYvSXdScc+AaGRuU8RfCDJ9yMjhtjlY/VDmc4OtYM="; // pragma: allowlist secret
 
 export const OFFLINE_CSP = [
   "default-src 'none'",

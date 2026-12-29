@@ -163,7 +163,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // A signed-out device gets no more notifications. Browsers without a service worker have none.
   // What the device keeps goes first, so neither waits for the other.
   const signOut = () => {
-    leaveDevice(user.id);
+    leaveDevice();
     if (!("serviceWorker" in navigator)) void endSession(signOutAction);
     else void stopPushOnThisDevice().finally(() => endSession(signOutAction));
   };

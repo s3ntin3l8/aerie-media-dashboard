@@ -159,7 +159,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
 
   // Icon-only action button (mirrors the Services table). `title` is the accessible label/tooltip.
   const iconBtn = (icon: string, title: string, onClick: () => void, tonal = false) => (
-    <button onClick={onClick} className={`btn ${tonal ? "btn-tonal" : "btn-ghost"} btn-sm`} style={{ padding: 6 }} title={title} aria-label={title} disabled={pending}>
+    <button data-changes onClick={onClick} className={`btn ${tonal ? "btn-tonal" : "btn-ghost"} btn-sm`} style={{ padding: 6 }} title={title} aria-label={title} disabled={pending}>
       <Icon name={icon} size={16} />
     </button>
   );

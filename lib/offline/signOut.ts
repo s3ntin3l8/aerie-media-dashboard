@@ -6,10 +6,10 @@
 // ============================================================
 import { forget, pendingSignOut, setPendingSignOut } from "@/lib/offline/store";
 
-/** Deletes what the device keeps, and notes that `userId` is leaving. Synchronous. */
-export function leaveDevice(userId: string): void {
+/** Deletes what the device keeps, and notes that someone is leaving. Synchronous. */
+export function leaveDevice(): void {
   forget();
-  setPendingSignOut(userId);
+  setPendingSignOut(true);
 }
 
 /** Calls the server's sign-out; if it doesn't get through, again when the connection is back. */

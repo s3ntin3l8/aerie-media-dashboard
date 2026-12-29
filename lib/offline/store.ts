@@ -10,7 +10,8 @@
 import { isAppPath } from "@/lib/notifications/path";
 
 export const STORE_KEY = "aerie.offline";
-/** Set from sign-out until the sign-in page shows: the server may not have heard of it yet. */
+/** Set from sign-out until the sign-in page shows: the server may not have heard of it yet.
+ *  It says nothing about who left. */
 export const PENDING_KEY = "aerie.signout";
 /** Kept across sign-out: not personal. */
 const KEEP = new Set(["aerie.theme", PENDING_KEY]);
@@ -28,12 +29,27 @@ export interface OfflineStatus {
   answers: { title: string; word: string; text: string; tone: string }[];
 }
 export interface OfflineData {
+  /** Not the id itself, which is an e-mail address: see `ownerOf()`. */
   owner: string;
   /** Changes whenever the entry is made anew. */
   token: string;
   requests?: { at: number; items: OfflineRequest[] };
   status?: { at: number; value: OfflineStatus };
   path?: { at: number; href: string };
+}
+
+/** A short fingerprint, enough to tell two people apart without keeping an address (cyrb53). */
+function ownerOf(userId: string): string {
+  let a = 0xdeadbeef;
+  let b = 0x41c6ce57;
+  for (let i = 0; i < userId.length; i++) {
+    const c = userId.charCodeAt(i);
+    a = Math.imul(a ^ c, 2654435761);
+    b = Math.imul(b ^ c, 1597334677);
+  }
+  a = Math.imul(a ^ (a >>> 16), 2246822507) ^ Math.imul(b ^ (b >>> 13), 3266489909);
+  b = Math.imul(b ^ (b >>> 16), 2246822507) ^ Math.imul(a ^ (a >>> 13), 3266489909);
+  return (4294967296 * (2097151 & b) + (a >>> 0)).toString(36);
 }
 
 export function read(): OfflineData | null {
@@ -78,15 +94,16 @@ export function forget(): void {
 /** Makes the entry `userId`'s: someone else's is deleted, along with their other traces. */
 export function claim(userId: string): void {
   const data = read();
-  if (data && data.owner === userId) return put(fresh(data));
+  const owner = ownerOf(userId);
+  if (data?.owner === owner) return put(fresh(data));
   if (data) forget();
-  put({ owner: userId, token: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}` });
+  put({ owner, token: `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}` });
 }
 
 /** The entry to write to later, or null when there is none for `userId`. */
 export function ticket(userId: string): string | null {
   const data = read();
-  return data?.owner === userId ? data.token : null;
+  return data?.owner === ownerOf(userId) ? data.token : null;
 }
 
 /** Writes only into the entry `token` came from: not after sign-out or for someone else. */
@@ -99,23 +116,23 @@ export function write(token: string | null, patch: Partial<Pick<OfflineData, "re
 /** The page to return to, if it is still a path inside Aerie. */
 export function lastPath(userId: string): string | null {
   const data = read();
-  if (data?.owner !== userId) return null;
+  if (data?.owner !== ownerOf(userId)) return null;
   const href = fresh(data).path?.href;
   return isAppPath(href) && !/^\/(login|api|offline)/.test(href) ? href : null;
 }
 
-export function pendingSignOut(): string | null {
+export function pendingSignOut(): boolean {
   try {
-    return localStorage.getItem(PENDING_KEY);
+    return localStorage.getItem(PENDING_KEY) != null;
   } catch {
-    return null;
+    return false;
   }
 }
 
-export function setPendingSignOut(userId: string | null): void {
+export function setPendingSignOut(pending: boolean): void {
   try {
-    if (userId == null) localStorage.removeItem(PENDING_KEY);
-    else localStorage.setItem(PENDING_KEY, userId);
+    if (pending) localStorage.setItem(PENDING_KEY, "1");
+    else localStorage.removeItem(PENDING_KEY);
   } catch {
     // Without storage there is nothing to remember it with.
   }

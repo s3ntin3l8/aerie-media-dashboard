@@ -33,7 +33,7 @@ export function AnnouncementBanner() {
             <li key={a.id}>
               <span aria-hidden="true"><Icon name="campaign" size={20} /></span>
               <p>{a.text}</p>
-              <button type="button" aria-label="Hide announcement" onClick={() => hide(a.id)}>
+              <button data-changes type="button" aria-label="Hide announcement" onClick={() => hide(a.id)}>
                 <span aria-hidden="true"><Icon name="close" size={18} /></span>
               </button>
             </li>

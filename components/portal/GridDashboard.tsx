@@ -235,7 +235,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
               <div style={{ pointerEvents: editing ? "none" : "auto" }}>{renderWidget(item, true)}</div>
               {editing && (
                 <div style={mobileCtrlBar}>
-                  <button
+                  <button data-changes
                     onClick={() => onMobileReorder?.(item.uid, -1)}
                     disabled={i === 0}
                     title="Move up"
@@ -243,7 +243,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
                   >
                     <Icon name="keyboard_arrow_up" size={16} />
                   </button>
-                  <button
+                  <button data-changes
                     onClick={() => onMobileReorder?.(item.uid, 1)}
                     disabled={i === visible.length - 1}
                     title="Move down"
@@ -256,7 +256,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
                       <Icon name="settings" size={14} />
                     </button>
                   )}
-                  <button onClick={() => onMobileHide?.(item.uid)} title="Hide on this device" style={{ ...dangerBtn, cursor: "pointer" }}>
+                  <button data-changes onClick={() => onMobileHide?.(item.uid)} title="Hide on this device" style={{ ...dangerBtn, cursor: "pointer" }}>
                     <Icon name="visibility_off" size={15} />
                   </button>
                 </div>
@@ -275,7 +275,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
               {hidden.map((item) => (
                 <div key={item.uid} style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ flex: 1, fontSize: 13, color: "var(--on-surface)" }}>{WIDGET_CATALOG[item.type]?.name ?? item.type}</span>
-                  <button onClick={() => onMobileShow?.(item.uid)} className="btn btn-ghost btn-sm" title="Show on this device">
+                  <button data-changes onClick={() => onMobileShow?.(item.uid)} className="btn btn-ghost btn-sm" title="Show on this device">
                     <Icon name="visibility" size={15} /> Show
                   </button>
                 </div>
@@ -433,7 +433,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
                     <Icon name="settings" size={14} />
                   </button>
                 )}
-                <button onPointerDown={(e) => e.stopPropagation()} onClick={() => onRemove(item.uid)} title="Remove widget" style={removeBtnStyle}>
+                <button data-changes onPointerDown={(e) => e.stopPropagation()} onClick={() => onRemove(item.uid)} title="Remove widget" style={removeBtnStyle}>
                   <Icon name="close" size={15} />
                 </button>
                 {/* resize grip */}

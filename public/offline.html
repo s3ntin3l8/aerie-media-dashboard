@@ -70,7 +70,9 @@ button { margin-top: 18px; min-height: 48px; width: 100%; border: 0; border-radi
         ["requests", "status", "path"].forEach(function (name) {
           if (data[name] && !(Math.abs(Date.now() - data[name].at) <= MAX_AGE)) { delete data[name]; changed = true; }
         });
-        if (changed) localStorage.setItem(KEY, JSON.stringify(data));
+        // With nothing left, the entry goes as a whole.
+        if (!data.requests && !data.status && !data.path) localStorage.removeItem(KEY);
+        else if (changed) localStorage.setItem(KEY, JSON.stringify(data));
       }
     } catch (e) {
       data = null;

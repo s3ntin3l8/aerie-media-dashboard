@@ -236,7 +236,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   pages or RSC; nothing in `next dev`). The last known state is one localStorage entry (`lib/offline/store.ts`,
   repeated in `offline.html`, whose inline script is allowed by hash in `lib/offline/offlinePage.ts`). Anything
   personal you keep in the browser needs an `aerie.` key, so sign-out deletes it. A button that changes something
-  and has none of the classes in `lib/offline/guard.ts` needs `data-changes`.
+  and has none of the classes in `lib/offline/guard.ts` needs `data-changes` (inputs and selects that save always do).
 - `app/api/artwork/route.ts` — server-side cover-art proxy; resolves upstream image URLs with
   stored credentials (never exposed to the client) and streams bytes back. Used by `PosterTile`.
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,

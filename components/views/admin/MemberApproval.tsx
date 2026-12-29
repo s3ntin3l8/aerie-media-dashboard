@@ -109,7 +109,7 @@ export function ApprovalChoice({ approvals, userId, person, kind, label }: { app
         { on: true, text: "Approved automatically", tone: "write" },
       ].map((option) => (
         <label key={option.text} className={`perm-opt perm-opt--${option.tone}`}>
-          <input
+          <input data-changes
             type="radio"
             name={name}
             checked={state[kind] === option.on}

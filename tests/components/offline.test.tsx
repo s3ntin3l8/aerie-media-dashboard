@@ -56,7 +56,7 @@ describe("what the device keeps", () => {
     render(<OfflineSupport />);
     await act(() => vi.advanceTimersByTimeAsync(3000));
     const data = read()!;
-    expect(data.owner).toBe("u1");
+    expect(data.owner).toEqual(expect.any(String));
     expect(data.requests!.items).toEqual([{ title: "The Paper Harbour", year: 2024, text: expect.any(String) }]);
     expect(data.status!.value.answers).toEqual([{ title: "Watching", word: "Working", text: "Play.", tone: "ok" }]);
     expect(data.requests!.at).toBe(Date.now());
@@ -93,7 +93,8 @@ describe("what the device keeps", () => {
     localStorage.setItem("aerie.theme", "light");
     as("u2");
     render(<OfflineSupport />);
-    expect(read()).toMatchObject({ owner: "u2" });
+    expect(ticket("u2")).not.toBeNull();
+    expect(ticket("u1")).toBeNull();
     expect(read()!.requests).toBeUndefined();
     expect(localStorage.getItem("aerie.lastService")).toBeNull();
     expect(localStorage.getItem("aerie.theme")).toBe("light");
@@ -113,7 +114,7 @@ describe("what the device keeps", () => {
     vi.advanceTimersByTime(MAX_AGE_MS + 1);
     expect(lastPath("u1")).toBeNull();
     claim("u1");
-    expect(read()).toEqual({ owner: "u1", token: expect.any(String) });
+    expect(read()).toEqual({ owner: expect.any(String), token: expect.any(String) });
   });
 });
 
@@ -125,7 +126,7 @@ describe("signing out", () => {
     const saving = saveLastKnown("u1", { requests: true, status: false });
     localStorage.setItem("aerie.lastService", "sonarr");
     localStorage.setItem("aerie.theme", "dark");
-    leaveDevice("u1");
+    leaveDevice();
     answer(json(mine));
     await saving;
     expect(keys().sort()).toEqual([PENDING_KEY, "aerie.theme"].sort());
@@ -133,30 +134,29 @@ describe("signing out", () => {
 
   it("finishes later when the server can't be reached", async () => {
     signOutAction.mockRejectedValueOnce(new TypeError("offline"));
-    leaveDevice("u1");
+    leaveDevice();
     await endSession(signOutAction);
     window.dispatchEvent(new Event("online"));
     expect(signOutAction).toHaveBeenCalledTimes(2);
   });
 
   it("is completed on the next visit when it never reached the server", () => {
-    localStorage.setItem(PENDING_KEY, "u1");
+    localStorage.setItem(PENDING_KEY, "1");
     render(<OfflineSupport />);
     expect(signOutAction).toHaveBeenCalled();
     expect(read()).toBeNull();
   });
 
-  it("is forgotten when someone else signed in meanwhile", () => {
-    localStorage.setItem(PENDING_KEY, "u0");
-    render(<OfflineSupport />);
-    expect(signOutAction).not.toHaveBeenCalled();
-    expect(localStorage.getItem(PENDING_KEY)).toBeNull();
-    expect(read()).toMatchObject({ owner: "u1" });
+  it("never keeps the address, signed in or signed out", () => {
+    claim("ann@example.com");
+    expect(JSON.stringify(localStorage.getItem(STORE_KEY))).not.toContain("ann");
+    leaveDevice();
+    expect(keys().map((k) => localStorage.getItem(k))).toEqual(["1"]);
   });
 
   it("the sign-in page deletes what is left, however the session ended", () => {
     claim("u1");
-    localStorage.setItem(PENDING_KEY, "u1");
+    localStorage.setItem(PENDING_KEY, "1");
     render(<SignedOutCleanup />);
     expect(localStorage.length).toBe(0);
   });
@@ -170,7 +170,7 @@ describe("signing out", () => {
     expect(() => {
       claim("u1");
       forget();
-      leaveDevice("u1");
+      leaveDevice();
       render(<SignedOutCleanup />);
       render(<OfflineSupport />);
     }).not.toThrow();
@@ -270,6 +270,14 @@ describe("a lost connection", () => {
   it("treats a health route that can't be fetched as unreachable", async () => {
     fetchMock.mockRejectedValueOnce(new TypeError("down"));
     expect(await probe()).toBe("unreachable");
+  });
+
+  it("turns off marked controls of any kind", () => {
+    document.body.innerHTML = '<input type="checkbox" data-changes><select data-changes></select><button data-changes data-offline-ok>ok</button>';
+    const restore = disableChanges();
+    expect([...document.body.children].map((c) => (c as HTMLInputElement).disabled)).toEqual([true, true, false]);
+    restore();
+    document.body.innerHTML = "";
   });
 
   it("follows buttons that appear or change while away", async () => {

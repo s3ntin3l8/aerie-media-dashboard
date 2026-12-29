@@ -17,7 +17,7 @@ import type { SimpleStatus } from "@/lib/simpleStatus";
 import { watchConnection, type Connection } from "@/lib/offline/connection";
 import { disableChanges } from "@/lib/offline/guard";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
-import { claim, lastPath, pendingSignOut, setPendingSignOut, ticket, write } from "@/lib/offline/store";
+import { claim, lastPath, pendingSignOut, ticket, write } from "@/lib/offline/store";
 
 /** Not at once: the page's own reads come first. */
 const FIRST_SAVE_MS = 3000;
@@ -88,13 +88,12 @@ export function OfflineSupport() {
   // Whose the device's data is; a sign-out that never reached the server is completed first.
   useEffect(() => {
     if (!signedIn) return;
-    const leaving = pendingSignOut();
-    if (leaving === user.id) {
-      leaveDevice(user.id);
+    // Every new sign-in passes /login, which clears the note: still set, this is the same session.
+    if (pendingSignOut()) {
+      leaveDevice();
       void endSession(signOutAction);
       return;
     }
-    if (leaving) setPendingSignOut(null);
     claim(user.id);
   }, [signedIn, user.id]);
 
