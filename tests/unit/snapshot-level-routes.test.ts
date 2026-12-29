@@ -61,10 +61,15 @@ describe("GET /api/history", () => {
 });
 
 describe("GET /api/discover", () => {
-  it("403s without `requests` read, before searching", async () => {
-    as({ library: "write", approvals: "write" });
+  it("403s without `requests` or `library` read, before searching", async () => {
+    as({ approvals: "write", streams: "read" });
     expect((await search()).status).toBe(403);
     expect(overseerrSearch).not.toHaveBeenCalled();
+  });
+
+  it("searches with `library` read alone", async () => {
+    as({ library: "read" });
+    expect((await search()).status).toBe(200);
   });
 
   it("never sends a non-admin the Radarr/Sonarr address", async () => {

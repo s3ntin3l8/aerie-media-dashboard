@@ -13,7 +13,7 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, userById } from "./catalog.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 
@@ -273,6 +273,9 @@ function overseerrRequest(r, now) {
   };
 }
 
+/** Series Sonarr can be asked about (its series id is the TMDB id here). */
+const SONARR_SERIES = [PARTIAL.tmdbId, 9206];
+
 /** A discover/search/watchlist result for a catalogue title. */
 function overseerrResult(t) {
   const status = mediaStatusOf(t.tmdbId);
@@ -286,7 +289,13 @@ function overseerrResult(t) {
     overview: t.overview,
     posterPath: `/demo-${t.tmdbId}.jpg`,
     backdropPath: `/demo-${t.tmdbId}.jpg`,
-    mediaInfo: status > 1 ? { status, ...(t.tmdbId === PARTIAL.tmdbId ? { externalServiceId: t.tmdbId } : {}) } : undefined,
+    mediaInfo: status > 1
+      ? {
+          status,
+          ...(SONARR_SERIES.includes(t.tmdbId) ? { externalServiceId: t.tmdbId } : {}),
+          ...(status >= 4 ? { mediaUrl: `https://app.plex.tv/desktop#!/demo/${t.tmdbId}` } : {}),
+        }
+      : undefined,
   };
 }
 
@@ -350,7 +359,7 @@ function overseerr(parts, q, ctx, asUser) {
       return feed((WATCHLISTS[asUser ?? ADMIN.id] ?? []).map(titleById));
     case "search": {
       const needle = (q.get("query") ?? "").toLowerCase();
-      return feed(CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
+      return feed(Object.hasOwn(ALSO_FOUND, needle) ? ALSO_FOUND[needle].map(titleById) : CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
     }
     default:
       return undefined;
@@ -550,6 +559,11 @@ function arr(svc, parts, q, ctx) {
     case "api/v3/series":
       if (svc !== "sonarr") return undefined;
       return sonarrSeries(ctx.now);
+    case "api/v3/episode": {
+      if (svc !== "sonarr") return undefined;
+      // Two seasons in 4K for any series that is asked about.
+      return [1, 2].map((seasonNumber) => ({ seasonNumber, hasFile: true, episodeFile: { size: 6 * GiB, quality: { quality: { resolution: 2160, source: "web" } } } }));
+    }
     case "api/v3/history":
       return arrHistory(svc, ctx.now);
     case "api/v3/qualityprofile":

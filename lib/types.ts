@@ -540,7 +540,10 @@ export interface QbittorrentStats {
   connectionStatus: string;
 }
 
-/** A discoverable title in the request modal's catalog. */
+/** A title's state in Overseerr's catalogue. `partial`: a series with only some episodes here. */
+export type DiscoverState = RequestStatus | "partial";
+
+/** A title from Overseerr's catalogue: search, popular, watchlist. */
 export interface DiscoverItem {
   id: string;
   title: string;
@@ -548,7 +551,7 @@ export interface DiscoverItem {
   year: number;
   rating: number;
   seasons?: number;
-  state: RequestStatus | null;
+  state: DiscoverState | null;
   overview: string;
   /** proxied cover-art URL (/api/artwork?…), if available */
   art?: string;
@@ -561,11 +564,13 @@ export interface DiscoverItem {
   serviceUrl?: string;
   /** the *arr's internal id (Radarr movie id / Sonarr series id) — for live quality lookups. */
   arrId?: number;
-  /** A series of which only some episodes are in the library (never "In the library"). */
-  partial?: boolean;
   episodes?: EpisodeCount;
   /** proxied wide picture (/api/artwork?…&kind=backdrop) */
   backdrop?: string;
+  /** search results only: the resolution the library has, "4K" or "1080p" */
+  quality?: string;
+  /** search results only: how far the download is, 1 to 100 */
+  progress?: number;
 }
 
 /** A request quality profile option. */

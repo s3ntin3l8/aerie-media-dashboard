@@ -9,7 +9,7 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import type { DiscoverItem, MediaRequest, QualityProfile, RequestStatus, User } from "@/lib/types";
+import type { DiscoverItem, DiscoverState, MediaRequest, QualityProfile, User } from "@/lib/types";
 import { Icon, Pill, Eyebrow, Avatar, Chip, PosterTile, ProgressBar, Divider, TRUNCATE } from "@/components/primitives";
 import { ModalShell, SectionLabel, Field, fieldInput } from "@/components/modals/ModalShell";
 import { MediaDetailBody } from "@/components/modals/MediaDetailBody";
@@ -32,8 +32,9 @@ const REQ_C = "var(--originator-court)";
 // profile stays available for users who have the permission.
 const DEFAULT_PROFILE: QualityProfile = { id: "default", label: "Default", sub: "Server default", icon: "auto_awesome" };
 
-function StateBadge({ state }: { state: RequestStatus | null }) {
+function StateBadge({ state }: { state: DiscoverState | null }) {
   if (!state) return null;
+  if (state === "partial") return <Pill tone="originator-court">Partly available</Pill>;
   return <Pill tone={RQ_TONE[state]}>{RQ_LABEL[state]}</Pill>;
 }
 
@@ -51,6 +52,7 @@ function DiscoverStep({ me, q, setQ, onPick, mayRequest }: { me: User | undefine
   // debounced with an AbortController so superseded keystrokes cancel.
   const [results, setResults] = useState<DiscoverItem[]>([]);
   const [loading, setLoading] = useState(true);
+  const [failed, setFailed] = useState(false);
   useEffect(() => {
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
@@ -58,8 +60,10 @@ function DiscoverStep({ me, q, setQ, onPick, mayRequest }: { me: User | undefine
       try {
         const res = await fetch(`/api/discover?q=${encodeURIComponent(q)}`, { signal: ctrl.signal, cache: "no-store" });
         if (res.ok) setResults((await res.json()) as DiscoverItem[]);
+        setFailed(!res.ok);
       } catch {
-        /* aborted or failed — keep last results */
+        /* aborted or offline: keep the last results */
+        if (!ctrl.signal.aborted) setFailed(true);
       } finally {
         setLoading(false);
       }
@@ -102,7 +106,7 @@ function DiscoverStep({ me, q, setQ, onPick, mayRequest }: { me: User | undefine
           </div>
         )}
         {results.length === 0 ? (
-          <div style={{ padding: "32px 16px", textAlign: "center", fontSize: 13, color: "var(--on-surface-variant)" }}>{loading ? "Searching…" : <>No titles match &ldquo;{q}&rdquo;.</>}</div>
+          <div style={{ padding: "32px 16px", textAlign: "center", fontSize: 13, color: "var(--on-surface-variant)" }}>{loading ? "Searching…" : failed ? "Searching doesn’t work right now." : <>No titles match &ldquo;{q}&rdquo;.</>}</div>
         ) : (
           results.map((d) => {
             const itemAtQuota = d.kind === "series" ? tvAtQuota : movieAtQuota;
@@ -128,7 +132,7 @@ function DiscoverStep({ me, q, setQ, onPick, mayRequest }: { me: User | undefine
                     </span>
                   </div>
                 </div>
-                {d.partial ? <Pill tone="originator-court">Partly available</Pill> : d.state ? <StateBadge state={d.state} /> : mayRequest && <Icon name="add_circle" size={20} color={itemAtQuota ? "var(--on-surface-variant)" : REQ_C} />}
+                {d.state ? <StateBadge state={d.state} /> : mayRequest && <Icon name="add_circle" size={20} color={itemAtQuota ? "var(--on-surface-variant)" : REQ_C} />}
               </button>
             );
           })
@@ -162,7 +166,7 @@ function InfoStep({ pick, serviceLinks }: { pick: DiscoverItem; serviceLinks?: R
         genres={detail?.genres}
         overview={pick.overview || undefined}
       >
-        <ArrQuality kind={pick.kind} detail={detail} available={pick.state === "available"} />
+        <ArrQuality kind={pick.kind} detail={detail} available={pick.state === "available" || pick.state === "partial"} />
       </MediaDetailBody>
     </div>
   );
@@ -646,6 +650,7 @@ export function RequestModal({
   // Request-mode header follows the picked item's availability (item is null while searching).
   const REQUEST_HEADER: Record<string, { title: string; sub: string }> = {
     available: { title: "Available", sub: "Ready to watch." },
+    partial: { title: "Partly available", sub: "Some episodes are ready to watch." },
     approved: { title: "Requested", sub: "In the queue — available soon." },
     processing: { title: "Requested", sub: "In the queue — available soon." },
     pending: { title: "Requested", sub: "Pending approval." },

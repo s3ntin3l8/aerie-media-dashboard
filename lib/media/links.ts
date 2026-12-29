@@ -6,7 +6,7 @@
 // generic deep-link from #25 (/s/{svc}?at=path); external targets are absolute
 // URLs (opened in a new tab). Kept pure like lib/embed/deepLink.ts.
 // ============================================================
-import type { MediaKind, RequestStatus } from "@/lib/types";
+import type { DiscoverState, MediaKind } from "@/lib/types";
 import { sanitizeEmbedPath } from "@/lib/embed/deepLink";
 
 /**
@@ -25,7 +25,7 @@ export type MediaLink =
 
 export interface MediaLinkItem {
   kind: MediaKind;
-  state: RequestStatus | null;
+  state: DiscoverState | null;
   /** TMDB id (DiscoverItem.id is itself the TMDB id; MediaRequest carries tmdbId). */
   tmdbId?: number;
   /** Explicit *arr web path, e.g. "/movie/{slug}" (UpcomingItem.deepPath). */
@@ -146,6 +146,7 @@ export function mediaLinks(item: MediaLinkItem, ctx: MediaLinkCtx): MediaLink[] 
       service = [overseerr(), arr()];
       break;
     case "available":
+    case "partial":
       service = [arr()];
       break;
     case "declined":

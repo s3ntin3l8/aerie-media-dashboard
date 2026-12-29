@@ -18,6 +18,8 @@ import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { TitleRow } from "@/components/views/discover/TitleRow";
+import { SearchResults } from "@/components/views/discover/SearchResults";
+import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
 import { submitRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
@@ -34,9 +36,14 @@ export function Discover() {
   const newHere = useFeed<NewHereItem>("/api/discover/new", library);
   const watchlist = useFeed<DiscoverItem>("/api/discover/watchlist", read);
   const mine = useMyRequests(read);
-  const [dialog, setDialog] = useState<{ query?: string; pick?: DiscoverItem } | null>(null);
+  const [dialog, setDialog] = useState<{ pick: DiscoverItem } | null>(null);
   // The feeds are cached upstream, so a request made here is remembered here.
   const [sent, setSent] = useState<Record<string, RequestStatus>>({});
+
+  const canSearch = read || library;
+  const [query, setQuery] = useSearchQuery();
+  const search = useSearch(canSearch ? query : "");
+  const searching = canSearch && query.trim() !== "";
 
   const popular = popularTitles(discover);
   const onRequest = write ? (pick: DiscoverItem) => setDialog({ pick }) : undefined;
@@ -44,20 +51,23 @@ export function Discover() {
 
   return (
     <div className="disc custom-scrollbar">
-      <Hero image={hero} canSearch={read} canRequest={write} onSearch={(query) => setDialog({ query })} />
-      <div className="disc-sections">
-        <YoureWatching userId={user.id} />
-        {read && <YourRequests requests={mine.data?.items ?? []} />}
-        {library && <NewHere items={newHere.items} />}
-        {library && <ComingSoon upcoming={upcoming} />}
-        <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
-        {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
-      </div>
+      <Hero image={hero} canSearch={canSearch} canRequest={write} query={query} onQuery={setQuery} onSearch={search.now} />
+      {searching ? (
+        <SearchResults search={search} sent={sent} onRequest={onRequest} />
+      ) : (
+        <div className="disc-sections">
+          <YoureWatching userId={user.id} />
+          {read && <YourRequests requests={mine.data?.items ?? []} />}
+          {library && <NewHere items={newHere.items} />}
+          {library && <ComingSoon upcoming={upcoming} />}
+          <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
+          {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
+        </div>
+      )}
       {dialog && (
         <RequestModal
           open
           mode="request"
-          initialQuery={dialog.query}
           initialPick={dialog.pick}
           onClose={() => setDialog(null)}
           onSubmit={async (pick, quality, seasons) => {

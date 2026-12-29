@@ -24,7 +24,7 @@ describe("titleState", () => {
   });
 
   it("never calls a partly available series in the library", () => {
-    const partial = title({ kind: "series", state: "available", partial: true });
+    const partial = title({ kind: "series", state: "partial" });
     expect(titleState(partial)).toEqual({ kind: "partial", text: "Partly available" });
     expect(titleState({ ...partial, episodes: { have: 6, total: 10 } }).text).toBe("6 of 10 episodes");
   });

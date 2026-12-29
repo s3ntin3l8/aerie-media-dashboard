@@ -56,7 +56,7 @@ function fill() {
   feeds["/api/requests/mine"] = mine([{ id: "os-1", title: "Asked For", kind: "movie", year: 2025, state: "ready", asked: "1 Jan" }]);
   data.upcoming = [{ id: "s-1", title: "Airing Show", kind: "series", when: soon(3), ep: "S02E09", svc: "s5", monitored: true }];
   data.discover = {
-    trending: [title("1", { state: "available", backdrop: "/api/artwork?svc=s4&kind=backdrop&ref=%2Fw.jpg" }), title("2", { state: "processing" }), title("3"), title("4", { kind: "series", state: "available", partial: true, episodes: { have: 6, total: 10 } })],
+    trending: [title("1", { state: "available", backdrop: "/api/artwork?svc=s4&kind=backdrop&ref=%2Fw.jpg" }), title("2", { state: "processing" }), title("3"), title("4", { kind: "series", state: "partial", episodes: { have: 6, total: 10 } })],
     popularMovies: [],
     popularTv: [],
   };
@@ -101,15 +101,6 @@ describe("Discover", () => {
     expect(container.textContent).not.toMatch(/overseerr|sonarr|radarr|tautulli|plex|jellyfin/i);
   });
 
-  it("opens the request dialog with what was typed", () => {
-    render(<Discover />);
-    fireEvent.change(screen.getByRole("searchbox"), { target: { value: "  glass  " } });
-    fireEvent.submit(screen.getByRole("search"));
-    expect(screen.getByTestId("query")).toHaveTextContent("glass");
-    fireEvent.click(screen.getByText("close"));
-    expect(screen.queryByRole("dialog")).toBeNull();
-  });
-
   it("shows a sent request's new state without a reload", async () => {
     fill();
     render(<Discover />);
@@ -142,12 +133,12 @@ describe("Discover", () => {
     expect(screen.getByText("See if it’s already here.")).toBeInTheDocument();
   });
 
-  it("hides the search, requests and watchlist without `requests` read", async () => {
+  it("keeps the search but hides requests and watchlist without `requests` read", async () => {
     fill();
     viewer.levels = { ...NO_LEVELS, library: "read" };
     render(<Discover />);
     await screen.findByText("2 new episodes");
-    expect(screen.queryByRole("search")).toBeNull();
+    expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
     expect(fetchMock.mock.calls.map((c) => c[0])).toEqual(["/api/discover/new"]);

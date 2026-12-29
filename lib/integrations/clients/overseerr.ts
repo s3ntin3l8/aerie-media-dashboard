@@ -9,7 +9,7 @@ import { cached, bustCache } from "./cache";
 import { tmdbFromGuids } from "./ui-helpers";
 import { arrGet, arrMovieIndexes, arrQualityProfileMap } from "./arr";
 import { fmtPercent } from "@/lib/format";
-import type { MediaKind, MediaRequest, DiscoverItem, RequestStatus, QualityProfile, FileInfo, IssueItem, OverseerrQuota } from "@/lib/types";
+import type { MediaKind, MediaRequest, DiscoverItem, DiscoverState, QualityProfile, FileInfo, IssueItem, OverseerrQuota } from "@/lib/types";
 
 // Cache enriched media details by "type:tmdbId".
 // Titles and poster paths are effectively immutable — 1h TTL is fine.
@@ -22,12 +22,11 @@ interface EnrichedDetails {
   cachedAt: number;
   // — Overseerr media status + deep-link ids (for the Plex watchlist, which arrives
   //   without mediaInfo). Mutable-ish, but acceptably fresh for the 5-min watchlist. —
-  state?: RequestStatus | null;
+  state?: DiscoverState | null;
   plexUrl?: string;
   jellyfinItemId?: string;
   serviceUrl?: string;
   arrId?: number;
-  partial?: boolean;
   backdropPath?: string;
   seasonCount?: number;
 }
@@ -81,8 +80,7 @@ async function enrichMedia(afetchJson: ServiceClient["json"], baseUrl: string, a
         year: dateStr ? Number(dateStr.slice(0, 4)) : undefined,
         overview: details.overview || undefined,
         cachedAt: Date.now(),
-        state: mediaStatusToState(mi?.status),
-        partial: type === "tv" && mi?.status === PARTIALLY_AVAILABLE,
+        state: mediaStatusToState(type, mi?.status),
         backdropPath: details.backdropPath ?? undefined,
         seasonCount: details.numberOfSeasons,
         plexUrl: mi?.mediaUrl ?? mi?.plexUrl,
@@ -267,9 +265,10 @@ interface OverseerrSearchResult {
 
 const PARTIALLY_AVAILABLE = 4;
 
-// Overseerr MediaStatus → our request state.
-function mediaStatusToState(status?: number): RequestStatus | null {
-  if (status === 5 || status === 4) return "available";
+// Overseerr MediaStatus → a title's state. Only a series can be partly there.
+function mediaStatusToState(type: "movie" | "tv", status?: number): DiscoverState | null {
+  if (status === PARTIALLY_AVAILABLE) return type === "tv" ? "partial" : "available";
+  if (status === 5) return "available";
   if (status === 3) return "approved";
   if (status === 2) return "pending";
   return null;
@@ -279,16 +278,14 @@ const backdropUrl = (path: string) => `/api/artwork?svc=overseerr&kind=backdrop&
 
 function mapDiscoverResult(r: OverseerrSearchResult): DiscoverItem {
   const date = r.releaseDate || r.firstAirDate || "";
-  const partial = r.mediaType === "tv" && r.mediaInfo?.status === PARTIALLY_AVAILABLE;
   return {
-    ...(partial ? { partial } : {}),
     ...(r.backdropPath ? { backdrop: backdropUrl(r.backdropPath) } : {}),
     id: String(r.id),
     title: r.title || r.name || `#${r.id}`,
     kind: r.mediaType === "tv" ? "series" : "movie",
     year: date ? Number(date.slice(0, 4)) : 0,
     rating: r.voteAverage ? Math.round(r.voteAverage * 10) / 10 : 0,
-    state: mediaStatusToState(r.mediaInfo?.status),
+    state: mediaStatusToState(r.mediaType === "tv" ? "tv" : "movie", r.mediaInfo?.status),
     overview: r.overview || "",
     art: r.posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(r.posterPath)}` : undefined,
     plexUrl: r.mediaInfo?.mediaUrl ?? r.mediaInfo?.plexUrl,
@@ -548,7 +545,6 @@ export async function overseerrWatchlist(userId: number): Promise<DiscoverItem[]
         art: base.art ?? (enriched.posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(enriched.posterPath)}` : undefined),
         // status + deep-link ids resolved from the per-title detail (watchlist lacks them)
         state: base.state ?? enriched.state ?? null,
-        ...(base.partial || enriched.partial ? { partial: true } : {}),
         backdrop: base.backdrop ?? (enriched.backdropPath ? backdropUrl(enriched.backdropPath) : undefined),
         plexUrl: base.plexUrl ?? enriched.plexUrl,
         jellyfinItemId: base.jellyfinItemId ?? enriched.jellyfinItemId,

@@ -38,15 +38,15 @@ describe("overseerrWatchlist", () => {
         ? { results: [{ id: 7, mediaType: "tv", name: "Kin" }] }
         : { name: "Kin", backdropPath: "/w.jpg", mediaInfo: { status: 4, externalServiceId: 3 } },
     );
-    expect((await overseerrWatchlist(4))[0]).toMatchObject({ partial: true, arrId: 3, backdrop: "/api/artwork?svc=overseerr&kind=backdrop&ref=%2Fw.jpg" });
+    expect((await overseerrWatchlist(4))[0]).toMatchObject({ state: "partial", arrId: 3, backdrop: "/api/artwork?svc=overseerr&kind=backdrop&ref=%2Fw.jpg" });
   });
 });
 
 describe("discover results", () => {
   it("marks only a series with status 4 as partial", async () => {
     json.mockResolvedValue({ name: "Kin", backdropPath: "/w.jpg", mediaInfo: { status: 4 } });
-    expect((await overseerrMediaByTmdb(1, "series"))?.partial).toBe(true);
-    expect((await overseerrMediaByTmdb(1, "movie"))?.partial).toBeUndefined();
+    expect((await overseerrMediaByTmdb(1, "series"))?.state).toBe("partial");
+    expect((await overseerrMediaByTmdb(1, "movie"))?.state).toBe("available");
   });
 });
 
