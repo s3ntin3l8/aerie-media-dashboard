@@ -2,6 +2,7 @@
 import React from "react";
 import { Cover } from "@/components/views/discover/Cover";
 import { Section } from "@/components/views/discover/Section";
+import { TitleLink } from "@/components/title/TitleLink";
 import { useHydrated } from "@/components/hooks/useHydrated";
 import { comingSoon } from "@/lib/discoverView";
 import { formatDay, localToday } from "@/lib/days";
@@ -24,7 +25,9 @@ export function ComingSoon({ upcoming }: { upcoming: UpcomingItem[] }) {
             </div>
             <Cover art={item.art} kind={item.kind} />
             <div>
-              <div className="disc-name">{item.title}</div>
+              <div className="disc-name">
+                <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+              </div>
               {item.episode && <div className="disc-sub">{item.episode}</div>}
               <div className="disc-sub">{item.when}</div>
             </div>

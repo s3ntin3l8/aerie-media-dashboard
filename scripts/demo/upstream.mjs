@@ -366,6 +366,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
       mediaInfo: { status: mediaStatusOf(t.tmdbId) },
+      ...(t.type === "tv" ? { externalIds: { tvdbId: tvdbIdOf(t.tmdbId) } } : {}),
     };
     return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
   }
@@ -495,6 +496,8 @@ function sonarrSeries(now) {
   const row = (tmdbId, have, total, airs) => ({
     id: tmdbId,
     tmdbId,
+    tvdbId: tvdbIdOf(tmdbId),
+    title: titleById(tmdbId).title,
     // All kept in 4K: the approval inbox sizes a series by their episodes.
     qualityProfileId: 2,
     seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
@@ -529,7 +532,7 @@ function sonarrCalendar(now) {
       monitored: true,
       hasFile: false,
       overview: t.overview,
-      series: { title: t.title, titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), images: cover(tmdbId), overview: t.overview, runtime: t.runtime, year: t.year, genres: t.genres, network: t.studio, ratings: { value: t.rating } },
+      series: { tvdbId: tvdbIdOf(tmdbId), title: t.title, titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), images: cover(tmdbId), overview: t.overview, runtime: t.runtime, year: t.year, genres: t.genres, network: t.studio, ratings: { value: t.rating } },
     };
   });
 }
@@ -543,6 +546,7 @@ function radarrCalendar(now) {
     const t = titleById(tmdbId);
     return {
       id: 400 + i,
+      tmdbId,
       title: t.title,
       titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       year: t.year,

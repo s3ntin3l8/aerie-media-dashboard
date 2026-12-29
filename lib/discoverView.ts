@@ -41,6 +41,8 @@ export interface ComingItem {
   title: string;
   kind: MediaKind;
   art?: string;
+  tmdbId?: number;
+  tvdbId?: number;
   day: number;
   /** "Season 2, episode 9" */
   episode?: string;
@@ -102,7 +104,8 @@ export function comingSoon(upcoming: UpcomingItem[], today: number | null): Comi
       when = today != null && day - today <= DAY_MS ? `Airs ${dayName(day, today)}` : `Airs on ${dayName(day, today)}`;
     }
     if (today != null && (day < today || day > today + COMING_DAYS * DAY_MS)) continue;
-    out.push({ id: u.id, title: u.title, kind: u.kind, art: u.art, day, episode: u.kind === "series" ? episodeLabel(u.ep) : undefined, when });
+    const ids = { ...(u.tmdbId ? { tmdbId: u.tmdbId } : {}), ...(u.tvdbId ? { tvdbId: u.tvdbId } : {}) };
+    out.push({ ...ids, id: u.id, title: u.title, kind: u.kind, art: u.art, day, episode: u.kind === "series" ? episodeLabel(u.ep) : undefined, when });
   }
   const seen = new Set<string>();
   return out

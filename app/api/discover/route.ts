@@ -6,6 +6,7 @@ import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { discoverForMember } from "@/lib/data/discover";
 import { searchAnswers } from "@/lib/data/search";
+import { discoverSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { rankByTitle } from "@/lib/searchView";
 
 const NO_STORE = { "Cache-Control": "no-store" };
@@ -22,7 +23,8 @@ export async function GET(req: NextRequest) {
 
   try {
     if ((await getServiceSecret("overseerr")) == null) throw new Error("not configured");
-    const found = await searchAnswers(rankByTitle(await overseerrSearch(q), q), { requests, library });
+    const answers = await searchAnswers(rankByTitle(await overseerrSearch(q), q), { requests, library });
+    const found = library ? await withSeriesIds(answers, discoverSeries) : answers;
     return NextResponse.json(user.role === "admin" ? found : await discoverForMember(found, user), { headers: NO_STORE });
   } catch {
     return NextResponse.json({ error: "search_unavailable" }, { status: 503, headers: NO_STORE });

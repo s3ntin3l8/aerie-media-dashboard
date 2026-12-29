@@ -218,6 +218,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
   renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
+- `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
+  `components/title/`; later features fill `slots.tsx` and read `useTitlePage()`). Link to it with `TitleLink`;
+  a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin

@@ -17,6 +17,8 @@ vi.mock("@/lib/integrations/registry", async () => {
 vi.mock("@/lib/env", () => mockEnv());
 
 import { getMovieTitle, getSeriesTitle } from "@/lib/media/title";
+import { getSeasonEpisodes } from "@/lib/media/episodes";
+import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { tvdbIdOf } from "../../scripts/demo/catalog.mjs";
 
@@ -64,5 +66,19 @@ describe("demo title records", () => {
     expect(await getSeriesTitle(tvdbIdOf(9208))).toMatchObject({ title: "The Paper Harbour", library: null, failed: [] });
     expect(await getMovieTitle(4242)).toBeNull();
     expect(await getSeriesTitle(4242)).toBeNull();
+  });
+
+  it("lists a season's episodes, the ones here first", async () => {
+    const { ok, episodes } = await getSeasonEpisodes(tvdbIdOf(9201), 3, true);
+    expect(ok).toBe(true);
+    expect(episodes).toHaveLength(10);
+    expect(episodes.filter((e) => e.hasFile)).toHaveLength(4);
+  });
+
+  it("finds a series' TVDB id through Sonarr and Overseerr", async () => {
+    const found = await withSeriesIds([9201, 9208].map((id) => ({ id: String(id), kind: "series" as const, tvdbId: undefined as number | undefined })), discoverSeries);
+    expect(found.map((s) => s.tvdbId)).toEqual([tvdbIdOf(9201), tvdbIdOf(9208)]);
+    const [named] = await withSeriesIds([{ title: "Harbour Lights", kind: "series" as const, tvdbId: undefined as number | undefined }], namedSeries);
+    expect(named.tvdbId).toBe(tvdbIdOf(9201));
   });
 });

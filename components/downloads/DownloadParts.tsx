@@ -7,6 +7,7 @@
 // ============================================================
 import React from "react";
 import { Icon, PosterTile, ProgressBar } from "@/components/primitives";
+import { TitleLink } from "@/components/title/TitleLink";
 import { isMovie, plainProblem, progressText, shortQuality } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 
@@ -18,6 +19,12 @@ export interface DownloadSlots {
 
 const poster = (item: DownloadItem, w: number) => (
   <PosterTile art={item.art} kind={isMovie(item.serviceId) ? "movie" : "series"} w={w} />
+);
+
+const name = (item: DownloadItem) => (
+  <TitleLink kind={isMovie(item.serviceId) ? "movie" : "series"} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>
+    {item.title}
+  </TitleLink>
 );
 
 /** Release name, client and indexer, on demand. */
@@ -50,7 +57,7 @@ export function StuckCard({ item, phone, actions, menu }: { item: DownloadItem; 
       <div className="aerie-dl-text">
         <h3>
           <span className="aerie-dl-warn" aria-hidden="true"><Icon name="warning" size={18} /></span>
-          {item.title}
+          {name(item)}
           {item.subtitle && <span> {item.subtitle}</span>}
         </h3>
         <p>{plainProblem(item)}</p>
@@ -76,7 +83,7 @@ export function DownloadRow({ item, phone, actions, menu }: { item: DownloadItem
         {poster(item, phone ? 64 : 48)}
         <div className="aerie-dl-text">
           <h3>
-            {item.title}
+            {name(item)}
             {item.subtitle && <span> {item.subtitle}</span>}
           </h3>
           <Details item={item} />

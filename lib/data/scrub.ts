@@ -204,6 +204,7 @@ function basicStream(np: NowPlaying): NowPlaying {
     narrator: np.narrator,
     chapter: np.chapter,
     tmdbId: np.tmdbId,
+    tvdbId: np.tvdbId,
     ratingKey: np.ratingKey,
     grandparentRatingKey: np.grandparentRatingKey,
     art: np.art,

@@ -1,0 +1,96 @@
+/* ============================================================
+   AERIE — a title's page (components/views/TitlePage.tsx)
+   Desktop first; the phone layout is at the end.
+   ============================================================ */
+.title-page { flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); }
+.title-page--empty { display: flex; flex-direction: column; align-items: flex-start; gap: 16px; padding: 24px 40px; color: var(--on-surface); }
+.title-page--empty h1 { margin: 0; font-family: var(--font-headline); font-size: 28px; }
+
+.title-hero { position: relative; isolation: isolate; min-height: 460px; display: flex; align-items: flex-end; }
+.title-hero--plain { min-height: 0; background: var(--surface-container-low); }
+.title-hero-image { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: right center; z-index: -2; }
+.title-hero-shade {
+  position: absolute; inset: 0; z-index: -1;
+  background:
+    linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 40%, transparent) 18%, transparent 40%),
+    linear-gradient(to right, color-mix(in srgb, var(--surface) 93%, transparent) 0, color-mix(in srgb, var(--surface) 86%, transparent) 48%, color-mix(in srgb, var(--surface) 20%, transparent) 82%);
+}
+.title-hero-body { width: 100%; max-width: 1440px; margin: 0 auto; padding: 24px 40px 40px; display: flex; flex-direction: column; align-items: flex-start; gap: 12px; }
+.title-hero-body h1 { margin: 0; max-width: 18ch; font-family: var(--font-headline); font-size: clamp(34px, 5vw, 68px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); overflow-wrap: anywhere; }
+.title-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; font-size: 14px; font-weight: 700; color: var(--primary); }
+.title-facts { margin: 0; font-size: 15px; color: var(--on-surface); }
+.title-overview { margin: 0; max-width: 62ch; font-size: 15.5px; line-height: 1.6; color: var(--on-surface); }
+
+.title-state { display: inline-flex; align-items: center; gap: 6px; margin: 0; font-size: 14px; font-weight: 700; color: var(--on-surface-variant); }
+.title-hero .title-state { font-size: 17px; }
+.title-state--ready { color: var(--originator-own); }
+.title-state--way { color: var(--primary); }
+.title-state--off { color: var(--on-surface-variant); }
+.title-state--waiting { color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
+
+.title-download { width: min(100%, 420px); }
+.title-download p { display: flex; justify-content: space-between; margin: 6px 0 0; font-size: 13px; color: var(--on-surface); }
+.title-bar { height: 5px; border-radius: 9999px; overflow: hidden; background: var(--surface-container-highest); }
+.title-bar span { display: block; height: 100%; background: var(--primary); }
+
+.title-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.title-actions:empty { display: none; }
+.title-action { min-height: 48px; padding-inline: 22px; }
+
+.title-body { max-width: 1440px; margin: 0 auto; padding: 24px 40px 56px; display: flex; flex-direction: column; gap: 36px; }
+.title-note { display: flex; align-items: center; gap: 8px; margin: 0; padding: 10px 0; font-size: 14px; color: var(--on-surface-variant); }
+.title-section h2 { margin: 0 0 12px; font-family: var(--font-headline); font-size: 24px; font-weight: 800; letter-spacing: -0.015em; color: var(--on-surface); }
+.title-columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(320px, 1fr)); gap: 36px 70px; align-items: start; }
+.title-section ul { list-style: none; margin: 0; padding: 0; }
+
+.title-rows { margin: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); column-gap: 40px; }
+.title-columns .title-rows { grid-template-columns: minmax(0, 1fr); }
+.title-rows > div { display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); font-size: 14px; }
+.title-rows dt { flex-shrink: 0; color: var(--on-surface-variant); }
+.title-rows dd { margin: 0; min-width: 0; text-align: right; font-weight: 700; color: var(--on-surface); overflow-wrap: anywhere; }
+
+.title-history li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
+.title-history li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--on-surface-variant); }
+.title-history strong { font-size: 14.5px; color: var(--on-surface); }
+.title-history li[data-event="failed"] strong { color: var(--error); }
+.title-history time { flex-shrink: 0; font-size: 13px; color: var(--on-surface-variant); }
+
+.title-season { border-top: 1px solid var(--outline-variant); }
+.title-season:last-child { border-bottom: 1px solid var(--outline-variant); }
+.title-season h3 { margin: 0; }
+.title-season h3 button {
+  width: 100%; min-height: 60px; display: grid; grid-template-columns: 24px minmax(0, 1fr) minmax(0, 2fr) auto; align-items: center; gap: 4px 16px;
+  padding: 8px 0; border: none; background: none; cursor: pointer; text-align: left; font: inherit; color: var(--on-surface);
+}
+.title-season-name { font-weight: 800; font-size: 16px; }
+.title-season-count { font-size: 14px; font-weight: 400; color: var(--on-surface-variant); }
+.title-season ul { padding: 0 0 12px 40px; }
+.title-episode { display: flex; align-items: center; gap: 16px; min-height: 52px; padding: 6px 0; border-top: 1px solid var(--outline-variant); font-size: 14px; }
+.title-episode > div { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; color: var(--on-surface); }
+.title-episode > div span { font-size: 13px; color: var(--on-surface-variant); }
+.title-episode-number { width: 24px; flex-shrink: 0; text-align: right; color: var(--on-surface-variant); }
+
+@media (max-width: 768px) {
+  /* The phone's page area scrolls itself. */
+  .title-page { overflow-y: visible; }
+  .title-page--empty { padding: 12px 18px; }
+  .title-hero { min-height: 0; display: block; }
+  .title-hero-image { position: static; display: block; width: 100%; height: auto; aspect-ratio: 16 / 10; }
+  .title-hero-shade { display: none; }
+  .title-hero-body { padding: 4px 18px 8px; gap: 10px; }
+  .title-download { width: 100%; }
+  .title-body { padding: 12px 18px 24px; gap: 28px; }
+  .title-section h2 { font-size: 21px; }
+  .title-columns, .title-rows { grid-template-columns: minmax(0, 1fr); }
+  .title-season h3 button { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "icon name state" "icon count state"; }
+  .title-season h3 button > :first-child { grid-area: icon; }
+  .title-season-name { grid-area: name; }
+  .title-season-count { grid-area: count; }
+  .title-season h3 button .title-state { grid-area: state; }
+  .title-season ul { padding-left: 0; }
+  .title-episode { gap: 10px; }
+  .title-footer { position: sticky; bottom: 0; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
+  .title-footer:has(.title-actions:empty) { display: none; }
+  .title-footer .title-actions { margin: 0; flex-wrap: wrap; }
+  .title-footer .title-action { flex: 1 1 auto; justify-content: center; }
+}

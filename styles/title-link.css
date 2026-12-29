@@ -1,0 +1,9 @@
+/* A title's name as a link (components/title/TitleLink.tsx). In a list row it covers the row;
+   the row's own buttons and links stay above it. */
+.title-link { color: inherit; text-decoration: none; }
+.title-link:hover { text-decoration: underline; }
+li:has(.title-link) { position: relative; }
+li .title-link::after { content: ""; position: absolute; inset: 0; }
+li:has(.title-link) :is(a:not(.title-link), button, summary, input, select) { position: relative; z-index: 1; }
+/* Outside a list the name itself is the target. */
+.aerie-watch-pagehead .title-link { display: inline-flex; align-items: center; min-height: 44px; }

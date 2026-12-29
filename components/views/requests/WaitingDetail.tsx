@@ -3,6 +3,7 @@
 import React from "react";
 import { Icon } from "@/components/primitives";
 import { Cover } from "@/components/views/discover/Cover";
+import { TitleLink } from "@/components/title/TitleLink";
 import { Asker, WaitingButtons, type WaitingActions } from "@/components/views/requests/WaitingRow";
 import { requestKindText } from "@/lib/media/requestStatusTypes";
 import { aboutSize, freeText, quotaText, sizeBasis, type WaitingRequest } from "@/lib/requests/waitingTypes";
@@ -28,7 +29,9 @@ export function WaitingDetail({ request: r, count, onBack, ...actions }: Waiting
       <div className="inbox-detail-head">
         <Cover art={r.art} kind={r.kind} />
         <div>
-          <h1>{r.title}</h1>
+          <h1>
+            <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink>
+          </h1>
           <p>{requestKindText(r)}</p>
           <Asker request={r} />
         </div>

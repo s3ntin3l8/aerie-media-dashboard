@@ -81,6 +81,22 @@
       "settle": "text=Brightwater Station"
     },
     {
+      "name": "title-movie",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate"
+    },
+    {
+      "name": "title-series",
+      "path": "/library/series/79201",
+      "tags": ["check", "audit"],
+      "settle": "text=Season 3",
+      "steps": [
+        { "click": "text=Season 3" },
+        { "waitFor": "text=The Tide Table" }
+      ]
+    },
+    {
       "name": "approvals",
       "path": "/requests",
       "tags": ["check", "audit"],

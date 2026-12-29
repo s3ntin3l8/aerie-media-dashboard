@@ -89,6 +89,24 @@ function seriesRecord(t, status, now) {
   };
 }
 
+const EPISODES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter Rules", "Paper Boats", "The Long Way Round", "Lamp Oil", "Second Shift", "Slack Water", "Harbour Master"];
+
+/** The episodes of one season: the first ones are here, the aired ones follow, the rest are to come. */
+function episodes(seasons, number, now) {
+  const season = seasons.find((s) => s.seasonNumber === number);
+  if (!season) return [];
+  const { episodeFileCount: have, episodeCount: aired, totalEpisodeCount: total } = season.statistics;
+  return Array.from({ length: total }, (_, i) => ({
+    seasonNumber: number,
+    episodeNumber: i + 1,
+    title: EPISODES[i % EPISODES.length],
+    // Weekly: the last aired one was two days ago; the seasons before ran a year earlier each.
+    airDateUtc: iso(now - 2 * DAY + (i + 1 - aired) * 7 * DAY - (seasons.length - number) * 365 * DAY),
+    hasFile: i < have,
+    monitored: season.monitored,
+  }));
+}
+
 function history(t, series, status, now) {
   const uhd = t.year >= 2024;
   const quality = { quality: { name: uhd ? "WEBDL-2160p" : "Bluray-1080p" } };
@@ -135,6 +153,13 @@ export function createLibrary(statusOf) {
       if (path === "api/v3/series/lookup") {
         const t = titleByTvdbId(String(q.get("term") ?? "").replace(/^tvdb:/, ""));
         return t ? [facts(t, now)] : [];
+      }
+      // One season; a request without a season number is answered by ./upstream.mjs.
+      if (path === "api/v3/episode" && q.has("seasonNumber")) {
+        const t = titleById(q.get("seriesId"));
+        if (!held(t, "tv")) return [];
+        const number = Number(q.get("seasonNumber"));
+        return episodes(seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
       }
       if (path === "api/v3/episodefile") {
         const t = titleById(q.get("seriesId"));

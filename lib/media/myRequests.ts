@@ -13,6 +13,8 @@ import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry
 import { hiddenServices, neutralArtwork, withoutHiddenLinks } from "@/lib/data/redact";
 import { getDownloads } from "@/lib/media/downloads";
 import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
+import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
+import { atLeast } from "@/lib/auth/sections";
 import { myRequestList, type Decision } from "@/lib/media/requestStatus";
 import type { MyRequests, RequestAllowance } from "@/lib/media/requestStatusTypes";
 import type { AppUser } from "@/lib/types";
@@ -68,7 +70,8 @@ export async function getMyRequests(user: AppUser): Promise<MyRequests> {
     decisionsFor(mine.map((r) => Number(r.id.replace(/^os-/, "")))),
     allowanceOf(account.id),
   ]);
-  const items = myRequestList(mine, { movies, series, downloads }, decisions);
+  const listed = myRequestList(mine, { movies, series, downloads }, decisions);
+  const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
   const result: MyRequests = { ...empty, items, left };
   if (user.role === "admin") return result;
 

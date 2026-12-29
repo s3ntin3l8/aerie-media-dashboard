@@ -34,9 +34,10 @@ vi.mock("@/lib/media/downloads", () => ({ getDownloads: async () => ({ items: []
 import { getMyRequests } from "@/lib/media/myRequests";
 import { clearRequestFacts, movieFacts, seriesFacts } from "@/lib/media/requestFacts";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
+import { NO_LEVELS } from "@/lib/auth/sections";
 import type { AppUser } from "@/lib/types";
 
-const friend = { id: "f", email: "f@x", role: "user" } as AppUser;
+const friend = { id: "f", email: "f@x", role: "user", levels: NO_LEVELS } as AppUser;
 const admin = { ...friend, role: "admin" } as AppUser;
 const now = new Date().toISOString();
 const request = (id: number, user: string, over: Record<string, unknown> = {}) => ({

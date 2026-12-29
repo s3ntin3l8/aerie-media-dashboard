@@ -7,7 +7,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { Icon, PosterTile } from "@/components/primitives";
 import { StopButton } from "@/components/streams/StopStream";
-import { aboutOf, kindText, personOf, StreamProgressLine, StreamSentence } from "@/components/streams/StreamItem";
+import { aboutOf, kindText, personOf, StreamProgressLine, StreamSentence, StreamTitle } from "@/components/streams/StreamItem";
 import { detailGroups, type DetailRow } from "@/lib/streams/details";
 import type { NowPlaying } from "@/lib/types";
 
@@ -70,7 +70,7 @@ export function StreamPage({ id, streams, users, onStop }: {
           <div>
             <h1 className="aerie-watch-person">{personOf(s, users)}</h1>
             <p className="aerie-watch-title">
-              {s.title} <span>{kindText(s)}</span>
+              <StreamTitle s={s} /> <span>{kindText(s)}</span>
             </p>
             {aboutOf(s) && <p className="aerie-watch-where">{aboutOf(s)}</p>}
             {current && <StreamProgressLine s={current} rate />}

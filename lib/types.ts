@@ -197,6 +197,8 @@ export interface NowPlaying {
   ep?: string;
   /** TMDB id (movies); for series resolve the show via grandparentRatingKey. */
   tmdbId?: number;
+  /** Series: the show's TVDB id, when known; its page is addressed by it. */
+  tvdbId?: number;
   /** Plex rating key of the playing item. */
   ratingKey?: string;
   /** Plex rating key of the show (series), for resolving the show's TMDB id. */
@@ -383,6 +385,8 @@ export interface MediaRequest {
   createdAt?: string;
   /** TMDB ID for the media item — used to construct Overseerr deep-links. */
   tmdbId?: number;
+  /** Series: the TVDB id, when known. */
+  tvdbId?: number;
   /** absolute Plex web URL (app.plex.tv) for an available item (from Overseerr). */
   plexUrl?: string;
   /** Jellyfin library item id for an available item → /web/#/details?id={id}. */
@@ -555,6 +559,8 @@ export type DiscoverState = RequestStatus | "partial";
 /** A title from Overseerr's catalogue: search, popular, watchlist. */
 export interface DiscoverItem {
   id: string;
+  /** Series: the TVDB id, when known. */
+  tvdbId?: number;
   title: string;
   kind: MediaKind;
   year: number;
@@ -627,6 +633,10 @@ export interface UpcomingItem {
   /** service id ("sonarr" | "radarr") — also the id used for the /s/{svc} embed */
   svc: string;
   art?: string;
+  /** Movies: the TMDB id. */
+  tmdbId?: number;
+  /** Series: the TVDB id. */
+  tvdbId?: number;
   // — optional detail fields surfaced in the detail modal (all best-effort) —
   year?: number;
   /** runtime in minutes */

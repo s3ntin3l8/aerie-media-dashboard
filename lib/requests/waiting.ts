@@ -7,6 +7,8 @@ import { neutralArtwork } from "@/lib/data/redact";
 import { overseerrFillDetails, overseerrRequests, overseerrUserQuota } from "@/lib/integrations/clients";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { expectedSize, freeSpace } from "@/lib/requests/sizes";
+import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
+import { atLeast } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
 import type { AppUser, MediaRequest } from "@/lib/types";
 
@@ -45,6 +47,7 @@ async function waitingRequest(r: MediaRequest): Promise<WaitingRequest> {
     kind: r.kind,
     year: r.year,
     art: r.art,
+    ...(r.tmdbId ? { tmdbId: r.tmdbId } : {}),
     seasons: r.seasons,
     requesterName: r.requesterName || "Someone",
     askedAt: r.createdAt,
@@ -61,7 +64,9 @@ export async function getWaiting(user: AppUser): Promise<WaitingList> {
   const pending = all.filter((r) => r.status === "pending");
   // Without the titles the list is still worth showing.
   const named = await overseerrFillDetails(pending).catch(() => pending);
-  const result: WaitingList = { items: await Promise.all(named.map(waitingRequest)), ok: true };
+  const listed = await Promise.all(named.map(waitingRequest));
+  const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
+  const result: WaitingList = { items, ok: true };
   // Artwork links name their service; a member gets the neutral form.
   return user.role === "admin" ? result : neutralArtwork(result);
 }

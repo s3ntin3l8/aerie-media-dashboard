@@ -54,6 +54,7 @@ interface JellyfinSession {
     OfficialRating?: string;
     Genres?: string[];
     MediaStreams?: JellyfinMediaStream[];
+    ProviderIds?: { Tmdb?: string };
   };
   PlayState?: { IsPaused?: boolean; PositionTicks?: number; PlayMethod?: string; SubtitleStreamIndex?: number };
   TranscodingInfo?: {
@@ -136,6 +137,7 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         title: kind === "series" ? item.SeriesName || item.Name : item.Name,
         kind,
         year: item.ProductionYear,
+        tmdbId: movieTmdbId(kind, item.ProviderIds),
         ep: kind === "series" ? item.Name : undefined,
         user: s.UserName || s.UserId,
         sourceUserId: s.UserId || undefined,
@@ -215,7 +217,12 @@ export interface JellyfinItem {
   SeriesName?: string;
   SeriesId?: string;
   DateCreated?: string;
+  ProviderIds?: { Tmdb?: string };
 }
+
+/** A movie's TMDB id. An episode carries its own, which is not the series'. */
+const movieTmdbId = (kind: MediaKind, ids: { Tmdb?: string } | undefined): number | undefined =>
+  kind === "movie" ? Number(ids?.Tmdb) || undefined : undefined;
 
 export function jellyfinRecentItem(it: JellyfinItem): RecentItem {
   const kind: MediaKind = it.Type === "Episode" ? "series" : it.Type === "Audio" ? "track" : "movie";
@@ -228,6 +235,7 @@ export function jellyfinRecentItem(it: JellyfinItem): RecentItem {
     cat: "stream",
     art: ref ? `/api/artwork?svc=jellyfin&ref=${encodeURIComponent(ref)}` : undefined,
     added: it.DateCreated,
+    tmdbId: movieTmdbId(kind, it.ProviderIds),
     grain: kind === "series" ? "episode" : undefined,
     grandparentRatingKey: it.SeriesId,
   };
@@ -237,7 +245,7 @@ export async function jellyfinRecentlyAdded(count = 6): Promise<RecentItem[]> {
   return cached("jellyfin:recent", 3 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("jellyfin");
     const data = await afetchJson<{ Items?: JellyfinItem[] }>(
-      `${baseUrl}/Items?SortBy=DateCreated&SortOrder=Descending&Recursive=true&Limit=${count}&IncludeItemTypes=Movie,Episode,Audio&Fields=ProductionYear,DateCreated`,
+      `${baseUrl}/Items?SortBy=DateCreated&SortOrder=Descending&Recursive=true&Limit=${count}&IncludeItemTypes=Movie,Episode,Audio&Fields=ProductionYear,DateCreated,ProviderIds`,
       { service: "jellyfin", headers: { Authorization: `MediaBrowser Token="${apiKey}"` } },
     );
     return (data.Items ?? []).map(jellyfinRecentItem);

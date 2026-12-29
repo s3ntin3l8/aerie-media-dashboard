@@ -12,6 +12,7 @@ vi.mock("next/navigation", () => ({ notFound: () => notFound(), redirect: (to: s
 vi.mock("@/components/views/requests/RequestsScreen", () => ({ RequestsScreen: () => null }));
 vi.mock("@/components/views/system/SystemView", () => ({ SystemView: () => null }));
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
+vi.mock("@/components/views/TitlePage", () => ({ TitlePage: () => null }));
 vi.mock("@/components/views/Downloads", () => ({ Downloads: () => null }));
 
 const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
@@ -24,6 +25,8 @@ import StatusPage from "@/app/(portal)/status/page";
 import StreamsPage from "@/app/(portal)/streams/page";
 import DownloadsPage from "@/app/(portal)/downloads/page";
 import ServicesPage from "@/app/(portal)/services/page";
+import MoviePage from "@/app/(portal)/library/movie/[id]/page";
+import SeriesPage from "@/app/(portal)/library/series/[id]/page";
 import SystemPage from "@/app/(portal)/system/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
@@ -81,6 +84,24 @@ describe("the plain status page", () => {
     as(NO_LEVELS);
     await expect(SimpleStatusRoute()).rejects.toThrow("NEXT_NOT_FOUND");
     expect(statusFor).not.toHaveBeenCalled();
+  });
+});
+
+describe("title pages", () => {
+  const pages = [MoviePage, SeriesPage];
+  const open = (page: typeof MoviePage, id: string) => page({ params: Promise.resolve({ id }) });
+
+  it("need library read", async () => {
+    as({ ...NO_LEVELS, requests: "write" });
+    for (const page of pages) await expect(open(page, "9104")).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("open with it, for a plain number only", async () => {
+    as({ ...NO_LEVELS, library: "read" });
+    for (const page of pages) {
+      await expect(open(page, "9104")).resolves.toMatchObject({ props: { id: 9104 } });
+      await expect(open(page, "abc")).rejects.toThrow("NEXT_NOT_FOUND");
+    }
   });
 });
 
