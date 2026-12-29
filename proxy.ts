@@ -7,6 +7,7 @@
 // ============================================================
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { OFFLINE_CSP, OFFLINE_PATH } from "@/lib/offline/offlinePage";
 
 /**
  * Build the CSP for a request, binding script execution to the per-request `nonce`.
@@ -85,6 +86,14 @@ export default auth((req) => {
   // Security headers apply to every route — including the login form — so that
   // /login itself is protected against clickjacking and MIME-sniffing attacks.
   if (isPublic) return passThrough(req, nonce);
+
+  // The page shown without a connection: a static file with no personal data, stored by the service
+  // worker. Its one script is allowed by hash, since a stored page can't have a fresh nonce.
+  if (pathname === OFFLINE_PATH) {
+    const res = passThrough(req, nonce);
+    res.headers.set("Content-Security-Policy", OFFLINE_CSP);
+    return res;
+  }
 
   if (!req.auth) {
     const url = new URL("/login", req.nextUrl.origin);

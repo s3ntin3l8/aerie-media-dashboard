@@ -13,10 +13,17 @@
  * real clients against this server to catch drift.
  */
 import http from "node:http";
-import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, userById } from "./catalog.mjs";
+import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 import { createRequesting } from "./requesting.mjs";
+import { createBazarr } from "./bazarr.mjs";
+import { createLibrary } from "./library.mjs";
+import { createMonitoring } from "./monitoring.mjs";
+import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
+import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
+import { createNzbget } from "./nzbget.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
+import { surpriseTautulli } from "./surprise.mjs";
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
@@ -52,6 +59,9 @@ function mediaStatusOf(tmdbId) {
   return r ? r.mediaStatus : 5;
 }
 
+/** One title's records in Radarr, Sonarr and Overseerr. */
+const library = createLibrary(mediaStatusOf);
+
 const EPISODE_NAMES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter Rules", "Paper Boats", "The Long Way Round", "Lamp Oil", "Second Shift"];
 
 // ── Tautulli ────────────────────────────────────────────────────────────────
@@ -81,6 +91,7 @@ function tautulliSession(s, t, elapsedSec) {
   const episodeTitle = EPISODE_NAMES[(s.tmdbId + s.key.length) % EPISODE_NAMES.length];
   return {
     session_key: s.key,
+    session_id: `demo-${s.key}`,
     full_title: isTv ? `${title.title} - ${episodeTitle}` : title.title,
     title: isTv ? episodeTitle : title.title,
     media_type: isTv ? "episode" : "movie",
@@ -214,6 +225,8 @@ function recentlyAdded({ tmdbId, ageDays, grain }, now) {
 }
 
 function tautulli(cmd, q, ctx) {
+  const surprise = surpriseTautulli(cmd, q, ctx.now);
+  if (surprise !== undefined) return surprise;
   switch (cmd) {
     case "get_activity": {
       const sessions = STREAMS.map((s) => tautulliSession(s, ctx.now, ctx.elapsedSec));
@@ -221,13 +234,16 @@ function tautulli(cmd, q, ctx) {
       const wan = sessions.filter((s) => s.location === "wan").reduce((sum, s) => sum + Number(s.bandwidth), 0);
       return { stream_count: String(sessions.length), total_bandwidth: total, wan_bandwidth: wan, sessions };
     }
+    // Accepted and forgotten: the demo's streams never change.
+    case "terminate_session":
+      return {};
     case "get_users":
       return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
       return [
-        { section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
-        { section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count), child_count: String(LIBRARIES.shows.episodes) },
-        { section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists), parent_count: String(LIBRARIES.music.albums), child_count: String(LIBRARIES.music.tracks) },
+        { section_id: "1", section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
+        { section_id: "2", section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count), child_count: String(LIBRARIES.shows.episodes) },
+        { section_id: "3", section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists), parent_count: String(LIBRARIES.music.albums), child_count: String(LIBRARIES.music.tracks) },
       ];
     case "get_history": {
       const afterMs = q.get("after") ? Date.parse(q.get("after")) : 0;
@@ -249,6 +265,7 @@ function tautulli(cmd, q, ctx) {
       ];
     }
     case "get_metadata":
+      // A key that is no catalogue title (see ./surprise.mjs for those).
       return { guids: [`tmdb://${q.get("rating_key")}`] };
     case "get_geoip_lookup":
       return q.get("ip_address") === "198.51.100.7"
@@ -342,7 +359,6 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
-  if (path === "issue") return { pageInfo: { results: 2 }, results: [{ id: 11, issueType: 1, status: 1 }, { id: 12, issueType: 2, status: 1 }] };
   const media = /^(movie|tv)\/(\d+)$/.exec(path);
   if (media) {
     const t = titleById(media[2]);
@@ -352,9 +368,10 @@ function overseerr(parts, q, ctx, asUser, requesting) {
       id: t.tmdbId,
       posterPath: `/demo-${t.tmdbId}.jpg`,
       overview: t.overview,
-      mediaInfo: { status: mediaStatusOf(t.tmdbId) },
+      mediaInfo: { id: mediaIdOf(t.tmdbId), status: mediaStatusOf(t.tmdbId) },
+      ...(t.type === "tv" ? { externalIds: { tvdbId: tvdbIdOf(t.tmdbId) } } : {}),
     };
-    return requesting.title(answer, t.type, t.tmdbId);
+    return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
   }
   const movies = CATALOG.filter((t) => t.type === "movie");
   const shows = CATALOG.filter((t) => t.type === "tv");
@@ -431,7 +448,7 @@ const MORE_QUEUE = {
 
 function arrQueue(svc, q, ctx) {
   const full = q.get(svc === "sonarr" ? "includeSeries" : "includeMovie") === "true";
-  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc]] : QUEUE[svc];
+  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc], ...HALTED_QUEUE[svc]] : QUEUE[svc];
   return {
     page: 1,
     pageSize: Number(q.get("pageSize")) || 10,
@@ -446,24 +463,27 @@ function arrQueue(svc, q, ctx) {
         size: r.size,
         sizeleft: Math.round(r.size * (1 - pct / 100)),
         timeleft: hms(etaSec),
-        estimatedCompletionTime: r.rate ? iso(ctx.now + etaSec * 1000) : undefined,
+        // From the app's clock, which runs while this one may stand: the time left stays what it is here.
+        estimatedCompletionTime: r.rate ? iso(ctx.appNow + etaSec * 1000) : undefined,
         status: r.status ?? (r.done === 1 ? "completed" : "downloading"),
         trackedDownloadStatus: r.message ? "warning" : "ok",
         trackedDownloadState: r.state ?? "downloading",
         statusMessages: r.message ? [{ title: r.title, messages: [r.message] }] : [],
-        protocol: "usenet",
-        downloadClient: "NZBGet",
+        protocol: r.protocol ?? "usenet",
+        downloadClient: r.client ?? "NZBGet",
         indexer: "Northgate (demo)",
         quality: { quality: { name: r.title.includes("2160p") ? "WEBDL-2160p" : r.title.includes("BluRay") ? "Bluray-1080p" : "WEBDL-1080p" } },
       };
       if (!full) return record;
       const t = titleById(r.tmdbId);
-      if (svc === "radarr") return { ...record, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
+      if (svc === "radarr") return { ...record, movieId: t.tmdbId, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
       return {
         ...record,
         seasonNumber: r.season,
+        seriesId: t.tmdbId,
+        episodeId: t.tmdbId * 100 + r.episode,
         episode: { seasonNumber: r.season, episodeNumber: r.episode },
-        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: t.tmdbId + 70_000, images: cover(t.tmdbId) },
+        series: { title: t.title, tmdbId: t.tmdbId, tvdbId: tvdbIdOf(t.tmdbId), images: cover(t.tmdbId) },
       };
     }),
   };
@@ -482,6 +502,8 @@ function sonarrSeries(now) {
   const row = (tmdbId, have, total, airs) => ({
     id: tmdbId,
     tmdbId,
+    tvdbId: tvdbIdOf(tmdbId),
+    title: titleById(tmdbId).title,
     // All kept in 4K: the approval inbox sizes a series by their episodes.
     qualityProfileId: 2,
     seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
@@ -516,7 +538,7 @@ function sonarrCalendar(now) {
       monitored: true,
       hasFile: false,
       overview: t.overview,
-      series: { title: t.title, titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), images: cover(tmdbId), overview: t.overview, runtime: t.runtime, year: t.year, genres: t.genres, network: t.studio, ratings: { value: t.rating } },
+      series: { tvdbId: tvdbIdOf(tmdbId), title: t.title, titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"), images: cover(tmdbId), overview: t.overview, runtime: t.runtime, year: t.year, genres: t.genres, network: t.studio, ratings: { value: t.rating } },
     };
   });
 }
@@ -530,6 +552,7 @@ function radarrCalendar(now) {
     const t = titleById(tmdbId);
     return {
       id: 400 + i,
+      tmdbId,
       title: t.title,
       titleSlug: t.title.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
       year: t.year,
@@ -562,8 +585,10 @@ function arrHistory(svc, now) {
   };
 }
 
-function arr(svc, parts, q, ctx) {
+function arr(svc, parts, q, ctx, monitoring) {
   const path = parts.join("/");
+  const single = monitoring.read(svc, path, q, library.arr(svc, path, q, ctx.now));
+  if (single !== undefined) return single;
   switch (path) {
     case "api/v3/queue":
       return arrQueue(svc, q, ctx);
@@ -615,11 +640,6 @@ function arr(svc, parts, q, ctx) {
 function nzbget(method, ctx) {
   const t = ctx.now / 1000;
   switch (method) {
-    case "listgroups":
-      return [
-        { NZBName: "Saltwater.Kin.S01E06.1080p.WEB-DL", FileSizeMB: 2100, RemainingSizeMB: Math.round(1300 - 4 * (ctx.elapsedSec % 300)), Status: "DOWNLOADING" },
-        { NZBName: "Midnight.Ledger.S01.COMPLETE.720p.WEB-DL", FileSizeMB: 9800, RemainingSizeMB: 9100, Status: "QUEUED" },
-      ];
     case "status":
       return {
         DownloadRate: Math.round((9 + 5 * wobble(t, 3)) * 1_048_576),
@@ -745,14 +765,21 @@ const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
  * between frozen and live with `POST /__clock/<mode>`; the answer says whether the mode changed.
  * Resolves to `{ url, port, close() }`; `url` has no trailing slash.
  *
- * @param {{ port?: number, clock?: () => number, control?: { set(mode: string): boolean } | null }} [options]
+ * `appClock` is the app server's clock, which runs while a frozen `clock` stands.
+ *
+ * @param {{ port?: number, clock?: () => number, appClock?: () => number, control?: { set(mode: string): boolean } | null }} [options]
  */
-export async function startUpstream({ port = 0, clock = Date.now, control = null } = {}) {
+export async function startUpstream({ port = 0, clock = Date.now, appClock = clock, control = null } = {}) {
   const startedAt = clock();
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
+  const monitoring = createMonitoring(library);
+  const queueControl = createQueueControl();
+  const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const issues = createIssues();
+  const bazarr = createBazarr();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -797,7 +824,7 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
 
     try {
       const now = clock();
-      const ctx = { now, elapsedSec: (now - startedAt) / 1000 };
+      const ctx = { now, appNow: appClock(), elapsedSec: (now - startedAt) / 1000 };
       // Artwork first: Tautulli's image proxy and the *arr mediacover API.
       if (svc === "tautulli" && q.get("cmd") === "pms_image_proxy") {
         const img = q.get("img") ?? "";
@@ -812,6 +839,12 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       }
       if (svc === "overseerr" && parts[0] === "images") return image(posterForRef(parts.join("/")));
 
+      if (svc === "bazarr") {
+        const answer = bazarr.handle(req.method, parts.join("/"), q);
+        if (!answer) return notFound();
+        return answer.status === 204 ? res.writeHead(204).end() : json(answer.body, answer.status);
+      }
+
       let data;
       if (svc === "tautulli" && parts.join("/") === "api/v2") {
         data = tautulli(q.get("cmd"), q, ctx);
@@ -819,14 +852,19 @@ export async function startUpstream({ port = 0, clock = Date.now, control = null
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
+        data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
-        data = arr(svc, parts, q, ctx);
+        // Monitoring first: it answers every command under its own number.
+        data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
+        data ??= await queueControl.handle(req, svc, parts.join("/"));
+        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
-        const result = nzbget(JSON.parse(raw || "{}").method, ctx);
+        const { method, params } = JSON.parse(raw || "{}");
+        const result = nzbgetQueue.call(method, params, ctx.elapsedSec) ?? nzbget(method, ctx);
         if (result !== undefined) return json({ version: "1.1", result });
       } else if (svc === "gatus" && parts[0] === "api") {
         if (parts.join("/") === "api/v1/endpoints/statuses") data = gatusStatuses(ctx.now);

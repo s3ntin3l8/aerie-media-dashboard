@@ -22,6 +22,9 @@ export interface WaitingRequest {
   kind: MediaKind;
   year: number;
   art?: string;
+  tmdbId?: number;
+  /** Series: the TVDB id, when known. */
+  tvdbId?: number;
   seasons?: number[];
   requesterName: string;
   /** ISO time it was asked for. */
@@ -79,10 +82,11 @@ export function youAsked(r: { asked: string; askedAt?: string }, now = Date.now(
   return r.asked ? `You asked on ${r.asked}.` : null;
 }
 
-export function inboxHeadline(data: WaitingList | null): string {
+export function inboxHeadline(data: WaitingList | null, openReports = 0): string {
   if (!data) return "Waiting";
   if (data.off) return "Requests aren’t set up.";
   if (!data.ok && data.items.length === 0) return "The requests can’t be read right now.";
+  if (data.items.length === 0 && openReports > 0) return openReports === 1 ? "One problem was reported." : "Friends are waiting.";
   if (data.items.length === 0) return "Nobody is waiting.";
-  return data.items.length === 1 ? "One request is waiting." : "Friends are waiting.";
+  return data.items.length === 1 && openReports === 0 ? "One request is waiting." : "Friends are waiting.";
 }

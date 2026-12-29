@@ -36,6 +36,10 @@ export const CATALOG = [
 /** Look a title up by its (fake) TMDB id. */
 export const titleById = (tmdbId) => CATALOG.find((t) => t.tmdbId === Number(tmdbId));
 
+/** The (fake) TVDB id of a series, what Sonarr and a series' page know it by. */
+export const tvdbIdOf = (tmdbId) => tmdbId + 70_000;
+export const titleByTvdbId = (tvdbId) => CATALOG.find((t) => t.type === "tv" && tvdbIdOf(t.tmdbId) === Number(tvdbId));
+
 /**
  * People. `id` doubles as the Overseerr and Plex user id; `email` is what ties a
  * request or stream to a portal member. `color` tints the generated avatar.

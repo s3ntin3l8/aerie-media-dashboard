@@ -4,6 +4,7 @@
 // stripe tiles, heartbeat status). Variant switchers from the
 // design-time Tweaks panel were intentionally dropped.
 // ============================================================
+import { DownloadsLink } from "@/components/panels/DownloadsLink";
 import { fmtDay } from "@/lib/days";
 import { useHydrated } from "@/components/hooks/useHydrated";
 import React, { createContext, useContext, useEffect, useLayoutEffect, useRef, useState, useTransition } from "react";
@@ -922,7 +923,7 @@ function QueueSourceToggle({
   return (
     <div style={{ display: "inline-flex", borderRadius: 6, border: "1px solid var(--outline-variant)", overflow: "hidden", opacity: pending ? 0.5 : 1 }}>
       {opts.map((o) => (
-        <button
+        <button data-changes
           key={o.id}
           type="button"
           onClick={() => pick(o.id)}
@@ -981,12 +982,13 @@ export function QueuePanel({ fill, limit, dense, title }: { fill?: boolean; limi
       icon="downloading"
       accent="var(--originator-third-party)"
       count={count}
-      action={showToggle || totalPages > 1 ? (
+      action={
         <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
           {showToggle && <QueueSourceToggle current={queueSource} arrConfigured={arrQueueConfigured} nzbgetConfigured={nzbgetConfigured} qbittorrentConfigured={qbittorrentConfigured} />}
           {totalPages > 1 && <PageControls page={page} totalPages={totalPages} setPage={setPage} />}
+          <DownloadsLink />
         </div>
-      ) : undefined}
+      }
     >
       <div ref={fitRef} style={{ display: "flex", flexDirection: "column", ...(fill && !natural ? { height: "100%", overflow: "hidden" } : {}) }}>
         {queue.length === 0 && <Empty art icon="downloading" line="No active downloads" sub="Grabbed and importing items appear here." />}

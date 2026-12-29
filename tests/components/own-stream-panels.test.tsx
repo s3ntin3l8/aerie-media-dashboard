@@ -6,6 +6,7 @@ import { levelsFor } from "../levels";
 
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: levelsFor("user"), role: "user", user: { id: "ada@x" } }) }));
 const stream = (id: string, title: string, portalUser?: string) => ({
   id, title, portalUser, kind: "movie", user: "ada@x", src: "plex", device: "TV", res: "—", play: "direct", bitrate: "0", codec: "—", pos: 0.5, dur: 100, paused: false,

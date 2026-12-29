@@ -17,6 +17,7 @@ vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.pho
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: "user", user: { id: "me" } }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => vi.fn(), useSnapshotTime: () => Date.now() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 
 import { Streams } from "@/components/views/Streams";
 import { WatchingLink } from "@/components/status/WatchingLink";

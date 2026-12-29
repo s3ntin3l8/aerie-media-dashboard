@@ -79,15 +79,28 @@ async function gatusUptimeWindow(svc: ServiceClient, key: string, window: "24h" 
   }).catch(() => null);
 }
 
-export async function gatusHealth(): Promise<ServiceHealth[]> {
+async function statuses() {
   const svc = await serviceClient("gatus", { requireKey: false });
   const data = await svc.json<GatusEndpoint[]>(`${svc.baseUrl}/api/v1/endpoints/statuses`, {
     headers: svc.apiKey ? { Authorization: `Bearer ${svc.apiKey}` } : {},
   });
+  return { svc, data };
+}
+
+const beatsOf = (results: GatusResult[]) => results.slice(-30).map((r) => (passed(r) ? 1 : 0));
+
+/** Only the check results, oldest first, without the uptime figures (for the background check). */
+export async function gatusChecks(): Promise<Pick<ServiceHealth, "key" | "name" | "beats">[]> {
+  const { data } = await statuses();
+  return data.map((ep) => ({ key: ep.name.toLowerCase(), name: ep.name, beats: beatsOf(ep.results ?? []) }));
+}
+
+export async function gatusHealth(): Promise<ServiceHealth[]> {
+  const { svc, data } = await statuses();
   return Promise.all(data.map(async (ep) => {
     const results = ep.results ?? [];
     const last = results[results.length - 1];
-    const beats = results.slice(-30).map((r) => (passed(r) ? 1 : 0));
+    const beats = beatsOf(results);
     const msHistory = results.slice(-30).map((r) => Math.round(r.duration / 1e6));
     const okCount = results.filter(passed).length;
     // Recent-window uptime from the (short) results array — only a fallback now.

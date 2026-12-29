@@ -2,6 +2,7 @@ import React from "react";
 import Link from "next/link";
 import { Cover } from "@/components/views/discover/Cover";
 import { Section } from "@/components/views/discover/Section";
+import { TitleLink } from "@/components/title/TitleLink";
 import { RequestStanding } from "@/components/views/requests/RequestStanding";
 import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
 
@@ -16,7 +17,9 @@ export function YourRequests({ requests }: { requests: MyRequest[] }) {
           <li key={r.id}>
             <Cover art={r.art} kind={r.kind} />
             <div style={{ flex: 1, minWidth: 0 }}>
-              <div className="disc-name">{r.title}</div>
+              <div className="disc-name">
+                <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink>
+              </div>
               <div className="disc-sub">{requestKindText(r)}</div>
               <RequestStanding request={r} />
             </div>

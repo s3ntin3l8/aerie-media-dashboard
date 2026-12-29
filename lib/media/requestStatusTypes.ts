@@ -34,6 +34,8 @@ export interface MyRequest {
   art?: string;
   overview?: string;
   tmdbId?: number;
+  /** Series: the TVDB id, when known. */
+  tvdbId?: number;
   seasons?: number[];
   /** When it was asked for, e.g. "14 Oct". */
   asked: string;

@@ -3,9 +3,10 @@
 // Stores portal *config* (services, visibility, links, prefs).
 // Runtime health/stats are read live from monitoring, never stored.
 // ============================================================
-import { sqliteTable, text, integer, primaryKey, index } from "drizzle-orm/sqlite-core";
+import { sqliteTable, text, integer, primaryKey, index, uniqueIndex } from "drizzle-orm/sqlite-core";
 import { sql } from "drizzle-orm";
 import type { Level, Section } from "../auth/sections";
+import type { NotificationKind } from "../notifications/kinds";
 
 // Service registry (config only; status/uptime come from Gatus at runtime).
 export const services = sqliteTable("services", {
@@ -86,6 +87,9 @@ export const users = sqliteTable("users", {
   name: text("name").notNull(),
   email: text("email").notNull(),
   role: text("role").notNull().default("user"),
+  /** The groups of the person's last session, as JSON: background work has no session to read them
+   *  from. null → not seen since the column exists, which counts as no access (lib/auth/storedViewer.ts). */
+  groups: text("groups", { mode: "json" }).$type<string[]>(),
   passwordHash: text("password_hash"),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 // Expression index: LOWER(email) matches getUserByEmail()'s WHERE clause so the
@@ -154,9 +158,43 @@ export const announcements = sqliteTable("announcements", {
   startsAt: integer("starts_at", { mode: "timestamp" }).notNull(),
   endsAt: integer("ends_at", { mode: "timestamp" }),
   maintenance: integer("maintenance", { mode: "boolean" }).notNull().default(false),
+  /** Also sent to people's devices, once, when it starts. */
+  notify: integer("notify", { mode: "boolean" }).notNull().default(false),
   createdBy: text("created_by").notNull(),
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 });
+
+// Browsers that get notifications. `endpoint` and `keys` come from the browser: the endpoint is
+// checked before every request to it, and neither is logged or sent to anyone else.
+export const pushDevices = sqliteTable("push_devices", {
+  id: text("id").primaryKey(), // random, the only thing the browser gets to name a device by
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  endpoint: text("endpoint").notNull(),
+  keys: text("keys", { mode: "json" }).$type<{ p256dh: string; auth: string }>().notNull(),
+  name: text("name").notNull(),
+  kinds: text("kinds", { mode: "json" }).$type<NotificationKind[]>().notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  lastOkAt: integer("last_ok_at", { mode: "timestamp" }),
+}, (t) => [uniqueIndex("push_devices_endpoint_idx").on(t.endpoint), index("push_devices_user_idx").on(t.userId)]);
+
+// What the background jobs (lib/background/) have seen and already reported, so that a restart
+// repeats nothing. Keys start with the job's name.
+export const backgroundState = sqliteTable("background_state", {
+  key: text("key").primaryKey(),
+  value: text("value", { mode: "json" }).$type<unknown>().notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+});
+
+// Who wants to hear about new episodes of a series.
+export const seriesFollows = sqliteTable("series_follows", {
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  tvdbId: integer("tvdb_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.userId, t.tvdbId] }), index("series_follows_tvdb_idx").on(t.tvdbId)]);
 
 export type RequestDecisionRow = typeof requestDecisions.$inferSelect;
 export type AnnouncementRow = typeof announcements.$inferSelect;

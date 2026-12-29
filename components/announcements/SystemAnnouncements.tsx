@@ -45,7 +45,7 @@ function Manage({ phone }: { phone: boolean }) {
 
   return (
     <>
-      <button type="button" className="aerie-system-btn ann-tell" onClick={() => setOpen({})}>
+      <button data-changes type="button" className="aerie-system-btn ann-tell" onClick={() => setOpen({})}>
         <span aria-hidden="true"><Icon name="campaign" size={20} /></span>
         Tell everyone
       </button>
@@ -57,8 +57,8 @@ function Manage({ phone }: { phone: boolean }) {
                 <p>{a.text}</p>
                 <small>{when(a)}</small>
               </div>
-              <button type="button" className="aerie-system-btn" onClick={() => setOpen({ existing: a })}>Change</button>
-              <button type="button" className="aerie-system-btn" onClick={() => (ending === a.id ? end(a.id) : setEnding(a.id))}>
+              <button data-changes type="button" className="aerie-system-btn" onClick={() => setOpen({ existing: a })}>Change</button>
+              <button data-changes type="button" className="aerie-system-btn" onClick={() => (ending === a.id ? end(a.id) : setEnding(a.id))}>
                 {ending === a.id ? "End it now" : "End"}
               </button>
             </li>

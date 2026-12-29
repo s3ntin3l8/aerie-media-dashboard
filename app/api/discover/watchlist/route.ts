@@ -7,6 +7,7 @@ import { overseerrWatchlist } from "@/lib/integrations/clients";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { discoverForMember } from "@/lib/data/discover";
 import { withEpisodeCounts } from "@/lib/data/episodes";
+import { discoverSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import type { DiscoverItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -25,7 +26,9 @@ export async function GET() {
     // A failed lookup could leave an e-mail match standing in for a link to someone else.
     const account = await resolveOverseerrUserId(user);
     if (account.failed || !account.id) return reply([]);
-    const items = await withEpisodeCounts(await overseerrWatchlist(account.id));
+    const counted = await withEpisodeCounts(await overseerrWatchlist(account.id));
+    // Only someone who may open a title's page needs its address.
+    const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(counted, discoverSeries) : counted;
     return reply(user.role === "admin" ? items : await discoverForMember(items, user));
   } catch {
     return reply([]);

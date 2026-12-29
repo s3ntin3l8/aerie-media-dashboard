@@ -60,3 +60,11 @@ auto-approve.
   key is the auth) if requests/reviews 403.
 - Jellyseerr uses the same API surface; AERIE treats it as Overseerr-compatible.
 - No request data shows until the API key is stored (real-data-or-empty).
+
+## Problem reports
+
+"Something's wrong" (title pages, ready requests and your own stream on Discover) creates an Overseerr
+issue as the person's own request account (`X-API-User`). That account needs Overseerr's **Report
+Issues** permission; without it Overseerr refuses and Aerie says so. People without a linked account
+are told so and nothing is sent. Each person sees only their own reports and the answers, under
+**Requests**. Answering and closing is done in Overseerr for now.

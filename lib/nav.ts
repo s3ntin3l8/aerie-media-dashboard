@@ -39,7 +39,7 @@ export const REQUESTS_ACCESS: readonly Requirement[] = [
   { section: "approvals", level: "read" },
 ];
 
-// Library (`library` read) and Downloads (`downloads` read) join when their pages exist.
+// Library (`library` read) joins when its page exists.
 export const NAV_ITEMS: NavItem[] = [
   {
     id: "home",
@@ -57,6 +57,15 @@ export const NAV_ITEMS: NavItem[] = [
     gKey: "r",
     requires: REQUESTS_ACCESS,
     isActive: (p) => under(p, "/requests"),
+  },
+  {
+    id: "downloads",
+    href: "/downloads",
+    icon: "download",
+    label: "Downloads",
+    gKey: "d",
+    requires: [{ section: "downloads", level: "read" }],
+    isActive: (p) => under(p, "/downloads"),
   },
   {
     id: "system",
@@ -101,6 +110,8 @@ export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_L
   if (under(pathname, "/status/simple")) return atLeast(levels, "system", "read");
   // No section entry of its own: reached from System and the now-playing chip.
   if (under(pathname, "/streams")) return atLeast(levels, "streams", "read");
+  // Title pages: no navigation entry, reached from a title's name.
+  if (under(pathname, "/library") || under(pathname, "/following")) return atLeast(levels, "library", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
   return !item?.requires || meetsAny(levels, item.requires);
 }

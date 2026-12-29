@@ -46,7 +46,7 @@ export function AdminVisibility({ isMobile }: { isMobile: boolean }) {
               const on = state[`${s.id}:${g.name}`] ?? false;
               return (
                 <div key={g.name} style={{ borderTop: listDivider(i) }}>
-                  <button
+                  <button data-changes
                     onClick={() => toggle(s.id, g.name)}
                     aria-label={`${s.name} visible to ${g.name}: ${on ? "on" : "off"}`}
                     style={{ display: "flex", alignItems: "center", width: "100%", padding: "12px 0", background: "none", border: "none", cursor: "pointer", gap: 8 }}
@@ -99,7 +99,7 @@ export function AdminVisibility({ isMobile }: { isMobile: boolean }) {
               const on = state[`${s.id}:${g.name}`] ?? false;
               return (
                 <div key={g.name} style={{ display: "flex", justifyContent: "center" }}>
-                  <button
+                  <button data-changes
                     onClick={() => toggle(s.id, g.name)}
                     aria-label={`${s.name} visible to ${g.name}`}
                     style={{

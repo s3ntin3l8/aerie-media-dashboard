@@ -3,6 +3,7 @@
 // AERIE — what the shell's bars show for this person
 // ============================================================
 import { useData } from "@/components/portal/DataProvider";
+import { useStuckCount } from "@/components/downloads/useStuckCount";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { navItemsFor, type NavItem } from "@/lib/nav";
@@ -10,12 +11,15 @@ import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { Service } from "@/lib/types";
 
-/** The sections this person can open, each with the number waiting on it. */
-export function useNavSections(): (NavItem & { badge: number })[] {
+/** The sections this person can open, each with its number and what that number counts. */
+export function useNavSections(): (NavItem & { badge: number; badgeLabel: string })[] {
   const { levels = NO_LEVELS } = usePortal();
-  const { requests } = useData();
-  const pending = atLeast(levels, "approvals", "read") ? requests.filter((r) => r.status === "pending").length : 0;
-  return navItemsFor(levels).map((item) => ({ ...item, badge: item.id === "requests" ? pending : 0 }));
+  const { requests, issues } = useData();
+  // Requests to decide plus open problem reports; reports that couldn't be read count as none.
+  const pending = atLeast(levels, "approvals", "read") ? requests.filter((r) => r.status === "pending").length + (issues?.open ?? 0) : 0;
+  const stuck = useStuckCount(atLeast(levels, "downloads", "read"));
+  const badges: Record<string, number> = { requests: pending, downloads: stuck };
+  return navItemsFor(levels).map((item) => ({ ...item, badge: badges[item.id] ?? 0, badgeLabel: item.id === "downloads" ? "stuck" : "waiting" }));
 }
 
 /** The app open at `pathname`, if this person may see it. */

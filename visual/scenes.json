@@ -23,6 +23,29 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "surprise",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "click": "role=button[name=\"Surprise me\"]" },
+        { "click": "role=button[name=\"Movie\"]" },
+        { "waitFor": "text=Salt Meridian" }
+      ]
+    },
+    {
+      "name": "report-dialog",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "click": "role=button[name=\"Something’s wrong with Harbour Lights\"]" },
+        { "waitFor": "text=Tell us more, if you like" },
+        { "click": "text=Sound or language" },
+        { "fill": "role=textbox[name=\"Tell us more, if you like\"]", "value": "It is only in Italian for me." }
+      ]
+    },
+    {
       "name": "search",
       "path": "/?q=night",
       "tags": ["check", "audit"],
@@ -45,6 +68,23 @@
       "settle": "text=Under the Tin Moon"
     },
     {
+      "name": "downloads",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal"
+    },
+    {
+      "name": "downloads-remove",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "fill": "role=searchbox[name=\"Filter by title or release\"]", "value": "Winter" },
+        { "click": "role=button[name=\"Remove Winter Signal 2019\"]" },
+        { "waitFor": "role=dialog[name=\"Remove Winter Signal?\"]" }
+      ]
+    },
+    {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],
@@ -63,10 +103,31 @@
       "settle": "text=Brightwater Station"
     },
     {
+      "name": "title-movie",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "hover": "role=button[name=\"Get subtitles in German\"]" }
+      ]
+    },
+    {
+      "name": "title-series",
+      "path": "/library/series/79201",
+      "tags": ["check", "audit"],
+      "settle": "text=Season 3",
+      "steps": [
+        { "click": "text=Season 3" },
+        { "waitFor": "text=The Tide Table" },
+        { "hover": "role=button[name=\"Get subtitles in German for episode 2\"]" }
+      ]
+    },
+    {
       "name": "approvals",
       "path": "/requests",
       "tags": ["check", "audit"],
-      "settle": "text=Little Orbit"
+      "settle": "text=Little Orbit",
+      "steps": [{ "waitFor": "text=Only Italian sound" }]
     },
     {
       "name": "system",
@@ -91,6 +152,18 @@
       "path": "/status/simple",
       "tags": ["check", "audit"],
       "settle": "text=Checked"
+    },
+    {
+      "name": "following",
+      "path": "/following",
+      "tags": ["check", "audit"],
+      "settle": "text=The Long Thaw"
+    },
+    {
+      "name": "notifications",
+      "path": "/notifications",
+      "tags": ["check", "audit"],
+      "settle": "text=Turn on notifications"
     },
     {
       "name": "home-live",

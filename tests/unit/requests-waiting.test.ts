@@ -2,6 +2,7 @@
 // or fail the list.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { mockEnv } from "./clientsMocks";
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 
 vi.mock("@/lib/env", () => mockEnv());
 vi.mock("@/lib/integrations/registry", () => ({
@@ -22,7 +23,7 @@ import { EXTRA_WAIT_MS, getWaiting } from "@/lib/requests/waiting";
 import { aboutSize, askedAgo, freeText, inboxHeadline, quotaText, youAsked } from "@/lib/requests/waitingTypes";
 
 const GB = 1024 ** 3;
-const admin = { role: "admin" } as never;
+const admin = { role: "admin", levels: ADMIN_LEVELS } as never;
 const files = (...sizes: [string, number][]) => ({ fileIndex: new Map(sizes.map(([label, sizeBytes], i) => [i, { label, sizeBytes }])) }) as never;
 const show = (qualityProfileId: number, count: number, size: number) => ({ qualityProfileId, seasons: [{ statistics: { episodeFileCount: count, sizeOnDisk: size } }] });
 const pending = (over: object = {}) => ({ id: "os-1", title: "Film", kind: "movie", year: 2025, user: "7", status: "pending", requesterName: "Sam", art: "/api/artwork?svc=overseerr&ref=%2Fa.jpg", ...over });
@@ -89,7 +90,7 @@ describe("getWaiting", () => {
 
   it("keeps service names out of a member's artwork links", async () => {
     vi.mocked(C.overseerrRequests).mockResolvedValue([pending()] as never);
-    const { items } = await getWaiting({ role: "user" } as never);
+    const { items } = await getWaiting({ role: "user", levels: NO_LEVELS } as never);
     expect(items[0].art).not.toContain("overseerr");
   });
 

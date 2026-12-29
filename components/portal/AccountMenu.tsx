@@ -2,7 +2,7 @@
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
 // Theme, "preview as member" (admins), "load pinned apps in advance" (not on
-// phones), Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
+// phones), Notifications, Series you follow, Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
 import React, { useCallback, useEffect, useId, useRef, useState } from "react";
@@ -11,10 +11,10 @@ import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
-import { DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
+import { canOpen, DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
-  const { user, role, realRole, toggleRole, theme, toggleTheme, signOut, setModalOpen } = usePortal();
+  const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut, setModalOpen } = usePortal();
   const { users } = useData();
   const avatar = users.find((u) => u.id === user.id)?.avatar;
   const [open, setOpen] = useState(false);
@@ -109,6 +109,16 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
                 <span id={`${preloadId}-note`} style={{ display: "block", fontSize: 11, color: "var(--on-surface-variant)", width: 0, minWidth: "100%" }}>Only apps set to stay open. Every app uses memory.</span>
               </span>
             </button>
+          )}
+          <Link role="menuitem" href="/notifications" className="aerie-menu-item" onClick={close}>
+            <Icon name="notifications" size={18} />
+            <span>Notifications</span>
+          </Link>
+          {canOpen("/following", levels) && (
+            <Link role="menuitem" href="/following" className="aerie-menu-item" onClick={close}>
+              <Icon name="bookmark_added" size={18} />
+              <span>Series you follow</span>
+            </Link>
           )}
           {role === "admin" && (
             <Link role="menuitem" href={DASHBOARD_ITEM.href} className="aerie-menu-item" onClick={close}>

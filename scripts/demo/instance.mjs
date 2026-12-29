@@ -12,6 +12,7 @@ import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoDecisions } from "./decisions.mjs";
+import { createDemoFollows } from "./follows.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
@@ -292,6 +293,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
   await createDemoDecisions({ databaseUrl, now });
+  await createDemoFollows({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
@@ -482,7 +484,7 @@ export async function startDemo({
 
     upstream = await startUpstream({
       port: preview ? 0 : Number(DEMO_UPSTREAM_PORT),
-      ...(demoClock && { clock: demoClock.now, control: demoClock }),
+      ...(demoClock && { clock: demoClock.now, control: demoClock, appClock: () => anchor + (Date.now() - clockBase) }),
     });
     upstreamUrl = upstream.url;
     if (preview) buildFiles = await preparePreviewDist(REPO_ROOT, webPort);
@@ -502,6 +504,8 @@ export async function startDemo({
       OIDC_CLIENT_ID: "",
       OIDC_CLIENT_SECRET: "",
       PORT: webPort,
+      // Notifications: the demo never contacts a push service (lib/notifications/push.ts).
+      AERIE_PUSH_OFF: "1",
       // next.config.ts: allow the preview proxy's host name, in this dev server only.
       ...(preview && { AERIE_DEMO_PREVIEW: webPort }),
       // The login page's one-click buttons (lib/auth/demoPreview.ts); only a preview has a friend.

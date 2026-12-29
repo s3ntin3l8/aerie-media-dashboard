@@ -67,6 +67,10 @@ export { plexSections, plexButlerTasks, plexScanSection, plexAnalyzeSection, ple
 export type { PortainerEndpoint, PortainerContainer } from "./clients/portainer";
 export { portainerEndpoints, portainerContainers, portainerRestartContainer } from "./clients/portainer";
 
+// — "Surprise me": Tautulli commands and Jellyfin's items and accounts —
+export type { JellyfinLibraryItem } from "./clients/surprise";
+export { tautulliCommand, jellyfinItems, jellyfinUsers } from "./clients/surprise";
+
 // — Compose clearCache to clear both TTL and enrich caches (tests use this between cases) —
 import { clearTtlCache } from "./clients/cache";
 import { clearEnrichCache } from "./clients/overseerr";

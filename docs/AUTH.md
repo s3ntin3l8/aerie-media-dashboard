@@ -101,8 +101,18 @@ The table describes what each level is for. The Requests page (`/requests`) open
 `approvals` read: `approvals` shows the requests waiting for a decision, `requests` one's own, and with
 both there is a switch. The System page (`/system`) needs `system` write and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
-(codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Not every operation listed exists yet, and editing
+(codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
+
+The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
+a person can choose follows their levels, and the levels are checked again when a notification is sent:
+my requests and reports need `requests` write, series I follow `library` read, new requests and reports `approvals` write, services and
+disks `system` write, announcements nothing.
+
+With `library` read a person can follow a series ("Follow" on its page, listed under "Series you follow" in
+the account menu) and hear when new episodes are ready, without asking for anything. A follow ends when the
+person loses `library` read or the series leaves the library. The messages need Sonarr, Overseerr and a
+media server (Tautulli or Jellyfin).
 
 Choosing a quality profile when asking for a title needs `library` write as well; without it the
 request service's default profile applies.

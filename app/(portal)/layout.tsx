@@ -17,6 +17,8 @@ import "@/styles/system.css";
 import "@/styles/status.css";
 import "@/styles/request-dialog.css";
 import "@/styles/streams.css";
+import "@/styles/offline.css";
+import "@/styles/title-link.css";
 
 // Session + live data are request-scoped; never prerender the shell.
 export const dynamic = "force-dynamic";

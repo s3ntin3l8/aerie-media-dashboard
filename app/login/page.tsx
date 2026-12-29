@@ -1,4 +1,5 @@
 import { Login } from "@/components/views/Login";
+import { SignedOutCleanup } from "@/components/offline/SignedOutCleanup";
 import { signIn } from "@/auth";
 import { authConfigured, env } from "@/lib/env";
 import { localAdminExists } from "@/lib/integrations/registry";
@@ -21,15 +22,18 @@ export default async function LoginPage() {
   }
 
   return (
-    <Login
-      mode={mode}
-      providerName={env.oidcProviderName}
-      providerIcon={env.oidcProviderIcon}
-      oidcSignIn={mode === "oidc" ? oidcSignIn : undefined}
-      signInWithPassword={signInWithPassword}
-      createInitialAdmin={createInitialAdmin}
-      demoAccounts={demoAccounts}
-      signInToDemo={demoAccounts.length > 0 ? signInToDemo : undefined}
-    />
+    <>
+      <SignedOutCleanup />
+      <Login
+        mode={mode}
+        providerName={env.oidcProviderName}
+        providerIcon={env.oidcProviderIcon}
+        oidcSignIn={mode === "oidc" ? oidcSignIn : undefined}
+        signInWithPassword={signInWithPassword}
+        createInitialAdmin={createInitialAdmin}
+        demoAccounts={demoAccounts}
+        signInToDemo={demoAccounts.length > 0 ? signInToDemo : undefined}
+      />
+    </>
   );
 }

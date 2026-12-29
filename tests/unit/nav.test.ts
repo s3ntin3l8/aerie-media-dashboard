@@ -12,7 +12,7 @@ describe("navItemsFor", () => {
   });
 
   it("gives system write (an admin) System too", () => {
-    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Requests", "System"]);
+    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Requests", "Downloads", "System"]);
   });
 
   it("gives someone without any level only Discover", () => {
@@ -31,7 +31,7 @@ describe("navItemsFor", () => {
   });
 
   it("lists no page that doesn't exist yet", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/requests", "/system"]);
+    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/requests", "/downloads", "/system"]);
   });
 });
 
@@ -43,13 +43,23 @@ describe("destinationsFor", () => {
 });
 
 describe("canOpen", () => {
-  it.each(["/requests", "/system", "/status", "/services", "/streams", "/streams/1"])("refuses %s without the level", (path) => {
+  it.each(["/requests", "/downloads", "/system", "/status", "/services", "/streams", "/streams/1"])("refuses %s without the level", (path) => {
     expect(canOpen(path, NO_LEVELS)).toBe(false);
     expect(canOpen(path, ADMIN_LEVELS)).toBe(true);
   });
 
   it.each(["/", "/s/plex", "/admin", "/requestsfoo", "/nope"])("leaves %s to the page itself", (path) => {
     expect(canOpen(path)).toBe(true);
+  });
+});
+
+describe("title pages", () => {
+  it("need library read, and add no navigation item", () => {
+    expect(canOpen("/library/movie/9104", { ...NO_LEVELS, library: "read" })).toBe(true);
+    expect(canOpen("/library/series/79201", { ...NO_LEVELS, requests: "write" })).toBe(false);
+    expect(canOpen("/following", { ...NO_LEVELS, library: "read" })).toBe(true);
+    expect(canOpen("/following", NO_LEVELS)).toBe(false);
+    expect(navItemsFor({ ...NO_LEVELS, library: "write" }).map((i) => i.href)).not.toContain("/library");
   });
 });
 

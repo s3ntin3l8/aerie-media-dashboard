@@ -19,7 +19,7 @@ describe("ServiceWorkerRegister", () => {
     register.mockResolvedValue(undefined);
     setServiceWorker({ register });
     const { container } = render(<ServiceWorkerRegister />);
-    expect(register).toHaveBeenCalledWith("/sw.js");
+    expect(register).toHaveBeenCalledWith("/sw.js", { updateViaCache: "none" });
     expect(register).toHaveBeenCalledTimes(1);
     expect(container).toBeEmptyDOMElement(); // renders nothing
   });
@@ -38,7 +38,7 @@ describe("ServiceWorkerRegister", () => {
     register.mockReturnValue({ catch: onCatch });
     setServiceWorker({ register });
     expect(() => render(<ServiceWorkerRegister />)).not.toThrow();
-    expect(register).toHaveBeenCalledWith("/sw.js");
+    expect(register).toHaveBeenCalledWith("/sw.js", { updateViaCache: "none" });
     expect(onCatch).toHaveBeenCalledOnce();
   });
 });

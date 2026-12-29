@@ -6,6 +6,7 @@ import { jellyfinAddedSince, tautulliAddedSince } from "@/lib/integrations/clien
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { neutralArtwork } from "@/lib/data/redact";
 import { groupNewHere, NEW_DAYS, type NewHereItem } from "@/lib/data/newHere";
+import { namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import type { RecentItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +32,7 @@ export async function GET() {
   if (!atLeast(user.levels, "library", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   try {
-    const items = groupNewHere(await additions(Date.now() - NEW_DAYS * 86_400_000));
+    const items = await withSeriesIds(groupNewHere(await additions(Date.now() - NEW_DAYS * 86_400_000)), namedSeries);
     // Entries carry no service id of their own; only the artwork link would name one.
     const plain = items.map((item, i) => ({ ...item, id: `new-${i}` }));
     return reply(user.role === "admin" ? plain : neutralArtwork(plain));

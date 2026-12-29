@@ -2,6 +2,7 @@
 import React from "react";
 import { Cover } from "@/components/views/discover/Cover";
 import { Section } from "@/components/views/discover/Section";
+import { TitleLink } from "@/components/title/TitleLink";
 import { newHereLine } from "@/lib/discoverView";
 import { localToday } from "@/lib/days";
 import type { NewHereItem } from "@/lib/data/newHere";
@@ -17,7 +18,9 @@ export function NewHere({ items }: { items: NewHereItem[] }) {
         {items.map((item) => (
           <li key={item.id}>
             <Cover art={item.art} kind={item.kind} />
-            <div className="disc-name">{item.title}</div>
+            <div className="disc-name">
+              <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+            </div>
             <div className="disc-sub">{newHereLine(item, today)}</div>
           </li>
         ))}

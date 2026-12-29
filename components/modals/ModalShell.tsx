@@ -203,13 +203,14 @@ export function Field({ label, hint, children, full, style }: { label: string; h
   );
 }
 
-export function Toggle({ on, onChange, label, color = "var(--originator-own)", size = "md" }: { on: boolean; onChange: (v: boolean) => void; label: string; color?: string; size?: "sm" | "md" }) {
+export function Toggle({ on, onChange, label, color = "var(--originator-own)", size = "md", saves = false }: { on: boolean; onChange: (v: boolean) => void; label: string; color?: string; size?: "sm" | "md"; /** saves at once, so it is off without a connection (lib/offline/guard.ts) */ saves?: boolean }) {
   const W = size === "sm" ? 30 : 38,
     H = size === "sm" ? 18 : 22,
     K = H - 4;
   return (
     <button
       type="button"
+      data-changes={saves || undefined}
       onClick={() => onChange(!on)}
       aria-pressed={on}
       aria-label={label}

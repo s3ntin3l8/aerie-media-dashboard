@@ -22,6 +22,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { MobileAppBar } from "@/components/mobile/MobileAppBar";
 import { MobileNav } from "@/components/mobile/MobileNav";
 import { MobilePortal } from "@/components/mobile/MobilePortal";
+import { OfflineSupport } from "@/components/offline/OfflineSupport";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { PortalNotFound } from "@/components/views/NotFound";
 import { canOpen } from "@/lib/nav";
@@ -46,6 +47,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
     <div className="aerie-shell">
       <a className="aerie-skip" href="#aerie-content">Skip to content</a>
       {isMobile ? <MobileAppBar app={phoneApp} onApps={apps.show} /> : <TopBar onApps={apps.show} />}
+      <OfflineSupport />
       <div className="aerie-shell-body">
         {!isMobile && <Rail onApps={apps.show} />}
         <main id="aerie-content" tabIndex={-1} className="aerie-shell-main">

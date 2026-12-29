@@ -26,6 +26,7 @@ import {
   overseerrWatchlist,
   type OverseerrUser,
 } from "@/lib/integrations/clients";
+import { gatusChecks } from "@/lib/integrations/clients/gatus";
 
 const mockFetchJson = vi.mocked(fetchJson);
 const mockFetchRaw = vi.mocked(fetchRaw);
@@ -97,6 +98,19 @@ describe("clients — private helpers via exported functions", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     clearCache();
+  });
+
+  describe("gatusChecks", () => {
+    it("reads only the check results, without asking for uptimes", async () => {
+      mockGetCreds.mockResolvedValue({ baseUrl: "http://gatus", apiKey: "key", insecureTls: false });
+      mockFetchJson.mockResolvedValue([
+        { name: "Plex", key: "media_plex", results: [{ success: true, duration: 1, timestamp: "t" }, { success: true, errors: ["refused"], duration: 1, timestamp: "t" }] },
+        { name: "New", key: "media_new" },
+      ]);
+      mockFetchRaw.mockClear();
+      expect(await gatusChecks()).toEqual([{ key: "plex", name: "Plex", beats: [1, 0] }, { key: "new", name: "New", beats: [] }]);
+      expect(mockFetchRaw).not.toHaveBeenCalled();
+    });
   });
 
   describe("gatusHealth — beat mapping & uptime", () => {

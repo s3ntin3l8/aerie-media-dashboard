@@ -15,6 +15,7 @@ import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { EarlierToday } from "@/components/streams/EarlierToday";
 import { personOf, StreamItem } from "@/components/streams/StreamItem";
 import { StreamColumns, StreamPage } from "@/components/streams/StreamDetails";
+import { StopButton, StopStreamDialog, type StopTarget } from "@/components/streams/StopStream";
 import { setStreamDetails, useDetailsSwitch } from "@/components/streams/useDetailsSwitch";
 import { fmtMbps } from "@/lib/streams/details";
 import { sourceFromAlias } from "@/lib/sourceAlias";
@@ -51,12 +52,23 @@ export function Streams() {
   const saved = useDetailsSwitch();
   // A link to one stream's details opens them on a wide screen too, until switched.
   const [linked, setLinked] = useState(Boolean(picked));
+  const [stopping, setStopping] = useState<StopTarget | null>(null);
+  const askToStop = (s: NowPlaying, person: string) => setStopping({ s, person });
+  // Outside the list: the stream leaves it once stopped, and the answer must stay.
+  const dialog = stopping && <StopStreamDialog target={stopping} onClose={() => setStopping(null)} />;
 
   const streams = atLeast(levels, "streams", "read") ? nowPlaying : nowPlaying.filter((s) => s.portalUser === user.id);
   const technical = atLeast(levels, "system", "write");
   const details = technical && !phone && (saved || linked);
 
-  if (phone && technical && picked) return <StreamPage id={picked} streams={streams} users={users} />;
+  if (phone && technical && picked) {
+    return (
+      <>
+        <StreamPage id={picked} streams={streams} users={users} onStop={askToStop} />
+        {dialog}
+      </>
+    );
+  }
 
   const back = atLeast(levels, "system", "write") ? { href: "/system", label: "System" } : { href: "/", label: "Back" };
   return (
@@ -98,12 +110,16 @@ export function Streams() {
                 about={details}
               />
               {details && <StreamColumns s={s} />}
+              {details && s.canStop && (
+                <StopButton person={personOf(s, users)} title={s.title} onClick={() => askToStop(s, personOf(s, users))} />
+              )}
             </li>
           ))}
         </ul>
       )}
 
       <EarlierToday names={role === "admin"} />
+      {dialog}
     </div>
   );
 }

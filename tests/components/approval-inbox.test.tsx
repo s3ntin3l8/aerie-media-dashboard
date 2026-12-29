@@ -1,5 +1,5 @@
-import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
+import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
@@ -11,6 +11,7 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useRefresh: () => refresh }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest, deleteRequest: vi.fn() }));
+vi.mock("@/app/(portal)/requests/report-answer-actions", () => ({ answerReport: vi.fn(), closeReport: vi.fn(), reopenReport: vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 
 import { InboxView } from "@/components/views/requests/InboxView";
@@ -33,7 +34,8 @@ beforeEach(() => {
   fail = false;
   vi.clearAllMocks();
   reviewRequest.mockResolvedValue({ ok: true, message: "Request approved" });
-  vi.stubGlobal("fetch", fetchMock);
+  // The problem reports are read beside it and counted by their own tests.
+  vi.stubGlobal("fetch", (url: string) => (url.startsWith("/api/issues/") ? Promise.resolve(new Response(JSON.stringify({ reports: [], ok: true }))) : fetchMock()));
   window.history.replaceState(null, "", "/requests");
 });
 afterEach(() => {
@@ -50,6 +52,19 @@ const click = (name: string | RegExp) => act(async () => fireEvent.click(screen.
 const dialog = () => within(screen.getByRole("dialog"));
 
 describe("InboxView", () => {
+  it("brings the request a notification named into view, once", async () => {
+    const into = vi.fn();
+    // jsdom has none to spy on.
+    Element.prototype.scrollIntoView = into;
+    onTestFinished(() => void delete (Element.prototype as Partial<Element>).scrollIntoView);
+    window.history.replaceState(null, "", "/requests?request=os-2");
+    await open();
+    await waitFor(() => expect(into).toHaveBeenCalled());
+    expect(into).toHaveBeenCalledTimes(1);
+    expect((into.mock.contexts[0] as HTMLElement).dataset.request).toBe("os-2");
+    expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeInTheDocument();
+  });
+
   it("shows each request with its size, the free space and the used limit, and the switch", async () => {
     viewer.levels = { ...NO_LEVELS, approvals: "write", requests: "read" };
     await open();

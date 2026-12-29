@@ -20,6 +20,20 @@ export async function arrGet<T>(serviceId: "sonarr" | "radarr", path: string, ti
   });
 }
 
+/** Change something in Sonarr/Radarr (v3). Throws an IntegrationError with the upstream's reason;
+ *  resolves to `undefined` when the answer has no body. Call it inside runOperation(), and only
+ *  with ids the server read itself. */
+export async function arrSend<T = unknown>(serviceId: "sonarr" | "radarr", method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const { baseUrl, apiKey, json: afetchJson } = await serviceClient(serviceId);
+  return afetchJson<T>(`${baseUrl}${path}`, {
+    service: serviceId,
+    method,
+    headers: { "X-Api-Key": apiKey, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    body,
+    timeoutMs: 15_000,
+  });
+}
+
 // ── *arr (Sonarr / Radarr) — download queue ────────────────
 interface ArrQueueRecord {
   title: string;
@@ -83,6 +97,7 @@ type ArrRatings = { value?: number; imdb?: ArrRating; tmdb?: ArrRating };
 
 interface ArrSeries {
   title?: string;
+  tvdbId?: number;
   titleSlug?: string;
   images?: { coverType: string; remoteUrl?: string; url?: string }[];
   overview?: string;
@@ -95,6 +110,7 @@ interface ArrSeries {
 
 interface ArrCalendarRecord {
   id: number;
+  tmdbId?: number;       // Radarr movie
   title?: string;        // Radarr movie title
   titleSlug?: string;    // Radarr movie slug (web-UI deep link)
   seriesTitle?: string;  // sometimes present on Sonarr records
@@ -165,6 +181,7 @@ export async function arrCalendar(serviceId: "sonarr" | "radarr"): Promise<Upcom
         ep,
         svc: serviceId,
         art: arrPoster(serviceId, rec),
+        ...(isSeries ? (rec.series?.tvdbId ? { tvdbId: rec.series.tvdbId } : {}) : rec.tmdbId ? { tmdbId: rec.tmdbId } : {}),
         year: isSeries ? rec.series?.year : rec.year,
         runtime: isSeries ? rec.series?.runtime : rec.runtime,
         rating: arrRating(isSeries ? rec.series?.ratings : rec.ratings),

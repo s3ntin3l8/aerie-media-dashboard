@@ -11,6 +11,12 @@ Traefik (reverse proxy + TLS + forward-auth)
        └─ env: AUTH_SECRET, ENCRYPTION_KEY, OIDC_*, …
 ```
 
+### Run one Aerie container
+
+A deployment must run a **single** Aerie container (one process) per database: no replicas, no second instance on the same `data/`. Besides SQLite being a single file, the server runs a background check every 60 seconds (`lib/background/`) that sends notifications about services, disks, announcements and requests. It remembers in the database what it has sent, but two processes checking at once would each send it.
+
+The check needs no setup and no open browser. It is off when `AERIE_PUSH_OFF=1`. The first run after an upgrade only records the current state, so nothing already down or full is announced.
+
 ---
 
 ## Environment variables
@@ -38,7 +44,8 @@ All vars are set in `.env` (copy from `.env.example`). The values are **not** ac
 | `AERIE_CONFIG_FILE` | No | `./config/aerie.yaml` | Path to declarative YAML config |
 | `PROMETHEUS_INSTANCE` | No | — | Filter node_exporter metrics to one instance label |
 | `AERIE_BRAND` | No | `AERIE` | Portal name shown in the UI |
-| `AERIE_PORTAL_URL` | No | — | Public URL (used in OG metadata) |
+| `AERIE_PORTAL_URL` | No | — | Public URL (used in OG metadata, and as the sender's contact address for web push when it is `https`) |
+| `AERIE_PUSH_OFF` | No | — | `1` sends no push notification at all (the demo sets it) |
 | `AERIE_PERF_LOG` | No | — | Set to any value to enable perf-timing `console.log` output |
 
 See also: [`docs/AUTH.md`](AUTH.md) for the full OIDC setup and group-mapping walk-through.

@@ -218,10 +218,13 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
   renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
+- `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
+  `components/title/`; later features fill `slots.tsx` and read `useTitlePage()`). Link to it with `TitleLink`;
+  a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
-  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/s/a`).
+  "preview as member" role toggle, the ⌘K command palette, and keyboard nav (`g` then `h/r/d/s/a`).
   The shell is one tree for desktop and phone (`components/mobile/MobileShell.tsx`); sections and the
   levels they need live in `lib/nav.ts`, and a new section page calls `guardPage()` (`lib/auth/pageGuard.ts`). `DataProvider` holds live data. Keyboard shortcuts are suppressed while a modal
   is open (`modalOpen`).
@@ -229,6 +232,19 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   `setVisibility`, `upsertService`, `deleteService` — all `requireAdmin()`-guarded, call
   `revalidatePath`) and `app/(portal)/actions.ts` (`signOutAction`). After a mutation, call
   `useRefresh()` client-side to pull a fresh snapshot.
+- Background check: `instrumentation.ts` starts `lib/background/` (every 60 s, one process only). A job is
+  `{name, run(signal)}`, listed in `lib/background/jobs.ts`, keeps what it reported in `jobState(name, signal)` and
+  sends through its `once()` (record first, then send). Request messages:
+  `requests.ts` with `requestNews/` (compare, recipients, texts, new episodes). Followed series: `lib/follows/`
+  (the button is `components/title/FollowButton.tsx`, the list `/following`).
+- Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
+  levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
+  opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.
+- Without a connection: `public/sw.js` stores only build assets, icons and `public/offline.html` (never `/api/*`,
+  pages or RSC; nothing in `next dev`). The last known state is one localStorage entry (`lib/offline/store.ts`,
+  repeated in `offline.html`, whose inline script is allowed by hash in `lib/offline/offlinePage.ts`). Anything
+  personal you keep in the browser needs an `aerie.` key, so sign-out deletes it. A button that changes something
+  and has none of the classes in `lib/offline/guard.ts` needs `data-changes` (inputs and selects that save always do).
 - `app/api/artwork/route.ts` — server-side cover-art proxy; resolves upstream image URLs with
   stored credentials (never exposed to the client) and streams bytes back. Used by `PosterTile`.
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,

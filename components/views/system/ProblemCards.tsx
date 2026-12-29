@@ -56,7 +56,7 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                   {(service?.canRestart || canLogs || p.href) && (
                     <div className="aerie-problem-actions">
                       {service?.canRestart && (
-                        <button type="button" className="aerie-system-btn aerie-system-btn--main" onClick={() => setRestartFor(service)}>
+                        <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" onClick={() => setRestartFor(service)}>
                           Restart
                         </button>
                       )}
@@ -113,7 +113,7 @@ function ConfirmRestart({ service, phone, pending, onClose, onConfirm }: {
         <p className="aerie-status-detail">It is unavailable for a moment while it starts again.</p>
         <div className="aerie-system-confirm">
           <button type="button" className="aerie-system-btn" onClick={onClose}>Cancel</button>
-          <button type="button" className="aerie-system-btn aerie-system-btn--main" disabled={pending} onClick={onConfirm}>
+          <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" disabled={pending} onClick={onConfirm}>
             {pending ? "Restarting…" : "Restart"}
           </button>
         </div>

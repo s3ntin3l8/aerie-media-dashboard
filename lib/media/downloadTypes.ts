@@ -7,6 +7,19 @@
 /** `attention`: stuck or failed, `problem` says why. */
 export type DownloadState = "downloading" | "queued" | "delayed" | "paused" | "importing" | "attention";
 
+/** The download in its download client. The browser of a non-admin gets no `itemId`. */
+export interface DownloadClientItem {
+  /** "nzbget" or "qbittorrent"; its alias (lib/sourceAlias.ts) for someone who may not see that service. */
+  serviceId?: string;
+  /** The torrent hash or NZBID. */
+  itemId?: string;
+  /** bytes per second */
+  speedBps?: number;
+  paused: boolean;
+  /** Pausing or resuming it would do something. */
+  pausable: boolean;
+}
+
 /** One download, however many queue records Radarr or Sonarr has for it (a season pack has one per episode). */
 export interface DownloadItem {
   /** `serviceId:downloadId`, or `serviceId:q<queueId>` when there is no download id and for non-admins. */
@@ -30,6 +43,8 @@ export interface DownloadItem {
   art?: string;
   quality?: string;
   clientName?: string;
+  /** Only when a download client has it. */
+  client?: DownloadClientItem;
   indexer?: string;
   protocol?: string;
   /** 0 to 100 */
@@ -40,6 +55,8 @@ export interface DownloadItem {
   state: DownloadState;
   /** The first upstream status message, only with `attention`. */
   problem?: string;
+  /** Stalled or failed: looking for another release can help. */
+  retryable?: boolean;
 }
 
 /** Whether a service's queue could be read. `error` is a short reason, never a URL. */
@@ -55,4 +72,22 @@ export interface Downloads {
   sources: DownloadSource[];
   /** Imports since local midnight. */
   importedToday: number;
+}
+
+/** How the browser names a download it wants changed. */
+export interface DownloadTarget {
+  /** As the item carries it, so possibly an alias. */
+  serviceId: string;
+  /** Admins only; everyone else names a queue record. */
+  downloadId?: string;
+  queueId?: number;
+  /** What the page showed, only compared with what the queue says now. */
+  shown: { title: string; release: string };
+}
+
+export type RemoveMode = "remove" | "block" | "block-and-search";
+
+export interface DownloadResult {
+  ok: boolean;
+  message: string;
 }

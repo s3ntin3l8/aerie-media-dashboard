@@ -6,7 +6,8 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Icon, PosterTile } from "@/components/primitives";
-import { aboutOf, kindText, personOf, StreamProgressLine, StreamSentence } from "@/components/streams/StreamItem";
+import { StopButton } from "@/components/streams/StopStream";
+import { aboutOf, kindText, personOf, StreamProgressLine, StreamSentence, StreamTitle } from "@/components/streams/StreamItem";
 import { detailGroups, type DetailRow } from "@/lib/streams/details";
 import type { NowPlaying } from "@/lib/types";
 
@@ -44,7 +45,12 @@ export function StreamColumns({ s }: { s: NowPlaying }) {
 }
 
 /** Keeps the page open while the data refreshes; says so once the stream is gone. */
-export function StreamPage({ id, streams, users }: { id: string; streams: NowPlaying[]; users: { id: string; name: string }[] }) {
+export function StreamPage({ id, streams, users, onStop }: {
+  id: string;
+  streams: NowPlaying[];
+  users: { id: string; name: string }[];
+  onStop: (s: NowPlaying, person: string) => void;
+}) {
   const current = streams.find((s) => s.id === id);
   // The last reading, so an ended stream keeps its name.
   const [last, setLast] = useState(current);
@@ -64,7 +70,7 @@ export function StreamPage({ id, streams, users }: { id: string; streams: NowPla
           <div>
             <h1 className="aerie-watch-person">{personOf(s, users)}</h1>
             <p className="aerie-watch-title">
-              {s.title} <span>{kindText(s)}</span>
+              <StreamTitle s={s} /> <span>{kindText(s)}</span>
             </p>
             {aboutOf(s) && <p className="aerie-watch-where">{aboutOf(s)}</p>}
             {current && <StreamProgressLine s={current} rate />}
@@ -85,6 +91,9 @@ export function StreamPage({ id, streams, users }: { id: string; streams: NowPla
               </div>
             ))}
           </dl>
+          {current.canStop && (
+            <StopButton person={personOf(current, users)} title={current.title} onClick={() => onStop(current, personOf(current, users))} />
+          )}
         </>
       ) : (
         <>

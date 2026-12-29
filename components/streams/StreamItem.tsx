@@ -7,6 +7,7 @@
 import React from "react";
 import Link from "next/link";
 import { Avatar, Icon, PosterTile, ProgressBar } from "@/components/primitives";
+import { TitleLink } from "@/components/title/TitleLink";
 import { useStreamProgress } from "@/components/hooks/useStreamProgress";
 import { playbackOf } from "@/lib/streams/playback";
 import { fmtMbps } from "@/lib/streams/details";
@@ -26,6 +27,13 @@ export function kindText(s: NowPlaying): string {
   return [s.ep, chapter, year].filter(Boolean).join(", ");
 }
 
+/** The title of a stream, linked to its page when it is a movie or series that has one. */
+export function StreamTitle({ s }: { s: NowPlaying }) {
+  return (
+    <TitleLink kind={s.kind} tmdbId={s.tmdbId} tvdbId={s.tvdbId}>{s.title}</TitleLink>
+  );
+}
+
 const atHome = (s: NowPlaying) => (s.local === true || s.location === "lan" ? "at home" : s.local === false || s.location ? "away" : "");
 
 function timeLeft(minutes: number): string {
@@ -41,7 +49,7 @@ export function aboutOf(s: NowPlaying): string {
   return [s.contentRating, s.genres?.slice(0, 3).join(", ")].filter(Boolean).join(" · ");
 }
 
-export function StreamHead({ s, person, about, heading: Heading = "h2" }: { s: NowPlaying; person: string; about?: boolean; heading?: "h1" | "h2" }) {
+export function StreamHead({ s, person, about, heading: Heading = "h2", linked }: { s: NowPlaying; person: string; about?: boolean; heading?: "h1" | "h2"; /** the title opens its page; not inside a row that is a link itself */ linked?: boolean }) {
   const where = [s.device === "—" ? "" : s.device, atHome(s)].filter(Boolean).join(", ");
   return (
     <div className="aerie-watch-who">
@@ -50,7 +58,7 @@ export function StreamHead({ s, person, about, heading: Heading = "h2" }: { s: N
         <span>{person}</span>
       </Heading>
       <p className="aerie-watch-title">
-        {s.title} <span>{kindText(s)}</span>
+        {linked ? <StreamTitle s={s} /> : s.title} <span>{kindText(s)}</span>
       </p>
       {s.narrator && <p className="aerie-watch-where">Read by {s.narrator}</p>}
       {where && <p className="aerie-watch-where">{where}</p>}
@@ -91,7 +99,7 @@ export function StreamItem({ s, person, href, about }: { s: NowPlaying; person: 
       <div className="aerie-watch-poster">
         <PosterTile title={s.title} kind={s.kind} cat="stream" w={92} ratio={s.kind === "track" ? 1 : 1.5} art={s.art} />
       </div>
-      <StreamHead s={s} person={person} about={about} />
+      <StreamHead s={s} person={person} about={about} linked={!href} />
       <StreamProgressLine s={s} rate />
       <StreamSentence s={s} />
       {rate && <p className="aerie-watch-rate">{rate} Mbps</p>}

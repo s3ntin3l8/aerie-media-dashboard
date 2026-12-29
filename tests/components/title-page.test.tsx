@@ -1,0 +1,323 @@
+// The title page: what friends and library managers see, the states, both layouts and seasons.
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import React from "react";
+import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import type { TitleDetail } from "@/lib/media/titleTypes";
+
+const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
+const push = vi.hoisted(() => vi.fn());
+const data = vi.hoisted(() => ({
+  services: ["plex", "radarr", "sonarr"].map((id) => ({ id, active: true, embeddable: false, scheme: "https", host: `${id}.x` })),
+}));
+vi.mock("@/app/(portal)/library/actions", () => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
+vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
+// Covered in subtitles.test.tsx; they read from their own route.
+vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
+vi.mock("@/components/requests/RequestDialog", () => ({
+  RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number }; onSent: (r: unknown) => void; onClose: () => void }) => (
+    <div role="dialog" aria-label="request">
+      <span>asking {target.tmdbId}</span>
+      <button onClick={() => onSent({ ok: false })}>fail</button>
+      <button onClick={() => onSent({ ok: true })}>send</button>
+      <button onClick={onClose}>close</button>
+    </div>
+  ),
+}));
+
+import { TitlePage } from "@/components/views/TitlePage";
+import { useTitlePage } from "@/components/title/TitleContext";
+
+const movie = (over: Partial<TitleDetail> = {}): TitleDetail => ({
+  kind: "movie", tmdbId: 9104, title: "Night Tram", year: 2025, runtime: 118, overview: "Strangers.", genres: ["Drama"], studio: "Rail",
+  background: "/api/artwork?svc=s6&kind=backdrop", releaseDates: { digital: "2025-10-02" }, serviceId: "radarr",
+  library: { monitored: true, qualityProfile: "UHD", sizeBytes: 2 * 1024 ** 3, state: "available", file: { quality: "WEBDL-2160p", resolution: "2160p", dynamicRange: "HDR10", sound: "EAC3 5.1", audioLanguages: ["English", "German"], subtitles: ["French"], release: "Night.Tram.DEMO" } },
+  libraryKnown: true, request: { status: "available", requestedBy: "Cleo", requestedAt: "2026-01-02T10:00:00Z", own: false },
+  history: [{ id: 1, event: "imported", when: "2026-01-02T10:00:00Z", quality: "4K", indexer: "Northgate", release: "R" }], unavailable: [], incomplete: false,
+  links: { plexUrl: "https://app.plex.tv/x", arrDeepPath: "/movie/night-tram" },
+  ...over,
+});
+const show = (over: Partial<TitleDetail> = {}): TitleDetail =>
+  movie({
+    kind: "series", tvdbId: 79201, title: "Harbour", studio: undefined, network: "Arctic", serviceId: "sonarr", history: [], request: null,
+    library: { monitored: true, sizeBytes: 1, state: "partial", file: { audioLanguages: [], subtitles: [] }, seasons: [
+      { number: 0, monitored: false, episodeFileCount: 0, episodeCount: 0, totalEpisodeCount: 1, sizeBytes: 0 },
+      { number: 1, monitored: true, episodeFileCount: 8, episodeCount: 8, totalEpisodeCount: 8, sizeBytes: 1024 ** 3 },
+      { number: 2, monitored: false, episodeFileCount: 2, episodeCount: 2, totalEpisodeCount: 4, sizeBytes: 0 },
+    ] },
+    links: {},
+    ...over,
+  });
+
+let answer: TitleDetail | number = movie();
+let episodes: unknown = { ok: true, episodes: [] };
+const fetchMock = vi.fn(async (url: string) => {
+  if (url.startsWith("/api/media/episodes")) return typeof episodes === "number" ? new Response("", { status: episodes }) : Response.json(episodes);
+  return typeof answer === "number" ? new Response("", { status: answer }) : Response.json(answer);
+});
+const reads = () => fetchMock.mock.calls.filter(([url]) => !url.startsWith("/api/media/episodes")).length;
+
+beforeEach(() => {
+  viewer.levels = { ...NO_LEVELS, library: "read", requests: "write" };
+  viewer.phone = false;
+  answer = movie();
+  episodes = { ok: true, episodes: [] };
+  fetchMock.mockClear();
+  push.mockClear();
+  vi.stubGlobal("fetch", fetchMock);
+});
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllGlobals();
+  Object.defineProperty(document, "hidden", { configurable: true, value: false });
+});
+
+async function show_(kind: "movie" | "series" = "movie") {
+  const view = render(<TitlePage kind={kind} id={kind === "movie" ? 9104 : 79201} />);
+  await act(async () => {});
+  return view;
+}
+const write = () => (viewer.levels = ADMIN_LEVELS);
+
+describe("TitlePage for a friend", () => {
+  it("says what it is, that it is ready, and where to watch, and nothing about the file", async () => {
+    const { container } = await show_();
+    expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
+    expect(screen.getByText("Movie, 2025, 1 h 58 min")).toBeInTheDocument();
+    expect(screen.getByText("Ready to watch in 4K")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /Watch on Plex/ })).toHaveAttribute("href", "https://app.plex.tv/x");
+    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/");
+    expect(screen.queryByRole("button", { name: /Radarr|Request/ })).toBeNull();
+    for (const name of ["File", "What happened", "Details", "Seasons"]) expect(screen.queryByRole("heading", { name })).toBeNull();
+    expect(container.querySelector("img.title-hero-image")).toHaveAttribute("src", movie().background);
+    expect(fetchMock.mock.calls[0][0]).toBe("/api/media/movie/9104");
+  });
+
+  it("has a plain background without a picture, or when it fails", async () => {
+    const { container } = await show_();
+    fireEvent.error(container.querySelector("img.title-hero-image")!);
+    expect(container.querySelector("img")).toBeNull();
+    expect(container.querySelector(".title-hero--plain")).not.toBeNull();
+  });
+
+  it("offers Request for a title that isn't here, and reads it again once sent", async () => {
+    answer = movie({ library: null, request: null, links: {}, background: undefined });
+    await show_();
+    expect(screen.getByText("Not here yet")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Request/ }));
+    expect(screen.getByText("asking 9104")).toBeInTheDocument();
+    fireEvent.click(screen.getByText("fail"));
+    expect(reads()).toBe(1);
+    await act(async () => void fireEvent.click(screen.getByText("send")));
+    expect(reads()).toBe(2);
+    fireEvent.click(screen.getByText("close"));
+    expect(screen.queryByRole("dialog")).toBeNull();
+  });
+
+  it("offers no Request without `requests` write", async () => {
+    viewer.levels = { ...NO_LEVELS, library: "read" };
+    answer = movie({ library: null, request: null, links: {} });
+    await show_();
+    expect(screen.queryByRole("button", { name: /Request/ })).toBeNull();
+  });
+
+  it("shows a running download", async () => {
+    answer = movie({ library: { monitored: true, sizeBytes: 0, state: "downloading", file: null, download: { state: "downloading", pct: 64.2, etaSec: 840, sizeBytes: 5 } }, request: null, links: { plexUrl: "https://app.plex.tv/x" } });
+    await show_();
+    expect(screen.getByText("On its way, 14 minutes left")).toBeInTheDocument();
+    expect(screen.getByRole("progressbar", { name: "Download progress" })).toHaveAttribute("aria-valuenow", "64");
+    expect(screen.getByText("14 minutes left")).toBeInTheDocument();
+    // Nothing to watch yet.
+    expect(screen.queryByRole("link", { name: /Watch/ })).toBeNull();
+  });
+
+  it("names no service when something didn't answer", async () => {
+    answer = movie({ incomplete: true, unavailable: [], libraryKnown: false, library: null, request: null });
+    await show_();
+    expect(screen.getByText(/Some details are missing right now/)).toBeInTheDocument();
+    expect(screen.getByText("We can’t check the library right now")).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Request/ })).toBeNull();
+  });
+});
+
+describe("TitlePage with `library` write", () => {
+  it("adds the file, who asked, the history and Open in Radarr", async () => {
+    write();
+    await show_();
+    const file = screen.getByRole("region", { name: "File" });
+    for (const text of ["WEBDL-2160p", "4K HDR10", "2.0 GB", "EAC3 5.1", "English, German", "French", "UHD", "Monitored", "Night.Tram.DEMO"]) expect(within(file).getByText(text)).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "Details" })).getByText("Cleo, 2 January 2026")).toBeInTheDocument();
+    expect(within(screen.getByRole("region", { name: "What happened" })).getByText("Added to the library")).toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: /Open in Radarr/ }));
+    expect(push).toHaveBeenCalledWith("/s/radarr?at=%2Fmovie%2Fnight-tram");
+  });
+
+  it("names the service that didn't answer", async () => {
+    write();
+    answer = movie({ incomplete: true, unavailable: ["Radarr", "Overseerr"], links: {} });
+    await show_();
+    expect(screen.getByText(/Radarr and Overseerr didn’t respond/)).toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: /Radarr/ })).toBeNull();
+  });
+
+  it("shows the running download with the file", async () => {
+    write();
+    answer = movie({ library: { monitored: false, sizeBytes: 0, state: "downloading", file: null, download: { state: "downloading", pct: 1, sizeBytes: 1024 ** 3, quality: "WEBDL-2160p" } } });
+    await show_();
+    expect(screen.getByText("WEBDL-2160p, 1.0 GB")).toBeInTheDocument();
+    expect(screen.getByText("Not monitored")).toBeInTheDocument();
+  });
+});
+
+describe("TitlePage seasons", () => {
+  it("lists them newest first and reads a season's episodes when opened", async () => {
+    answer = show();
+    episodes = { ok: true, episodes: [
+      { season: 2, episode: 1, title: "First", airDate: "2020-01-01T00:00:00Z", hasFile: true, monitored: false },
+      { season: 2, episode: 2, airDate: "2020-01-08T00:00:00Z", hasFile: false, monitored: false },
+      { season: 2, episode: 3, title: "Later", airDate: "2999-01-01T00:00:00Z", hasFile: false, monitored: false },
+    ] };
+    await show_("series");
+    expect(screen.getByText("Series, 2025, 2 seasons")).toBeInTheDocument();
+    const buttons = within(screen.getByRole("region", { name: "Seasons" })).getAllByRole("button");
+    expect(buttons.map((b) => b.querySelector(".title-season-name")!.textContent)).toEqual(["Season 2", "Season 1", "Specials"]);
+    expect(buttons[0]).toHaveAttribute("aria-expanded", "false");
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    await act(async () => void fireEvent.click(buttons[0]));
+    expect(fetchMock.mock.calls[1][0]).toBe("/api/media/episodes?seriesId=79201&season=2");
+    const list = screen.getByRole("list", { name: "Episodes of Season 2" });
+    expect(within(list).getByText("First")).toBeInTheDocument();
+    expect(within(list).getByText("Episode 2")).toBeInTheDocument();
+    expect(within(list).getByText("Ready to watch")).toBeInTheDocument();
+    expect(within(list).getByText("Not here")).toBeInTheDocument();
+    expect(within(list).getByText("Not out yet")).toBeInTheDocument();
+    // A friend reads no monitoring.
+    expect(screen.queryByText(/Not monitored/)).toBeNull();
+    await act(async () => void fireEvent.click(buttons[0]));
+    expect(screen.queryByRole("list", { name: "Episodes of Season 2" })).toBeNull();
+  });
+
+  it("tells a manager what is monitored and how big a season is", async () => {
+    write();
+    answer = show();
+    episodes = { ok: true, episodes: [{ season: 1, episode: 1, hasFile: false, monitored: false }] };
+    await show_("series");
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: /Season 1/ })));
+    expect(screen.getByRole("button", { name: /Season 1/ })).toHaveTextContent("8 episodes, 1.0 GB");
+    expect(screen.getByRole("button", { name: /Season 2/ })).toHaveTextContent("Not monitored");
+    expect(within(screen.getByRole("list", { name: "Episodes of Season 1" })).getByText("Not monitored")).toBeInTheDocument();
+  });
+
+  it.each([
+    ["an answer that isn't ok", { ok: false, episodes: [] }, "The episodes can’t be shown right now."],
+    ["a failed read", 500, "The episodes can’t be shown right now."],
+    ["an empty season", { ok: true, episodes: [] }, "No episodes are listed yet."],
+  ])("says so for %s", async (_name, reply, text) => {
+    answer = show();
+    episodes = reply;
+    await show_("series");
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: /Season 1/ })));
+    expect(screen.getByText(text)).toBeInTheDocument();
+  });
+
+  it("says so when the episodes can't be fetched at all", async () => {
+    answer = show();
+    await show_("series");
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: /Season 1/ })));
+    expect(screen.getByText("The episodes can’t be shown right now.")).toBeInTheDocument();
+  });
+});
+
+describe("TitlePage layouts", () => {
+  it("has the actions under the overview on a desktop", async () => {
+    const { container } = await show_();
+    expect(container.querySelector(".title-hero .title-actions")).not.toBeNull();
+    expect(container.querySelector(".title-footer")).toBeNull();
+  });
+
+  const buttons = (container: HTMLElement, at: string) =>
+    [...container.querySelectorAll(`${at} .title-action`)].map((b) => b.textContent!.replace(/^\S+ /, ""));
+
+  it.each<[string, Partial<SectionLevels>, Partial<TitleDetail>, string[], string[]]>([
+    ["Watch for a friend", { library: "read" }, {}, ["Watch on Plex"], ["Something’s wrong"]],
+    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Search automatically", "Something’s wrong", "Open in Radarr"]],
+    ["Request", { library: "read" }, { library: null, request: null, links: {} }, ["Request"], []],
+    ["the search where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Search automatically"], ["Open in Radarr"]],
+    ["nothing at all", { library: "read" }, { library: { ...movie().library!, state: "missing", file: null } }, [], []],
+  ])("keeps only the main action at the bottom on a phone: %s", async (_name, levels, over, bottom, page) => {
+    viewer.phone = true;
+    viewer.levels = { ...NO_LEVELS, requests: "write", ...levels };
+    answer = movie(over);
+    const { container } = await show_();
+    expect(buttons(container, ".title-footer")).toEqual(bottom);
+    expect(buttons(container, ".title-hero")).toEqual(page);
+    // Empty ones are hidden by the styles.
+    expect(container.querySelector(".title-footer .title-actions")!.childNodes.length > 0).toBe(bottom.length > 0);
+    if (page.length) expect(container.querySelector(".title-overview")!.nextElementSibling).toHaveClass("title-actions");
+  });
+});
+
+describe("TitlePage reads", () => {
+  it("says when there is no such title", async () => {
+    answer = 404;
+    await show_();
+    expect(screen.getByRole("heading", { name: "We can’t find that title." })).toBeInTheDocument();
+  });
+
+  it("can be tried again after a failure", async () => {
+    answer = 500;
+    await show_();
+    expect(screen.getByRole("heading", { name: "This title can’t be shown right now." })).toBeInTheDocument();
+    answer = movie();
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: /Try again/ })));
+    expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
+  });
+
+  it("says loading first, and survives a lost connection", async () => {
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    render(<TitlePage kind="movie" id={9104} />);
+    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    await act(async () => {});
+    expect(screen.getByRole("heading", { name: "This title can’t be shown right now." })).toBeInTheDocument();
+  });
+
+  it.each([
+    ["while downloading", "downloading" as const, 5_000],
+    ["otherwise", "available" as const, 30_000],
+  ])("reads again %s, keeps what it has on a failure and pauses while hidden", async (_name, state, every) => {
+    vi.useFakeTimers();
+    answer = movie({ library: { monitored: true, sizeBytes: 0, state, file: null } });
+    await show_();
+    await act(async () => void vi.advanceTimersByTimeAsync(every - 100));
+    expect(reads()).toBe(1);
+    answer = 500;
+    await act(async () => void vi.advanceTimersByTimeAsync(200));
+    expect(reads()).toBe(2);
+    expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
+    fetchMock.mockRejectedValueOnce(new Error("offline"));
+    await act(async () => void vi.advanceTimersByTimeAsync(every));
+    expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
+    const before = reads();
+    Object.defineProperty(document, "hidden", { configurable: true, value: true });
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    await act(async () => void vi.advanceTimersByTimeAsync(every * 3));
+    expect(reads()).toBe(before);
+    Object.defineProperty(document, "hidden", { configurable: true, value: false });
+    await act(async () => void document.dispatchEvent(new Event("visibilitychange")));
+    expect(reads()).toBe(before + 1);
+  });
+
+  it("gives its parts a way to reach the title", () => {
+    const Outside = () => {
+      useTitlePage();
+      return null;
+    };
+    vi.spyOn(console, "error").mockImplementation(() => {});
+    expect(() => render(<Outside />)).toThrow("within a title page");
+    vi.restoreAllMocks();
+  });
+});

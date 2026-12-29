@@ -34,6 +34,16 @@ Jellyfin-compatible. Surfaces now-playing sessions, library counts, and recently
 Set **Host** and paste an **API token** (ABS → Settings → Users → your user → API Token), sent as a
 `Bearer` token. Surfaces active listening sessions in the now-playing feed.
 
+## Stopping a stream
+
+**Who's watching** can end a Plex or Jellyfin stream, with an optional message for the person
+watching. It needs `streams` read and `system` write, and every stop is listed in the operations log.
+
+- **Plex** (Tautulli `terminate_session`) needs a **Plex Pass**.
+- **Jellyfin** shows the button only for players that accept remote control. A player that can't
+  show messages is stopped without one.
+- Audiobookshelf streams can't be stopped.
+
 ## Now-playing while an app is open
 
 When one of these services is open in its in-portal embed (`/s/<id>`), its active sessions also show

@@ -9,7 +9,9 @@ export default function manifest(): MetadataRoute.Manifest {
     short_name: "AERIE",
     description: "Private media portal — every service, one vantage point.",
     id: "/",
-    start_url: "/",
+    // The marker tells a launch from the home screen apart from a link to "/", so that only a
+    // launch returns to the last page (components/offline/OfflineSupport.tsx).
+    start_url: "/?launch=home",
     scope: "/",
     lang: "en",
     dir: "ltr",

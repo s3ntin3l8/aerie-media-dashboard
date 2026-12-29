@@ -53,6 +53,11 @@ export function bustCache(key: string): void {
   ttlInflight.delete(key);
 }
 
+/** The same for every key that starts with `prefix`. */
+export function bustCachePrefix(prefix: string): void {
+  for (const key of [...ttlCache.keys(), ...ttlInflight.keys()]) if (key.startsWith(prefix)) bustCache(key);
+}
+
 /** Drop every cached TTL entry. Tests use this between cases; do not call from request paths. */
 export function clearTtlCache(): void {
   ttlCache.clear();

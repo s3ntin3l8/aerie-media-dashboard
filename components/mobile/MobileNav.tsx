@@ -20,7 +20,7 @@ export function MobileNav() {
               {item.badge > 0 && (
                 <span className="aerie-badge aerie-badge--corner">
                   {item.badge}
-                  <span className="sr-only"> waiting</span>
+                  <span className="sr-only"> {item.badgeLabel}</span>
                 </span>
               )}
             </span>

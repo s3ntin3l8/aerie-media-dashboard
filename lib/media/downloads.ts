@@ -10,6 +10,7 @@ import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry
 import { arrHistory, arrPoster } from "@/lib/integrations/clients/arr";
 import { arrQueueAll, type ArrQueueEntry } from "@/lib/integrations/clients/arrQueueFull";
 import { fmtPercent } from "@/lib/format";
+import { readClients, withClient } from "@/lib/media/downloadClients";
 import type { DownloadItem, DownloadSource, DownloadState, Downloads } from "@/lib/media/downloadTypes";
 
 type ArrId = "sonarr" | "radarr";
@@ -18,21 +19,24 @@ const SHARE_MS = 3_000;
 /** History records read for `importedToday`; a season pack is one per episode. */
 const HISTORY_PAGE = 200;
 
-let shared: { at: number; result: Promise<Downloads> } | null = null;
+// One per process: Next loads this module separately for server actions and for route handlers, and
+// what an action clears is what the page's route reads.
+const store = globalThis as typeof globalThis & { __aerieDownloads?: { at: number; result: Promise<Downloads> } };
 
 /** Drop the shared result, so the next call reads the queues again. */
 export function clearDownloads(): void {
-  shared = null;
+  store.__aerieDownloads = undefined;
 }
 
 /** The queues of every configured service. Callers within 3 seconds share one read; don't mutate the result. */
 export function getDownloads(): Promise<Downloads> {
+  let shared = store.__aerieDownloads;
   if (!shared || Date.now() - shared.at >= SHARE_MS) {
     const result = readDownloads();
-    shared = { at: Date.now(), result };
+    shared = store.__aerieDownloads = { at: Date.now(), result };
     // A failed read is not worth sharing.
     result.catch(() => {
-      if (shared?.result === result) shared = null;
+      if (store.__aerieDownloads?.result === result) store.__aerieDownloads = undefined;
     });
   }
   return shared.result;
@@ -40,6 +44,7 @@ export function getDownloads(): Promise<Downloads> {
 
 async function readDownloads(): Promise<Downloads> {
   const configs = await getServiceConfigs();
+  const clients = readClients();
   const reads = await Promise.all(
     SERVICES.map(async (id) => {
       const config = configs.find((c) => c.id === id);
@@ -50,8 +55,9 @@ async function readDownloads(): Promise<Downloads> {
     }),
   );
   const configured = reads.filter((r) => r !== null);
+  const index = await clients;
   return {
-    items: configured.flatMap((r) => r.items),
+    items: configured.flatMap((r) => r.items).map((item) => withClient(item, index.find(item))),
     sources: configured.map((r) => r.source),
     importedToday: configured.reduce((sum, r) => sum + r.imported, 0),
   };
@@ -84,7 +90,7 @@ async function importsToday(id: ArrId): Promise<number> {
   }
 }
 
-function toItems(serviceId: ArrId, records: ArrQueueEntry[]): DownloadItem[] {
+export function toItems(serviceId: ArrId, records: ArrQueueEntry[]): DownloadItem[] {
   const groups = new Map<string, ArrQueueEntry[]>();
   for (const r of records) {
     const key = `${serviceId}:${r.downloadId || `q${r.id}`}`;
@@ -127,6 +133,7 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
     etaSec: Number.isNaN(done) ? undefined : Math.max(0, Math.round((done - Date.now()) / 1000)),
     state,
     problem: state === "attention" ? problemOf(lead) : undefined,
+    ...(group.some((r, i) => states[i] === "attention" && stalledOrFailed(r)) ? { retryable: true } : {}),
   };
 }
 
@@ -147,6 +154,13 @@ function stateOf(r: ArrQueueEntry): DownloadState {
   if (r.status === "paused") return "paused";
   if (r.status === "queued") return "queued";
   return "downloading";
+}
+
+/** Stuck while fetching, or failed: another release can help. One that is only waiting to be added can't. */
+function stalledOrFailed(r: ArrQueueEntry): boolean {
+  const tracked = r.trackedDownloadState ?? "";
+  if (tracked === "failed" || tracked === "failedPending" || r.status === "failed") return true;
+  return r.status !== "completed" && !IMPORTING_STATES.includes(tracked) && !ATTENTION_STATES.includes(tracked);
 }
 
 /** The first status message; a title alone is usually just the file's name. Links are cut out. */

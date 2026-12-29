@@ -8,6 +8,10 @@ export interface NewHereItem {
   title: string;
   kind: "movie" | "series";
   art?: string;
+  /** Movies: the TMDB id, when the media server knows it. */
+  tmdbId?: number;
+  /** Series: the TVDB id, added by the route. */
+  tvdbId?: number;
   /** ISO timestamp of the newest addition under this entry. */
   added: string;
   /** New episodes of a series; absent when the source only said that a season or show arrived. */
@@ -26,7 +30,7 @@ export function groupNewHere(items: RecentItem[], limit = NEW_LIMIT): NewHereIte
     const key = item.kind === "series" ? `series:${item.title.toLowerCase()}` : `movie:${item.title.toLowerCase()}:${item.year}`;
     let group = groups.get(key);
     if (!group) {
-      group = { id: item.id, title: item.title, kind: item.kind, art: item.art, added: item.added, unknown: false };
+      group = { id: item.id, title: item.title, kind: item.kind, art: item.art, added: item.added, unknown: false, ...(item.kind === "movie" && item.tmdbId ? { tmdbId: item.tmdbId } : {}) };
       groups.set(key, group);
     }
     if (item.kind !== "series") continue;

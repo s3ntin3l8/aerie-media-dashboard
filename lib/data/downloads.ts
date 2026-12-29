@@ -6,7 +6,7 @@ import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { hiddenServices, neutralArtwork, type Hidden } from "@/lib/data/redact";
 import { sourceAlias, sourceFromAlias } from "@/lib/sourceAlias";
-import type { DownloadItem, Downloads } from "@/lib/media/downloadTypes";
+import type { DownloadClientItem, DownloadItem, Downloads } from "@/lib/media/downloadTypes";
 import type { AppUser } from "@/lib/types";
 
 /** What a hidden service is called instead: by what it brings. */
@@ -26,7 +26,7 @@ export async function downloadsForMember(downloads: Downloads, user: Pick<AppUse
 
 /** Also for a visible service: its download client, indexer and messages can name hidden ones.
  *  The download id (a torrent hash or NZB id) names the release, so it stays here, also as part of `key`. */
-function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: Hidden): DownloadItem {
+export function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: Hidden): DownloadItem {
   const keep = (text: string | undefined) => (hidden.mentions(text) ? undefined : text);
   const serviceId = hidden.has(item.serviceId) ? (sourceAlias(item.serviceId) as DownloadItem["serviceId"]) : item.serviceId;
   return {
@@ -34,7 +34,14 @@ function redactItem({ downloadId: _downloadId, ...item }: DownloadItem, hidden: 
     serviceId,
     key: `${serviceId}:q${item.queueIds[0]}`,
     clientName: keep(item.clientName),
+    ...(item.client ? { client: redactClient(item.client, hidden) } : {}),
     indexer: keep(item.indexer),
     problem: hidden.mentions(item.problem) ? "Needs a look by an admin" : item.problem,
   };
+}
+
+/** Speed and "paused" are for everyone who reads downloads; the client's own id for no one here. */
+function redactClient({ itemId: _itemId, serviceId, ...client }: DownloadClientItem, hidden: Hidden): DownloadClientItem {
+  if (!serviceId) return client;
+  return { ...client, serviceId: hidden.has(serviceId) ? sourceAlias(serviceId) : serviceId };
 }
