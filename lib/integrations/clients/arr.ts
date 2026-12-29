@@ -20,6 +20,20 @@ export async function arrGet<T>(serviceId: "sonarr" | "radarr", path: string, ti
   });
 }
 
+/** Change something in Sonarr/Radarr (v3). Throws an IntegrationError with the upstream's reason;
+ *  resolves to `undefined` when the answer has no body. Call it inside runOperation(), and only
+ *  with ids the server read itself. */
+export async function arrSend<T = unknown>(serviceId: "sonarr" | "radarr", method: "POST" | "PUT" | "DELETE", path: string, body?: unknown): Promise<T> {
+  const { baseUrl, apiKey, json: afetchJson } = await serviceClient(serviceId);
+  return afetchJson<T>(`${baseUrl}${path}`, {
+    service: serviceId,
+    method,
+    headers: { "X-Api-Key": apiKey, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    body,
+    timeoutMs: 15_000,
+  });
+}
+
 // ── *arr (Sonarr / Radarr) — download queue ────────────────
 interface ArrQueueRecord {
   title: string;

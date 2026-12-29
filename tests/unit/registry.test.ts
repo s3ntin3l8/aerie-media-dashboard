@@ -50,7 +50,7 @@ describe("registry — deployment settings", () => {
 describe("registry — users & preferences", () => {
   beforeEach(() => invalidateRegistryCache());
   it("mirrors an OIDC user and reads it back (case-insensitive email)", async () => {
-    await mirrorUser({ id: "u1", name: "Ada", email: "Ada@Example.com", role: "user" });
+    await mirrorUser({ id: "u1", name: "Ada", email: "Ada@Example.com", role: "user", groups: ["friends"] });
     const members = await getMembers();
     expect(members.find((m) => m.id === "u1")?.name).toBe("Ada");
     const byEmail = await getUserByEmail("  ADA@example.com ");

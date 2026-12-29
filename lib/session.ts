@@ -29,6 +29,6 @@ export async function getSessionUser(): Promise<AppUser> {
   const appUser: AppUser = { ...identity, levels: await getSectionLevels(identity) };
   // Mirror into the members table (best-effort) so Admin → Members + the
   // "who's watching" lookups reflect everyone who has signed in.
-  await mirrorUser({ id: appUser.id, name: appUser.name, email: appUser.email, role: appUser.role });
+  await mirrorUser({ id: appUser.id, name: appUser.name, email: appUser.email, role: appUser.role, groups: appUser.groups });
   return appUser;
 }

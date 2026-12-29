@@ -329,13 +329,13 @@ export async function getMembers(): Promise<MemberRow[]> {
 }
 
 /** Upsert the signed-in user into the members table (called on each request). */
-export async function mirrorUser(u: { id: string; name: string; email: string; role: "admin" | "user" }): Promise<void> {
+export async function mirrorUser(u: { id: string; name: string; email: string; role: "admin" | "user"; groups: string[] }): Promise<void> {
   try {
     await ensureDb();
     await db
       .insert(schema.users)
-      .values({ id: u.id, name: u.name, email: u.email, role: u.role, createdAt: new Date() })
-      .onConflictDoUpdate({ target: schema.users.id, set: { name: u.name, email: u.email, role: u.role } });
+      .values({ id: u.id, name: u.name, email: u.email, role: u.role, groups: u.groups, createdAt: new Date() })
+      .onConflictDoUpdate({ target: schema.users.id, set: { name: u.name, email: u.email, role: u.role, groups: u.groups } });
     await db.insert(schema.accountLinks).values({ portalUserId: u.id, linked: false }).onConflictDoNothing();
   } catch {
     /* mirroring is best-effort */

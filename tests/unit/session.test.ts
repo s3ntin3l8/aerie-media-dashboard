@@ -27,7 +27,7 @@ describe("getSessionUser", () => {
     const u = await getSessionUser();
     expect(u).toEqual({ id: "sub-123", name: "Ada", email: "ada@x", role: "admin", groups: ["admins"], levels: ADMIN_LEVELS });
     expect(getSectionLevels).toHaveBeenCalledWith(expect.objectContaining({ role: "admin", groups: ["admins"] }));
-    expect(mirrorUser).toHaveBeenCalledWith({ id: "sub-123", name: "Ada", email: "ada@x", role: "admin" });
+    expect(mirrorUser).toHaveBeenCalledWith({ id: "sub-123", name: "Ada", email: "ada@x", role: "admin", groups: ["admins"] });
   });
 
   it("falls back to email then name when session.user.id is absent", async () => {
