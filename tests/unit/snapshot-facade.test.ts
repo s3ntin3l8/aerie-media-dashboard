@@ -44,6 +44,10 @@ vi.mock("@/lib/env", () => ({
   authConfigured: true,
 }));
 
+// account_links is read for streams that carry an account id: nothing is linked by hand here.
+vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn(async () => {}) }));
+vi.mock("@/lib/db/client", () => ({ schema: { accountLinks: {} }, db: { select: () => ({ from: async () => [] }) } }));
+
 vi.mock("@/lib/integrations/http", () => ({
   fetchJson: vi.fn(async (url: string) => {
     // Gatus → one healthy endpoint named "sonarr"; everything else → empty-ish payload
@@ -261,5 +265,27 @@ describe("every snapshot field has a permission rule", () => {
   it("matches the fields scrubForMember() builds", async () => {
     const { SNAPSHOT_FIELDS } = await import("@/lib/data/scrub");
     expect([...SNAPSHOT_FIELDS].sort()).toEqual(Object.keys(await getSnapshot()).sort());
+  });
+});
+
+describe("getSnapshot — whose stream", () => {
+  it("gives a Tautulli session to the member with that account's e-mail, never to one with that name", async () => {
+    const http = await import("@/lib/integrations/http");
+    const original = vi.mocked(http.fetchJson).getMockImplementation()!;
+    const session = (session_key: string, user_id: number) => ({ session_key, user_id, user: "Ada", title: "T", full_title: "T", media_type: "movie", player: "TV", local: "1" });
+    vi.mocked(http.fetchJson).mockImplementation((async (url: string, opts: never) => {
+      if (url.includes("cmd=get_activity")) return { response: { data: { sessions: [session("1", 7), session("2", 8)] } } };
+      if (url.includes("cmd=get_users")) return { response: { data: [{ user_id: 7, email: "ADA@x" }, { user_id: 8, friendly_name: "Ada" }] } };
+      return original(url, opts);
+    }) as typeof http.fetchJson);
+    clearTtlCache();
+    try {
+      const snap = await getSnapshot();
+      expect(snap.nowPlaying.map((s) => [s.sourceUserId, s.portalUser])).toEqual([["7", "u1"], ["8", undefined]]);
+      expect(snap.users[0].watching).toBe("tt-1");
+    } finally {
+      vi.mocked(http.fetchJson).mockImplementation(original);
+      clearTtlCache();
+    }
   });
 });

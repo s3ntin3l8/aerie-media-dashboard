@@ -13,6 +13,7 @@ import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { preparePreviewDist, previewPort } from "./preview.mjs";
+import { FRIEND } from "./catalog.mjs";
 
 /**
  * An isolated, throwaway Aerie instance: a fake upstream server with a fictional
@@ -379,7 +380,7 @@ export async function startDemo({
   /** The member account; only a preview has one, so the screens of `make demo` stay as they are. */
   const friend =
     preview && createAdmin
-      ? { name: "Demo Friend", email: "friend@aerie.invalid", password: randomBytes(12).toString("base64url") }
+      ? { name: FRIEND.name, email: FRIEND.email, password: randomBytes(12).toString("base64url") }
       : undefined;
   /** The preview's own Next build directory and tsconfig, removed with the rest. */
   let buildFiles = [];

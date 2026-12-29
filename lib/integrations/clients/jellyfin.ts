@@ -132,6 +132,7 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
         year: item.ProductionYear,
         ep: kind === "series" ? item.Name : undefined,
         user: s.UserName || s.UserId,
+        sourceUserId: s.UserId || undefined,
         src: "jellyfin",
         device: s.DeviceName,
         res: heightToRes(video?.Height ?? item.Height),

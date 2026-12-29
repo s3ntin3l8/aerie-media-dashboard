@@ -117,7 +117,10 @@ interface ArrCalendarRecord {
   ratings?: ArrRatings;
 }
 
-function arrPoster(serviceId: string, rec: ArrCalendarRecord): string | undefined {
+type ArrPictured = Pick<ArrCalendarRecord, "images"> & { series?: Pick<ArrSeries, "images"> };
+
+/** The cover of a calendar record, or of a queue record's movie or series. */
+export function arrPoster(serviceId: string, rec: ArrPictured): string | undefined {
   // Sonarr episodes: poster lives on rec.series.images; Radarr movies: rec.images
   const imgs = (rec.series?.images?.length ? rec.series.images : rec.images) ?? [];
   const img = imgs.find((i) => i.coverType === "poster") ?? imgs[0];
@@ -190,9 +193,9 @@ interface ArrHistoryRecord {
   series?: { title?: string };
 }
 
-export async function arrHistory(serviceId: "sonarr" | "radarr"): Promise<DownloadEvent[]> {
-  return cached(`history:${serviceId}`, 3 * 60 * 1000, async () => {
-    const data = await arrGet<{ records: ArrHistoryRecord[] }>(serviceId, `/api/v3/history?pageSize=30&sortKey=date&sortDirection=descending`);
+export async function arrHistory(serviceId: "sonarr" | "radarr", pageSize = 30): Promise<DownloadEvent[]> {
+  return cached(`history:${serviceId}:${pageSize}`, 3 * 60 * 1000, async () => {
+    const data = await arrGet<{ records: ArrHistoryRecord[] }>(serviceId, `/api/v3/history?pageSize=${pageSize}&sortKey=date&sortDirection=descending`);
     return (data.records ?? [])
       .filter((r) => r.eventType === "grabbed" || r.eventType === "downloadFolderImported")
       .map((r) => ({
