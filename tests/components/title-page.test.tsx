@@ -15,6 +15,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
+// Covered in subtitles.test.tsx; they read from their own route.
+vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
 vi.mock("@/components/requests/RequestDialog", () => ({
   RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number }; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label="request">

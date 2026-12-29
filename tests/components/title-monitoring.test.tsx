@@ -9,6 +9,8 @@ const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, pho
 const actions = vi.hoisted(() => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
 vi.mock("@/app/(portal)/library/follow-actions", () => ({ getFollowStateAction: async () => null }));
+// Covered in subtitles.test.tsx.
+vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));

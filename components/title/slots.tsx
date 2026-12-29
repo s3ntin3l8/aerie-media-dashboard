@@ -7,6 +7,7 @@
 import type React from "react";
 import { FollowButton } from "@/components/title/FollowButton";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
+import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 
@@ -21,16 +22,26 @@ export function ExtraActions({ title }: { title: TitleDetail }): React.ReactNode
 }
 
 /** Sections below the title's own. */
-export function ExtraSections(_props: { title: TitleDetail }): React.ReactNode {
-  return null;
+export function ExtraSections({ title }: { title: TitleDetail }): React.ReactNode {
+  return <MovieSubtitles title={title} />;
 }
 
 /** In an opened season, above its episodes. */
 export function SeasonSlot({ title, season }: { title: TitleDetail; season: TitleSeason }): React.ReactNode {
-  return <SeasonControls title={title} season={season} />;
+  return (
+    <>
+      <SeasonControls title={title} season={season} />
+      <SeasonSubtitles title={title} season={season} />
+    </>
+  );
 }
 
 /** At the end of an episode's row. */
 export function EpisodeSlot({ title, episode }: { title: TitleDetail; episode: TitleEpisode }): React.ReactNode {
-  return <EpisodeControls title={title} episode={episode} />;
+  return (
+    <>
+      <EpisodeControls title={title} episode={episode} />
+      <EpisodeSubtitles title={title} episode={episode} />
+    </>
+  );
 }
