@@ -12,10 +12,12 @@ import type { QuestionKey, SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 export const TONE_ICON: Record<StatusTone, string> = { ok: "check", warn: "warning", bad: "error", unknown: "help" };
 const QUESTION_ICON: Record<QuestionKey, string> = { watching: "play_circle", requesting: "bookmark", titles: "download", speed: "bolt" };
 
-function checkedText(checkedAt: string): string {
+/** A reading that told us nothing was only tried, not checked. */
+function checkedText({ checkedAt, chip }: SimpleStatus): string {
+  const verb = chip.tone === "unknown" ? "Last tried" : "Checked";
   const minutes = Math.floor((Date.now() - Date.parse(checkedAt)) / 60_000);
-  if (!(minutes >= 1)) return "Checked a few seconds ago";
-  return minutes === 1 ? "Checked a minute ago" : `Checked ${minutes} minutes ago`;
+  if (!(minutes >= 1)) return `${verb} a few seconds ago`;
+  return minutes === 1 ? `${verb} a minute ago` : `${verb} ${minutes} minutes ago`;
 }
 
 export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId, onNavigate }: {
@@ -51,7 +53,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
           ))}
         </ul>
       )}
-      <p className="aerie-status-checked" suppressHydrationWarning>{checkedText(status.checkedAt)}</p>
+      <p className="aerie-status-checked" suppressHydrationWarning>{checkedText(status)}</p>
     </div>
   );
 }

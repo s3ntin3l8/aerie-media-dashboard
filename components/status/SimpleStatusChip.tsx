@@ -24,11 +24,13 @@ export function SimpleStatusChip({ phone = false }: { phone?: boolean }) {
   const { levels = NO_LEVELS, role, realRole } = usePortal();
   const previewing = realRole === "admin" && role !== "admin";
   const url = previewing ? "/api/status/simple?as=friend" : "/api/status/simple";
-  const status = useSimpleStatus(url, atLeast(levels, "system", "read"));
+  const reads = atLeast(levels, "system", "read");
+  const status = useSimpleStatus(url, reads);
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
-  if (!status) return null;
+  // The marker lets a screenshot wait for the chip (visual/hooks.mjs).
+  if (!status) return reads ? <span hidden data-status-loading="" /> : null;
   const open = openOn === pathname;
   const manages = atLeast(levels, "system", "write");
 

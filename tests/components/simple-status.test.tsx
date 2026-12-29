@@ -139,6 +139,6 @@ describe("SimpleStatusPage", () => {
     fetchMock.mockImplementation(() => new Promise(() => {}));
     render(<SimpleStatusPage initial={cantCheck(new Date(Date.now() - 61_000).toISOString())} />);
     expect(screen.queryByRole("list")).toBeNull();
-    expect(screen.getByText("Checked a minute ago")).toBeInTheDocument();
+    expect(screen.getByText("Last tried a minute ago")).toBeInTheDocument();
   });
 });
