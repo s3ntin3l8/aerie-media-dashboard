@@ -8,15 +8,23 @@ const GiB = 1024 ** 3;
 
 // quality, GiB, indexer, protocol, age in hours, seeders, custom formats, score, rejections
 const ROWS = [
-  ["Bluray-2160p", 58.4, "Lantern Index", "torrent", 30, 412, ["HDR10", "TrueHD Atmos"], 1850, []],
-  ["WEBDL-2160p", 21.7, "Harbor NZB", "usenet", 55, undefined, ["Dolby Vision"], 1400, []],
-  ["Bluray-1080p", 12.9, "Lantern Index", "torrent", 310, 188, ["x265"], 620, []],
-  ["WEBDL-1080p", 6.2, "Harbor NZB", "usenet", 20, undefined, [], 0, []],
+  ["Bluray-2160p", 58.4, "Northgate", "torrent", 50, 212, ["HDR10", "TrueHD Atmos"], 7300, []],
+  ["WEBDL-2160p", 21.7, "Harbour", "usenet", 2, undefined, ["Dolby Vision"], 8350, []],
+  ["Bluray-1080p", 12.9, "Northgate", "torrent", 310, 188, ["x264"], 620, []],
+  ["WEBDL-1080p", 6.2, "Harbour", "usenet", 20, undefined, [], 0, []],
   ["WEBDL-720p", 2.8, "Tidepool", "torrent", 900, 24, [], 0, ["Quality is not wanted in profile"]],
   ["CAM", 1.4, "Tidepool", "torrent", 2100, 3, ["LQ"], -10000, ["Custom format score -10000 is below the minimum of 0", "Not enough seeders"]],
 ];
 
-const SOURCE = { "Bluray-2160p": "2160p.BluRay", "WEBDL-2160p": "2160p.WEB-DL", "Bluray-1080p": "1080p.BluRay", "WEBDL-1080p": "1080p.WEB-DL", "WEBDL-720p": "720p.WEB-DL", CAM: "CAM" };
+/** The end of each release's name, after what was searched for. */
+const SUFFIX = {
+  "Bluray-2160p": "2160p.BluRay.DV.HDR.TrueHD.Atmos-ARDEN",
+  "WEBDL-2160p": "2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-KESTREL",
+  "Bluray-1080p": "1080p.BluRay.DTS-HD.MA.5.1.x264-MARLOW",
+  "WEBDL-1080p": "1080p.WEB-DL.DDP5.1.H264-LOWTIDE",
+  "WEBDL-720p": "720p.WEB-DL.AAC2.0.H264-HOLLIS",
+  CAM: "CAM.x264-NOISE",
+};
 
 const pad = (n) => String(n).padStart(2, "0");
 
@@ -28,7 +36,7 @@ function releases(name) {
       guid: `${page}&guid=${encodeURIComponent(name)}-${i}`,
       indexerId: i + 1,
       indexer,
-      title: `${name}.${SOURCE[quality]}-AERIE`,
+      title: `${name}.${SUFFIX[quality]}`,
       protocol,
       ageMinutes: ageHours * 60,
       size: Math.round(gib * GiB),

@@ -7,6 +7,7 @@
 import React from "react";
 import { TitleReport } from "@/components/issues/TitleReport";
 import { FollowButton } from "@/components/title/FollowButton";
+import { EpisodeRelease, SeasonRelease } from "@/components/title/ReleaseButtons";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
 import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
@@ -29,10 +30,19 @@ export function ExtraSections({ title }: { title: TitleDetail }): React.ReactNod
 }
 
 /** In an opened season, above its episodes. */
-export function SeasonSlot({ title, season }: { title: TitleDetail; season: TitleSeason }): React.ReactNode {
+export function SeasonSlot({
+  title,
+  season,
+  episodes,
+}: {
+  title: TitleDetail;
+  season: TitleSeason;
+  episodes?: TitleEpisode[];
+}): React.ReactNode {
   return (
     <>
       <SeasonControls title={title} season={season} />
+      <SeasonRelease title={title} season={season} episodes={episodes} />
       <SeasonSubtitles title={title} season={season} />
     </>
   );
@@ -43,6 +53,7 @@ export function EpisodeSlot({ title, episode }: { title: TitleDetail; episode: T
   return (
     <>
       <EpisodeControls title={title} episode={episode} />
+      <EpisodeRelease title={title} episode={episode} />
       <EpisodeSubtitles title={title} episode={episode} />
     </>
   );

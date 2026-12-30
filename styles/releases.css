@@ -1,0 +1,72 @@
+/* ============================================================
+   AERIE — choose a release (components/modals/ReleasePicker.tsx)
+   A wide dialog; the whole screen on a phone.
+   ============================================================ */
+.releases { display: flex; flex-direction: column; gap: 14px; padding: 16px 20px 20px; color: var(--on-surface); }
+.releases p { margin: 0; }
+.releases-note { padding: 10px 14px; border-radius: var(--radius-md); background: var(--surface-container-low); font-size: 14px; line-height: 1.5; }
+.releases-current { font-size: 14px; line-height: 1.5; }
+.releases-current span { color: var(--on-surface-variant); }
+.releases-problem { display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--error); }
+
+.releases-state { display: flex; flex-direction: column; align-items: center; gap: 12px; padding: 40px 0; text-align: center; font-size: 15px; }
+.releases-elapsed { font-family: var(--font-mono); font-size: 13px; color: var(--on-surface-variant); }
+.releases-spin { animation: releases-spin 1s linear infinite; color: var(--primary); }
+@keyframes releases-spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .releases-spin { animation: none; } }
+
+.releases-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+.releases-chips { display: flex; flex-wrap: wrap; gap: 4px; }
+.releases-chips button { min-height: 44px; padding: 0 16px; border: none; border-radius: 9999px; background: transparent; cursor: pointer; font-family: var(--font-body); font-size: 14px; font-weight: 700; color: var(--on-surface-variant); }
+.releases-chips button[aria-pressed="true"] { background: var(--surface-container-high); color: var(--on-surface); }
+.releases-filter { flex: 1 1 200px; max-width: 320px; margin-left: auto; min-height: 44px; min-width: 0; box-sizing: border-box; }
+.releases-sort { min-height: 44px; }
+.releases-empty { padding: 24px 0; text-align: center; font-size: 14px; color: var(--on-surface-variant); }
+
+.releases-table { width: 100%; border-collapse: collapse; font-size: 13px; }
+.releases-table th { padding: 0 8px; text-align: left; font-size: 13px; color: var(--on-surface-variant); border-bottom: 1px solid var(--outline-variant); }
+.releases-table th button { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; min-width: 44px; justify-content: flex-end; padding: 0; border: none; background: none; cursor: pointer; font: inherit; color: inherit; }
+.releases-table td { padding: 12px 8px; vertical-align: middle; border-bottom: 1px solid var(--outline-variant); }
+.releases-table th:first-child, .releases-table td:first-child { padding-left: 0; }
+.releases-table td:first-child { width: 100%; }
+.releases-table th:last-child, .releases-table td:last-child { padding-right: 0; }
+.releases-table .releases-number { text-align: right; white-space: nowrap; }
+.releases-action { text-align: right; min-width: 150px; }
+.releases strong { display: block; font-size: 14px; }
+.releases-name { display: block; margin-top: 3px; font-family: var(--font-mono); font-size: 12px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.releases-indexer { display: block; margin-top: 3px; font-size: 12px; color: var(--on-surface-variant); }
+.releases [data-good] { color: var(--originator-own); }
+/* Dimmed by colour, not opacity, so it stays readable. */
+.releases [data-rejected] strong { font-weight: 500; color: var(--on-surface-variant); }
+.releases-why { margin-top: 6px; font-size: 12.5px; color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
+.releases-why p { display: flex; align-items: flex-start; gap: 6px; }
+.releases-why summary { min-height: 44px; display: flex; align-items: center; cursor: pointer; font-weight: 700; }
+.releases-why ul { margin: 0; padding-left: 20px; }
+.releases-grab { min-height: 44px; white-space: nowrap; justify-content: center; }
+.releases-confirm { display: flex; flex-direction: column; gap: 8px; align-items: flex-end; font-size: 13px; }
+.releases-confirm > div { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
+.releases-confirm .btn { min-height: 44px; white-space: nowrap; }
+.releases-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+.releases-foot { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 10px; font-size: 13px; color: var(--on-surface-variant); }
+.releases-again { min-height: 44px; }
+
+.releases-cards { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.releases-cards li { display: flex; flex-direction: column; padding: 14px; border-radius: var(--radius-md); background: var(--surface-container-low); }
+.releases-cards dl { display: flex; flex-wrap: wrap; gap: 4px 20px; margin: 10px 0; font-size: 13px; }
+.releases-cards dl > div { display: flex; gap: 6px; }
+.releases-cards dt { color: var(--on-surface-variant); }
+.releases-cards dd { margin: 0; font-weight: 700; }
+.releases-cards .releases-grab { width: 100%; margin-top: 8px; }
+.releases-cards .releases-confirm { align-items: stretch; margin-top: 8px; }
+.releases-cards .releases-confirm .btn { flex: 1 1 130px; justify-content: center; }
+
+[role="dialog"]:has(.releases) button[title="Close (esc)"] { min-width: 44px; min-height: 44px; justify-content: center; }
+
+@media (max-width: 768px) {
+  /* The whole screen. ModalShell sets these inline. */
+  .aerie-sheet-scrim:has(.releases) { padding: 0 !important; }
+  [role="dialog"]:has(.releases) { max-width: none !important; margin: 0 !important; height: 100dvh; max-height: 100dvh !important; border: none !important; border-radius: 0 !important; }
+  .releases { padding: 14px 14px calc(20px + env(safe-area-inset-bottom)); }
+  .releases-filter { max-width: none; margin-left: 0; }
+  .releases-sort { flex: 0 0 auto; }
+}
