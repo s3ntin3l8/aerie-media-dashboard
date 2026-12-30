@@ -125,6 +125,7 @@
       "name": "library-select",
       "path": "/library",
       "tags": ["check", "audit"],
+      "viewports": ["desktop"],
       "settle": "text=Lantern Street",
       "steps": [
         { "waitFor": "css=.aerie-lib-state--way" },
