@@ -1,6 +1,6 @@
 /**
- * What was added while the demo runs, laid over the reads of ./library.mjs (and the movie list of
- * ./upstream.mjs) until the demo restarts. A search finds nothing, so an added movie stays missing.
+ * What was added while the demo runs, laid over the reads of ./library.mjs (single titles and the
+ * full movie list) until the demo restarts. A search finds nothing, so an added movie stays missing.
  */
 
 /** Radarr's root folders; the first is where the catalogue's movies are. */
@@ -32,15 +32,14 @@ export function createHeld() {
           const added = movies.get(Number(q.get("tmdbId")));
           return added ? [added] : data;
         }
-        const list = data.map((m) => movies.get(m.tmdbId) ?? m);
-        // Where each of the catalogue's movies is, so "the most used folder" has an answer.
-        return list.map((m) => ({ qualityProfileId: m.year >= 2024 ? 2 : 1, rootFolderPath: FOLDERS.radarr[0].path, ...m }));
+        const here = new Set(data.map((m) => m.tmdbId));
+        return [...data.map((m) => movies.get(m.tmdbId) ?? m), ...[...movies.values()].filter((m) => !here.has(m.tmdbId))];
       }
       return data;
     },
 
     /** The calls that change what is there; undefined for any other request. */
-    async handle(req, svc, path) {
+    async handle(req, svc, path, now) {
       if (svc !== "radarr" || path !== "api/v3/movie" || req.method !== "POST") return undefined;
       const { addOptions: _options, ...movie } = await body(req);
       const record = {
@@ -48,6 +47,9 @@ export function createHeld() {
         id: movie.tmdbId,
         hasFile: false,
         sizeOnDisk: 0,
+        isAvailable: true,
+        added: new Date(now).toISOString(),
+        sortTitle: movie.title.toLowerCase().replace(/^(the|a|an) /, ""),
         path: `${movie.rootFolderPath}/${movie.title} (${movie.year})`,
       };
       movies.set(movie.tmdbId, record);

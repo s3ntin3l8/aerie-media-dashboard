@@ -27,7 +27,11 @@ describe("demo adding", () => {
     expect(record).toMatchObject({ id: 9103, hasFile: false, monitored: true, qualityProfileId: 1, path: "/data/archive/movies/Fourth Ferry (2022)" });
     expect(record.addOptions).toBeUndefined();
     expect(await get("radarr", "history/movie?movieId=9103")).toEqual([]);
-    const listed = (await get("radarr", "movie")).find((m: { tmdbId: number }) => m.tmdbId === 9103);
-    expect(listed.rootFolderPath).toBe("/data/archive/movies");
+    const listed = (await get("radarr", "movie")).filter((m: { tmdbId: number }) => m.tmdbId === 9103);
+    expect(listed).toMatchObject([{ added: "2026-03-01T12:00:00.000Z", sortTitle: "fourth ferry", hasFile: false, path: record.path }]);
+
+    // Switching its monitoring shows in the list too.
+    await fetch(`${up.url}/radarr/api/v3/movie/editor`, { method: "PUT", body: JSON.stringify({ movieIds: [9103], monitored: false }) });
+    expect((await get("radarr", "movie")).find((m: { tmdbId: number }) => m.tmdbId === 9103).monitored).toBe(false);
   });
 });

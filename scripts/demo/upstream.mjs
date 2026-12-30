@@ -829,7 +829,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         // Monitoring first: it answers every command under its own number.
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
-        data ??= await held.handle(req, svc, parts.join("/"));
+        data ??= await held.handle(req, svc, parts.join("/"), ctx.now);
         data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
