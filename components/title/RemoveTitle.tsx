@@ -36,7 +36,9 @@ export function TitleMenu({ title }: { title: TitleDetail }) {
 
   const close = () => {
     setRemoving(null);
-    requestAnimationFrame(() => box.current?.querySelector("button")?.focus());
+    // Back to the menu; after a removal there is none, so to the way back.
+    const page = box.current?.closest(".title-page");
+    requestAnimationFrame(() => (box.current?.querySelector("button") ?? page?.querySelector<HTMLElement>(".title-back"))?.focus());
   };
 
   return (

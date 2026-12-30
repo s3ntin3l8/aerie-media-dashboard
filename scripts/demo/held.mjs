@@ -89,7 +89,7 @@ export function createHeld(library) {
           ? { hasFile: false, sizeOnDisk: 0, isAvailable: true }
           : {
               statistics: noFiles(before?.statistics),
-              seasons: before?.seasons.map((n) => ({ ...n, statistics: noFiles(n.statistics) })),
+              seasons: (before ?? sent).seasons?.map((n) => ({ ...n, statistics: noFiles(n.statistics) })),
             }),
         added: new Date(now).toISOString(),
         sortTitle: sent.title.toLowerCase().replace(/^(the|a|an) /, ""),

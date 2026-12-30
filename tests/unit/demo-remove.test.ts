@@ -38,6 +38,12 @@ describe("demo removing", () => {
     expect((await get("sonarr", `series/${before.id}`)).statistics.sizeOnDisk).toBe(0);
   });
 
+  it("keeps the seasons of a series that was never there", async () => {
+    const body = { tmdbId: 1, tvdbId: 2, title: "New", rootFolderPath: "/data/media/tv", seasons: [{ seasonNumber: 1 }] };
+    const added = await (await send("sonarr", "POST", "v3/series", body)).json();
+    expect(added.seasons).toMatchObject([{ seasonNumber: 1 }]);
+  });
+
   it("has a recycle bin for movies only", async () => {
     expect((await get("radarr", "config/mediamanagement")).recycleBin).not.toBe("");
     expect((await get("sonarr", "config/mediamanagement")).recycleBin).toBe("");

@@ -180,6 +180,15 @@ describe("removeTitle", () => {
     expect(sent).toEqual([]);
   });
 
+  it.each([
+    ["a 404", () => new Response(null, { status: 404 })],
+    ["an empty answer", () => new Response("")],
+  ])("says it is gone when reading the record by id gives %s", async (_name, answer) => {
+    fail = (url, method) => (method === "GET" && url.pathname === "/api/v3/movie/7" ? answer() : undefined);
+    expect(await removeTitle(request)).toEqual({ ok: false, message: "This title is no longer in the library." });
+    expect(sent).toEqual([]);
+  });
+
   it("says so when the title is already gone", async () => {
     movies = [];
     expect(await removeTitle(request)).toEqual({ ok: false, message: "This title is no longer in the library." });

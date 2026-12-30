@@ -51,8 +51,12 @@ async function readRecord(target: MonitorTarget) {
   const { id, title } = await findRecord(target);
   const service = arrFor(target);
   const path = `/api/v3/${target.kind === "movie" ? "movie" : "series"}/${id}`;
-  const record = await arrGet<ArrRecord>(service, path, TIMEOUT_MS);
-  const same = target.kind === "movie" ? record.tmdbId === target.tmdbId : record.tvdbId === target.tvdbId;
+  // Gone since it was found: a 404, or an answer without a body.
+  const record = await arrGet<ArrRecord | undefined>(service, path, TIMEOUT_MS).catch((e) => {
+    if (e instanceof IntegrationError && e.status === 404) return undefined;
+    throw e;
+  });
+  const same = record && (target.kind === "movie" ? record.tmdbId === target.tmdbId : record.tvdbId === target.tvdbId);
   if (!same) throw new NotThere("This title is no longer in the library.");
   return {
     id,

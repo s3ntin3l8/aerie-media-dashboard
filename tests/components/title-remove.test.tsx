@@ -145,6 +145,10 @@ describe("the dialog", () => {
     expect(menu()).toBeNull();
     await press("Done");
     expect(screen.queryByRole("dialog")).toBeNull();
+    await act(async () => {
+      await new Promise((r) => requestAnimationFrame(r));
+    });
+    expect(document.activeElement?.className).toBe("title-back");
   });
 
   it("shows why it failed and lets the person try again", async () => {
