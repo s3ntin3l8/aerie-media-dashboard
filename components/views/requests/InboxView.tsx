@@ -12,6 +12,7 @@ import { DeclineDialog } from "@/components/requests/DeclineDialog";
 import { useDecisions } from "@/components/requests/useDecisions";
 import { AnswerDialog } from "@/components/views/requests/AnswerDialog";
 import { ReportDetail } from "@/components/views/requests/ReportDetail";
+import { useReportRelease } from "@/components/views/requests/ReportRelease";
 import { ReportRow } from "@/components/views/requests/ReportRow";
 import { RequestsSwitch } from "@/components/views/requests/RequestsSwitch";
 import { useInboxReports } from "@/components/views/requests/useInboxReports";
@@ -38,6 +39,7 @@ export function InboxView() {
   // Asked for by the address, so that one closed long ago is listed too.
   const reports = useInboxReports(report);
   const reportActions = useReportActions(reports.reload);
+  const release = useReportRelease(atLeast(levels, "approvals", "write") && atLeast(levels, "library", "write"), reports.reload);
 
   useEffect(() => {
     const read = () => {
@@ -112,6 +114,7 @@ export function InboxView() {
             actions={reportActions}
             onAnswer={(x) => setAnswering(x.id)}
             onOpen={phone ? showReport : undefined}
+            choose={release.choose}
           />
         ))}
       </ul>
@@ -133,7 +136,7 @@ export function InboxView() {
       {selected ? (
         <WaitingDetail request={selected} count={items.length} onBack={back} {...actions} />
       ) : selectedReport ? (
-        <ReportDetail report={selectedReport} write={actions.write} actions={reportActions} onBack={back} />
+        <ReportDetail report={selectedReport} write={actions.write} actions={reportActions} onBack={back} choose={release.choose} />
       ) : (
         <div className="myreq-page">
           <header className="myreq-head">
@@ -148,7 +151,8 @@ export function InboxView() {
       )}
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
       {dialog && !phone && <AnswerDialog report={dialog} actions={reportActions} onClose={() => setAnswering(null)} />}
-      <Toast message={decisions.toast ?? reportActions.toast} />
+      {release.dialog}
+      <Toast message={decisions.toast ?? reportActions.toast ?? release.toast} />
     </div>
   );
 }

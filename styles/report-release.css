@@ -1,0 +1,15 @@
+/* ============================================================
+   AERIE — another release for a reported file
+   ============================================================ */
+.report-release-choose { min-height: 44px; justify-content: center; gap: 8px; }
+.report-release { display: flex; flex-direction: column; align-items: flex-start; gap: 6px; font-size: 14px; line-height: 1.5; }
+.report-release p { margin: 0; }
+.report-release-state { font-weight: 700; color: var(--on-surface); }
+.report-release--replaced .report-release-state { color: var(--primary); }
+.report-release--failed .report-release-state,
+.report-release--refused .report-release-state { color: var(--error); }
+.report-release-note, .report-release-none { color: var(--on-surface-variant); }
+.report-release-none { margin: 0; font-size: 14px; }
+.report-release .btn { min-height: 44px; }
+.report-release-import { display: inline-flex; align-items: center; min-height: 44px; font-weight: 700; color: var(--primary); }
+.inbox-detail .report-release-choose { min-height: 56px; border-radius: 9999px; flex-shrink: 0; }
