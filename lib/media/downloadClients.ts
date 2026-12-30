@@ -2,12 +2,14 @@
 // AERIE — what the download clients say about a download (server-only)
 // Radarr and Sonarr name a download by `downloadId`: the torrent
 // hash in upper case, or for NZBGet the `drone` parameter they set,
-// else the NZBID. A client that doesn't answer only takes speed and
-// pause away, never the queue.
+// else the NZBID. Progress and time left are the client's too: Radarr
+// and Sonarr refresh theirs only about once a minute. A client that
+// doesn't answer never takes the queue away, only what it adds.
 // ============================================================
 import "server-only";
 import { nzbgetItems, qbittorrentItems } from "@/lib/integrations/clients/download";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { fmtPercent } from "@/lib/format";
 import { logText } from "@/lib/logText";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 
@@ -23,6 +25,10 @@ export interface ClientEntry {
   active: boolean;
   /** The whole client is paused. */
   held?: boolean;
+  /** How much of the download is still to be fetched, 0 to 1; absent when the client doesn't say. */
+  leftShare?: number;
+  /** Seconds left; absent when unknown. */
+  etaSec?: number;
 }
 
 export interface ClientIndex {
@@ -61,12 +67,16 @@ async function nzbgetEntries(): Promise<Entries> {
       const active = i.status === "DOWNLOADING" && !held;
       const share = connections ? i.activeDownloads / connections : 1 / fetching.length;
       const paused = i.status === "PAUSED";
+      const speedBps = active ? Math.round(rate * share) : 0;
+      const sized = i.sizeMB && i.leftMB != null;
       return [
         i.drone ?? String(i.id),
         {
           serviceId: "nzbget",
           itemId: String(i.id),
-          speedBps: active ? Math.round(rate * share) : 0,
+          speedBps,
+          leftShare: sized ? Math.min(1, i.leftMB! / i.sizeMB!) : undefined,
+          etaSec: sized && speedBps && i.leftMB ? Math.round((i.leftMB * 1024 ** 2) / speedBps) : undefined,
           paused,
           // A finished group is being repaired or unpacked: there is nothing left to pause.
           pausable: !held && ["QUEUED", "PAUSED", "DOWNLOADING", "FETCHING"].includes(i.status),
@@ -93,6 +103,8 @@ async function qbittorrentEntries(): Promise<Entries> {
           paused,
           pausable: t.progress < 1,
           active: t.state === "downloading" || t.state === "forcedDL",
+          leftShare: 1 - Math.min(1, Math.max(0, t.progress)),
+          etaSec: paused ? undefined : t.etaSec,
         },
       ];
     }),
@@ -157,12 +169,17 @@ export async function readClients(): Promise<ClientIndex> {
 
 /**
  * The queue item with what its client says. Radarr and Sonarr learn of a pause or resume later
- * than the client, so for waiting and running downloads the client counts.
+ * than the client, so for waiting and running downloads the client counts. Their progress and
+ * time left are older too, so those are the client's in every state.
  */
 export function withClient(item: DownloadItem, entry: ClientEntry | undefined): DownloadItem {
   if (!entry) return item;
   const { serviceId, itemId, speedBps, paused, pausable } = entry;
   const client = { serviceId, itemId, speedBps, paused, pausable };
+  const { leftShare, etaSec } = entry;
+  if (leftShare !== undefined) {
+    item = { ...item, pct: fmtPercent(1 - leftShare, 1), leftBytes: Math.round(item.sizeBytes * leftShare), etaSec };
+  }
   if (paused && (item.state === "downloading" || item.state === "queued")) return { ...item, state: "paused", etaSec: undefined, client };
   if (!paused && !entry.held && item.state === "paused") return { ...item, state: entry.active ? "downloading" : "queued", client };
   return { ...item, client };

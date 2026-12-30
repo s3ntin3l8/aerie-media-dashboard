@@ -33,6 +33,9 @@ or NZBGet's `drone` parameter, else the NZBID). A matched download shows its spe
 and resumed by anyone with `downloads` write; qBittorrent 4 and 5 both work. A client that doesn't
 answer within 2 seconds is left alone for 30, and the queue stays complete without speed and pause.
 
+A matched download's progress and time left also come from the client, here and on the title page:
+Radarr and Sonarr refresh theirs only about once a minute. Without the client's answer, theirs show.
+
 ## Queue source
 
 Sonarr/Radarr/Listenarr ("arr"), NZBGet, and qBittorrent all surface queue progress, but only one
