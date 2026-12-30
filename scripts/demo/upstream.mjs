@@ -18,10 +18,14 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { createHeld } from "./held.mjs";
+import { createReleases } from "./releases.mjs";
+import { createReplace } from "./replace.mjs";
 import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
+import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 
@@ -261,7 +265,7 @@ function tautulli(cmd, q, ctx) {
       return [
         { stat_id: "top_movies", rows: movies.map((t, i) => ({ title: t.title, total_plays: 14 - i * 2, thumb: thumbOf(t.tmdbId) })) },
         { stat_id: "top_tv", rows: shows.map((t, i) => ({ title: t.title, total_plays: 31 - i * 4, grandparent_thumb: thumbOf(t.tmdbId) })) },
-        { stat_id: "top_users", rows: USERS.slice(0, 5).map((u, i) => ({ friendly_name: u.name, user: u.username, total_plays: 42 - i * 6 })) },
+        { stat_id: "top_users", rows: USERS.slice(0, 5).map((u, i) => ({ user_id: u.id, friendly_name: u.name, user: u.username, total_plays: 42 - i * 6 })) },
       ];
     }
     case "get_metadata":
@@ -440,7 +444,7 @@ const MORE_QUEUE = {
   sonarr: [
     // A season pack: one record per episode, each with the size of the whole pack.
     ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
-    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Not an upgrade for the existing episode file" },
+    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Unable to identify the episode from the file name" },
     { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
   ],
   radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
@@ -496,27 +500,6 @@ const DISKS = [
 ];
 
 const cover = (id) => [{ coverType: "poster", url: `/MediaCover/${id}/poster.jpg` }];
-
-/** The series that requests and partly available titles need: files and air dates per season. */
-function sonarrSeries(now) {
-  const row = (tmdbId, have, total, airs) => ({
-    id: tmdbId,
-    tmdbId,
-    tvdbId: tvdbIdOf(tmdbId),
-    title: titleById(tmdbId).title,
-    // All kept in 4K: the approval inbox sizes a series by their episodes.
-    qualityProfileId: 2,
-    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
-  });
-  return [
-    row(9201, 10, 10, { previousAiring: iso(now - 60 * DAY) }),
-    row(PARTIAL.tmdbId, PARTIAL.have, PARTIAL.total, { previousAiring: iso(now - 6 * DAY) }),
-    // Brightwater Station: nothing has aired yet.
-    row(9207, 0, 8, { nextAiring: iso(now + 40 * DAY) }),
-    row(9209, 0, 8, { previousAiring: iso(now - 20 * DAY) }),
-    row(9210, 6, 10, { previousAiring: iso(now - 2 * DAY) }),
-  ];
-}
 
 function sonarrCalendar(now) {
   const rows = [
@@ -585,26 +568,25 @@ function arrHistory(svc, now) {
   };
 }
 
-function arr(svc, parts, q, ctx, monitoring) {
+function arr(svc, parts, q, ctx, monitoring, held) {
   const path = parts.join("/");
-  const single = monitoring.read(svc, path, q, library.arr(svc, path, q, ctx.now));
+  const single = monitoring.read(svc, path, q, held.read(svc, path, q, library.arr(svc, path, q, ctx.now)));
   if (single !== undefined) return single;
+  return held.read(svc, path, q, arrLists(svc, path, q, ctx));
+}
+
+function arrLists(svc, path, q, ctx) {
   switch (path) {
     case "api/v3/queue":
       return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
       return DISKS;
-    case "api/v3/rootfolder":
-      return [{ id: 1, path: DISKS[0].path, freeSpace: DISKS[0].freeSpace, accessible: true }];
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]
         : [];
     case "api/v3/calendar":
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
-    case "api/v3/series":
-      if (svc !== "sonarr") return undefined;
-      return sonarrSeries(ctx.now);
     case "api/v3/episode": {
       if (svc !== "sonarr") return undefined;
       // Two seasons in 4K for any series that is asked about.
@@ -616,20 +598,6 @@ function arr(svc, parts, q, ctx, monitoring) {
       return [{ id: 1, name: "HD-1080p" }, { id: 2, name: "Ultra-HD" }];
     case "api/v3/system/status":
       return { version: svc === "sonarr" ? "4.0.14.2939" : "5.21.1.9799" };
-    case "api/v3/movie":
-      if (svc !== "radarr") return undefined;
-      return CATALOG.filter((t) => t.type === "movie").map((t) => ({
-        inCinemas: iso(ctx.now - 90 * DAY),
-        digitalRelease: iso(ctx.now - 30 * DAY),
-        isAvailable: true,
-        tmdbId: t.tmdbId,
-        qualityProfileId: t.year >= 2024 ? 2 : 1,
-        monitored: true,
-        hasFile: mediaStatusOf(t.tmdbId) === 5,
-        genres: t.genres,
-        studio: t.studio,
-        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { dateAdded: iso(ctx.now - 2 * DAY), size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
-      }));
     default:
       return undefined;
   }
@@ -774,7 +742,11 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
-  const monitoring = createMonitoring(library);
+  const imports = createImports();
+  const monitoring = createMonitoring(library, imports.command);
+  const held = createHeld(library);
+  const replacing = createReplace();
+  const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
@@ -854,12 +826,17 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
         data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
-        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
+        data = held.overseerr(req, parts.slice(2).join("/"), data ?? overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting));
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
-        // Monitoring first: it answers every command under its own number.
-        data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
+        const release = await releases.handle(req, svc, parts.join("/"), q);
+        if (release) return json(release.body, release.status);
+        // What was added or removed first, then monitoring: it answers every command under its own number.
+        data = await held.handle(req, svc, parts.join("/"), ctx.now);
+        data ??= await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
-        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring));
+        data ??= replacing.handle(req.method, parts.join("/"));
+        data ??= imports.read(svc, parts.join("/"), q);
+        data ??= replacing.read(svc, parts.join("/"), q, imports.apply(svc, parts.join("/"), queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held))));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;

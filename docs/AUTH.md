@@ -104,6 +104,10 @@ Streams page (`/streams`, "Who's watching") `streams` read, with its history. Th
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
 or cancelling **another person's** request stays admin-only at any level.
 
+`downloads` write includes importing a stuck download by hand. To correct what a file is, its dialog
+searches the movie and series titles in Radarr and Sonarr and lists a season's episodes, also for someone
+without `library` read.
+
 The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
 a person can choose follows their levels, and the levels are checked again when a notification is sent:
 my requests and reports need `requests` write, series I follow `library` read, new requests and reports `approvals` write, services and
@@ -113,6 +117,9 @@ With `library` read a person can follow a series ("Follow" on its page, listed u
 the account menu) and hear when new episodes are ready, without asking for anything. A follow ends when the
 person loses `library` read or the series leaves the library. The messages need Sonarr, Overseerr and a
 media server (Tautulli or Jellyfin).
+
+"Choose another release" on a problem report needs `approvals` write and `library` write: it grabs the new
+release and blocks the one the file came from.
 
 Choosing a quality profile when asking for a title needs `library` write as well; without it the
 request service's default profile applies.

@@ -19,7 +19,8 @@ import {
 } from "@/lib/integrations/clients/overseerr-issues";
 import { findingOf, reportedFile } from "@/lib/issues/facts";
 import { answerMarks } from "@/lib/issues/marks";
-import { problemOfIssueType, type InboxReport, type InboxReports } from "@/lib/issues/types";
+import { replacements } from "@/lib/issues/replaceState";
+import { problemOfIssueType, type InboxReport, type InboxReports, type Replacement } from "@/lib/issues/types";
 import type { AppUser } from "@/lib/types";
 
 const OPEN_SHOWN = 30;
@@ -94,6 +95,13 @@ export async function getInboxReports(user: AppUser, wanted?: number): Promise<I
       console.warn(`[reports] ${failed.length} not read: ${logText(failed[0].reason)}`);
     }
     const reports = read.flatMap((r) => (r.status === "fulfilled" ? [r.value] : []));
+    // How the chosen releases are doing; without it the reports are still worth showing.
+    const stillOpen = reports.filter((r) => r.state === "open").map((r) => r.id);
+    const waiting = await replacements(user, stillOpen).catch((e) => {
+      console.warn(`[reports] downloads not read: ${logText(e)}`);
+      return new Map<number, Replacement>();
+    });
+    for (const r of reports) if (waiting.has(r.id)) r.replacement = waiting.get(r.id);
     // Covers are addressed by their service's id, which not everyone may see.
     return { reports: user.role === "admin" ? reports : neutralArtwork(reports), ok: true };
   } catch (e) {

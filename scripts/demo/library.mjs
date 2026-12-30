@@ -2,10 +2,10 @@
  * The single records behind a title page: one movie or series as Radarr, Sonarr and Overseerr
  * answer for it (lib/media/title.ts). A title is in the library once Overseerr has it as processing
  * or further; the others are only known to the lookups. Night Tram to Veldt is on its way (it is in
- * the queue of ./upstream.mjs), Harbour Lights has several seasons. Everything is a pure function of
- * the clock.
+ * the queue of ./upstream.mjs), Harbour Lights has several seasons. The whole lists of Radarr and
+ * Sonarr hold the same titles. Everything is a pure function of the clock.
  */
-import { PARTIAL, REQUESTS, titleById, titleByTvdbId, tvdbIdOf, userById } from "./catalog.mjs";
+import { CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, titleById, titleByTvdbId, tvdbIdOf, userById } from "./catalog.mjs";
 
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
@@ -18,7 +18,20 @@ const slugOf = (title) => title.toLowerCase().replace(/[^a-z0-9]+/g, "-");
 const SEASONS = {
   9201: [[10, 10, 10, false], [10, 10, 10, true], [4, 6, 10, true]],
   [PARTIAL.tmdbId]: [[PARTIAL.have, PARTIAL.total, PARTIAL.total, true]],
+  // Brightwater Station: nothing has aired yet.
+  9207: [[0, 0, 8, true]],
+  9210: [[6, 10, 10, true]],
 };
+
+/** When a season last aired, or airs next, in days from now. */
+const AIRS = { 9201: -60, [PARTIAL.tmdbId]: -6, 9207: 40, 9209: -20, 9210: -2 };
+
+/** Winter Signal: an older copy than its profile wants, and nobody follows it any more. */
+const LEFT_AS_IS = 9111;
+/** Series with an episode below the cutoff. */
+const BELOW_CUTOFF = [9201];
+/** A few titles also go by another name, for the library's search. */
+const ORIGINAL_TITLES = { 9108: "Le Quai Éloigné", 9202: "Długa Odwilż" };
 
 /** Lantern Street only came with Italian sound: what the friend's report is about (./issues.mjs). */
 const ITALIAN_ONLY = 9101;
@@ -30,6 +43,7 @@ function file(t, name, uhd = t.year >= 2024, subtitles = "eng/ger/fre") {
   const height = uhd ? 2160 : 1080;
   return {
     size: Math.round((uhd ? 22 : 8) * GiB),
+    customFormatScore: uhd ? 1400 : 620,
     quality: { quality: { name: `${uhd ? "WEBDL" : "Bluray"}-${height}p`, resolution: height } },
     sceneName: `${name}.${height}p.${uhd ? "WEB-DL.DDP5.1.Atmos.DV.HEVC" : "BluRay.DTS-HD.x264"}-DEMO`,
     mediaInfo: {
@@ -69,7 +83,7 @@ function movieRecord(t, status, now) {
   return {
     ...facts(t, now),
     id: t.tmdbId,
-    monitored: true,
+    monitored: t.tmdbId !== LEFT_AS_IS,
     hasFile: here,
     qualityProfileId: t.year >= 2024 ? 2 : 1,
     path: `/data/media/movies/${t.title} (${t.year})`,
@@ -78,8 +92,11 @@ function movieRecord(t, status, now) {
   };
 }
 
+const seasonRows = (t, status) => SEASONS[t.tmdbId] ?? [[status === 5 ? 8 : 0, 8, 8, true]];
+const sum = (rows, of) => rows.reduce((n, r) => n + of(r), 0);
+
 function seriesRecord(t, status, now) {
-  const rows = SEASONS[t.tmdbId] ?? [[status === 5 ? 8 : 0, 8, 8, true]];
+  const rows = seasonRows(t, status);
   const seasons = rows.map(([have, aired, total, monitored], i) => ({
     seasonNumber: i + 1,
     monitored,
@@ -91,8 +108,63 @@ function seriesRecord(t, status, now) {
     monitored: true,
     qualityProfileId: 2,
     path: `/data/media/tv/${t.title}`,
-    statistics: { sizeOnDisk: seasons.reduce((n, s) => n + s.statistics.sizeOnDisk, 0) },
+    // As Sonarr counts: the aired episodes of the seasons it follows, and those already here.
+    statistics: {
+      sizeOnDisk: sum(seasons, (s) => s.statistics.sizeOnDisk),
+      episodeFileCount: sum(rows, ([have]) => have),
+      episodeCount: sum(rows, ([have, aired, , monitored]) => (monitored ? aired : have)),
+      totalEpisodeCount: sum(rows, ([, , total]) => total),
+    },
     seasons,
+  };
+}
+
+/** The title as the *arrs sort it: without its article. */
+const sortTitleOf = (title) => title.toLowerCase().replace(/^(the|a|an) /, "");
+
+/** What the whole lists add to a record. */
+function listed(t, now) {
+  const recent = RECENTLY_ADDED.find((r) => r.tmdbId === t.tmdbId);
+  return {
+    sortTitle: sortTitleOf(t.title),
+    ...(ORIGINAL_TITLES[t.tmdbId] ? { originalTitle: ORIGINAL_TITLES[t.tmdbId] } : {}),
+    added: iso(now - (recent?.ageDays ?? 20 + (t.tmdbId % 100) * 9) * DAY),
+  };
+}
+
+function listedMovie(t, status, now) {
+  const { movieFile, ...record } = movieRecord(t, status, now);
+  // The list counts a movie as here once Overseerr does: the Requests page reads "ready" from it.
+  const here = status === 5;
+  return {
+    ...record,
+    ...listed(t, now),
+    isAvailable: true,
+    hasFile: here,
+    sizeOnDisk: here ? record.sizeOnDisk : 0,
+    ...(here
+      ? {
+          movieFile: {
+            ...movieFile,
+            dateAdded: iso(now - 2 * DAY),
+            qualityCutoffNotMet: t.tmdbId === LEFT_AS_IS,
+            quality: { quality: { ...movieFile.quality.quality, source: "bluray" } },
+            mediaInfo: { ...movieFile.mediaInfo, videoCodec: "h265" },
+          },
+        }
+      : {}),
+  };
+}
+
+function listedSeries(t, status, now) {
+  const record = seriesRecord(t, status, now);
+  const days = AIRS[t.tmdbId] ?? -30;
+  const airs = { [days < 0 ? "previousAiring" : "nextAiring"]: iso(now + days * DAY) };
+  return {
+    ...record,
+    ...listed(t, now),
+    ...airs,
+    seasons: record.seasons.map((s) => ({ ...s, statistics: { ...s.statistics, ...airs } })),
   };
 }
 
@@ -135,10 +207,14 @@ function history(t, series, status, now) {
 export function createLibrary(statusOf) {
   const held = (t, type) => t && t.type === type && statusOf(t.tmdbId) >= 3;
 
+  /** Every catalogue title of this type that is in the library. */
+  const all = (type, record, now) => CATALOG.filter((t) => held(t, type)).map((t) => record(t, statusOf(t.tmdbId), now));
+
   return {
-    /** The reads of one title; undefined for any other request. */
+    /** The reads of one title and the whole lists; undefined for any other request. */
     arr(svc, path, q, now) {
       if (svc === "radarr") {
+        if (path === "api/v3/movie" && !q.has("tmdbId")) return all("movie", listedMovie, now);
         if (path === "api/v3/movie" && q.has("tmdbId")) {
           const t = titleById(q.get("tmdbId"));
           return held(t, "movie") ? [movieRecord(t, statusOf(t.tmdbId), now)] : [];
@@ -152,6 +228,11 @@ export function createLibrary(statusOf) {
           return t ? history(t, false, statusOf(t.tmdbId), now) : [];
         }
         return undefined;
+      }
+      if (path === "api/v3/series" && !q.has("tvdbId")) return all("tv", listedSeries, now);
+      if (path === "api/v3/wanted/cutoff") {
+        const records = BELOW_CUTOFF.map((id) => ({ id: id * 10_000 + 101, seriesId: id }));
+        return { page: 1, pageSize: Number(q.get("pageSize")) || 10, totalRecords: records.length, records };
       }
       if (path === "api/v3/series" && q.has("tvdbId")) {
         const t = titleByTvdbId(q.get("tvdbId"));

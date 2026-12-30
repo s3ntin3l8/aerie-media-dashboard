@@ -1,6 +1,6 @@
 "use server";
 // ============================================================
-// AERIE — monitoring and searches from a title's page
+// AERIE — monitoring, searches, adding and removing from a title's page
 // Needs `library` write. The browser names a title by its TMDB or
 // TVDB id, a season and episode numbers; the records are read fresh.
 // ============================================================
@@ -12,6 +12,10 @@ import { arrSend } from "@/lib/integrations/clients/arr";
 import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
+import { addToArr, parseAdd } from "@/lib/media/addTitle";
+import type { AddRequest } from "@/lib/media/addTypes";
+import { bulkChange } from "@/lib/media/bulk";
+import type { BulkRequest, BulkResult } from "@/lib/media/bulkTypes";
 import {
   arrFor,
   bustMonitoring,
@@ -27,6 +31,10 @@ import {
   type TitleRecord,
 } from "@/lib/media/monitoring";
 import type { ChangeResult, MonitorTarget, SearchStarted } from "@/lib/media/monitorTypes";
+import { grabRelease as grab } from "@/lib/media/releases";
+import { parseRemoval, removeFromArr } from "@/lib/media/removeTitle";
+import type { RemoveRequest, RemoveResult } from "@/lib/media/removeTypes";
+import type { GrabInput, GrabResult } from "@/lib/media/releaseTypes";
 import type { AppUser } from "@/lib/types";
 
 const REFUSED = { ok: false as const, message: "You may not change the library." };
@@ -127,4 +135,44 @@ export async function startSearch(target: MonitorTarget): Promise<SearchStarted>
   } catch (e) {
     return failure(user, e, "The search couldn't be started.");
   }
+}
+
+/** Add a title that isn't there to Radarr or Sonarr. */
+export async function addTitle(request: AddRequest): Promise<ChangeResult> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseAdd(request);
+  if (!parsed) return INVALID;
+  try {
+    await addToArr(parsed);
+    return { ok: true };
+  } catch (e) {
+    return failure(user, e, "That couldn't be added.");
+  }
+}
+
+/** Grab one release of a search (see /api/media/releases). */
+export async function grabRelease(input: GrabInput): Promise<GrabResult> {
+  const user = await librarian();
+  return user ? grab(user, input) : REFUSED;
+}
+
+/** Remove a title from Radarr or Sonarr; its files only when asked for. */
+export async function removeTitle(request: RemoveRequest): Promise<RemoveResult> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseRemoval(request);
+  if (!parsed) return INVALID;
+  try {
+    const warning = await removeFromArr(parsed);
+    return { ok: true, ...(warning ? { warning } : {}) };
+  } catch (e) {
+    return failure(user, e, "That couldn't be removed.");
+  }
+}
+
+/** Change several titles of the library at once. */
+export async function bulkUpdate(request: BulkRequest): Promise<BulkResult> {
+  const user = await librarian();
+  return user ? bulkChange(user, request) : REFUSED;
 }

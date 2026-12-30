@@ -3,6 +3,7 @@
 import React from "react";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Cover } from "@/components/views/discover/Cover";
+import { ChooseRelease, NoSeasonNote, ReleaseStatus } from "@/components/views/requests/ReportRelease";
 import { Answers, Complaint, Reporter, whereText } from "@/components/views/requests/ReportParts";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
 import { factsText, type InboxReport } from "@/lib/issues/types";
@@ -14,9 +15,11 @@ interface Props {
   actions: ReportActions;
   onAnswer: (r: InboxReport) => void;
   onOpen?: (r: InboxReport) => void;
+  /** Missing without both `approvals` write and `library` write. */
+  choose?: (r: InboxReport) => void;
 }
 
-export function ReportRow({ report: r, write, actions, onAnswer, onOpen }: Props) {
+export function ReportRow({ report: r, write, actions, onAnswer, onOpen, choose }: Props) {
   const busy = actions.busy === r.id;
   const where = whereText(r);
   return (
@@ -36,10 +39,13 @@ export function ReportRow({ report: r, write, actions, onAnswer, onOpen }: Props
         <Reporter report={r} />
         <Complaint report={r} />
         {r.facts && <p className="inbox-file">{factsText(r.facts)}</p>}
+        <ReleaseStatus report={r} choose={choose} write={write} actions={actions} />
+        <NoSeasonNote report={r} choose={choose} />
         {!onOpen && <Answers report={r} />}
       </div>
       {write && (
         <div className="inbox-actions">
+          <ChooseRelease report={r} choose={choose} />
           <button type="button" className="btn btn-primary" aria-label={`Answer about ${r.title}`} disabled={busy} onClick={() => (onOpen ?? onAnswer)(r)}>
             Answer
           </button>

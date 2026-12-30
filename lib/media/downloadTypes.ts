@@ -57,6 +57,8 @@ export interface DownloadItem {
   problem?: string;
   /** Stalled or failed: looking for another release can help. */
   retryable?: boolean;
+  /** Finished, and Radarr or Sonarr waits for someone to say what the files are. */
+  importable?: boolean;
 }
 
 /** Whether a service's queue could be read. `error` is a short reason, never a URL. */

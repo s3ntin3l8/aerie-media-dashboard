@@ -25,6 +25,10 @@ export interface TitleFile {
   subtitles: string[];
   /** Release or file name (movies only). Only with `library` write. */
   release?: string;
+  /** The file's size (movies and episodes). Only with `library` write. */
+  sizeBytes?: number;
+  /** Its custom-format score (movies and episodes). Only with `library` write. */
+  score?: number;
 }
 
 export interface TitleSeason {

@@ -30,6 +30,7 @@ import {
 } from "@/lib/integrations/clients/overseerr-issues";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { PENDING_MS, marks, stateKey, type AnswerMark, type StateMark } from "@/lib/issues/marks";
+import { linkKey } from "@/lib/issues/replaceLink";
 import { notify, type Notification } from "@/lib/notifications/send";
 
 const LISTED = 100;
@@ -57,6 +58,7 @@ type State = ReturnType<typeof marks>;
 /** For a report Overseerr no longer has: what was remembered, and who answered it. */
 async function forget(state: State, id: number): Promise<void> {
   await state.delete(`r:${id}`);
+  await state.delete(linkKey(id));
   for (const mark of (await state.entries(`a:${id}:`)).keys()) await state.delete(mark);
 }
 
@@ -224,6 +226,8 @@ export async function reportNews(signal: AbortSignal): Promise<void> {
       // An answer whose closing is still on its way: told together, next run.
       const halfway = closing?.to === "resolved" && detail.status === ISSUE_OPEN && now - closing.at < PENDING_MS;
       if (halfway && memo && highest > (memo.top ?? 0)) continue;
+      // Closed, here or in Overseerr: its download no longer matters.
+      if (detail.status === ISSUE_RESOLVED) await state.delete(linkKey(detail.id));
       const messages = since === undefined ? [] : await messagesOf({ detail, memo, next, since, now, sent, closing, modifiedById: issue.modifiedById }, people);
       if (messages.length > 0) await state.once(key, next, () => sendAll(messages));
       else await state.set(key, next);

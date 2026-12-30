@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
-import { render, screen, fireEvent, act, within, renderHook } from "@testing-library/react";
+import { render, screen, fireEvent, act, within, renderHook, waitFor } from "@testing-library/react";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { InboxReport, InboxReports } from "@/lib/issues/types";
@@ -12,6 +12,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ level
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => viewer.data, useRefresh: () => refresh }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest: vi.fn(), deleteRequest: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-answer-actions", () => actions);
+vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("@/components/downloads/useStuckCount", () => ({ useStuckCount: () => 0 }));
 vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => [] }));
@@ -156,7 +157,8 @@ describe("the reports in the inbox", () => {
     window.history.replaceState(null, "", "/requests?report=8");
     await open();
     expect(asked).toContain("/api/issues/inbox?report=8");
-    expect(into).toHaveBeenCalledTimes(1);
+    // The effect runs after the list is on the screen.
+    await waitFor(() => expect(into).toHaveBeenCalledTimes(1));
     expect((into.mock.contexts[0] as HTMLElement).dataset.report).toBe("8");
   });
 

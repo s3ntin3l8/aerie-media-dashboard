@@ -5,7 +5,8 @@
 import { partialText } from "@/lib/discoverView";
 import type { DiscoverItem, DiscoverState } from "@/lib/types";
 
-const plain = (text: string) =>
+/** Lower case, without accents or punctuation: what a search compares. */
+export const plain = (text: string) =>
   text.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 /** Exact matches of the title first, then titles starting with the query; else the order given. */

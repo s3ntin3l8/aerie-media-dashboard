@@ -1,3 +1,5 @@
+import type { TitleFile } from "@/lib/media/titleTypes";
+
 // One season's episodes as the browser gets them (client-safe). Record ids stay on the server.
 export interface TitleEpisode {
   season: number;
@@ -8,6 +10,8 @@ export interface TitleEpisode {
   hasFile: boolean;
   /** Only with `library` write. */
   monitored?: boolean;
+  /** The file that is here. Only with `library` write. */
+  file?: TitleFile;
 }
 
 export interface SeasonEpisodes {

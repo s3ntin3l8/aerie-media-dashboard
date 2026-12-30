@@ -8,8 +8,10 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { libraryHref } from "@/components/library/memory";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { ReleaseProvider } from "@/components/title/ReleaseProvider";
 import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
 import { ExtraSections } from "@/components/title/slots";
@@ -17,6 +19,7 @@ import { TitleActions } from "@/components/title/TitleActions";
 import { TitleContext } from "@/components/title/TitleContext";
 import { TitleHeader } from "@/components/title/TitleHeader";
 import { TitleInfo } from "@/components/title/TitleInfo";
+import { TitleMenu } from "@/components/title/RemoveTitle";
 import { useTitle } from "@/components/title/useTitle";
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -38,7 +41,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   if (!title) {
     return (
       <div className="title-page title-page--empty">
-        <Link href="/" className="title-back">
+        <Link href={libraryHref()} className="title-back" scroll={false}>
           <Icon name="chevron_left" size={20} /> Back
         </Link>
         {status === "loading" ? (
@@ -61,22 +64,25 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   return (
     <TitleContext.Provider value={data}>
       <SearchProvider key={`${kind}:${id}`} refresh={data.refresh}>
-        <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
-          <TitleHeader title={title}>
-            <TitleActions title={title} part={phone ? "rest" : undefined} />
-          </TitleHeader>
-          <div className="title-body">
-            {note && (
-              <p className="title-note" role="status">
-                <Icon name="info" size={18} /> {note}
-              </p>
-            )}
-            {kind === "series" && <Seasons title={title} manages={manages} />}
-            {manages && <TitleInfo title={title} />}
-            <ExtraSections title={title} />
+        <ReleaseProvider refresh={data.refresh}>
+          <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
+            <TitleMenu key={`${kind}:${id}`} title={title} />
+            <TitleHeader title={title}>
+              <TitleActions title={title} part={phone ? "rest" : undefined} />
+            </TitleHeader>
+            <div className="title-body">
+              {note && (
+                <p className="title-note" role="status">
+                  <Icon name="info" size={18} /> {note}
+                </p>
+              )}
+              {kind === "series" && <Seasons title={title} manages={manages} />}
+              {manages && <TitleInfo title={title} />}
+              <ExtraSections title={title} />
+            </div>
+            {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
           </div>
-          {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
-        </div>
+        </ReleaseProvider>
       </SearchProvider>
     </TitleContext.Provider>
   );

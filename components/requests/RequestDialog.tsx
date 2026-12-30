@@ -11,6 +11,7 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
 import { askLabel, BLOCKED_TEXT, overLimit, preselect, seasonName, usedText, type RequestOptions, type SeasonOption } from "@/lib/requests/dialog";
+import { reloadIfStale } from "@/lib/reloadIfStale";
 import { editRequest, getQualityProfiles, getRequestOptions, submitRequest, type SubmitResult } from "@/app/(portal)/requests/actions";
 import type { MediaKind, MediaRequest, QualityProfile } from "@/lib/types";
 
@@ -29,10 +30,6 @@ export const changeTarget = (r: Pick<MediaRequest, "id" | "kind" | "title" | "ye
 
 /** More than this and the rest sit behind "Show more". */
 const SHOWN = 4;
-
-function reloadIfStale(e: unknown) {
-  if (String(e).includes("Failed to find Server Action")) window.location.reload();
-}
 
 export function RequestDialog({ target, onClose, onSent }: {
   target: RequestTarget;

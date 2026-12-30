@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { libraryHref } from "@/components/library/memory";
 import { duration, seasonCount, timeLeft, titleState } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
 
@@ -53,7 +54,7 @@ export function TitleHeader({ title, children }: { title: TitleDetail; children?
         </>
       )}
       <div className="title-hero-body">
-        <Link href="/" className="title-back">
+        <Link href={libraryHref()} className="title-back" scroll={false}>
           <Icon name="chevron_left" size={20} /> Back
         </Link>
         <h1>{title.title ?? "This title"}</h1>

@@ -88,7 +88,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
       <div id={panel} hidden={!open}>
         {open && (
           <>
-            <SeasonSlot title={title} season={season} />
+            <SeasonSlot title={title} season={season} episodes={answer?.episodes} />
             {!answer ? (
               <p className="title-note" role="status">Loading episodes…</p>
             ) : !answer.ok ? (

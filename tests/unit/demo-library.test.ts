@@ -18,9 +18,10 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { getMovieTitle, getSeriesTitle } from "@/lib/media/title";
 import { getSeasonEpisodes } from "@/lib/media/episodes";
+import { getLibrary, parseLibraryQuery } from "@/lib/media/library";
 import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
-import { tvdbIdOf } from "../../scripts/demo/catalog.mjs";
+import { CATALOG, REQUESTS, tvdbIdOf } from "../../scripts/demo/catalog.mjs";
 
 const now = Date.parse("2026-10-26T12:00:00Z");
 let upstream: { url: string; close: () => Promise<void> };
@@ -80,5 +81,27 @@ describe("demo title records", () => {
     expect(found.map((s) => s.tvdbId)).toEqual([tvdbIdOf(9201), tvdbIdOf(9208)]);
     const [named] = await withSeriesIds([{ title: "Harbour Lights", kind: "series" as const, tvdbId: undefined as number | undefined }], namedSeries);
     expect(named.tvdbId).toBe(tvdbIdOf(9201));
+  });
+});
+
+describe("demo library lists", () => {
+  const read = (query = "") => getLibrary(parseLibraryQuery(new URLSearchParams(query))!, { role: "admin", groups: [] }, true);
+
+  it("hold every catalogue title that is in the library, with local posters", async () => {
+    const { items, sources } = await read("pageSize=100");
+    expect(sources.map((s) => s.ok)).toEqual([true, true]);
+    // Not asked for, declined or still waiting: not in Radarr or Sonarr.
+    const away = [9103, ...REQUESTS.filter((r) => r.mediaStatus < 3).map((r) => r.tmdbId)];
+    expect(items).toHaveLength(CATALOG.filter((t) => !away.includes(t.tmdbId)).length);
+    expect(items.every((i) => i.poster?.startsWith("/api/artwork?") && i.added && i.qualityProfile && (i.tmdbId || i.tvdbId))).toBe(true);
+  });
+
+  it("have titles in every state and filter", async () => {
+    const { items, counts } = await read("pageSize=100");
+    expect(new Set(items.map((i) => i.state))).toEqual(new Set(["complete", "partial", "missing", "unreleased"]));
+    expect(counts.movie).toMatchObject({ cutoff: 1, unmonitored: 1 });
+    expect(counts.series.cutoff).toBe(1);
+    expect(items.find((i) => i.title === "Harbour Lights")).toMatchObject({ state: "partial", resolution: "2160p" });
+    expect((await read("q=quai+eloigne")).items.map((i) => i.title)).toEqual(["The Far Quay"]);
   });
 });

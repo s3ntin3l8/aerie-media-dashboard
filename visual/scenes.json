@@ -85,6 +85,18 @@
       ]
     },
     {
+      "name": "downloads-import",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Choose the episode\"]" },
+        { "waitFor": "role=dialog[name=\"Choose the episode\"]" },
+        { "click": "role=button[name=\"Change: Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO.mkv\"]" },
+        { "waitFor": "role=checkbox[name=/A Quiet Signal/]" }
+      ]
+    },
+    {
       "name": "streams",
       "path": "/streams",
       "tags": ["presentation", "check", "audit"],
@@ -101,6 +113,42 @@
       "path": "/requests?view=yours",
       "tags": ["presentation", "check", "audit"],
       "settle": "text=Brightwater Station"
+    },
+    {
+      "name": "library",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
+    },
+    {
+      "name": "library-select",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "viewports": ["desktop"],
+      "settle": "text=Lantern Street",
+      "steps": [
+        { "waitFor": "css=.aerie-lib-state--way" },
+        { "click": "role=button[name=\"Select\"]" },
+        { "click": "role=checkbox[name=/^Lantern Street/]" },
+        { "click": "role=checkbox[name=/^Harbour Lights/]" }
+      ]
+    },
+    {
+      "name": "library-select-phone",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "viewports": ["phone"],
+      "settle": "text=Lantern Street",
+      "steps": [
+        { "waitFor": "css=.aerie-lib-state--way" },
+        { "click": "role=heading[name=\"Library\"]" },
+        { "press": "Tab" },
+        { "press": "Tab" },
+        { "press": "Enter" },
+        { "click": "role=checkbox[name=/^Lantern Street/]" },
+        { "click": "role=checkbox[name=/^Harbour Lights/]" }
+      ]
     },
     {
       "name": "title-movie",
@@ -120,6 +168,39 @@
         { "click": "text=Season 3" },
         { "waitFor": "text=The Tide Table" },
         { "hover": "role=button[name=\"Get subtitles in German for episode 2\"]" }
+      ]
+    },
+    {
+      "name": "title-remove",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Night Tram to Veldt\"]" },
+        { "click": "role=button[name=\"Remove from library\"]" },
+        { "waitFor": "text=Also delete the files" }
+      ]
+    },
+    {
+      "name": "title-remove-files",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Night Tram to Veldt\"]" },
+        { "click": "role=button[name=\"Remove from library\"]" },
+        { "click": "role=switch[name=\"Also delete the files\"]" },
+        { "waitFor": "text=files will be deleted" }
+      ]
+    },
+    {
+      "name": "release-picker",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=/Choose a release$/]" },
+        { "waitFor": "role=dialog >> text=From 3 indexers" }
       ]
     },
     {

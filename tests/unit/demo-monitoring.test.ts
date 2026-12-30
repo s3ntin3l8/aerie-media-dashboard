@@ -40,3 +40,14 @@ describe("demo monitoring", () => {
     expect((await fetch(`${up.url}/sonarr/api/v3/command/${id}`)).status).toBe(404);
   });
 });
+
+describe("demo changes of several titles", () => {
+  it("keeps the quality profile the editor calls send", async () => {
+    await send("radarr", "PUT", "movie/editor", { movieIds: [9101, 9104], qualityProfileId: 1 });
+    expect((await get("radarr", "movie?tmdbId=9104"))[0].qualityProfileId).toBe(1);
+    const movies = await get("radarr", "movie");
+    expect(movies.find((m: { id: number }) => m.id === 9101).qualityProfileId).toBe(1);
+    await send("sonarr", "PUT", "series/editor", { seriesIds: [9201], qualityProfileId: 1 });
+    expect((await series()).qualityProfileId).toBe(1);
+  });
+});

@@ -142,7 +142,7 @@ describe("season episodes", () => {
         { season: 2, episode: 2, title: undefined, airDate: "2026-01-01T00:00:00Z", hasFile: false, monitored: false },
       ],
     });
-    expect(up.arr.mock.calls[1][1]).toBe("/api/v3/episode?seriesId=5&seasonNumber=2");
+    expect(up.arr.mock.calls[1][1]).toBe("/api/v3/episode?seriesId=5&seasonNumber=2&includeEpisodeFile=true");
   });
 
   it("is empty for a series that isn't in the library, and not ok when Sonarr can't say", async () => {
@@ -202,4 +202,20 @@ it("takes a Jellyfin movie's TMDB id, and none for an episode", async () => {
   expect(jellyfinRecentItem({ ...item, Type: "Movie" }).tmdbId).toBe(9104);
   expect(jellyfinRecentItem({ ...item, Type: "Episode" }).tmdbId).toBeUndefined();
   expect(jellyfinRecentItem({ ...item, Type: "Movie", ProviderIds: undefined }).tmdbId).toBeUndefined();
+});
+
+describe("season episodes' files", () => {
+  const file = { size: 7, customFormatScore: 40, quality: { quality: { name: "WEBDL-1080p", resolution: 1080 } } };
+  beforeEach(() => {
+    up.arr.mockReset().mockImplementation(async (_s: string, path: string) => (path.startsWith("/api/v3/series") ? [{ id: 5 }] : [episode(1, { episodeFile: file })]));
+  });
+
+  it("come with quality, size and score for `library` write only", async () => {
+    const [managed] = (await getSeasonEpisodes(11, 2, true)).episodes;
+    expect(managed.file).toMatchObject({ quality: "WEBDL-1080p", sizeBytes: 7, score: 40 });
+    expect(up.arr.mock.calls[1][1]).toContain("includeEpisodeFile=true");
+    const [read] = (await getSeasonEpisodes(11, 2, false)).episodes;
+    expect(read.file).toBeUndefined();
+    expect(up.arr.mock.calls[3][1]).not.toContain("includeEpisodeFile");
+  });
 });

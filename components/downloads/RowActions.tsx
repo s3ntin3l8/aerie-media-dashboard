@@ -5,6 +5,7 @@ import React from "react";
 import { RowMenu, type MenuEntry } from "@/components/downloads/RowMenu";
 import { Icon } from "@/components/primitives";
 import type { DownloadActions } from "@/components/downloads/useDownloadActions";
+import { isMovie } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 
 const nameOf = (item: DownloadItem) => (item.subtitle ? `${item.title} ${item.subtitle}` : item.title);
@@ -20,6 +21,11 @@ export function stuckSlots(item: DownloadItem, actions: DownloadActions) {
   return {
     actions: (
       <>
+        {item.importable && (
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={() => actions.setImporting(item)}>
+            {isMovie(item.serviceId) ? "Choose the movie" : "Choose the episode"}
+          </button>
+        )}
         {item.retryable && (
           <button type="button" className="btn btn-primary" disabled={busy} onClick={() => actions.remove(item, "block-and-search", true)}>
             Try another release

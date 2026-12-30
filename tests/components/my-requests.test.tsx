@@ -15,6 +15,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
   useRefresh: () => refresh,
 }));
+vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => actions);
 vi.mock("@/app/(portal)/requests/report-actions", () => ({ getReportOptions: vi.fn(async () => ({ status: "no-account" })), reportProblem: vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));

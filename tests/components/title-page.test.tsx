@@ -89,7 +89,7 @@ describe("TitlePage for a friend", () => {
     expect(screen.getByText("Movie, 2025, 1 h 58 min")).toBeInTheDocument();
     expect(screen.getByText("Ready to watch in 4K")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Watch on Plex/ })).toHaveAttribute("href", "https://app.plex.tv/x");
-    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/library");
     expect(screen.queryByRole("button", { name: /Radarr|Request/ })).toBeNull();
     for (const name of ["File", "What happened", "Details", "Seasons"]) expect(screen.queryByRole("heading", { name })).toBeNull();
     expect(container.querySelector("img.title-hero-image")).toHaveAttribute("src", movie().background);
@@ -244,9 +244,9 @@ describe("TitlePage layouts", () => {
 
   it.each<[string, Partial<SectionLevels>, Partial<TitleDetail>, string[], string[]]>([
     ["Watch for a friend", { library: "read" }, {}, ["Watch on Plex"], ["Something’s wrong"]],
-    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Search automatically", "Something’s wrong", "Open in Radarr"]],
+    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Choose a release", "Search automatically", "Something’s wrong", "Open in Radarr"]],
     ["Request", { library: "read" }, { library: null, request: null, links: {} }, ["Request"], []],
-    ["the search where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Search automatically"], ["Open in Radarr"]],
+    ["the release choice where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Choose a release"], ["Search automatically", "Open in Radarr"]],
     ["nothing at all", { library: "read" }, { library: { ...movie().library!, state: "missing", file: null } }, [], []],
   ])("keeps only the main action at the bottom on a phone: %s", async (_name, levels, over, bottom, page) => {
     viewer.phone = true;

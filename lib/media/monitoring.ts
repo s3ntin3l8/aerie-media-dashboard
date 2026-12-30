@@ -9,6 +9,7 @@ import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { bustCache } from "@/lib/integrations/clients/cache";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { clearDownloads } from "@/lib/media/downloads";
+import { bustLibrary } from "@/lib/media/libraryCache";
 import { bustTitle } from "@/lib/media/title";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 
@@ -138,6 +139,7 @@ export function bustMonitoring(target: MonitorTarget, recordId?: number): void {
     if (recordId) bustCache(`sonarr:seriesmeta:${recordId}`);
   }
   bustCache(`calendar:${arrFor(target)}`);
+  bustLibrary(arrFor(target));
   clearDownloads();
 }
 
