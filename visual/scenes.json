@@ -152,6 +152,12 @@
       ]
     },
     {
+      "name": "optimize",
+      "path": "/library/space",
+      "tags": ["check", "audit"],
+      "settle": "text=You choose every replacement"
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],

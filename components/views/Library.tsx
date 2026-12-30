@@ -6,6 +6,7 @@
 // the order are in the address.
 // ============================================================
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import Link from "next/link";
 import { useSearchParams } from "next/navigation";
 import { useDownloads } from "@/components/downloads/useDownloads";
 import { LibraryGrid, LoadMore } from "@/components/library/LibraryGrid";
@@ -18,6 +19,7 @@ import { downloadsByTitle } from "@/components/library/text";
 import { useLibrary } from "@/components/library/useLibrary";
 import { useSelection } from "@/components/library/useSelection";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { Icon } from "@/components/primitives";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
@@ -101,6 +103,11 @@ export function Library() {
       {selection.on ? "Done" : "Select"}
     </button>
   );
+  const space = write && (
+    <Link href="/library/space" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-spacelink" : "btn btn-secondary aerie-lib-selectbtn"} aria-label={phone ? "Free up space" : undefined}>
+      {phone ? <span aria-hidden="true"><Icon name="compress" size={20} /></span> : "Free up space"}
+    </Link>
+  );
   const sort = <LibrarySortControl sort={state.sort} write={write} phone={phone} onSort={(s) => go({ sort: s })} />;
 
   return (
@@ -109,12 +116,14 @@ export function Library() {
         <h1>Library</h1>
         {phone && sort}
         {phone && select}
+        {phone && space}
         {searchField}
       </header>
       <div className="aerie-lib-bar">
         <LibraryChips view={state.view} counts={counts} write={write} onView={(view) => go({ view })} />
         {!phone && (
           <div className="aerie-lib-tools">
+            {space}
             {select}
             {sort}
           </div>
