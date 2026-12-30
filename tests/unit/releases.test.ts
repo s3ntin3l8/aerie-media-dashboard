@@ -22,7 +22,7 @@ import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
-import { KEEP_MS, MAX_RELEASES, MAX_SEARCHES, WAIT_MS } from "@/lib/media/releases";
+import { KEEP_MS, MAX_RELEASES, MAX_SEARCHES, searchReleases, WAIT_MS } from "@/lib/media/releases";
 
 const signIn = (role: "admin" | "user", levels: Partial<SectionLevels>, id = "u1") =>
   vi.mocked(getSessionUser).mockResolvedValue({ id, name: "Bo", role, groups: [], levels: { ...NO_LEVELS, ...levels } } as never);
@@ -239,6 +239,27 @@ describe("GET /api/media/releases", () => {
     expect((await get(`searchId=${ids[0]}`)).code).toBe(404);
     expect((await get(`searchId=${ids[1]}`)).code).toBe(200);
     expect((await get(`searchId=${ids[MAX_SEARCHES]}`)).code).toBe(200);
+  });
+});
+
+describe("searchReleases", () => {
+  it.each([{}, { season: 2, episodes: [1, 2] }])("searches one season or one episode only, not %j", async (part) => {
+    const user = await getSessionUser();
+    expect(await searchReleases(user, { kind: "series", tvdbId: 900, ...part })).toMatchObject({ status: "failed" });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it("drops a finished search before one that is still running", async () => {
+    vi.useFakeTimers();
+    let finish!: () => void;
+    answer = (url) =>
+      url.searchParams.get("seriesId") ? new Promise<Response>((resolve) => (finish = () => resolve(Response.json(found)))) : undefined;
+    const slow = get("kind=series&id=900&season=2");
+    await vi.advanceTimersByTimeAsync(WAIT_MS + 100);
+    const { searchId } = (await slow).body;
+    for (let i = 0; i <= MAX_SEARCHES; i++) await search();
+    finish();
+    expect((await get(`searchId=${searchId}`)).body.status).toBe("done");
   });
 });
 

@@ -150,12 +150,14 @@ function ask(service: ArrId, query: string): Promise<Held[]> {
   return run;
 }
 
-const expired = (job: Job) => (job.held !== undefined || job.error !== undefined) && Date.now() - job.at > KEEP_MS;
+const ended = (job: Job) => job.held !== undefined || job.error !== undefined;
+const expired = (job: Job) => ended(job) && Date.now() - job.at > KEEP_MS;
 
-/** Drop what is too old, then the oldest until there is room for one more. */
+/** Drop what is too old, then until there is room for one more: the oldest finished search, else the oldest. */
 function makeRoom(): void {
   for (const [id, job] of jobs) if (expired(job)) jobs.delete(id);
-  for (const id of jobs.keys()) {
+  const oldest = [...jobs].sort(([, a], [, b]) => Number(!ended(a)) - Number(!ended(b)));
+  for (const [id] of oldest) {
     if (jobs.size < MAX_SEARCHES) break;
     jobs.delete(id);
   }
@@ -172,6 +174,9 @@ function jobOf(user: AppUser, searchId: string): Job | undefined {
  * while for the answer. Throws NotThere when the title is no longer what the browser showed.
  */
 export async function searchReleases(user: AppUser, target: MonitorTarget): Promise<ReleaseSearch> {
+  if (target.kind === "series" && (target.season === undefined || (target.episodes && target.episodes.length !== 1))) {
+    return { status: "failed", message: "Choose one season or one episode to search." };
+  }
   const service = arrFor(target);
   let query: string;
   try {
