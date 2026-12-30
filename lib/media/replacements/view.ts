@@ -48,7 +48,8 @@ async function posterOf(row: Row): Promise<string | undefined> {
 
 async function viewOf(row: Row, rows: Row[]): Promise<ReplacementView> {
   const newFacts = row.newFiles?.map((f) => f.facts);
-  const kept = row.keep && (row.state === "done" || row.state === "attention") && !superseded(row, rows);
+  // "Keep this version" is about a new file: without one, only the way back to upgrades is offered.
+  const kept = row.keep && (row.state === "done" || (row.state === "attention" && Boolean(row.newFiles))) && !superseded(row, rows);
   return {
     id: row.id,
     source: row.source,

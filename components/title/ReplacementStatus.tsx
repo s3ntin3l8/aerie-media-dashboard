@@ -61,7 +61,7 @@ export function ReplacementStatus({ title }: { title: TitleDetail }) {
         try {
           const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
           if (res.ok) {
-            const { items } = (await res.json()) as ReplacementList;
+            const { items = [] } = (await res.json()) as Partial<ReplacementList>;
             setRead({ url, items });
             again = items.some(running);
             // The file on the page changed with it.

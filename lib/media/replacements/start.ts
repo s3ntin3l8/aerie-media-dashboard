@@ -19,7 +19,7 @@ import type { ReplacementResult } from "@/lib/media/replacementTypes";
 import { filesFor, readNow, type FileNow, type TitleNow } from "@/lib/media/replacements/current";
 import { restoreFailed, settleFailed } from "@/lib/media/replacements/failed";
 import { monitoredOf, turnOff } from "@/lib/media/replacements/monitor";
-import { addRow, MAX_RUNNING, overlaps, runningRows, sameTitle, unrestoredRows, withRow, withStartLock } from "@/lib/media/replacements/store";
+import { addRow, MAX_RUNNING, runningRows, sameTitle, unrestoredRows, withRow, withStartLock } from "@/lib/media/replacements/store";
 import type { AppUser } from "@/lib/types";
 
 const INVALID: ReplacementResult = { ok: false, message: "That release can't replace a file." };

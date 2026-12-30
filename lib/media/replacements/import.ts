@@ -33,6 +33,12 @@ export const downloadSource = (row: Row, downloadId: string): FileSource => ({
 /** How the import is recorded: under the session, or for the person who started it. */
 export type Recorder = (op: Operation, fn: () => Promise<number>) => Promise<number>;
 
+/** An objection in words that may be shown: one that names a folder or an address is left out. */
+const objection = (text: string) =>
+  /[\\/][^\s\\/]+[\\/]|[a-z]:\\|\[url\]/i.test(safeErrorText(text))
+    ? "It wasn't imported. Look at it under Downloads."
+    : `It wasn't imported: ${safeErrorText(text)}`;
+
 const CHANGED = "The file here has changed since the start, so nothing was imported.";
 
 /** The files to import, or why none may be. */
@@ -57,7 +63,7 @@ export function judgeFiles(row: Row, candidates: ImportCandidate[], now: TitleNo
     // Left over from a partial import: nothing to do with it.
     if (match?.kind === "series" && match.season === row.season && match.episodes?.every((e) => done.has(e))) continue;
     const other = file.warnings.filter((w) => !NOT_BETTER.test(w));
-    if (other.length > 0) return { problem: `It wasn't imported: ${safeErrorText(other[0])}` };
+    if (other.length > 0) return { problem: objection(other[0]) };
     const same =
       row.kind === "movie"
         ? match?.kind === "movie" && match.tmdbId === row.externalId

@@ -55,6 +55,7 @@ async function downloading(row: Row, record: TitleRecord, signal: AbortSignal): 
   const queue = await arrQueueAll(row.serviceId);
   const history = await readHistory(row.serviceId, row.recordId);
   const now = await readNow(targetOf(row), row.recordId);
+  signal.throwIfAborted();
   const episodeIds = episodeIdsOf(row);
 
   const downloadId =
@@ -103,11 +104,12 @@ async function commandOver(row: Row): Promise<boolean> {
   }
 }
 
-async function importing(row: Row): Promise<void> {
+async function importing(row: Row, signal: AbortSignal): Promise<void> {
   // The command first: once it is over, the history read after it has what it did.
   const over = row.importCommandId ? await commandOver(row) : null;
   const history = await readHistory(row.serviceId, row.recordId);
   const now: TitleNow = await readNow(targetOf(row), row.recordId);
+  signal.throwIfAborted();
   if (allImported(row, history)) return settleImport(row, now);
   const since = Date.now() - (row.importSentAt?.getTime() ?? 0);
   if (over === false && since < LONG_IMPORT_MS) return;
@@ -129,7 +131,7 @@ async function look(row: Row, signal: AbortSignal): Promise<void> {
   if (record?.id !== row.recordId) {
     return needsAttention(row, "The title was removed from the library in the meantime.", { keep: false });
   }
-  await (row.state === "importing" ? importing(row) : downloading(row, record, signal));
+  await (row.state === "importing" ? importing(row, signal) : downloading(row, record, signal));
 }
 
 export async function followReplacements(signal: AbortSignal): Promise<void> {
