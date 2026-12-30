@@ -40,6 +40,8 @@ export interface LibraryEntry {
   /** The best resolution of its files, e.g. "2160p". A series has it once its files were read. */
   resolution?: string;
   state: LibraryEntryState;
+  /** A partly-here series: the episodes here, of those aired and followed. */
+  episodes?: { have: number; wanted: number };
   // The rest only with `library` write.
   sizeBytes?: number;
   monitored?: boolean;

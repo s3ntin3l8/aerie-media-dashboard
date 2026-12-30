@@ -115,6 +115,13 @@
       "settle": "text=Brightwater Station"
     },
     {
+      "name": "library",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
