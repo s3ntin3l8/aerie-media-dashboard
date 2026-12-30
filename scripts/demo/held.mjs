@@ -63,7 +63,7 @@ export function createHeld(library) {
 
     /** The calls that change what is there, and reads of one record; undefined for any other request. */
     async handle(req, svc, path, now, q) {
-      if (path === "api/v3/config/mediamanagement") return { recycleBin: svc === "radarr" ? "/data/recycle" : "" };
+      if (path === "api/v3/config/mediamanagement") return { recycleBin: svc === "radarr" ? "/data/recycle" : "", recycleBinCleanupDays: 7 };
       const list = listOf(svc);
       const one = new RegExp(`^api/v3/${list}/(\\d+)$`).exec(path);
       if (one && req.method === "DELETE") {

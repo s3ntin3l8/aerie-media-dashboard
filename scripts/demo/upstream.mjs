@@ -21,6 +21,7 @@ import { createMonitoring } from "./monitoring.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
 import { createReplace } from "./replace.mjs";
+import { withOptimizeFiles } from "./optimize.mjs";
 import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
@@ -570,7 +571,7 @@ function arrHistory(svc, now) {
 
 function arr(svc, parts, q, ctx, monitoring, held) {
   const path = parts.join("/");
-  const single = monitoring.read(svc, path, q, held.read(svc, path, q, library.arr(svc, path, q, ctx.now)));
+  const single = monitoring.read(svc, path, q, held.read(svc, path, q, withOptimizeFiles(svc, path, library.arr(svc, path, q, ctx.now))));
   if (single !== undefined) return single;
   return held.read(svc, path, q, arrLists(svc, path, q, ctx));
 }

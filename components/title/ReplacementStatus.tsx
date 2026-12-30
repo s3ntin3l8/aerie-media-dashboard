@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { ReplacementActions } from "@/components/replacements/ReplacementActions";
+import { STATE } from "@/components/replacements/stateWords";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
@@ -18,14 +19,6 @@ import "@/styles/replacements.css";
 const POLL_MS = 10_000;
 
 const running = (item: ReplacementView) => item.state === "downloading" || item.state === "importing";
-
-const STATE: Record<ReplacementView["state"], { text: string; icon: string }> = {
-  downloading: { text: "Downloading the new file", icon: "download" },
-  importing: { text: "Importing the new file", icon: "sync" },
-  done: { text: "Replaced", icon: "check_circle" },
-  failed: { text: "Not replaced", icon: "cancel" },
-  attention: { text: "Needs a look", icon: "warning" },
-};
 
 const OLD_FILE = {
   bin: "The old file is in the recycle bin.",
