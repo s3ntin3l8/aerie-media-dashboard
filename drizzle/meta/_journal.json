@@ -127,6 +127,13 @@
       "when": 1798540734542,
       "tag": "0017_devices_background_follows",
       "breakpoints": true
+    },
+    {
+      "idx": 18,
+      "version": "6",
+      "when": 1798661789419,
+      "tag": "0018_free_up_space",
+      "breakpoints": true
     }
   ]
 }
