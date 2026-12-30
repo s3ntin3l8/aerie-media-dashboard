@@ -95,7 +95,7 @@ async function read(subject: Subject): Promise<FileFacts> {
   const subtitles = beside === undefined ? (inside.length > 0 ? inside : undefined) : union([inside, beside ?? []]);
   const count = new Map<string | undefined, number>();
   for (const f of parsed) count.set(f.quality, (count.get(f.quality) ?? 0) + 1);
-  const agreed = (pick: (f: (typeof parsed)[number]) => string | undefined) => (parsed.every((f) => pick(f) === pick(parsed[0])) ? pick(parsed[0]) : undefined);
+  const agreed = (pick: (f: (typeof parsed)[number]) => string | undefined) => (known && parsed.every((f) => pick(f) === pick(parsed[0])) ? pick(parsed[0]) : undefined);
   return {
     title: found.title,
     files: known ? parsed.map((f) => ({ audio: f.audioLanguages, subtitles: f.subtitles })) : [],

@@ -1,7 +1,7 @@
 // ============================================================
 // AERIE — the history of a reported title (server-only)
-// Which grab the file here came from, and which grab is the new
-// one. Matched by download id through the import event: a release
+// The files a report is about, and which grab the file here came
+// from. Matched by download id through the import event: a release
 // name is never enough to block something.
 // ============================================================
 import "server-only";
