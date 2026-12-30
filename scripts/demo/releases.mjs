@@ -1,0 +1,81 @@
+/**
+ * The demo's manual release search and grab in Radarr and Sonarr. The results carry the address
+ * fields the real services send, so that the app has something it must not pass on.
+ */
+import { titleById } from "./catalog.mjs";
+
+const GiB = 1024 ** 3;
+
+// quality, GiB, indexer, protocol, age in hours, seeders, custom formats, score, rejections
+const ROWS = [
+  ["Bluray-2160p", 58.4, "Lantern Index", "torrent", 30, 412, ["HDR10", "TrueHD Atmos"], 1850, []],
+  ["WEBDL-2160p", 21.7, "Harbor NZB", "usenet", 55, undefined, ["Dolby Vision"], 1400, []],
+  ["Bluray-1080p", 12.9, "Lantern Index", "torrent", 310, 188, ["x265"], 620, []],
+  ["WEBDL-1080p", 6.2, "Harbor NZB", "usenet", 20, undefined, [], 0, []],
+  ["WEBDL-720p", 2.8, "Tidepool", "torrent", 900, 24, [], 0, ["Quality is not wanted in profile"]],
+  ["CAM", 1.4, "Tidepool", "torrent", 2100, 3, ["LQ"], -10000, ["Custom format score -10000 is below the minimum of 0", "Not enough seeders"]],
+];
+
+const SOURCE = { "Bluray-2160p": "2160p.BluRay", "WEBDL-2160p": "2160p.WEB-DL", "Bluray-1080p": "1080p.BluRay", "WEBDL-1080p": "1080p.WEB-DL", "WEBDL-720p": "720p.WEB-DL", CAM: "CAM" };
+
+const pad = (n) => String(n).padStart(2, "0");
+
+function releases(name) {
+  return ROWS.map(([quality, gib, indexer, protocol, ageHours, seeders, formats, score, rejections], i) => {
+    const hash = `${i}`.repeat(40);
+    const page = `https://indexer.invalid/${i}?apikey=demo-indexer-key`;
+    return {
+      guid: `${page}&guid=${encodeURIComponent(name)}-${i}`,
+      indexerId: i + 1,
+      indexer,
+      title: `${name}.${SOURCE[quality]}-AERIE`,
+      protocol,
+      ageMinutes: ageHours * 60,
+      size: Math.round(gib * GiB),
+      seeders,
+      quality: { quality: { name: quality } },
+      customFormats: formats.map((f) => ({ name: f })),
+      customFormatScore: score,
+      languages: [{ name: "English" }],
+      rejected: rejections.length > 0,
+      rejections,
+      infoHash: protocol === "torrent" ? hash : undefined,
+      magnetUrl: protocol === "torrent" ? `magnet:?xt=urn:btih:${hash}` : undefined,
+      downloadUrl: `${page}&download=1`,
+      infoUrl: page,
+      commentUrl: `${page}#comments`,
+    };
+  });
+}
+
+/** What was searched for, as it would appear in a release's name. */
+function nameOf(q) {
+  const episodeId = Number(q.get("episodeId"));
+  const title = titleById(q.get("movieId") ?? q.get("seriesId") ?? Math.floor(episodeId / 10_000));
+  if (!title) return null;
+  const dotted = title.title.replace(/[^A-Za-z0-9]+/g, ".");
+  if (episodeId) return `${dotted}.S${pad(Math.floor(episodeId / 100) % 100)}E${pad(episodeId % 100)}`;
+  return q.has("seasonNumber") ? `${dotted}.S${pad(Number(q.get("seasonNumber")))}` : `${dotted}.${title.year}`;
+}
+
+export function createReleases() {
+  const offered = new Set(); // "svc:guid"
+
+  return {
+    /** `{ body, status }` for a release call; undefined for any other request. */
+    async handle(req, svc, path, q) {
+      if (path !== "api/v3/release") return undefined;
+      if (req.method === "POST") {
+        let raw = "";
+        for await (const chunk of req) raw += chunk;
+        const { guid } = JSON.parse(raw || "{}");
+        if (offered.has(`${svc}:${guid}`)) return { status: 200, body: { guid } };
+        return { status: 404, body: { message: "Couldn't find requested release in cache, try searching again" } };
+      }
+      const name = nameOf(q);
+      const list = name ? releases(name) : [];
+      for (const r of list) offered.add(`${svc}:${r.guid}`);
+      return { status: 200, body: list };
+    },
+  };
+}
