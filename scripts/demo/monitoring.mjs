@@ -43,7 +43,7 @@ export function createMonitoring(library) {
         return data.map((m) => ({ ...m, monitored: laid(titles, `radarr:${m.id}`, m.monitored) }));
       }
       if (svc !== "sonarr" || !Array.isArray(data)) return data;
-      if (path === "api/v3/series" && q.has("tvdbId")) return data.map(series);
+      if (path === "api/v3/series") return data.map(series);
       if (path === "api/v3/episode" && q.has("seasonNumber")) return data.map((e) => episode(Number(q.get("seriesId")), e));
       return data;
     },
