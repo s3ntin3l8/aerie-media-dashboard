@@ -108,8 +108,7 @@ export async function surprise(user: AppUser, kind: SurpriseKind, skip: string[]
       return user.role === "admin" ? found : neutralArtwork(found);
     } catch (e) {
       failed = true;
-      // Tautulli takes its key in the address, which the error repeats.
-      console.warn(`[surprise] library not readable: ${(e instanceof Error ? e.message : String(e)).replace(/(apikey=)[^&\s]+/g, "$1…")}`);
+      console.warn(`[surprise] library not readable: ${e instanceof Error ? e.message : String(e)}`);
     }
   }
   return { status: failed ? "unavailable" : "none" };

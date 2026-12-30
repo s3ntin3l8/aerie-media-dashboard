@@ -247,6 +247,20 @@ describe("the first run", () => {
   });
 });
 
+describe("a call that fails", () => {
+  beforeEach(started);
+
+  it("is logged without the key in its address", async () => {
+    list = [show({ id: 9 })];
+    down.add("tautulli");
+    await run();
+    const logged = vi.mocked(console.warn).mock.calls.flat().join("\n");
+    expect(vi.mocked(fetch).mock.calls.some(([url]) => String(url).includes("tautulli.test/api/v2?apikey=key"))).toBe(true);
+    expect(logged).toContain("[tautulli] HTTP 502 for http://tautulli.test/api/v2");
+    expect(logged).not.toContain("apikey");
+  });
+});
+
 describe("a new request", () => {
   beforeEach(started);
 
