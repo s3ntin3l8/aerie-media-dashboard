@@ -17,7 +17,7 @@ const SOURCES: [RegExp, string][] = [
   [/\b(ts|telesync|hdts)\b/i, "Telesync"],
 ];
 
-const source = (text: string) => SOURCES.find(([re]) => re.test(text))?.[1];
+export const source = (text: string) => SOURCES.find(([re]) => re.test(text))?.[1];
 
 function resolution(text: string): string | undefined {
   if (/2160p|\b4k\b|\buhd\b/i.test(text)) return "4K";
