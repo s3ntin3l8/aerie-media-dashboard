@@ -8,6 +8,7 @@ import { overseerrFillDetails, overseerrRequests, overseerrUserQuota } from "@/l
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { expectedSize, freeSpace } from "@/lib/requests/sizes";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
+import { personKey } from "@/lib/media/spaceTypes";
 import { atLeast } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
 import type { AppUser, MediaRequest } from "@/lib/types";
@@ -50,6 +51,7 @@ async function waitingRequest(r: MediaRequest): Promise<WaitingRequest> {
     ...(r.tmdbId ? { tmdbId: r.tmdbId } : {}),
     seasons: r.seasons,
     requesterName: r.requesterName || "Someone",
+    askerKey: personKey(Number(r.user)),
     askedAt: r.createdAt,
     sizeBytes,
     freeBytes,

@@ -1,0 +1,66 @@
+/* ============================================================
+   AERIE — Free up space: the tab "By person"
+   ============================================================ */
+
+.people, .people-titles { list-style: none; margin: 0; padding: 0; }
+.people > li { border-bottom: 1px solid var(--outline-variant); }
+.people-note, .people-how { font-size: 14px; line-height: 1.6; color: var(--on-surface-variant); }
+.people-how { max-width: 70ch; }
+
+.people-row {
+  display: grid; grid-template-columns: 44px minmax(120px, 240px) minmax(0, 1fr) 90px minmax(150px, 190px) 24px;
+  align-items: center; gap: 16px; width: 100%; min-height: 80px; padding: 12px 0; border: none; background: none;
+  color: var(--on-surface); font: inherit; text-align: left; cursor: pointer;
+}
+.people-face { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 9999px; background: var(--surface-container-high); font-weight: 800; }
+.people-who { grid-column: 2; display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; }
+.people-who strong { font-family: var(--font-headline); font-weight: 800; font-size: 17px; }
+.people-who span { font-size: 13px; color: var(--on-surface-variant); }
+.people-bar { grid-column: 3; height: 10px; }
+.people-bar span { display: block; height: 100%; border-radius: 0 9999px 9999px 0; background: var(--primary); }
+.people-bar[data-muted] span { background: var(--on-surface-variant); }
+.people-size { grid-column: 4; font-family: var(--font-headline); font-weight: 800; font-size: 19px; text-align: right; white-space: nowrap; }
+.people-quiet { grid-column: 5; font-size: 13px; color: var(--on-surface-variant); text-align: right; text-wrap: balance; }
+.people-chevron { grid-column: 6; display: inline-flex; }
+
+.people-open { margin-bottom: 18px; padding: 10px 22px; border-radius: 20px; background: var(--surface-container); }
+.people-titles li { display: grid; grid-template-columns: 44px minmax(0, 1fr) minmax(0, 220px) 80px auto; align-items: center; gap: 16px; padding: 10px 0; }
+.people-titles .disc-cover { width: 44px; }
+.people-title h2 { margin: 0; font-size: 15px; color: var(--on-surface); overflow-wrap: anywhere; }
+.people-title p, .people-watched { font-size: 13px; color: var(--on-surface-variant); }
+.people-watched { grid-column: 3; }
+.people-titles strong { grid-column: 4; font-family: var(--font-headline); font-size: 16px; color: var(--on-surface); text-align: right; white-space: nowrap; }
+.people-titles .btn { grid-column: 5; min-height: 44px; }
+.people-more { min-height: 44px; border: none; background: none; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
+
+/* Tablets: the figures move under the bar. */
+@media (max-width: 1000px) {
+  .space:not([data-phone]) .people-row { grid-template-columns: 44px minmax(100px, 180px) minmax(0, 1fr) 90px 24px; row-gap: 2px; }
+  .space:not([data-phone]) .people-quiet { grid-column: 3 / 5; grid-row: 2; }
+  .space:not([data-phone]) .people-chevron { grid-column: 5; grid-row: 1; }
+  .space:not([data-phone]) .people-titles li { grid-template-columns: 44px minmax(0, 1fr) 80px; row-gap: 4px; }
+  .space:not([data-phone]) .people-watched { grid-column: 2; grid-row: 2; }
+  .space:not([data-phone]) .people-titles strong { grid-column: 3; grid-row: 1; }
+  .space:not([data-phone]) .people-titles .btn { grid-column: 2 / 4; justify-self: start; }
+}
+
+/* Phone: the bar below the name, and a person on a page of their own. */
+.space[data-phone] .people-row { grid-template-columns: 44px minmax(0, 1fr) auto 20px; row-gap: 6px; column-gap: 12px; }
+.space[data-phone] .people-row > :first-child { grid-row: 1 / 4; }
+.space[data-phone] .people-who { grid-column: 2; grid-row: 1; }
+.space[data-phone] .people-size { grid-column: 3; grid-row: 1; }
+.space[data-phone] .people-bar { grid-column: 2 / 4; grid-row: 2; }
+.space[data-phone] .people-quiet { grid-column: 2 / 4; grid-row: 3; text-align: left; }
+.space[data-phone] .people-chevron { grid-column: 4; grid-row: 1 / 4; }
+
+.space:has(.people-page) > .space-head, .space:has(.people-page) > .space-back { display: none; }
+.people-back { display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: none; background: none; color: var(--primary); font: inherit; font-size: 15px; font-weight: 700; cursor: pointer; }
+.people-page > header { display: flex; gap: 14px; align-items: center; margin: 6px 0 10px; }
+.people-page h1 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 26px; color: var(--on-surface); }
+.people-page header p { font-size: 13.5px; color: var(--on-surface-variant); }
+.space[data-phone] .people-titles li { grid-template-columns: 44px minmax(0, 1fr) auto; row-gap: 4px; border-bottom: 1px solid var(--outline-variant); }
+.space[data-phone] .people-titles li > :first-child { grid-row: 1 / 4; align-self: start; }
+.space[data-phone] .people-title { grid-column: 2; grid-row: 1; }
+.space[data-phone] .people-titles strong { grid-column: 3; grid-row: 1; }
+.space[data-phone] .people-watched { grid-column: 2 / 4; grid-row: 2; }
+.space[data-phone] .people-titles .btn { grid-column: 2 / 4; justify-self: start; }
