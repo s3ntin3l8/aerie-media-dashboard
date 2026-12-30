@@ -13,6 +13,9 @@ import { fetch as undiciFetch, Agent } from "undici";
 let insecureAgent: Agent | undefined;
 const getInsecureAgent = (): Agent => (insecureAgent ??= new Agent({ connect: { rejectUnauthorized: false } }));
 
+/** A key may sit in an address's query or before its host, and messages get logged: both are cut. */
+const withoutSecrets = (message: string) => message.replace(/\/\/[^/\s]*@/g, "//").replace(/\?(?=\S)[\s\S]*/, "");
+
 export class IntegrationError extends Error {
   constructor(
     public service: string,
@@ -21,7 +24,7 @@ export class IntegrationError extends Error {
     /** The upstream's own explanation of a non-2xx response, when it gave one. */
     public detail?: string,
   ) {
-    super(`[${service}] ${message}`);
+    super(`[${service}] ${withoutSecrets(message)}`);
     this.name = "IntegrationError";
   }
 }

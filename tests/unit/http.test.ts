@@ -10,6 +10,16 @@ describe("IntegrationError", () => {
     expect(err.name).toBe("IntegrationError");
   });
 
+  it.each([
+    ["HTTP 500 for http://svc:81/api/v2?apikey=s3cret&cmd=x", "HTTP 500 for http://svc:81/api/v2"],
+    ["Request cannot be constructed from a URL that includes credentials: http://bob:s3cret@svc/api", "Request cannot be constructed from a URL that includes credentials: http://svc/api"],
+    ["Failed to parse URL from svc/api?apikey=s3 cret", "Failed to parse URL from svc/api"],
+    ["HTTP 500 for PUT /library/optimize?async=1", "HTTP 500 for PUT /library/optimize"],
+    ["what now? nothing", "what now? nothing"],
+  ])("keeps a query and a password out of %s", (message, expected) => {
+    expect(new IntegrationError("svc", message).message).toBe(`[svc] ${expected}`);
+  });
+
   it("works without status", () => {
     const err = new IntegrationError("sonarr", "network error");
     expect(err.service).toBe("sonarr");
@@ -104,6 +114,16 @@ describe("fetchJson", () => {
     await expect(
       fetchJson("http://svc/api", { service: "svc" }),
     ).rejects.toThrow("HTTP 503");
+  });
+
+  it.each([
+    ["an HTTP error", () => Promise.resolve(new Response(null, { status: 500 }))],
+    ["a failed connection", (url: string) => Promise.reject(new TypeError(`Failed to parse URL from ${url}`))],
+  ])("leaves the key out of the error after %s", async (_name, answer) => {
+    globalThis.fetch = vi.fn().mockImplementation(answer);
+    const error = await fetchJson("http://svc/api?apikey=s3cret", { service: "svc" }).catch((e: Error) => e);
+    expect((error as Error).message).toContain("http://svc/api");
+    expect((error as Error).message).not.toContain("s3cret");
   });
 
   it("wraps network errors in IntegrationError", async () => {
