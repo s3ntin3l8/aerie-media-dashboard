@@ -479,6 +479,18 @@ describe("a season pack", () => {
     t.world.importFiles = files;
   };
 
+  it("turns the season on again when nothing was", async () => {
+    t.world.season = false;
+    t.world.episodes.forEach((e) => (e.monitored = false));
+    t.world.episodes.pop();
+    await start(SEASON);
+    await run();
+    [1, 2].forEach((e) => t.importEpisode(e));
+    await run();
+    await allowReplacementUpgrades((await row()).id);
+    expect(before()).toEqual({ season: true, episodes: [true, true] });
+  });
+
   it("turns a season without gaps off and puts exactly the same back", async () => {
     await started();
     expect(before()).toEqual({ season: false, episodes: [false, false] });
@@ -576,6 +588,14 @@ describe("a season that is still airing or has gaps", () => {
     }));
     t.world.importFiles = [t.packFile(1), t.packFile(2), t.packFile(3)];
   };
+  const started0 = async () => {
+    await start(SEASON);
+    await run();
+  };
+  const brought0 = async () => {
+    [1, 2].forEach((e) => t.importEpisode(e));
+    await run();
+  };
   const brought = async () => {
     await started();
     pack();
@@ -631,6 +651,25 @@ describe("a season that is still airing or has gaps", () => {
     await run();
     expect(await row()).toMatchObject({ state: "done", monitoredBefore: { broughtOff: [53], broughtPending: false } });
     expect(state().episodes[2]).toBe(false);
+  });
+
+  it("turns the episodes on when nothing was, without touching the season", async () => {
+    t.world.episodes.forEach((e) => (e.monitored = false));
+    await started0();
+    await brought0();
+    await allowReplacementUpgrades((await row()).id);
+    expect(state()).toEqual({ season: true, episodes: [true, true, false] });
+    expect(writes("/api/v3/series/5")).toEqual([]);
+  });
+
+  it("forgets a note to try again once there is nothing left to turn off", async () => {
+    await brought();
+    t.world.override = (path) => (path === "/api/v3/episode/monitor" ? new Response(null, { status: 500 }) : undefined);
+    await run();
+    t.world.override = () => undefined;
+    t.world.episodes[2].monitored = false;
+    await run();
+    expect((await row()).monitoredBefore.broughtPending).toBe(false);
   });
 
   it("waits while Sonarr is still importing the pack by itself", async () => {

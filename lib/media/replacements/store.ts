@@ -4,7 +4,7 @@
 // one row, or two starts, apart. One process, as the scheduler.
 // ============================================================
 import "server-only";
-import { and, desc, eq, inArray } from "drizzle-orm";
+import { and, desc, eq, gt, inArray } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import type { ReplacementRow } from "@/lib/db/schema";
@@ -69,6 +69,23 @@ export async function runningRows(): Promise<Row[]> {
 export async function unrestoredRows(): Promise<Row[]> {
   await ensureDb();
   return db.select().from(table).where(and(eq(table.state, "failed"), eq(table.keep, true)));
+}
+
+/** Looked for this long: moving a file into the recycle bin can take a moment. */
+const SEARCH_MS = 5 * 60_000;
+
+/** A finished one with an old file that is in the recycle bin, but wasn't found there yet. */
+export const binSearchWaits = (row: Row) =>
+  (row.state === "done" || row.state === "attention") &&
+  row.recycleBin === true &&
+  Boolean(row.newFiles?.length) &&
+  row.oldFiles.some((f) => !f.binPath && !f.binGone) &&
+  Date.now() - (row.finishedAt?.getTime() ?? 0) < SEARCH_MS;
+
+export async function unsearchedRows(): Promise<Row[]> {
+  await ensureDb();
+  const finished = await db.select().from(table).where(gt(table.finishedAt, new Date(Date.now() - SEARCH_MS)));
+  return finished.filter(binSearchWaits);
 }
 
 /** A finished one whose new episodes still have to be turned off. */

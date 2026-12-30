@@ -11,14 +11,25 @@ import { arrQueueAll, type ArrQueueEntry } from "@/lib/integrations/clients/arrQ
 import { IntegrationError } from "@/lib/integrations/http";
 import { logText } from "@/lib/logText";
 import { GONE_AFTER_MS, newDownload, stateOfDownload } from "@/lib/media/downloadFollow";
-import { readHistory, sameId, type HistoryRecord } from "@/lib/media/importHistory";
+import { IMPORTED, readHistory, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import { findRecord, NotThere, type TitleRecord } from "@/lib/media/monitoring";
+import { findOldFiles } from "@/lib/media/replacements/bin";
 import { readNow, type TitleNow } from "@/lib/media/replacements/current";
 import { needsAttention, restoreFailed, settleFailed } from "@/lib/media/replacements/failed";
 import { downloadSource, importByHand } from "@/lib/media/replacements/import";
-import { allImported, importFailedText, oldUntouched, settleImport, turnOffBrought } from "@/lib/media/replacements/outcome";
+import {
+  allImported,
+  broughtBack,
+  importFailedText,
+  oldUntouched,
+  restoreFailedText,
+  settleImport,
+  settleRestore,
+  turnOffBrought,
+} from "@/lib/media/replacements/outcome";
 import {
   episodeIdsOf,
+  binSearchWaits,
   broughtWaits,
   getRow,
   isRunning,
@@ -27,6 +38,7 @@ import {
   runningRows,
   targetOf,
   unrestoredRows,
+  unsearchedRows,
   withRow,
   type Row,
 } from "@/lib/media/replacements/store";
@@ -139,12 +151,35 @@ async function brought(row: Row, signal: AbortSignal): Promise<void> {
   await turnOffBrought(row, now, history);
 }
 
+/** The import of an old version from the recycle bin. Never sends anything: it only looks. */
+async function restoring(row: Row, signal: AbortSignal): Promise<void> {
+  // Written before the command: without it, nothing was sent.
+  if (!row.importSentAt) return settleFailed(row, "Aerie stopped before it could bring it back. Nothing was changed.", signal);
+  const from = await getRow(row.restoreOf ?? 0);
+  if (!from) return needsAttention(row, "Aerie no longer knows which files were to be brought back.");
+  const over = row.importCommandId ? await commandOver(row) : null;
+  const history = await readHistory(row.serviceId, row.recordId);
+  const now = await readNow(targetOf(row), row.recordId);
+  signal.throwIfAborted();
+  const since = Date.now() - row.importSentAt.getTime();
+  const running = (over === false && since < LONG_IMPORT_MS) || (over === null && since < UNKNOWN_IMPORT_MS);
+  // There is no download id: an import without one, of these episodes, and the files themselves.
+  const imports = history.filter((r) => IMPORTED.includes(r.eventType ?? "") && !r.downloadId && r.id > (row.historyAfter ?? 0));
+  const episodes = from.oldFiles.flatMap((f) => f.episodeIds);
+  const recorded = row.kind === "movie" ? imports.length > 0 : episodes.every((id) => imports.some((r) => r.episodeId === id));
+  if (recorded && broughtBack(row, from.oldFiles, now)) return settleRestore(row, now);
+  if (!running) await needsAttention(row, restoreFailedText(row, from.oldFiles, now));
+}
+
 async function look(row: Row, signal: AbortSignal): Promise<void> {
   if (row.state === "failed") {
     await restoreFailed(row, signal);
     return;
   }
-  if (!isRunning(row)) return brought(row, signal);
+  if (!isRunning(row)) {
+    if (broughtWaits(row)) await brought(row, signal);
+    return;
+  }
   let record: TitleRecord | undefined;
   try {
     record = await findRecord(targetOf(row));
@@ -154,20 +189,22 @@ async function look(row: Row, signal: AbortSignal): Promise<void> {
   if (record?.id !== row.recordId) {
     return needsAttention(row, "The title was removed from the library in the meantime.", { keep: false });
   }
+  if (row.source === "restore") return restoring(row, signal);
   await (row.state === "importing" ? importing(row, signal) : downloading(row, record, signal));
 }
 
 export async function followReplacements(signal: AbortSignal): Promise<void> {
-  // Restores of the old files (source `restore`) are followed by their own code.
-  const rows = [...(await runningRows()), ...(await unrestoredRows()), ...(await pendingRows())].filter((r) => r.source === "release");
+  const rows = [...(await runningRows()), ...(await unrestoredRows()), ...(await pendingRows()), ...(await unsearchedRows())];
   await Promise.all(
-    rows.map(({ id }) =>
+    [...new Set(rows.map((r) => r.id))].map((id) =>
       withRow(id, async () => {
         // Read again under the lock: an action may have changed it since.
         const row = await getRow(id);
-        if (!row || signal.aborted || !(isRunning(row) || (row.state === "failed" && row.keep) || broughtWaits(row))) return;
+        if (!row || signal.aborted) return;
         try {
-          await look(row, signal);
+          if (isRunning(row) || (row.state === "failed" && row.keep) || broughtWaits(row)) await look(row, signal);
+          // Also in the run that settled it.
+          if (binSearchWaits(row)) await findOldFiles(row, signal);
         } catch (e) {
           console.warn(`[replacements] #${id}: ${logText(safeErrorText(e))}`);
         }

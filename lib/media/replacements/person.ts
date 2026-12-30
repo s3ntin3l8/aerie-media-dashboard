@@ -29,12 +29,15 @@ import {
 } from "@/lib/media/replacements/store";
 import type { AppUser } from "@/lib/types";
 
-const no = (message: string): ReplacementResult => ({ ok: false, message });
-const GONE = no("This has changed in the meantime. Look again.");
-const BUSY = no("Aerie is looking at it right now. Try again in a moment.");
+export const no = (message: string): ReplacementResult => ({ ok: false, message });
+export const GONE = no("This has changed in the meantime. Look again.");
+export const BUSY = no("Aerie is looking at it right now. Try again in a moment.");
+
+/** A way back to the old version that brought nothing in: what was there before is still the story. */
+const nothingCame = (row: Row) => row.state === "failed" || (row.source === "restore" && row.state === "attention" && !row.newFiles);
 
 /** A newer one for the same file, other than one that came to nothing, takes over. */
-export const superseded = (row: Row, rows: Row[]) => rows.some((r) => r.id > row.id && r.state !== "failed" && overlaps(r, row));
+export const superseded = (row: Row, rows: Row[]) => rows.some((r) => r.id > row.id && !nothingCame(r) && overlaps(r, row));
 
 export const mayRetry = (row: Row, rows: Row[]) =>
   row.source === "release" && row.state === "attention" && Boolean(row.downloadId) && !row.newFiles && !superseded(row, rows);
@@ -42,15 +45,24 @@ export const mayRetry = (row: Row, rows: Row[]) =>
 export const mayAllowUpgrades = (row: Row, rows: Row[]) =>
   row.keep && (row.state === "done" || row.state === "attention") && !superseded(row, rows) && !rows.some((r) => isRunning(r) && sameTitle(r, row));
 
-const parseId = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null);
+/** Every old file was found in the recycle bin, and nothing newer is in the way. */
+export const mayRestore = (row: Row, rows: Row[]) =>
+  (row.state === "done" || row.state === "attention") &&
+  row.recycleBin === true &&
+  Boolean(row.newFiles?.length) &&
+  row.oldFiles.every((f) => f.binPath) &&
+  !superseded(row, rows) &&
+  !rows.some((r) => isRunning(r) && sameTitle(r, row));
 
-function failure(user: AppUser, e: unknown, fallback: string): ReplacementResult {
+export const parseId = (value: unknown) => (typeof value === "number" && Number.isSafeInteger(value) && value > 0 ? value : null);
+
+export function failure(user: AppUser, e: unknown, fallback: string): ReplacementResult {
   if (e instanceof NotThere) return no(e.message);
   console.warn(`[replacements] ${fallback} ${logText(safeErrorText(e))}`);
   return no(user.role === "admin" ? `${fallback} ${safeErrorText(e)}` : `${fallback} Please try again.`);
 }
 
-async function ownRecord(row: Row) {
+export async function ownRecord(row: Row) {
   const record = await findRecord(targetOf(row));
   if (record.id !== row.recordId) throw new NotThere("This title was removed and added again since.");
   return record;

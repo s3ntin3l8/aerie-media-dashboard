@@ -46,7 +46,7 @@ type Reply = Response | Promise<Response> | undefined;
 
 export function makeWorld() {
   const world = {
-    movie: { id: 7, tmdbId: 100, title: "Film", monitored: true, movieFile: file(1) as ReturnType<typeof file> | undefined, images: [{ coverType: "poster", url: "/MediaCover/7/poster.jpg" }] },
+    movie: { id: 7, tmdbId: 100, title: "Film", path: "/srv/films/Film (2020)", monitored: true, movieFile: file(1) as ReturnType<typeof file> | undefined, images: [{ coverType: "poster", url: "/MediaCover/7/poster.jpg" }] },
     season: true,
     episodes: [
       { id: 51, seasonNumber: 2, episodeNumber: 1, episodeFileId: 11 as number | undefined, monitored: true },
@@ -60,6 +60,8 @@ export function makeWorld() {
     bin: "/srv/.recycle" as string | null,
     command: "started",
     importFiles: [] as Record<string, unknown>[],
+    /** What lies in the recycle bin, with full paths. */
+    binFiles: [] as Record<string, unknown>[],
     sent: [] as { host: string; method: string; path: string; body: Record<string, unknown> }[],
     /** Answers instead of the usual one. */
     override: (() => undefined) as (path: string, method: string, host: string) => Reply,
@@ -87,7 +89,7 @@ export function makeWorld() {
       world.movie.monitored = body.monitored;
       return json({});
     }
-    const series = { id: 5, tvdbId: 900, title: "Harbour", images: [], seasons: [{ seasonNumber: 2, monitored: world.season }] };
+    const series = { id: 5, tvdbId: 900, title: "Harbour", path: "/srv/series/Harbour", images: [], seasons: [{ seasonNumber: 2, monitored: world.season }] };
     if (path === "/api/v3/series") return json([series]);
     if (path === "/api/v3/series/5") {
       if (method === "GET") return json(series);
@@ -111,7 +113,10 @@ export function makeWorld() {
     if (path === "/api/v3/config/mediamanagement") return world.bin === null ? new Response(null, { status: 500 }) : json({ recycleBin: world.bin });
     if (path === "/api/v3/queue") return json({ totalRecords: world.queue[host].length, records: world.queue[host] });
     if (path.startsWith("/api/v3/history/")) return json(world.history);
-    if (path === "/api/v3/manualimport") return json(world.importFiles);
+    if (path === "/api/v3/manualimport") {
+      const folder = url.searchParams.get("folder");
+      return json(folder === null ? world.importFiles : world.binFiles.filter((f) => (f.path as string).startsWith(`${folder}/`)));
+    }
     if (path === "/api/v3/command") return json({ id: 99 });
     if (path === "/api/v3/command/99") return json({ status: world.command });
     return new Response(null, { status: 404 });
