@@ -51,16 +51,14 @@ export function SeasonRelease({ title, season, episodes }: { title: TitleDetail;
   const manages = useManages(title);
   if (!manages || !title.tvdbId) return null;
   return (
-    <div className="monitor-row">
-      <Choose
-        className="btn-secondary monitor-action"
-        choice={{
-          target: { kind: "series", tvdbId: title.tvdbId, season: season.number },
-          title: `${named(title)}, ${seasonTitle(season.number)}`,
-          current: seasonFile(episodes ?? []),
-        }}
-      />
-    </div>
+    <Choose
+      className="btn-secondary monitor-action"
+      choice={{
+        target: { kind: "series", tvdbId: title.tvdbId, season: season.number },
+        title: `${named(title)}, ${seasonTitle(season.number)}`,
+        current: seasonFile(episodes ?? []),
+      }}
+    />
   );
 }
 

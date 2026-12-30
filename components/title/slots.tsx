@@ -41,8 +41,9 @@ export function SeasonSlot({
 }): React.ReactNode {
   return (
     <>
-      <SeasonControls title={title} season={season} />
-      <SeasonRelease title={title} season={season} episodes={episodes} />
+      <SeasonControls title={title} season={season}>
+        <SeasonRelease title={title} season={season} episodes={episodes} />
+      </SeasonControls>
       <SeasonSubtitles title={title} season={season} />
     </>
   );
@@ -52,8 +53,9 @@ export function SeasonSlot({
 export function EpisodeSlot({ title, episode }: { title: TitleDetail; episode: TitleEpisode }): React.ReactNode {
   return (
     <>
-      <EpisodeControls title={title} episode={episode} />
-      <EpisodeRelease title={title} episode={episode} />
+      <EpisodeControls title={title} episode={episode}>
+        <EpisodeRelease title={title} episode={episode} />
+      </EpisodeControls>
       <EpisodeSubtitles title={title} episode={episode} />
     </>
   );
