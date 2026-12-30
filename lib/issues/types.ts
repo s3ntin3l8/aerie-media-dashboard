@@ -87,6 +87,19 @@ export interface InboxReport {
   /** "Only Italian sound": only when the file shows it. */
   finding?: string;
   facts?: ReportFacts;
+  /** The release chosen for it, and how its download is going. */
+  replacement?: Replacement;
+}
+
+/** `refused`: downloaded, and not imported because it isn't rated higher than the file here. */
+export type ReplacementState = "coming" | "replaced" | "failed" | "refused";
+
+export interface Replacement {
+  state: ReplacementState;
+  /** What happened to the old release. */
+  notes: string[];
+  /** The import dialog of the refused download, for people with `downloads` write. */
+  importHref?: string;
 }
 
 export interface InboxReports {

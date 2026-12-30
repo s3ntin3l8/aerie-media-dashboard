@@ -5,6 +5,7 @@ import { Icon } from "@/components/primitives";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Cover } from "@/components/views/discover/Cover";
 import { useAnswerForm } from "@/components/views/requests/AnswerForm";
+import { ChooseRelease, NoSeasonNote, ReleaseStatus } from "@/components/views/requests/ReportRelease";
 import { Answers, Complaint, Reporter, whereText } from "@/components/views/requests/ReportParts";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
 import { factsText, type InboxReport } from "@/lib/issues/types";
@@ -22,7 +23,15 @@ function AnswerFoot({ report, actions }: { report: InboxReport; actions: ReportA
   );
 }
 
-export function ReportDetail({ report: r, write, actions, onBack }: { report: InboxReport; write: boolean; actions: ReportActions; onBack: () => void }) {
+interface Props {
+  report: InboxReport;
+  write: boolean;
+  actions: ReportActions;
+  onBack: () => void;
+  choose?: (r: InboxReport) => void;
+}
+
+export function ReportDetail({ report: r, write, actions, onBack, choose }: Props) {
   const where = whereText(r);
   return (
     <div className="inbox-detail" role="region" aria-label={r.title}>
@@ -45,6 +54,9 @@ export function ReportDetail({ report: r, write, actions, onBack }: { report: In
           <strong>The file</strong> {factsText(r.facts)}
         </p>
       )}
+      <ReleaseStatus report={r} choose={choose} write={write} actions={actions} />
+      <ChooseRelease report={r} choose={choose} />
+      <NoSeasonNote report={r} choose={choose} />
       <Answers report={r} />
       {write && <AnswerFoot report={r} actions={actions} />}
     </div>

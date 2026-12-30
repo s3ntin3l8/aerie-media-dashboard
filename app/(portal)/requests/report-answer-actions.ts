@@ -20,6 +20,8 @@ import {
 import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { answerKey, answerMarks, marks, stateKey } from "@/lib/issues/marks";
+import { oneAtATime } from "@/lib/issues/queue";
+import { dropLink } from "@/lib/issues/replaceLink";
 import { MAX_ANSWER, type AnswerResult } from "@/lib/issues/types";
 import { logText } from "@/lib/logText";
 import type { AppUser } from "@/lib/types";
@@ -40,18 +42,6 @@ async function permitted(): Promise<AppUser | null> {
     if (e instanceof Error && e.message === "forbidden") return null;
     throw e;
   }
-}
-
-// One report is changed one step at a time, so two taps can't send an answer twice.
-// Within this process only: Aerie runs as one.
-const queues = new Map<number, Promise<unknown>>();
-function oneAtATime<T>(key: number, fn: () => Promise<T>): Promise<T> {
-  const next = (queues.get(key) ?? Promise.resolve()).then(fn, fn);
-  const tail = next.catch(() => {}).finally(() => {
-    if (queues.get(key) === tail) queues.delete(key);
-  });
-  queues.set(key, tail);
-  return next;
 }
 
 /** So that the reporter, the list and the number in the navigation show it at once. */
@@ -132,6 +122,8 @@ async function setState({ user, issue, account }: Step, to: ShownState): Promise
     await runOperation({ action, serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
       overseerrSetIssueState(issue.id, to, account),
     );
+    // The report's download no longer matters. Never a reason to fail the close.
+    if (to === "resolved") await dropLink(issue.id).catch((e) => console.warn(`[reports] link not removed: ${logText(e)}`));
   } catch (e) {
     if (refused(e)) await marks().delete(stateKey(issue.id));
     throw e;

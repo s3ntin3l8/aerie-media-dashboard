@@ -20,6 +20,7 @@ import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
+import { createReplace } from "./replace.mjs";
 import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
@@ -744,7 +745,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const imports = createImports();
   const monitoring = createMonitoring(library, imports.command);
   const held = createHeld();
-  const releases = createReleases();
+  const replacing = createReplace();
+  const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
@@ -832,8 +834,9 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
         data ??= await held.handle(req, svc, parts.join("/"), ctx.now);
+        data ??= replacing.handle(req.method, parts.join("/"));
         data ??= imports.read(svc, parts.join("/"), q);
-        data ??= imports.apply(svc, parts.join("/"), queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held)));
+        data ??= replacing.read(svc, parts.join("/"), q, imports.apply(svc, parts.join("/"), queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held))));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;

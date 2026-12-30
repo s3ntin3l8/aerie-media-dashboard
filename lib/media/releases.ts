@@ -231,6 +231,13 @@ class GrabFailed extends Error {
   }
 }
 
+/** What a release of the person's own search is for and is called; undefined once it is gone. */
+export function heldRelease(user: AppUser, searchId: string, index: number): { target: MonitorTarget; title: string } | undefined {
+  const job = jobOf(user, searchId);
+  const held = job?.held?.[index];
+  return job && held ? { target: job.target, title: held.release.title } : undefined;
+}
+
 /** Hand one release of a search to the download client. Never throws for what a person can act on. */
 export async function grabRelease(user: AppUser, input: unknown): Promise<GrabResult> {
   const { searchId, index, force } = (input ?? {}) as Record<string, unknown>;
