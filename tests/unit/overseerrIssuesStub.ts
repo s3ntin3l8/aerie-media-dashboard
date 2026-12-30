@@ -110,11 +110,12 @@ export function overseerrStub() {
       return json(add(state.issues.length + 40, as, { issueType: body.issueType, note: body.message }));
     }
     if (path === "issue") {
+      // Like Overseerr, which refuses what its API description doesn't list.
+      if ([...url.searchParams.keys()].some((k) => !["take", "skip", "sort", "filter", "requestedBy"].includes(k))) return json({ message: "Unknown query parameter" }, 400);
       const filter = url.searchParams.get("filter");
-      const by = Number(url.searchParams.get("createdBy"));
       const key = url.searchParams.get("sort") === "modified" ? "updatedAt" : "createdAt";
       const rows = state.issues
-        .filter((i) => (filter === "open" ? i.status === 1 : filter === "resolved" ? i.status === 2 : true) && (!by || i.createdBy.id === by))
+        .filter((i) => (filter === "open" ? i.status === 1 : filter === "resolved" ? i.status === 2 : true))
         .sort((a, b) => b[key].localeCompare(a[key]) || b.id - a.id);
       const skip = Number(url.searchParams.get("skip"));
       return json({ pageInfo: { results: rows.length }, results: rows.slice(skip, skip + Number(url.searchParams.get("take"))).map(listed) });

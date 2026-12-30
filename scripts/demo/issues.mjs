@@ -28,6 +28,10 @@ const SEEDED = [
   },
 ];
 
+/** Like Overseerr, the demo refuses a list asked with a parameter its API description doesn't have. */
+export const BAD_QUERY = Symbol("bad query");
+const LIST_PARAMS = ["take", "skip", "sort", "filter", "requestedBy"];
+
 export function createIssues() {
   /** Reports made while the demo runs, newest first. */
   const made = [];
@@ -104,10 +108,10 @@ export function createIssues() {
         return answer(report, now, true);
       }
       if (path === "issue") {
+        if ([...q.keys()].some((k) => !LIST_PARAMS.includes(k))) return BAD_QUERY;
         const filter = q.get("filter");
-        const by = q.get("createdBy");
         const statusOf = (r) => changes.get(r.id)?.status ?? r.status;
-        const found = all().filter((r) => (filter === "open" ? statusOf(r) === 1 : filter === "resolved" ? statusOf(r) === 2 : true) && (!by || r.userId === Number(by)));
+        const found = all().filter((r) => (filter === "open" ? statusOf(r) === 1 : filter === "resolved" ? statusOf(r) === 2 : true));
         const skip = Number(q.get("skip") ?? 0);
         const take = Number(q.get("take") ?? 10);
         return { pageInfo: { results: found.length }, results: found.slice(skip, skip + take).map((r) => answer(r, now, false)) };
