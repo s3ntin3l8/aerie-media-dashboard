@@ -179,3 +179,34 @@ export function knownSearch(service: ArrId, commandId: number): Search | undefin
   const search = searches.get(`${service}:${commandId}`);
   return search && Date.now() - search.at <= SEARCH_KEEP_MS ? search : undefined;
 }
+
+/**
+ * Turn monitoring of a movie, a series, a season or episodes on or off. Needs no session, so a
+ * background job can use it too. `run` goes around the write itself (the actions record it there);
+ * the caller checks who may, and calls bustMonitoring() afterwards, also when this fails.
+ */
+export async function sendMonitored(
+  target: MonitorTarget,
+  record: TitleRecord,
+  monitored: boolean,
+  run: (send: () => Promise<unknown>) => Promise<unknown> = (send) => send(),
+): Promise<void> {
+  if (target.kind === "movie") {
+    await run(() => arrSend("radarr", "PUT", "/api/v3/movie/editor", { movieIds: [record.id], monitored }));
+    return;
+  }
+  const { season, episodes, tvdbId } = target;
+  if (episodes) {
+    const episodeIds = await findEpisodes(record.id, season!, episodes);
+    await run(() => arrSend("sonarr", "PUT", "/api/v3/episode/monitor", { episodeIds, monitored }));
+    return;
+  }
+  // The series and its seasons live in one record, so these two go one after the other.
+  await withSeriesLock(record.id, () =>
+    run(() =>
+      season === undefined
+        ? arrSend("sonarr", "PUT", "/api/v3/series/editor", { seriesIds: [record.id], monitored })
+        : setSeasonMonitored(record, tvdbId, season, monitored),
+    ),
+  );
+}
