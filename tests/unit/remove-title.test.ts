@@ -15,6 +15,7 @@ vi.mock("@/lib/integrations/registry", () => ({
 
 import { removeTitle } from "@/app/(portal)/library/actions";
 import { GET } from "@/app/api/media/remove-info/route";
+import { recycleBinPath } from "@/lib/media/recycleBin";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
@@ -264,6 +265,19 @@ describe("removeTitle", () => {
     for (const key of keys) await cached(key, 60_000, async () => "old");
     await removeTitle(series);
     for (const key of keys) expect(await cached(key, 60_000, async () => "new")).toBe("new");
+  });
+});
+
+describe("the recycle bin setting", () => {
+  it("gives the folder, none, or nothing when it can't be read", async () => {
+    bin = " /data/bin ";
+    expect(await recycleBinPath("radarr")).toBe("/data/bin");
+    bin = "";
+    expect(await recycleBinPath("radarr")).toBe("");
+    fail = () => new Response(null, { status: 500 });
+    expect(await recycleBinPath("sonarr")).toBeNull();
+    // Nothing of the folder reaches the log.
+    expect(JSON.stringify(vi.mocked(console.warn).mock.calls)).not.toContain("/data");
   });
 });
 

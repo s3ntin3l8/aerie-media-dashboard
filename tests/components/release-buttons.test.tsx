@@ -31,7 +31,7 @@ vi.mock("@/components/modals/ReleasePicker", () => ({
 import { TitlePage } from "@/components/views/TitlePage";
 import { GRABBED, LOOK_AGAIN_MS } from "@/components/title/ReleaseProvider";
 
-const file = { quality: "Bluray-1080p", sizeBytes: 5, sound: "DTS 5.1", score: 7, audioLanguages: [], subtitles: [] };
+const file = { quality: "Bluray-1080p", sizeBytes: 5, sound: "DTS 5.1", score: 7, dynamicRange: "HDR10", audioLanguages: ["English", "German"], subtitles: [] };
 const movie: TitleDetail = {
   kind: "movie", tmdbId: 9104, title: "Night Tram", year: 2025, genres: [], releaseDates: {}, serviceId: "radarr", libraryKnown: true,
   library: { monitored: true, sizeBytes: 5, state: "available", file }, request: null, history: [], unavailable: [], incomplete: false, links: {},
@@ -89,7 +89,7 @@ describe("Choose a release", () => {
     await choose();
     expect(picker.props).toMatchObject({
       target: { kind: "movie", tmdbId: 9104 }, title: "Night Tram, 2025", grab: actions.grabRelease,
-      current: { quality: "Bluray-1080p", sizeBytes: 5, sound: "DTS 5.1", score: 7 },
+      current: { quality: "Bluray-1080p", sizeBytes: 5, sound: "DTS 5.1", score: 7, picture: "HDR10", languages: ["English", "German"] },
     });
     await act(async () => void fireEvent.click(screen.getByText("shut")));
     expect(screen.queryByRole("dialog")).toBeNull();
@@ -121,12 +121,12 @@ describe("Choose a release", () => {
     await choose();
     expect(picker.props).toMatchObject({
       target: { kind: "series", tvdbId: 79201, season: 2 }, title: "Harbour, Season 2",
-      current: { quality: "Bluray-1080p", sizeBytes: 5, of: "1 of 1 episodes" },
+      current: { quality: "Bluray-1080p", sizeBytes: 5, picture: "HDR10", languages: ["English", "German"], of: "1 of 1 episodes" },
     });
     await choose("Choose a release for episode 3");
     expect(picker.props).toMatchObject({
       target: { kind: "series", tvdbId: 79201, season: 2, episodes: [3] }, title: "Harbour, Season 2, episode 3: Low Water",
-      current: { quality: "Bluray-1080p", score: 7 },
+      current: { quality: "Bluray-1080p", score: 7, picture: "HDR10", languages: ["English", "German"] },
     });
   });
 });

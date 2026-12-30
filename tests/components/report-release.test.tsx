@@ -101,6 +101,17 @@ describe("choosing another release from a report", () => {
     expect(fetchMock.mock.calls.filter(([u]) => String(u).startsWith("/api/issues/inbox")).length).toBeGreaterThan(before);
   });
 
+  it("says the picture, sound and shared languages of the reported file", async () => {
+    body = {
+      ok: true,
+      reports: [{ ...EPISODE, facts: { quality: "WEBDL-1080p", picture: "Dolby Vision", sound: "DTS 5.1", audioLanguages: ["English", "German", "Italian"], sharedLanguages: ["English", "German"] } }],
+    };
+    await open();
+    await act(async () => void fireEvent.click(chooseButton("Midnight Ledger")!));
+    expect(screen.getByText("Here now:").parentElement).toHaveTextContent("Here now: 1080p WEB-DL, Dolby Vision, DTS 5.1, English and German");
+    expect(screen.getByText("Here now:").parentElement).not.toHaveTextContent("Italian");
+  });
+
   it("shows the state and what happened to the old release", async () => {
     withReplacement({ state: "coming", notes: ["The old release is blocked, so it isn’t chosen again."] });
     await open();
