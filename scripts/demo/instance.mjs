@@ -12,6 +12,7 @@ import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoDecisions } from "./decisions.mjs";
+import { createDemoDiskHistory } from "./disks.mjs";
 import { createDemoFollows } from "./follows.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
@@ -294,6 +295,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   await createDemoMembers({ databaseUrl });
   await createDemoDecisions({ databaseUrl, now });
   await createDemoFollows({ databaseUrl, now });
+  await createDemoDiskHistory({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;

@@ -10,7 +10,7 @@ import { withEpisodeCounts } from "@/lib/data/episodes";
 import { findHealth } from "@/lib/data/gatusMatch";
 import { withStreamOwners } from "@/lib/data/streamOwners";
 import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
-import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
+import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, DiskForecastLine, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
 import { parseForwardAuthConfig } from "@/lib/integrations/forwardAuth";
@@ -74,6 +74,8 @@ import {
 } from "@/lib/integrations/clients";
 import { env } from "@/lib/env";
 import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/assemble";
+import { diskForecasts } from "@/lib/data/diskForecast";
+import { systemDisks } from "@/lib/systemProblems";
 
 export interface Snapshot {
   services: Service[];
@@ -98,6 +100,8 @@ export interface Snapshot {
   bandwidth: { totalMbps: number; wanMbps: number } | null;
   /** storage mounts from *arr (de-duplicated by path) */
   storage: StorageMount[];
+  /** when a disk will be full, for the disks that have such a line (lib/data/diskForecast.ts) */
+  diskForecasts: DiskForecastLine[];
   /** Overseerr open-issue count + sample, or null when unconfigured */
   issues: { open: number; items: IssueItem[] } | null;
   /** *arr health warnings/errors */
@@ -658,6 +662,8 @@ export async function getSnapshot(): Promise<Snapshot> {
   }
   const storage: StorageMount[] = [...storageByPath.values()].sort((a, b) => b.totalBytes - a.totalBytes);
 
+  const forecasts = (await safe(() => diskForecasts(systemDisks(metricsResult ?? null, storage)))) ?? [];
+
   const arrHealthIssues: HealthIssue[] = [...(sonarrHealth ?? []), ...(radarrHealth ?? []), ...(listenarrHealthIssues ?? [])];
   const issues = osIssues ?? null;
 
@@ -696,7 +702,7 @@ export async function getSnapshot(): Promise<Snapshot> {
 
   const snapshot: Snapshot = {
     services, nowPlaying: playing, activeStreams: playing.length, requests, requestsOk, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
-    storage, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
+    storage, diskForecasts: forecasts, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
     groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null, metricsBySource,
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,
     queueSource, arrQueueConfigured: arrQueueOn, nzbgetConfigured: nzbgetOn, nzbgetStatus: nzbgetStat ?? null,

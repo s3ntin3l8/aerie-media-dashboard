@@ -74,6 +74,7 @@ const full = emptySnapshot({
   prometheusConfigured: true,
   beszelConfigured: true,
   storage: [{ path: "/mnt/secret" }] as never,
+  diskForecasts: [{ name: "/mnt/secret", text: "Full in about 3 weeks at the current pace" }],
   arrHealth: [{ svc: "sonarr", message: "health-secret" }] as never,
   portainerConfigured: true,
   discover: {
@@ -120,8 +121,8 @@ const ROWS: Row[] = [
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s1", "s2"]); expect(s.activeStreams).toBe(2); expect(s.bandwidth && s.topStats).toBeTruthy(); expect(s.plays24h).toEqual([1, 2]); },
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s2"]); expect(s.activeStreams).toBe(1); expect([s.bandwidth, s.topStats]).toEqual([null, null]); expect(s.plays24h).toEqual([]); }],
   ["metrics, storage, warnings and service figures", "system", "write",
-    (s) => { expect(s.metrics && s.metricsBySource.prometheus).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(false); },
-    (s) => { expect(s.metrics).toBeNull(); expect(s.metricsBySource).toEqual({ prometheus: null, beszel: null }); expect(s.metricsSource).toBe("prometheus"); expect([s.storage, s.arrHealth]).toEqual([[], []]); expect(s.services[0]).toMatchObject({ uptime: 0, ms: 0, version: "", host: "sonarr.test" }); expect(s.services[0].beats.every((b) => b === -1)).toBe(true); for (const k of ["uptime24h", "lastIncidentAt", "route", "canRestart"] as const) expect(s.services[0][k]).toBeUndefined(); expect([s.prometheusConfigured, s.beszelConfigured, s.portainerConfigured]).toEqual([false, false, false]); }],
+    (s) => { expect(s.metrics && s.metricsBySource.prometheus).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.diskForecasts).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(false); },
+    (s) => { expect(s.metrics).toBeNull(); expect(s.metricsBySource).toEqual({ prometheus: null, beszel: null }); expect(s.metricsSource).toBe("prometheus"); expect([s.storage, s.arrHealth, s.diskForecasts]).toEqual([[], [], []]); expect(s.services[0]).toMatchObject({ uptime: 0, ms: 0, version: "", host: "sonarr.test" }); expect(s.services[0].beats.every((b) => b === -1)).toBe(true); for (const k of ["uptime24h", "lastIncidentAt", "route", "canRestart"] as const) expect(s.services[0][k]).toBeUndefined(); expect([s.prometheusConfigured, s.beszelConfigured, s.portainerConfigured]).toEqual([false, false, false]); }],
   ["service up/down", "system", "read", (s) => expect(s.services[0].status).toBe("up"), (s) => expect(s.services[0].status).toBe("unknown")],
 ];
 
