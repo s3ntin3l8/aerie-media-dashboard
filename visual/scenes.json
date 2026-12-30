@@ -154,6 +154,29 @@
       ]
     },
     {
+      "name": "title-remove",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Night Tram to Veldt\"]" },
+        { "click": "role=button[name=\"Remove from library\"]" },
+        { "waitFor": "text=Also delete the files" }
+      ]
+    },
+    {
+      "name": "title-remove-files",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Night Tram to Veldt\"]" },
+        { "click": "role=button[name=\"Remove from library\"]" },
+        { "click": "role=switch[name=\"Also delete the files\"]" },
+        { "waitFor": "text=files will be deleted" }
+      ]
+    },
+    {
       "name": "release-picker",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
