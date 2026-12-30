@@ -1,0 +1,17 @@
+/* ============================================================
+   AERIE — a title's menu and the "Remove" dialog
+   (components/title/RemoveTitle.tsx)
+   ============================================================ */
+.title-page { position: relative; }
+.title-menu { position: absolute; top: 16px; right: 24px; z-index: 6; }
+.title-menu .aerie-dl-rowmenu > button { background: color-mix(in srgb, var(--surface) 80%, transparent); color: var(--on-surface); }
+.title-menu .aerie-dl-rowmenu ul { position: absolute; right: 0; top: calc(100% + 4px); margin: 0; min-width: 220px; padding: 6px; list-style: none; border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--surface-container-highest); box-shadow: var(--shadow-lg); }
+.remove-facts { margin: 0; }
+.remove-facts > div { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; border-bottom: 1px solid var(--outline-variant); font-size: 14px; }
+.remove-facts dt { flex-shrink: 0; color: var(--on-surface-variant); }
+.remove-facts dd { margin: 0; min-width: 0; text-align: right; font-weight: 700; color: var(--on-surface); overflow-wrap: anywhere; }
+.remove-warning { margin: 0; font-size: 14px; line-height: 1.5; color: var(--error); }
+.remove-go { background: var(--error); color: var(--on-error, var(--surface)); }
+@media (max-width: 768px) {
+  .title-menu { top: 12px; right: 14px; }
+}

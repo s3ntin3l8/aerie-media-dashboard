@@ -1,6 +1,6 @@
 "use server";
 // ============================================================
-// AERIE — monitoring, searches and adding from a title's page
+// AERIE — monitoring, searches, adding and removing from a title's page
 // Needs `library` write. The browser names a title by its TMDB or
 // TVDB id, a season and episode numbers; the records are read fresh.
 // ============================================================
@@ -30,6 +30,8 @@ import {
 } from "@/lib/media/monitoring";
 import type { ChangeResult, MonitorTarget, SearchStarted } from "@/lib/media/monitorTypes";
 import { grabRelease as grab } from "@/lib/media/releases";
+import { parseRemoval, removeFromArr } from "@/lib/media/removeTitle";
+import type { RemoveRequest, RemoveResult } from "@/lib/media/removeTypes";
 import type { GrabInput, GrabResult } from "@/lib/media/releaseTypes";
 import type { AppUser } from "@/lib/types";
 
@@ -151,4 +153,18 @@ export async function addTitle(request: AddRequest): Promise<ChangeResult> {
 export async function grabRelease(input: GrabInput): Promise<GrabResult> {
   const user = await librarian();
   return user ? grab(user, input) : REFUSED;
+}
+
+/** Remove a title from Radarr or Sonarr; its files only when asked for. */
+export async function removeTitle(request: RemoveRequest): Promise<RemoveResult> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseRemoval(request);
+  if (!parsed) return INVALID;
+  try {
+    const warning = await removeFromArr(parsed);
+    return { ok: true, ...(warning ? { warning } : {}) };
+  } catch (e) {
+    return failure(user, e, "That couldn't be removed.");
+  }
 }
