@@ -12,7 +12,8 @@ async function body(req) {
   return JSON.parse(raw || "{}");
 }
 
-export function createMonitoring(library) {
+/** `onCommand(svc, body)` hears of every command sent. */
+export function createMonitoring(library, onCommand = () => {}) {
   const titles = new Map(); // "radarr:9104" | "sonarr:9201" -> monitored
   const seasons = new Map(); // "9201:3" -> monitored
   const episodes = new Map(); // "9201:3:4" -> monitored
@@ -83,7 +84,9 @@ export function createMonitoring(library) {
         return [];
       }
       if (path === "api/v3/command" && req.method === "POST") {
-        const { name } = await body(req);
+        const sent = await body(req);
+        const { name } = sent;
+        onCommand(svc, sent);
         const id = commands.size + 1;
         commands.set(id, { svc, name, reads: 0 });
         return { id, name, status: "queued" };

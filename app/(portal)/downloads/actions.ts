@@ -10,6 +10,9 @@ import { arrQueueGrab, arrQueueRemove, arrSearch, searchCommand } from "@/lib/in
 import { logText } from "@/lib/logText";
 import { nzbgetSetPaused, qbittorrentSetPaused } from "@/lib/integrations/clients/download";
 import { clearClientReads, readClients } from "@/lib/media/downloadClients";
+import { FilesChanged, parseChoices, runManualImport } from "@/lib/media/manualImport";
+import { NotThere } from "@/lib/media/monitoring";
+import type { ImportChoice, ImportResult } from "@/lib/media/importTypes";
 import { findDownload, isTarget, type FoundDownload } from "@/lib/media/downloadControl";
 import { clearDownloads } from "@/lib/media/downloads";
 import type { DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
@@ -26,10 +29,10 @@ function failure(user: AppUser, e: unknown, message: string): DownloadResult {
 }
 
 /** Check the level, find the download, run `fn` on it and forget what was read before. */
-async function withDownload(
+async function withDownload<T extends DownloadResult>(
   target: DownloadTarget,
-  fn: (found: FoundDownload, user: AppUser) => Promise<DownloadResult>,
-): Promise<DownloadResult> {
+  fn: (found: FoundDownload, user: AppUser) => Promise<T>,
+): Promise<T | DownloadResult> {
   let user: AppUser;
   try {
     user = await requireSection("downloads", "write");
@@ -147,5 +150,23 @@ async function setPaused(target: DownloadTarget, paused: boolean): Promise<Downl
       return failure(user, e, message);
     }
     return { ok: true, message: paused ? "Paused." : "Resumed." };
+  });
+}
+
+/** Import the chosen files of a stuck download. The paths come from Radarr or Sonarr, read again now. */
+export async function importDownload(target: DownloadTarget, choices: ImportChoice[]): Promise<ImportResult> {
+  return withDownload<ImportResult>(target, async (found, user) => {
+    const { serviceId, item } = found;
+    const chosen = parseChoices(serviceId, choices);
+    if (!chosen) return { ok: false, message: "Choose what each file is first." };
+    if (!item.importable || !item.downloadId) return { ok: false, message: "It isn’t waiting to be imported any more." };
+    try {
+      const commandId = await runOperation(operation("Import by hand", found), () => runManualImport(serviceId, item.downloadId!, chosen));
+      return { ok: true, message: "Importing…", service: target.serviceId, commandId };
+    } catch (e) {
+      // These say something anyone may read.
+      if (e instanceof NotThere) return { ok: false, message: e.message, changed: e instanceof FilesChanged };
+      return failure(user, e, "It couldn’t be imported.");
+    }
   });
 }

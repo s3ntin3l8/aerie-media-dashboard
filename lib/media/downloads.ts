@@ -134,10 +134,12 @@ function toItem(serviceId: ArrId, key: string, group: ArrQueueEntry[]): Download
     state,
     problem: state === "attention" ? problemOf(lead) : undefined,
     ...(group.some((r, i) => states[i] === "attention" && stalledOrFailed(r)) ? { retryable: true } : {}),
+    ...(lead.downloadId && group.some((r, i) => states[i] === "attention" && AWAITS_IMPORT.includes(r.trackedDownloadState ?? "")) ? { importable: true } : {}),
   };
 }
 
 const ATTENTION_STATES = ["importBlocked", "failed", "failedPending", "ignored"];
+const AWAITS_IMPORT = ["importBlocked", "importPending"];
 const IMPORTING_STATES = ["importPending", "importing", "imported"];
 /** Queue `status` values that mean the download has not started. */
 const DELAYED = ["delay", "fallback", "downloadClientUnavailable"];
