@@ -269,6 +269,10 @@ describe("asking for a title", () => {
 });
 
 describe("problem reports", () => {
+  it("refuses a list parameter Overseerr doesn't know", async () => {
+    expect((await fetch(`${demo.url}/overseerr/api/v1/issue?take=10&createdBy=${FRIEND.id}`)).status).toBe(400);
+  });
+
   it("serves a title's media id and each person's own reports, and keeps a new one", async () => {
     const title = await overseerrIssueTitle(9201, "series");
     expect(title).toMatchObject({ title: "Harbour Lights", mediaId: 201, tvdbId: 79201 });

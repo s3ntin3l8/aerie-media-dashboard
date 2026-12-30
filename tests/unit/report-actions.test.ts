@@ -59,7 +59,6 @@ let issues: Issue[];
 let posts: { headers: Record<string, string>; body: Record<string, unknown> }[];
 let postStatus: number;
 let movieMediaInfo: { id: number } | undefined;
-let listIgnoresAuthor = true;
 
 const json = (body: unknown, status = 200) => new Response(JSON.stringify(body), { status });
 
@@ -85,10 +84,12 @@ async function upstream(input: string, init?: RequestInit): Promise<Response> {
     return json(made);
   }
   if (path === "issue") {
-    // Like an Overseerr that ignores `createdBy`: the list holds everyone's.
-    const by = Number(url.searchParams.get("createdBy"));
-    const rows = issues.filter((i) => (url.searchParams.get("filter") === "open" ? i.status === 1 : true) && (listIgnoresAuthor || i.createdBy.id === by));
-    return json({ pageInfo: { results: rows.length }, results: rows.map(({ comments: _c, ...i }) => i) });
+    // Like Overseerr, which refuses what its API description doesn't list.
+    if ([...url.searchParams.keys()].some((k) => !["take", "skip", "sort", "filter", "requestedBy"].includes(k))) return json({ message: "Unknown query parameter" }, 400);
+    const rows = issues.filter((i) => (url.searchParams.get("filter") === "open" ? i.status === 1 : true));
+    const skip = Number(url.searchParams.get("skip"));
+    const page = rows.slice(skip, skip + Number(url.searchParams.get("take")));
+    return json({ pageInfo: { results: rows.length }, results: page.map(({ comments: _c, ...i }) => i) });
   }
   const one = /^issue\/(\d+)$/.exec(path);
   if (one) return json(issues.find((i) => i.id === Number(one[1])) ?? {}, issues.some((i) => i.id === Number(one[1])) ? 200 : 500);
@@ -101,7 +102,6 @@ beforeEach(() => {
   posts = [];
   postStatus = 200;
   movieMediaInfo = { id: 500 };
-  listIgnoresAuthor = true;
   linkRows.mockResolvedValue([]);
   logged.mockClear();
   vi.mocked(getServiceSecret).mockResolvedValue("key");
@@ -163,6 +163,19 @@ describe("reportProblem", () => {
     const options = await getReportOptions({ kind: "movie", tmdbId: 603 });
     expect(options).toEqual({ status: "ready", seasons: [], open: [] });
     expect((await reportProblem(movie)).ok).toBe(true);
+  });
+
+  it("offers only the person's own open reports, also those on a later page", async () => {
+    const theirs = Array.from({ length: 120 }, (_, n) => issue(200 + n, { createdBy: other, comments: [{ id: 2000 + n, message: "secret", user: other }] }));
+    issues = [...theirs, issue(1)];
+    const options = await getReportOptions({ kind: "movie", tmdbId: 603 });
+    expect(options).toMatchObject({ status: "ready", open: [{ id: 1 }] });
+    expect(options.status === "ready" && options.open).toHaveLength(1);
+    expect(JSON.stringify(options)).not.toMatch(/secret|Somebody/);
+    const mine = await getMyReports(member);
+    expect(mine.ok).toBe(true);
+    expect(mine.reports.map((r) => r.id)).toEqual([1]);
+    expect(JSON.stringify(mine)).not.toMatch(/secret|Somebody/);
   });
 
   it("sends nothing without a linked account, not even for an admin", async () => {
@@ -275,7 +288,6 @@ describe("getMyReports", () => {
 
   it("drops a report whose own record names another author", async () => {
     issues = [issue(1)];
-    listIgnoresAuthor = false;
     vi.stubGlobal("fetch", vi.fn(async (url: string, init?: RequestInit) => (url.endsWith("/issue/1") ? json({ ...issues[0], createdBy: other }) : upstream(url, init))));
     expect((await getMyReports(member)).reports).toEqual([]);
   });

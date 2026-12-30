@@ -96,12 +96,11 @@ const issueOf = (r: RawIssue): OverseerrIssue => ({
 export async function overseerrIssueList(options: { filter?: "open" | "resolved" | "all"; createdBy?: number } = {}): Promise<OverseerrIssue[]> {
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
   const { filter = "all", createdBy } = options;
-  const by = createdBy == null ? "" : `&createdBy=${createdBy}`;
   const all: OverseerrIssue[] = [];
   let skip = 0;
   for (let page = 0; page < MAX_PAGES; page++) {
     const data = await json<{ pageInfo?: { results?: number }; results?: RawIssue[] }>(
-      `${baseUrl}/api/v1/issue?take=${PAGE}&skip=${skip}&filter=${filter}&sort=added${by}`,
+      `${baseUrl}/api/v1/issue?take=${PAGE}&skip=${skip}&filter=${filter}&sort=added`,
       { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS },
     );
     const results = data?.results;
@@ -109,7 +108,7 @@ export async function overseerrIssueList(options: { filter?: "open" | "resolved"
     all.push(...results.map(issueOf));
     skip += results.length;
     const total = data.pageInfo?.results;
-    // Checked here too: an Overseerr that ignores `createdBy` answers with everyone's.
+    // Picked here: Overseerr lists everyone's and refuses a `createdBy` parameter.
     if (results.length === 0 || (total != null && skip >= total)) return createdBy == null ? all : all.filter((i) => i.authorId === createdBy);
   }
   throw new IntegrationError("overseerr", "issue list did not end");

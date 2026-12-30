@@ -21,7 +21,7 @@ import { createMonitoring } from "./monitoring.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
 import { createReplace } from "./replace.mjs";
-import { createIssues, mediaIdOf } from "./issues.mjs";
+import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
@@ -825,6 +825,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         data = await userPermissions(req, parts.slice(2).join("/"), permissions);
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
         data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
+        if (data === BAD_QUERY) return json({ message: "Unknown query parameter" }, 400);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data = held.overseerr(req, parts.slice(2).join("/"), data ?? overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting));
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
