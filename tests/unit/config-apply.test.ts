@@ -6,7 +6,7 @@ import { decrypt } from "@/lib/crypto";
 // A minimal Drizzle stand-in: records every insert (table + values) and serves the
 // existing-services SELECT used to continue sortOrder. The query builders are awaited,
 // so .onConflictDoNothing() / .from() resolve to a promise.
-function fakeDb(existing: { id: string }[] = []) {
+function fakeDb(existing: { id: string }[] = [], groups: { name: string }[] = []) {
   const inserts: { table: unknown; values: unknown[] }[] = [];
   const db = {
     insert: (table: unknown) => ({
@@ -15,7 +15,7 @@ function fakeDb(existing: { id: string }[] = []) {
         return { onConflictDoNothing: () => Promise.resolve() };
       },
     }),
-    select: () => ({ from: () => Promise.resolve(existing) }),
+    select: () => ({ from: (table: unknown) => Promise.resolve(table === schema.groups ? groups : existing) }),
   };
   const valuesFor = (table: unknown) => inserts.find((i) => i.table === table)?.values;
   return { db, inserts, valuesFor };
@@ -83,7 +83,7 @@ describe("applyServiceConfig", () => {
   });
 
   it("inserts groups and visibility when present, and skips secret insert when no keys", async () => {
-    const { db, valuesFor } = fakeDb();
+    const { db, valuesFor } = fakeDb([], [{ name: "friends" }]);
     await applyServiceConfig(db as never, {
       services: [baseService],
       groups: [{ name: "friends", label: "Friends" }],
@@ -92,6 +92,16 @@ describe("applyServiceConfig", () => {
     expect(valuesFor(schema.groups)).toEqual([{ name: "friends", label: "Friends" }]);
     expect(valuesFor(schema.serviceVisibility)).toEqual([{ serviceId: "sonarr", groupName: "friends", visible: false }]);
     expect(valuesFor(schema.serviceSecrets)).toBeUndefined();
+  });
+
+  it("skips visibility rules of a missing group and keeps the others", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    const { db, valuesFor } = fakeDb([], [{ name: "friends" }]);
+    const rule = (groupName: string) => ({ serviceId: "sonarr", groupName, visible: true });
+    await applyServiceConfig(db as never, { services: [baseService], visibility: [rule("admins"), rule("friends")] } as never);
+    expect(valuesFor(schema.serviceVisibility)).toEqual([rule("friends")]);
+    expect(warn).toHaveBeenCalledWith("[config] skipped visibility rules for unknown groups: admins");
+    warn.mockRestore();
   });
 
   it("does nothing destructive on an empty config (no services)", async () => {

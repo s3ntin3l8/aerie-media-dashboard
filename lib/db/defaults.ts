@@ -5,8 +5,12 @@
 // ============================================================
 import type { SectionLevels } from "../auth/sections";
 
-export const DEFAULT_GROUPS: [string, string][] = [
-  ["admins", "Admins"],
+/** The admin group's name. Read on each call, so scripts/seed.ts gets it without lib/env. */
+export const adminGroupName = (): string => process.env.AERIE_ADMIN_GROUP?.trim() || "admins";
+
+/** The built-in groups: the admin group under its configured name, and the two member groups. */
+export const defaultGroups = (): [string, string][] => [
+  [adminGroupName(), "Admins"],
   ["friends", "Friends"],
   ["guests", "Guests"],
 ];

@@ -85,6 +85,11 @@ export async function applyServiceConfig(db: DB, cfg: ServiceConfigFile): Promis
   }
 
   if (cfg.visibility?.length) {
-    await db.insert(schema.serviceVisibility).values(cfg.visibility).onConflictDoNothing();
+    // One rule for a missing group (e.g. a removed `admins`) would fail the whole insert.
+    const known = new Set((await db.select({ name: schema.groups.name }).from(schema.groups)).map((g) => g.name));
+    const rules = cfg.visibility.filter((v) => known.has(v.groupName));
+    const skipped = new Set(cfg.visibility.filter((v) => !known.has(v.groupName)).map((v) => v.groupName));
+    if (skipped.size) console.warn(`[config] skipped visibility rules for unknown groups: ${[...skipped].join(", ")}`);
+    if (rules.length) await db.insert(schema.serviceVisibility).values(rules).onConflictDoNothing();
   }
 }

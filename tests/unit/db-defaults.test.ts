@@ -1,23 +1,19 @@
-import { describe, it, expect } from "vitest";
-import { DEFAULT_GROUPS } from "@/lib/db/defaults";
+import { describe, it, expect, afterEach, vi } from "vitest";
+import { defaultGroups } from "@/lib/db/defaults";
 
-describe("DEFAULT_GROUPS", () => {
-  it("defines three groups", () => {
-    expect(DEFAULT_GROUPS).toHaveLength(3);
-  });
+afterEach(() => vi.unstubAllEnvs());
 
-  it("has admins, friends, and guests", () => {
-    expect(DEFAULT_GROUPS).toEqual([
-      ["admins", "Admins"],
+describe("defaultGroups", () => {
+  it.each([
+    ["unset", "", "admins"],
+    ["blank", "  ", "admins"],
+    ["another name", " Admins ", "Admins"],
+  ])("names the admin group when AERIE_ADMIN_GROUP is %s", (_, value, name) => {
+    vi.stubEnv("AERIE_ADMIN_GROUP", value);
+    expect(defaultGroups()).toEqual([
+      [name, "Admins"],
       ["friends", "Friends"],
       ["guests", "Guests"],
     ]);
-  });
-
-  it("each group has a name and label", () => {
-    for (const [name, label] of DEFAULT_GROUPS) {
-      expect(name).toBeTruthy();
-      expect(label).toBeTruthy();
-    }
   });
 });
