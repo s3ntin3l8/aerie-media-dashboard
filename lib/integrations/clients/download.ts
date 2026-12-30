@@ -17,7 +17,7 @@ import type { QueueItem, NzbgetStatus, QbittorrentStats } from "@/lib/types";
 async function nzbgetRpc<T>(method: string, params: unknown[] = [], timeoutMs?: number): Promise<T> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("nzbget", { requireKey: false });
   // apiKey is null when NZBGet auth is disabled — omit the Authorization header.
-  const hdrs: Record<string, string> = { "Content-Type": "application/json" };
+  const hdrs: Record<string, string> = {};
   if (apiKey) hdrs.Authorization = `Basic ${Buffer.from(apiKey).toString("base64")}`;
   const res = await afetchJson<{ result: T }>(`${baseUrl}/jsonrpc`, {
     method: "POST",

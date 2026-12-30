@@ -211,7 +211,7 @@ async function beszelAuth(svc: ServiceClient, force = false): Promise<string> {
     async () => {
       const data = await svc.json<{ token?: string }>(
         `${svc.baseUrl}/api/collections/_superusers/auth-with-password`,
-        { service: "beszel", method: "POST", headers: { "Content-Type": "application/json" }, body: { identity, password } },
+        { service: "beszel", method: "POST", body: { identity, password } },
       );
       if (!data.token) throw new IntegrationError("beszel", "auth returned no token");
       return { token: data.token, expMs: jwtExpMs(data.token) };

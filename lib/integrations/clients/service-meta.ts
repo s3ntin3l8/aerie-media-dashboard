@@ -157,13 +157,11 @@ interface HydraIndexerStatus {
 }
 
 // NZBHydra2's /api/stats/indexers is a POST taking an ApiHistoryRequest body — a GET (or a body
-// missing sortMode/column) returns HTTP 500. The apikey goes in both the query and the body, and
-// Content-Type must be set explicitly (afetchJson only sends Accept by default).
+// missing sortMode/column) returns HTTP 500. The apikey goes in both the query and the body.
 async function nzbhydraIndexerStatuses(svc: ServiceClient): Promise<HydraIndexerStatus[]> {
   const apiKey = svc.apiKey ?? "";
   return svc.json<HydraIndexerStatus[]>(`${svc.baseUrl}/api/stats/indexers?apikey=${encodeURIComponent(apiKey)}`, {
     method: "POST",
-    headers: { "Content-Type": "application/json" },
     body: { apikey: apiKey, page: 1, limit: 100, filterModel: {}, sortMode: 2, column: "time" },
   });
 }

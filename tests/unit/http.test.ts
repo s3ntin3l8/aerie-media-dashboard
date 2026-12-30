@@ -79,6 +79,16 @@ describe("fetchJson", () => {
 
     const callArgs = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0];
     expect(callArgs[1].body).toBeUndefined();
+    expect(callArgs[1].headers).not.toHaveProperty("Content-Type");
+  });
+
+  it("lets a caller's Content-Type win over the JSON default", async () => {
+    const fetchMock = vi.fn().mockResolvedValue(Response.json({}));
+    globalThis.fetch = fetchMock;
+
+    await fetchJson("http://svc/api", { service: "svc", method: "POST", headers: { "Content-Type": "text/json" }, body: {} });
+
+    expect(fetchMock.mock.calls[0][1].headers["Content-Type"]).toBe("text/json");
   });
 
   it("throws IntegrationError on HTTP error with status", async () => {
