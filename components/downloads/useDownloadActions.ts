@@ -1,6 +1,7 @@
 "use client";
 // What the Downloads page does to a download: which rows are busy, the open dialog and the toast.
 import { useCallback, useRef, useState } from "react";
+import { useImport } from "@/components/downloads/useImport";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(portal)/downloads/actions";
 import type { DownloadItem, DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
@@ -25,21 +26,32 @@ export function useDownloadActions(reload: () => void) {
   const sending = useRef(new Set<string>());
   const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
+  const show = useCallback((result: DownloadResult) => {
+    setToast(result);
+    clearTimeout(timer.current);
+    timer.current = setTimeout(() => setToast(null), TOAST_MS);
+  }, []);
+  const mark = useCallback((key: string, on: boolean) => {
+    if (on) sending.current.add(key);
+    else sending.current.delete(key);
+    setBusy(new Set(sending.current));
+  }, []);
+  const changed = useCallback(() => {
+    reload();
+    refresh();
+  }, [reload, refresh]);
+  const importing = useImport({ mark, show, changed });
+
   const run = useCallback(
     async (item: DownloadItem, action: (target: DownloadTarget) => Promise<DownloadResult>) => {
       if (sending.current.has(item.key)) return;
-      sending.current.add(item.key);
-      setBusy(new Set(sending.current));
+      mark(item.key, true);
       const result = await action(targetOf(item)).catch(() => UNSENT);
-      sending.current.delete(item.key);
-      setBusy(new Set(sending.current));
-      setToast(result);
-      clearTimeout(timer.current);
-      timer.current = setTimeout(() => setToast(null), TOAST_MS);
-      reload();
-      refresh();
+      mark(item.key, false);
+      show(result);
+      changed();
     },
-    [reload, refresh],
+    [mark, show, changed],
   );
 
   const remove = useCallback(
@@ -56,7 +68,7 @@ export function useDownloadActions(reload: () => void) {
     [run],
   );
 
-  return { busy, toast, removing, setRemoving, remove, start, setPaused };
+  return { busy, toast, removing, setRemoving, remove, start, setPaused, ...importing };
 }
 
 export type DownloadActions = ReturnType<typeof useDownloadActions>;
