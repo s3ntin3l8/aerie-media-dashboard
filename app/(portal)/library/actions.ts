@@ -1,6 +1,6 @@
 "use server";
 // ============================================================
-// AERIE — monitoring and searches from a title's page
+// AERIE — monitoring, searches and adding from a title's page
 // Needs `library` write. The browser names a title by its TMDB or
 // TVDB id, a season and episode numbers; the records are read fresh.
 // ============================================================
@@ -12,6 +12,8 @@ import { arrSend } from "@/lib/integrations/clients/arr";
 import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
+import { addToArr, parseAdd } from "@/lib/media/addTitle";
+import type { AddRequest } from "@/lib/media/addTypes";
 import {
   arrFor,
   bustMonitoring,
@@ -126,5 +128,19 @@ export async function startSearch(target: MonitorTarget): Promise<SearchStarted>
     return { ok: true, service: tagFor(service, hidden), commandId: started.id };
   } catch (e) {
     return failure(user, e, "The search couldn't be started.");
+  }
+}
+
+/** Add a title that isn't there to Radarr or Sonarr. */
+export async function addTitle(request: AddRequest): Promise<ChangeResult> {
+  const user = await librarian();
+  if (!user) return REFUSED;
+  const parsed = parseAdd(request);
+  if (!parsed) return INVALID;
+  try {
+    await addToArr(parsed);
+    return { ok: true };
+  } catch (e) {
+    return failure(user, e, "That couldn't be added.");
   }
 }

@@ -1,0 +1,8 @@
+/* ============================================================
+   AERIE — the "Add" dialog (components/title/AddDialog.tsx)
+   Built on the request dialog's classes (request-dialog.css).
+   ============================================================ */
+.add-field { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
+.add-field select { width: 100%; min-height: 44px; font-size: 16px; }
+.add-check { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding: 0 16px; border-radius: var(--radius-md); background: var(--surface-container-low); cursor: pointer; font-size: 15px; font-weight: 700; color: var(--on-surface); }
+.add-check input { width: 22px; height: 22px; flex-shrink: 0; accent-color: var(--primary); }

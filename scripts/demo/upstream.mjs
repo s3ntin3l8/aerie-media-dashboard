@@ -18,6 +18,7 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { createHeld } from "./held.mjs";
 import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
@@ -585,17 +586,19 @@ function arrHistory(svc, now) {
   };
 }
 
-function arr(svc, parts, q, ctx, monitoring) {
+function arr(svc, parts, q, ctx, monitoring, held) {
   const path = parts.join("/");
-  const single = monitoring.read(svc, path, q, library.arr(svc, path, q, ctx.now));
+  const single = monitoring.read(svc, path, q, held.read(svc, path, q, library.arr(svc, path, q, ctx.now)));
   if (single !== undefined) return single;
+  return held.read(svc, path, q, arrLists(svc, path, q, ctx));
+}
+
+function arrLists(svc, path, q, ctx) {
   switch (path) {
     case "api/v3/queue":
       return arrQueue(svc, q, ctx);
     case "api/v3/diskspace":
       return DISKS;
-    case "api/v3/rootfolder":
-      return [{ id: 1, path: DISKS[0].path, freeSpace: DISKS[0].freeSpace, accessible: true }];
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]
@@ -775,6 +778,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
   const monitoring = createMonitoring(library);
+  const held = createHeld();
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
@@ -859,7 +863,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         // Monitoring first: it answers every command under its own number.
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
-        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring));
+        data ??= await held.handle(req, svc, parts.join("/"));
+        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
