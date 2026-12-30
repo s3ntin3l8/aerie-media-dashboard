@@ -27,6 +27,10 @@ export interface ReplacedFile {
   score?: number;
   /** Where it is in the recycle bin, once it was found there for certain. */
   binPath?: string;
+  /** The recycle bin's folder when it was found. */
+  binRoot?: string;
+  /** It was there, and isn't any more. */
+  binGone?: boolean;
 }
 
 /** What was monitored before, so that exactly that can be put back. */
@@ -37,6 +41,20 @@ export interface MonitoredBefore {
   episodeIds: number[];
   /** Series only: the ids of all episodes this is about, so that the others can be turned off again. */
   allEpisodeIds?: number[];
+  /**
+   * Series only: the season had episodes without a file, so its own switch was left alone and only
+   * the episodes whose files are replaced were turned off.
+   */
+  seasonLeft?: boolean;
+  /** Episodes the download also brought although they had no file, turned off after the import. */
+  broughtOff?: number[];
+  /** Turning those off didn't work: the job tries again. */
+  broughtPending?: boolean;
+  /**
+   * Bringing an old version back: what to put back when that fails, where the rest of this says
+   * what "Allow upgrades again" goes back to.
+   */
+  onFailure?: MonitoredBefore;
 }
 
 // ── What the browser sends and gets ─────────────────────────
@@ -85,7 +103,7 @@ export interface ReplacementView {
   score: number | null;
   /** Where the old file is, once a new one came: in the recycle bin, gone, or that can't be said. */
   oldFile: "bin" | "gone" | "unknown" | null;
-  may: { retryImport: boolean; allowUpgrades: boolean };
+  may: { retryImport: boolean; allowUpgrades: boolean; restore: boolean };
   createdAt: string;
   finishedAt: string | null;
 }

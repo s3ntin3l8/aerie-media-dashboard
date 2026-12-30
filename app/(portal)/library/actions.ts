@@ -36,6 +36,7 @@ import type { RemoveRequest, RemoveResult } from "@/lib/media/removeTypes";
 import type { GrabInput, GrabResult } from "@/lib/media/releaseTypes";
 import type { ReplacementResult, StartReplacementInput } from "@/lib/media/replacementTypes";
 import { allowUpgrades, retryImport } from "@/lib/media/replacements/person";
+import { restoreOld } from "@/lib/media/replacements/restore";
 import { beginReplacement } from "@/lib/media/replacements/start";
 import type { AppUser } from "@/lib/types";
 
@@ -148,6 +149,12 @@ export async function retryReplacementImport(id: number): Promise<ReplacementRes
 export async function allowReplacementUpgrades(id: number): Promise<ReplacementResult> {
   const user = await librarian();
   return user ? allowUpgrades(user, id) : REFUSED;
+}
+
+/** Bring back the files a replacement put into the recycle bin. Takes only its id. */
+export async function restoreReplaced(id: number): Promise<ReplacementResult> {
+  const user = await librarian();
+  return user ? restoreOld(user, id) : REFUSED;
 }
 
 /** Remove a title from Radarr or Sonarr; its files only when asked for. */

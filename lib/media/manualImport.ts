@@ -31,7 +31,7 @@ interface ArrEpisode {
   episodeNumber: number;
 }
 
-interface ArrImportItem {
+export interface ArrImportItem {
   path: string;
   relativePath?: string;
   name?: string;
@@ -60,13 +60,16 @@ export async function importableDownload(
   return toItems(serviceId, records)[0]?.importable ? { downloadId, records } : null;
 }
 
-/** Radarr's and Sonarr's list, in a fixed order so an index means the same twice. */
-async function readFiles(serviceId: ArrId, downloadId: string): Promise<ArrImportItem[]> {
-  const list = await arrGet<ArrImportItem[]>(
-    serviceId,
-    `/api/v3/manualimport?downloadId=${encodeURIComponent(downloadId)}&filterExistingFiles=false`,
-    LIST_TIMEOUT_MS,
-  );
+/** What to list: a download's files, or those of a folder on their server. */
+export type ImportFrom = { downloadId: string } | { folder: string };
+
+/**
+ * Radarr's and Sonarr's list, in a fixed order so an index means the same twice. A folder's path
+ * is in the request and may be in an error: don't log or show those.
+ */
+export async function readFiles(serviceId: ArrId, from: ImportFrom, timeoutMs = LIST_TIMEOUT_MS): Promise<ArrImportItem[]> {
+  const query = "downloadId" in from ? `downloadId=${encodeURIComponent(from.downloadId)}` : `folder=${encodeURIComponent(from.folder)}`;
+  const list = await arrGet<ArrImportItem[]>(serviceId, `/api/v3/manualimport?${query}&filterExistingFiles=false`, timeoutMs);
   return (list ?? [])
     .filter((f) => typeof f.path === "string" && f.path)
     .sort((a, b) => (a.path < b.path ? -1 : 1));
@@ -100,7 +103,7 @@ function seriesOf(f: ArrImportItem): ImportTitle | undefined {
 }
 
 export async function listImportCandidates(serviceId: ArrId, downloadId: string): Promise<ImportCandidate[]> {
-  const files = await readFiles(serviceId, downloadId);
+  const files = await readFiles(serviceId, { downloadId });
   return files.map((f, index) => ({
     index,
     path: shownPath(f),
@@ -141,12 +144,36 @@ function releaseTypeOf(f: ArrImportItem, episodeIds: number[]): string {
   return episodeIds.length > 1 ? "multiEpisode" : "singleEpisode";
 }
 
+type Ids = { movieId: number } | { seriesId: number; episodeIds: number[] };
+
+/** The one ManualImport command, for files already read and checked. Returns the command id. */
+export async function sendImport(
+  serviceId: ArrId,
+  chosen: { file: ArrImportItem; ids: Ids }[],
+  from: { downloadId?: string; importMode: "auto" | "move" },
+): Promise<number> {
+  const files = chosen.map(({ file, ids }) => ({
+    path: file.path,
+    folderName: file.folderName,
+    quality: file.quality,
+    languages: file.languages,
+    releaseGroup: file.releaseGroup,
+    indexerFlags: file.indexerFlags ?? 0,
+    ...(from.downloadId ? { downloadId: from.downloadId } : {}),
+    ...ids,
+    ...("episodeIds" in ids ? { releaseType: releaseTypeOf(file, ids.episodeIds) } : {}),
+  }));
+  const command = await arrSend<{ id?: number }>(serviceId, "POST", "/api/v3/command", { name: "ManualImport", importMode: from.importMode, files });
+  if (!command?.id) throw new Error(`${serviceId} did not start the import`);
+  return command.id;
+}
+
 /**
  * Send the ManualImport command for the chosen files and remember it, so its progress can be asked
  * about. Returns the command id. Call it inside runOperation().
  */
 export async function runManualImport(serviceId: ArrId, downloadId: string, choices: ImportChoice[]): Promise<number> {
-  const found = await readFiles(serviceId, downloadId);
+  const found = await readFiles(serviceId, { downloadId });
   const chosen = choices.map((c) => {
     const file = found[c.index];
     if (!file || shownPath(file) !== c.path) throw new FilesChanged("The files have changed since you looked. Please check them again.");
@@ -157,28 +184,17 @@ export async function runManualImport(serviceId: ArrId, downloadId: string, choi
   for (const { file, match } of chosen) {
     const ids = await idsFor(match);
     wanted.push("movieId" in ids ? { recordId: ids.movieId } : { recordId: ids.seriesId, episodeIds: ids.episodeIds });
-    files.push({
-      path: file.path,
-      folderName: file.folderName,
-      quality: file.quality,
-      languages: file.languages,
-      releaseGroup: file.releaseGroup,
-      indexerFlags: file.indexerFlags ?? 0,
-      downloadId,
-      ...ids,
-      ...("episodeIds" in ids ? { releaseType: releaseTypeOf(file, ids.episodeIds) } : {}),
-    });
+    files.push({ file, ids });
   }
   const after = await historyEnds(serviceId, wanted.map((w) => w.recordId));
-  const command = await arrSend<{ id?: number }>(serviceId, "POST", "/api/v3/command", { name: "ManualImport", importMode: "auto", files });
-  if (!command?.id) throw new Error(`${serviceId} did not start the import`);
-  rememberImport(serviceId, command.id, {
+  const commandId = await sendImport(serviceId, files, { downloadId, importMode: "auto" });
+  rememberImport(serviceId, commandId, {
     downloadId,
     targets: chosen.map((c) => c.match),
     chosen: wanted.map((w) => ({ ...w, after: after.get(w.recordId) })),
     allFiles: chosen.length === found.length,
   });
-  return command.id;
+  return commandId;
 }
 
 /**
