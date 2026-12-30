@@ -5,6 +5,7 @@
 // dev/mock behaviour rather than crashing.
 // ============================================================
 import "server-only";
+import { adminGroupName } from "./db/defaults";
 
 const trim = (v: string | undefined) => (v && v.trim() ? v.trim() : undefined);
 
@@ -36,7 +37,7 @@ export const env = {
   /** Claim that carries the user's group memberships. */
   oidcGroupsClaim: trim(process.env.OIDC_GROUPS_CLAIM) || "groups",
   /** Group whose members get the admin role. */
-  adminGroup: trim(process.env.AERIE_ADMIN_GROUP) || "admins",
+  adminGroup: adminGroupName(),
   /** Emails that get the admin role regardless of groups (for IdPs that don't emit groups). */
   adminEmails: (trim(process.env.AERIE_ADMIN_EMAILS) || "")
     .split(",")

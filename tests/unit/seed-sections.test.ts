@@ -42,7 +42,8 @@ describe("seeding section levels", () => {
   it("keeps the members of an existing installation able to request", async () => {
     vi.stubEnv("AERIE_ADMIN_GROUP", "bosses");
     const db = await freshDb();
-    await db.insert(schema.groups).values([{ name: "family" }, { name: "bosses" }]);
+    // `admins` is left from the time it was still created whatever the admin group was called.
+    await db.insert(schema.groups).values([{ name: "family" }, { name: "bosses" }, { name: "admins" }]);
     await addUser(db, "user");
     await seed(db);
     expect(await fallback(db)).toBe("friends");

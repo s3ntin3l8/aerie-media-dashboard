@@ -12,10 +12,10 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { env } from "@/lib/env";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { isLevel, isSection, NO_LEVELS, type Level, type Section, type SectionLevels } from "@/lib/auth/sections";
-import { DEFAULT_GROUPS, FALLBACK_GROUP_SETTING } from "@/lib/db/defaults";
+import { FALLBACK_GROUP_SETTING, defaultGroups } from "@/lib/db/defaults";
 import { allowedLevels, type PermissionsData, type SaveResult } from "@/lib/admin/permissions";
 
-const isBuiltin = (name: string) => DEFAULT_GROUPS.some(([n]) => n === name);
+const isBuiltin = (name: string) => defaultGroups().some(([n]) => n === name);
 const fail = (error: string): SaveResult => ({ ok: false, error });
 
 /** Admin check first (a refusal throws), then the write; a database error becomes a reason. */
@@ -45,9 +45,10 @@ export async function getPermissions(): Promise<PermissionsData> {
     db.select().from(schema.sectionPermissions),
     db.select().from(schema.deploymentSettings).where(eq(schema.deploymentSettings.key, FALLBACK_GROUP_SETTING)).limit(1),
   ]);
+  const builtins = defaultGroups().map(([n]) => n);
   const rank = (name: string) => {
-    const i = DEFAULT_GROUPS.findIndex(([n]) => n === name);
-    return i < 0 ? DEFAULT_GROUPS.length : i;
+    const i = builtins.indexOf(name);
+    return i < 0 ? builtins.length : i;
   };
   const members = groups
     .filter((g) => g.name !== env.adminGroup)

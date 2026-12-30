@@ -7,7 +7,7 @@
 import { ne } from "drizzle-orm";
 import type { LibSQLDatabase } from "drizzle-orm/libsql";
 import * as schema from "./schema";
-import { DEFAULT_GROUPS, DEFAULT_SECTION_LEVELS, FALLBACK_GROUP_SETTING } from "./defaults";
+import { DEFAULT_SECTION_LEVELS, FALLBACK_GROUP_SETTING, adminGroupName, defaultGroups } from "./defaults";
 import { SECTIONS, type SectionLevels } from "../auth/sections";
 
 type DB = LibSQLDatabase<typeof schema>;
@@ -15,7 +15,7 @@ type DB = LibSQLDatabase<typeof schema>;
 export async function seed(db: DB): Promise<void> {
   await db
     .insert(schema.groups)
-    .values(DEFAULT_GROUPS.map(([name, label]) => ({ name, label })))
+    .values(defaultGroups().map(([name, label]) => ({ name, label })))
     .onConflictDoNothing();
   await seedSectionLevels(db);
 }
@@ -40,7 +40,7 @@ async function seedSectionLevels(db: DB): Promise<void> {
   }
 
   // Groups an operator added (config file) had the same rights as everyone else until now.
-  const adminGroup = process.env.AERIE_ADMIN_GROUP?.trim() || "admins";
+  const adminGroup = adminGroupName();
   for (const { name } of await db.select({ name: schema.groups.name }).from(schema.groups)) {
     if (name !== "friends" && name !== "guests" && name !== adminGroup) rows.push(...rowsFor(name, friends));
   }
