@@ -3,7 +3,7 @@
 // the person opens on their own page (`?person=`).
 import React, { useState } from "react";
 import { useSearchParams } from "next/navigation";
-import { Avatar, Icon } from "@/components/primitives";
+import { Icon } from "@/components/primitives";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { PeopleTitles } from "@/components/space/PeopleTitles";
 import { usePeopleSpace } from "@/components/space/usePeopleSpace";
@@ -23,11 +23,20 @@ import "@/styles/space-people.css";
 const COLORS = ["#7e57c2", "#a8553a", "#2f7f8f", "#b4447a", "#7a6a2c", "#4a7f52", "#3f6fb0"];
 const colorOf = (key: string) => COLORS[(Number(key.slice(1)) || 0) % COLORS.length];
 
+const initials = (name: string) =>
+  name
+    .split(/\s+/)
+    .map((part) => part[0])
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
+
+/** A solid circle: white on each of these colours is readable in both themes. */
 function Face({ person }: { person: SpacePerson }) {
-  if (person.key === NOT_REQUESTED) return <span className="people-face" aria-hidden="true">–</span>;
+  const nobody = person.key === NOT_REQUESTED;
   return (
-    <span aria-hidden="true">
-      <Avatar name={person.name} size={44} color={colorOf(person.key)} />
+    <span className="people-face" style={nobody ? undefined : { background: colorOf(person.key), color: "#fff" }} aria-hidden="true">
+      {nobody ? "–" : person.you ? "Y" : initials(person.name)}
     </span>
   );
 }
@@ -92,7 +101,7 @@ export function PeopleTab() {
         <header>
           <Face person={page} />
           <div>
-            <h2>{page.name}</h2>
+            <h1>{page.name}</h1>
             <p>
               {sub(page)}, {spaceText(page.sizeBytes)}
             </p>

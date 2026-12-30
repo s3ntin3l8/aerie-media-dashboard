@@ -10,7 +10,7 @@ const iso = (ms) => new Date(ms).toISOString();
 /** Movie sizes in GiB, by TMDB id. */
 const MOVIES = { 9101: 62, 9102: 71, 9105: 48.6, 9106: 38, 9108: 55, 9111: 24 };
 /** Series: GiB of each season with files. */
-const SEASONS = { 9201: [420, 385, 190], 9202: [264], 9204: [640], 9205: [58, 52], 9206: [910], 9210: [148] };
+const SEASONS = { 9201: [92, 88, 41], 9202: [66], 9204: [96], 9205: [58, 52], 9206: [168], 9210: [68] };
 
 /** Titles added long ago move this far back; shifting them all alike keeps the library's order. */
 const OLD_FROM_DAYS = 40;
@@ -27,7 +27,7 @@ const REQUESTS = [
   { id: 20, tmdbId: 9205, userId: 3, status: 2, mediaStatus: 5, ageHours: 12_000, seasons: [1, 2] },
   { id: 19, tmdbId: 9105, userId: 3, status: 2, mediaStatus: 5, ageHours: 11_000 },
   { id: 18, tmdbId: 9204, userId: 5, status: 2, mediaStatus: 5, ageHours: 9_000, seasons: [1] },
-  { id: 17, tmdbId: 9201, userId: 1, status: 2, mediaStatus: 5, ageHours: 8_000, seasons: [1, 2, 3] },
+  { id: 17, tmdbId: 9201, userId: 1, status: 2, mediaStatus: 5, ageHours: 8_000, seasons: [1, 2] },
   { id: 16, tmdbId: 9111, userId: 2, status: 2, mediaStatus: 5, ageHours: 13_000 },
 ];
 

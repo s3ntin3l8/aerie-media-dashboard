@@ -7,6 +7,7 @@ import { TitleLink } from "@/components/title/TitleLink";
 import { findHref, type FindTarget } from "@/components/space/findLink";
 import { usePeopleSpace } from "@/components/space/usePeopleSpace";
 import { kindText, spaceText, watchedText, type SpaceTitle } from "@/lib/media/spaceTypes";
+import "@/styles/discover.css"; // the cover
 
 const FIRST = 3;
 const MORE = 100;
@@ -37,9 +38,9 @@ export function PeopleTitles({ person }: { person: string }) {
             <li key={`${t.kind}:${t.tmdbId}:${t.tvdbId}`}>
               <Cover art={t.poster} kind={t.kind} />
               <div className="people-title">
-                <h3>
+                <h2>
                   <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId}>{t.title}</TitleLink>
-                </h3>
+                </h2>
                 <p>{kindText(t)}</p>
               </div>
               {watched && <p className="people-watched">{watched}</p>}
