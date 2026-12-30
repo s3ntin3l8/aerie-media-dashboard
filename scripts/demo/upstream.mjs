@@ -18,6 +18,7 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { createReleases } from "./releases.mjs";
 import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
@@ -775,6 +776,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
   const monitoring = createMonitoring(library);
+  const releases = createReleases();
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
@@ -856,6 +858,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
         data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
+        const release = await releases.handle(req, svc, parts.join("/"), q);
+        if (release) return json(release.body, release.status);
         // Monitoring first: it answers every command under its own number.
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
