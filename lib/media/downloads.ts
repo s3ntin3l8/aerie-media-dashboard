@@ -11,6 +11,7 @@ import { arrHistory, arrPoster } from "@/lib/integrations/clients/arr";
 import { arrQueueAll, type ArrQueueEntry } from "@/lib/integrations/clients/arrQueueFull";
 import { fmtPercent } from "@/lib/format";
 import { readClients, withClient } from "@/lib/media/downloadClients";
+import { asImported } from "@/lib/media/importedRecords";
 import type { DownloadItem, DownloadSource, DownloadState, Downloads } from "@/lib/media/downloadTypes";
 
 type ArrId = "sonarr" | "radarr";
@@ -92,7 +93,7 @@ async function importsToday(id: ArrId): Promise<number> {
 
 export function toItems(serviceId: ArrId, records: ArrQueueEntry[]): DownloadItem[] {
   const groups = new Map<string, ArrQueueEntry[]>();
-  for (const r of records) {
+  for (const r of asImported(serviceId, records)) {
     const key = `${serviceId}:${r.downloadId || `q${r.id}`}`;
     const group = groups.get(key);
     if (group) group.push(r);
@@ -149,7 +150,8 @@ const STUCK = ["failed", "warning"];
 function stateOf(r: ArrQueueEntry): DownloadState {
   const tracked = r.trackedDownloadState ?? "";
   const flagged = r.trackedDownloadStatus === "warning" || r.trackedDownloadStatus === "error";
-  if (flagged || ATTENTION_STATES.includes(tracked) || STUCK.includes(r.status ?? "")) return "attention";
+  // An imported record can keep its old warning.
+  if (tracked !== "imported" && (flagged || ATTENTION_STATES.includes(tracked) || STUCK.includes(r.status ?? ""))) return "attention";
   // Finished in the client and not imported yet.
   if (IMPORTING_STATES.includes(tracked) || r.status === "completed") return "importing";
   if (DELAYED.includes(r.status ?? "")) return "delayed";
