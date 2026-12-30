@@ -499,27 +499,6 @@ const DISKS = [
 
 const cover = (id) => [{ coverType: "poster", url: `/MediaCover/${id}/poster.jpg` }];
 
-/** The series that requests and partly available titles need: files and air dates per season. */
-function sonarrSeries(now) {
-  const row = (tmdbId, have, total, airs) => ({
-    id: tmdbId,
-    tmdbId,
-    tvdbId: tvdbIdOf(tmdbId),
-    title: titleById(tmdbId).title,
-    // All kept in 4K: the approval inbox sizes a series by their episodes.
-    qualityProfileId: 2,
-    seasons: [{ seasonNumber: 1, statistics: { episodeFileCount: have, totalEpisodeCount: total, sizeOnDisk: Math.round(have * 6.1 * GiB), ...airs } }],
-  });
-  return [
-    row(9201, 10, 10, { previousAiring: iso(now - 60 * DAY) }),
-    row(PARTIAL.tmdbId, PARTIAL.have, PARTIAL.total, { previousAiring: iso(now - 6 * DAY) }),
-    // Brightwater Station: nothing has aired yet.
-    row(9207, 0, 8, { nextAiring: iso(now + 40 * DAY) }),
-    row(9209, 0, 8, { previousAiring: iso(now - 20 * DAY) }),
-    row(9210, 6, 10, { previousAiring: iso(now - 2 * DAY) }),
-  ];
-}
-
 function sonarrCalendar(now) {
   const rows = [
     [9203, 4, 5, "The Origami Audit", 0.2],
@@ -606,9 +585,6 @@ function arrLists(svc, path, q, ctx) {
         : [];
     case "api/v3/calendar":
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
-    case "api/v3/series":
-      if (svc !== "sonarr") return undefined;
-      return sonarrSeries(ctx.now);
     case "api/v3/episode": {
       if (svc !== "sonarr") return undefined;
       // Two seasons in 4K for any series that is asked about.
@@ -620,20 +596,6 @@ function arrLists(svc, path, q, ctx) {
       return [{ id: 1, name: "HD-1080p" }, { id: 2, name: "Ultra-HD" }];
     case "api/v3/system/status":
       return { version: svc === "sonarr" ? "4.0.14.2939" : "5.21.1.9799" };
-    case "api/v3/movie":
-      if (svc !== "radarr") return undefined;
-      return CATALOG.filter((t) => t.type === "movie").map((t) => ({
-        inCinemas: iso(ctx.now - 90 * DAY),
-        digitalRelease: iso(ctx.now - 30 * DAY),
-        isAvailable: true,
-        tmdbId: t.tmdbId,
-        qualityProfileId: t.year >= 2024 ? 2 : 1,
-        monitored: true,
-        hasFile: mediaStatusOf(t.tmdbId) === 5,
-        genres: t.genres,
-        studio: t.studio,
-        movieFile: mediaStatusOf(t.tmdbId) === 5 ? { dateAdded: iso(ctx.now - 2 * DAY), size: Math.round((t.year >= 2024 ? 22 : 8) * GiB), quality: { quality: { resolution: t.year >= 2024 ? 2160 : 1080, source: "bluray" } }, mediaInfo: { videoCodec: "h265" } } : undefined,
-      }));
     default:
       return undefined;
   }
