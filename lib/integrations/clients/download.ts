@@ -77,6 +77,9 @@ export interface NzbgetItem {
   drone?: string;
   status: string;
   activeDownloads: number;
+  /** MiB of the whole group and of what is still to be fetched. */
+  sizeMB?: number;
+  leftMB?: number;
 }
 
 export interface NzbgetItems {
@@ -91,6 +94,9 @@ interface NzbgetItemRecord {
   NZBID?: number;
   Status?: string;
   ActiveDownloads?: number;
+  FileSizeMB?: number;
+  RemainingSizeMB?: number;
+  PausedSizeMB?: number;
   Parameters?: { Name?: string; Value?: unknown }[];
 }
 
@@ -103,7 +109,19 @@ export async function nzbgetItems(timeoutMs?: number): Promise<NzbgetItems> {
     items: (groups ?? []).flatMap((g) => {
       if (!isNzbId(g.NZBID)) return [];
       const drone = g.Parameters?.find((p) => p.Name === "drone")?.Value;
-      return [{ id: g.NZBID, ...(drone ? { drone: String(drone) } : {}), status: g.Status ?? "", activeDownloads: g.ActiveDownloads ?? 0 }];
+      // The repair files NZBGet holds back count as remaining, also after the download is done. In a
+      // paused group everything counts as paused, so there they can't be told apart.
+      const held = g.Status === "PAUSED" ? 0 : (g.PausedSizeMB ?? 0);
+      return [
+        {
+          id: g.NZBID,
+          ...(drone ? { drone: String(drone) } : {}),
+          status: g.Status ?? "",
+          activeDownloads: g.ActiveDownloads ?? 0,
+          sizeMB: g.FileSizeMB,
+          leftMB: g.RemainingSizeMB == null ? undefined : Math.max(0, g.RemainingSizeMB - held),
+        },
+      ];
     }),
     rate: status?.DownloadRate ?? 0,
     held: status?.DownloadPaused ?? false,
@@ -310,6 +328,8 @@ export interface QbitItem {
   speed: number;
   /** 0 to 1 */
   progress: number;
+  /** Seconds left; absent when qBittorrent doesn't know. */
+  etaSec?: number;
 }
 
 /** A v1 or v2 info hash. Keeps `all` and an empty `hashes` from ever being sent. */
@@ -320,7 +340,9 @@ export async function qbittorrentItems(timeoutMs?: number): Promise<QbitItem[]> 
   const torrents = await qbitGet<QbitTorrentRecord[]>(svc, "/api/v2/torrents/info", timeoutMs);
   return (torrents ?? []).flatMap((t) => {
     const hash = t.hash?.toLowerCase() ?? "";
-    return HASH.test(hash) ? [{ hash, state: t.state ?? "", speed: t.dlspeed ?? 0, progress: t.progress ?? 0 }] : [];
+    const eta = t.eta ?? 0;
+    const etaSec = eta > 0 && eta < QBIT_ETA_SENTINEL ? eta : undefined;
+    return HASH.test(hash) ? [{ hash, state: t.state ?? "", speed: t.dlspeed ?? 0, progress: t.progress ?? 0, etaSec }] : [];
   });
 }
 
