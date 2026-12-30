@@ -6,7 +6,8 @@ import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 const phone = vi.hoisted(() => ({ value: false }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.value }));
 const search = vi.hoisted(() => ({ value: "" }));
-vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(search.value) }));
+// As Next does, follows the address once it has been written (`search` is what it starts with).
+vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search || search.value) }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 // Stand-ins for the tabs later parts add.
@@ -86,10 +87,14 @@ describe("Free up space: tabs", () => {
     expect(tab("Optimize files")).toHaveAttribute("aria-selected", "true");
   });
 
-  it("writes the chosen tab into the address", () => {
-    render(<Space disks={[full]} />);
+  it("writes the chosen tab into the address and shows it", () => {
+    const { rerender } = render(<Space disks={[full]} />);
     fireEvent.click(tab("By person"));
     expect(window.location.search).toBe("?tab=people");
+    // Next renders again when the address is written; here that is by hand.
+    rerender(<Space disks={[full]} />);
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("People list");
+    expect(tab("By person")).toHaveAttribute("aria-selected", "true");
   });
 
   it("moves with the arrow keys, Home and End", () => {

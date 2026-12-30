@@ -108,6 +108,9 @@ or cancelling **another person's** request stays admin-only at any level.
 searches the movie and series titles in Radarr and Sonarr and lists a season's episodes, also for someone
 without `library` read.
 
+The "Free up space" page (`/library/space`) needs `library` write and shows how full each disk is, also
+without `system` read. A path that names a service the person may not see is left out.
+
 The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
 a person can choose follows their levels, and the levels are checked again when a notification is sent:
 my requests and reports need `requests` write, series I follow `library` read, new requests and reports `approvals` write, services and
