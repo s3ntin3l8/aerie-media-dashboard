@@ -271,8 +271,10 @@ async function series(): Promise<{ entries: Indexed[]; ok: boolean }> {
  */
 async function addResolutions(items: Indexed[]): Promise<void> {
   const queue = items.filter((e) => e.kind === "series" && e.hasFiles);
+  // No new read is started once the page has stopped waiting: slow ones would pile up with every poll.
+  const until = Date.now() + FILE_WAIT_MS;
   const readNext = async (): Promise<void> => {
-    for (let entry = queue.shift(); entry; entry = queue.shift()) {
+    for (let entry = queue.shift(); entry && Date.now() < until; entry = queue.shift()) {
       const id = entry.recordId;
       const best = await cached(`${libraryKey("sonarr")}files:${id}`, TTL_MS, async () => {
         const files = await arrGet<{ quality?: { quality?: { resolution?: number } } }[]>(
@@ -300,7 +302,8 @@ function seenBy(entry: Indexed, write: boolean): Indexed {
 const FILTERS: Record<LibraryFilter, (e: LibraryEntry) => boolean> = {
   missing: (e) => e.state === "missing" || e.state === "partial",
   cutoff: (e) => e.belowCutoff === true,
-  unmonitored: (e) => e.monitored === false,
+  // Also a series that is followed itself but none of whose aired seasons is: its state says so.
+  unmonitored: (e) => e.monitored === false || e.state === "unmonitored",
 };
 
 function countsOf(entries: Indexed[], write: boolean): LibraryCounts {
@@ -331,9 +334,10 @@ function matching(entries: Indexed[], { kind, q, filter }: LibraryQuery): Indexe
   return entries.filter((e) => (!kind || e.kind === kind) && (!filter || FILTERS[filter](e)) && (!needle || e.search.includes(needle)));
 }
 
+type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
+
 /** A switched-off or unconfigured service is not asked. */
-async function configured(): Promise<{ kind: LibraryKind; id: ArrId; name: string }[]> {
-  const configs = await getServiceConfigs();
+async function configured(configs: Configs): Promise<{ kind: LibraryKind; id: ArrId; name: string }[]> {
   const found = await Promise.all(
     LIBRARY_KINDS.map(async (kind) => {
       const id = SERVICE_OF[kind];
@@ -345,7 +349,8 @@ async function configured(): Promise<{ kind: LibraryKind; id: ArrId; name: strin
 }
 
 export async function getLibrary(query: LibraryQuery, user: Pick<AppUser, "role" | "groups">, write: boolean): Promise<LibraryPage> {
-  const services = await configured();
+  const configs = await getServiceConfigs();
+  const services = await configured(configs);
   const reads = await Promise.all(services.map(async (s) => ({ ...s, ...(await (s.kind === "movie" ? movies() : series())) })));
   const of = (kind: LibraryKind) => (reads.find((r) => r.kind === kind)?.entries ?? []).map((e) => seenBy(e, write));
   const all = { movie: of("movie"), series: of("series") };
@@ -364,12 +369,12 @@ export async function getLibrary(query: LibraryQuery, user: Pick<AppUser, "role"
     counts: { movie: countsOf(all.movie, write), series: countsOf(all.series, write) },
     sources: reads.map(({ id, kind, name, ok }): LibrarySource => ({ id, kind, name, ok })),
   };
-  return user.role === "admin" ? page : forMember(page, user);
+  return user.role === "admin" ? page : forMember(page, configs, user);
 }
 
 /** Titles of a hidden service stay, without anything that says which service they are from. */
-async function forMember(page: LibraryPage, user: Pick<AppUser, "role" | "groups">): Promise<LibraryPage> {
-  const hidden = hiddenServices(await getServiceConfigs(), await getServiceAccess(user));
+async function forMember(page: LibraryPage, configs: Configs, user: Pick<AppUser, "role" | "groups">): Promise<LibraryPage> {
+  const hidden = hiddenServices(configs, await getServiceAccess(user));
   return neutralArtwork({
     ...page,
     items: page.items.map((e) => ({ ...e, serviceId: tagFor(e.serviceId, hidden) })),

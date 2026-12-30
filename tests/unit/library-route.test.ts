@@ -155,7 +155,7 @@ describe("GET /api/library", () => {
     expect(body.total).toBe(9);
     expect(body.counts).toEqual({
       movie: { all: 4, missing: 1, cutoff: 1, unmonitored: 1 },
-      series: { all: 5, missing: 2, cutoff: 2, unmonitored: 0 },
+      series: { all: 5, missing: 2, cutoff: 2, unmonitored: 1 },
     });
     expect(body.sources).toEqual([
       { id: "radarr", kind: "movie", name: "Radarr", ok: true },
@@ -168,8 +168,35 @@ describe("GET /api/library", () => {
     expect(await titles("kind=series")).toEqual(["Elbow", "Fargo", "Gomorra", "Heimat", "Ikon"]);
     expect(await titles("filter=missing")).toEqual(["Brazil", "Elbow", "Gomorra"]);
     expect(await titles("filter=cutoff")).toEqual(["Amélie", "Elbow", "Fargo"]);
-    expect(await titles("filter=unmonitored")).toEqual(["Dune"]);
+    // Ikon is followed as a series, but no aired season of it is.
+    expect(await titles("filter=unmonitored")).toEqual(["Dune", "Ikon"]);
     expect(await titles("filter=cutoff&kind=movie")).toEqual(["Amélie"]);
+  });
+
+  it("lists everything it calls unmonitored under that filter", async () => {
+    const called = (await get()).body.items.filter((i) => i.state === "unmonitored").map((i) => i.title);
+    expect(called).toEqual(["Dune", "Ikon"]);
+    expect(await titles("filter=unmonitored")).toEqual(expect.arrayContaining(called));
+  });
+
+  it("starts no more file reads once the page has stopped waiting", async () => {
+    vi.useFakeTimers({ toFake: ["Date", "setTimeout", "clearTimeout"] });
+    const many = Array.from({ length: 20 }, (_, i) => ({ id: 100 + i, tvdbId: 900 + i, title: `S${i}`, statistics: { episodeFileCount: 1, episodeCount: 1 } }));
+    const answers: (() => void)[] = [];
+    let reads = 0;
+    vi.stubGlobal("fetch", async (input: string) => {
+      const path = new URL(input).pathname;
+      if (path === "/api/v3/series") return Response.json(many);
+      if (path !== "/api/v3/episodefile") return fetchMock(input);
+      reads++;
+      return new Promise<Response>((done) => answers.push(() => done(Response.json([file(1080)]))));
+    });
+    const page = get("kind=series");
+    await vi.advanceTimersByTimeAsync(3_500);
+    expect((await page).body.items[0].resolution).toBeUndefined();
+    answers.forEach((answer) => answer());
+    await vi.advanceTimersByTimeAsync(100);
+    expect(reads).toBe(8);
   });
 
   it("sorts by title, added, year and size, what has no value last", async () => {
