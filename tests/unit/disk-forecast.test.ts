@@ -24,6 +24,10 @@ describe("forecastDisk", () => {
     expect(forecastDisk(history(steady(30, 800, -1)), NOW)).toBeNull();
   });
 
+  it("says nothing about a disk that is full already", () => {
+    expect(forecastDisk(history(steady(30, 1000, 2)), NOW)).toBeNull();
+  });
+
   it("starts again after a drop of more than 5% of the disk", () => {
     const before = steady(10, 900, 5);
     expect(daysOff(forecastDisk(history([...before, ...steady(20, 600, 4)]), NOW))).toBe(100);

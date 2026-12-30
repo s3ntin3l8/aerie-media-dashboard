@@ -5,6 +5,8 @@ import { rmSync } from "node:fs";
 const databaseUrl = vi.hoisted(() => {
   const url = `file:${process.env.TMPDIR ?? "/tmp"}/aerie-disk-history-${process.pid}-${Date.now()}.db`;
   process.env.DATABASE_URL = url;
+  // server.setup.ts already loaded lib/env: without this the address above is never read.
+  vi.resetModules();
   return url;
 });
 const reads = vi.hoisted(() => ({ prometheusDisks: vi.fn() }));
@@ -39,8 +41,12 @@ beforeEach(async () => {
   await db.delete(schema.diskHistory);
   await db.delete(schema.backgroundState);
 });
-afterEach(() => vi.useRealTimers());
-afterAll(() => rmSync(databaseUrl.replace("file:", ""), { force: true }));
+afterEach(() => {
+  vi.useRealTimers();
+  vi.unstubAllEnvs();
+});
+// Not forced: a database that never reached this file fails here.
+afterAll(() => rmSync(databaseUrl.replace("file:", "")));
 
 describe("disk history", () => {
   it("records each disk once a day, also after a restart", async () => {
@@ -50,8 +56,10 @@ describe("disk history", () => {
     vi.setSystemTime(START + 60_000);
     await run();
     // A restart keeps nothing in memory; only the database says what was written.
-    await db.delete(schema.backgroundState);
-    await run();
+    vi.stubEnv("DATABASE_URL", databaseUrl);
+    vi.resetModules();
+    const restarted = await import("@/lib/background/disks");
+    await restarted.disksJob.run(new AbortController().signal);
     expect(await rows()).toEqual([{ disk: "/mnt/media", day: "2026-10-15", usedBytes: 500, totalBytes: 1000 }]);
     vi.setSystemTime(START + DAY);
     await run();
@@ -89,6 +97,7 @@ describe("disk history", () => {
     await run();
     expect(await diskForecasts([{ ...disk, name: "/srv/media" }], now)).toEqual([{ name: "/srv/media", text }]);
     expect(await diskForecasts([{ ...disk, totalBytes: 2000 }], now)).toEqual([]);
+    expect(await diskForecasts([{ ...disk, usedBytes: 1000 }], now)).toEqual([]);
     expect(await diskForecasts([], now)).toEqual([]);
   });
 });

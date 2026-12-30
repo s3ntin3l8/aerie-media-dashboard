@@ -60,9 +60,11 @@ export function forecastDisk(history: DiskDay[], now = Date.now()): Date | null 
   const my = mean(rows.map((r) => r.usedBytes));
   const spread = x.reduce((s, v) => s + (v - mx) ** 2, 0);
   const perDay = x.reduce((s, v, i) => s + (v - mx) * (rows[i].usedBytes - my), 0) / spread;
-  if (!(perDay > 0)) return null;
   const last = rows[rows.length - 1];
-  const at = new Date((x[x.length - 1] + Math.max(0, last.totalBytes - last.usedBytes) / perDay) * DAY_MS);
+  const left = last.totalBytes - last.usedBytes;
+  // A disk that is full already has nothing left to forecast: the warning above it says so.
+  if (!(perDay > 0) || left <= 0) return null;
+  const at = new Date((x[x.length - 1] + left / perDay) * DAY_MS);
   // So far off that it is no date at all.
   return Number.isNaN(at.getTime()) ? null : at;
 }
@@ -89,6 +91,8 @@ export async function diskForecasts(disks: Disk[], now = Date.now()): Promise<Di
     jobState("disks").entries<{ names: string[]; total: number }>("d:"),
   ]);
   return disks.flatMap((disk) => {
+    // Full since today's reading.
+    if (disk.usedBytes >= disk.totalBytes) return [];
     const hit = [...known].find(([, s]) => s.names.includes(disk.name) && sameSize(s.total, disk.totalBytes));
     const key = hit ? hit[0].slice(2) : disk.name;
     const history = rows.filter((r) => r.disk === key);
