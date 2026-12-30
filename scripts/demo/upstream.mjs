@@ -744,7 +744,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const permissions = new Map(PERMISSIONS);
   const imports = createImports();
   const monitoring = createMonitoring(library, imports.command);
-  const held = createHeld();
+  const held = createHeld(library);
   const replacing = createReplace();
   const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
@@ -826,14 +826,14 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
         data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
-        data ??= overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting);
+        data = held.overseerr(req, parts.slice(2).join("/"), data ?? overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting));
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         const release = await releases.handle(req, svc, parts.join("/"), q);
         if (release) return json(release.body, release.status);
-        // Monitoring first: it answers every command under its own number.
-        data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
+        // What was added or removed first, then monitoring: it answers every command under its own number.
+        data = await held.handle(req, svc, parts.join("/"), ctx.now);
+        data ??= await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
-        data ??= await held.handle(req, svc, parts.join("/"), ctx.now);
         data ??= replacing.handle(req.method, parts.join("/"));
         data ??= imports.read(svc, parts.join("/"), q);
         data ??= replacing.read(svc, parts.join("/"), q, imports.apply(svc, parts.join("/"), queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring, held))));

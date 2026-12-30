@@ -19,6 +19,7 @@ import { TitleActions } from "@/components/title/TitleActions";
 import { TitleContext } from "@/components/title/TitleContext";
 import { TitleHeader } from "@/components/title/TitleHeader";
 import { TitleInfo } from "@/components/title/TitleInfo";
+import { TitleMenu } from "@/components/title/RemoveTitle";
 import { useTitle } from "@/components/title/useTitle";
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -65,6 +66,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
       <SearchProvider key={`${kind}:${id}`} refresh={data.refresh}>
         <ReleaseProvider refresh={data.refresh}>
           <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
+            <TitleMenu key={`${kind}:${id}`} title={title} />
             <TitleHeader title={title}>
               <TitleActions title={title} part={phone ? "rest" : undefined} />
             </TitleHeader>
