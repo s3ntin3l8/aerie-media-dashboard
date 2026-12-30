@@ -7,6 +7,9 @@ const phone = vi.hoisted(() => ({ value: false }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/title/TitleLink", () => ({ TitleLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
+// SPACE_TABS holds "Optimize files", which reaches server actions.
+vi.mock("@/app/(portal)/library/actions", () => ({ startReplacement: vi.fn(), retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn(), restoreReplaced: vi.fn() }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: () => {} }) }));
 
 import { PeopleTab } from "@/components/space/PeopleTab";
 import { SPACE_TABS } from "@/components/space/tabs";
