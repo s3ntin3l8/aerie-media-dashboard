@@ -2,7 +2,7 @@
 
 Yes, for movies in Radarr. Sonarr wasn't tried. Tested on 2026-12-30 on a real installation, with
 Aerie's own buttons: "Choose a release" on the title's page, then "Choose the movie" and "Import" in
-Downloads. The versions of Radarr and Sonarr weren't noted.
+Downloads. Radarr was 7.0.3.10918, Aerie the `edge` image of that day (after 1.3, before 1.4.0).
 
 ## What happened
 
@@ -27,11 +27,13 @@ there to keep the old file.
 
 ## What follows for the implementation
 
-- The refusal is recognised by its beginning, "Not a Custom Format upgrade for existing". The scores
-  behind it vary.
+- The refusal is recognised by its beginning, "Not a Custom Format upgrade for existing"; the scores
+  behind it vary. For a lower quality rank the source has "Not an upgrade for existing" and "Not a
+  quality upgrade", which this test didn't show. `NOT_BETTER` in `lib/issues/replaceState.ts` covers all.
 - A replacement may also be imported without help. That is a success, not something to repeat: look at
   the file and the history before importing by hand.
 - A recycle bin is a safety net, not a requirement. Read the setting of the service that is asked, Radarr
-  or Sonarr; without a bin, the person confirms that the old file can't be brought back.
+  or Sonarr; without a bin, or when the setting can't be read, the person confirms that the old file
+  can't be brought back.
 - Whatever isn't in the table above, above all in Sonarr, stops and asks a person when it looks
   different from what is expected.
