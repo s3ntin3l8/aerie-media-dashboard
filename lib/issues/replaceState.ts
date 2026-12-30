@@ -20,7 +20,8 @@ import { blockNotes, libraryNames } from "@/lib/issues/replaceText";
 import type { Replacement, ReplacementState } from "@/lib/issues/types";
 import type { AppUser } from "@/lib/types";
 
-const TTL = 10_000;
+/** Longer than the inbox's poll (15 s), so not every poll reads the queue again. */
+const TTL = 20_000;
 /** A grab takes a while to show in the queue; after this, one that is nowhere is gone. */
 export const GONE_AFTER_MS = 10 * 60_000;
 

@@ -68,8 +68,8 @@ async function block(
   chosen: { title: string; downloadId?: string },
 ): Promise<{ block: BlockOutcome; mayAlsoSearch: boolean }> {
   if (old.kind !== "found") return { block: old.kind, mayAlsoSearch: false };
-  // Picked again: blocking it would undo the choice.
-  if (chosen.downloadId ? sameId(chosen.downloadId, old.downloadId) : chosen.title === old.title) return { block: "same", mayAlsoSearch: false };
+  // Picked again: blocking it would undo the choice. Usenet gives a new download id for the same release.
+  if (chosen.title === old.title || sameId(chosen.downloadId, old.downloadId)) return { block: "same", mayAlsoSearch: false };
   const service = arrFor(target);
   const mayAlsoSearch = await maySearch(service, old.releaseSource);
   try {

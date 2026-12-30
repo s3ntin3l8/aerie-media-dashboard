@@ -252,6 +252,13 @@ describe("grab, then block", () => {
     expect(blocks()).toEqual([]);
   });
 
+  it("doesn't block a release of the same name that got a new download id", async () => {
+    arr.state.name = "The.Matrix.1999.1080p-OLD";
+    arr.state.onGrab = () => [grabbed(20, "NEW", "The.Matrix.1999.1080p-OLD", { date: iso() })];
+    expect(await choose()).toMatchObject({ ok: true, message: expect.stringContaining("looks like the one that is here") });
+    expect(blocks()).toEqual([]);
+  });
+
   it("says when the block failed", async () => {
     arr.state.down.add("radarr:history/failed");
     expect(await choose()).toMatchObject({ ok: true, message: "The new release is on its way. The old release couldn’t be blocked." });
