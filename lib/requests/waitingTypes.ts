@@ -27,6 +27,8 @@ export interface WaitingRequest {
   tvdbId?: number;
   seasons?: number[];
   requesterName: string;
+  /** Who asked, as GET /api/library/space/people keys people. */
+  askerKey?: string;
   /** ISO time it was asked for. */
   askedAt?: string;
   // — extras: absent when they couldn't be read —

@@ -28,6 +28,7 @@ vi.mock("@/app/(portal)/library/actions", () => actions);
 // The dialog of "Bring back the old version" reaches it through ModalShell.
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: () => {} }) }));
 
+import { findHref } from "@/components/space/findLink";
 import { FILTER_KEY, OptimizeTab } from "@/components/space/OptimizeTab";
 import { forgetSearches, PAUSE_MS } from "@/components/space/useReleaseSearches";
 
@@ -460,6 +461,18 @@ describe("Optimize files: a link to a title", () => {
     expect(searched).toEqual(["?kind=movie&id=99&check=1"]);
     expect(window.location.search).toBe("?tab=optimize&open=movie%3A99");
     expect(screen.getByText("Little One")).toBeInTheDocument();
+    expect(radio(/KESTREL/)).toBeChecked();
+    expect(actions.startReplacement).not.toHaveBeenCalled();
+  });
+});
+
+describe("Optimize files: coming from \"By person\"", () => {
+  it.each([false, true])("opens the title of the link and searches it (phone: %s)", async (isPhone) => {
+    phone.value = isPhone;
+    // The address "Find smaller ones" there leads to.
+    window.history.replaceState(null, "", findHref({ kind: "movie", tmdbId: 10 }));
+    await open();
+    expect(searched).toEqual(["?kind=movie&id=10&check=1"]);
     expect(radio(/KESTREL/)).toBeChecked();
     expect(actions.startReplacement).not.toHaveBeenCalled();
   });

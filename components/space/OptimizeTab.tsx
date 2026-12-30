@@ -9,7 +9,7 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { FilterSentence, parseFilter, type Filter } from "@/components/space/FilterSentence";
-import { parseFind, targetKey } from "@/components/space/findLink";
+import { parseFind, targetKey, type FindTarget } from "@/components/space/findLink";
 import { fileText, listNotes, orderChoices, scoreNumber } from "@/components/space/optimizeText";
 import { ReleaseChoices } from "@/components/space/ReleaseChoices";
 import { ReplacedRows } from "@/components/space/ReplacedRows";
@@ -18,7 +18,6 @@ import { SEARCH_MAX, useReleaseSearches, type Search } from "@/components/space/
 import { isRunning, useLargeFiles, useReplacements } from "@/components/space/useSpaceLists";
 import { fmtBytes } from "@/lib/format";
 import { DEFAULT_MIN_GB, type LargeFile, type LargeItem } from "@/lib/media/largeTypes";
-import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import "@/styles/optimize.css";
 
 export const FILTER_KEY = "aerie.space.filter";
@@ -27,7 +26,7 @@ const UNREADABLE = "The details of this file can’t be read, so nothing is allo
 
 /** A movie, or one season: what is searched for and replaced. */
 interface Entry {
-  target: MonitorTarget;
+  target: FindTarget;
   title: string;
   sub: string;
   poster?: string;
@@ -106,7 +105,7 @@ export function OptimizeTab() {
     else address(null, false);
     pushed.current = false;
   };
-  const findOne = (target: MonitorTarget) => {
+  const findOne = (target: FindTarget) => {
     if (batch && batch.total - batch.done >= SEARCH_MAX) {
       setMessage(`${SEARCH_MAX} searches are waiting. Try again when one has finished.`);
       return;
@@ -116,7 +115,7 @@ export function OptimizeTab() {
   };
 
   // A link to a title: open it and search. It never replaces anything.
-  const [linked, setLinked] = useState<MonitorTarget | null>(null);
+  const [linked, setLinked] = useState<FindTarget | null>(null);
   useEffect(() => {
     const target = parseFind(find);
     if (!target) return;
@@ -126,7 +125,7 @@ export function OptimizeTab() {
   }, [find, enqueue]);
 
   const running = replaced.items.filter(isRunning);
-  const beingReplaced = (t: MonitorTarget) =>
+  const beingReplaced = (t: FindTarget) =>
     running.some((r) =>
       t.kind === "movie" ? r.kind === "movie" && r.externalId === t.tmdbId : r.kind === "series" && r.externalId === t.tvdbId && r.season === t.season,
     );
@@ -147,7 +146,7 @@ export function OptimizeTab() {
   };
 
   /** What a search has come to, below its title or on its page. */
-  const result = (key: string, target: MonitorTarget) => {
+  const result = (key: string, target: FindTarget) => {
     const search = searches[key];
     if (beingReplaced(target)) return <p className="opt-wait">This is being replaced.</p>;
     if (!search) {

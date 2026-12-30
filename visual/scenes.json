@@ -169,6 +169,19 @@
       ]
     },
     {
+      "name": "space-people",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Each title counts"
+    },
+    {
+      "name": "space-person",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Second Harvest",
+      "steps": [{ "click": "role=button[name=/Milo Brandt/]" }]
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
@@ -226,7 +239,7 @@
       "path": "/requests",
       "tags": ["check", "audit"],
       "settle": "text=Little Orbit",
-      "steps": [{ "waitFor": "text=Only Italian sound" }]
+      "steps": [{ "waitFor": "text=Only Italian sound" }, { "wait": 1500 }, { "hover": "role=button[name=\"Decline Little Orbit\"]" }]
     },
     {
       "name": "system",

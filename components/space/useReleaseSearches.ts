@@ -5,9 +5,8 @@
 // found stays while the page is open.
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
-import { targetKey } from "@/components/space/findLink";
+import { targetKey, type FindTarget } from "@/components/space/findLink";
 import type { CheckedRelease, CheckedSearch, ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
-import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import type { Release } from "@/lib/media/releaseTypes";
 
 export const SEARCH_MAX = 10;
@@ -15,7 +14,7 @@ export const PAUSE_MS = 5_000;
 /** The server holds an answer back while it waits; this only keeps a quick one from looping. */
 const POLL_MS = 1_000;
 
-export type Search = { target: MonitorTarget; about?: ReplaceAbout } & (
+export type Search = { target: FindTarget; about?: ReplaceAbout } & (
   | { status: "queued" | "searching" }
   | { status: "done"; searchId: string; releases: Release[]; checks: CheckedRelease[] }
   | { status: "failed" | "expired"; message: string }
@@ -35,7 +34,7 @@ const pause = (ms: number, signal: AbortSignal) =>
     signal.addEventListener("abort", done, { once: true });
   });
 
-function queryOf(target: MonitorTarget): string {
+function queryOf(target: FindTarget): string {
   const query = new URLSearchParams(
     target.kind === "movie"
       ? { kind: "movie", id: String(target.tmdbId) }
@@ -45,7 +44,7 @@ function queryOf(target: MonitorTarget): string {
   return query.toString();
 }
 
-async function search(target: MonitorTarget, signal: AbortSignal, seen: (about: ReplaceAbout) => void): Promise<Search> {
+async function search(target: FindTarget, signal: AbortSignal, seen: (about: ReplaceAbout) => void): Promise<Search> {
   let about: ReplaceAbout | undefined;
   let query = queryOf(target);
   for (;;) {
@@ -69,7 +68,7 @@ async function search(target: MonitorTarget, signal: AbortSignal, seen: (about: 
 export function useReleaseSearches() {
   const [searches, setSearches] = useState<Record<string, Search>>(() => Object.fromEntries(kept));
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
-  const queue = useRef<MonitorTarget[]>([]);
+  const queue = useRef<FindTarget[]>([]);
   /** Set while the queue is being worked through. */
   const run = useRef<AbortController | null>(null);
   const current = useRef<string | null>(null);
@@ -127,7 +126,7 @@ export function useReleaseSearches() {
   }, [put]);
 
   const enqueue = useCallback(
-    (targets: MonitorTarget[]) => {
+    (targets: FindTarget[]) => {
       const waiting = () => queue.current.length + (current.current ? 1 : 0);
       for (const target of targets) {
         const key = targetKey(target);

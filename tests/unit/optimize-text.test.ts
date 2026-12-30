@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { findLink, parseFind, targetKey } from "@/components/space/findLink";
+import { findHref, parseFind, targetKey } from "@/components/space/findLink";
 import { parseFilter } from "@/components/space/FilterSentence";
 import { compareScore, fileText, listNotes, orderChoices } from "@/components/space/optimizeText";
 import type { CheckedRelease } from "@/lib/media/checkedReleaseTypes";
@@ -84,7 +84,7 @@ describe("words for a file and the list", () => {
 describe("the link to a title", () => {
   it("names a movie or a season, and reads it back", () => {
     for (const target of [{ kind: "movie", tmdbId: 7 } as const, { kind: "series", tvdbId: 8, season: 0 } as const]) {
-      expect(findLink(target)).toBe(`/library/space?tab=optimize&find=${targetKey(target)}`);
+      expect(findHref(target)).toBe(`/library/space?tab=optimize&find=${targetKey(target)}`);
       expect(parseFind(targetKey(target))).toEqual(target);
     }
   });
