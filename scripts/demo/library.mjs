@@ -43,6 +43,7 @@ function file(t, name, uhd = t.year >= 2024, subtitles = "eng/ger/fre") {
   const height = uhd ? 2160 : 1080;
   return {
     size: Math.round((uhd ? 22 : 8) * GiB),
+    customFormatScore: uhd ? 1400 : 620,
     quality: { quality: { name: `${uhd ? "WEBDL" : "Bluray"}-${height}p`, resolution: height } },
     sceneName: `${name}.${height}p.${uhd ? "WEB-DL.DDP5.1.Atmos.DV.HEVC" : "BluRay.DTS-HD.x264"}-DEMO`,
     mediaInfo: {

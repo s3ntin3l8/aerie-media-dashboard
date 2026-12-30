@@ -4,6 +4,9 @@
 // is named by the search it came from and its index.
 // ============================================================
 
+/** The server keeps at most this many of a search. */
+export const MAX_RELEASES = 500;
+
 export interface Release {
   index: number;
   title: string;

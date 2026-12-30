@@ -8,6 +8,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { AddDialog } from "@/components/title/AddDialog";
 import { canSearch, TitleSearch } from "@/components/title/MonitoringControls";
+import { MovieRelease } from "@/components/title/ReleaseButtons";
 import { ExtraActions } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
@@ -61,7 +62,8 @@ function canAdd(title: TitleDetail): boolean {
 }
 
 /**
- * A phone shows them in two places: the `main` one (Watch, else Request, else Add or the search) stays at
+ * A phone shows them in two places: the `main` one (Watch, else Request, else Add or a movie's release
+ * choice, else the search) stays at
  * the bottom, the `rest` is in the page. Without `part`, all of them.
  */
 export function TitleActions({ title, part }: { title: TitleDetail; part?: "main" | "rest" }) {
@@ -75,7 +77,9 @@ export function TitleActions({ title, part }: { title: TitleDetail; part?: "main
   const watch = links.filter((l) => l.role === "watch");
   const ask = atLeast(levels, "requests", "write") && canAsk(title);
   const add = manages && canAdd(title);
-  const main = watch.length > 0 ? "watch" : ask ? "ask" : add ? "add" : canSearch(title, manages) ? "search" : null;
+  const searchable = canSearch(title, manages);
+  const choose = searchable && title.kind === "movie";
+  const main = watch.length > 0 ? "watch" : ask ? "ask" : add ? "add" : choose ? "choose" : searchable ? "search" : null;
   const shows = (action: typeof main) => !part || (action === main) === (part === "main");
   return (
     <div className="title-actions">
@@ -90,6 +94,7 @@ export function TitleActions({ title, part }: { title: TitleDetail; part?: "main
           <Icon name="library_add" size={18} /> Add
         </button>
       )}
+      {choose && shows("choose") && <MovieRelease title={title} primary={part === "main"} />}
       {part === "main" ? main === "search" && <TitleSearch title={title} primary /> : <ExtraActions title={title} search={shows("search")} />}
       {part !== "main" &&
         links.filter((l) => l.role === "service").map((l) => <LinkButton key={l.svc} link={l} primary={false} />)}
