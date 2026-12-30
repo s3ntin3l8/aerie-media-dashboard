@@ -5,6 +5,7 @@ import "server-only";
 import { arrGet } from "@/lib/integrations/clients/arr";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import type { SeasonEpisodes } from "@/lib/media/episodeTypes";
+import { fileOf, type ArrFile } from "@/lib/media/title";
 
 const TIMEOUT_MS = 8_000;
 
@@ -15,16 +16,17 @@ interface SonarrEpisode {
   airDateUtc?: string;
   hasFile?: boolean;
   monitored?: boolean;
+  episodeFile?: ArrFile;
 }
 
-/** `manages`: the person has `library` write, and reads what is monitored. */
+/** `manages`: the person has `library` write, and reads what is monitored and which files are here. */
 export async function getSeasonEpisodes(tvdbId: number, season: number, manages: boolean): Promise<SeasonEpisodes> {
   try {
     const configs = await getServiceConfigs();
     if (!configs.some((c) => c.id === "sonarr" && c.active) || (await getServiceSecret("sonarr")) == null) return { episodes: [], ok: false };
     const [series] = await arrGet<{ id: number }[]>("sonarr", `/api/v3/series?tvdbId=${tvdbId}`, TIMEOUT_MS);
     if (!series) return { episodes: [], ok: true };
-    const list = await arrGet<SonarrEpisode[]>("sonarr", `/api/v3/episode?seriesId=${series.id}&seasonNumber=${season}`, TIMEOUT_MS);
+    const list = await arrGet<SonarrEpisode[]>("sonarr", `/api/v3/episode?seriesId=${series.id}&seasonNumber=${season}${manages ? "&includeEpisodeFile=true" : ""}`, TIMEOUT_MS);
     return {
       ok: true,
       episodes: list
@@ -36,6 +38,9 @@ export async function getSeasonEpisodes(tvdbId: number, season: number, manages:
           airDate: e.airDateUtc,
           hasFile: Boolean(e.hasFile),
           ...(manages ? { monitored: Boolean(e.monitored) } : {}),
+          ...(manages && e.episodeFile
+            ? { file: { ...fileOf(e.episodeFile), sizeBytes: e.episodeFile.size, score: e.episodeFile.customFormatScore } }
+            : {}),
         }))
         .sort((a, b) => a.episode - b.episode),
     };

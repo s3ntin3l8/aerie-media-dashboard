@@ -244,9 +244,9 @@ describe("TitlePage layouts", () => {
 
   it.each<[string, Partial<SectionLevels>, Partial<TitleDetail>, string[], string[]]>([
     ["Watch for a friend", { library: "read" }, {}, ["Watch on Plex"], ["Something’s wrong"]],
-    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Search automatically", "Something’s wrong", "Open in Radarr"]],
+    ["Watch, with the rest in the page", { library: "write" }, {}, ["Watch on Plex"], ["Choose a release", "Search automatically", "Something’s wrong", "Open in Radarr"]],
     ["Request", { library: "read" }, { library: null, request: null, links: {} }, ["Request"], []],
-    ["the search where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Search automatically"], ["Open in Radarr"]],
+    ["the release choice where there is nothing to watch or request", { library: "write" }, { library: { ...movie().library!, state: "missing", file: null } }, ["Choose a release"], ["Search automatically", "Open in Radarr"]],
     ["nothing at all", { library: "read" }, { library: { ...movie().library!, state: "missing", file: null } }, [], []],
   ])("keeps only the main action at the bottom on a phone: %s", async (_name, levels, over, bottom, page) => {
     viewer.phone = true;

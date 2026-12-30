@@ -44,7 +44,7 @@ export function TitleMonitoring({ title }: { title: TitleDetail }) {
   );
 }
 
-export function SeasonControls({ title, season }: { title: TitleDetail; season: TitleSeason }) {
+export function SeasonControls({ title, season, children }: { title: TitleDetail; season: TitleSeason; children?: React.ReactNode }) {
   const manages = useManages();
   if (!manages || !title.tvdbId) return null;
   const target: MonitorTarget = { kind: "series", tvdbId: title.tvdbId, season: season.number };
@@ -52,11 +52,12 @@ export function SeasonControls({ title, season }: { title: TitleDetail; season: 
     <div className="monitor-row monitor-season">
       <MonitoringSwitch target={target} checked={season.monitored} source={title} label={`${MONITOR_LABEL}, ${seasonTitle(season.number)}`} visible />
       <SearchButton target={target} className="monitor-action" />
+      {children}
     </div>
   );
 }
 
-export function EpisodeControls({ title, episode }: { title: TitleDetail; episode: TitleEpisode }) {
+export function EpisodeControls({ title, episode, children }: { title: TitleDetail; episode: TitleEpisode; children?: React.ReactNode }) {
   const manages = useManages();
   if (!manages || !title.tvdbId || episode.monitored === undefined) return null;
   const target: MonitorTarget = { kind: "series", tvdbId: title.tvdbId, season: episode.season, episodes: [episode.episode] };
@@ -65,6 +66,7 @@ export function EpisodeControls({ title, episode }: { title: TitleDetail; episod
     <span className="monitor-episode">
       <MonitoringSwitch target={target} checked={episode.monitored} source={episode} label={`${MONITOR_LABEL}, ${name}`} />
       <SearchButton target={target} of={name} />
+      {children}
     </span>
   );
 }
