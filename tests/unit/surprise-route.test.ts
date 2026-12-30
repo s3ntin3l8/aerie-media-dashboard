@@ -13,6 +13,7 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { encrypt } from "@/lib/crypto";
 import * as registry from "@/lib/integrations/registry";
+import * as seriesIds from "@/lib/media/seriesIds";
 import { invalidateRegistryCache } from "@/lib/integrations/registry";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
@@ -224,6 +225,21 @@ describe("GET /api/discover/surprise", () => {
     tautulliDown = ["get_server_info"];
     clearTtlCache();
     expect(await ask()).toEqual({ status: "unavailable" });
+  });
+
+  it("logs why a library couldn't be read, without the key in Tautulli's address", async () => {
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+    tautulliDown = ["get_library_media_info"];
+    await ask();
+    expect(warn).toHaveBeenCalledWith("[surprise] library not readable: [tautulli] HTTP 500 for http://tautulli.test/api/v2");
+    // Something thrown that is no Error is logged as it is.
+    tautulliDown = [];
+    clearTtlCache();
+    const link = vi.spyOn(seriesIds, "withSeriesIds").mockRejectedValueOnce("gone");
+    expect(await ask()).toEqual({ status: "unavailable" });
+    expect(warn).toHaveBeenLastCalledWith("[surprise] library not readable: gone");
+    link.mockRestore();
+    warn.mockRestore();
   });
 
   it("answers `unavailable`, not an error, when the services themselves can't be listed", async () => {
