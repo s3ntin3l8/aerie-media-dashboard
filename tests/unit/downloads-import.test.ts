@@ -318,6 +318,23 @@ describe("following the command", () => {
     await expect(status()).resolves.toEqual({ status: "completed", stuck: true });
   });
 
+  it("leaves a movie stuck and importable when only some of its files were chosen", async () => {
+    files.radarr = [filmFile, file({ path: "/secret/dl/Part2.mkv", relativePath: "Part2.mkv" })];
+    importing = [event(10, "film")];
+    await start();
+    await expect(status()).resolves.toEqual({ status: "completed", stuck: true });
+    expect((await stuckItems()).find((i) => i.serviceId === "radarr")).toMatchObject({ importable: true });
+  });
+
+  it("counts no event when the history wasn't read before the command", async () => {
+    history = [event(9, "film")];
+    let reads = 0;
+    failing = (call) => call.includes("/history/") && reads++ === 0;
+    await start();
+    await expect(status()).resolves.toEqual({ status: "completed" });
+    expect(await stuckItems()).toHaveLength(2);
+  });
+
   it("counts an imported record with a warning as done", async () => {
     await start();
     queues.radarr = [{ ...filmRecord, trackedDownloadState: "imported" }];

@@ -11,11 +11,15 @@ import { markImported } from "@/lib/media/importedRecords";
 import type { StartedImport } from "@/lib/media/manualImport";
 import type { ArrId } from "@/lib/media/monitoring";
 
-/** Whether the download is still stuck. Throws when the queue or the history can't be read. */
-export async function stillStuck(serviceId: ArrId, { downloadId, chosen, allFiles }: StartedImport): Promise<boolean> {
+/**
+ * Whether the download is still stuck. Undefined when the history wasn't read before the command, so an
+ * earlier import event couldn't be told from this one. Throws when the queue or the history can't be read.
+ */
+export async function stillStuck(serviceId: ArrId, { downloadId, chosen, allFiles }: StartedImport): Promise<boolean | undefined> {
   const records = (await arrQueueAll(serviceId)).filter((r) => r.downloadId === downloadId);
   const problems = () => records.filter((r) => toItems(serviceId, [r])[0].state === "attention");
   if (problems().length === 0) return false;
+  if (chosen.some((c) => c.after === undefined)) return undefined;
 
   const histories = new Map(
     await Promise.all(
@@ -30,7 +34,7 @@ export async function stillStuck(serviceId: ArrId, { downloadId, chosen, allFile
         (h) =>
           IMPORTED.includes(h.eventType ?? "") &&
           sameId(h.downloadId, downloadId) &&
-          h.id > (after ?? 0) &&
+          h.id > after! &&
           (episodeId === undefined || h.episodeId === episodeId),
       ),
     })),
@@ -38,10 +42,12 @@ export async function stillStuck(serviceId: ArrId, { downloadId, chosen, allFile
   const done = wanted.filter((w) => w.done);
   if (done.length === 0) return true;
 
-  // A movie, or every file of the download: nothing of it is left to do.
-  const whole = serviceId === "radarr" || (allFiles && done.length === wanted.length);
+  // Every file of the download arrived: nothing of it is left to do. A movie's record can't be
+  // split, so after a partial choice it stays; a series' records go episode by episode.
+  const whole = allFiles && done.length === wanted.length;
   const episodes = new Set(done.map((w) => w.episodeId));
-  markImported(serviceId, whole ? records : records.filter((r) => episodes.has(r.episodeId ?? r.episode?.id)));
+  if (whole) markImported(serviceId, records);
+  else if (serviceId === "sonarr") markImported(serviceId, records.filter((r) => episodes.has(r.episodeId ?? r.episode?.id)));
   // Stuck only if something that was chosen is still there with its problem.
   const asked = new Set(wanted.map((w) => w.episodeId));
   return problems().some((r) => asked.has(r.episodeId ?? r.episode?.id));
