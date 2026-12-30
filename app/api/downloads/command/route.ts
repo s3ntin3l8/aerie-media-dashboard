@@ -2,9 +2,9 @@ import "server-only";
 import { NextRequest } from "next/server";
 import { safeErrorText } from "@/lib/admin/operations";
 import { arrGet } from "@/lib/integrations/clients/arr";
-import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { clearClientReads } from "@/lib/media/downloadClients";
-import { clearDownloads, toItems } from "@/lib/media/downloads";
+import { clearDownloads } from "@/lib/media/downloads";
+import { stillStuck } from "@/lib/media/importResult";
 import { knownImport } from "@/lib/media/manualImport";
 import { bustMonitoring } from "@/lib/media/monitoring";
 import { FINAL_STATUSES, type CommandStatus } from "@/lib/media/monitorTypes";
@@ -47,18 +47,18 @@ export async function GET(req: NextRequest) {
     ...(user.role === "admin" && command.message ? { message: safeErrorText(command.message) } : {}),
   };
   if (FINAL_STATUSES.includes(status)) {
-    for (const target of started.targets) bustMonitoring(target);
-    clearDownloads();
-    clearClientReads();
     if (status === "completed") {
       try {
-        const records = (await arrQueueAll(service)).filter((r) => r.downloadId === started.downloadId);
-        body.stuck = toItems(service, records)[0]?.state === "attention";
+        body.stuck = await stillStuck(service, started);
       } catch (e) {
         // Unknown then; the page's own read of the queue will tell.
         console.warn(`[downloads] import: ${safeErrorText(e)}`);
       }
     }
+    // After the check, so nothing read meanwhile is kept.
+    for (const target of started.targets) bustMonitoring(target);
+    clearDownloads();
+    clearClientReads();
   }
   return reply(body);
 }

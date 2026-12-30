@@ -8,7 +8,9 @@
 import "server-only";
 import { arrGet, arrSend } from "@/lib/integrations/clients/arr";
 import { arrQueueAll, type ArrQueueEntry } from "@/lib/integrations/clients/arrQueueFull";
+import { logText } from "@/lib/logText";
 import { toItems } from "@/lib/media/downloads";
+import { readHistory } from "@/lib/media/importHistory";
 import { findEpisodes, findRecord, NotThere, parseTarget } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import type { ImportCandidate, ImportChoice, ImportMatch, ImportTitle } from "@/lib/media/importTypes";
@@ -127,7 +129,7 @@ export function parseChoices(serviceId: ArrId, value: unknown): ImportChoice[] |
 }
 
 /** The record ids of a chosen match, looked up now. */
-async function idsFor(match: MonitorTarget) {
+async function idsFor(match: MonitorTarget): Promise<{ movieId: number } | { seriesId: number; episodeIds: number[] }> {
   const record = await findRecord(match);
   if (match.kind === "movie") return { movieId: record.id };
   return { seriesId: record.id, episodeIds: await findEpisodes(record.id, match.season!, match.episodes!) };
@@ -151,8 +153,10 @@ export async function runManualImport(serviceId: ArrId, downloadId: string, choi
     return { file, match: c.match };
   });
   const files = [];
+  const wanted: Omit<ChosenIds, "after">[] = [];
   for (const { file, match } of chosen) {
     const ids = await idsFor(match);
+    wanted.push("movieId" in ids ? { recordId: ids.movieId } : { recordId: ids.seriesId, episodeIds: ids.episodeIds });
     files.push({
       path: file.path,
       folderName: file.folderName,
@@ -162,35 +166,69 @@ export async function runManualImport(serviceId: ArrId, downloadId: string, choi
       indexerFlags: file.indexerFlags ?? 0,
       downloadId,
       ...ids,
-      ...("episodeIds" in ids ? { releaseType: releaseTypeOf(file, ids.episodeIds!) } : {}),
+      ...("episodeIds" in ids ? { releaseType: releaseTypeOf(file, ids.episodeIds) } : {}),
     });
   }
+  const after = await historyEnds(serviceId, wanted.map((w) => w.recordId));
   const command = await arrSend<{ id?: number }>(serviceId, "POST", "/api/v3/command", { name: "ManualImport", importMode: "auto", files });
   if (!command?.id) throw new Error(`${serviceId} did not start the import`);
-  rememberImport(serviceId, command.id, { downloadId, targets: chosen.map((c) => c.match) });
+  rememberImport(serviceId, command.id, {
+    downloadId,
+    targets: chosen.map((c) => c.match),
+    chosen: wanted.map((w) => ({ ...w, after: after.get(w.recordId) })),
+    allFiles: chosen.length === found.length,
+  });
   return command.id;
 }
 
+/**
+ * The newest history id of each title before the command, so an earlier import of the same download
+ * doesn't pass for this one. A history that can't be read is left out and doesn't stop the import.
+ */
+async function historyEnds(serviceId: ArrId, recordIds: number[]): Promise<Map<number, number>> {
+  const ends = new Map<number, number>();
+  await Promise.all(
+    [...new Set(recordIds)].map(async (id) => {
+      try {
+        ends.set(id, (await readHistory(serviceId, id)).reduce((max, h) => Math.max(max, h.id), 0));
+      } catch (e) {
+        console.warn(`[downloads] history not read: ${logText(e)}`);
+      }
+    }),
+  );
+  return ends;
+}
+
 // ── Imports Aerie started ───────────────────────────────────
-interface Import {
+interface ChosenIds {
+  /** The movie or series. */
+  recordId: number;
+  /** series only */
+  episodeIds?: number[];
+  after?: number;
+}
+export interface StartedImport {
   at: number;
   downloadId: string;
   targets: MonitorTarget[];
+  chosen: ChosenIds[];
+  /** Every file that was listed. */
+  allFiles: boolean;
 }
 const KEEP_MS = 30 * 60_000;
 const MAX_KEPT = 200;
 // One store per process: Next loads server actions and route handlers as separate modules.
-const shared = globalThis as typeof globalThis & { __aerieImports?: Map<string, Import> };
+const shared = globalThis as typeof globalThis & { __aerieImports?: Map<string, StartedImport> };
 const imports = (shared.__aerieImports ??= new Map());
 
-function rememberImport(serviceId: ArrId, commandId: number, entry: Omit<Import, "at">): void {
+function rememberImport(serviceId: ArrId, commandId: number, entry: Omit<StartedImport, "at">): void {
   const now = Date.now();
   for (const [key, i] of imports) if (now - i.at > KEEP_MS || imports.size >= MAX_KEPT) imports.delete(key);
   imports.set(`${serviceId}:${commandId}`, { at: now, ...entry });
 }
 
 /** An import Aerie started, or undefined: other commands are not read. */
-export function knownImport(serviceId: ArrId, commandId: number): Import | undefined {
+export function knownImport(serviceId: ArrId, commandId: number): StartedImport | undefined {
   const found = imports.get(`${serviceId}:${commandId}`);
   return found && Date.now() - found.at <= KEEP_MS ? found : undefined;
 }

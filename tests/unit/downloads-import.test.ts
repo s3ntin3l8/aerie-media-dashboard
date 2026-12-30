@@ -28,6 +28,8 @@ import { GET as filesRoute } from "@/app/api/downloads/import/route";
 import { GET as titlesRoute } from "@/app/api/downloads/import/titles/route";
 import { GET as episodesRoute } from "@/app/api/downloads/import/episodes/route";
 import { GET as commandRoute } from "@/app/api/downloads/command/route";
+import { forgetImported, IMPORTED_FOR_MS } from "@/lib/media/importedRecords";
+import { clearDownloads, getDownloads } from "@/lib/media/downloads";
 import type { ImportChoice } from "@/lib/media/importTypes";
 
 const as = (role: "admin" | "user", downloads: "none" | "read" | "write" = "write") =>
@@ -67,6 +69,9 @@ let queues: Record<string, object[]>;
 let files: Record<string, object[]>;
 let commandStatus: { name: string; status: string; message?: string };
 let failing: (call: string) => boolean;
+let history: { id: number; eventType: string; downloadId: string; episodeId?: number }[];
+/** What the command writes to the history. */
+let importing: typeof history;
 let sent: { call: string; body: { files: Record<string, unknown>[] } }[];
 
 const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
@@ -76,9 +81,11 @@ const fetchMock = vi.fn(async (url: string, init: RequestInit) => {
   if (failing(call)) return new Response(JSON.stringify({ message: "boom at http://radarr.lan" }), { status: 500 });
   if (init.method !== "GET") {
     sent.push({ call, body: JSON.parse(init.body as string) });
+    history.push(...importing);
     return Response.json({ id: 42, name: "ManualImport" });
   }
   const path = u.pathname;
+  if (path === "/api/v3/history/movie" || path === "/api/v3/history/series") return Response.json(history);
   if (path === "/api/v3/queue") return Response.json({ records: queues[service], totalRecords: queues[service].length });
   if (path === "/api/v3/manualimport") return Response.json(files[service]);
   if (path === "/api/v3/command/42") return Response.json(commandStatus);
@@ -118,6 +125,10 @@ beforeEach(async () => {
   commandStatus = { name: "ManualImport", status: "completed" };
   failing = () => false;
   sent = [];
+  history = [];
+  importing = [];
+  forgetImported();
+  clearDownloads();
   vi.mocked(getServiceAccess).mockResolvedValue((() => true) as never);
   vi.mocked(getServiceConfigs).mockResolvedValue([
     { id: "radarr", name: "Radarr", active: true },
@@ -283,6 +294,74 @@ describe("following the command", () => {
   it("says when it is still stuck", async () => {
     await start();
     await expect(status()).resolves.toEqual({ status: "completed", stuck: true });
+  });
+
+  const event = (id: number, downloadId: string, episodeId?: number) => ({ id, eventType: "downloadFolderImported", downloadId, episodeId });
+  const stuckItems = async () => {
+    clearDownloads();
+    return (await getDownloads()).items.filter((i) => i.state === "attention");
+  };
+
+  it("believes the history over an old queue record, and takes it out of Stuck for a while", async () => {
+    importing = [event(10, "FILM")];
+    await start();
+    await expect(status()).resolves.toEqual({ status: "completed", stuck: false });
+    expect((await stuckItems()).map((i) => i.serviceId)).toEqual(["sonarr"]);
+    // Still unrefreshed much later: the queue is believed again.
+    vi.spyOn(Date, "now").mockReturnValue(Date.now() + IMPORTED_FOR_MS);
+    expect(await stuckItems()).toHaveLength(2);
+  });
+
+  it("doesn't count an import event from before the command", async () => {
+    history = [event(9, "film")];
+    await start();
+    await expect(status()).resolves.toEqual({ status: "completed", stuck: true });
+  });
+
+  it("counts an imported record with a warning as done", async () => {
+    await start();
+    queues.radarr = [{ ...filmRecord, trackedDownloadState: "imported" }];
+    await expect(status()).resolves.toEqual({ status: "completed", stuck: false });
+  });
+
+  describe("of a season pack", () => {
+    const record = (n: number) => ({ ...showRecord, id: n, episodeId: 720 + n, episode: { id: 720 + n, seasonNumber: 2, episodeNumber: n } });
+    const episodeFile = (n: number) => file({ path: `/secret/dl/E${n}.mkv`, relativePath: `E${n}.mkv` });
+    const choice = (index: number, n: number): ImportChoice => ({ index, path: `E${n}.mkv`, match: { kind: "series", tvdbId: 79, season: 2, episodes: [n] } });
+    const run = async (choices: ImportChoice[]) => {
+      await importDownload({ ...showTarget, queueId: 1 }, choices);
+      return (await get(commandRoute, "service=sonarr&id=42")).json();
+    };
+    beforeEach(() => {
+      queues = { radarr: [], sonarr: [record(1), record(2)] };
+      files.sonarr = [episodeFile(1), episodeFile(2)];
+    });
+
+    it("leaves what wasn't chosen stuck and importable", async () => {
+      importing = [event(10, "show", 721)];
+      await expect(run([choice(0, 1)])).resolves.toEqual({ status: "completed", stuck: false });
+      const [left] = await stuckItems();
+      expect(left).toMatchObject({ queueIds: [1, 2], importable: true, state: "attention" });
+      expect((await get(filesRoute, "service=sonarr&queueId=2")).status).toBe(200);
+    });
+
+    it("is still stuck when a chosen episode didn't arrive", async () => {
+      importing = [event(10, "show", 721)];
+      await expect(run([choice(0, 1), choice(1, 2)])).resolves.toEqual({ status: "completed", stuck: true });
+    });
+
+    it("leaves Stuck when every file arrived", async () => {
+      importing = [event(10, "show", 721), event(11, "show", 722)];
+      await expect(run([choice(0, 1), choice(1, 2)])).resolves.toEqual({ status: "completed", stuck: false });
+      expect(await stuckItems()).toEqual([]);
+    });
+  });
+
+  it("doesn't call it stuck when the history can't be read", async () => {
+    failing = (call) => call.includes("/history/");
+    await expect(start()).resolves.toMatchObject({ ok: true });
+    await expect(status()).resolves.toEqual({ status: "completed" });
+    expect(await stuckItems()).toHaveLength(2);
   });
 
   it("gives a failure's reason to admins only", async () => {
