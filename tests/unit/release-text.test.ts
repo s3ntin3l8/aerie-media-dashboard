@@ -1,7 +1,7 @@
 // Releases in plain words, their order, the filter, and what is here now.
 import { describe, it, expect } from "vitest";
 import {
-  ageText, currentOf, fileSound, inGroup, matches, plainRelease, qualityText, scoreText, seasonFile, soundText, sortReleases,
+  ageText, currentOf, fileSound, inGroup, matches, plainRelease, qualityText, scoreText, seasonFile, soundText, spokenText, sortReleases,
 } from "@/lib/media/releaseText";
 import type { Release } from "@/lib/media/releaseTypes";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
@@ -79,13 +79,32 @@ describe("what is here now", () => {
   const file = { quality: "WEBDL-1080p", sound: "EAC3 5.1", score: 10, sizeBytes: 2, audioLanguages: [], subtitles: [] };
   const episode = (n: number, over?: object): TitleEpisode => ({ season: 1, episode: n, hasFile: !!over, ...(over ? { file: { ...file, ...over } } : {}) });
 
-  it("takes a file as it is", () => {
-    expect(currentOf(file)).toEqual({ quality: "WEBDL-1080p", sound: "EAC3 5.1", score: 10, sizeBytes: 2 });
+  it("takes a file as it is, with its picture and languages", () => {
+    expect(currentOf({ ...file, dynamicRange: "Dolby Vision", audioLanguages: ["English", "German"] })).toEqual({
+      quality: "WEBDL-1080p", sound: "EAC3 5.1", score: 10, sizeBytes: 2, picture: "Dolby Vision", languages: ["English", "German"],
+    });
+    expect(currentOf(file).picture).toBeUndefined();
+  });
+
+  it("names a season's picture only where all agree, and the languages every file has", () => {
+    const german = { dynamicRange: "SDR", audioLanguages: ["English", "German"] };
+    expect(seasonFile([episode(1, german), episode(2, { dynamicRange: "SDR", audioLanguages: ["German"] })])).toMatchObject({
+      picture: "SDR", languages: ["German"],
+    });
+    const mixed = seasonFile([episode(1, german), episode(2, { dynamicRange: "HDR10", audioLanguages: [] })]);
+    expect(mixed?.picture).toBeUndefined();
+    expect(mixed?.languages).toEqual([]);
+  });
+
+  it("leaves out unknown languages and English alone", () => {
+    expect(spokenText(["English", "German"])).toBe("English and German");
+    expect(spokenText(["German"])).toBe("German");
+    for (const none of [[], ["Unknown"], ["English"], ["English", "Unknown"]]) expect(spokenText(none)).toBeUndefined();
   });
 
   it("adds up a season's size and says only what every file shares", () => {
     expect(seasonFile([episode(1, {}), episode(2, { quality: "Bluray-1080p", score: 20 }), episode(3)])).toEqual({
-      quality: undefined, sound: "EAC3 5.1", score: undefined, sizeBytes: 4, of: "2 of 3 episodes",
+      quality: undefined, sound: "EAC3 5.1", score: undefined, sizeBytes: 4, of: "2 of 3 episodes", languages: [],
     });
     expect(seasonFile([episode(1)])).toBeUndefined();
   });

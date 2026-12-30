@@ -244,3 +244,18 @@ describe("grabbing", () => {
     expect(screen.getByRole("table")).toBeInTheDocument();
   });
 });
+
+describe("the file that is here", () => {
+  const current = { quality: "Bluray-2160p", sizeBytes: 29.6 * 1024 ** 3, sound: "DTS 5.1", score: 620 };
+  const line = () => screen.getByText("Here now:").parentElement;
+
+  it("says the picture and the languages", async () => {
+    await open({ current: { ...current, picture: "Dolby Vision", languages: ["English", "German"] } });
+    expect(line()).toHaveTextContent("Here now: 4K Blu-ray, Dolby Vision, 29.6 GB, DTS 5.1, English and German, score +620");
+  });
+
+  it("shows SDR, and leaves English alone out", async () => {
+    await open({ current: { ...current, picture: "SDR", languages: ["English"] } });
+    expect(line()).toHaveTextContent("Here now: 4K Blu-ray, SDR, 29.6 GB, DTS 5.1, score +620");
+  });
+});

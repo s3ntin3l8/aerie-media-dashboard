@@ -95,6 +95,7 @@ async function read(subject: Subject): Promise<FileFacts> {
   const subtitles = beside === undefined ? (inside.length > 0 ? inside : undefined) : union([inside, beside ?? []]);
   const count = new Map<string | undefined, number>();
   for (const f of parsed) count.set(f.quality, (count.get(f.quality) ?? 0) + 1);
+  const agreed = (pick: (f: (typeof parsed)[number]) => string | undefined) => (parsed.every((f) => pick(f) === pick(parsed[0])) ? pick(parsed[0]) : undefined);
   return {
     title: found.title,
     files: known ? parsed.map((f) => ({ audio: f.audioLanguages, subtitles: f.subtitles })) : [],
@@ -102,6 +103,9 @@ async function read(subject: Subject): Promise<FileFacts> {
       quality: [...count].sort((a, b) => b[1] - a[1])[0][0],
       sizeBytes: found.files.reduce((n, f) => n + (f.size ?? 0), 0) || undefined,
       audioLanguages: known ? union(parsed.map((f) => f.audioLanguages)) : [],
+      sharedLanguages: known ? parsed[0].audioLanguages.filter((l) => parsed.every((f) => f.audioLanguages.includes(l))) : undefined,
+      picture: agreed((f) => f.dynamicRange),
+      sound: agreed((f) => f.sound),
       // Unread is not "none".
       subtitles: known || subtitles?.length ? subtitles : undefined,
     },

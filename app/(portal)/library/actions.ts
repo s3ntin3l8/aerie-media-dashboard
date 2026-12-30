@@ -25,9 +25,8 @@ import {
   parseTarget,
   queuedFor,
   rememberSearch,
-  setSeasonMonitored,
+  sendMonitored,
   targetName,
-  withSeriesLock,
   type TitleRecord,
 } from "@/lib/media/monitoring";
 import type { ChangeResult, MonitorTarget, SearchStarted } from "@/lib/media/monitorTypes";
@@ -57,37 +56,6 @@ function failure(user: AppUser, e: unknown, fallback: string): { ok: false; mess
   return { ok: false, message: user.role === "admin" ? `${fallback} ${reason}` : `${fallback} Please try again.` };
 }
 
-async function change(target: MonitorTarget, record: TitleRecord, monitored: boolean): Promise<void> {
-  const run = (send: () => Promise<unknown>) =>
-    runOperation(
-      {
-        action: monitored ? "Start monitoring" : "Stop monitoring",
-        serviceId: arrFor(target),
-        target: targetName(target, record),
-        section: "library",
-      },
-      send,
-    );
-  if (target.kind === "movie") {
-    await run(() => arrSend("radarr", "PUT", "/api/v3/movie/editor", { movieIds: [record.id], monitored }));
-    return;
-  }
-  const { season, episodes, tvdbId } = target;
-  if (episodes) {
-    const episodeIds = await findEpisodes(record.id, season!, episodes);
-    await run(() => arrSend("sonarr", "PUT", "/api/v3/episode/monitor", { episodeIds, monitored }));
-    return;
-  }
-  // The series and its seasons live in one record, so these two go one after the other.
-  await withSeriesLock(record.id, () =>
-    run(() =>
-      season === undefined
-        ? arrSend("sonarr", "PUT", "/api/v3/series/editor", { seriesIds: [record.id], monitored })
-        : setSeasonMonitored(record, tvdbId, season, monitored),
-    ),
-  );
-}
-
 export async function setMonitored(target: MonitorTarget, monitored: boolean): Promise<ChangeResult> {
   const user = await librarian();
   if (!user) return REFUSED;
@@ -96,7 +64,13 @@ export async function setMonitored(target: MonitorTarget, monitored: boolean): P
   let record: TitleRecord | undefined;
   try {
     record = await findRecord(parsed);
-    await change(parsed, record, monitored);
+    const op = {
+      action: monitored ? "Start monitoring" : "Stop monitoring",
+      serviceId: arrFor(parsed),
+      target: targetName(parsed, record),
+      section: "library" as const,
+    };
+    await sendMonitored(parsed, record, monitored, (send) => runOperation(op, send));
     return { ok: true };
   } catch (e) {
     return failure(user, e, "That couldn't be changed.");
