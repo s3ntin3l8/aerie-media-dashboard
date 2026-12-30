@@ -1,0 +1,135 @@
+"use client";
+// ============================================================
+// AERIE — Library: every movie and series, as posters
+// One tree for desktop and phone (styles/library.css). The titles come
+// from /api/library, which checks `library`; the search, the chip and
+// the order are in the address.
+// ============================================================
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
+import { useSearchParams } from "next/navigation";
+import { useDownloads } from "@/components/downloads/useDownloads";
+import { LibraryGrid, LoadMore } from "@/components/library/LibraryGrid";
+import { MissingSources, NoMatch, NotSetUp, Unreadable } from "@/components/library/LibraryNotices";
+import { LibraryChips, LibrarySearch, LibrarySortControl } from "@/components/library/LibraryToolbar";
+import { pageHref, readState, type LibraryState } from "@/components/library/libraryUrl";
+import { leaveLibrary, placeFor } from "@/components/library/memory";
+import { downloadsByTitle } from "@/components/library/text";
+import { useLibrary } from "@/components/library/useLibrary";
+import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast } from "@/lib/auth/sections";
+
+export const SEARCH_DELAY_MS = 250;
+
+const show = (state: LibraryState) => window.history.replaceState(null, "", pageHref(state));
+
+export function Library() {
+  const { levels, role, user } = usePortal();
+  const write = atLeast(levels, "library", "write");
+  const phone = useIsMobile();
+  const state = readState(new URLSearchParams(useSearchParams()?.toString()), write);
+  // What the list depends on besides the query: an admin's preview changes what may be seen.
+  const list = useLibrary(state, `${user.id}:${role}:${write}`);
+  const queue = useDownloads(atLeast(levels, "downloads", "read"));
+  const downloads = useMemo(() => downloadsByTitle(queue.data?.items ?? []), [queue.data]);
+
+  const [text, setText] = useState(state.q);
+  const written = useRef(state.q);
+  // The address changed by itself (back, forward, a link): the field follows it.
+  useEffect(() => {
+    if (state.q === written.current) return;
+    written.current = state.q;
+    setText(state.q);
+  }, [state.q]);
+
+  const go = (patch: Partial<LibraryState>) => {
+    const next = { ...state, q: text.trim(), ...patch };
+    written.current = next.q;
+    show(next);
+  };
+  const search = useRef(go);
+  useEffect(() => {
+    search.current = go;
+  });
+  useEffect(() => {
+    if (text.trim() === written.current) return;
+    const timer = setTimeout(() => search.current({}), SEARCH_DELAY_MS);
+    return () => clearTimeout(timer);
+  }, [text]);
+
+  const root = useRef<HTMLDivElement>(null);
+  // On a phone the shell's page scrolls, on a desktop this one does.
+  const scroller = () => root.current?.closest<HTMLElement>(".aerie-mobile-scroll") ?? root.current;
+  const [back] = useState(() => placeFor(list.key)?.scrollTop);
+  useLayoutEffect(() => {
+    if (back === undefined) return;
+    const restore = () => {
+      const el = scroller();
+      if (el) el.scrollTop = back;
+    };
+    restore();
+    // Once more, after the router has done its own scrolling.
+    const frame = requestAnimationFrame(restore);
+    return () => cancelAnimationFrame(frame);
+  }, [back]);
+
+  const remember = (e: React.MouseEvent) => {
+    if (!(e.target as HTMLElement).closest("a.aerie-lib-tile") || !list.data || !list.current) return;
+    leaveLibrary({ key: list.key, data: list.data, scrollTop: scroller()?.scrollTop ?? 0 }, pageHref(state));
+  };
+
+  const { data } = list;
+  const counts = data?.counts;
+  const total = counts ? counts.movie.all + counts.series.all : undefined;
+  const unconfigured = data !== null && data.sources.length === 0;
+  const down = data !== null && data.sources.some((s) => !s.ok);
+  const narrowed = state.view !== "all" || state.q !== "";
+  const clear = () => {
+    setText("");
+    go({ view: "all", q: "" });
+  };
+
+  const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
+  const sort = <LibrarySortControl sort={state.sort} write={write} phone={phone} onSort={(s) => go({ sort: s })} />;
+
+  return (
+    <div ref={root} className="aerie-lib custom-scrollbar" data-phone={phone || undefined} onClickCapture={remember}>
+      <header className="aerie-lib-head">
+        <h1>Library</h1>
+        {phone && sort}
+        {searchField}
+      </header>
+      <div className="aerie-lib-bar">
+        <LibraryChips view={state.view} counts={counts} write={write} onView={(view) => go({ view })} />
+        {!phone && sort}
+      </div>
+
+      {data && <MissingSources sources={data.sources} />}
+      {list.failed && <Unreadable onRetry={list.retry} />}
+      {!data && !list.failed && (
+        <>
+          <p className="sr-only" role="status">Loading the library…</p>
+          <ul className="aerie-lib-grid" aria-hidden="true">
+            {Array.from({ length: 12 }, (_, i) => (
+              <li key={i} className="aerie-lib-ghost" />
+            ))}
+          </ul>
+        </>
+      )}
+      {unconfigured && <NotSetUp admin={role === "admin"} />}
+      {data && !unconfigured && data.total === 0 && list.current && !down && !narrowed && (
+        <p className="aerie-lib-empty">Nothing in the library yet.</p>
+      )}
+      {data && !unconfigured && data.total === 0 && list.current && narrowed && (
+        <NoMatch q={state.q} mayRequest={atLeast(levels, "requests", "write")} onClear={clear} />
+      )}
+
+      {data && data.items.length > 0 && !(list.failed && !list.current) && (
+        <div aria-busy={!list.current || undefined} className="aerie-lib-list">
+          <LibraryGrid items={data.items} downloads={downloads} phone={phone} />
+          {list.hasMore && <LoadMore shown={data.items.length} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} />}
+        </div>
+      )}
+    </div>
+  );
+}

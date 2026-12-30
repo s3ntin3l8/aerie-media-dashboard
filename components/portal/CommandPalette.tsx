@@ -10,6 +10,9 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import type { Service } from "@/lib/types";
 import { destinationsFor } from "@/lib/nav";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { usePaletteTitles } from "@/components/library/usePaletteTitles";
+import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
+import { titleHref } from "@/lib/media/titleHref";
 
 function PaletteRow({
   id,
@@ -78,6 +81,7 @@ export function CommandPalette() {
   const listId = `${uid}-list`;
   // Must be called before any early return (Rules of Hooks).
   const allVisibleServices = useVisibleServices("launcher");
+  const titles = usePaletteTitles(q, paletteOpen && atLeast(levels ?? NO_LEVELS, "library", "read"));
 
   useEffect(() => {
     if (!paletteOpen) return;
@@ -113,10 +117,16 @@ export function CommandPalette() {
   const navMatches = destinationsFor(levels, role).filter((item) => item.label.toLowerCase().includes(ql));
   const svcMatches = allVisibleServices.filter((s) => s.name.toLowerCase().includes(ql) || s.host.includes(ql));
 
-  // One flat, ordered list (pages then services) so arrow keys walk both groups.
+  const titleMatches = titles.flatMap((t) => {
+    const href = titleHref(t);
+    return href ? [{ ...t, href, key: `title-${t.kind}-${t.tmdbId ?? t.tvdbId}` }] : [];
+  });
+
+  // One flat, ordered list (pages, services, titles) so arrow keys walk all groups.
   const items = [
     ...navMatches.map((item) => ({ key: `nav-${item.id}`, href: item.href })),
     ...svcMatches.map((s) => ({ key: `svc-${s.id}`, href: `/s/${s.id}` })),
+    ...titleMatches,
   ];
   const cur = items.length ? Math.min(active, items.length - 1) : -1;
   const optId = (key: string) => `${uid}-${key}`;
@@ -237,6 +247,28 @@ export function CommandPalette() {
                   onClick={() => go(`/s/${s.id}`)}
                 />
               ))}
+            </div>
+          )}
+          {titleMatches.length > 0 && (
+            <div role="group" aria-label="Library">
+              <div style={{ padding: "8px 10px 6px" }} aria-hidden="true">
+                <Eyebrow>Library</Eyebrow>
+              </div>
+              {titleMatches.map((t, i) => {
+                const at = navMatches.length + svcMatches.length + i;
+                return (
+                  <PaletteRow
+                    key={t.key}
+                    id={optId(t.key)}
+                    icon={t.kind === "series" ? "live_tv" : "movie"}
+                    label={t.title}
+                    hint={t.year ? String(t.year) : undefined}
+                    active={cur === at}
+                    onHover={() => setActive(at)}
+                    onClick={() => go(t.href)}
+                  />
+                );
+              })}
             </div>
           )}
         </div>

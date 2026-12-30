@@ -201,6 +201,13 @@ function seriesState(s: ArrShow): LibraryEntryState {
   return s.previousAiring ? "unmonitored" : "unreleased";
 }
 
+/** The state, and for a partly-here series how much of it. */
+function seriesProgress(s: ArrShow): Pick<LibraryEntry, "state" | "episodes"> {
+  const state = seriesState(s);
+  if (state !== "partial") return { state };
+  return { state, episodes: { have: s.statistics?.episodeFileCount ?? 0, wanted: s.statistics?.episodeCount ?? 0 } };
+}
+
 const profileNames = (service: ArrId) => arrQualityProfileMap(service).catch(() => ({}) as Record<number, string>);
 
 type Usable<T> = T & { id: number };
@@ -228,7 +235,7 @@ async function seriesIndex(): Promise<Indexed[]> {
       ...baseEntry("series", s, profiles),
       tvdbId: s.tvdbId,
       sizeBytes: s.statistics?.sizeOnDisk ?? 0,
-      state: seriesState(s),
+      ...seriesProgress(s),
       hasFiles: (s.statistics?.episodeFileCount ?? 0) > 0,
     }));
 }

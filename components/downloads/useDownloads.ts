@@ -8,12 +8,14 @@ import type { Downloads } from "@/lib/media/downloadTypes";
 export const DOWNLOADS_ACTIVE_MS = 3_000;
 export const DOWNLOADS_IDLE_MS = 12_000;
 
-export function useDownloads(): { data: Downloads | null; failed: boolean; reload: () => void } {
+/** `enabled` false reads and returns nothing, for a page that shows the queue only to some. */
+export function useDownloads(enabled = true): { data: Downloads | null; failed: boolean; reload: () => void } {
   const [data, setData] = useState<Downloads | null>(null);
   const [failed, setFailed] = useState(false);
   const [version, setVersion] = useState(0);
 
   useEffect(() => {
+    if (!enabled) return;
     const ctrl = new AbortController();
     let timer: ReturnType<typeof setTimeout> | undefined;
     let busy = false;
@@ -49,8 +51,9 @@ export function useDownloads(): { data: Downloads | null; failed: boolean; reloa
       clearTimeout(timer);
       document.removeEventListener("visibilitychange", onVisible);
     };
-  }, [version]);
+  }, [version, enabled]);
 
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data, failed, reload };
+  // Also what was read before: the level may have been taken away since.
+  return { data: enabled ? data : null, failed: enabled && failed, reload };
 }
