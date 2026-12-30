@@ -13,7 +13,8 @@ import { overseerrIssueList } from "@/lib/integrations/clients/overseerr-issues"
 import { tautulliActivity } from "@/lib/integrations/clients/tautulli";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
-import { getDownloads } from "@/lib/media/downloads";
+import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
+import { toItems } from "@/lib/media/downloads";
 import { currentFacts, type MediaFile } from "@/lib/media/fileFacts";
 import {
   DEFAULT_MIN_GB,
@@ -43,7 +44,7 @@ export function parseLargeQuery(params: URLSearchParams): LargeQuery | null {
   const minGb = params.get("minGb") ?? String(DEFAULT_MIN_GB[kind]);
   const page = params.get("page") ?? "1";
   const pageSize = params.get("pageSize") ?? String(LARGE_PAGE_SIZE);
-  if (!/^\d{1,5}(\.\d{1,2})?$/.test(minGb) || !/^[1-9]\d{0,5}$/.test(page) || !/^[1-9]\d?$/.test(pageSize)) return null;
+  if (!/^\d{1,5}(\.\d{1,2})?$/.test(minGb) || Number(minGb) <= 0 || !/^[1-9]\d{0,5}$/.test(page) || !/^[1-9]\d?$/.test(pageSize)) return null;
   if (Number(pageSize) > LARGE_MAX_PAGE_SIZE) return null;
   return { kind, minGb: Number(minGb), page: Number(page), pageSize: Number(pageSize) };
 }
@@ -141,8 +142,10 @@ async function itemOf(kind: LibraryKind, c: Candidate): Promise<LargeItem> {
 /** Whether a candidate is one of these. */
 type Matcher = (c: Candidate) => boolean;
 
-async function on(id: string): Promise<boolean> {
-  const configs = await getServiceConfigs();
+type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
+
+/** Set up and switched on. `configs` is read once per request. */
+async function on(configs: Configs, id: string): Promise<boolean> {
   return configs.some((c) => c.id === id && c.active) && (await getServiceSecret(id)) != null;
 }
 
@@ -155,8 +158,8 @@ const byIds = (kind: LibraryKind, tmdb: Set<number | undefined>, tvdb: Set<numbe
  * A stream of a series often carries no id of the show, so the name counts too: leaving out one
  * title too many does no harm. `failed` when one of the media servers didn't answer.
  */
-async function playing(kind: LibraryKind): Promise<{ match: Matcher; failed: boolean }> {
-  const [tautulli, jellyfin] = await Promise.all([on("tautulli"), on("jellyfin")]);
+async function playing(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+  const [tautulli, jellyfin] = await Promise.all([on(configs, "tautulli"), on(configs, "jellyfin")]);
   const reads = await Promise.allSettled([
     tautulli ? tautulliActivity().then((a) => a.sessions) : Promise.resolve<NowPlaying[]>([]),
     jellyfin ? jellyfinNowPlaying() : Promise.resolve<NowPlaying[]>([]),
@@ -170,22 +173,21 @@ async function playing(kind: LibraryKind): Promise<{ match: Matcher; failed: boo
   return { match, failed: reads.some((r) => r.status === "rejected") };
 }
 
-async function downloading(kind: LibraryKind): Promise<{ match: Matcher; failed: boolean }> {
+/** The queue alone: nothing else of the downloads is needed here. */
+async function downloading(kind: LibraryKind) {
   const service = SERVICE_OF[kind];
-  const { items, sources } = await getDownloads();
-  const own = items.filter((i) => i.serviceId === service);
-  const match = byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId)));
-  return { match, failed: sources.some((s) => s.id === service && !s.ok) };
+  const own = toItems(service, await arrQueueAll(service));
+  return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };
 }
 
-async function reported(kind: LibraryKind): Promise<{ match: Matcher; failed: boolean }> {
-  const issues = (await on("overseerr")) ? await overseerrIssueList({ filter: "open" }) : [];
+async function reported(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+  const issues = (await on(configs, "overseerr")) ? await overseerrIssueList({ filter: "open" }) : [];
   const own = issues.filter((i) => i.kind === kind);
   return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };
 }
 
 /** In this order: a title counts for the first that has it. */
-const CHECKS: [LeftOut, (kind: LibraryKind) => Promise<{ match: Matcher; failed: boolean }>][] = [
+const CHECKS: [LeftOut, (kind: LibraryKind, configs: Configs) => Promise<{ match: Matcher; failed: boolean }>][] = [
   ["playing", playing],
   ["downloading", downloading],
   ["reported", reported],
@@ -207,7 +209,8 @@ export async function getLargeFiles(query: LargeQuery, user: Pick<AppUser, "role
     configured: true,
     ok: true,
   };
-  if (!(await on(SERVICE_OF[kind]))) return { ...empty, configured: false };
+  const configs = await getServiceConfigs();
+  if (!(await on(configs, SERVICE_OF[kind]))) return { ...empty, configured: false };
 
   let titles: Candidate[];
   try {
@@ -220,7 +223,7 @@ export async function getLargeFiles(query: LargeQuery, user: Pick<AppUser, "role
   const checks = await Promise.all(
     CHECKS.map(async ([what, read]) => {
       try {
-        return { what, ...(await read(kind)) };
+        return { what, ...(await read(kind, configs)) };
       } catch (e) {
         console.warn(`[large] ${what}: ${logText(e)}`);
         return { what, match: () => false, failed: true };

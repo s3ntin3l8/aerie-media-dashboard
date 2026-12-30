@@ -71,6 +71,7 @@ const TABLE: Row[] = [
   ["German subtitles are not German sound", "german", release("Harbour.2022.2160p.WEB.HDR.DDP.Atmos.GERMAN.SUBBED-X"), ["Would lose German"]],
   ["name says Atmos is missing, format says Atmos", "remux", release("The.Far.Quay.2023.2160p.WEB-DL.DV.HDR.DD5.1-X", { customFormats: ["DD+ ATMOS"] }), ["Would lose Atmos"]],
   ["name says 1080p, recognised as 4K", "remux", release("The.Far.Quay.2023.1080p.WEB-DL.DV.HDR.DDP.Atmos-X"), ["It's 1080p, not 4K"]],
+  ["interlaced is not progressive", "hd", release("Old.Film.1999.1080i.BluRay.x264-X", { quality: "Bluray-1080p", size: 15 * GiB }), ["It's 1080i, not 1080p"]],
   ["no resolution anywhere", "plain", release("The.Far.Quay.2023.WEB-DL.DDP.Atmos-X", { quality: "Unknown" }), ["Doesn't say its resolution"]],
   ["too little saved", "plain", release(GOOD, { size: 40 * GiB }), ["Saves too little: it has to save 10.0 GB"]],
   ["30% is enough for a small file", "hd", release("Old.Film.1999.1080p.BluRay.x264-X", { quality: "Bluray-1080p", size: 21 * GiB }), []],

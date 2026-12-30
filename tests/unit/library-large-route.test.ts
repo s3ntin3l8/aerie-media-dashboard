@@ -19,7 +19,6 @@ import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
-import { clearDownloads } from "@/lib/media/downloads";
 import type { LargePage } from "@/lib/media/largeTypes";
 
 const signIn = (role: "admin" | "user", levels: Partial<SectionLevels>) =>
@@ -96,7 +95,6 @@ beforeEach(() => {
   vi.stubGlobal("fetch", fetchMock);
   fetchMock.mockClear();
   clearTtlCache();
-  clearDownloads();
   fail = () => false;
   sessions = [{ session_key: "1", media_type: "movie", title: "Watched Now", guids: ["tmdb://40"] }];
   queue = [{ id: 1, movieId: 5, title: "On.The.Way.2160p", size: 10, sizeleft: 5, status: "downloading", movie: { tmdbId: 50, title: "On The Way" } }];
@@ -126,7 +124,7 @@ describe("GET /api/library/large", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
-  it.each(["", "kind=music", "kind=movie&minGb=-1", "kind=movie&page=0", "kind=movie&pageSize=51"])("refuses %j", async (query) => {
+  it.each(["", "kind=music", "kind=movie&minGb=-1", "kind=movie&minGb=0.00", "kind=movie&page=0", "kind=movie&pageSize=51"])("refuses %j", async (query) => {
     expect((await get(query)).res.status).toBe(400);
   });
 

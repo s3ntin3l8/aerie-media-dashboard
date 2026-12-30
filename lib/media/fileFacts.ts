@@ -114,12 +114,12 @@ function tagsOf(name: string): string {
   return text.slice(cut >= 0 ? cut : (resolution ?? 0));
 }
 
-const HEIGHTS = ["2160p", "1080p", "720p", "576p", "480p"];
+const HEIGHTS = ["2160p", "1080p", "1080i", "720p", "576p", "480p"];
 
 function namedResolution(text: string): string | undefined {
-  const exact = /(?<![a-z0-9])(2160|1080|720|576|480)[pi](?![a-z0-9])/i.exec(text)?.[1];
+  const exact = /(?<![a-z0-9])(2160p|1080[pi]|720p|576p|480p)(?![a-z0-9])/i.exec(text)?.[1];
   // "UHD.BluRay.1080p" is a 1080p encode of a 4K disc.
-  if (exact) return `${exact}p`;
+  if (exact) return exact.toLowerCase();
   return word("4k|uhd").test(text) ? "2160p" : undefined;
 }
 
