@@ -118,6 +118,9 @@ the account menu) and hear when new episodes are ready, without asking for anyth
 person loses `library` read or the series leaves the library. The messages need Sonarr, Overseerr and a
 media server (Tautulli or Jellyfin).
 
+"Choose another release" on a problem report needs `approvals` write and `library` write: it grabs the new
+release and blocks the one the file came from.
+
 Choosing a quality profile when asking for a title needs `library` write as well; without it the
 request service's default profile applies.
 

@@ -66,8 +66,9 @@ function nameOf(q) {
   return q.has("seasonNumber") ? `${dotted}.S${pad(Number(q.get("seasonNumber")))}` : `${dotted}.${title.year}`;
 }
 
-export function createReleases() {
-  const offered = new Set(); // "svc:guid"
+/** `onGrab(svc, title, searched)` hears of every release grabbed. */
+export function createReleases(onGrab = () => {}) {
+  const offered = new Map(); // "svc:guid" -> what it is and what was searched for
 
   return {
     /** `{ body, status }` for a release call; undefined for any other request. */
@@ -77,12 +78,16 @@ export function createReleases() {
         let raw = "";
         for await (const chunk of req) raw += chunk;
         const { guid } = JSON.parse(raw || "{}");
-        if (offered.has(`${svc}:${guid}`)) return { status: 200, body: { guid } };
+        const found = offered.get(`${svc}:${guid}`);
+        if (found) {
+          onGrab(svc, found.title, found.searched);
+          return { status: 200, body: { guid } };
+        }
         return { status: 404, body: { message: "Couldn't find requested release in cache, try searching again" } };
       }
       const name = nameOf(q);
       const list = name ? releases(name) : [];
-      for (const r of list) offered.add(`${svc}:${r.guid}`);
+      for (const r of list) offered.set(`${svc}:${r.guid}`, { title: r.title, searched: q });
       return { status: 200, body: list };
     },
   };
