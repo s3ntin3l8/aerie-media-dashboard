@@ -173,7 +173,7 @@ describe("each `approvals` level", () => {
     expect(res.headers.get("cache-control")).toContain("no-store");
     expect(await res.json()).toEqual({
       ok: true,
-      items: [{ id: "os-1", title: "Film 501", kind: "movie", tmdbId: 501, year: 2025, requesterName: "Friend", askedAt: "2026-01-01T10:00:00Z", quota: { used: 2, limit: 5, days: 7 } }],
+      items: [{ id: "os-1", title: "Film 501", kind: "movie", tmdbId: 501, year: 2025, requesterName: "Friend", askerKey: expect.stringMatching(/^(u\d+|gone)$/), askedAt: "2026-01-01T10:00:00Z", quota: { used: 2, limit: 5, days: 7 } }],
     });
   });
 

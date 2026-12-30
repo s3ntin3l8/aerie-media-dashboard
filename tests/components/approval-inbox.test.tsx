@@ -66,6 +66,31 @@ describe("InboxView", () => {
     expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeInTheDocument();
   });
 
+  it.each([false, true])("says how much space the asker uses, only to people who may see it (phone %s)", async (phone) => {
+    viewer.phone = phone;
+    viewer.levels = { ...NO_LEVELS, approvals: "write", library: "write" };
+    body = { items: [{ ...SHOW, askerKey: "u3" }], ok: true };
+    const people = vi.fn(async () =>
+      new Response(JSON.stringify({ history: { known: true, since: "2023-01-01" }, unread: [], people: [{ key: "u3", name: "Milo Brandt", you: false, titles: 3, sizeBytes: 90 * GB, quietBytes: 0 }] })),
+    );
+    vi.stubGlobal("fetch", (url: string) =>
+      url.startsWith("/api/library/") ? people() : url.startsWith("/api/issues/") ? Promise.resolve(new Response(JSON.stringify({ reports: [], ok: true }))) : fetchMock(),
+    );
+    const loaded = () => screen.findByRole("heading", { level: 1 }).then(() => screen.findByText("Paper Cranes"));
+    const view = render(<InboxView />);
+    await loaded();
+    if (phone) await click("Paper Cranes");
+    expect(await screen.findByText("Milo’s titles use 90 GB.")).toBeInTheDocument();
+    view.unmount();
+
+    viewer.levels = { ...NO_LEVELS, approvals: "write" };
+    people.mockClear();
+    window.history.replaceState(null, "", "/requests");
+    render(<InboxView />);
+    await loaded();
+    expect(people).not.toHaveBeenCalled();
+  });
+
   it("shows each request with its size, the free space and the used limit, and the switch", async () => {
     viewer.levels = { ...NO_LEVELS, approvals: "write", requests: "read" };
     await open();

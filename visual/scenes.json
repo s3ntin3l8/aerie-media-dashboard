@@ -158,6 +158,19 @@
       "settle": "text=You choose every replacement"
     },
     {
+      "name": "space-people",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Each title counts"
+    },
+    {
+      "name": "space-person",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Each title counts",
+      "steps": [{ "click": "role=button[name=/Milo Brandt/]" }, { "waitFor": "text=Second Harvest" }]
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
