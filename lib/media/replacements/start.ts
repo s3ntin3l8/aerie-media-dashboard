@@ -36,7 +36,9 @@ function missingEpisodes(target: MonitorTarget, covers: Covers, now: TitleNow, f
   const needed = now.episodes.filter((e) => held.has(e.id)).map((e) => e.number);
   // An episode search can answer with a release that names no number.
   const has = new Set(covers.episodes.length > 0 ? covers.episodes : (target.episodes ?? []));
-  return needed.every((n) => has.has(n)) ? null : "This release doesn't hold every episode that would be replaced.";
+  if (!needed.every((n) => has.has(n))) return "This release doesn't hold every episode that would be replaced.";
+  // For one episode, more than its file holds now would be refused at the import.
+  return target.episodes && [...has].some((n) => !needed.includes(n)) ? "This release holds more episodes than would be replaced." : null;
 }
 
 export async function beginReplacement(user: AppUser, input: unknown): Promise<ReplacementResult> {

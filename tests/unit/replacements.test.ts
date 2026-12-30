@@ -534,6 +534,15 @@ describe("a season pack", () => {
     expect(t.world.sent).toEqual([]);
   });
 
+  it("refuses a release with more episodes than the one file", async () => {
+    t.world.releases = [t.packRelease({ fullSeason: false, episodeNumbers: [1, 2] })];
+    t.world.override = (path) => (path === "/api/v3/episode" ? Response.json(t.world.episodes) : undefined);
+    const found = await searchReleases(user as never, { ...SEASON, episodes: [1] } as MonitorTarget);
+    const searchId = found.status === "done" ? found.searchId : "";
+    expect(await startReplacement({ searchId, index: 0 })).toEqual({ ok: false, message: "This release holds more episodes than would be replaced." });
+    expect(t.world.sent).toEqual([]);
+  });
+
   it("replaces one episode, and leaves the season alone", async () => {
     const target: MonitorTarget = { ...SEASON, episodes: [1] } as MonitorTarget;
     t.world.releases = [t.packRelease({ fullSeason: false, episodeNumbers: [1], size: 30 * GiB })];

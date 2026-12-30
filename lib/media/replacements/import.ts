@@ -102,12 +102,14 @@ export async function importByHand(
       return "attention";
     }
   }
-  const judged = judgeFiles(row, await source.list(), now, history);
+  const candidates = await source.list();
+  // Listing takes a while: a job that is out of time writes nothing more.
+  signal?.throwIfAborted();
+  const judged = judgeFiles(row, candidates, now, history);
   if ("problem" in judged) {
     await needsAttention(row, judged.problem);
     return "attention";
   }
-  signal?.throwIfAborted();
   await patchRow(row, { state: "importing", reason: null, finishedAt: null, importSentAt: new Date(), importCommandId: null });
   const target = targetOf(row);
   try {
