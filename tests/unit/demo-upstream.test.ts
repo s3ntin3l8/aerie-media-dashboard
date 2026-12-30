@@ -181,6 +181,8 @@ describe("tautulli", () => {
     expect(await tautulliRecentlyAdded()).toHaveLength(6);
     const top = await tautulliHomeStats();
     expect(top.users).toHaveLength(5);
+    // Pictures are found by account, so every row has one.
+    expect(top.users.every((u) => u.userId)).toBe(true);
     expect(top.media.length).toBeGreaterThan(0);
   });
 

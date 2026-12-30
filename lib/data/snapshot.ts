@@ -586,19 +586,16 @@ export async function getSnapshot(): Promise<Snapshot> {
   }
 
   // ── Plex avatars: Tautulli `get_users` gives every Plex user a `user_thumb`.
-  // Index by email + username + friendly_name so we can attach a real profile
-  // photo to portal users and request requesters anywhere they appear. ──
+  // Indexed by email and account id, never by name: two people can share one. ──
   const avatarByEmail = new Map<string, string>();
-  const avatarByName = new Map<string, string>();
+  const avatarByAccount = new Map<string, string>();
   for (const p of ttUsers ?? []) {
     if (!p.avatar) continue;
     if (p.email) avatarByEmail.set(p.email.trim().toLowerCase(), p.avatar);
-    if (p.username) avatarByName.set(p.username.trim().toLowerCase(), p.avatar);
-    if (p.friendlyName) avatarByName.set(p.friendlyName.trim().toLowerCase(), p.avatar);
+    if (p.userId) avatarByAccount.set(p.userId, p.avatar);
   }
-  const avatarFor = (email?: string, name?: string): string | undefined =>
-    (email ? avatarByEmail.get(email.trim().toLowerCase()) : undefined) ??
-    (name ? avatarByName.get(name.trim().toLowerCase()) : undefined);
+  const avatarFor = (email?: string): string | undefined =>
+    email ? avatarByEmail.get(email.trim().toLowerCase()) : undefined;
 
   // An unconfigured Overseerr is not a failed read: its empty list is the real one.
   const requestsOk = !osOn || osReq !== null;
@@ -607,7 +604,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   const requests: MediaRequest[] = await counted((osReq ?? []).map((r) => ({
     ...r,
     portalUser: r.requesterEmail ? emailToPortalId.get(r.requesterEmail.trim().toLowerCase()) : undefined,
-    requesterAvatar: r.requesterAvatar ?? avatarFor(r.requesterEmail, r.requesterName),
+    requesterAvatar: r.requesterAvatar ?? avatarFor(r.requesterEmail),
   })));
 
   // Portal ids whose email resolves to a real Overseerr account → "linked".
@@ -626,7 +623,7 @@ export async function getSnapshot(): Promise<Snapshot> {
         role: m.role,
         email: m.email,
         linked: overseerrEmails.has(m.email?.trim().toLowerCase()) || m.linked,
-        avatar: avatarFor(m.email, m.name),
+        avatar: avatarFor(m.email),
         groups: m.role === "admin" ? [env.adminGroup] : ["friends"],
         movieQuota: quota?.movie ?? null,
         tvQuota: quota?.tv ?? null,
@@ -670,10 +667,9 @@ export async function getSnapshot(): Promise<Snapshot> {
   const downloads: DownloadEvent[] = [...(sonarrHist ?? []), ...(radarrHist ?? []), ...(listenarrHist ?? [])]
     .sort((a, b) => Date.parse(b.when) - Date.parse(a.when))
     .slice(0, 30);
-  // Attach Plex avatars to the "top viewers" leaderboard (names are Plex
-  // friendly names → match the avatar roster built above).
+  // Attach Plex avatars to the "top viewers" leaderboard by account id, and drop the id.
   const topStats: TopStats | null = ttTop
-    ? { ...ttTop, users: ttTop.users.map((u) => ({ ...u, avatar: avatarFor(undefined, u.name) })) }
+    ? { ...ttTop, users: ttTop.users.map(({ userId, ...u }) => ({ ...u, avatar: userId ? avatarByAccount.get(userId) : undefined })) }
     : null;
 
   // Series pages go by TVDB id, which neither Overseerr's feeds nor a media server's streams carry.

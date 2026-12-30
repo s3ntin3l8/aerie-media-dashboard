@@ -483,6 +483,7 @@ interface TautulliHomeStatRow {
   title?: string;
   friendly_name?: string;
   user?: string;
+  user_id?: number;
   total_plays?: number;
   thumb?: string;
   grandparent_thumb?: string;
@@ -492,7 +493,12 @@ interface TautulliHomeStat {
   rows?: TautulliHomeStatRow[];
 }
 
-export async function tautulliHomeStats(): Promise<TopStats> {
+/** The leaderboard with each viewer's Plex account id, which stays on the server. */
+export type TautulliHomeStats = Omit<TopStats, "users"> & {
+  users: (TopStats["users"][number] & { userId?: string })[];
+};
+
+export async function tautulliHomeStats(): Promise<TautulliHomeStats> {
   return cached("tautulli:homestats", 10 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
     const data = await afetchJson<{ response: { data: TautulliHomeStat[] } }>(
@@ -502,7 +508,11 @@ export async function tautulliHomeStats(): Promise<TopStats> {
     const stats = data.response?.data ?? [];
     const rowsOf = (id: string) => stats.find((s) => s.stat_id === id)?.rows ?? [];
     const users = rowsOf("top_users")
-      .map((r) => ({ name: r.friendly_name || r.user || "Unknown", plays: n(r.total_plays) }))
+      .map((r) => ({
+        name: r.friendly_name || r.user || "Unknown",
+        plays: n(r.total_plays),
+        userId: r.user_id ? String(r.user_id) : undefined,
+      }))
       .slice(0, 5);
     const media = [...rowsOf("top_movies"), ...rowsOf("top_tv")]
       .map((r) => {
