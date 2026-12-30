@@ -40,7 +40,7 @@ function Reasons({ release }: { release: Release }) {
 function Action({ release, asking, grabbing, onGrab, onAsk, onConfirm }: RowProps & { release: Release }) {
   const busy = grabbing !== null;
   const name = `${plainRelease(release)}: ${release.title}`;
-  if (release.rejected && asking === release.index) {
+  if (asking === release.index) {
     return (
       <div className="releases-confirm" role="group" aria-label="Take a rejected release">
         <p>Take it although it was rejected?</p>

@@ -13,18 +13,17 @@ import { useReleaseSearch } from "@/components/modals/release/useReleaseSearch";
 import { fmtBytes } from "@/lib/format";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { fileSound, inGroup, matches, qualityText, scoreText, sortReleases, type CurrentFile, type Shown, type Sort, type SortKey } from "@/lib/media/releaseText";
-import type { GrabInput, GrabResult, Release } from "@/lib/media/releaseTypes";
+import { MAX_RELEASES, type GrabInput, type GrabResult, type Release } from "@/lib/media/releaseTypes";
 import "@/styles/releases.css";
-
-/** The server keeps at most this many of a search. */
-export const MOST_RELEASES = 500;
 
 const PHONE_SORTS: { value: string; label: string; sort: Sort | null }[] = [
   { value: "best", label: "Best first", sort: null },
   { value: "score", label: "Highest score", sort: { key: "score", up: false } },
+  { value: "low", label: "Lowest score", sort: { key: "score", up: true } },
   { value: "large", label: "Largest", sort: { key: "size", up: false } },
   { value: "small", label: "Smallest", sort: { key: "size", up: true } },
   { value: "seeders", label: "Most seeders", sort: { key: "seeders", up: false } },
+  { value: "few", label: "Fewest seeders", sort: { key: "seeders", up: true } },
   { value: "new", label: "Newest", sort: { key: "age", up: true } },
   { value: "old", label: "Oldest", sort: { key: "age", up: false } },
 ];
@@ -88,12 +87,12 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
     if (!sending.current) onClose();
   };
 
-  const send = async (release: Release) => {
+  const send = async (release: Release, force = release.rejected) => {
     if (sending.current || state.status !== "done") return;
     sending.current = true;
     setGrabbing(release.index);
     setProblem(undefined);
-    const result = await grab({ searchId: state.searchId, index: release.index, ...(release.rejected ? { force: true } : {}) }).catch(
+    const result = await grab({ searchId: state.searchId, index: release.index, ...(force ? { force: true } : {}) }).catch(
       (): GrabResult => ({ ok: false, message: "The release couldn't be grabbed. Please try again." }),
     );
     sending.current = false;
@@ -110,7 +109,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
     setSort((s) => (s?.key !== key ? { key, up: first } : s.up === first ? { key, up: !first } : null));
   };
 
-  const rows = { asking, grabbing, onGrab: send, onAsk: setAsking, onConfirm: send };
+  const rows = { asking, grabbing, onGrab: send, onAsk: setAsking, onConfirm: (r: Release) => send(r, true) };
   const expired = state.status === "expired" || problem?.expired === true;
   const indexers = new Set(releases.map((r) => r.indexer)).size;
   const age = doneAt === undefined ? undefined : <Since at={doneAt} />;
@@ -165,7 +164,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
 
         {state.status === "done" && !expired && releases.length > 0 && (
           <>
-            {releases.length === MOST_RELEASES && <p className="releases-note">Showing the first {MOST_RELEASES} releases. There may be more.</p>}
+            {releases.length === MAX_RELEASES && <p className="releases-note">Showing the first {MAX_RELEASES} releases. There may be more.</p>}
             {releases.every((r) => r.rejected) && <p className="releases-note">Every release was rejected. You can still take one anyway.</p>}
             {problem && (
               <p className="releases-problem" role="alert">

@@ -207,6 +207,9 @@ describe("grabbing", () => {
     await open();
     await press(/^Grab .*G0$/);
     expect(onGrabbed).not.toHaveBeenCalled();
+    expect(screen.getByText("Take it although it was rejected?")).toBeInTheDocument();
+    await press("Yes, take it");
+    expect(grab).toHaveBeenLastCalledWith({ searchId: "s1", index: 0, force: true });
   });
 
   it("stays open while sending, and shows why it failed", async () => {

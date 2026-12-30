@@ -75,7 +75,8 @@ export function plainRelease(r: Pick<Release, "title" | "quality" | "customForma
 
 export function ageText(minutes: number): string {
   const say = (n: number, unit: string) => `${n} ${unit}${n === 1 ? "" : "s"} old`;
-  if (minutes < 60) return say(Math.max(1, minutes), "minute");
+  if (minutes < 1) return "less than a minute old";
+  if (minutes < 60) return say(minutes, "minute");
   if (minutes < 48 * 60) return say(Math.floor(minutes / 60), "hour");
   const days = Math.floor(minutes / (24 * 60));
   if (days < 60) return say(days, "day");

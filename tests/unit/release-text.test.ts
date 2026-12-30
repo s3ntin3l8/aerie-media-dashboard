@@ -41,7 +41,7 @@ describe("plainRelease", () => {
     expect(fileSound("EAC3 Atmos 5.1")).toBe("Dolby Digital+ Atmos 5.1");
     expect(fileSound("Opus 2.0")).toBe("Opus 2.0");
     expect([0, 90, 47 * 60, 3 * 1440, 90 * 1440, 800 * 1440].map(ageText)).toEqual([
-      "1 minute old", "1 hour old", "47 hours old", "3 days old", "3 months old", "2 years old",
+      "less than a minute old", "1 hour old", "47 hours old", "3 days old", "3 months old", "2 years old",
     ]);
     expect([8350, 0, -10000].map(scoreText)).toEqual(["+8350", "0", "−10000"]);
   });
