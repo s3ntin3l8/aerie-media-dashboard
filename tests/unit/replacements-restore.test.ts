@@ -160,6 +160,16 @@ describe("finding the old file", () => {
     expect(warned.join("\n")).not.toContain("recycle/");
   });
 
+  it.each(["/srv/films", "/srv"])("doesn't use a recycle bin that holds the title's folder (%s)", async (bin) => {
+    t.world.bin = bin;
+    await start();
+    await run();
+    t.importMovie();
+    t.world.binFiles.push({ path: `${bin}/Film (2020)/Old.1.mkv`, size: 60 * GiB, movie: FILM });
+    await run();
+    expect((await row()).oldFiles[0].binPath).toBeUndefined();
+  });
+
   it("doesn't look without a recycle bin, or with one inside the title's folder", async () => {
     t.world.bin = "";
     await start(MOVIE, true);
@@ -318,6 +328,15 @@ describe("bringing a movie back", () => {
     t.world.binFiles[0].rejections = [{ reason: "Unknown Movie" }];
     expect(await restoreReplaced((await row()).id)).toMatchObject({ ok: true });
     expect(sent("/api/v3/command")[0].body.files).toMatchObject([{ movieId: 7 }]);
+  });
+
+  it("counts an import they noted an earlier grab's download on", async () => {
+    await replaced();
+    await restoreReplaced((await row()).id);
+    broughtIn(3, 60 * GiB, "Old.2.mkv", 30 * GiB);
+    t.world.history.at(-1)!.downloadId = "DL1";
+    await run();
+    expect((await row(1)).state).toBe("done");
   });
 
   it("waits for the details of the file, within limits", async () => {

@@ -12,8 +12,8 @@ import { recycleBinPath } from "@/lib/media/recycleBin";
 import type { ReplacedFile } from "@/lib/media/replacementTypes";
 import { patchRow, type Row } from "@/lib/media/replacements/store";
 
-/** Shorter than the job's 45 seconds, also for two lists. */
-const LIST_TIMEOUT_MS = 15_000;
+/** Two lists and the two reads before them stay within the job's 45 seconds. */
+const LIST_TIMEOUT_MS = 12_000;
 
 const trimmed = (path: string) => path.replace(/[\\/]+$/, "");
 const separator = (path: string) => (path.includes("\\") && !path.includes("/") ? "\\" : "/");
@@ -40,10 +40,10 @@ export async function titleFolder(row: Pick<Row, "serviceId" | "recordId">): Pro
 }
 
 /**
- * A recycle bin inside the title's folder, or around nothing but it, can't be used: an import from
- * there would leave the file where the bin is emptied.
+ * A recycle bin that is the title's folder, inside it or around it can't be used: an import from
+ * there could leave the file where the bin is emptied.
  */
-export const binInTitle = (bin: string, folder: string) => trimmed(bin) === trimmed(folder) || isInside(bin, folder);
+export const binInTitle = (bin: string, folder: string) => trimmed(bin) === trimmed(folder) || isInside(bin, folder) || isInside(folder, bin);
 
 /** Whether Radarr or Sonarr takes the listed file for something else than `old` of this title. */
 export function otherTitle(row: Pick<Row, "kind" | "externalId" | "recordId">, old: ReplacedFile, item: ArrImportItem): boolean {

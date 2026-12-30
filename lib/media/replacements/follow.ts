@@ -163,8 +163,9 @@ async function restoring(row: Row, signal: AbortSignal): Promise<void> {
   signal.throwIfAborted();
   const since = Date.now() - row.importSentAt.getTime();
   const running = (over === false && since < LONG_IMPORT_MS) || (over === null && since < UNKNOWN_IMPORT_MS);
-  // There is no download id: an import without one, of these episodes, and the files themselves.
-  const imports = history.filter((r) => IMPORTED.includes(r.eventType ?? "") && !r.downloadId && r.id > (row.historyAfter ?? 0));
+  // We have no download id, and they may note one of an earlier grab: an import since, of these
+  // episodes, and the files themselves.
+  const imports = history.filter((r) => IMPORTED.includes(r.eventType ?? "") && r.id > (row.historyAfter ?? 0));
   const episodes = from.oldFiles.flatMap((f) => f.episodeIds);
   const recorded = row.kind === "movie" ? imports.length > 0 : episodes.every((id) => imports.some((r) => r.episodeId === id));
   if (recorded && broughtBack(row, from.oldFiles, now)) return settleRestore(row, now);
