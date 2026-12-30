@@ -1,9 +1,9 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen } from "@testing-library/react";
 
-const actions = vi.hoisted(() => ({ retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn() }));
+const actions = vi.hoisted(() => ({ retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn(), restoreReplaced: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
-const portal = vi.hoisted(() => ({ levels: {} as Record<string, string> }));
+const portal = vi.hoisted(() => ({ levels: {} as Record<string, string>, setModalOpen: () => {} }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 const page = vi.hoisted(() => ({ refresh: vi.fn() }));
 vi.mock("@/components/title/TitleContext", () => ({ useTitlePage: () => page }));
@@ -16,7 +16,7 @@ import type { TitleDetail } from "@/lib/media/titleTypes";
 const item = (more: Partial<ReplacementView> = {}): ReplacementView => ({
   id: 3, source: "release", kind: "movie", externalId: 100, title: "Film", season: null, episodes: null, state: "done", reason: null, keep: true,
   oldText: "4K, Dolby Vision", newText: "4K, Dolby Vision, Dolby Digital+", oldNames: ["Film.mkv"], oldSizeBytes: 60 * 1024 ** 3,
-  newSizeBytes: 30 * 1024 ** 3, score: 50, oldFile: "bin", may: { retryImport: false, allowUpgrades: true }, createdAt: "", finishedAt: null, ...more,
+  newSizeBytes: 30 * 1024 ** 3, score: 50, oldFile: "bin", may: { retryImport: false, allowUpgrades: true, restore: false }, createdAt: "", finishedAt: null, ...more,
 });
 const title = { kind: "movie", tmdbId: 100, library: {} } as TitleDetail;
 
@@ -62,7 +62,7 @@ describe("a title's replaced file", () => {
   });
 
   it("offers the import again with the reason, and says when no answer came", async () => {
-    items = [item({ state: "attention", reason: "The old file is gone", keep: false, oldFile: null, season: 2, episodes: [4], may: { retryImport: true, allowUpgrades: false } })];
+    items = [item({ state: "attention", reason: "The old file is gone", keep: false, oldFile: null, season: 2, episodes: [4], may: { retryImport: true, allowUpgrades: false, restore: false } })];
     actions.retryReplacementImport.mockRejectedValue(new Error("network"));
     render(<ReplacementStatus title={title} />);
     await settle();
@@ -74,7 +74,7 @@ describe("a title's replaced file", () => {
   });
 
   it("is read again while it runs, and the page too once it ends", async () => {
-    items = [item({ state: "downloading", keep: false, season: 1, oldFile: null, may: { retryImport: false, allowUpgrades: false } })];
+    items = [item({ state: "downloading", keep: false, season: 1, oldFile: null, may: { retryImport: false, allowUpgrades: false, restore: false } })];
     render(<ReplacementStatus title={title} />);
     await settle();
     expect(screen.getByText("Season 1: Downloading the new file")).toBeTruthy();
@@ -82,6 +82,18 @@ describe("a title's replaced file", () => {
     await settle(10_000);
     expect(screen.getByText("Replaced")).toBeTruthy();
     expect(page.refresh).toHaveBeenCalledTimes(1);
+  });
+
+  it("offers the old version back and says when it is on its way", async () => {
+    items = [item({ may: { retryImport: false, allowUpgrades: false, restore: true } })];
+    actions.restoreReplaced.mockResolvedValue({ ok: true, message: "The old version is being brought back." });
+    render(<ReplacementStatus title={title} />);
+    await settle();
+    fireEvent.click(screen.getByRole("button", { name: "Bring back the old version" }));
+    items = [item({ id: 4, source: "restore", state: "importing", keep: false, oldFile: null, may: { retryImport: false, allowUpgrades: false, restore: false } })];
+    await act(async () => void fireEvent.click(screen.getByRole("button", { name: "Bring it back" })));
+    await settle();
+    expect(screen.getByText("Bringing back the old version")).toBeTruthy();
   });
 
   it("shows nothing without library write or without a replacement", async () => {

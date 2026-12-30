@@ -19,7 +19,7 @@ export async function restoreFailed(row: Row, signal?: AbortSignal): Promise<boo
     if (record.id === row.recordId) {
       signal?.throwIfAborted();
       await runOperationFor(row.byUserId, { action: "Restore monitoring", serviceId: row.serviceId, target: targetName(target, record) }, () =>
-        putBack(row, record, row.monitoredBefore),
+        putBack(row, record, row.monitoredBefore.onFailure ?? row.monitoredBefore),
       );
       bustMonitoring(target, record.id);
     }
