@@ -110,7 +110,8 @@ without `library` read.
 
 The "Free up space" page (`/library/space`) needs `library` write and shows how full each disk is, also
 without `system` read. A path that names a service the person may not see is left out. Its tab "By person", and the
-sentence on a waiting request about how much space the asker's titles use, also need `approvals` read.
+sentence on a waiting request about how much space the asker's titles use, also need `approvals` read, as does
+the line saying who asked for a title under "Not watched for long".
 
 The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
 a person can choose follows their levels, and the levels are checked again when a notification is sent:

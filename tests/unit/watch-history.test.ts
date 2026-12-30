@@ -187,6 +187,14 @@ describe("plays of the last year", () => {
     expect([first.get("after"), first.get("grouping"), first.get("include_archived")]).toEqual(["2025-12-27", "0", "1"]);
   });
 
+  it("is unreadable when a page in the middle comes back short", async () => {
+    plays.movie = Array.from({ length: 1500 }, () => play("2026-06-01T00:00:00Z", { title: "x" }));
+    // The first page holds one row, so the second can't make up the total.
+    const all = plays.movie;
+    plays.movie = new Proxy(all, { get: (t, k) => (k === "slice" ? (from: number, to: number) => t.slice(from, from === 0 ? 1 : to) : Reflect.get(t, k)) });
+    expect((await read()).state).toEqual({ known: false, why: "unreadable" });
+  });
+
   it.each([
     ["more plays than are read", () => (playTotal = 1_000_000)],
     ["a list that ends early", () => (playTotal = 5)],

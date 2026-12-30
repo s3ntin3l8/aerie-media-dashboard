@@ -80,7 +80,7 @@ export function UnwatchedTab() {
         <p key={what} className="unw-note" role="status">{UNCHECKED_TEXT[what]}</p>
       ))}
       {data.history.known && items.length === 0 && data.unchecked.length === 0 && (
-        <p className="unw-note">{emptyText(data.history.since)}</p>
+        <p className="unw-note">{data.empty ? "There are no movies or series to look at yet." : emptyText(data.history.since)}</p>
       )}
       {items.length > 0 && (
         <p className="unw-total">

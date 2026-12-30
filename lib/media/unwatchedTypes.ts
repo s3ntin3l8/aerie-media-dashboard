@@ -45,6 +45,8 @@ export interface UnwatchedPage {
   /** Not listed because nobody can tell when they were last watched. */
   unknown: number;
   unchecked: Unchecked[];
+  /** Neither Radarr nor Sonarr holds a title to look at. */
+  empty?: boolean;
 }
 
 /** null: whether there is a recycle bin couldn't be read. Missing: that service holds nothing here. */

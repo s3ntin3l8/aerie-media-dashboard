@@ -120,9 +120,12 @@ const later = (map: Map<string, number>, key: string, at: number) => map.set(key
 
 /** Every movie and episode play since `after`. Throws when they can't all be read. */
 function playsSince(after: string): Promise<Plays> {
-  return cached(`space:tautulli:plays:${after}`, TTL_MS, async () => {
+  // One key for every day: nothing evicts old ones, and an `after` of an hour ago asks for more, not less.
+  return cached("space:tautulli:plays", TTL_MS, async () => {
     const plays: Plays = { series: new Map(), movies: new Map() };
     for (const type of ["movie", "episode"] as const) {
+      // Rows received, not pages asked for: a short page in the middle must not look like the end.
+      let read = 0;
       for (let page = 0; ; page++) {
         if (page === MAX_PLAY_PAGES) throw new Error("more plays than are read");
         const data = await tautulliCommand<{ recordsFiltered?: number; data?: Play[] }>("get_history", {
@@ -147,7 +150,7 @@ function playsSince(after: string): Promise<Plays> {
           if (type === "episode") later(plays.series, name, at);
           else later(plays.movies, Number(row.year) ? `${name}|${Number(row.year)}` : name, at);
         }
-        const read = page * PLAY_PAGE + rows.length;
+        read += rows.length;
         if (total === undefined ? rows.length < PLAY_PAGE : read >= total) break;
         if (rows.length === 0) throw new Error("the list of plays ended early");
       }

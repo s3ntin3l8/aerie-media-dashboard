@@ -119,6 +119,10 @@ describe("Not watched for long", () => {
     pages = [page([], { history: { known: true, since: new Date().toISOString() } })];
     await show();
     expect(screen.getByText(/doesn’t go back 12 months/)).toBeInTheDocument();
+    cleanup();
+    pages = [page([], { empty: true })];
+    await show();
+    expect(screen.getByText("There are no movies or series to look at yet.")).toBeInTheDocument();
   });
 
   it("keeps the results on screen when the list can't be read again", async () => {

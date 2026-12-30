@@ -257,6 +257,12 @@ describe("GET /api/library/unwatched", () => {
     expect(body.unchecked).toEqual(["movies"]);
   });
 
+  it("says when there is no title to look at", async () => {
+    movies = [];
+    shows = [];
+    expect((await list()).body).toMatchObject({ empty: true, items: [] });
+  });
+
   it("suggests nothing without a history", async () => {
     users = [{ user_id: 1, is_active: 1, keep_history: 0 }];
     const { body } = await list();

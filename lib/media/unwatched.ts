@@ -73,6 +73,8 @@ export interface Assessment {
   history: HistoryState;
   unchecked: Unchecked[];
   titles: UnwatchedTitle[];
+  /** There was no title to judge. */
+  empty?: boolean;
   /** Why each judged title that has files is not in `titles`, by its external id. */
   refused: Map<string, Verdict>;
 }
@@ -190,6 +192,7 @@ export async function assess(kinds: readonly LibraryKind[], options: Options): P
     ? await readWatchHistory(library, { fresh, now })
     : { state: { known: true, since: new Date(now).toISOString() }, lastPlayed: () => ({ known: false }) };
   const nothing = { history: history.state, titles: [], refused, requests: [] };
+  if (!library.length) return { ...nothing, empty: true, unchecked: [...unchecked] };
   if (!history.state.known) return { ...nothing, unchecked: [...unchecked] };
 
   const [requests, issues, kept, replacing] = await Promise.all([
@@ -299,7 +302,7 @@ export async function getUnwatched(
   withAsker: boolean,
   now: number = Date.now(),
 ): Promise<UnwatchedPage> {
-  const { history, unchecked, titles, refused, requests } = await assess(LIBRARY_KINDS, { now });
+  const { history, unchecked, titles, refused, requests, empty } = await assess(LIBRARY_KINDS, { now });
   const leftOut: Record<KeptOut, number> = { playing: 0, downloading: 0, requested: 0, reported: 0, protected: 0, replacing: 0 };
   let unknown = 0;
   for (const verdict of refused.values()) {
@@ -319,6 +322,7 @@ export async function getUnwatched(
     leftOut,
     unknown,
     unchecked,
+    ...(empty ? { empty } : {}),
   };
   // Covers are addressed by their service's id, which not everyone may see.
   return user.role === "admin" ? result : neutralArtwork(result);
