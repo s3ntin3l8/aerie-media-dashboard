@@ -1,0 +1,90 @@
+// ============================================================
+// AERIE — what an import left behind (server-only)
+// Worked out from the history and the files as they are now.
+// ============================================================
+import "server-only";
+import { lossesOf, currentFacts, mergeFacts } from "@/lib/media/fileFacts";
+import { IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
+import type { FileNow, TitleNow } from "@/lib/media/replacements/current";
+import { needsAttention } from "@/lib/media/replacements/failed";
+import { episodeIdsOf, patchRow, type Row } from "@/lib/media/replacements/store";
+
+/** mediaInfo can take a moment to appear after an import. */
+const MEDIA_INFO_WAIT_MS = 15 * 60_000;
+
+/** The import records of this replacement's download. */
+export const importsOf = (row: Row, history: HistoryRecord[], downloadId = row.downloadId) =>
+  history.filter((r) => IMPORTED.includes(r.eventType ?? "") && sameId(r.downloadId, downloadId ?? undefined) && r.id > (row.historyAfter ?? 0));
+
+/** Whether everything that was to be replaced was imported from the download. */
+export function allImported(row: Row, history: HistoryRecord[]): boolean {
+  const imports = importsOf(row, history);
+  if (row.kind === "movie") return imports.length > 0;
+  const done = new Set(imports.map((r) => r.episodeId));
+  return episodeIdsOf(row).every((id) => done.has(id));
+}
+
+/** The files now on what was to be replaced. */
+const filesNow = (row: Row, now: TitleNow): FileNow[] => {
+  if (row.kind === "movie") return now.files;
+  const wanted = new Set(episodeIdsOf(row));
+  return now.files.filter((f) => f.episodeIds.some((id) => wanted.has(id)));
+};
+
+/** Old files whose movie or episodes have no file at all now. */
+function missingFiles(row: Row, now: TitleNow) {
+  const filled = new Set(now.files.flatMap((f) => f.episodeIds));
+  return row.oldFiles.filter((old) => (row.kind === "movie" ? now.files.length === 0 : old.episodeIds.some((id) => !filled.has(id))));
+}
+
+/** Whether exactly the old files are still where they were. */
+export function oldUntouched(row: Row, now: TitleNow): boolean {
+  const there = new Set(now.files.map((f) => f.fileId));
+  return row.oldFiles.every((f) => there.has(f.fileId));
+}
+
+/** What to say when the import didn't happen, or not all of it. */
+export function importFailedText(row: Row, now: TitleNow): string {
+  const missing = missingFiles(row, now);
+  if (missing.length === 0) {
+    const old = new Set(row.oldFiles.map((f) => f.fileId));
+    return filesNow(row, now).some((f) => !old.has(f.fileId))
+      ? "Not every episode was imported."
+      : "The import didn't work. The old file is still there.";
+  }
+  if (row.recycleBin === true) {
+    return `The old file is in the recycle bin and has to be restored: ${missing.map((f) => f.name).join(", ")}`;
+  }
+  if (row.recycleBin === false) return "The old file is gone, and the new one isn't in the library yet";
+  return "The old file may be gone, and the new one isn't in the library yet. It couldn't be checked whether there is a recycle bin.";
+}
+
+/**
+ * The import happened: compare what came with what was there. Leaves the row in `importing` while
+ * the details of a new file aren't there yet.
+ */
+export async function settleImport(row: Row, now: TitleNow): Promise<void> {
+  if (row.state !== "importing") await patchRow(row, { state: "importing", reason: null, finishedAt: null });
+  const files = filesNow(row, now);
+  if (missingFiles(row, now).length > 0) return needsAttention(row, importFailedText(row, now));
+  const old = new Set(row.oldFiles.map((f) => f.fileId));
+  if (files.some((f) => old.has(f.fileId))) {
+    return needsAttention(row, row.kind === "movie" ? "The old file is still there." : "Some episodes still have the old file.");
+  }
+
+  if (files.some((f) => !f.media.mediaInfo)) {
+    // updatedAt is left alone while waiting, so it says since when.
+    if (Date.now() - row.updatedAt.getTime() < MEDIA_INFO_WAIT_MS) return;
+    return needsAttention(row, "The details of the new file can't be read", {
+      newFiles: files.map((f) => ({ fileId: f.fileId, facts: currentFacts([f.media]) })),
+    });
+  }
+
+  const newFiles = files.map((f) => ({ fileId: f.fileId, facts: currentFacts([f.media]) }));
+  const losses = files.flatMap((f, i) => {
+    const before = row.oldFiles.filter((o) => row.kind === "movie" || o.episodeIds.some((id) => f.episodeIds.includes(id)));
+    return lossesOf(mergeFacts(before.map((o) => o.facts)), newFiles[i].facts).map((l) => l.file);
+  });
+  if (losses.length > 0) return needsAttention(row, [...new Set(losses)].join(". "), { newFiles });
+  await patchRow(row, { state: "done", reason: null, newFiles, finishedAt: new Date() });
+}

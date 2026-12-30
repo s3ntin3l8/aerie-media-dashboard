@@ -29,10 +29,17 @@ export const MAX_SEARCHES = 40;
 
 const AGAIN = "Search again.";
 
+/** Which episodes a release of Sonarr says it holds. */
+export interface Covers {
+  fullSeason?: boolean;
+  episodes: number[];
+}
+
 interface Held {
   release: Release;
   guid: string;
   indexerId: number;
+  covers: Covers;
 }
 
 interface Job {
@@ -71,6 +78,9 @@ interface ArrRelease {
   magnetUrl?: string;
   infoUrl?: string;
   commentUrl?: string;
+  fullSeason?: boolean;
+  episodeNumbers?: number[];
+  mappedEpisodeNumbers?: number[];
 }
 
 /** Text from upstream, without addresses, keys, or any of `secrets`. */
@@ -112,6 +122,10 @@ function hold(list: ArrRelease[]): Held[] {
       return {
         guid: r.guid,
         indexerId: r.indexerId,
+        covers: {
+          ...(typeof r.fullSeason === "boolean" ? { fullSeason: r.fullSeason } : {}),
+          episodes: (r.mappedEpisodeNumbers?.length ? r.mappedEpisodeNumbers : (r.episodeNumbers ?? [])).filter((n) => Number.isInteger(n)),
+        },
         release: {
           index,
           title: scrub(r.title ?? "Untitled release", secrets),
@@ -222,7 +236,7 @@ export async function readReleaseSearch(user: AppUser, searchId: string): Promis
 }
 
 /** A grab that failed, already without anything secret: this is what the operations log keeps. */
-class GrabFailed extends Error {
+export class GrabFailed extends Error {
   constructor(
     message: string,
     public status?: number,
@@ -230,6 +244,35 @@ class GrabFailed extends Error {
     super(message);
   }
 }
+
+/** The one write of a grab. Throws GrabFailed. */
+async function sendGrab(service: ArrId, held: Held): Promise<void> {
+  try {
+    await arrSend(service, "POST", "/api/v3/release", { guid: held.guid, indexerId: held.indexerId }, GRAB_TIMEOUT_MS);
+  } catch (e) {
+    throw new GrabFailed(reason(e, [held.guid]), e instanceof IntegrationError ? e.status : undefined);
+  }
+}
+
+/**
+ * A release of the person's own search, for replacing a file with it; undefined once it is gone.
+ * `send` grabs it (call it inside runOperation()), `forget` drops a search Radarr or Sonarr no longer has.
+ */
+export function releaseToReplace(user: AppUser, searchId: string, index: number) {
+  const job = jobOf(user, searchId);
+  const held = job?.held?.[index];
+  if (!job || !held) return undefined;
+  return {
+    target: job.target,
+    release: held.release,
+    covers: held.covers,
+    send: () => sendGrab(arrFor(job.target), held),
+    forget: () => void jobs.delete(searchId),
+  };
+}
+
+/** Whether a release search of the person's own is still kept. */
+export const searchKept = (user: AppUser, searchId: string) => jobOf(user, searchId)?.held !== undefined;
 
 /** What a release of the person's own search is for and is called; undefined once it is gone. */
 export function heldRelease(user: AppUser, searchId: string, index: number): { target: MonitorTarget; title: string } | undefined {
@@ -261,13 +304,7 @@ export async function grabRelease(user: AppUser, input: unknown): Promise<GrabRe
         target: `${targetName(job.target, record)}: ${held.release.title}`,
         section: "library",
       },
-      async () => {
-        try {
-          await arrSend(service, "POST", "/api/v3/release", { guid: held.guid, indexerId: held.indexerId }, GRAB_TIMEOUT_MS);
-        } catch (e) {
-          throw new GrabFailed(reason(e, [held.guid]), e instanceof IntegrationError ? e.status : undefined);
-        }
-      },
+      () => sendGrab(service, held),
     );
     return { ok: true };
   } catch (e) {
