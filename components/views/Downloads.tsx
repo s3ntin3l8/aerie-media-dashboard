@@ -15,6 +15,8 @@ import { useDownloads } from "@/components/downloads/useDownloads";
 import { useDownloadActions } from "@/components/downloads/useDownloadActions";
 import { rowSlots, stuckSlots } from "@/components/downloads/RowActions";
 import { RemoveDialog } from "@/components/downloads/RemoveDialog";
+import { ImportDialog } from "@/components/downloads/ImportDialog";
+import { useImportLink } from "@/components/downloads/useImportLink";
 import { Toast } from "@/components/modals/Toast";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { fmtSpeed, headline, isMovie } from "@/components/downloads/text";
@@ -61,6 +63,7 @@ export function Downloads() {
   const { role, levels } = usePortal();
   const mayChange = atLeast(levels, "downloads", "write");
   const actions = useDownloadActions(reload);
+  useImportLink(data, mayChange, actions.setImporting);
   const phone = useIsMobile();
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
@@ -164,6 +167,13 @@ export function Downloads() {
           item={actions.removing}
           onClose={() => actions.setRemoving(null)}
           onRemove={(mode, fromClient) => actions.remove(actions.removing!, mode, fromClient)}
+        />
+      )}
+      {mayChange && actions.importing && (
+        <ImportDialog
+          item={actions.importing}
+          onClose={() => actions.setImporting(null)}
+          onImport={(choices) => actions.importFiles(actions.importing!, choices)}
         />
       )}
       <Toast message={actions.toast?.message ?? null} failed={actions.toast?.ok === false} />

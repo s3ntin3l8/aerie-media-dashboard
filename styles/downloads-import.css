@@ -1,0 +1,45 @@
+/* Importing a stuck download by hand (components/downloads/ImportDialog.tsx). */
+.aerie-imp { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; color: var(--on-surface); font-size: 14px; }
+.aerie-imp p { margin: 0; }
+.aerie-imp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
+.aerie-imp > ul > li { display: flex; flex-direction: column; gap: 8px; padding: 14px 16px; border-radius: var(--radius-md); border: 2px solid transparent; background: var(--surface-container-low); }
+.aerie-imp > ul > li[data-on] { border-color: var(--primary); }
+.aerie-imp input[type="checkbox"] { width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: var(--primary); }
+.aerie-imp-file { display: flex; align-items: center; gap: 12px; min-height: 44px; font-weight: 700; cursor: pointer; }
+.aerie-imp-file > span { min-width: 0; overflow-wrap: anywhere; }
+.aerie-imp-facts { font-size: 13px; color: var(--on-surface-variant); }
+.aerie-imp-match { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.aerie-imp-match > p { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
+.aerie-imp-match > p[data-missing] { color: var(--on-surface-variant); font-weight: 600; }
+.aerie-imp .btn { min-height: 44px; justify-content: center; flex-shrink: 0; }
+.aerie-imp-warnings { gap: 4px !important; }
+.aerie-imp-warnings li { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warning) 14%, transparent); font-size: 13px; overflow-wrap: anywhere; }
+.aerie-imp-error { color: var(--error); font-weight: 700; }
+
+.aerie-imp-editor { display: flex; flex-direction: column; gap: 10px; }
+.aerie-imp-search { display: flex; flex-direction: column; gap: 8px; }
+.aerie-imp-search input, .aerie-imp-season select {
+  min-width: 0; min-height: 44px; padding: 0 14px; border-radius: 12px; border: 1px solid var(--outline-variant);
+  background: var(--surface-container-lowest); color: var(--on-surface); font: inherit; font-size: 16px;
+}
+.aerie-imp .aerie-imp-search ul { gap: 2px; max-height: 260px; overflow-y: auto; }
+.aerie-imp-search li button { width: 100%; min-height: 44px; padding: 0 12px; border: none; border-radius: 8px; background: var(--surface-container-highest); color: var(--on-surface); font: inherit; font-weight: 700; text-align: left; cursor: pointer; }
+.aerie-imp-other { align-self: flex-start; }
+.aerie-imp-season { display: flex; align-items: center; justify-content: space-between; gap: 12px; font-weight: 700; }
+.aerie-imp-season select { flex: 0 1 240px; }
+.aerie-imp-episodes { margin: 0; padding: 0; border: none; min-width: 0; max-height: 280px; overflow-y: auto; }
+.aerie-imp-episodes legend { padding: 0; font-weight: 700; }
+.aerie-imp-episodes label { display: flex; align-items: center; gap: 12px; min-height: 44px; cursor: pointer; }
+.aerie-imp-episodes span { min-width: 0; overflow-wrap: anywhere; }
+.aerie-imp-episodes small { display: inline-block; margin-left: 6px; color: var(--on-surface-variant); }
+
+.aerie-imp-foot { display: flex; justify-content: flex-end; gap: 10px; width: 100%; }
+.aerie-imp-foot .btn { min-width: 120px; min-height: 48px; justify-content: center; border-radius: 9999px; font-size: 15px; }
+
+/* A phone: the whole screen, "Import" at the bottom. */
+@media (max-width: 768px) {
+  .aerie-sheet-card:has(.aerie-imp) { height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; border: none !important; }
+  .aerie-imp { padding: 14px; }
+  .aerie-imp-foot { padding-bottom: env(safe-area-inset-bottom); }
+  .aerie-imp-foot .btn { flex: 1; }
+}
