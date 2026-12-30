@@ -11,7 +11,7 @@ import { mergeFacts } from "@/lib/media/fileFacts";
 import type { FileFacts } from "@/lib/media/fileFactTypes";
 import { fileSound, plainRelease, spokenText } from "@/lib/media/releaseText";
 import type { ReplacementList, ReplacementView } from "@/lib/media/replacementTypes";
-import { mayAllowUpgrades, mayRetry, superseded } from "@/lib/media/replacements/person";
+import { mayAllowUpgrades, mayRestore, mayRetry, superseded } from "@/lib/media/replacements/person";
 import { allRows, isRunning, rowsOfTitle, type Row } from "@/lib/media/replacements/store";
 import type { AppUser } from "@/lib/types";
 
@@ -46,6 +46,18 @@ async function posterOf(row: Row): Promise<string | undefined> {
   }
 }
 
+/** What a replacement is bringing in, before it is there: for a way back, the files it left. */
+function comingText(row: Row, rows: Row[]): string {
+  const from = row.source === "restore" ? rows.find((r) => r.id === row.restoreOf) : undefined;
+  if (from) return factsText(mergeFacts(from.oldFiles.map((f) => f.facts)));
+  return plainRelease({ title: row.releaseTitle, quality: "", customFormats: [], languages: [] });
+}
+
+function oldFileOf(row: Row): ReplacementView["oldFile"] {
+  if (row.oldFiles.some((f) => f.binGone)) return "gone";
+  return row.recycleBin === null ? "unknown" : row.recycleBin ? "bin" : "gone";
+}
+
 async function viewOf(row: Row, rows: Row[]): Promise<ReplacementView> {
   const newFacts = row.newFiles?.map((f) => f.facts);
   // "Keep this version" is about a new file: without one, only the way back to upgrades is offered.
@@ -63,13 +75,13 @@ async function viewOf(row: Row, rows: Row[]): Promise<ReplacementView> {
     reason: row.reason,
     keep: kept,
     oldText: factsText(mergeFacts(row.oldFiles.map((f) => f.facts))),
-    newText: newFacts?.length ? factsText(mergeFacts(newFacts)) : plainRelease({ title: row.releaseTitle, quality: "", customFormats: [], languages: [] }),
+    newText: newFacts?.length ? factsText(mergeFacts(newFacts)) : comingText(row, rows),
     oldNames: row.oldFiles.map((f) => f.name),
     oldSizeBytes: row.oldFiles.reduce((sum, f) => sum + f.sizeBytes, 0),
     newSizeBytes: newFacts?.length ? newFacts.reduce((sum, f) => sum + f.sizeBytes, 0) : row.releaseSize,
     score: row.releaseScore,
-    oldFile: newFacts ? (row.recycleBin === null ? "unknown" : row.recycleBin ? "bin" : "gone") : null,
-    may: { retryImport: mayRetry(row, rows), allowUpgrades: mayAllowUpgrades(row, rows) },
+    oldFile: newFacts ? oldFileOf(row) : null,
+    may: { retryImport: mayRetry(row, rows), allowUpgrades: mayAllowUpgrades(row, rows), restore: mayRestore(row, rows) },
     createdAt: row.createdAt.toISOString(),
     finishedAt: row.finishedAt?.toISOString() ?? null,
   };

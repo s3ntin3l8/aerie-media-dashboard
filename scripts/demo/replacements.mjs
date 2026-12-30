@@ -19,12 +19,17 @@ const facts = (resolution, gib, more = {}) => ({
   ...more,
 });
 
-const oldFile = (tmdbId, gib, resolution, name) => ({
-  fileId: tmdbId * 10,
+const BIN_ROOT = "/data/recycle";
+
+/** `bin`: the folder it went to in the recycle bin, for one that can be brought back. */
+const oldFile = (tmdbId, gib, resolution, name, bin) => ({
+  // One less than the file that is there now (./replace.mjs numbers it tmdbId * 10).
+  fileId: tmdbId * 10 - 1,
   episodeIds: [],
   name,
   sizeBytes: Math.round(gib * GiB),
   facts: facts(resolution, gib),
+  ...(bin ? { binRoot: BIN_ROOT, binPath: `${BIN_ROOT}/${bin}/${name}` } : {}),
 });
 
 const ROWS = [
@@ -39,10 +44,10 @@ const ROWS = [
   },
   {
     tmdbId: 9102,
-    old: [84.9, "2160p", "Salt.Meridian.2023.2160p.Remux-DEMO.mkv"],
+    old: [84.9, "2160p", "Salt.Meridian.2023.2160p.Remux-DEMO.mkv", "Salt Meridian (2023)"],
     release: ["Salt.Meridian.2023.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-LOWTIDE", 24.6, 7150],
     state: "done",
-    newFiles: [{ fileId: 91021, facts: facts("2160p", 24.6, { objectSound: "lossy", sound: "Dolby Digital+ Atmos" }) }],
+    newFiles: [{ fileId: 91020, facts: facts("2160p", 24.6, { objectSound: "lossy", sound: "Dolby Digital+ Atmos" }) }],
     ageHours: 50,
   },
   {

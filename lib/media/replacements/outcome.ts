@@ -3,10 +3,14 @@
 // Worked out from the history and the files as they are now.
 // ============================================================
 import "server-only";
+import { runOperationFor, safeErrorText } from "@/lib/admin/operations";
+import { logText } from "@/lib/logText";
 import { lossesOf, currentFacts, mergeFacts } from "@/lib/media/fileFacts";
 import { IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
+import type { ReplacedFile } from "@/lib/media/replacementTypes";
 import type { FileNow, TitleNow } from "@/lib/media/replacements/current";
 import { needsAttention } from "@/lib/media/replacements/failed";
+import { setEpisodes } from "@/lib/media/replacements/monitor";
 import { episodeIdsOf, patchRow, type Row } from "@/lib/media/replacements/store";
 
 /** mediaInfo can take a moment to appear after an import. */
@@ -60,10 +64,73 @@ export function importFailedText(row: Row, now: TitleNow): string {
 }
 
 /**
+ * Episodes the download brought although they had no file are turned off too, so that nothing
+ * replaces them. Only where the season was left on. A failure is noted for the job to try again.
+ */
+export async function turnOffBrought(row: Row, now: TitleNow, history: HistoryRecord[]): Promise<void> {
+  const before = row.monitoredBefore;
+  if (!before.seasonLeft || !row.keep) return;
+  const replaced = new Set(before.allEpisodeIds);
+  const came = new Set(importsOf(row, history).map((r) => r.episodeId));
+  const ids = now.episodes.filter((e) => !replaced.has(e.id) && came.has(e.id) && e.monitored).map((e) => e.id);
+  // updatedAt says since when the details of a new file are waited for.
+  const note = (more: Partial<Row["monitoredBefore"]>) => patchRow(row, { monitoredBefore: { ...before, ...more }, updatedAt: row.updatedAt });
+  if (ids.length === 0) {
+    if (before.broughtPending) await note({ broughtPending: false });
+    return;
+  }
+  try {
+    await runOperationFor(row.byUserId, { action: "Stop monitoring new episodes", serviceId: row.serviceId, target: row.title }, () =>
+      setEpisodes(ids, false),
+    );
+  } catch (e) {
+    console.warn(`[replacements] new episodes still monitored: ${logText(safeErrorText(e))}`);
+    await note({ broughtPending: true });
+    return;
+  }
+  await note({ broughtOff: [...(before.broughtOff ?? []), ...ids], broughtPending: false });
+}
+
+/**
  * The import happened: compare what came with what was there. Leaves the row in `importing` while
  * the details of a new file aren't there yet.
  */
-export async function settleImport(row: Row, now: TitleNow): Promise<void> {
+export async function settleImport(row: Row, now: TitleNow, history: HistoryRecord[]): Promise<void> {
+  await compare(row, now);
+  if (row.state !== "importing") await turnOffBrought(row, now, history);
+}
+
+/** Whether each of the files brought back is where it belongs, by size, and none of the replaced ones. */
+export function broughtBack(row: Row, back: ReplacedFile[], now: TitleNow): boolean {
+  const replaced = new Set(row.oldFiles.map((f) => f.fileId));
+  if (now.files.some((f) => replaced.has(f.fileId))) return false;
+  return back.every((old) =>
+    now.files.some((f) => f.sizeBytes === old.sizeBytes && old.episodeIds.every((id) => f.episodeIds.includes(id))),
+  );
+}
+
+/** What to say when the old version didn't come back, or not all of it. */
+export function restoreFailedText(row: Row, back: ReplacedFile[], now: TitleNow): string {
+  if (missingFiles(row, now).length > 0) {
+    const names = [...row.oldFiles, ...back].map((f) => f.name).join(", ");
+    return `Not every file is in the library now. What is missing should be in the recycle bin and has to be restored: ${names}`;
+  }
+  return oldUntouched(row, now)
+    ? "It didn’t work. The file here is as it was, and the old version is still in the recycle bin."
+    : "The files here aren’t as expected. Look at them before changing anything.";
+}
+
+/** The old version is in the library again. No comparison: the person chose it. */
+export async function settleRestore(row: Row, now: TitleNow): Promise<void> {
+  const files = filesNow(row, now);
+  const unread = files.some((f) => !f.media.mediaInfo);
+  if (unread && Date.now() - row.updatedAt.getTime() < MEDIA_INFO_WAIT_MS) return;
+  const newFiles = files.map((f) => ({ fileId: f.fileId, facts: currentFacts([f.media]) }));
+  if (unread) return needsAttention(row, "The details of the file can't be read", { newFiles });
+  await patchRow(row, { state: "done", reason: null, newFiles, finishedAt: new Date() });
+}
+
+async function compare(row: Row, now: TitleNow): Promise<void> {
   if (row.state !== "importing") await patchRow(row, { state: "importing", reason: null, finishedAt: null });
   const files = filesNow(row, now);
   if (missingFiles(row, now).length > 0) return needsAttention(row, importFailedText(row, now));

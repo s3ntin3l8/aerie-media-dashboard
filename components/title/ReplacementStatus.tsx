@@ -7,8 +7,8 @@
 import React, { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { ReplacementActions } from "@/components/replacements/ReplacementActions";
-import { STATE } from "@/components/replacements/stateWords";
+import { partOf, ReplacementActions } from "@/components/replacements/ReplacementActions";
+import { OLD_FILE, STATE, stateText } from "@/components/replacements/stateWords";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
@@ -19,20 +19,6 @@ import "@/styles/replacements.css";
 const POLL_MS = 10_000;
 
 const running = (item: ReplacementView) => item.state === "downloading" || item.state === "importing";
-
-const OLD_FILE = {
-  bin: "The old file is in the recycle bin.",
-  gone: "The old file is gone.",
-  unknown: "It couldn’t be checked whether the old file is in a recycle bin.",
-};
-
-const pad = (n: number) => String(n).padStart(2, "0");
-
-/** "Season 2", "S02E04"; nothing for a movie. */
-function partOf(item: ReplacementView): string | undefined {
-  if (item.season === null) return undefined;
-  return item.episodes ? item.episodes.map((e) => `S${pad(item.season!)}E${pad(e)}`).join(", ") : `Season ${item.season}`;
-}
 
 export function ReplacementStatus({ title }: { title: TitleDetail }) {
   const { levels } = usePortal();
@@ -89,7 +75,7 @@ export function ReplacementStatus({ title }: { title: TitleDetail }) {
           <li key={item.id} className="repl-item" data-state={item.state}>
             <div className="repl-head">
               <Icon name={STATE[item.state].icon} size={20} />
-              <strong>{[partOf(item), STATE[item.state].text].filter(Boolean).join(": ")}</strong>
+              <strong>{[partOf(item), stateText(item)].filter(Boolean).join(": ")}</strong>
               {item.keep && <span className="repl-keep"><Icon name="lock" size={14} /> Keep this version</span>}
             </div>
             <dl>

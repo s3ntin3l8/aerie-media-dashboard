@@ -23,8 +23,10 @@ vi.mock("next/navigation", async () => {
     },
   };
 });
-const actions = vi.hoisted(() => ({ startReplacement: vi.fn(), retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn() }));
+const actions = vi.hoisted(() => ({ restoreReplaced: vi.fn(), startReplacement: vi.fn(), retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
+// The dialog of "Bring back the old version" reaches it through ModalShell.
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: () => {} }) }));
 
 import { FILTER_KEY, OptimizeTab } from "@/components/space/OptimizeTab";
 import { forgetSearches, PAUSE_MS } from "@/components/space/useReleaseSearches";
@@ -401,14 +403,14 @@ describe("Optimize files: replacements", () => {
     newSizeBytes: 25 * GiB,
     score: 1,
     oldFile: "bin",
-    may: { retryImport: false, allowUpgrades: true },
+    may: { retryImport: false, allowUpgrades: true, restore: false },
     createdAt: "2026-01-01T00:00:00Z",
     finishedAt: null,
     ...more,
   });
 
   it("keeps finished ones visible with their state and actions", async () => {
-    replacements = [item({}), item({ id: 2, state: "attention", keep: false, reason: "It wasn’t imported.", may: { retryImport: true, allowUpgrades: false } })];
+    replacements = [item({}), item({ id: 2, state: "attention", keep: false, reason: "It wasn’t imported.", may: { retryImport: true, allowUpgrades: false, restore: false } })];
     await open();
     expect(screen.getByText("Replaced, 60.0 GB saved")).toBeInTheDocument();
     expect(screen.getByText("This version is kept")).toBeInTheDocument();
@@ -416,6 +418,26 @@ describe("Optimize files: replacements", () => {
     expect(screen.getByText("It wasn’t imported.")).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Allow upgrades again" })).toBeInTheDocument();
     expect(screen.getByRole("button", { name: "Try the import again" })).toBeInTheDocument();
+  });
+
+  it("offers to bring the old version back, and asks first", async () => {
+    actions.restoreReplaced.mockResolvedValue({ ok: false, message: "The old file isn’t in the recycle bin any more." });
+    replacements = [item({ may: { retryImport: false, allowUpgrades: true, restore: true } })];
+    await open();
+    await click("Bring back the old version");
+    const dialog = screen.getByRole("dialog", { name: "Bring back the old version" });
+    expect(actions.restoreReplaced).not.toHaveBeenCalled();
+    fireEvent.click(within(dialog).getByRole("button", { name: "Bring it back" }));
+    await wait();
+    expect(actions.restoreReplaced).toHaveBeenCalledWith(1);
+    expect(screen.getByText("The old file isn’t in the recycle bin any more.")).toBeInTheDocument();
+  });
+
+  it("words a restored version as such", async () => {
+    replacements = [item({ source: "restore", keep: false, oldSizeBytes: 90 * GiB, oldFile: "bin" })];
+    await open();
+    expect(screen.getByText("Old version brought back")).toBeInTheDocument();
+    expect(screen.getByText("The old file is in the recycle bin.")).toBeInTheDocument();
   });
 
   it("doesn't offer a title that is being replaced, and reads the list again once that ends", async () => {

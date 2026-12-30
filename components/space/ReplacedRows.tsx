@@ -1,22 +1,15 @@
 // What is being replaced, or was in the last 30 days: the same rows as the large files.
 import React from "react";
-import { ReplacementActions } from "@/components/replacements/ReplacementActions";
-import { STATE } from "@/components/replacements/stateWords";
+import { partOf, ReplacementActions } from "@/components/replacements/ReplacementActions";
+import { OLD_FILE, STATE, stateText } from "@/components/replacements/stateWords";
 import { Glyph, Poster } from "@/components/space/TitleRow";
 import { fmtBytes } from "@/lib/format";
 import type { ReplacementView } from "@/lib/media/replacementTypes";
-import "@/styles/replacements.css";
 
-const pad = (n: number) => String(n).padStart(2, "0");
-
-function partOf(item: ReplacementView): string {
-  if (item.season === null) return "Movie";
-  return item.episodes ? item.episodes.map((e) => `S${pad(item.season!)}E${pad(e)}`).join(", ") : `Season ${item.season}`;
-}
-
-function stateText(item: ReplacementView): string {
+/** A replacement that saved room says how much; bringing an old version back saves none. */
+function headline(item: ReplacementView): string {
   const saved = item.oldSizeBytes - item.newSizeBytes;
-  return item.state === "done" && saved > 0 ? `${STATE.done.text}, ${fmtBytes(saved)} saved` : STATE[item.state].text;
+  return item.state === "done" && item.source === "release" && saved > 0 ? `${stateText(item)}, ${fmtBytes(saved)} saved` : stateText(item);
 }
 
 export function ReplacedRows({ items, onChanged }: { items: ReplacementView[]; onChanged: () => void }) {
@@ -32,7 +25,7 @@ export function ReplacedRows({ items, onChanged }: { items: ReplacementView[]; o
               <Poster src={item.poster} />
               <div className="opt-title">
                 <strong>{item.title}</strong>
-                <span>{partOf(item)}</span>
+                <span>{partOf(item) ?? "Movie"}</span>
               </div>
               <div className="opt-file">
                 <strong>{fmtBytes(item.newSizeBytes)}</strong>
@@ -40,10 +33,11 @@ export function ReplacedRows({ items, onChanged }: { items: ReplacementView[]; o
               </div>
               <div className="opt-action">
                 <span className="opt-state" data-state={item.state}>
-                  <Glyph name={STATE[item.state].icon} size={18} /> {stateText(item)}
+                  <Glyph name={STATE[item.state].icon} size={18} /> {headline(item)}
                 </span>
                 {item.keep && <span className="opt-kept">This version is kept</span>}
                 {item.reason && <span className="opt-reason">{item.reason}</span>}
+                {item.oldFile && <span>{OLD_FILE[item.oldFile]}</span>}
                 <ReplacementActions item={item} onChanged={onChanged} />
               </div>
             </div>
