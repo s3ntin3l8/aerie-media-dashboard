@@ -11,6 +11,7 @@ import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { addTitle } from "@/app/(portal)/library/actions";
 import { fmtBytes } from "@/lib/format";
+import { reloadIfStale } from "@/lib/reloadIfStale";
 import { MONITOR_CHOICES, type AddOptions, type MonitorChoice } from "@/lib/media/addTypes";
 import type { ChangeResult } from "@/lib/media/monitorTypes";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -103,7 +104,7 @@ export function AddDialog({ title, onClose, onSent }: {
       const { profileId, folderId, monitor, search } = choice;
       r = await addTitle({ kind, id, profileId, folderId, search, ...(series ? { monitor } : {}) });
     } catch (e) {
-      if (String(e).includes("Failed to find Server Action")) window.location.reload();
+      reloadIfStale(e);
       r = { ok: false, message: "That couldn’t be sent. Please try again." };
     }
     setResult(r);
@@ -158,7 +159,7 @@ export function AddDialog({ title, onClose, onSent }: {
         ) : !ready || !choice ? (
           <p className="reqd-note" role="status">Checking…</p>
         ) : nothing ? (
-          <p className="reqd-note">{series ? "Sonarr" : "Radarr"} has no {ready.profiles.length === 0 ? "quality profile" : "folder"} to add it to.</p>
+          <p className="reqd-note">{ready.profiles.length === 0 ? "There is no quality profile to add it with." : "There is no folder to add it to."}</p>
         ) : (
           <>
             <label className="add-field">

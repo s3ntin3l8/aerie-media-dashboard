@@ -39,7 +39,7 @@ export function parseAdd(value: unknown): AddRequest | null {
 async function setUp(service: ArrId): Promise<void> {
   const configs = await getServiceConfigs();
   if (!configs.some((c) => c.id === service && c.active) || (await getServiceSecret(service)) == null) {
-    throw new Error(`${service} is not set up`);
+    throw new Error(`${nameOf(service)} is not set up`);
   }
 }
 
@@ -133,7 +133,7 @@ async function lookUp(service: ArrId, request: AddRequest): Promise<Resource> {
   } catch (e) {
     if (!(e instanceof IntegrationError && e.status === 404)) throw e;
   }
-  if (!found?.title || !matches(request)(found)) throw new NotThere(`${nameOf(service)} doesn’t know this title.`);
+  if (!found?.title || !matches(request)(found)) throw new NotThere("That title couldn’t be found.");
   return found;
 }
 
@@ -166,6 +166,8 @@ export async function addToArr(request: AddRequest): Promise<void> {
   } finally {
     // Also after a failure: a timed-out write may still have happened.
     bustMonitoring(target, recordId);
+    // The next preselection counts this one too.
+    bustCache(`add:usage:${service}`);
     // Lists find a series' page through Sonarr's own list.
     if (service === "sonarr") bustCache("title:seriesids:sonarr");
   }

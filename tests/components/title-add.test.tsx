@@ -145,6 +145,19 @@ describe("the dialog", () => {
     expect((screen.getByRole("button", { name: "Add movie" }) as HTMLButtonElement).disabled).toBe(false);
   });
 
+  it.each<[string, Partial<AddOptions>, string]>([
+    ["quality profile", { profiles: [] }, "There is no quality profile to add it with."],
+    ["folder", { folders: [] }, "There is no folder to add it to."],
+  ])("says there is no %s without naming the service", async (_name, over, text) => {
+    fetchMock.mockImplementationOnce(async () => Response.json(title));
+    await open();
+    fetchMock.mockImplementationOnce(async () => Response.json({ ...options, ...over }));
+    await openDialog();
+    expect(screen.getByText(text)).toBeTruthy();
+    expect(screen.getByRole("dialog").textContent).not.toMatch(/radarr|sonarr/i);
+    expect(screen.queryByRole("button", { name: "Add movie" })).toBeNull();
+  });
+
   it("offers to read the choices again when they can't be read", async () => {
     optionsStatus = 502;
     await open();

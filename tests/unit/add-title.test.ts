@@ -167,8 +167,8 @@ describe("addTitle", () => {
 
   it("adds nothing for a title the lookup doesn't know, or a service that is off", async () => {
     fail = (u) => (u.pathname.endsWith("lookup/tmdb") ? Response.json({ message: "NotFound" }, { status: 404 }) : undefined);
-    expect(await addTitle(movie)).toEqual({ ok: false, message: "Radarr doesn’t know this title." });
-    expect(await addTitle({ ...series, id: 901 })).toEqual({ ok: false, message: "Sonarr doesn’t know this title." });
+    expect(await addTitle(movie)).toEqual({ ok: false, message: "That title couldn’t be found." });
+    expect(await addTitle({ ...series, id: 901 })).toEqual({ ok: false, message: "That title couldn’t be found." });
     vi.mocked(getServiceSecret).mockResolvedValue(null);
     expect((await addTitle(movie)).ok).toBe(false);
     expect(sent).toEqual([]);
@@ -185,7 +185,7 @@ describe("addTitle", () => {
 
   it("forgets what was kept about the title, also after a failure", async () => {
     const read = vi.fn(async () => 1);
-    const keys = [titleCacheKeys("series", 900).library, titleCacheKeys("series", 900).lookup, "title:seriesids:sonarr", "calendar:sonarr"];
+    const keys = [titleCacheKeys("series", 900).library, titleCacheKeys("series", 900).lookup, "title:seriesids:sonarr", "calendar:sonarr", "add:usage:sonarr"];
     const warm = async () => {
       for (const k of keys) await cached(k, 60_000, read);
     };
