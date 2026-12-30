@@ -124,6 +124,7 @@ export interface MediaInfo {
 
 export interface ArrFile {
   size?: number;
+  customFormatScore?: number;
   quality?: { quality?: { name?: string; resolution?: number } };
   mediaInfo?: MediaInfo;
   sceneName?: string;
@@ -282,7 +283,8 @@ async function readLibrary(kind: TitleKind, id: number): Promise<LibraryRead | n
   const seasons = kind === "series" ? seasonsOf(record) : undefined;
   let file: TitleFile | null = null;
   if (kind === "movie" && record.movieFile) {
-    file = { ...fileOf(record.movieFile), release: record.movieFile.sceneName || record.movieFile.relativePath };
+    const { size, customFormatScore, sceneName, relativePath } = record.movieFile;
+    file = { ...fileOf(record.movieFile), release: sceneName || relativePath, sizeBytes: size, score: customFormatScore };
   } else if (files?.ok) {
     file = seriesFile(files.value);
   }

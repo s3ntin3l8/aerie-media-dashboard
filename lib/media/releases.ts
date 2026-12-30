@@ -15,7 +15,7 @@ import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
 import { arrFor, bustMonitoring, findEpisodes, findRecord, NotThere, targetName, type ArrId } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
-import type { GrabResult, Release, ReleaseSearch } from "@/lib/media/releaseTypes";
+import { MAX_RELEASES, type GrabResult, type Release, type ReleaseSearch } from "@/lib/media/releaseTypes";
 import type { AppUser } from "@/lib/types";
 
 const SEARCH_TIMEOUT_MS = 120_000;
@@ -26,7 +26,6 @@ export const WAIT_MS = 20_000;
 /** Radarr and Sonarr keep their results for 30 minutes. */
 export const KEEP_MS = 25 * 60_000;
 export const MAX_SEARCHES = 40;
-export const MAX_RELEASES = 500;
 
 const AGAIN = "Search again.";
 

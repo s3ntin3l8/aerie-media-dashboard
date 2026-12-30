@@ -22,7 +22,8 @@ import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
-import { KEEP_MS, MAX_RELEASES, MAX_SEARCHES, searchReleases, WAIT_MS } from "@/lib/media/releases";
+import { KEEP_MS, MAX_SEARCHES, searchReleases, WAIT_MS } from "@/lib/media/releases";
+import { MAX_RELEASES } from "@/lib/media/releaseTypes";
 
 const signIn = (role: "admin" | "user", levels: Partial<SectionLevels>, id = "u1") =>
   vi.mocked(getSessionUser).mockResolvedValue({ id, name: "Bo", role, groups: [], levels: { ...NO_LEVELS, ...levels } } as never);

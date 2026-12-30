@@ -135,6 +135,16 @@
       ]
     },
     {
+      "name": "release-picker",
+      "path": "/library/movie/9104",
+      "tags": ["check", "audit"],
+      "settle": "text=Northgate",
+      "steps": [
+        { "click": "role=button[name=/Choose a release$/]" },
+        { "waitFor": "role=dialog >> text=From 3 indexers" }
+      ]
+    },
+    {
       "name": "approvals",
       "path": "/requests",
       "tags": ["check", "audit"],

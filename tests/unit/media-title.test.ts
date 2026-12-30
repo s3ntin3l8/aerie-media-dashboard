@@ -384,6 +384,8 @@ describe("what a person gets", () => {
     expect(title.library).not.toHaveProperty("id");
     expect(title.library).not.toHaveProperty("path");
     expect(title.library!.file).not.toHaveProperty("release");
+    expect(title.library!.file).not.toHaveProperty("sizeBytes");
+    expect(title.library!.file).not.toHaveProperty("score");
     expect(title.history).toEqual([]);
     expect(title.links.arrDeepPath).toBeUndefined();
     expect(title.request).toMatchObject({ requestedBy: "Cleo", own: true });
