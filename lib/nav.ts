@@ -119,6 +119,8 @@ export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_L
   if (under(pathname, "/status/simple")) return atLeast(levels, "system", "read");
   // No section entry of its own: reached from System and the now-playing chip.
   if (under(pathname, "/streams")) return atLeast(levels, "streams", "read");
+  // Reached from the Library and from System's disk warning: it changes files.
+  if (under(pathname, "/library/space")) return atLeast(levels, "library", "write");
   // The followed list has no navigation entry of its own.
   if (under(pathname, "/library") || under(pathname, "/following")) return atLeast(levels, "library", "read");
   const item = NAV_ITEMS.find((i) => i.isActive(pathname));
