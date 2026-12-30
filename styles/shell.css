@@ -85,6 +85,24 @@
   .aerie-top-bar[data-app] .aerie-logo { display: none; } /* Discover leads home too. */
 }
 
+/* Five sections don't fit beside the logo and the buttons as they are. */
+@media (max-width: 1100px) {
+  .aerie-top-bar { padding-left: 12px; padding-right: 12px; gap: 8px; }
+  .aerie-top-nav a { padding: 0 11px; }
+}
+@media (max-width: 1060px) {
+  .aerie-top-bar:not([data-app]) { grid-template-columns: auto auto minmax(0, 1fr); }
+  .aerie-top-nav { gap: 0; }
+  .aerie-top-nav a { padding: 0 8px; gap: 4px; font-size: 12.5px; }
+  .aerie-top-actions { gap: 0; }
+  /* The words stay for screen readers. */
+  .aerie-top-bar .aerie-logo > span + span,
+  .aerie-top-actions .aerie-status-chip > span[aria-hidden]:not(.aerie-status-glyph) {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .aerie-top-actions .aerie-status-chip { min-width: 44px; padding: 0; justify-content: center; gap: 0; }
+}
+
 /* ── Account menu ────────────────────────────────────────── */
 .aerie-account { position: relative; display: flex; }
 .aerie-menu {
