@@ -4,6 +4,9 @@ import React from "react";
 import type { SpacePeople } from "@/lib/media/spaceTypes";
 
 const phone = vi.hoisted(() => ({ value: false }));
+// The other tab (tabs.ts) pulls these in.
+vi.mock("@/app/(portal)/library/space/actions", () => ({ removeUnwatched: vi.fn() }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: {}, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search), useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/title/TitleLink", () => ({ TitleLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));

@@ -69,6 +69,9 @@ interface ArrTitle {
   statistics?: { episodeFileCount?: number; sizeOnDisk?: number };
 }
 
+/** What a title is told apart by when something is busy with it. */
+export type BusyCandidate = Pick<Candidate, "tmdbId" | "tvdbId" | "title" | "year">;
+
 interface Candidate {
   recordId: number;
   tmdbId?: number;
@@ -140,12 +143,12 @@ async function itemOf(kind: LibraryKind, c: Candidate): Promise<LargeItem> {
 // ── What is left out ────────────────────────────────────────
 
 /** Whether a candidate is one of these. */
-type Matcher = (c: Candidate) => boolean;
+export type Matcher = (c: BusyCandidate) => boolean;
 
-type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
+export type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
 
 /** Set up and switched on. `configs` is read once per request. */
-async function on(configs: Configs, id: string): Promise<boolean> {
+export async function on(configs: Configs, id: string): Promise<boolean> {
   return configs.some((c) => c.id === id && c.active) && (await getServiceSecret(id)) != null;
 }
 
@@ -158,7 +161,7 @@ const byIds = (kind: LibraryKind, tmdb: Set<number | undefined>, tvdb: Set<numbe
  * A stream of a series often carries no id of the show, so the name counts too: leaving out one
  * title too many does no harm. `failed` when one of the media servers didn't answer.
  */
-async function playing(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+export async function playing(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
   const [tautulli, jellyfin] = await Promise.all([on(configs, "tautulli"), on(configs, "jellyfin")]);
   const reads = await Promise.allSettled([
     tautulli ? tautulliActivity().then((a) => a.sessions) : Promise.resolve<NowPlaying[]>([]),
@@ -174,13 +177,13 @@ async function playing(kind: LibraryKind, configs: Configs): Promise<{ match: Ma
 }
 
 /** The queue alone: nothing else of the downloads is needed here. */
-async function downloading(kind: LibraryKind) {
+export async function downloading(kind: LibraryKind) {
   const service = SERVICE_OF[kind];
   const own = toItems(service, await arrQueueAll(service));
   return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };
 }
 
-async function reported(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+export async function reported(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
   const issues = (await on(configs, "overseerr")) ? await overseerrIssueList({ filter: "open" }) : [];
   const own = issues.filter((i) => i.kind === kind);
   return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };

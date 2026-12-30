@@ -17,7 +17,10 @@ const OLD_FROM_DAYS = 40;
 const OLD_SHIFT_DAYS = 450;
 
 /** Days since the last play, by TMDB id; null was never played. Titles not named were played a month ago. */
-const PLAYED = { 9105: null, 9111: 430, 9201: 1, 9204: 2, 9205: 0, 9210: null };
+const PLAYED = { 9102: null, 9105: null, 9106: 510, 9108: 400, 9111: 430, 9201: 1, 9204: 2, 9205: 0, 9210: null };
+
+/** Days since a title was last played; null for never. */
+export const playedDays = (tmdbId) => (Object.hasOwn(PLAYED, tmdbId) ? PLAYED[tmdbId] : 30);
 
 /** The history Tautulli keeps starts this long ago. */
 const HISTORY_DAYS = 900;
@@ -66,7 +69,7 @@ export function spaceTautulli(cmd, q, now, answer) {
   }
   if (cmd !== "get_library_media_info" || !answer) return answer;
   const data = answer.data.map((row) => {
-    const days = Object.hasOwn(PLAYED, row.rating_key) ? PLAYED[row.rating_key] : 30;
+    const days = playedDays(row.rating_key);
     return { ...row, last_played: days === null ? null : Math.floor((now - days * DAY) / 1000) };
   });
   return { ...answer, data };
