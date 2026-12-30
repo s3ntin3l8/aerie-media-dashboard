@@ -73,7 +73,7 @@ export async function retryImport(user: AppUser, input: unknown): Promise<Replac
         const now = await readNow(targetOf(row), row.recordId);
         const done: ReplacementResult = { ok: true, message: "It was imported in the meantime." };
         if (allImported(row, history)) {
-          await settleImport(row, now);
+          await settleImport(row, now, history);
           return done;
         }
         const mine = queue.filter((r) => sameId(r.downloadId, row.downloadId!));

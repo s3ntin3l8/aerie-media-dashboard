@@ -460,13 +460,15 @@ describe("following a movie", () => {
 describe("a season pack", () => {
   const before = () => ({ season: t.world.season, episodes: t.world.episodes.map((e) => e.monitored) });
   const started = async () => {
+    // No gaps: the season as a whole.
+    t.world.episodes.pop();
     await start(SEASON);
     await run();
     expect(await row()).toMatchObject({
       downloadId: "DL1",
       season: 2,
       episodes: null,
-      monitoredBefore: { title: true, episodeIds: [51, 53], allEpisodeIds: [51, 52, 53] },
+      monitoredBefore: { title: true, episodeIds: [51], allEpisodeIds: [51, 52] },
     });
     t.world.sent = [];
   };
@@ -477,13 +479,13 @@ describe("a season pack", () => {
     t.world.importFiles = files;
   };
 
-  it("turns the season off and puts exactly the same back", async () => {
+  it("turns a season without gaps off and puts exactly the same back", async () => {
     await started();
-    expect(before()).toEqual({ season: false, episodes: [false, false, false] });
+    expect(before()).toEqual({ season: false, episodes: [false, false] });
     t.world.history.push({ id: 9, eventType: "downloadFailed", downloadId: "DL1", episodeId: 51 });
     await run();
     expect((await row()).state).toBe("failed");
-    expect(before()).toEqual({ season: true, episodes: [true, false, true] });
+    expect(before()).toEqual({ season: true, episodes: [true, false] });
   });
 
   it("is imported as one, all episodes", async () => {
@@ -552,6 +554,96 @@ describe("a season pack", () => {
     expect(await startReplacement({ searchId, index: 0 })).toMatchObject({ ok: true });
     expect(await row()).toMatchObject({ episodes: [1], monitoredBefore: { title: true, episodeIds: [51], allEpisodeIds: [51] } });
     expect(before()).toEqual({ season: true, episodes: [false, false, true] });
+  });
+});
+
+describe("a season that is still airing or has gaps", () => {
+  const state = () => ({ season: t.world.season, episodes: t.world.episodes.map((e) => e.monitored) });
+  /** Episodes 4 (unaired, monitored) and 5 (missing, not monitored) have no file, as 3. */
+  const started = async () => {
+    t.world.episodes.push(
+      { id: 54, seasonNumber: 2, episodeNumber: 4, episodeFileId: undefined, monitored: true },
+      { id: 55, seasonNumber: 2, episodeNumber: 5, episodeFileId: undefined, monitored: false },
+    );
+    await start(SEASON);
+    await run();
+    expect((await row()).monitoredBefore).toEqual({ title: true, episodeIds: [51], allEpisodeIds: [51, 52], seasonLeft: true });
+    t.world.sent = [];
+  };
+  const pack = () => {
+    t.world.queue.sonarr = [1, 2, 3].map((e) => ({
+      id: e, downloadId: "DL1", episodeId: 50 + e, sizeleft: 0, trackedDownloadState: "importPending", statusMessages: [{ messages: [NOT_BETTER] }],
+    }));
+    t.world.importFiles = [t.packFile(1), t.packFile(2), t.packFile(3)];
+  };
+  const brought = async () => {
+    await started();
+    pack();
+    await run();
+    [1, 2, 3].forEach((e) => t.importEpisode(e));
+    t.world.command = "completed";
+  };
+
+  it("leaves the season on and turns off only the episodes that are replaced", async () => {
+    await started();
+    expect(state()).toEqual({ season: true, episodes: [false, false, true, true, false] });
+    expect(writes("/api/v3/series/5")).toEqual([]);
+  });
+
+  it("puts back exactly that after a failure", async () => {
+    await started();
+    t.world.history.push({ id: 9, eventType: "downloadFailed", downloadId: "DL1", episodeId: 51 });
+    await run();
+    expect((await row()).state).toBe("failed");
+    expect(state()).toEqual({ season: true, episodes: [true, false, true, true, false] });
+    expect(writes("/api/v3/series/5")).toEqual([]);
+  });
+
+  it("turns off what the pack also brought, and gives it back with “Allow upgrades again”", async () => {
+    await brought();
+    await run();
+    expect(await row()).toMatchObject({ state: "done", monitoredBefore: { broughtOff: [53], broughtPending: false } });
+    expect(state()).toEqual({ season: true, episodes: [false, false, false, true, false] });
+    expect(await allowReplacementUpgrades((await row()).id)).toMatchObject({ ok: true });
+    expect(state()).toEqual({ season: true, episodes: [true, false, true, true, false] });
+  });
+
+  it("waits for the command to end, as the other episodes come one by one", async () => {
+    await started();
+    pack();
+    await run();
+    [1, 2].forEach((e) => t.importEpisode(e));
+    await run();
+    expect((await row()).state).toBe("importing");
+    t.importEpisode(3);
+    t.world.command = "completed";
+    await run();
+    expect(state().episodes[2]).toBe(false);
+  });
+
+  it("tries again in the next run when they can't be turned off", async () => {
+    await brought();
+    t.world.override = (path) => (path === "/api/v3/episode/monitor" ? new Response(null, { status: 500 }) : undefined);
+    await run();
+    expect(await row()).toMatchObject({ state: "done", monitoredBefore: { broughtPending: true } });
+    expect(state().episodes[2]).toBe(true);
+    t.world.override = () => undefined;
+    await run();
+    expect(await row()).toMatchObject({ state: "done", monitoredBefore: { broughtOff: [53], broughtPending: false } });
+    expect(state().episodes[2]).toBe(false);
+  });
+
+  it("waits while Sonarr is still importing the pack by itself", async () => {
+    await started();
+    [1, 2].forEach((e) => t.importEpisode(e));
+    t.world.queue.sonarr = [{ id: 3, downloadId: "DL1", episodeId: 53, sizeleft: 0, trackedDownloadState: "importing" }];
+    await run();
+    expect((await row()).state).toBe("downloading");
+    t.importEpisode(3);
+    t.world.queue.sonarr = [];
+    await run();
+    expect((await row()).state).toBe("done");
+    expect(state().episodes[2]).toBe(false);
   });
 });
 

@@ -71,6 +71,15 @@ export async function unrestoredRows(): Promise<Row[]> {
   return db.select().from(table).where(and(eq(table.state, "failed"), eq(table.keep, true)));
 }
 
+/** A finished one whose new episodes still have to be turned off. */
+export const broughtWaits = (row: Row) => row.keep && (row.state === "done" || row.state === "attention") && Boolean(row.monitoredBefore.broughtPending);
+
+export async function pendingRows(): Promise<Row[]> {
+  await ensureDb();
+  const finished = await db.select().from(table).where(and(inArray(table.state, ["done", "attention"]), eq(table.keep, true)));
+  return finished.filter(broughtWaits);
+}
+
 /** Changes the row, and `row` with it. */
 export async function patchRow(row: Row, patch: Partial<NewRow>): Promise<Row> {
   const values = { updatedAt: new Date(), ...patch };

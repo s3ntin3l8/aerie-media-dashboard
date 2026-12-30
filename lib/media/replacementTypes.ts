@@ -37,6 +37,15 @@ export interface MonitoredBefore {
   episodeIds: number[];
   /** Series only: the ids of all episodes this is about, so that the others can be turned off again. */
   allEpisodeIds?: number[];
+  /**
+   * Series only: the season had episodes without a file, so its own switch was left alone and only
+   * the episodes whose files are replaced were turned off.
+   */
+  seasonLeft?: boolean;
+  /** Episodes the download also brought although they had no file, turned off after the import. */
+  broughtOff?: number[];
+  /** Turning those off didn't work: the job tries again. */
+  broughtPending?: boolean;
 }
 
 // ── What the browser sends and gets ─────────────────────────

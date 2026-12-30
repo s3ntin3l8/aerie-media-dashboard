@@ -16,11 +16,14 @@ import { findRecord, NotThere, type TitleRecord } from "@/lib/media/monitoring";
 import { readNow, type TitleNow } from "@/lib/media/replacements/current";
 import { needsAttention, restoreFailed, settleFailed } from "@/lib/media/replacements/failed";
 import { downloadSource, importByHand } from "@/lib/media/replacements/import";
-import { allImported, importFailedText, oldUntouched, settleImport } from "@/lib/media/replacements/outcome";
+import { allImported, importFailedText, oldUntouched, settleImport, turnOffBrought } from "@/lib/media/replacements/outcome";
 import {
   episodeIdsOf,
+  broughtWaits,
   getRow,
+  isRunning,
   patchRow,
+  pendingRows,
   runningRows,
   targetOf,
   unrestoredRows,
@@ -68,10 +71,14 @@ async function downloading(row: Row, record: TitleRecord, signal: AbortSignal): 
   }
   if (!row.downloadId) await patchRow(row, { downloadId });
 
-  // Imported without help, or by someone under Downloads: that is a success, not something to repeat.
-  if (allImported(row, history)) return settleImport(row, now);
-
   const mine = queue.filter((r) => sameId(r.downloadId, downloadId));
+  // Imported without help, or by someone under Downloads: that is a success, not something to repeat.
+  if (allImported(row, history)) {
+    // Where episodes without a file may still be coming with it, wait until it is over.
+    if (row.monitoredBefore.seasonLeft && mine.some((r) => r.trackedDownloadState === "importing")) return;
+    return settleImport(row, now, history);
+  }
+
   // While it is in the queue, `updatedAt` says when it was last seen.
   if (mine.length > 0) await patchRow(row, {});
   const followed = stateOfDownload({ at: row.updatedAt.getTime(), episodeIds }, downloadId, queue, history, Date.now());
@@ -110,11 +117,26 @@ async function importing(row: Row, signal: AbortSignal): Promise<void> {
   const history = await readHistory(row.serviceId, row.recordId);
   const now: TitleNow = await readNow(targetOf(row), row.recordId);
   signal.throwIfAborted();
-  if (allImported(row, history)) return settleImport(row, now);
   const since = Date.now() - (row.importSentAt?.getTime() ?? 0);
+  if (allImported(row, history)) {
+    if (row.monitoredBefore.seasonLeft && over === false && since < LONG_IMPORT_MS) return;
+    return settleImport(row, now, history);
+  }
   if (over === false && since < LONG_IMPORT_MS) return;
   if (over === null && row.importSentAt && since < UNKNOWN_IMPORT_MS) return;
   await needsAttention(row, importFailedText(row, now));
+  await turnOffBrought(row, now, history);
+}
+
+/** New episodes that couldn't be turned off after the import. */
+async function brought(row: Row, signal: AbortSignal): Promise<void> {
+  const target = targetOf(row);
+  const record = await findRecord(target);
+  if (record.id !== row.recordId) return;
+  const history = await readHistory(row.serviceId, row.recordId);
+  const now = await readNow(target, row.recordId);
+  signal.throwIfAborted();
+  await turnOffBrought(row, now, history);
 }
 
 async function look(row: Row, signal: AbortSignal): Promise<void> {
@@ -122,6 +144,7 @@ async function look(row: Row, signal: AbortSignal): Promise<void> {
     await restoreFailed(row, signal);
     return;
   }
+  if (!isRunning(row)) return brought(row, signal);
   let record: TitleRecord | undefined;
   try {
     record = await findRecord(targetOf(row));
@@ -136,13 +159,13 @@ async function look(row: Row, signal: AbortSignal): Promise<void> {
 
 export async function followReplacements(signal: AbortSignal): Promise<void> {
   // Restores of the old files (source `restore`) are followed by their own code.
-  const rows = [...(await runningRows()), ...(await unrestoredRows())].filter((r) => r.source === "release");
+  const rows = [...(await runningRows()), ...(await unrestoredRows()), ...(await pendingRows())].filter((r) => r.source === "release");
   await Promise.all(
     rows.map(({ id }) =>
       withRow(id, async () => {
         // Read again under the lock: an action may have changed it since.
         const row = await getRow(id);
-        if (!row || signal.aborted || !(row.state === "downloading" || row.state === "importing" || (row.state === "failed" && row.keep))) return;
+        if (!row || signal.aborted || !(isRunning(row) || (row.state === "failed" && row.keep) || broughtWaits(row))) return;
         try {
           await look(row, signal);
         } catch (e) {
