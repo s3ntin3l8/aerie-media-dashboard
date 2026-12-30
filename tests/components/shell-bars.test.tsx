@@ -58,18 +58,18 @@ describe.each([
 ] as const)("%s sections", (_name, Bar) => {
   const draw = () => render(<Bar onApps={vi.fn()} />);
 
-  it("offers a friend Discover and Requests, without a waiting number", () => {
+  it("offers a friend Discover, Library and Requests, without a waiting number", () => {
     as(friend);
     draw();
-    expect(hrefs()).toEqual(["/", "/requests"]);
+    expect(hrefs()).toEqual(["/", "/library", "/requests"]);
     expect(screen.queryByText("waiting")).toBeNull();
   });
 
   it("offers an admin every section, with the number of pending requests", () => {
     as(admin);
     draw();
-    expect(hrefs()).toEqual(["/", "/requests", "/downloads", "/system"]);
-    expect(sections()[1]).toHaveTextContent("1 waiting");
+    expect(hrefs()).toEqual(["/", "/library", "/requests", "/downloads", "/system"]);
+    expect(sections()[2]).toHaveTextContent("1 waiting");
   });
 
   it("offers someone without any level only Discover", () => {

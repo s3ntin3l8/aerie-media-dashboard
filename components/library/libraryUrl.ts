@@ -1,0 +1,48 @@
+// The library's search, chip and order, as the page's address and the API's query say them (client-safe).
+import { LIBRARY_SORTS, PAGE_SIZE, type LibrarySort } from "@/lib/media/libraryTypes";
+
+export type LibraryView = "all" | "movie" | "series" | "missing" | "cutoff";
+
+export interface LibraryState {
+  view: LibraryView;
+  sort: LibrarySort;
+  q: string;
+}
+
+export const DEFAULT_SORT: LibrarySort = "added";
+export const MAX_SEARCH = 200;
+
+/** What the address says, without anything this person may not ask for. */
+export function readState(params: URLSearchParams, write: boolean): LibraryState {
+  const kind = params.get("kind");
+  const filter = params.get("filter");
+  const view: LibraryView =
+    write && (filter === "missing" || filter === "cutoff") ? filter : kind === "movie" || kind === "series" ? kind : "all";
+  const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? DEFAULT_SORT;
+  const sort = asked === "size" && !write ? DEFAULT_SORT : asked;
+  return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH) };
+}
+
+function viewParams({ view, q }: LibraryState): URLSearchParams {
+  const params = new URLSearchParams();
+  if (view === "movie" || view === "series") params.set("kind", view);
+  if (view === "missing" || view === "cutoff") params.set("filter", view);
+  if (q.trim()) params.set("q", q.trim());
+  return params;
+}
+
+/** The page's address; what is as usual is left out. */
+export function pageHref(state: LibraryState): string {
+  const params = viewParams(state);
+  if (state.sort !== DEFAULT_SORT) params.set("sort", state.sort);
+  const query = params.toString();
+  return query ? `/library?${query}` : "/library";
+}
+
+export function apiUrl(state: LibraryState, page: number): string {
+  const params = viewParams(state);
+  params.set("sort", state.sort);
+  params.set("page", String(page));
+  params.set("pageSize", String(PAGE_SIZE));
+  return `/api/library?${params}`;
+}

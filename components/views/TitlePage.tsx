@@ -8,6 +8,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { libraryHref } from "@/components/library/memory";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { SearchProvider } from "@/components/title/SearchProvider";
@@ -38,7 +39,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   if (!title) {
     return (
       <div className="title-page title-page--empty">
-        <Link href="/" className="title-back">
+        <Link href={libraryHref()} className="title-back" scroll={false}>
           <Icon name="chevron_left" size={20} /> Back
         </Link>
         {status === "loading" ? (
