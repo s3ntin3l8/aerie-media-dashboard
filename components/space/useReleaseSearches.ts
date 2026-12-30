@@ -125,17 +125,24 @@ export function useReleaseSearches() {
     setBatch(null);
   }, [put]);
 
+  /** Returns the targets that didn't fit. */
   const enqueue = useCallback(
     (targets: FindTarget[]) => {
+      const left: FindTarget[] = [];
       const waiting = () => queue.current.length + (current.current ? 1 : 0);
       for (const target of targets) {
         const key = targetKey(target);
-        if (current.current === key || queue.current.some((t) => targetKey(t) === key) || waiting() >= SEARCH_MAX) continue;
+        if (current.current === key || queue.current.some((t) => targetKey(t) === key)) continue;
+        if (waiting() >= SEARCH_MAX) {
+          left.push(target);
+          continue;
+        }
         queue.current.push(target);
         put(key, { target, status: "queued" });
         setBatch((b) => (b ? { ...b, total: b.total + 1 } : { done: 0, total: 1 }));
       }
       void work();
+      return left;
     },
     [put, work],
   );

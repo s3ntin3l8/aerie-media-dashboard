@@ -95,10 +95,12 @@ export function OptimizeTab() {
   const show = useCallback(
     (key: string) => {
       setMessage(null);
+      // Already open: another history entry would make back need two presses.
+      if (openKey === key) return;
       address(key, phone);
       pushed.current = phone;
     },
-    [phone],
+    [phone, openKey],
   );
   const close = () => {
     if (pushed.current) window.history.back();
@@ -299,8 +301,13 @@ export function OptimizeTab() {
             data-changes
             className="btn btn-primary"
             onClick={() => {
-              enqueue(picked.map((key) => byKey.get(key)!.target));
-              setSelected([]);
+              const left = enqueue(picked.map((key) => byKey.get(key)!.target)).map(targetKey);
+              setSelected(left);
+              setMessage(
+                left.length === 0
+                  ? null
+                  : `${left.length} didn’t fit: at most ${SEARCH_MAX} searches at a time. ${left.length === 1 ? "It stays" : "They stay"} selected.`,
+              );
             }}
           >
             Find smaller ones for {picked.length}
@@ -319,9 +326,15 @@ export function OptimizeTab() {
             poster={searches[extraKey]?.about?.poster}
             size={searches[extraKey]?.about ? fmtBytes(searches[extraKey].about!.sizeBytes) : ""}
             text={searches[extraKey]?.about ? fileText(searches[extraKey].about!.facts) : ""}
-            action={null}
+            action={
+              openKey === extraKey ? null : (
+                <button type="button" data-offline-ok className="btn btn-secondary" onClick={() => show(extraKey)}>
+                  {searches[extraKey]?.status === "done" ? "Show the releases" : "Show"}
+                </button>
+              )
+            }
           >
-            <div className="opt-open">{result(extraKey, extra)}</div>
+            {openKey === extraKey && <div className="opt-open">{result(extraKey, extra)}</div>}
           </TitleRow>
         </ul>
       )}

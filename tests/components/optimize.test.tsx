@@ -466,6 +466,40 @@ describe("Optimize files: a link to a title", () => {
   });
 });
 
+describe("Optimize files: review findings", () => {
+  it("folds a linked title that isn't listed away again", async () => {
+    window.history.replaceState(null, "", findHref({ kind: "movie", tmdbId: 99 }));
+    await open();
+    expect(radio(/KESTREL/)).toBeInTheDocument();
+    await click("Cancel");
+    expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+    await click("Show the releases");
+    expect(radio(/KESTREL/)).toBeInTheDocument();
+  });
+
+  it("adds no second history entry when searching again on an open page", async () => {
+    phone.value = true;
+    searchAnswer = () => ({ status: "failed", message: "Broken." });
+    await open();
+    await find();
+    await click("Search again: Far Quay");
+    expect(window.history.pushState).toHaveBeenCalledTimes(1);
+  });
+
+  it("keeps what didn't fit selected, and says so", async () => {
+    large = pageOf({ items: Array.from({ length: 12 }, (_, i) => movie(i + 1, `Film ${i + 1}`)), total: 12 });
+    searchAnswer = () => ({ status: "searching", searchId: "s1" });
+    await open();
+    for (const name of [/Film 11 /, /Film 12 /]) fireEvent.click(screen.getByRole("checkbox", { name }));
+    await click("Find smaller ones for 2");
+    const nine = screen.getAllByRole("checkbox").slice(0, 9);
+    nine.forEach((box) => fireEvent.click(box));
+    await click("Find smaller ones for 9");
+    expect(screen.getByText("1 didn’t fit: at most 10 searches at a time. It stays selected.")).toBeInTheDocument();
+    expect(screen.getByText("1 selected")).toBeInTheDocument();
+  });
+});
+
 describe("Optimize files: coming from \"By person\"", () => {
   it.each([false, true])("opens the title of the link and searches it (phone: %s)", async (isPhone) => {
     phone.value = isPhone;

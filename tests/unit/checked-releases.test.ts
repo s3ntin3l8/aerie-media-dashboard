@@ -156,6 +156,14 @@ describe("GET /api/media/releases?check=1", () => {
     expect((await get("kind=movie&id=10&check=1")).body.about?.recycleBin).toBeNull();
   });
 
+  it("reads nothing again for a poll that is still waiting", async () => {
+    const { checkedSearch } = await import("@/lib/media/checkedReleases");
+    const before = vi.mocked(fetch).mock.calls.length;
+    const waiting = { status: "searching", searchId: "s" } as const;
+    expect(await checkedSearch({ id: "u1" } as never, waiting, null, "s")).toBe(waiting);
+    expect(vi.mocked(fetch).mock.calls.length).toBe(before);
+  });
+
   it("refuses a release that lacks an episode of the season", async () => {
     found = [
       release(0, "Harbour.S01.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-A", 40, { fullSeason: true }),

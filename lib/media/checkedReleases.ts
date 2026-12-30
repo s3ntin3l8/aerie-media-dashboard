@@ -102,7 +102,8 @@ function judge(release: Release, read: Read, target: MonitorTarget, covers: Cove
 
 /** The search's answer with the title, its files and the judgement of every release. */
 export async function checkedSearch(user: AppUser, search: ReleaseSearch, asked: MonitorTarget | null, searchId: string | null): Promise<CheckedSearch> {
-  if (search.status === "expired") return search;
+  // A poll that is still waiting needs no read: the first answer brought the title and its files.
+  if (search.status === "expired" || (search.status !== "done" && !asked)) return search;
   const id = searchId ?? ("searchId" in search ? search.searchId : null);
   const target = asked ?? (id ? searchTarget(user, id) : undefined);
   if (!target) return search;
