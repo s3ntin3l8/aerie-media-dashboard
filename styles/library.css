@@ -79,6 +79,7 @@
 /* ── Changing several titles ─────────────────────────────── */
 .aerie-lib-tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
 .aerie-lib-selectbtn { min-height: 44px; }
+.aerie-lib-selectkey:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A long press selects: no callout and no text selection under the finger. */
 .aerie-lib-grid[data-pressable] .aerie-lib-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
 .aerie-lib-pick { position: relative; width: 100%; padding: 0; border: none; background: none; font: inherit; text-align: left; cursor: pointer; }

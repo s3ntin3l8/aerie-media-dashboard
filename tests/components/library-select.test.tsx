@@ -32,9 +32,10 @@ import { LONG_PRESS_MS } from "@/components/library/useLongPress";
 const movie = (n: number): LibraryEntry => ({ kind: "movie", serviceId: "radarr", tmdbId: n, title: `Movie ${n}`, sortTitle: `movie ${n}`, state: "complete" });
 const show: LibraryEntry = { kind: "series", serviceId: "sonarr", tvdbId: 1, title: "Show", sortTitle: "show", state: "complete" };
 let items: LibraryEntry[] = [];
+let usual: number | undefined;
 
 const fetchMock = vi.fn(async (url: string) => {
-  if (url.startsWith("/api/media/add-options")) return { ok: true, json: async () => ({ profiles: [{ id: 1, name: "HD" }, { id: 2, name: "Ultra" }] }) };
+  if (url.startsWith("/api/media/add-options")) return { ok: true, json: async () => ({ profiles: [{ id: 1, name: "HD" }, { id: 2, name: "Ultra" }], profileId: usual }) };
   if (url === "/api/downloads") return { ok: true, json: async () => ({ items: [] }) };
   const page: LibraryPage = { items, total: items.length, page: 1, pageSize: 50, counts: { movie: { all: 0, missing: 0 }, series: { all: 0, missing: 0 } }, sources: [{ id: "radarr", kind: "movie", name: "Radarr", ok: true }] };
   return { ok: true, json: async () => page };
@@ -65,6 +66,7 @@ beforeEach(() => {
   state.levels = ADMIN_LEVELS;
   state.search = "";
   items = [movie(1), movie(2), movie(3), movie(4)];
+  usual = undefined;
   bulkUpdate.mockReset().mockResolvedValue(done);
   refresh.mockClear();
 });
@@ -169,6 +171,15 @@ describe("Select mode", () => {
     fireEvent.change(within(dialog).getByRole("combobox"), { target: { value: "2" } });
     await click(within(dialog).getByRole("button", { name: "Apply" }));
     expect(bulkUpdate).toHaveBeenCalledWith({ movies: [1], series: [], change: { action: "profile", profileId: 2 } });
+  });
+
+  it("starts with the profile the service mostly uses", async () => {
+    usual = 2;
+    await draw();
+    await click(button("Select"));
+    await click(box("Movie 1"));
+    await click(button("Change quality profile"));
+    expect(within(screen.getByRole("dialog")).getByRole("combobox")).toHaveValue("2");
   });
 
   it("asks before searching more than 20 titles", async () => {

@@ -228,6 +228,16 @@ describe("bulkUpdate", () => {
     expect(fetchMock).not.toHaveBeenCalled();
   });
 
+  it("says that a service without its API key isn't set up", async () => {
+    vi.mocked(getServiceSecret).mockImplementation(async (id: string) => (id === "sonarr" ? null : "secret-key"));
+    expect(await run({ series: [7] })).toEqual({
+      ok: true,
+      lines: ["Sonarr isn't set up, so nothing was sent for 1 series."],
+      undone: { movies: [], series: [7] },
+    });
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it("sends nothing to a service that is switched off", async () => {
     vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "radarr", name: "Radarr", host: "r", cat: "arr", active: true }] as never);
     expect(await run({ series: [7] })).toMatchObject({ ok: true, undone: { series: [7] } });

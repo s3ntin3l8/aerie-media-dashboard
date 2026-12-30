@@ -132,7 +132,6 @@ function reason(context: Context, e: unknown): string {
 }
 
 async function fresh(side: Side, wanted: number[]): Promise<{ found: Found[]; gone: number[] }> {
-  if ((await getServiceSecret(side.service)) == null) throw new Error(`${side.service} is not set up`);
   const list = await arrGet<Listed[]>(side.service, side.listPath, LIST_TIMEOUT_MS);
   const records = new Map<number, Found>();
   for (const r of list) {
@@ -279,18 +278,20 @@ export async function bulkChange(user: AppUser, value: unknown): Promise<BulkRes
     const plain = side === MOVIES ? "The movie service" : "The series service";
     return { name: config && !hidden.has(side.service) ? config.name : plain, admin: user.role === "admin" };
   };
-  const active = (side: Side) => configs.some((c) => c.id === side.service && c.active);
+  /** Switched on and with its API key. */
+  const ready = async (side: Side) =>
+    configs.some((c) => c.id === side.service && c.active) && (await getServiceSecret(side.service)) != null;
 
   if (change.action === "profile") {
     const side = movies.length ? MOVIES : SERIES;
-    if (active(side) && (await getServiceSecret(side.service)) != null && (await profileMissing(side, change.profileId))) {
+    if ((await ready(side)) && (await profileMissing(side, change.profileId))) {
       return { ok: false, message: "That quality profile isn't there any more." };
     }
   }
 
   const run = async (side: Side, wanted: number[]): Promise<Outcome> => {
     if (!wanted.length) return { lines: [], undone: [] };
-    if (!active(side)) {
+    if (!(await ready(side))) {
       return { lines: [`${context(side).name} isn't set up, so nothing was sent for ${count(side, wanted.length)}.`], undone: wanted };
     }
     return onSide(side, context(side), change, wanted);

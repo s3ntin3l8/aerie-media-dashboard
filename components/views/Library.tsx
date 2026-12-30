@@ -95,9 +95,9 @@ export function Library() {
   };
 
   const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
-  // On a phone a long press starts it; the button is there for keyboards and screen readers.
+  // On a phone a long press starts it; the button is there for keyboards and screen readers, and shows itself when focused.
   const select = write && (
-    <button type="button" className={phone ? "sr-only" : "btn btn-secondary aerie-lib-selectbtn"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
+    <button type="button" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-selectkey" : "btn btn-secondary aerie-lib-selectbtn"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
       {selection.on ? "Done" : "Select"}
     </button>
   );

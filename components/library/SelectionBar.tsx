@@ -105,7 +105,7 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
       if (!body?.profiles?.length) throw new Error("unreadable");
       if (asked !== asking.current) return;
       setProfiles({ kind, choices: body.profiles });
-      setProfileId(body.profiles[0].id);
+      setProfileId(body.profileId ?? body.profiles[0].id);
     } catch {
       if (asked === asking.current) setProfiles({ kind, failed: true });
     }
