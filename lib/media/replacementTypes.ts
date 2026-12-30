@@ -35,4 +35,61 @@ export interface MonitoredBefore {
   title: boolean;
   /** Series only: the ids of the episodes that were monitored. */
   episodeIds: number[];
+  /** Series only: the ids of all episodes this is about, so that the others can be turned off again. */
+  allEpisodeIds?: number[];
+}
+
+// ── What the browser sends and gets ─────────────────────────
+
+export interface StartReplacementInput {
+  searchId: string;
+  index: number;
+  /** Needed without a recycle bin: the person knows the old file can't be brought back. */
+  confirmNoBin?: boolean;
+}
+
+export type ReplacementResult =
+  | { ok: true; message: string }
+  | {
+      ok: false;
+      message: string;
+      /** The search results are gone: search again. */
+      searchAgain?: boolean;
+      /** Ask the person and send again with `confirmNoBin`: there is no recycle bin, or it couldn't be read. */
+      confirm?: "none" | "unknown";
+    };
+
+/** A replacement as `GET /api/library/replacements` shows it. No path, download id or command id. */
+export interface ReplacementView {
+  id: number;
+  source: ReplacementSource;
+  kind: "movie" | "series";
+  /** The TMDB id of a movie, the TVDB id of a series. */
+  externalId: number;
+  title: string;
+  season: number | null;
+  /** Episode numbers, when it isn't the whole season. */
+  episodes: number[] | null;
+  poster?: string;
+  state: ReplacementFileState;
+  reason: string | null;
+  /** "Keep this version": nothing may replace what came. */
+  keep: boolean;
+  /** e.g. "4K, Dolby Vision, Dolby TrueHD Atmos" */
+  oldText: string;
+  /** What came; until then, what the release's name says. */
+  newText: string;
+  oldNames: string[];
+  oldSizeBytes: number;
+  newSizeBytes: number;
+  score: number | null;
+  /** Where the old file is, once a new one came: in the recycle bin, gone, or that can't be said. */
+  oldFile: "bin" | "gone" | "unknown" | null;
+  may: { retryImport: boolean; allowUpgrades: boolean };
+  createdAt: string;
+  finishedAt: string | null;
+}
+
+export interface ReplacementList {
+  items: ReplacementView[];
 }
