@@ -7,6 +7,7 @@
 import React from "react";
 import { TitleReport } from "@/components/issues/TitleReport";
 import { FollowButton } from "@/components/title/FollowButton";
+import { ReplacementStatus } from "@/components/title/ReplacementStatus";
 import { EpisodeRelease, SeasonRelease } from "@/components/title/ReleaseButtons";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
 import { EpisodeSubtitles, MovieSubtitles, SeasonSubtitles } from "@/components/title/Subtitles";
@@ -26,7 +27,12 @@ export function ExtraActions({ title, search = true }: { title: TitleDetail; sea
 
 /** Sections below the title's own. */
 export function ExtraSections({ title }: { title: TitleDetail }): React.ReactNode {
-  return <MovieSubtitles title={title} />;
+  return (
+    <>
+      <ReplacementStatus title={title} />
+      <MovieSubtitles title={title} />
+    </>
+  );
 }
 
 /** In an opened season, above its episodes. */

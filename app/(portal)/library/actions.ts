@@ -34,6 +34,9 @@ import { grabRelease as grab } from "@/lib/media/releases";
 import { parseRemoval, removeFromArr } from "@/lib/media/removeTitle";
 import type { RemoveRequest, RemoveResult } from "@/lib/media/removeTypes";
 import type { GrabInput, GrabResult } from "@/lib/media/releaseTypes";
+import type { ReplacementResult, StartReplacementInput } from "@/lib/media/replacementTypes";
+import { allowUpgrades, retryImport } from "@/lib/media/replacements/person";
+import { beginReplacement } from "@/lib/media/replacements/start";
 import type { AppUser } from "@/lib/types";
 
 const REFUSED = { ok: false as const, message: "You may not change the library." };
@@ -129,6 +132,22 @@ export async function addTitle(request: AddRequest): Promise<ChangeResult> {
 export async function grabRelease(input: GrabInput): Promise<GrabResult> {
   const user = await librarian();
   return user ? grab(user, input) : REFUSED;
+}
+
+/** Replace the file of a title with a release of a search, and follow it to the end. */
+export async function startReplacement(input: StartReplacementInput): Promise<ReplacementResult> {
+  const user = await librarian();
+  return user ? beginReplacement(user, input) : REFUSED;
+}
+
+export async function retryReplacementImport(id: number): Promise<ReplacementResult> {
+  const user = await librarian();
+  return user ? retryImport(user, id) : REFUSED;
+}
+
+export async function allowReplacementUpgrades(id: number): Promise<ReplacementResult> {
+  const user = await librarian();
+  return user ? allowUpgrades(user, id) : REFUSED;
 }
 
 /** Remove a title from Radarr or Sonarr; its files only when asked for. */

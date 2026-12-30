@@ -4,7 +4,7 @@
 // upstream can't tell who did what. Aerie records it here instead.
 // ============================================================
 import "server-only";
-import { desc, lt, sql } from "drizzle-orm";
+import { desc, eq, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
@@ -37,7 +37,7 @@ export function safeErrorText(e: unknown): string {
     .slice(0, MAX_ERROR_LENGTH);
 }
 
-async function record(user: AppUser, op: Operation, error: string | null): Promise<void> {
+async function record(user: Pick<AppUser, "id" | "name">, op: Operation, error: string | null): Promise<void> {
   try {
     await ensureDb();
     await db.insert(schema.actionLog).values({
@@ -60,9 +60,7 @@ async function record(user: AppUser, op: Operation, error: string | null): Promi
   }
 }
 
-/** Run an operation and record who did it and how it went. Rethrows fn's error. */
-export async function runOperation<T>(op: Operation, fn: () => Promise<T>): Promise<T> {
-  const user = op.section ? await requireSection(op.section, "write") : await requireAdmin();
+async function recorded<T>(user: Pick<AppUser, "id" | "name">, op: Operation, fn: () => Promise<T>): Promise<T> {
   let result: T;
   try {
     result = await fn();
@@ -72,6 +70,28 @@ export async function runOperation<T>(op: Operation, fn: () => Promise<T>): Prom
   }
   await record(user, op, null);
   return result;
+}
+
+/** Run an operation and record who did it and how it went. Rethrows fn's error. */
+export async function runOperation<T>(op: Operation, fn: () => Promise<T>): Promise<T> {
+  const user = op.section ? await requireSection(op.section, "write") : await requireAdmin();
+  return recorded(user, op, fn);
+}
+
+/**
+ * For background work a person started: recorded under them, without a session and without a
+ * permission check. Never call this from a server action or a route.
+ */
+export async function runOperationFor<T>(userId: string, op: Operation, fn: () => Promise<T>): Promise<T> {
+  let name = userId;
+  try {
+    await ensureDb();
+    const [row] = await db.select({ name: schema.users.name }).from(schema.users).where(eq(schema.users.id, userId));
+    name = row?.name ?? userId;
+  } catch (e) {
+    console.warn(`[operations] user not read: ${logText(safeErrorText(e))}`);
+  }
+  return recorded({ id: userId, name }, op, fn);
 }
 
 /** The newest entries, newest first. */

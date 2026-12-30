@@ -268,18 +268,11 @@ const shared = <T>(values: T[]): T | "unknown" => (values.every((v) => v === val
 const any = (values: Known<boolean>[]): Known<boolean> => (values.includes(true) ? true : shared(values));
 
 /**
- * One file, or all current files of a season together: a release has to keep whatever any of them
- * has. Files of different resolutions have none that could be kept.
+ * Several files as one: whatever any of them has counts. Files of different resolutions have none
+ * that could be kept. The bitrate needs runtimes, so it stays "unknown" for more than one.
  */
-export function currentFacts(files: MediaFile[]): CurrentFiles {
-  const all = files.map(oneFile);
+export function mergeFacts(all: FileFacts[]): FileFacts {
   if (all.length === 1) return all[0];
-  if (all.length === 0) return oneFile({});
-  const sizeBytes = all.reduce((sum, f) => sum + f.sizeBytes, 0);
-  const runtimeSeconds = all.reduce<Known<number>>(
-    (sum, f) => (sum === "unknown" || f.runtimeSeconds === "unknown" ? "unknown" : sum + f.runtimeSeconds),
-    0,
-  );
   const objects = all.map((f) => f.objectSound);
   const objectSound = (["lossless", "lossy"] as const).find((o) => objects.includes(o)) ?? shared(objects);
   const languages = all.map((f) => f.audioLanguages);
@@ -290,43 +283,78 @@ export function currentFacts(files: MediaFile[]): CurrentFiles {
     objectSound,
     sound: all.find((f) => f.objectSound === objectSound && objectSound !== "none")?.sound ?? shared(all.map((f) => f.sound)),
     audioLanguages: languages.every((l) => l !== "unknown") ? [...new Set(languages.flat() as string[])] : "unknown",
-    sizeBytes,
-    bitrate: bitrateOf(sizeBytes, runtimeSeconds),
-    runtimeSeconds,
-    readable: all.every((f) => f.readable),
+    sizeBytes: all.reduce((sum, f) => sum + f.sizeBytes, 0),
+    bitrate: "unknown",
   };
+}
+
+/**
+ * One file, or all current files of a season together: a release has to keep whatever any of them
+ * has.
+ */
+export function currentFacts(files: MediaFile[]): CurrentFiles {
+  const all = files.map(oneFile);
+  if (all.length === 1) return all[0];
+  if (all.length === 0) return oneFile({});
+  const merged = mergeFacts(all);
+  const runtimeSeconds = all.reduce<Known<number>>(
+    (sum, f) => (sum === "unknown" || f.runtimeSeconds === "unknown" ? "unknown" : sum + f.runtimeSeconds),
+    0,
+  );
+  return { ...merged, bitrate: bitrateOf(merged.sizeBytes, runtimeSeconds), runtimeSeconds, readable: all.every((f) => f.readable) };
 }
 
 // ── The check ───────────────────────────────────────────────
 
 const spoken = (resolution: string) => (resolution === "2160p" ? "4K" : resolution);
 
-export function checkReplacement(current: CurrentFiles, release: ReleaseInput): ReplacementCheck {
-  if (!current.readable) return { allowed: false, reasons: ["The details of the current file can't be read"], warnings: [] };
-  const next = releaseFacts(release, current.runtimeSeconds);
-  const reasons: string[] = [];
-  const warnings: string[] = [];
+/** Something that has to stay and wouldn't, or didn't. */
+export interface Loss {
+  /** Said of a release before it is grabbed; missing when it is only worth a warning. */
+  release?: string;
+  warning?: string;
+  /** Said of the file that came. */
+  file: string;
+}
 
-  if (current.resolution === "unknown") reasons.push("The current resolution can't be read, or differs between files");
-  else if (next.resolution === "unknown") reasons.push("Doesn't say its resolution");
-  else if (next.resolution !== current.resolution) reasons.push(`It's ${spoken(next.resolution)}, not ${spoken(current.resolution)}`);
+/** What must stay: resolution, picture, object sound and languages. */
+export function lossesOf(current: FileFacts, next: FileFacts): Loss[] {
+  const losses: Loss[] = [];
+  const lose = (release: string, file: string) => losses.push({ release, file });
 
-  if (current.dolbyVision !== false && next.dolbyVision !== true) reasons.push("Would lose Dolby Vision");
-  if (next.dolbyVision === true && next.hdr10 !== true) reasons.push("Dolby Vision without HDR10 for screens that can't show it");
-  else if (current.hdr10 !== false && next.hdr10 !== true) reasons.push("Would lose HDR");
-
-  if (current.objectSound === "unknown") reasons.push("The current sound can't be read");
-  else if (current.objectSound !== "none" && next.objectSound !== "lossless" && next.objectSound !== "lossy") {
-    reasons.push(`Would lose ${current.sound === "DTS:X" ? "DTS:X" : "Atmos"}`);
+  if (current.resolution === "unknown") lose("The current resolution can't be read, or differs between files", "The old resolution isn't known, so it can't be compared");
+  else if (next.resolution === "unknown") lose("Doesn't say its resolution", "The resolution of the new file can't be read");
+  else if (next.resolution !== current.resolution) {
+    lose(`It's ${spoken(next.resolution)}, not ${spoken(current.resolution)}`, `The new file is ${spoken(next.resolution)}, not ${spoken(current.resolution)}`);
   }
 
-  if (current.audioLanguages === "unknown") reasons.push("The current languages can't be read");
-  else if (next.audioLanguages === "unknown") warnings.push("The release names no language");
+  if (current.dolbyVision !== false && next.dolbyVision !== true) lose("Would lose Dolby Vision", "The new file has no Dolby Vision");
+  if (next.dolbyVision === true && next.hdr10 !== true) {
+    lose("Dolby Vision without HDR10 for screens that can't show it", "The new file's Dolby Vision has no HDR10 for screens that can't show it");
+  } else if (current.hdr10 !== false && next.hdr10 !== true) lose("Would lose HDR", "The new file has no HDR");
+
+  if (current.objectSound === "unknown") lose("The current sound can't be read", "The old sound isn't known, so it can't be compared");
+  else if (current.objectSound !== "none" && next.objectSound !== "lossless" && next.objectSound !== "lossy") {
+    const name = current.sound === "DTS:X" ? "DTS:X" : "Atmos";
+    lose(`Would lose ${name}`, `The new file has no ${name}`);
+  }
+
+  if (current.audioLanguages === "unknown") lose("The current languages can't be read", "The old languages aren't known, so they can't be compared");
+  else if (next.audioLanguages === "unknown") losses.push({ warning: "The release names no language", file: "The languages of the new file can't be read" });
   else {
     const has = new Set(next.audioLanguages.map(sameLanguage));
     const lost = current.audioLanguages.filter((l) => !has.has(sameLanguage(l)));
-    if (lost.length > 0) reasons.push(`Would lose ${lost.join(" and ")}`);
+    if (lost.length > 0) lose(`Would lose ${lost.join(" and ")}`, `The new file has no ${lost.join(" and ")} sound`);
   }
+  return losses;
+}
+
+export function checkReplacement(current: CurrentFiles, release: ReleaseInput): ReplacementCheck {
+  if (!current.readable) return { allowed: false, reasons: ["The details of the current file can't be read"], warnings: [] };
+  const next = releaseFacts(release, current.runtimeSeconds);
+  const losses = lossesOf(current, next);
+  const reasons = losses.flatMap((l) => (l.release ? [l.release] : []));
+  const warnings = losses.flatMap((l) => (l.warning ? [l.warning] : []));
 
   const enough = Math.min(SAVE_BYTES, current.sizeBytes * SMALLER_BY);
   if (current.sizeBytes <= 0 || next.sizeBytes <= 0) reasons.push("The size isn't known");
