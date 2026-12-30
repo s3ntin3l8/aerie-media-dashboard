@@ -96,8 +96,8 @@ export function useLibrary(state: LibraryState, viewer: string) {
     data,
     /** The list on screen is the one asked for. */
     current,
-    /** Reading what was asked for failed. */
-    failed: failed === key,
+    /** Reading what was asked for failed, and there is nothing of it to show. */
+    failed: failed === key && !current,
     retry: () => {
       setFailed(undefined);
       setAttempt((n) => n + 1);

@@ -286,6 +286,16 @@ describe("coming back from a title", () => {
     expect(tiles()).toHaveLength(2);
   });
 
+  it("keeps the list it came back to when reading it again fails", async () => {
+    const first = await draw();
+    fireEvent.click(tiles()[0]);
+    first.unmount();
+    answer = () => null;
+    await draw();
+    expect(tiles()).toHaveLength(2);
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+  });
+
   it("starts at the top for another list", async () => {
     const first = await draw();
     fireEvent.click(tiles()[0]);
@@ -332,6 +342,16 @@ describe("what a tile says", () => {
     await draw();
     expect(tiles()[0]).toHaveTextContent("Downloading, 64%");
     expect(tiles()[1]).toHaveTextContent("4K");
+  });
+
+  it("drops the progress once downloads read is gone", async () => {
+    queue = [item({ tmdbId: 1 })];
+    const view = await draw();
+    expect(tiles()[0]).toHaveTextContent("Downloading, 64%");
+    state.levels = { ...ADMIN_LEVELS, downloads: "none" };
+    view.rerender(<Library />);
+    await tick();
+    expect(tiles()[0]).not.toHaveTextContent("Downloading");
   });
 
   it("keeps the poster's room and name when there is no picture", async () => {
