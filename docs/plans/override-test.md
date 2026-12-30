@@ -29,7 +29,7 @@ there to keep the old file.
 
 - The refusal is recognised by its beginning, "Not a Custom Format upgrade for existing"; the scores
   behind it vary. For a lower quality rank the source has "Not an upgrade for existing" and "Not a
-  quality upgrade", which this test didn't show. `NOT_BETTER` in `lib/issues/replaceState.ts` covers all.
+  quality upgrade", which this test didn't show. `NOT_BETTER` in `lib/media/downloadFollow.ts` covers all.
 - A replacement may also be imported without help. That is a success, not something to repeat: look at
   the file and the history before importing by hand.
 - A recycle bin is a safety net, not a requirement. Read the setting of the service that is asked, Radarr

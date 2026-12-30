@@ -37,7 +37,7 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { marks } from "@/lib/issues/marks";
 import { MAX_LINKS, readLinks, saveLink, type ReplaceLink } from "@/lib/issues/replaceLink";
-import { GONE_AFTER_MS } from "@/lib/issues/replaceState";
+import { GONE_AFTER_MS } from "@/lib/media/downloadFollow";
 import type { InboxReports } from "@/lib/issues/types";
 import { overseerrStub } from "./overseerrIssuesStub";
 

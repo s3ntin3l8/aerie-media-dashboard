@@ -13,8 +13,9 @@ import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { serviceClient } from "@/lib/integrations/serviceClient";
 import { logText } from "@/lib/logText";
-import { arrFor, bustMonitoring, findRecord, NotThere, queuedFor, type ArrId } from "@/lib/media/monitoring";
+import { arrFor, bustMonitoring, findRecord, NotThere, queuedFor } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { recycleBin } from "@/lib/media/recycleBin";
 import type { RemoveRequest } from "@/lib/media/removeTypes";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
 
@@ -65,17 +66,6 @@ async function readRecord(target: MonitorTarget) {
     path: record.path,
     sizeBytes: record.sizeOnDisk ?? record.statistics?.sizeOnDisk ?? 0,
   };
-}
-
-/** Whether deleted files are kept somewhere; null when that can't be read. */
-async function recycleBin(service: ArrId): Promise<boolean | null> {
-  try {
-    const settings = await arrGet<{ recycleBin?: unknown }>(service, "/api/v3/config/mediamanagement", TIMEOUT_MS);
-    return typeof settings?.recycleBin === "string" ? settings.recycleBin.trim() !== "" : null;
-  } catch (e) {
-    console.warn(`[remove] ${service} recycle bin: ${logText(safeErrorText(e))}`);
-    return null;
-  }
 }
 
 /** What the dialog needs. Real paths: the route decides what to show. */

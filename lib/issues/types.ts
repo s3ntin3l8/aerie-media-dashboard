@@ -61,7 +61,13 @@ export interface MyReports {
 export interface ReportFacts {
   quality?: string;
   sizeBytes?: number;
+  /** Those of any file. */
   audioLanguages: string[];
+  /** Those every file has. */
+  sharedLanguages?: string[];
+  /** Picture and sound format, only where all files agree. */
+  picture?: string;
+  sound?: string;
   /** Missing when it couldn't be read. */
   subtitles?: string[];
 }
