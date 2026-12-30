@@ -223,6 +223,17 @@ describe("a movie", () => {
     expect(importButton()).toBeDisabled();
   });
 
+  it("reads the files again on request", async () => {
+    const good = answers["/api/downloads/import?service=radarr&downloadId=abc"];
+    answers["/api/downloads/import?service=radarr&downloadId=abc"] = { status: 502, body: {} };
+    await draw();
+    await click("Choose the movie");
+    answers["/api/downloads/import?service=radarr&downloadId=abc"] = good;
+    await click("Try again");
+    expect(dialog().queryByRole("alert")).toBeNull();
+    expect(dialog().getByRole("checkbox", { name: "lantern.mkv" })).toBeChecked();
+  });
+
   it("reports an import that couldn't be sent, and one that can't be followed", async () => {
     vi.mocked(importDownload).mockRejectedValueOnce(new Error("offline"));
     await draw();

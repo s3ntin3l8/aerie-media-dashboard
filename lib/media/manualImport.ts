@@ -17,7 +17,8 @@ type ArrId = "radarr" | "sonarr";
 
 /** Listing reads every file of the download, which takes a while for a season pack. */
 const LIST_TIMEOUT_MS = 45_000;
-const MAX_FILES = 200;
+/** How many files one import can name. */
+const MAX_CHOICES = 1000;
 
 /** The files are not the ones the browser was shown. */
 export class FilesChanged extends NotThere {}
@@ -66,8 +67,7 @@ async function readFiles(serviceId: ArrId, downloadId: string): Promise<ArrImpor
   );
   return (list ?? [])
     .filter((f) => typeof f.path === "string" && f.path)
-    .sort((a, b) => (a.path < b.path ? -1 : 1))
-    .slice(0, MAX_FILES);
+    .sort((a, b) => (a.path < b.path ? -1 : 1));
 }
 
 const baseName = (path: string) => path.split(/[\\/]/).filter(Boolean).pop() ?? "file";
@@ -113,7 +113,7 @@ export async function listImportCandidates(serviceId: ArrId, downloadId: string)
 
 /** Copies of what the browser sent, or null for anything it shouldn't send. */
 export function parseChoices(serviceId: ArrId, value: unknown): ImportChoice[] | null {
-  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_FILES) return null;
+  if (!Array.isArray(value) || value.length === 0 || value.length > MAX_CHOICES) return null;
   const choices: ImportChoice[] = [];
   for (const entry of value as Partial<ImportChoice>[]) {
     const match = parseTarget(entry?.match);

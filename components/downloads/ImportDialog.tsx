@@ -111,7 +111,21 @@ export function ImportDialog({
       <div className="aerie-imp">
         {refused && <p className="aerie-imp-error" role="alert">{refused}</p>}
         {!loaded && !failed && <p role="status">Looking at the files…</p>}
-        {failed && <p className="aerie-imp-error" role="alert">{failed}</p>}
+        {failed && (
+          <>
+            <p className="aerie-imp-error" role="alert">{failed}</p>
+            <button
+              type="button"
+              className="btn btn-secondary"
+              onClick={() => {
+                setFailed(undefined);
+                setVersion((v) => v + 1);
+              }}
+            >
+              Try again
+            </button>
+          </>
+        )}
         {loaded?.files.length === 0 && <p>There are no files to import in this download.</p>}
         <ul>
           {loaded?.files.map((f) => {

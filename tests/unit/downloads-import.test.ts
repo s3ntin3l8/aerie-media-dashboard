@@ -159,6 +159,14 @@ describe("listing the files", () => {
     expect(first).toMatchObject({ path: "a.mkv", match: null });
   });
 
+  it("cuts folders out of a warning for someone who isn't an admin", async () => {
+    files.radarr = [file({ path: "/x/a.mkv", rejections: [{ reason: "Not found: /secret/dl/Night Tram (2025)/a.mkv" }, { reason: "Locked: C:\\media\\b.mkv" }] })];
+    const warnings = async () => (await (await get(filesRoute, "service=radarr&queueId=1")).json()).files[0].warnings;
+    expect(await warnings()).toContain("Not found: /secret/dl/Night Tram (2025)/a.mkv");
+    as("user");
+    expect(await warnings()).toEqual(["Not found: …/a.mkv", "Locked: …/b.mkv"]);
+  });
+
   it("is not there for a download that isn't waiting", async () => {
     queues.radarr = [{ ...filmRecord, trackedDownloadState: "downloading", status: "downloading" }];
     expect((await get(filesRoute, "service=radarr&downloadId=film")).status).toBe(404);
