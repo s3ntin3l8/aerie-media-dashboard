@@ -154,7 +154,7 @@ async function asPersonOrKey(path: string, body: unknown, userId: number | undef
     json(`${baseUrl}/api/v1/issue/${path}`, {
       service: "overseerr",
       method: "POST",
-      headers: { "X-Api-Key": apiKey, "Content-Type": "application/json", ...(as ? { "X-API-User": String(as) } : {}) },
+      headers: { "X-Api-Key": apiKey, ...(as ? { "X-API-User": String(as) } : {}) },
       body,
       timeoutMs: TIMEOUT_MS,
     });
@@ -197,7 +197,7 @@ export async function overseerrCreateIssue(input: {
   const res = await json<{ id?: number }>(`${baseUrl}/api/v1/issue`, {
     service: "overseerr",
     method: "POST",
-    headers: { "X-Api-Key": apiKey, "X-API-User": String(input.userId), "Content-Type": "application/json" },
+    headers: { "X-Api-Key": apiKey, "X-API-User": String(input.userId) },
     body: { issueType: input.type, message: input.message, mediaId: input.mediaId, problemSeason: input.season, problemEpisode: input.episode },
   });
   if (typeof res?.id !== "number") throw new IntegrationError("overseerr", "Overseerr created no issue");

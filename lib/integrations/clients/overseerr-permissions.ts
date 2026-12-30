@@ -26,7 +26,7 @@ export async function overseerrSetPermissions(overseerrUserId: number, permissio
   await json(`${baseUrl}/api/v1/user/${overseerrUserId}/settings/permissions`, {
     service: "overseerr",
     method: "POST",
-    headers: { "X-Api-Key": apiKey, "Content-Type": "application/json" },
+    headers: { "X-Api-Key": apiKey },
     body: { permissions },
   });
 }

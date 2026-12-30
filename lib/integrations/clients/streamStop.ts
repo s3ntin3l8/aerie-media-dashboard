@@ -55,7 +55,7 @@ async function jellyfinStop(sessionId: string, message: string): Promise<void> {
     // A player that can't show a message is stopped all the same.
     await json(`${url}/Message`, {
       method: "POST",
-      headers: { ...headers, "Content-Type": "application/json" },
+      headers,
       body: { Header: "Playback stopped", Text: message, TimeoutMs: 10_000 },
     }).catch(() => {});
   }

@@ -279,6 +279,12 @@ describe("serviceKind — via detectVersion and probeVersion", () => {
       expect(await probeVersion("http://unraid", "key", "unraid")).toBe("7.0.0");
     });
 
+    it("Unraid: sends no x-api-key header without a key", async () => {
+      mockFetchJson.mockResolvedValue({ data: { info: { versions: { core: { unraid: "7.1.4" } } } } });
+      expect(await probeVersion("http://unraid", "", "unraid")).toBe("7.1.4");
+      expect(mockFetchJson).toHaveBeenCalledWith("http://unraid/graphql", expect.objectContaining({ headers: {} }));
+    });
+
     it("detects LazyLibrarian version when Success=true", async () => {
       mockFetchJson.mockResolvedValue({ Success: true, current_version: "v220-0g1234567" });
       expect(await probeVersion("http://ll:5299", "key", "lazylibrarian")).toBe("220-0g1234567");

@@ -28,7 +28,7 @@ export async function arrSend<T = unknown>(serviceId: "sonarr" | "radarr", metho
   return afetchJson<T>(`${baseUrl}${path}`, {
     service: serviceId,
     method,
-    headers: { "X-Api-Key": apiKey, ...(body === undefined ? {} : { "Content-Type": "application/json" }) },
+    headers: { "X-Api-Key": apiKey },
     body,
     timeoutMs,
   });

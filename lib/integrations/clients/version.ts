@@ -143,7 +143,7 @@ async function fetchServiceVersion(serviceId: string, base: string, apiKey: stri
     const d = await afetchJson<{ result?: string }>(`${b}/jsonrpc`, {
       service: "version-detect",
       method: "POST",
-      headers: { Authorization: `Basic ${Buffer.from(apiKey).toString("base64")}`, "Content-Type": "application/json" },
+      headers: { Authorization: `Basic ${Buffer.from(apiKey).toString("base64")}` },
       body: { method: "version", params: [] },
     });
     return normalizeVersion(d.result);
@@ -221,7 +221,6 @@ async function fetchServiceVersion(serviceId: string, base: string, apiKey: stri
     const auth = await afetchJson<{ token?: string }>(`${b}/api/collections/_superusers/auth-with-password`, {
       service: "version-detect",
       method: "POST",
-      headers: { "Content-Type": "application/json" },
       body: { identity, password },
     });
     if (!auth.token) throw new IntegrationError("version-detect", "beszel auth failed");
@@ -238,7 +237,7 @@ async function fetchServiceVersion(serviceId: string, base: string, apiKey: stri
       afetchJson<{ data?: { info?: { versions?: { core?: { unraid?: string }; unraid?: string } } } }>(`${b}/graphql`, {
         service: "version-detect",
         method: "POST",
-        headers: { "Content-Type": "application/json", ...(apiKey ? { "x-api-key": apiKey } : {}) },
+        headers: apiKey ? { "x-api-key": apiKey } : {},
         body: { query },
       }).catch(() => null);
     const nested = await ask("{ info { versions { core { unraid } } } }");

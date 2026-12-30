@@ -92,7 +92,7 @@ export async function fetchJson<T>(url: string, opts: HttpOpts): Promise<T> {
   try {
     const init = {
       method,
-      headers: { Accept: "application/json", ...headers },
+      headers: { Accept: "application/json", ...(body != null && { "Content-Type": "application/json" }), ...headers },
       body: body != null ? JSON.stringify(body) : undefined,
       signal: ctrl.signal,
       cache: "no-store" as const,
