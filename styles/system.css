@@ -112,3 +112,9 @@
 .aerie-system-glance .aerie-system-figure > div:first-child { flex-direction: column; gap: 2px; }
 .aerie-system-more summary { display: flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 13.5px; cursor: pointer; }
 .aerie-system-more .aerie-system-server { margin-top: 8px; }
+
+/* When a disk will be full (components/status/DiskForecast.tsx): a line of its own under the figures. */
+.aerie-disk-forecast { display: block; }
+.aerie-system-figure .aerie-disk-forecast { font-size: inherit; font-weight: 400; color: inherit; white-space: normal; }
+/* In the phone's three figures: under the disk, which is the last of them. */
+.aerie-system-glance > .aerie-disk-forecast { grid-column: 1 / -1; text-align: right; font-size: 12.5px; color: var(--on-surface-variant); }

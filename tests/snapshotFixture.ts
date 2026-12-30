@@ -5,7 +5,7 @@ export function emptySnapshot(over: Partial<Snapshot> = {}): Snapshot {
   return {
     services: [], nowPlaying: [], activeStreams: 0, requests: [], requestsOk: true, users: [],
     library: [], libraryAll: [], recent: [], recentAll: [], queue: [], plays24h: [], bandwidth: null,
-    storage: [], issues: null, arrHealth: [], upcoming: [], downloads: [], queueSource: "arr",
+    storage: [], diskForecasts: [], issues: null, arrHealth: [], upcoming: [], downloads: [], queueSource: "arr",
     arrQueueConfigured: false, nzbgetConfigured: false, nzbgetStatus: null, qbittorrentConfigured: false,
     qbittorrent: null, topStats: null, groups: [], visibility: [], adminGroup: "admins", metrics: null,
     metricsBySource: { prometheus: null, beszel: null }, metricsSource: "prometheus",
