@@ -8,11 +8,17 @@ import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { LibraryEntry } from "@/lib/media/libraryTypes";
 import { titleHref } from "@/lib/media/titleHref";
 
-export function LibraryTile({ entry, downloads = [], phone }: { entry: LibraryEntry; downloads?: DownloadItem[]; phone: boolean }) {
+export interface TileSelect {
+  checked: boolean;
+  /** `range`: with the shift key held. */
+  onToggle: (range: boolean) => void;
+}
+
+export function LibraryTile({ entry, downloads = [], phone, select }: { entry: LibraryEntry; downloads?: DownloadItem[]; phone: boolean; select?: TileSelect }) {
   const state = downloadState(downloads, phone) ?? libraryState(entry, phone);
   const facts = [entry.kind === "series" ? "Series" : "Movie", entry.year].filter(Boolean).join(", ");
-  return (
-    <Link href={titleHref(entry) ?? "/library"} className="aerie-lib-tile" prefetch={false}>
+  const inside = (
+    <>
       {/* The name is written below, so the picture says nothing of its own. */}
       <span className="aerie-lib-poster" aria-hidden="true">
         <PosterTile title={entry.title} kind={entry.kind} art={entry.poster} w={120} rounded={10} fluid />
@@ -27,6 +33,21 @@ export function LibraryTile({ entry, downloads = [], phone }: { entry: LibraryEn
         )}
         {state.text}
       </span>
+    </>
+  );
+  if (select) {
+    return (
+      <button type="button" role="checkbox" aria-checked={select.checked} className="aerie-lib-tile aerie-lib-pick" onClick={(e) => select.onToggle(e.shiftKey)}>
+        {inside}
+        <span className="aerie-lib-check" aria-hidden="true">
+          {select.checked && <Icon name="check" size={18} />}
+        </span>
+      </button>
+    );
+  }
+  return (
+    <Link href={titleHref(entry) ?? "/library"} className="aerie-lib-tile" prefetch={false}>
+      {inside}
     </Link>
   );
 }

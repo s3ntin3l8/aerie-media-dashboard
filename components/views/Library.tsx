@@ -13,9 +13,12 @@ import { MissingSources, NoMatch, NotSetUp, Unreadable } from "@/components/libr
 import { LibraryChips, LibrarySearch, LibrarySortControl } from "@/components/library/LibraryToolbar";
 import { pageHref, readState, type LibraryState } from "@/components/library/libraryUrl";
 import { leaveLibrary, placeFor } from "@/components/library/memory";
+import { SelectionBar } from "@/components/library/SelectionBar";
 import { downloadsByTitle } from "@/components/library/text";
 import { useLibrary } from "@/components/library/useLibrary";
+import { useSelection } from "@/components/library/useSelection";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
 
@@ -32,6 +35,8 @@ export function Library() {
   const list = useLibrary(state, `${user.id}:${role}:${write}`);
   const queue = useDownloads(atLeast(levels, "downloads", "read"));
   const downloads = useMemo(() => downloadsByTitle(queue.data?.items ?? []), [queue.data]);
+  const selection = useSelection(list.data?.items ?? [], write);
+  const refresh = useRefresh();
 
   const [text, setText] = useState(state.q);
   const written = useRef(state.q);
@@ -90,18 +95,30 @@ export function Library() {
   };
 
   const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
+  // On a phone a long press starts it; the button is there for keyboards and screen readers.
+  const select = write && (
+    <button type="button" className={phone ? "sr-only" : "btn btn-secondary aerie-lib-selectbtn"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
+      {selection.on ? "Done" : "Select"}
+    </button>
+  );
   const sort = <LibrarySortControl sort={state.sort} write={write} phone={phone} onSort={(s) => go({ sort: s })} />;
 
   return (
-    <div ref={root} className="aerie-lib custom-scrollbar" data-phone={phone || undefined} onClickCapture={remember}>
+    <div ref={root} className="aerie-lib custom-scrollbar" data-phone={phone || undefined} data-selecting={selection.on || undefined} onClickCapture={remember}>
       <header className="aerie-lib-head">
         <h1>Library</h1>
         {phone && sort}
+        {phone && select}
         {searchField}
       </header>
       <div className="aerie-lib-bar">
         <LibraryChips view={state.view} counts={counts} write={write} onView={(view) => go({ view })} />
-        {!phone && sort}
+        {!phone && (
+          <div className="aerie-lib-tools">
+            {select}
+            {sort}
+          </div>
+        )}
       </div>
 
       {data && <MissingSources sources={data.sources} />}
@@ -126,9 +143,19 @@ export function Library() {
 
       {data && data.items.length > 0 && !(list.failed && !list.current) && (
         <div aria-busy={!list.current || undefined} className="aerie-lib-list">
-          <LibraryGrid items={data.items} downloads={downloads} phone={phone} />
+          <LibraryGrid items={data.items} downloads={downloads} phone={phone} selection={selection} canSelect={write} />
           {list.hasMore && <LoadMore shown={data.items.length} loading={list.loadingMore} failed={list.moreFailed} onMore={list.loadMore} />}
         </div>
+      )}
+      {write && (
+        <SelectionBar
+          selection={selection}
+          shown={data?.items ?? []}
+          onChanged={() => {
+            list.retry();
+            refresh();
+          }}
+        />
       )}
     </div>
   );

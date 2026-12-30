@@ -4,6 +4,7 @@
  * A search starts when first asked about and has finished by the second time (no clock: the
  * demo's can be frozen), and finds nothing.
  */
+import { createProfiles } from "./bulk.mjs";
 import { titleById, tvdbIdOf } from "./catalog.mjs";
 
 async function body(req) {
@@ -18,10 +19,11 @@ export function createMonitoring(library, onCommand = () => {}) {
   const seasons = new Map(); // "9201:3" -> monitored
   const episodes = new Map(); // "9201:3:4" -> monitored
   const commands = new Map();
+  const profiles = createProfiles();
 
   const laid = (map, key, value) => (map.has(key) ? map.get(key) : value);
   const series = (s) => ({
-    ...s,
+    ...profiles.laid("sonarr", s),
     monitored: laid(titles, `sonarr:${s.id}`, s.monitored),
     seasons: s.seasons?.map((n) => ({ ...n, monitored: laid(seasons, `${s.id}:${n.seasonNumber}`, n.monitored) })),
   });
@@ -41,7 +43,7 @@ export function createMonitoring(library, onCommand = () => {}) {
     /** A read of ./library.mjs with what was switched. */
     read(svc, path, q, data) {
       if (svc === "radarr" && path === "api/v3/movie" && Array.isArray(data)) {
-        return data.map((m) => ({ ...m, monitored: laid(titles, `radarr:${m.id}`, m.monitored) }));
+        return data.map((m) => ({ ...profiles.laid("radarr", m), monitored: laid(titles, `radarr:${m.id}`, m.monitored) }));
       }
       if (svc !== "sonarr" || !Array.isArray(data)) return data;
       if (path === "api/v3/series") return data.map(series);
@@ -52,13 +54,15 @@ export function createMonitoring(library, onCommand = () => {}) {
     /** The calls only monitoring makes; undefined for any other request. */
     async handle(req, svc, path, now) {
       if (svc === "radarr" && path === "api/v3/movie/editor" && req.method === "PUT") {
-        const { movieIds, monitored } = await body(req);
-        for (const id of movieIds) titles.set(`radarr:${id}`, monitored);
+        const { movieIds, ...fields } = await body(req);
+        profiles.edit(svc, movieIds, fields);
+        if (fields.monitored !== undefined) for (const id of movieIds) titles.set(`radarr:${id}`, fields.monitored);
         return [];
       }
       if (svc === "sonarr" && path === "api/v3/series/editor" && req.method === "PUT") {
-        const { seriesIds, monitored } = await body(req);
-        for (const id of seriesIds) titles.set(`sonarr:${id}`, monitored);
+        const { seriesIds, ...fields } = await body(req);
+        profiles.edit(svc, seriesIds, fields);
+        if (fields.monitored !== undefined) for (const id of seriesIds) titles.set(`sonarr:${id}`, fields.monitored);
         return [];
       }
       const one = svc === "sonarr" && /^api\/v3\/series\/(\d+)$/.exec(path);
