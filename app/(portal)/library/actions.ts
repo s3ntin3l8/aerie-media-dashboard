@@ -29,6 +29,8 @@ import {
   type TitleRecord,
 } from "@/lib/media/monitoring";
 import type { ChangeResult, MonitorTarget, SearchStarted } from "@/lib/media/monitorTypes";
+import { grabRelease as grab } from "@/lib/media/releases";
+import type { GrabInput, GrabResult } from "@/lib/media/releaseTypes";
 import type { AppUser } from "@/lib/types";
 
 const REFUSED = { ok: false as const, message: "You may not change the library." };
@@ -143,4 +145,10 @@ export async function addTitle(request: AddRequest): Promise<ChangeResult> {
   } catch (e) {
     return failure(user, e, "That couldn't be added.");
   }
+}
+
+/** Grab one release of a search (see /api/media/releases). */
+export async function grabRelease(input: GrabInput): Promise<GrabResult> {
+  const user = await librarian();
+  return user ? grab(user, input) : REFUSED;
 }
