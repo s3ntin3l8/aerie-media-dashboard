@@ -7,12 +7,12 @@ const friend = DEFAULT_SECTION_LEVELS.friends;
 const labels = (items: { label: string }[]) => items.map((i) => i.label);
 
 describe("navItemsFor", () => {
-  it("gives a friend Discover and Requests", () => {
-    expect(labels(navItemsFor(friend))).toEqual(["Discover", "Requests"]);
+  it("gives a friend Discover, Library and Requests", () => {
+    expect(labels(navItemsFor(friend))).toEqual(["Discover", "Library", "Requests"]);
   });
 
   it("gives system write (an admin) System too", () => {
-    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Requests", "Downloads", "System"]);
+    expect(labels(navItemsFor(ADMIN_LEVELS))).toEqual(["Discover", "Library", "Requests", "Downloads", "System"]);
   });
 
   it("gives someone without any level only Discover", () => {
@@ -31,7 +31,7 @@ describe("navItemsFor", () => {
   });
 
   it("lists no page that doesn't exist yet", () => {
-    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/requests", "/downloads", "/system"]);
+    expect(NAV_ITEMS.map((i) => i.href)).toEqual(["/", "/library", "/requests", "/downloads", "/system"]);
   });
 });
 
@@ -54,12 +54,14 @@ describe("canOpen", () => {
 });
 
 describe("title pages", () => {
-  it("need library read, and add no navigation item", () => {
+  it("need library read, and belong to Library", () => {
     expect(canOpen("/library/movie/9104", { ...NO_LEVELS, library: "read" })).toBe(true);
     expect(canOpen("/library/series/79201", { ...NO_LEVELS, requests: "write" })).toBe(false);
     expect(canOpen("/following", { ...NO_LEVELS, library: "read" })).toBe(true);
     expect(canOpen("/following", NO_LEVELS)).toBe(false);
-    expect(navItemsFor({ ...NO_LEVELS, library: "write" }).map((i) => i.href)).not.toContain("/library");
+    const library = navItemsFor({ ...NO_LEVELS, library: "read" }).find((i) => i.href === "/library")!;
+    expect(library.isActive("/library/movie/9104")).toBe(true);
+    expect(library.isActive("/following")).toBe(false);
   });
 });
 

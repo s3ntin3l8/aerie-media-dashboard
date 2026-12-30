@@ -404,6 +404,7 @@ export function PosterTile({
   rounded = 8,
   art,
   showTitle = false,
+  fluid = false,
   children,
 }: {
   title?: string;
@@ -416,6 +417,8 @@ export function PosterTile({
   art?: string;
   /** write the title (then `children`) below the picture, for poster rows */
   showTitle?: boolean;
+  /** as wide as its box, at the same ratio; `w` then only sizes the glyph */
+  fluid?: boolean;
   children?: React.ReactNode;
 }) {
   const c = catColor(cat);
@@ -435,8 +438,9 @@ export function PosterTile({
     <div
       title={showImg || w >= 56 ? undefined : title}
       style={{
-        width: w,
-        height: w * ratio,
+        width: fluid ? "100%" : w,
+        height: fluid ? undefined : w * ratio,
+        aspectRatio: fluid ? `1 / ${ratio}` : undefined,
         borderRadius: rounded,
         flexShrink: 0,
         position: "relative",

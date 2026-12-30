@@ -89,7 +89,7 @@ describe("TitlePage for a friend", () => {
     expect(screen.getByText("Movie, 2025, 1 h 58 min")).toBeInTheDocument();
     expect(screen.getByText("Ready to watch in 4K")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /Watch on Plex/ })).toHaveAttribute("href", "https://app.plex.tv/x");
-    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/");
+    expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/library");
     expect(screen.queryByRole("button", { name: /Radarr|Request/ })).toBeNull();
     for (const name of ["File", "What happened", "Details", "Seasons"]) expect(screen.queryByRole("heading", { name })).toBeNull();
     expect(container.querySelector("img.title-hero-image")).toHaveAttribute("src", movie().background);

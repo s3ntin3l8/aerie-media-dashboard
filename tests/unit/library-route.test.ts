@@ -132,6 +132,8 @@ describe("GET /api/library", () => {
       ["Heimat", "unreleased"],
       ["Ikon", "unmonitored"],
     ]);
+    // Only a partly-here series says how much of it is here.
+    expect(body.items.flatMap((i) => (i.episodes ? [[i.title, i.episodes]] : []))).toEqual([["Elbow", { have: 3, wanted: 8 }]]);
     expect(body.items[0]).toEqual({
       kind: "movie",
       serviceId: "radarr",
