@@ -111,6 +111,8 @@ const RULES: Rules = {
   beszelConfigured: (s, who, hidden) => may(who, "system", "write") && !hidden.has("beszel") && s.beszelConfigured,
   storage: (s, who, hidden) =>
     may(who, "system", "write") ? s.storage.filter((m) => !hidden.mentions(m.path) && !hidden.mentions(m.label)) : [],
+  diskForecasts: (s, who, hidden) =>
+    may(who, "system", "write") ? s.diskForecasts.filter((f) => !hidden.mentions(f.name)) : [],
   arrHealth: (s, who, hidden) =>
     may(who, "system", "write")
       ? s.arrHealth

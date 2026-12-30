@@ -100,7 +100,7 @@ describe("technical details", () => {
 });
 
 describe("the snapshot for `streams` read without `system` write", () => {
-  const snapshot = { services: [], nowPlaying: [converted], library: [], libraryAll: [], recent: [], recentAll: [], requests: [], upcoming: [], queue: [], downloads: [], storage: [], arrHealth: [], metricsBySource: {}, metricsSource: "prometheus" } as unknown as Snapshot;
+  const snapshot = { services: [], nowPlaying: [converted], library: [], libraryAll: [], recent: [], recentAll: [], requests: [], upcoming: [], queue: [], downloads: [], storage: [], diskForecasts: [], arrHealth: [], metricsBySource: {}, metricsSource: "prometheus" } as unknown as Snapshot;
   const sent = (system: "read" | "write") =>
     scrubForMember(snapshot, { id: "mia", role: "user", levels: { ...NO_LEVELS, streams: "read", system } }, () => true).nowPlaying[0];
 
