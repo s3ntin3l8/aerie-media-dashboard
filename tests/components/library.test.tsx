@@ -33,6 +33,8 @@ vi.mock("next/link", () => ({
     </a>
   ),
 }));
+vi.mock("@/app/(portal)/library/actions", () => ({ bulkUpdate: vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: state.role, user: { id: "u1" }, paletteOpen: true, setPaletteOpen: vi.fn() }),

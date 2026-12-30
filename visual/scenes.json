@@ -122,6 +122,35 @@
       "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
     },
     {
+      "name": "library-select",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "viewports": ["desktop"],
+      "settle": "text=Lantern Street",
+      "steps": [
+        { "waitFor": "css=.aerie-lib-state--way" },
+        { "click": "role=button[name=\"Select\"]" },
+        { "click": "role=checkbox[name=/^Lantern Street/]" },
+        { "click": "role=checkbox[name=/^Harbour Lights/]" }
+      ]
+    },
+    {
+      "name": "library-select-phone",
+      "path": "/library",
+      "tags": ["check", "audit"],
+      "viewports": ["phone"],
+      "settle": "text=Lantern Street",
+      "steps": [
+        { "waitFor": "css=.aerie-lib-state--way" },
+        { "click": "role=heading[name=\"Library\"]" },
+        { "press": "Tab" },
+        { "press": "Tab" },
+        { "press": "Enter" },
+        { "click": "role=checkbox[name=/^Lantern Street/]" },
+        { "click": "role=checkbox[name=/^Harbour Lights/]" }
+      ]
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],

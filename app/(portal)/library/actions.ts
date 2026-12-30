@@ -14,6 +14,8 @@ import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
 import { addToArr, parseAdd } from "@/lib/media/addTitle";
 import type { AddRequest } from "@/lib/media/addTypes";
+import { bulkChange } from "@/lib/media/bulk";
+import type { BulkRequest, BulkResult } from "@/lib/media/bulkTypes";
 import {
   arrFor,
   bustMonitoring,
@@ -167,4 +169,10 @@ export async function removeTitle(request: RemoveRequest): Promise<RemoveResult>
   } catch (e) {
     return failure(user, e, "That couldn't be removed.");
   }
+}
+
+/** Change several titles of the library at once. */
+export async function bulkUpdate(request: BulkRequest): Promise<BulkResult> {
+  const user = await librarian();
+  return user ? bulkChange(user, request) : REFUSED;
 }
