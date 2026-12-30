@@ -15,6 +15,7 @@ import { useTitlePage } from "@/components/title/TitleContext";
 import { removeTitle } from "@/app/(portal)/library/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
+import { recycleBinText } from "@/lib/media/recycleBinText";
 import { reloadIfStale } from "@/lib/reloadIfStale";
 import type { RemoveInfo, RemoveResult } from "@/lib/media/removeTypes";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -53,12 +54,6 @@ export function TitleMenu({ title }: { title: TitleDetail }) {
     </div>
   );
 }
-
-const BIN = {
-  kept: "The files go to the recycle bin.",
-  none: "There is no recycle bin, so this can’t be undone.",
-  unknown: "It couldn’t be checked whether there is a recycle bin, so deleting may not be undoable.",
-};
 
 export function RemoveDialog({ title, onClose, onSent }: {
   title: TitleDetail;
@@ -188,7 +183,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
             )}
             {deleteFiles && (
               <p className="remove-warning" role="alert">
-                {size} of files will be deleted. {ready.recycleBin === null ? BIN.unknown : ready.recycleBin ? BIN.kept : BIN.none}
+                {size} of files will be deleted. {recycleBinText(ready.recycleBin)}
               </p>
             )}
             <label className="add-check">

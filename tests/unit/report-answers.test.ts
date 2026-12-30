@@ -122,7 +122,9 @@ describe("the whole way", () => {
     as("helper");
     const [report] = (await inbox()).body.reports;
     expect(report).toMatchObject({ title: "The Matrix", reporterName: "Fran", finding: "Only Italian sound", state: "open", note: "Only Italian for me." });
-    expect(report.facts).toEqual({ quality: "Bluray-1080p", sizeBytes: 8 * 1024 ** 3, audioLanguages: ["Italian"], subtitles: ["English"] });
+    expect(report.facts).toEqual({
+      quality: "Bluray-1080p", sizeBytes: 8 * 1024 ** 3, audioLanguages: ["Italian"], sharedLanguages: ["Italian"], picture: "SDR", subtitles: ["English"],
+    });
     expect(report.art).not.toContain("overseerr");
 
     expect(await closeReport(report.id, "  A better one is on its way.  ")).toEqual({ ok: true, message: "Answered and closed" });
@@ -310,6 +312,19 @@ describe("the list", () => {
     const [report] = (await inbox()).body.reports;
     expect(report.facts?.audioLanguages).toEqual([]);
     expect(report.finding).toBeUndefined();
+  });
+
+  it("names a season's picture and sound only where every file agrees", async () => {
+    stub.add(7, 2, { problemSeason: 1, media: { id: 600, tmdbId: 1399, mediaType: "tv", tvdbId: 79201 } });
+    const file = (audioLanguages: string, audioCodec: string) => ({ seasonNumber: 1, mediaInfo: { audioLanguages, audioCodec, audioChannels: 5.1, videoDynamicRangeType: "HDR10" } });
+    vi.mocked(fetch).mockImplementation(async (input, init) => {
+      const url = String(input);
+      if (url.includes("episodefile")) return new Response(JSON.stringify([file("eng/ger", "DTS"), file("ger", "EAC3")]));
+      return stub.handle(url, init);
+    });
+    const [report] = (await inbox()).body.reports;
+    expect(report.facts).toMatchObject({ picture: "HDR10", sharedLanguages: ["German"], audioLanguages: ["English", "German"] });
+    expect(report.facts?.sound).toBeUndefined();
   });
 
   it("claims nothing without media information or when Radarr is away", async () => {

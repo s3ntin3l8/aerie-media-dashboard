@@ -51,7 +51,8 @@ export function useReportRelease(may: boolean, onChanged: () => void) {
 
 function currentFileOf({ facts }: InboxReport): CurrentFile | undefined {
   if (!facts) return undefined;
-  return { quality: facts.quality, sizeBytes: facts.sizeBytes, sound: facts.audioLanguages.join(", ") || undefined };
+  const { quality, picture, sizeBytes, sound, sharedLanguages } = facts;
+  return { quality, picture, sizeBytes, sound, languages: sharedLanguages };
 }
 
 function Reason({ report: r }: { report: InboxReport }) {
