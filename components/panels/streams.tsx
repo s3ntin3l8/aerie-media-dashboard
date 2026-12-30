@@ -33,7 +33,8 @@ function StreamRow({ s, i, big, showPerson, allServices, users, onSelect }: { s:
   const { cur, pct } = useStreamProgress(s);
   const svc = allServices.find((x) => x.id === s.src);
   const c = catColor("stream");
-  const u = users.find((x) => x.id === s.user);
+  // `s.user` is the media server's display name; only the account match says who it is.
+  const u = users.find((x) => x.id === s.portalUser);
   const accent = sourceFromAlias(s.src) === "plex" ? "var(--originator-third-party)" : "var(--primary)";
   // "0" bitrate / "—" codec mean the source doesn't report them (e.g. Audiobookshelf):
   // show only what's real, falling back to the audio codec for audio-only sessions.

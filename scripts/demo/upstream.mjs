@@ -262,7 +262,7 @@ function tautulli(cmd, q, ctx) {
       return [
         { stat_id: "top_movies", rows: movies.map((t, i) => ({ title: t.title, total_plays: 14 - i * 2, thumb: thumbOf(t.tmdbId) })) },
         { stat_id: "top_tv", rows: shows.map((t, i) => ({ title: t.title, total_plays: 31 - i * 4, grandparent_thumb: thumbOf(t.tmdbId) })) },
-        { stat_id: "top_users", rows: USERS.slice(0, 5).map((u, i) => ({ friendly_name: u.name, user: u.username, total_plays: 42 - i * 6 })) },
+        { stat_id: "top_users", rows: USERS.slice(0, 5).map((u, i) => ({ user_id: u.id, friendly_name: u.name, user: u.username, total_plays: 42 - i * 6 })) },
       ];
     }
     case "get_metadata":
