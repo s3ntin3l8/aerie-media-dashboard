@@ -23,6 +23,7 @@ import { createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
+import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 
@@ -441,7 +442,7 @@ const MORE_QUEUE = {
   sonarr: [
     // A season pack: one record per episode, each with the size of the whole pack.
     ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
-    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Not an upgrade for the existing episode file" },
+    { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Unable to identify the episode from the file name" },
     { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
   ],
   radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
@@ -737,7 +738,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
-  const monitoring = createMonitoring(library);
+  const imports = createImports();
+  const monitoring = createMonitoring(library, imports.command);
   const releases = createReleases();
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
@@ -825,7 +827,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         // Monitoring first: it answers every command under its own number.
         data = await monitoring.handle(req, svc, parts.join("/"), ctx.now);
         data ??= await queueControl.handle(req, svc, parts.join("/"));
-        data ??= queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring));
+        data ??= imports.read(svc, parts.join("/"), q);
+        data ??= imports.apply(svc, parts.join("/"), queueControl.apply(svc, parts.join("/"), arr(svc, parts, q, ctx, monitoring)));
       } else if (svc === "nzbget" && parts.join("/") === "jsonrpc" && req.method === "POST") {
         let raw = "";
         for await (const chunk of req) raw += chunk;
