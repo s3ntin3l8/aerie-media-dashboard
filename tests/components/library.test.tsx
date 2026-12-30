@@ -1,6 +1,6 @@
 // The library page: what it asks for, what it shows, and what it keeps while a title is open.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, within, cleanup } from "@testing-library/react";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { LibraryEntry, LibraryPage } from "@/lib/media/libraryTypes";
@@ -376,6 +376,17 @@ describe("read and write", () => {
     expect(lastAsked().get("filter")).toBeNull();
     expect(lastAsked().get("sort")).toBe("added");
     expect(fetchMock.mock.calls.map((c) => c[0])).not.toContain("/api/downloads");
+  });
+
+  it("links to Free up space only with write", async () => {
+    state.role = "user";
+    state.levels = { ...NO_LEVELS, library: "read" } satisfies SectionLevels;
+    await draw();
+    expect(screen.queryByRole("link", { name: "Free up space" })).not.toBeInTheDocument();
+    cleanup();
+    state.levels = { ...NO_LEVELS, library: "write" } satisfies SectionLevels;
+    await draw();
+    expect(screen.getByRole("link", { name: "Free up space" })).toHaveAttribute("href", "/library/space");
   });
 
   it("leaves what is as usual out of the address", () => {

@@ -289,3 +289,16 @@ describe("System on a phone", () => {
     expect(container.querySelector(".aerie-system-glance")).toBeNull();
   });
 });
+
+describe("the disk warning", () => {
+  it("links to Free up space with library write", () => {
+    render(<SystemView />);
+    expect(screen.getByRole("link", { name: "Free up space" })).toHaveAttribute("href", "/library/space");
+  });
+
+  it("has no such link without it", () => {
+    portal.value = admin({ role: "user", levels: { ...NO_LEVELS, system: "write", library: "read" } });
+    render(<SystemView />);
+    expect(screen.queryByRole("link", { name: "Free up space" })).not.toBeInTheDocument();
+  });
+});

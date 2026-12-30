@@ -4,11 +4,14 @@
 // ============================================================
 import React, { useId, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { restartServiceContainer } from "@/app/(portal)/admin/actions";
 import { Icon } from "@/components/primitives";
 import { LogsModal } from "@/components/modals/LogsModal";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { Problem } from "@/lib/systemProblems";
 import type { Service } from "@/lib/types";
 
@@ -16,6 +19,8 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
   // Only admins are sent `lokiConfigured`, and only they may read logs.
   const { lokiConfigured = false } = useData();
   const refresh = useRefresh();
+  const { levels = NO_LEVELS } = usePortal();
+  const canFreeSpace = atLeast(levels, "library", "write");
   const [restartFor, setRestartFor] = useState<Service | null>(null);
   const [logsFor, setLogsFor] = useState<Service | null>(null);
   const [pending, startRestart] = useTransition();
@@ -45,6 +50,7 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
           {problems.map((p) => {
             const service = p.kind === "service" ? services.find((s) => s.id === p.serviceId) : undefined;
             const canLogs = Boolean(service && lokiConfigured);
+            const canSpace = p.kind === "disk" && canFreeSpace;
             return (
               <li key={p.key} data-tone={p.tone}>
                 <span className="aerie-problem-mark" aria-hidden="true">
@@ -53,7 +59,7 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                 <div>
                   <h2>{p.title}</h2>
                   <p>{p.text}</p>
-                  {(service?.canRestart || canLogs || p.href) && (
+                  {(service?.canRestart || canLogs || canSpace || p.href) && (
                     <div className="aerie-problem-actions">
                       {service?.canRestart && (
                         <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" onClick={() => setRestartFor(service)}>
@@ -64,6 +70,11 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                         <button type="button" className="aerie-system-btn" onClick={() => setLogsFor(service!)}>
                           View logs
                         </button>
+                      )}
+                      {canSpace && (
+                        <Link className="aerie-system-btn aerie-system-btn--main" href="/library/space">
+                          Free up space
+                        </Link>
                       )}
                       {p.href && (
                         <a className="aerie-system-btn" href={p.href} target="_blank" rel="noopener noreferrer">

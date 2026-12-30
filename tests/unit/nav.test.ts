@@ -53,6 +53,13 @@ describe("canOpen", () => {
   });
 });
 
+describe("free up space", () => {
+  it("needs library write, not read", () => {
+    expect(canOpen("/library/space", { ...NO_LEVELS, library: "read" })).toBe(false);
+    expect(canOpen("/library/space", { ...NO_LEVELS, library: "write" })).toBe(true);
+  });
+});
+
 describe("title pages", () => {
   it("need library read, and belong to Library", () => {
     expect(canOpen("/library/movie/9104", { ...NO_LEVELS, library: "read" })).toBe(true);
