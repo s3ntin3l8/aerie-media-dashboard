@@ -50,6 +50,8 @@ describe("By person", () => {
     expect(milo).toHaveTextContent("400 GB");
     expect(milo).toHaveTextContent("100 GB not watched for 12 months");
     expect(screen.getByText("Added without a request")).toBeInTheDocument();
+    // Nothing of theirs is old, so nothing is said about it.
+    expect(screen.getByRole("button", { name: /Not requested/ })).not.toHaveTextContent("not watched");
     expect(screen.getByText(/counts for the first person/)).toBeInTheDocument();
 
     await act(async () => fireEvent.click(milo));

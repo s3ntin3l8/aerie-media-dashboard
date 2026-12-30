@@ -61,7 +61,7 @@ export async function overseerrRawRequest(id: number): Promise<RawRequest | null
 
 const ALL_PAGE = 100;
 /** More requests than this aren't read: 10,000. */
-export const ALL_MAX_PAGES = 100;
+const ALL_MAX_PAGES = 100;
 
 /** Every request, page by page; `complete` is false when there are more than are read. */
 export async function overseerrAllRequests(): Promise<{ requests: RawRequest[]; complete: boolean }> {

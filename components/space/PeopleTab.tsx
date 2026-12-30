@@ -42,7 +42,8 @@ function Face({ person }: { person: SpacePerson }) {
 }
 
 const sub = (p: SpacePerson) => (p.key === NOT_REQUESTED ? "Added without a request" : titlesText(p.titles));
-const quiet = (p: SpacePerson) => (p.quietBytes === undefined ? null : `${spaceText(p.quietBytes)} not watched for 12 months`);
+// Nothing to say when all of it was watched lately, or nobody can tell.
+const quiet = (p: SpacePerson) => (p.quietBytes ? `${spaceText(p.quietBytes)} not watched for 12 months` : null);
 
 function Row({ person, largest, open, phone, onPick }: { person: SpacePerson; largest: number; open: boolean; phone: boolean; onPick: () => void }) {
   const waited = quiet(person);
@@ -116,7 +117,7 @@ export function PeopleTab() {
   const largest = Math.max(0, ...data.people.map((p) => p.sizeBytes));
   return (
     <>
-      {!data.history.known && <p className="people-note">{NO_HISTORY_TEXT[data.history.why]}</p>}
+      {!data.history.known && data.people.length > 0 && <p className="people-note">{NO_HISTORY_TEXT[data.history.why]}</p>}
       {data.unread.map((kind) => (
         <p key={kind} className="people-note">{UNREAD_TEXT[kind]}</p>
       ))}

@@ -224,6 +224,13 @@ describe("GET /api/library/space/people", () => {
     expect(row(body, "u1")).toBeUndefined();
   });
 
+  it("doesn't read the viewing history when there is no library to match", async () => {
+    fail = (p) => p === "/api/v3/movie" || p === "/api/v3/series";
+    const { body } = await get();
+    expect(body).toMatchObject({ people: [], unread: ["movie", "series"] });
+    expect(calls.filter((u) => u.pathname === "/api/v2")).toEqual([]);
+  });
+
   it("names no service to people who aren't admins", async () => {
     signIn("user", { library: "write", approvals: "read" });
     const { res, body } = await get("?person=u2");

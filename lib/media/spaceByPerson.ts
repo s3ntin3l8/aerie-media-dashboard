@@ -209,10 +209,12 @@ export async function getSpaceByPerson(
   };
   const [movies, series, me] = await Promise.all([read("movie"), read("series"), resolveOverseerrUserId(user)]);
 
-  const history = await readWatchHistory([
+  const library = [
     ...movies.map((r) => ({ kind: "movie" as const, title: r.title ?? "", year: r.year })),
     ...series.map((r) => ({ kind: "series" as const, title: r.title ?? "", year: r.year })),
-  ]);
+  ];
+  // With nothing to match, Tautulli isn't asked.
+  const history: WatchHistory = library.length > 0 ? await readWatchHistory(library) : { state: empty.history, lastPlayed: () => ({ known: false }) };
   const askers = firstAskers(requests.requests);
   const shares = [
     ...movies.flatMap((r) => sharesOf("movie", r, askers, history, now)),
