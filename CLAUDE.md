@@ -224,6 +224,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
   `components/title/`; later features fill `slots.tsx` and read `useTitlePage()`). Link to it with `TitleLink`;
   a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
+- `app/(portal)/library/space/page.tsx` — "Free up space" (`components/views/Space.tsx`, `library` write); a tab is
+  one line in `components/space/tabs.ts` and one component. Its disks come from `lib/data/spaceDisks.ts`.
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
