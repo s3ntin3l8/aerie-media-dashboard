@@ -14,6 +14,10 @@ vi.mock("@/components/views/system/SystemView", () => ({ SystemView: () => null 
 vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 vi.mock("@/components/views/TitlePage", () => ({ TitlePage: () => null }));
 vi.mock("@/components/views/Downloads", () => ({ Downloads: () => null }));
+vi.mock("@/components/views/Space", () => ({ Space: () => null }));
+const getSnapshotFast = vi.hoisted(() => vi.fn(async () => ({ snapshot: { services: [], metrics: null, storage: [{ path: "/data", totalBytes: 100, freeBytes: 9 }] }, stale: false })));
+vi.mock("@/lib/data/snapshot", () => ({ getSnapshotFast }));
+vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: async () => () => true }));
 
 const statusFor = vi.hoisted(() => vi.fn(async () => ({})));
 vi.mock("@/lib/data/simpleStatus", () => ({ statusFor }));
@@ -28,6 +32,7 @@ import ServicesPage from "@/app/(portal)/services/page";
 import MoviePage from "@/app/(portal)/library/movie/[id]/page";
 import SeriesPage from "@/app/(portal)/library/series/[id]/page";
 import SystemPage from "@/app/(portal)/system/page";
+import SpacePage from "@/app/(portal)/library/space/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
 const requestsPage = () => RequestsPage({ searchParams: Promise.resolve({}) });
@@ -111,5 +116,19 @@ describe("the downloads page", () => {
     await expect(DownloadsPage()).resolves.toBeTruthy();
     as(DEFAULT_SECTION_LEVELS.friends);
     await expect(DownloadsPage()).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+});
+
+describe("Free up space", () => {
+  it("needs library write, and reads nothing without it", async () => {
+    getSessionUser.mockResolvedValue({ id: "u", role: "user", levels: { ...NO_LEVELS, library: "read" } });
+    await expect(SpacePage()).rejects.toThrow("NEXT_NOT_FOUND");
+    expect(getSnapshotFast).not.toHaveBeenCalled();
+  });
+
+  it("gives the disks to someone without system read", async () => {
+    getSessionUser.mockResolvedValue({ id: "u", role: "user", levels: { ...NO_LEVELS, library: "write" } });
+    const page = await SpacePage();
+    expect(page.props.disks).toEqual([{ name: "/data", usedBytes: 91, totalBytes: 100 }]);
   });
 });

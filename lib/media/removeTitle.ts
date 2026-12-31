@@ -13,8 +13,11 @@ import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { serviceClient } from "@/lib/integrations/serviceClient";
 import { logText } from "@/lib/logText";
-import { arrFor, bustMonitoring, findRecord, NotThere, queuedFor, type ArrId } from "@/lib/media/monitoring";
+import { arrFor, bustMonitoring, findRecord, NotThere, queuedFor } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { putBack, takeLeaving } from "@/lib/media/leaving";
+import { endProtection, protectionOf } from "@/lib/media/protection";
+import { recycleBin } from "@/lib/media/recycleBin";
 import type { RemoveRequest } from "@/lib/media/removeTypes";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
 
@@ -27,12 +30,21 @@ const positive = (n: unknown): n is number => typeof n === "number" && Number.is
 /** The delete may or may not have happened. Like NotThere, the message is for anyone. */
 export class Unsure extends NotThere {}
 
+/** Someone protects it, and that wasn't confirmed. */
+export class Protected extends NotThere {}
+
 /** A copy with only the fields of a request, or null. Anything but `true` means "no". */
 export function parseRemoval(value: unknown): RemoveRequest | null {
   if (!value || typeof value !== "object") return null;
-  const { kind, externalId, deleteFiles, exclude } = value as Record<string, unknown>;
+  const { kind, externalId, deleteFiles, exclude, confirmKept } = value as Record<string, unknown>;
   if ((kind !== "movie" && kind !== "series") || !positive(externalId)) return null;
-  return { kind, externalId, deleteFiles: deleteFiles === true, exclude: exclude === true };
+  return {
+    kind,
+    externalId,
+    deleteFiles: deleteFiles === true,
+    exclude: exclude === true,
+    ...(typeof confirmKept === "string" ? { confirmKept } : {}),
+  };
 }
 
 const targetOf = ({ kind, externalId }: Pick<RemoveRequest, "kind" | "externalId">): MonitorTarget =>
@@ -67,23 +79,13 @@ async function readRecord(target: MonitorTarget) {
   };
 }
 
-/** Whether deleted files are kept somewhere; null when that can't be read. */
-async function recycleBin(service: ArrId): Promise<boolean | null> {
-  try {
-    const settings = await arrGet<{ recycleBin?: unknown }>(service, "/api/v3/config/mediamanagement", TIMEOUT_MS);
-    return typeof settings?.recycleBin === "string" ? settings.recycleBin.trim() !== "" : null;
-  } catch (e) {
-    console.warn(`[remove] ${service} recycle bin: ${logText(safeErrorText(e))}`);
-    return null;
-  }
-}
-
 /** What the dialog needs. Real paths: the route decides what to show. */
 export async function removeFacts(kind: RemoveRequest["kind"], externalId: number) {
   const target = targetOf({ kind, externalId });
   const record = await readRecord(target);
-  const [bin, queued] = await Promise.all([recycleBin(arrFor(target)), queuedFor(target)]);
+  const [bin, queued, kept] = await Promise.all([recycleBin(arrFor(target)), queuedFor(target), protectionOf(kind, externalId)]);
   return {
+    ...(kept ? { kept: { name: kept.name, until: kept.until.toISOString(), token: kept.token } } : {}),
     folder: record.path,
     sizeBytes: record.sizeBytes,
     recycleBin: bin,
@@ -166,12 +168,20 @@ const NOT_CLEARED = "It was removed, but the request system still lists it, so i
  * Remove it. Throws NotThere (a message for anyone) or the upstream's error.
  * Returns a warning when it is gone but something else went wrong.
  */
-export async function removeFromArr({ kind, externalId, deleteFiles, exclude }: RemoveRequest): Promise<string | undefined> {
+export async function removeFromArr({ kind, externalId, deleteFiles, exclude, confirmKept }: RemoveRequest): Promise<string | undefined> {
   const target = targetOf({ kind, externalId });
   const service = arrFor(target);
   let recordId: number | undefined;
   let warning: string | undefined;
+  let removed = false;
+  // Off "Leaving soon" first, so that nobody can ask to keep it while it is being deleted. A
+  // request made before that is read just after, and stops the removal.
+  const marking = await takeLeaving({ kind, externalId });
   try {
+    const protection = await protectionOf(kind, externalId);
+    if (protection && protection.token !== confirmKept) {
+      throw new Protected("Someone has asked to keep this title. Open the removal again to see who, and confirm it.");
+    }
     const record = await readRecord(target);
     recordId = record.id;
     const exclusion = kind === "movie" ? "addImportExclusion" : "addImportListExclusion";
@@ -180,11 +190,15 @@ export async function removeFromArr({ kind, externalId, deleteFiles, exclude }: 
       { action: deleteFiles ? "Remove and delete files" : "Remove, keep files", serviceId: service, target: record.title, section: "library" },
       () => send(target, path, deleteFiles),
     );
+    removed = true;
+    if (protection) await endProtection(protection);
     if (deleteFiles && !(await forgetInOverseerr(kind, record.tmdbId, externalId))) {
       warning = [warning, NOT_CLEARED].filter(Boolean).join(" ");
     }
     return warning;
   } finally {
+    // Not removed (or not known to be): it stays on the list.
+    if (!removed && marking) await putBack(marking).catch((e) => console.warn(`[remove] not marked again: ${logText(e)}`));
     // Also after a failure: the delete may still have happened.
     bustMonitoring(target, recordId);
     bustCache(`add:usage:${service}`);

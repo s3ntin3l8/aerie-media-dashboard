@@ -17,7 +17,7 @@ const SOURCES: [RegExp, string][] = [
   [/\b(ts|telesync|hdts)\b/i, "Telesync"],
 ];
 
-const source = (text: string) => SOURCES.find(([re]) => re.test(text))?.[1];
+export const source = (text: string) => SOURCES.find(([re]) => re.test(text))?.[1];
 
 function resolution(text: string): string | undefined {
   if (/2160p|\b4k\b|\buhd\b/i.test(text)) return "4K";
@@ -64,13 +64,18 @@ export function fileSound(sound: string | undefined): string | undefined {
   return name ? [name, channels].filter(Boolean).join(" ") : sound;
 }
 
+/** "English and German"; nothing when unknown, and English alone goes without saying. */
+export function spokenText(languages: string[]): string | undefined {
+  const known = languages.filter((l) => l !== "Unknown");
+  if (known.length === 0 || (known.length === 1 && known[0] === "English")) return undefined;
+  return known.join(" and ");
+}
+
 /** e.g. "4K WEB-DL, Dolby Vision, Dolby Digital+ Atmos"; English alone goes without saying. */
 export function plainRelease(r: Pick<Release, "title" | "quality" | "customFormats" | "languages">): string {
   const all = [r.title, ...r.customFormats].join(" ");
   const what = qualityText(r.quality) ?? [resolution(all), source(all)].filter(Boolean).join(" ");
-  const languages = r.languages.filter((l) => l !== "Unknown");
-  const spoken = languages.length === 1 && languages[0] === "English" ? undefined : languages.join(" and ");
-  return [what || "Unknown quality", picture(all), soundText(all), spoken].filter(Boolean).join(", ");
+  return [what || "Unknown quality", picture(all), soundText(all), spokenText(r.languages)].filter(Boolean).join(", ");
 }
 
 export function ageText(minutes: number): string {
@@ -125,13 +130,23 @@ export interface CurrentFile {
   quality?: string;
   sizeBytes?: number;
   sound?: string;
+  /** "SDR", "Dolby Vision", …; missing when it wasn't read. */
+  picture?: string;
+  languages?: string[];
   score?: number;
   /** e.g. "6 of 10 episodes" for a season. */
   of?: string;
 }
 
 export function currentOf(file: TitleFile): CurrentFile {
-  return { quality: file.quality, sizeBytes: file.sizeBytes, sound: file.sound, score: file.score };
+  return {
+    quality: file.quality,
+    picture: file.dynamicRange,
+    sizeBytes: file.sizeBytes,
+    sound: file.sound,
+    languages: file.audioLanguages,
+    score: file.score,
+  };
 }
 
 /** A season has many files: the total size, and only what all of them share. */
@@ -141,7 +156,9 @@ export function seasonFile(episodes: TitleEpisode[]): CurrentFile | undefined {
   const shared = <T>(pick: (f: TitleFile) => T) => (files.every((f) => pick(f) === pick(files[0])) ? pick(files[0]) : undefined);
   return {
     quality: shared((f) => f.quality),
+    picture: shared((f) => f.dynamicRange),
     sound: shared((f) => f.sound),
+    languages: files[0].audioLanguages.filter((l) => files.every((f) => f.audioLanguages.includes(l))),
     score: shared((f) => f.score),
     sizeBytes: files.reduce((n, f) => n + (f.sizeBytes ?? 0), 0) || undefined,
     of: `${files.length} of ${episodes.length} episodes`,

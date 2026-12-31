@@ -1,0 +1,28 @@
+/* A replaced file on a title's page. The actions are the same wherever a replacement is listed. */
+.repl-item { display: flex; flex-direction: column; gap: 8px; padding: 14px 0; border-top: 1px solid var(--outline-variant); font-size: 14px; color: var(--on-surface); }
+.repl-item:last-child { border-bottom: 1px solid var(--outline-variant); }
+.repl-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.repl-item[data-state="attention"] .repl-head > .material-symbols-outlined, .repl-item[data-state="failed"] .repl-head > .material-symbols-outlined { color: var(--error); }
+.repl-keep { display: inline-flex; align-items: center; gap: 4px; padding: 2px 10px; border: 1px solid var(--outline-variant); border-radius: 999px; font-size: 12px; font-weight: 700; }
+.repl-item dl { margin: 0; display: flex; flex-direction: column; gap: 2px; }
+.repl-item dl > div { display: flex; gap: 12px; }
+.repl-item dt { flex: 0 0 52px; color: var(--on-surface-variant); }
+.repl-item dd { margin: 0; min-width: 0; overflow-wrap: anywhere; }
+.repl-reason, .repl-old { margin: 0; overflow-wrap: anywhere; }
+.repl-old { color: var(--on-surface-variant); }
+.repl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.repl-result { margin: 0; color: var(--on-surface-variant); }
+.repl-result:empty { display: none; }
+.repl-result[data-tone="bad"] { color: var(--error); }
+
+.repl-confirm { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; width: 100%; }
+.repl-dialog { display: flex; flex-direction: column; gap: 14px; padding: 18px 20px; font-size: 14px; color: var(--on-surface); }
+.repl-dialog dl { margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.repl-dialog dt { font-size: 12px; font-weight: 700; color: var(--on-surface-variant); }
+.repl-dialog dd { margin: 2px 0 0; overflow-wrap: anywhere; }
+.repl-dialog p { margin: 0; color: var(--on-surface-variant); }
+
+@media (max-width: 768px) {
+  .repl-confirm > .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+  .repl-actions > .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+}

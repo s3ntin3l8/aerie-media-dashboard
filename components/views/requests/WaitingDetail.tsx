@@ -20,7 +20,7 @@ function Fact({ icon, title, sub }: { icon: string; title: string; sub?: string 
   );
 }
 
-export function WaitingDetail({ request: r, count, onBack, ...actions }: WaitingActions & { request: WaitingRequest; count: number; onBack: () => void }) {
+export function WaitingDetail({ request: r, count, onBack, space, ...actions }: WaitingActions & { request: WaitingRequest; count: number; onBack: () => void; space?: string | null }) {
   return (
     <div className="inbox-detail" role="region" aria-label={r.title}>
       <button type="button" className="inbox-back" onClick={onBack}>
@@ -43,6 +43,7 @@ export function WaitingDetail({ request: r, count, onBack, ...actions }: Waiting
           r.freeBytes != null && <Fact icon="hard_drive" title={freeText(r.freeBytes)} />
         )}
         {r.quota && <Fact icon="bookmark" title={quotaText(r.kind, r.quota)} />}
+        {space && <Fact icon="hard_drive" title={space} />}
       </ul>
       <div className="inbox-detail-foot">
         <WaitingButtons request={r} {...actions} />

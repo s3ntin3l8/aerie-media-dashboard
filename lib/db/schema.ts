@@ -7,6 +7,8 @@ import { sqliteTable, text, integer, primaryKey, index, uniqueIndex } from "driz
 import { sql } from "drizzle-orm";
 import type { Level, Section } from "../auth/sections";
 import type { NotificationKind } from "../notifications/kinds";
+import type { FileFacts, LanguageWarning } from "../media/fileFactTypes";
+import type { MonitoredBefore, ReplacedFile, ReplacementFileState, ReplacementSource } from "../media/replacementTypes";
 
 // Service registry (config only; status/uptime come from Gatus at runtime).
 export const services = sqliteTable("services", {
@@ -196,6 +198,87 @@ export const seriesFollows = sqliteTable("series_follows", {
   createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.userId, t.tvdbId] }), index("series_follows_tvdb_idx").on(t.tvdbId)]);
 
+// Files replaced with a hand-picked release (or brought back), followed by a background job. Written
+// before anything is sent, so a restart sees what may already have happened. Titles go by their
+// public id: `externalId` is the TMDB id of a movie, the TVDB id of a series. No foreign key.
+export const replacements = sqliteTable("replacements", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  source: text("source").$type<ReplacementSource>().notNull().default("release"),
+  /** With source `restore`: the replacement whose old file is brought back. */
+  restoreOf: integer("restore_of"),
+  kind: text("kind").$type<"movie" | "series">().notNull(),
+  externalId: integer("external_id").notNull(),
+  title: text("title").notNull(),
+  /** Series only. */
+  season: integer("season"),
+  /** Episode numbers, when it isn't the whole season. */
+  episodes: text("episodes", { mode: "json" }).$type<number[]>(),
+  serviceId: text("service_id").$type<"radarr" | "sonarr">().notNull(),
+  /** The movie's or series' id in Radarr or Sonarr. */
+  recordId: integer("record_id").notNull(),
+  /** The files it replaces, as they were. */
+  oldFiles: text("old_files", { mode: "json" }).$type<ReplacedFile[]>().notNull(),
+  releaseTitle: text("release_title").notNull(),
+  releaseSize: integer("release_size").notNull(),
+  releaseScore: integer("release_score"),
+  /** What the person confirmed about the languages at the start; null when there was nothing. */
+  languageWarnings: text("language_warnings", { mode: "json" }).$type<LanguageWarning>(),
+  /** The files that came instead, read after the import. */
+  newFiles: text("new_files", { mode: "json" }).$type<{ fileId: number; facts: FileFacts }[]>(),
+  /** The newest history record before the grab: the grab is newer. */
+  historyAfter: integer("history_after"),
+  downloadId: text("download_id"),
+  /** Set before the import is sent, so a restart doesn't send it twice. */
+  importSentAt: integer("import_sent_at", { mode: "timestamp" }),
+  importCommandId: integer("import_command_id"),
+  state: text("state").$type<ReplacementFileState>().notNull(),
+  reason: text("reason"),
+  /** Whether there was a recycle bin at the start; null when that couldn't be read. */
+  recycleBin: integer("recycle_bin", { mode: "boolean" }),
+  monitoredBefore: text("monitored_before", { mode: "json" }).$type<MonitoredBefore>().notNull(),
+  /** "Keep this version": false once upgrades are allowed again. */
+  keep: integer("keep", { mode: "boolean" }).notNull().default(true),
+  byUserId: text("by_user_id").notNull(),
+  createdAt: integer("created_at", { mode: "timestamp" }).notNull(),
+  updatedAt: integer("updated_at", { mode: "timestamp" }).notNull(),
+  finishedAt: integer("finished_at", { mode: "timestamp" }),
+}, (t) => [index("replacements_title_idx").on(t.kind, t.externalId), index("replacements_state_idx").on(t.state)]);
+
+// How full each disk was, once a day (UTC, "2026-12-30"), for 180 days. `disk` is the key the job
+// `disks` knows it by, which stays the same when a source names the disk differently.
+export const diskHistory = sqliteTable("disk_history", {
+  disk: text("disk").notNull(),
+  day: text("day").notNull(),
+  usedBytes: integer("used_bytes").notNull(),
+  totalBytes: integer("total_bytes").notNull(),
+}, (t) => [primaryKey({ columns: [t.disk, t.day] })]);
+
+// Titles announced as leaving soon. Nothing is removed when `until` is over: someone has to confirm it.
+export const leavingTitles = sqliteTable("leaving_titles", {
+  kind: text("kind").$type<"movie" | "series">().notNull(),
+  externalId: integer("external_id").notNull(),
+  title: text("title").notNull(),
+  markedBy: text("marked_by").notNull(),
+  markedAt: integer("marked_at", { mode: "timestamp" }).notNull(),
+  until: integer("until", { mode: "timestamp" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.kind, t.externalId] })]);
+
+// Titles someone asked to keep. Protected until `until`; one person per title.
+export const keptTitles = sqliteTable("kept_titles", {
+  kind: text("kind").$type<"movie" | "series">().notNull(),
+  externalId: integer("external_id").notNull(),
+  title: text("title").notNull(),
+  userId: text("user_id")
+    .notNull()
+    .references(() => users.id, { onDelete: "cascade" }),
+  keptAt: integer("kept_at", { mode: "timestamp" }).notNull(),
+  until: integer("until", { mode: "timestamp" }).notNull(),
+}, (t) => [primaryKey({ columns: [t.kind, t.externalId] }), index("kept_titles_user_idx").on(t.userId)]);
+
+export type ReplacementRow = typeof replacements.$inferSelect;
+export type DiskHistoryRow = typeof diskHistory.$inferSelect;
+export type LeavingTitleRow = typeof leavingTitles.$inferSelect;
+export type KeptTitleRow = typeof keptTitles.$inferSelect;
 export type RequestDecisionRow = typeof requestDecisions.$inferSelect;
 export type AnnouncementRow = typeof announcements.$inferSelect;
 export type ServiceRow = typeof services.$inferSelect;

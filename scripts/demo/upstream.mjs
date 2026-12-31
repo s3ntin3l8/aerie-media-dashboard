@@ -21,6 +21,7 @@ import { createMonitoring } from "./monitoring.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
 import { createReplace } from "./replace.mjs";
+import { withOptimizeFiles } from "./optimize.mjs";
 import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
@@ -28,6 +29,9 @@ import { createNzbget } from "./nzbget.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
+import { leavingRequests } from "./leaving.mjs";
+import { spaceRequests, spaceSizes, spaceTautulli } from "./space.mjs";
+import { unwatchedMovies, unwatchedTautulli, unwatchedUsers } from "./unwatched.mjs";
 
 const MIN = 60_000;
 const HOUR = 3_600_000;
@@ -229,8 +233,10 @@ function recentlyAdded({ tmdbId, ageDays, grain }, now) {
 }
 
 function tautulli(cmd, q, ctx) {
-  const surprise = surpriseTautulli(cmd, q, ctx.now);
+  const surprise = spaceTautulli(cmd, q, ctx.now, surpriseTautulli(cmd, q, ctx.now));
   if (surprise !== undefined) return surprise;
+  const unwatched = unwatchedTautulli(cmd, q, ctx.now);
+  if (unwatched !== undefined) return unwatched;
   switch (cmd) {
     case "get_activity": {
       const sessions = STREAMS.map((s) => tautulliSession(s, ctx.now, ctx.elapsedSec));
@@ -242,7 +248,7 @@ function tautulli(cmd, q, ctx) {
     case "terminate_session":
       return {};
     case "get_users":
-      return ACCOUNTS.map((u) => ({ user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
+      return ACCOUNTS.map((u, i) => ({ ...unwatchedUsers()[i], user_id: u.id, username: u.username, friendly_name: u.name, email: u.email, user_thumb: `/users/${u.id}/avatar` }));
     case "get_libraries":
       return [
         { section_id: "1", section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
@@ -330,6 +336,11 @@ function overseerrResult(t) {
 function overseerr(parts, q, ctx, asUser, requesting) {
   const path = parts.join("/");
   if (path === "request") {
+    // Only space per person reads every page.
+    if (q.get("filter") === "all" && q.has("skip")) {
+      const results = [...REQUESTS, ...spaceRequests(), ...leavingRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));
+      return { pageInfo: { results: results.length }, results: results.slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take"))) };
+    }
     return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
       ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
       ...REQUESTS.map((r) => overseerrRequest(requesting.current(r), ctx.now)),
@@ -570,8 +581,8 @@ function arrHistory(svc, now) {
 
 function arr(svc, parts, q, ctx, monitoring, held) {
   const path = parts.join("/");
-  const single = monitoring.read(svc, path, q, held.read(svc, path, q, library.arr(svc, path, q, ctx.now)));
-  if (single !== undefined) return single;
+  const single = monitoring.read(svc, path, q, held.read(svc, path, q, spaceSizes(svc, path, q, withOptimizeFiles(svc, path, library.arr(svc, path, q, ctx.now)), ctx.now)));
+  if (single !== undefined) return unwatchedMovies(svc, path, q, single, ctx.now);
   return held.read(svc, path, q, arrLists(svc, path, q, ctx));
 }
 

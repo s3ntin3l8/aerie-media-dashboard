@@ -15,6 +15,8 @@ import { useTitlePage } from "@/components/title/TitleContext";
 import { removeTitle } from "@/app/(portal)/library/actions";
 import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
+import { fullDayText } from "@/lib/media/leavingTypes";
+import { recycleBinText } from "@/lib/media/recycleBinText";
 import { reloadIfStale } from "@/lib/reloadIfStale";
 import type { RemoveInfo, RemoveResult } from "@/lib/media/removeTypes";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -54,12 +56,6 @@ export function TitleMenu({ title }: { title: TitleDetail }) {
   );
 }
 
-const BIN = {
-  kept: "The files go to the recycle bin.",
-  none: "There is no recycle bin, so this can’t be undone.",
-  unknown: "It couldn’t be checked whether there is a recycle bin, so deleting may not be undoable.",
-};
-
 export function RemoveDialog({ title, onClose, onSent }: {
   title: TitleDetail;
   onClose: () => void;
@@ -72,6 +68,8 @@ export function RemoveDialog({ title, onClose, onSent }: {
   const [attempt, setAttempt] = useState(0);
   const [deleteFiles, setDeleteFiles] = useState(false);
   const [exclude, setExclude] = useState(false);
+  // The protection that was confirmed: a newer one has another token and is asked about again.
+  const [confirmed, setConfirmed] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const [result, setResult] = useState<RemoveResult | null>(null);
   // State arrives a render late: this stops a second tap at once.
@@ -94,11 +92,12 @@ export function RemoveDialog({ title, onClose, onSent }: {
   const send = async () => {
     if (busy.current) return;
     busy.current = true;
+    const keptBy = info && typeof info === "object" ? info.kept : undefined;
     setSending(true);
     setResult(null);
     let r: RemoveResult;
     try {
-      r = await removeTitle({ kind, externalId: id, deleteFiles, exclude });
+      r = await removeTitle({ kind, externalId: id, deleteFiles, exclude, ...(keptBy ? { confirmKept: keptBy.token } : {}) });
     } catch (e) {
       reloadIfStale(e);
       r = { ok: false, message: "No answer came back. Check the page before trying again." };
@@ -106,11 +105,14 @@ export function RemoveDialog({ title, onClose, onSent }: {
     setResult(r);
     setSending(false);
     busy.current = r.ok;
+    // Someone may have asked to keep it meanwhile.
+    if (!r.ok) setAttempt((n) => n + 1);
     onSent();
   };
 
   const ready = info && typeof info === "object" ? info : null;
   const size = ready ? fmtBytes(ready.sizeBytes) : "";
+  const unconfirmed = Boolean(ready?.kept) && confirmed !== ready?.kept?.token;
 
   let footer: React.ReactNode = null;
   if (result?.ok || info === "gone") {
@@ -126,7 +128,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
     footer = (
       <>
         {result && <p className="reqd-over" role="alert">{result.message}</p>}
-        <button type="button" data-changes className="btn reqd-main remove-go" disabled={sending} onClick={send}>
+        <button type="button" data-changes className="btn reqd-main remove-go" disabled={sending || unconfirmed} onClick={send}>
           {sending ? "Removing…" : deleteFiles ? `Delete ${size} of files` : "Remove from library"}
         </button>
       </>
@@ -173,6 +175,17 @@ export function RemoveDialog({ title, onClose, onSent }: {
                 <dd>{size}</dd>
               </div>
             </dl>
+            {ready.kept && (
+              <>
+                <p className="remove-warning" role="alert">
+                  {ready.kept.name} asked to keep this until {fullDayText(ready.kept.until)}. They will be told if you remove it.
+                </p>
+                <label className="add-check">
+                  Remove it anyway
+                  <input type="checkbox" checked={confirmed === ready.kept.token} disabled={sending} onChange={(e) => setConfirmed(e.target.checked ? ready.kept!.token : null)} />
+                </label>
+              </>
+            )}
             {ready.downloading !== false && (
               <p className="reqd-note remove-queue">
                 {ready.downloading
@@ -188,7 +201,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
             )}
             {deleteFiles && (
               <p className="remove-warning" role="alert">
-                {size} of files will be deleted. {ready.recycleBin === null ? BIN.unknown : ready.recycleBin ? BIN.kept : BIN.none}
+                {size} of files will be deleted. {recycleBinText(ready.recycleBin)}
               </p>
             )}
             <label className="add-check">

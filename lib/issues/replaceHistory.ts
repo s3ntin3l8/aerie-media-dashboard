@@ -1,17 +1,14 @@
 // ============================================================
 // AERIE — the history of a reported title (server-only)
-// Which grab the file here came from, and which grab is the new
-// one. Matched by download id through the import event: a release
+// The files a report is about, and which grab the file here came
+// from. Matched by download id through the import event: a release
 // name is never enough to block something.
 // ============================================================
 import "server-only";
-import { safeErrorText } from "@/lib/admin/operations";
 import { arrGet } from "@/lib/integrations/clients/arr";
+import { releaseName } from "@/lib/media/downloadFollow";
 import { HISTORY_TIMEOUT_MS, IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
-
-/** A release name from the history, as the search results showed it. */
-export const releaseName = (title: string | undefined) => safeErrorText((title ?? "").replace(/magnet:[^\s"'<>]+/gi, "[url]"));
 
 export interface Reported {
   /** Sonarr's ids of the reported episodes, and of those sharing their files; empty for a movie. */
@@ -62,18 +59,4 @@ export function oldGrab(history: HistoryRecord[], movie: boolean, { episodeIds, 
   if (history.some((r) => r.eventType === "downloadFailed" && sameId(r.downloadId, downloadId))) return { kind: "already" };
   const grab = newest(grabs);
   return { kind: "found", id: grab.id, downloadId, title: releaseName(grab.sourceTitle), releaseSource: grab.data?.releaseSource };
-}
-
-/** The download id of the grab just made: a grab of that name, newer than everything seen before it. */
-export function newDownload(history: HistoryRecord[], link: { title: string; after?: number; at: number; episodeIds: number[] }): string | undefined {
-  const fresh = history.filter(
-    (r) =>
-      r.eventType === "grabbed" &&
-      r.downloadId &&
-      (link.after === undefined ? Date.parse(r.date ?? "") >= link.at - 60_000 : r.id > link.after) &&
-      (link.episodeIds.length === 0 || link.episodeIds.includes(r.episodeId ?? -1)) &&
-      releaseName(r.sourceTitle) === link.title,
-  );
-  // The first one is ours; a later one of the same name is a search Radarr or Sonarr made itself.
-  return fresh.sort((a, b) => a.id - b.id)[0]?.downloadId;
 }

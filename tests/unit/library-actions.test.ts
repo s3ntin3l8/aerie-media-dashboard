@@ -15,6 +15,7 @@ vi.mock("@/lib/integrations/registry", () => ({
 
 import { setMonitored, startSearch } from "@/app/(portal)/library/actions";
 import { GET } from "@/app/api/media/command/route";
+import { sendMonitored } from "@/lib/media/monitoring";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
@@ -107,6 +108,15 @@ beforeEach(async () => {
 afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
+});
+
+describe("sendMonitored", () => {
+  it("changes monitoring without a session or a log entry, for server code", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(null as never);
+    await sendMonitored({ kind: "series", tvdbId: 900, season: 2, episodes: [3] }, { id: 5, title: "Harbour" }, true);
+    expect(sent).toEqual([{ method: "PUT", path: "/api/v3/episode/monitor", body: { episodeIds: [53], monitored: true } }]);
+    expect(await rows()).toEqual([]);
+  });
 });
 
 describe("setMonitored", () => {

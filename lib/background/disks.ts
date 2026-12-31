@@ -2,10 +2,15 @@
 // AERIE — job `disks`: a disk at 90% and at 95% (server-only)
 // The disks System shows: the active server figures plus Radarr/Sonarr,
 // each disk once. A disk missing from a reading keeps what is known of it.
+// It also records each disk once a day in `disk_history`, for the forecast
+// (lib/data/diskForecast.ts).
 // ============================================================
 import "server-only";
+import { lt } from "drizzle-orm";
 import { errorText, type Job } from "@/lib/background/scheduler";
 import { jobState } from "@/lib/background/state";
+import { utcDay } from "@/lib/data/diskForecast";
+import { db, schema } from "@/lib/db/client";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { storedViewers } from "@/lib/auth/storedViewer";
 import { atLeast } from "@/lib/auth/sections";
@@ -18,6 +23,8 @@ import { notify } from "@/lib/notifications/send";
 import { DISK_CRITICAL_PCT, DISK_FULL_PCT, diskPct, systemDisks, type Disk, type HostDisks } from "@/lib/systemProblems";
 import type { StorageMount } from "@/lib/types";
 
+/** How many days of `disk_history` are kept. */
+export const HISTORY_DAYS = 180;
 /** A limit counts as new only after the disk dropped this far below it. */
 const REARM_POINTS = 2;
 type Level = 0 | typeof DISK_FULL_PCT | typeof DISK_CRITICAL_PCT;
@@ -113,6 +120,19 @@ const changed = (before: Seen, after: Seen) =>
   before.names.join("\n") !== after.names.join("\n") ||
   Math.abs(before.used - after.used) > after.total * 0.005;
 
+/** Today's reading of each disk: the first one of the UTC day stays, whatever restarts. */
+async function record(disks: { key: string; disk: Disk }[], signal: AbortSignal): Promise<void> {
+  const now = Date.now();
+  const day = utcDay(now);
+  signal.throwIfAborted();
+  const added = await db
+    .insert(schema.diskHistory)
+    .values(disks.map(({ key, disk }) => ({ disk: key, day, usedBytes: disk.usedBytes, totalBytes: disk.totalBytes })))
+    .onConflictDoNothing()
+    .returning({ disk: schema.diskHistory.disk });
+  if (added.length > 0) await db.delete(schema.diskHistory).where(lt(schema.diskHistory.day, utcDay(now - (HISTORY_DAYS - 1) * 86_400_000)));
+}
+
 async function run(signal: AbortSignal): Promise<void> {
   const configs = (await getServiceConfigs()).filter((c) => c.active);
   const { sources, disks } = await readDisks(configs);
@@ -126,8 +146,16 @@ async function run(signal: AbortSignal): Promise<void> {
   // Read once, and only in a run that has something to say.
   let writers: ReturnType<typeof systemWriters> | undefined;
 
+  const keyOf = (disk: Disk) => matched.get(disk) ?? `d:${disk.name}`;
+  try {
+    await record(disks.map((disk) => ({ key: keyOf(disk).slice(2), disk })), signal);
+  } catch (e) {
+    signal.throwIfAborted();
+    console.warn(`[background] "disks": no history written: ${errorText(e)}`);
+  }
+
   for (const disk of disks) {
-    const key = matched.get(disk) ?? `d:${disk.name}`;
+    const key = keyOf(disk);
     const seen = matched.has(disk) ? known.get(key) : undefined;
     const reporting = sources.filter((s) => s.disks.some((d) => sameDisk(disk, d)));
     const names = [...new Set([...(seen?.names ?? []), disk.name, ...reporting.flatMap((s) => s.disks.filter((d) => sameDisk(disk, d)).map((d) => d.name))])];

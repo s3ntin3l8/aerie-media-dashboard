@@ -9,6 +9,7 @@ import React from "react";
 import { Icon, ProgressBar, Sparkline } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { DiskForecast } from "@/components/status/DiskForecast";
 import { BeszelSystemSelect, fmtUptime, InstanceSelect, SourceToggle, useSecondsAgo } from "@/components/status/metricsControls";
 import { fmtBytes, fmtPercent } from "@/lib/format";
 import { DISK_CRITICAL_PCT, DISK_FULL_PCT, diskPct, type Disk } from "@/lib/systemProblems";
@@ -53,6 +54,7 @@ function Disks({ disks }: { disks: Disk[] }) {
           <>
             {pct >= DISK_FULL_PCT && <span aria-hidden="true"><Icon name="warning" size={13} color={diskColor(pct)} /> </span>}
             {fmtBytes(d.usedBytes)} of {fmtBytes(d.totalBytes)} used
+            <DiskForecast disk={d} />
           </>
         }
       />
@@ -139,6 +141,8 @@ export function ServerGlance({ disks }: { disks: Disk[] }) {
       {items.map((i) => (
         <Figure key={i.label} label={i.label} value={`${i.pct}%`} pct={i.pct} color={i.color} />
       ))}
+      {/* A row of its own: a third of a phone is too narrow for the sentence. */}
+      {full && <DiskForecast disk={full} />}
     </div>
   );
 }

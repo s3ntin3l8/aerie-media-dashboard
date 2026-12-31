@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
+import { checkedSearch } from "@/lib/media/checkedReleases";
 import { NotThere, parseTarget } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { readReleaseSearch, searchReleases } from "@/lib/media/releases";
@@ -29,7 +30,10 @@ function targetFrom(q: URLSearchParams): MonitorTarget | null {
   return parseTarget({ kind, tvdbId: Number(id), season: Number(season), ...(episode === null ? {} : { episodes: [Number(episode)] }) });
 }
 
-/** Releases for a title, for people with `library` write. See ReleaseSearch for how to ask. */
+/**
+ * Releases for a title, for people with `library` write. See ReleaseSearch for how to ask; with
+ * `check=1` also what each would do to the current file (CheckedSearch).
+ */
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
@@ -42,7 +46,8 @@ export async function GET(req: NextRequest) {
   if (searchId === null && !target) return reply({ error: "bad request" }, 400);
   try {
     const result = searchId === null ? await searchReleases(user, target!) : await readReleaseSearch(user, searchId);
-    return reply(result, STATUS[result.status]);
+    const answer = q.get("check") === "1" ? await checkedSearch(user, result, target, searchId) : result;
+    return reply(answer, STATUS[answer.status]);
   } catch (e) {
     if (e instanceof NotThere) return reply({ status: "failed", message: e.message }, 404);
     throw e;

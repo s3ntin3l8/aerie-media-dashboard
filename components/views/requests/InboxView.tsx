@@ -23,6 +23,8 @@ import { WaitingRow, type WaitingActions } from "@/components/views/requests/Wai
 import { atLeast } from "@/lib/auth/sections";
 import { inboxHeadline } from "@/lib/requests/waitingTypes";
 import type { InboxReport } from "@/lib/issues/types";
+import { usePeopleSpace } from "@/components/space/usePeopleSpace";
+import { askerText } from "@/lib/media/spaceTypes";
 
 const inUrl = (name: "request" | "report") => new URLSearchParams(window.location.search).get(name);
 const numberOf = (value: string | null) => (value && /^[1-9]\d*$/.test(value) ? Number(value) : undefined);
@@ -52,6 +54,9 @@ export function InboxView() {
   }, []);
 
   const items = data?.items ?? [];
+  // Read beside the list, never ahead of it: the sentence appears when the figures are there.
+  const sharesSpace = atLeast(levels, "library", "write") && atLeast(levels, "approvals", "read");
+  const { data: space } = usePeopleSpace(sharesSpace && items.length > 0);
   const listed = reports.data?.reports ?? [];
   const selected = phone ? items.find((r) => r.id === open) : undefined;
   const selectedReport = phone ? listed.find((r) => r.id === report) : undefined;
@@ -125,7 +130,7 @@ export function InboxView() {
       <h2 id="inbox-watch">Would like to watch</h2>
       <ul>
         {items.map((r) => (
-          <WaitingRow key={r.id} request={r} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
+          <WaitingRow key={r.id} request={r} space={askerText(space, r.askerKey)} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
         ))}
       </ul>
     </section>
@@ -134,7 +139,7 @@ export function InboxView() {
   return (
     <div className="myreq inbox custom-scrollbar">
       {selected ? (
-        <WaitingDetail request={selected} count={items.length} onBack={back} {...actions} />
+        <WaitingDetail request={selected} space={askerText(space, selected.askerKey)} count={items.length} onBack={back} {...actions} />
       ) : selectedReport ? (
         <ReportDetail report={selectedReport} write={actions.write} actions={reportActions} onBack={back} choose={release.choose} />
       ) : (

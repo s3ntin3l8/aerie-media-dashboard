@@ -14,7 +14,8 @@ import { bustMonitoring, arrFor, findRecord, NotThere, targetName, type ArrId, t
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { grabRelease, heldRelease } from "@/lib/media/releases";
 import type { GrabResult } from "@/lib/media/releaseTypes";
-import { newDownload, oldGrab, releaseName, reportedFiles, type OldGrab, type Reported } from "@/lib/issues/replaceHistory";
+import { oldGrab, reportedFiles, type OldGrab, type Reported } from "@/lib/issues/replaceHistory";
+import { newDownload, releaseName } from "@/lib/media/downloadFollow";
 import { readHistory, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import { saveLink, type BlockOutcome } from "@/lib/issues/replaceLink";
 import { sameTarget } from "@/lib/issues/releaseTarget";

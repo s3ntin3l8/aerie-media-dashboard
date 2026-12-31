@@ -10,6 +10,7 @@ import React, { useState } from "react";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
+import { LeavingRow } from "@/components/leaving/LeavingRow";
 import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanner";
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { Hero } from "@/components/views/discover/Hero";
@@ -65,6 +66,7 @@ export function Discover() {
             {library && <ComingSoon upcoming={upcoming} />}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
             {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
+            {library && <LeavingRow />}
           </div>
         </>
       )}

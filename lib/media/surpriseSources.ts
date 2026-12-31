@@ -12,6 +12,7 @@ import { jellyfinItems as items, jellyfinUsers as readJellyfinUsers, tautulliCom
 import { tmdbFromGuids } from "@/lib/integrations/clients/ui-helpers";
 import { getMembers } from "@/lib/integrations/registry";
 import { withStreamOwners } from "@/lib/data/streamOwners";
+import { LIST_PAGE, tautulliListPage, tautulliSections } from "@/lib/media/tautulliLibrary";
 import type { SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
 import type { NowPlaying } from "@/lib/types";
 
@@ -123,24 +124,14 @@ export async function tautulliSurprise(userId: string, kind: SurpriseKind): Prom
     publicId: (key) => `a-${key}`,
     history: await tautulliHistory(userId, kind),
     async pages() {
-      const sections = await cached("surprise:tautulli:sections", LIST_TTL, () =>
-        tautulli<{ section_id?: string | number; section_type?: string; count?: string | number }[]>("get_libraries"),
-      );
+      const sections = await tautulliSections(LIST_TTL);
       return sections
         .filter((s) => s.section_type === (kind === "movie" ? "movie" : "show") && s.section_id != null)
         .flatMap((s) =>
-          Array.from({ length: Math.ceil(Number(s.count ?? 0) / PAGE) }, (_, i) => () =>
-            cached(`surprise:tautulli:list:${s.section_id}:${i}`, LIST_TTL, async () => {
-              const data = await tautulli<{ data?: { rating_key?: string | number }[] }>("get_library_media_info", {
-                section_id: s.section_id!,
-                start: i * PAGE,
-                length: PAGE,
-                order_column: "added_at",
-                order_dir: "desc",
-              });
-              return (data.data ?? []).filter((r) => r.rating_key).map((r): Candidate => ({ key: String(r.rating_key) }));
-            }),
-          ),
+          Array.from({ length: Math.ceil(Number(s.count ?? 0) / LIST_PAGE) }, (_, i) => async () => {
+            const { rows } = await tautulliListPage(s.section_id!, i, LIST_TTL);
+            return rows.filter((r) => r.rating_key).map((r): Candidate => ({ key: String(r.rating_key) }));
+          }),
         );
     },
     async details(key) {

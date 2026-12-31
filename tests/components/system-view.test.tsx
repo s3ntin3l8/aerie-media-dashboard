@@ -72,6 +72,12 @@ const heading = () => screen.getByRole("heading", { level: 1 });
 const rows = () => within(screen.getByRole("table")).getAllByRole("row").slice(1);
 
 describe("System on desktop", () => {
+  it("says when a disk will be full, under that disk", () => {
+    data.value = { ...world(), diskForecasts: [{ name: "/data", text: "Full in about 3 months at the current pace" }] };
+    render(<SystemView />);
+    expect(screen.getAllByText("Full in about 3 months at the current pace")).toHaveLength(1);
+  });
+
   it("starts with what needs attention, then the running count and who is watching", () => {
     render(<SystemView />);
     expect(heading()).toHaveTextContent("Two things need you.");
@@ -287,5 +293,28 @@ describe("System on a phone", () => {
     data.value = { ...world(), metrics: null };
     const { container } = render(<SystemView />);
     expect(container.querySelector(".aerie-system-glance")).toBeNull();
+  });
+});
+
+describe("the disk forecast on a phone", () => {
+  it("uses the same words, under the fullest disk too", () => {
+    phone.value = true;
+    data.value = { ...world(), diskForecasts: [{ name: "/data", text: "Full in about 3 months at the current pace" }] };
+    render(<SystemView />);
+    // Once in the glance, once among all the figures.
+    expect(screen.getAllByText("Full in about 3 months at the current pace")).toHaveLength(2);
+  });
+});
+
+describe("the disk warning", () => {
+  it("links to Free up space with library write", () => {
+    render(<SystemView />);
+    expect(screen.getByRole("link", { name: "Free up space" })).toHaveAttribute("href", "/library/space");
+  });
+
+  it("has no such link without it", () => {
+    portal.value = admin({ role: "user", levels: { ...NO_LEVELS, system: "write", library: "read" } });
+    render(<SystemView />);
+    expect(screen.queryByRole("link", { name: "Free up space" })).not.toBeInTheDocument();
   });
 });

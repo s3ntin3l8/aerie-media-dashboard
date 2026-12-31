@@ -39,7 +39,7 @@ export function Asker({ request: r }: { request: WaitingRequest }) {
   );
 }
 
-export function WaitingRow({ request: r, onOpen, ...actions }: WaitingActions & { request: WaitingRequest; onOpen?: (r: WaitingRequest) => void }) {
+export function WaitingRow({ request: r, onOpen, space, ...actions }: WaitingActions & { request: WaitingRequest; onOpen?: (r: WaitingRequest) => void; space?: string | null }) {
   return (
     <li className="myreq-row inbox-row" data-request={r.id}>
       <Cover art={r.art} kind={r.kind} />
@@ -70,6 +70,8 @@ export function WaitingRow({ request: r, onOpen, ...actions }: WaitingActions & 
                   .join(" ")}
               </p>
             )}
+        {/* On a phone it is on the request’s own page. */}
+        {!onOpen && space && <p>{space}</p>}
       </div>
       <WaitingButtons request={r} {...actions} />
     </li>

@@ -152,6 +152,49 @@
       ]
     },
     {
+      "name": "optimize",
+      "path": "/library/space",
+      "tags": ["check", "audit"],
+      "settle": "text=The Cartographer's Daughter"
+    },
+    {
+      "name": "optimize-choice",
+      "path": "/library/space",
+      "tags": ["check", "audit"],
+      "settle": "text=Your choice counts",
+      "steps": [
+        { "click": "role=button[name=\"Find smaller ones: The Far Quay\"]" },
+        { "waitFor": "text=LOWTIDE" },
+        { "click": "text=The.Far.Quay.2023.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-LOWTIDE" }
+      ]
+    },
+    {
+      "name": "leaving-soon",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "text=Winter Signal" }, { "hover": "text=Winter Signal" }]
+    },
+    {
+      "name": "unwatched",
+      "path": "/library/space?tab=unwatched",
+      "tags": ["check", "audit"],
+      "settle": "text=Here since"
+    },
+    {
+      "name": "space-people",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Each title counts"
+    },
+    {
+      "name": "space-person",
+      "path": "/library/space?tab=people",
+      "tags": ["check", "audit"],
+      "settle": "text=Second Harvest",
+      "steps": [{ "click": "role=button[name=/Milo Brandt/]" }]
+    },
+    {
       "name": "title-movie",
       "path": "/library/movie/9104",
       "tags": ["check", "audit"],
@@ -209,7 +252,7 @@
       "path": "/requests",
       "tags": ["check", "audit"],
       "settle": "text=Little Orbit",
-      "steps": [{ "waitFor": "text=Only Italian sound" }]
+      "steps": [{ "waitFor": "text=Only Italian sound" }, { "wait": 1500 }, { "hover": "role=button[name=\"Decline Little Orbit\"]" }]
     },
     {
       "name": "system",

@@ -605,6 +605,12 @@ export interface StorageMount {
   totalBytes: number;
 }
 
+/** "Full in about 3 months at the current pace" for one disk, by the name System shows. */
+export interface DiskForecastLine {
+  name: string;
+  text: string;
+}
+
 /** A minimal Overseerr issue (we mainly surface the open count). */
 export interface IssueItem {
   id: number;

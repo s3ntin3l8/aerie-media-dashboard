@@ -63,6 +63,7 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     queue: [{ id: "q1", title: "Movie", svc: "nzbget", pct: 50, eta: "1h", speed: "5 MB/s" }],
     plays24h: [1, 2, 3],
     bandwidth: null,
+    diskForecasts: [],
     storage: [{ mount: "/mnt/data", free: 100, total: 500 }],
     issues: null,
     arrHealth: [{ source: "sonarr", type: "warning", message: "test" }],

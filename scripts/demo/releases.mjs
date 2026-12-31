@@ -3,6 +3,7 @@
  * fields the real services send, so that the app has something it must not pass on.
  */
 import { titleById } from "./catalog.mjs";
+import { OPTIMIZE_RELEASES } from "./optimize.mjs";
 
 const GiB = 1024 ** 3;
 
@@ -28,15 +29,15 @@ const SUFFIX = {
 
 const pad = (n) => String(n).padStart(2, "0");
 
-function releases(name) {
-  return ROWS.map(([quality, gib, indexer, protocol, ageHours, seeders, formats, score, rejections], i) => {
+function releases(name, rows = ROWS) {
+  return rows.map(([quality, gib, indexer, protocol, ageHours, seeders, formats, score, rejections, suffix = SUFFIX[quality], languages = ["English"]], i) => {
     const hash = `${i}`.repeat(40);
     const page = `https://indexer.invalid/${i}?apikey=demo-indexer-key`;
     return {
       guid: `${page}&guid=${encodeURIComponent(name)}-${i}`,
       indexerId: i + 1,
       indexer,
-      title: `${name}.${SUFFIX[quality]}`,
+      title: `${name}.${suffix}`,
       protocol,
       ageMinutes: ageHours * 60,
       size: Math.round(gib * GiB),
@@ -44,7 +45,7 @@ function releases(name) {
       quality: { quality: { name: quality } },
       customFormats: formats.map((f) => ({ name: f })),
       customFormatScore: score,
-      languages: [{ name: "English" }],
+      languages: languages.map((name) => ({ name })),
       rejected: rejections.length > 0,
       rejections,
       infoHash: protocol === "torrent" ? hash : undefined,
@@ -86,7 +87,7 @@ export function createReleases(onGrab = () => {}) {
         return { status: 404, body: { message: "Couldn't find requested release in cache, try searching again" } };
       }
       const name = nameOf(q);
-      const list = name ? releases(name) : [];
+      const list = name ? releases(name, OPTIMIZE_RELEASES[q.get("movieId")]) : [];
       for (const r of list) offered.set(`${svc}:${r.guid}`, { title: r.title, searched: q });
       return { status: 200, body: list };
     },

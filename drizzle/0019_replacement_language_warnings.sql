@@ -1,0 +1,1 @@
+ALTER TABLE `replacements` ADD `language_warnings` text;

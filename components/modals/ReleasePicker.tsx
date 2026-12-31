@@ -12,7 +12,7 @@ import { ReleaseCards, ReleaseTable } from "@/components/modals/release/ReleaseL
 import { useReleaseSearch } from "@/components/modals/release/useReleaseSearch";
 import { fmtBytes } from "@/lib/format";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
-import { fileSound, inGroup, matches, qualityText, scoreText, sortReleases, type CurrentFile, type Shown, type Sort, type SortKey } from "@/lib/media/releaseText";
+import { fileSound, inGroup, matches, qualityText, scoreText, sortReleases, spokenText, type CurrentFile, type Shown, type Sort, type SortKey } from "@/lib/media/releaseText";
 import { MAX_RELEASES, type GrabInput, type GrabResult, type Release } from "@/lib/media/releaseTypes";
 import "@/styles/releases.css";
 
@@ -37,8 +37,10 @@ const CHIPS: { value: Shown; label: string }[] = [
 function currentText(c: CurrentFile): string {
   return [
     qualityText(c.quality),
+    c.picture,
     c.sizeBytes ? fmtBytes(c.sizeBytes) : undefined,
     fileSound(c.sound),
+    spokenText(c.languages ?? []),
     c.score === undefined ? undefined : `score ${scoreText(c.score)}`,
   ]
     .filter(Boolean)

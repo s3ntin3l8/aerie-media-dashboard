@@ -11,6 +11,7 @@ import { serviceClient } from "@/lib/integrations/serviceClient";
 import { bustCache, cached } from "@/lib/integrations/clients/cache";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { getDownloads } from "@/lib/media/downloads";
+import { languagesOf } from "@/lib/media/fileFacts";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type {
   LibraryState,
@@ -188,18 +189,6 @@ function factsOf(kind: TitleKind, r: ArrRecord): Facts {
   };
 }
 
-const languageNames = new Intl.DisplayNames(["en"], { type: "language", fallback: "code" });
-
-/** "eng/ger" → ["English", "German"]; anything that isn't a code stays as it is. */
-function languages(list: string | undefined): string[] {
-  const names = (list ?? "")
-    .split("/")
-    .map((s) => s.trim())
-    .filter((s) => s && s !== "und")
-    .map((s) => (/^[a-z]{2,3}$/.test(s) ? (languageNames.of(s) ?? s) : s));
-  return [...new Set(names)];
-}
-
 function dynamicRange(info: MediaInfo): string {
   const type = info.videoDynamicRangeType ?? "";
   if (/\bDV\b|dolby/i.test(type)) return "Dolby Vision";
@@ -219,8 +208,8 @@ export function fileOf(file: ArrFile): TitleFile {
     resolution: height ? `${height}p` : undefined,
     dynamicRange: info ? dynamicRange(info) : undefined,
     sound: sound || undefined,
-    audioLanguages: languages(info?.audioLanguages),
-    subtitles: languages(info?.subtitles),
+    audioLanguages: languagesOf(info?.audioLanguages),
+    subtitles: languagesOf(info?.subtitles),
   };
 }
 
