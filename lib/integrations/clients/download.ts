@@ -3,7 +3,7 @@
 // NZBGet (JSON-RPC) and qBittorrent (WebUI v2 cookie-session).
 // ============================================================
 import "server-only";
-import { createHash } from "node:crypto";
+import { randomBytes, scryptSync } from "node:crypto";
 import { IntegrationError } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { createAuthCache } from "../tokenCache";
@@ -167,13 +167,20 @@ const qbitSidCache = createAuthCache<{ cookie: string; at: number }>({
 const QBIT_REFUSED_MS = 30 * 60_000;
 
 // One per process: Next loads this module once for server actions and once more for route handlers.
-// The keys are hashes, so neither map holds a password.
+// The keys are derived, so neither map holds a password.
 const shared = globalThis as typeof globalThis & {
+  __aerieQbitSalt?: Buffer;
   __aerieQbitLogins?: Map<string, Promise<string>>;
   __aerieQbitRefusals?: Map<string, { until: number; error: IntegrationError }>;
 };
 const qbitLogins = (shared.__aerieQbitLogins ??= new Map());
 const qbitRefusals = (shared.__aerieQbitRefusals ??= new Map());
+// Shared like the maps, so both module instances derive the same key.
+const qbitSalt = (shared.__aerieQbitSalt ??= randomBytes(16));
+
+/** One address and account. scrypt because the password is part of it; a low cost, as every request derives it. */
+const qbitKey = (baseUrl: string, username: string, password: string): string =>
+  scryptSync(JSON.stringify([baseUrl, username, password]), qbitSalt, 32, { N: 1024 }).toString("hex");
 
 /** A wrong password (`401`, or `200` without a cookie) or a banned address (`403`). */
 const isRefusal = (e: unknown): e is IntegrationError =>
@@ -235,7 +242,7 @@ function qbitLogin(key: string, signIn: () => Promise<string>): Promise<string> 
  */
 async function qbitAuth(svc: ServiceClient, force = false, timeoutMs?: number): Promise<string> {
   const { username, password } = splitQbitCreds(svc.apiKey ?? "");
-  const key = createHash("sha256").update(JSON.stringify([svc.baseUrl, username, password])).digest("hex");
+  const key = qbitKey(svc.baseUrl, username, password);
   const { cookie } = await qbitSidCache.get(
     key,
     async () => ({ cookie: await qbitLogin(key, () => qbitSignIn(svc, username, password, timeoutMs)), at: Date.now() }),
