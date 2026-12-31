@@ -78,7 +78,7 @@ export function useApprovals(): Approvals {
   };
 }
 
-export const NO_ACCOUNT = "No Overseerr account";
+const NO_ACCOUNT = "No Overseerr account";
 
 /** What to show instead of the two choices, or `null` when the person has them. */
 export function approvalNote(approvals: Approvals, userId: string): React.ReactNode {

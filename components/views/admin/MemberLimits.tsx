@@ -3,7 +3,7 @@
 // AERIE — Admin · People: how much may a person ask for?
 // The limit as text, its fields, and saving them in Overseerr.
 // ============================================================
-import React, { useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { setUserOverseerrQuota } from "@/app/(portal)/admin/actions";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { Toggle } from "@/components/modals/ModalShell";
@@ -51,7 +51,7 @@ export function useLimits(): Limits {
   // Per person: what Overseerr took last, what was read when the change began, and the writes in order.
   const book = useRef(new Map<string, { saved?: OverseerrQuotaSettings; read: string; latest: number; queue: Promise<void> }>());
 
-  const drop = (id: string) => setChanged(({ [id]: _, ...rest }) => rest);
+  const drop = useCallback((id: string) => setChanged(({ [id]: _, ...rest }) => rest), []);
 
   // Once a newer read arrives it is the truth again.
   useEffect(() => {
@@ -62,7 +62,7 @@ export function useLimits(): Limits {
         drop(u.id);
       }
     }
-  }, [users]);
+  }, [users, drop]);
 
   const save = (u: User, next: OverseerrQuotaSettings) => {
     let entry = book.current.get(u.id);

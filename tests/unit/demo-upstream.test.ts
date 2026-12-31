@@ -33,7 +33,7 @@ import {
   overseerrSetPermissions,
   overseerrIssues,
   overseerrVersion,
-  overseerrUserQuota,
+  overseerrUserQuota, overseerrUpdateUserQuota,
   overseerrTrending,
   overseerrPopularMovies,
   overseerrPopularTv,
@@ -204,6 +204,12 @@ describe("overseerr", () => {
     expect(await overseerrPermissions(3)).toBe(32 + 512);
     await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
     expect(await overseerrPermissions(FRIEND.id)).toBe(32);
+  });
+
+  it("keeps a saved limit, where 0 is none", async () => {
+    await overseerrUpdateUserQuota(4, { movieQuotaLimit: 2, movieQuotaDays: 30, tvQuotaLimit: null, tvQuotaDays: 7 });
+    const quota = await overseerrUserQuota(4);
+    expect([quota.movie.limit, quota.movie.days, quota.tv.limit]).toEqual([2, 30, null]);
   });
 
   it("resolves every request to a catalogue title once enrichment lands", async () => {

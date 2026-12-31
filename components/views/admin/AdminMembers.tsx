@@ -116,12 +116,14 @@ function MemberList({ users, approvals, limits, openId, open }: ListProps) {
       {users.map((u) => (
         <li key={u.id}>
           <button type="button" aria-haspopup="dialog" onClick={() => open(u.id)}>
-            {face(u, 40)}
+            <span aria-hidden="true">{face(u, 40)}</span>
             <span className="member-list-text">
               <strong>{u.name}</strong>
               <span className="perm-muted">{approvalSummary(approvals, u.id)}</span>
             </span>
-            <Icon name="chevron_right" size={20} />
+            <span aria-hidden="true">
+              <Icon name="chevron_right" size={20} />
+            </span>
           </button>
           {openId !== u.id && (
             <>

@@ -221,6 +221,11 @@ describe("People — changing a limit", () => {
 });
 
 describe("People — phone", () => {
+  it("names each row by the person and the summary alone", async () => {
+    render(<AdminMembers isMobile />);
+    expect(await screen.findByRole("button", { name: /^Ada\s*Movies automatic, series need an OK$/ })).toBeInTheDocument();
+  });
+
   it("lists everyone with a short summary", async () => {
     render(<AdminMembers isMobile />);
     await screen.findByText("Movies automatic, series need an OK");
