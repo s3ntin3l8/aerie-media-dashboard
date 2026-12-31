@@ -1,7 +1,8 @@
 "use client";
 // The tabs under a service's header: arrow keys, Home and End move between them,
 // and the open one is in the address.
-import React, { useRef } from "react";
+import React from "react";
+import { useTabList } from "@/components/hooks/useTabList";
 
 export type ServiceTab = "maintenance" | "settings";
 
@@ -13,28 +14,10 @@ const TABS: { id: ServiceTab; label: string }[] = [
 export const SERVICE_PANEL_ID = "service-panel";
 export const serviceTabId = (id: ServiceTab) => `service-tab-${id}`;
 
-function show(id: ServiceTab) {
-  const query = new URLSearchParams(window.location.search);
-  query.set("tab", id);
-  // Next only tells useSearchParams about a state without its own marks. The unsaved
-  // guard's mark has to stay, or Back would no longer be caught.
-  const state = window.history.state?.aerieUnsaved ? { aerieUnsaved: true } : null;
-  window.history.replaceState(state, "", `${window.location.pathname}?${query}`);
-}
-
 export function ServiceTabList({ open, unsaved }: { open: ServiceTab; unsaved: boolean }) {
-  const list = useRef<HTMLDivElement>(null);
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const at = TABS.findIndex((t) => t.id === open);
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: TABS.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    const next = (to + TABS.length) % TABS.length;
-    list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-    show(TABS[next].id);
-  };
+  const { ref, onKeyDown, show } = useTabList(TABS.map((t) => t.id), open);
   return (
-    <div ref={list} role="tablist" aria-label="Parts of this page" className="svc-tabs" onKeyDown={onKeyDown}>
+    <div ref={ref} role="tablist" aria-label="Parts of this page" className="svc-tabs" onKeyDown={onKeyDown}>
       {TABS.map((t) => (
         <button
           key={t.id}

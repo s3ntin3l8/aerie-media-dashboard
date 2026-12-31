@@ -5,67 +5,25 @@
 // phones), Notifications, Series you follow, Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
-import React, { useCallback, useEffect, useId, useRef, useState } from "react";
+import React, { useId } from "react";
 import Link from "next/link";
 import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
+import { useMenu } from "@/components/hooks/useMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
 import { canOpen, DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
-  const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut, setModalOpen } = usePortal();
+  const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut } = usePortal();
   const { users } = useData();
   const avatar = users.find((u) => u.id === user.id)?.avatar;
-  const [open, setOpen] = useState(false);
-  const wrapRef = useRef<HTMLDivElement>(null);
-  const triggerRef = useRef<HTMLButtonElement>(null);
+  const { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
   const preload = usePreloadApps();
   const preloadId = useId();
 
-  const close = useCallback(() => setOpen(false), []);
-
-  useEffect(() => {
-    if (!open) return;
-    setModalOpen(true);
-    wrapRef.current?.querySelector<HTMLElement>('[role^="menuitem"]')?.focus();
-    const onDown = (e: MouseEvent) => {
-      if (wrapRef.current && !wrapRef.current.contains(e.target as Node)) close();
-    };
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") {
-        e.stopPropagation();
-        close();
-        triggerRef.current?.focus();
-      }
-    };
-    document.addEventListener("mousedown", onDown);
-    document.addEventListener("keydown", onKey);
-    return () => {
-      setModalOpen(false);
-      document.removeEventListener("mousedown", onDown);
-      document.removeEventListener("keydown", onKey);
-    };
-  }, [open, close, setModalOpen]);
-
-  // Arrow keys walk the items, as a menu promises.
-  const onMenuKey = (e: React.KeyboardEvent) => {
-    if (e.key !== "ArrowDown" && e.key !== "ArrowUp") return;
-    e.preventDefault();
-    const items = [...(wrapRef.current?.querySelectorAll<HTMLElement>('[role^="menuitem"]') ?? [])];
-    const at = items.indexOf(document.activeElement as HTMLElement);
-    items[(at + (e.key === "ArrowDown" ? 1 : -1) + items.length) % items.length]?.focus();
-  };
-
   return (
-    <div
-      ref={wrapRef}
-      className="aerie-account"
-      // Tabbing out of the menu closes it, so shortcuts don't stay off behind it.
-      onBlur={(e) => {
-        if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close();
-      }}
-    >
+    <div ref={wrapRef} className="aerie-account" onBlur={onBlur}>
       <button
         ref={triggerRef}
         type="button"
@@ -73,7 +31,7 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`Account: ${user.name}${user.email ? ` (${user.email})` : ""}`}
-        onClick={() => setOpen((v) => !v)}
+        onClick={toggle}
       >
         <Avatar name={user.name} src={avatar} size={32} you />
       </button>

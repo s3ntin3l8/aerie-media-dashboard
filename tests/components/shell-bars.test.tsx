@@ -296,6 +296,11 @@ describe("AccountMenu", () => {
     expect(items()[1]).toHaveFocus();
     fireEvent.keyDown(menu, { key: "ArrowDown" });
     expect(items()[0]).toHaveFocus();
+    // Other keys and a press inside the menu leave it as it is.
+    fireEvent.keyDown(menu, { key: "a" });
+    fireEvent.keyDown(document, { key: "a" });
+    fireEvent.mouseDown(items()[0]);
+    expect(items()[0]).toHaveFocus();
     fireEvent.keyDown(document, { key: "Escape" });
     expect(screen.queryByRole("menu")).toBeNull();
     expect(screen.getByRole("button", { name: /account/i })).toHaveFocus();
