@@ -188,6 +188,15 @@ describe("Admin — a service that refuses its key", () => {
     expect(document.body.textContent).toContain("1 of 3 services answer. Bazarr isn’t responding");
   });
 
+  it("keeps the card and heading for one that doesn't respond either, and counts it once", () => {
+    seed([mkSvc("Sonarr", { keyRefused: true, beats: [0, 0], status: "down" }), mkSvc("Radarr")]);
+    render(<ServicesView />);
+    expect(screen.getByRole("heading", { level: 1, name: "One service needs a new key." })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sonarr refuses its key" })).toBeTruthy();
+    expect(cells("Sonarr")[1]).toBe("Not responding");
+    expect(document.body.textContent).toContain("1 of 2 services answer. Sonarr isn’t responding");
+  });
+
   it("has a heading and a card each for two, on a phone too", () => {
     mobile.value = true;
     seed([sonarr, mkSvc("Radarr", { keyRefused: true })]);

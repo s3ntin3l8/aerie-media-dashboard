@@ -44,7 +44,8 @@ export interface ServiceHeading {
 export function serviceHeading(services: Service[]): ServiceHeading {
   const ordered = orderServices(services);
   const down = ordered.filter((s) => connectionOf(s)?.kind === "down");
-  const refused = ordered.filter((s) => connectionOf(s)?.kind === "key");
+  // Also one that doesn't respond: its row says that, but it still needs a new key.
+  const refused = ordered.filter((s) => s.active && s.keyRefused);
   const checked = services.filter((s) => s.active && isMonitored(s)).length;
   const n = down.length;
   const keys = refused.length;
@@ -56,7 +57,7 @@ export function serviceHeading(services: Service[]): ServiceHeading {
     : n === 0 ? "Every service is connected."
     : `${numberWord(n)} ${n === 1 ? "service isn’t" : "services aren’t"} responding.`;
   // One that refuses its key doesn't count as answering.
-  const silent = n + refused.filter(isMonitored).length;
+  const silent = n + refused.filter((s) => isMonitored(s) && !down.includes(s)).length;
   return { title, answering: checked - silent, checked, down, refused };
 }
 
