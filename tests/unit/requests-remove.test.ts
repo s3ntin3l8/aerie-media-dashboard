@@ -102,16 +102,21 @@ describe("removing another person's approved request", () => {
   it.each([
     ["a movie's file", { type: "movie", media: { status: 3, tmdbId: 9110 } }],
     ["a series' episodes", { type: "tv", media: { status: 3, tmdbId: 9110 } }],
-  ])("is refused when the library already has %s, also for who asked", async (_name, now) => {
+  ])("is refused when the library already has %s, except for those who could remove it before", async (_name, now) => {
     arr.movies = new Map([[9110, { hasFile: true }]]);
     arr.series = [{ id: 1, tmdbId: 9110, seasons: [{ season: 1, have: 2, total: 8 }] }];
     request = { status: 2, ...now };
-    for (const [levels, email] of [[APPROVER, "m@x"], [{ requests: "write", library: "write" }, "other@x"]] as const) {
-      as(levels);
-      viewer.user.email = email;
-      expect(await deleteRequest("os-14")).toEqual({ ok: false, message: "Some of this is already here, so the request can't be removed." });
-    }
+    as(APPROVER);
+    expect(await deleteRequest("os-14")).toEqual({ ok: false, message: "Some of this is already here, so the request can't be removed." });
     expect(deletes()).toHaveLength(0);
+
+    // Their own request, and an admin.
+    as({ requests: "write", library: "write" });
+    viewer.user.email = "other@x";
+    expect(await deleteRequest("os-14")).toEqual({ ok: true, message: "Request removed" });
+    as({ requests: "write", library: "write" }, "admin");
+    expect(await deleteRequest("os-14")).toEqual({ ok: true, message: "Request removed" });
+    expect(deletes()).toHaveLength(2);
   });
 
   it("says so when it was already removed", async () => {

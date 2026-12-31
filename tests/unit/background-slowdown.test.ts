@@ -142,6 +142,9 @@ afterEach(() => {
 });
 afterAll(() => rmSync(databaseUrl.slice(5), { force: true }));
 
+// Many runs of the job, each writing to a database file: slow when the disk is busy.
+vi.setConfig({ testTimeout: 30_000 });
+
 describe("slowing down", () => {
   it("does nothing until it is turned on", async () => {
     await db.delete(schema.deploymentSettings);

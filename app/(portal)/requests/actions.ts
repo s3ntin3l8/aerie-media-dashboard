@@ -288,7 +288,8 @@ async function partlyHere(request: OverseerrRequestDetails): Promise<boolean> {
 
 /**
  * Cancel one's own waiting request (`requests` write), or remove an approved one that isn't here
- * yet: one's own with `library` write too, anyone's with `approvals` read and `library` write.
+ * yet: one's own with `library` write too, anyone's with `approvals` read and `library` write, but
+ * then only while none of it is here.
  * Removing an approved request is logged.
  */
 export async function deleteRequest(id: string): Promise<SubmitResult> {
@@ -321,7 +322,7 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
       if (approved && !manages) {
         return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
       }
-      if (approved && (request.partial || (await partlyHere(request)))) {
+      if (approved && !theirs && (request.partial || (await partlyHere(request)))) {
         return { ok: false, message: "Some of this is already here, so the request can't be removed." };
       }
       const remove = () => overseerrDeleteRequest(numeric);
