@@ -51,6 +51,7 @@ const ITEMS = [
 let body: MyRequests;
 let fail = false;
 let reports: unknown;
+let earlier: unknown;
 const fetchMock = vi.fn(async () => {
   if (fail) throw new Error("offline");
   return new Response(JSON.stringify(body));
@@ -66,7 +67,12 @@ beforeEach(() => {
   actions.deleteRequest.mockResolvedValue({ ok: true, message: "Request cancelled" });
   sent.result = { ok: true, message: "Request updated" };
   reports = { reports: [], ok: true, linked: true };
-  vi.stubGlobal("fetch", (url: string) => (url === "/api/issues/mine" ? Promise.resolve(new Response(JSON.stringify(reports))) : fetchMock()));
+  earlier = { items: [], ok: true, linked: true };
+  vi.stubGlobal("fetch", (url: string) => {
+    if (url === "/api/issues/mine") return Promise.resolve(new Response(JSON.stringify(reports)));
+    if (url.startsWith("/api/requests/earlier")) return Promise.resolve(new Response(JSON.stringify(earlier)));
+    return fetchMock();
+  });
 });
 afterEach(() => vi.unstubAllGlobals());
 
@@ -225,28 +231,49 @@ describe("RequestsScreen", () => {
 
   it("opens on the inbox for people with `approvals`", () => {
     viewer.levels = approvals;
-    render(<RequestsScreen yours={false} />);
+    render(<RequestsScreen view="waiting" />);
     expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
   it("shows their own list, with the switch, at ?view=yours", async () => {
     viewer.levels = approvals;
-    render(<RequestsScreen yours />);
+    render(<RequestsScreen view="yours" />);
     expect(await screen.findByRole("link", { name: "Waiting" })).toHaveAttribute("href", "/requests");
     expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("aria-current", "page");
   });
 
   it("keeps someone without `requests` read on the inbox, even at ?view=yours", () => {
     viewer.levels = { ...NO_LEVELS, approvals: "write" };
-    render(<RequestsScreen yours />);
+    render(<RequestsScreen view="yours" />);
     expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
   it("shows only their own list without `approvals`, whatever the address says", async () => {
-    render(<RequestsScreen yours={false} />);
+    render(<RequestsScreen view="waiting" />);
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
     expect(screen.queryByTestId("inbox")).toBeNull();
     expect(screen.queryByRole("link", { name: "Waiting" })).toBeNull();
+  });
+});
+
+describe("Earlier on one's own page", () => {
+  const past = { id: "os-9", title: "Long Ago", kind: "movie", year: 2024, state: "declined", reason: "Too big", askedAt: "2026-01-05T10:00:00Z" };
+
+  it("ends the page with what the list leaves out, and how it ended", async () => {
+    body = { items: [], ok: true, linked: true };
+    earlier = { items: [past], ok: true, linked: true };
+    render(<MyRequestsView />);
+    const section = await screen.findByRole("region", { name: "Earlier" });
+    expect(section).toHaveTextContent("Declined");
+    expect(section).toHaveTextContent("“Too big”");
+    expect(section).toHaveTextContent("You asked on 5 January 2026.");
+    expect(screen.getByRole("heading", { level: 1, name: "Nothing new is ready yet." })).toBeInTheDocument();
+    expect(screen.queryByText(/What you ask for shows up here/)).toBeNull();
+  });
+
+  it("has no heading when nothing is settled yet", async () => {
+    await open();
+    expect(screen.queryByRole("region", { name: "Earlier" })).toBeNull();
   });
 });
 

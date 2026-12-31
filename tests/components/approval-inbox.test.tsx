@@ -100,9 +100,10 @@ describe("InboxView", () => {
     expect(screen.getByRole("link", { name: "Waiting" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("has no switch without `requests` read, but still decides", async () => {
+  it("offers no list of one's own without `requests` read, but Earlier, and still decides", async () => {
     await open();
-    expect(screen.queryByRole("navigation", { name: "Which requests" })).toBeNull();
+    expect(screen.queryByRole("link", { name: "Yours" })).toBeNull();
+    expect(screen.getByRole("link", { name: "Earlier" })).toHaveAttribute("href", "/requests?view=earlier");
     expect(screen.getByRole("button", { name: "Approve Tin Moon" })).toBeInTheDocument();
   });
 

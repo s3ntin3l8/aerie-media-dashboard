@@ -32,6 +32,7 @@ import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 import { leavingRequests } from "./leaving.mjs";
+import { LONG_AGO } from "./history.mjs";
 import { spaceRequests, spaceSizes, spaceTautulli } from "./space.mjs";
 import { unwatchedMovies, unwatchedTautulli, unwatchedUsers } from "./unwatched.mjs";
 
@@ -338,6 +339,15 @@ function overseerrResult(t) {
 function overseerr(parts, q, ctx, asUser, requesting, quotas) {
   const path = parts.join("/");
   if (path === "request") {
+    // The earlier requests are read page by page, without a filter, of one person when asked.
+    if (q.has("skip") && !q.has("filter")) {
+      const all = [
+        ...requesting.made.map((r) => ({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 })),
+        ...[...REQUESTS, ...leavingRequests(), ...LONG_AGO].map(requesting.current),
+      ].filter((r) => !q.has("requestedBy") || r.userId === Number(q.get("requestedBy")));
+      const results = all.sort((a, b) => a.ageHours - b.ageHours).slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take")));
+      return { pageInfo: { results: all.length }, results: results.map((r) => overseerrRequest(r, ctx.now)) };
+    }
     // Only space per person reads every page.
     if (q.get("filter") === "all" && q.has("skip")) {
       const results = [...REQUESTS, ...spaceRequests(), ...leavingRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));

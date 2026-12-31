@@ -140,7 +140,17 @@ const OVERSEERR_STATUS: Record<number, MediaRequest["status"]> = { 1: "pending",
  * A request waiting for a decision, or declined, stays that whatever the title does: another
  * season or another person's request can have put it in the library meanwhile.
  */
-function requestStatus(r: OverseerrRequest): MediaRequest["status"] {
+/** Its title was in the library and no longer is (7 is Seerr's "deleted"; 5 a completed request). */
+export function isGone(r: { status: number; media?: { status?: number; mediaAddedAt?: string } | null }): boolean {
+  if (r.status === 1 || r.status === 3) return false;
+  const media = r.media?.status ?? 1;
+  return media === 7 || (media === 1 && (r.status === 5 || Boolean(r.media?.mediaAddedAt)));
+}
+
+/** The newest requests the list holds. */
+export const REQUEST_WINDOW = 250;
+
+export function requestStatus(r: Pick<OverseerrRequest, "status" | "media">): MediaRequest["status"] {
   if (r.status === 1) return "pending";
   if (r.status === 3) return "declined";
   if (r.media?.status === 5) return "available";
@@ -322,7 +332,7 @@ export async function overseerrRequests(): Promise<MediaRequest[]> {
 async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   const [data, profileMaps, movieIndexes] = await Promise.all([
-    afetchJson<{ results: OverseerrRequest[] }>(`${baseUrl}/api/v1/request?take=250&sort=added`, {
+    afetchJson<{ results: OverseerrRequest[] }>(`${baseUrl}/api/v1/request?take=${REQUEST_WINDOW}&sort=added`, {
       service: "overseerr",
       headers: { "X-Api-Key": apiKey },
       timeoutMs: 10000,
@@ -378,6 +388,7 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
       arrId: r.media?.externalServiceId,
       modified: r.updatedAt ?? r.createdAt,
       ...(r.media?.mediaAddedAt ? { addedAt: r.media.mediaAddedAt } : {}),
+      ...(isGone(r) ? { gone: true } : {}),
       fileInfo: r.type === "movie" && r.media?.tmdbId ? fileIndex.get(r.media.tmdbId) : undefined,
     };
   });

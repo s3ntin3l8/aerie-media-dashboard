@@ -16,7 +16,9 @@ import { changeTarget, RequestDialog, type RequestTarget } from "@/components/re
 import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
+import { EarlierList } from "@/components/views/requests/EarlierList";
 import { RequestRow } from "@/components/views/requests/RequestRow";
+import { useEarlier } from "@/components/views/requests/useEarlier";
 import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { deleteRequest } from "@/app/(portal)/requests/actions";
 import { atLeast } from "@/lib/auth/sections";
@@ -27,13 +29,13 @@ import { periodText } from "@/lib/requests/dialog";
 const GROUPS: [RequestGroup, string][] = [["ready", "Ready"], ["way", "On their way"], ["off", "Needs another look"]];
 const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
 
-export function headline(data: MyRequests | null): string {
+export function headline(data: MyRequests | null, past = 0): string {
   if (!data) return "Your requests";
   if (!data.ok && data.items.length === 0) return "Your requests can’t be read right now.";
   const ready = data.items.filter((r) => r.state === "ready").length;
   if (ready === 1) return "One is ready for you.";
   if (ready > 1) return `${NUMBERS[ready - 1] ?? ready} are ready for you.`;
-  return data.items.length ? "Nothing new is ready yet." : "Nothing asked for yet.";
+  return data.items.length || past ? "Nothing new is ready yet." : "Nothing asked for yet.";
 }
 
 export function allowanceText(left: MyRequests["left"]): string | null {
@@ -56,6 +58,8 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const refresh = useRefresh();
   const { data, reload } = useMyRequests(atLeast(levels, "requests", "read"));
   const write = atLeast(levels, "requests", "write");
+  const earlier = useEarlier(atLeast(levels, "requests", "read"), { everyone: false });
+  const past = earlier.data?.items.length ?? 0;
   const reports = useMyReports(atLeast(levels, "requests", "read"));
   const [reporting, setReporting] = useState<MyRequest | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
@@ -92,7 +96,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
     <div className="myreq custom-scrollbar">
       <div className="myreq-page">
         <header className="myreq-head">
-          <h1>{headline(data && { ...data, items })}</h1>
+          <h1>{headline(data && { ...data, items }, past)}</h1>
           {allowance && <p>{allowance}</p>}
           {switcher}
           {write && (
@@ -102,7 +106,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           )}
         </header>
         {data && !data.linked && <p className="myreq-note">{UNLINKED_ACCOUNT}</p>}
-        {data && data.ok && data.linked && items.length === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
+        {data && data.ok && data.linked && items.length === 0 && past === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
         {GROUPS.map(([group, title]) => {
           const rows = items.filter((r) => requestGroup(r.state) === group);
           if (rows.length === 0) return null;
@@ -128,6 +132,13 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
         })}
         <YourReports data={reports.data} />
         <LeavingRequests data={leaving.data} onKept={leaving.reload} />
+        {/* Nothing settled yet: no heading for it. */}
+        {earlier.data && (past > 0 || earlier.data.next !== undefined || !earlier.data.ok) && (
+          <section className="myreq-group earlier-group" aria-labelledby="myreq-earlier">
+            <h2 id="myreq-earlier">Earlier</h2>
+            <EarlierList earlier={earlier} />
+          </section>
+        )}
       </div>
       {dialog && (
         <RequestDialog
