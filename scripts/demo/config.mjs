@@ -11,7 +11,7 @@
 
 /** @type {DemoService[]} */
 export const SERVICES = [
-  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", central: true, centralLabel: "Stream" },
+  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", apiKey: "demo-plex-key", central: true, centralLabel: "Stream" }, // pragma: allowlist secret
   { id: "audiobookshelf", name: "Audiobookshelf", cat: "stream", icon: "headphones", logoSlug: "audiobookshelf", version: "2.19.4", note: "External · launch only", central: true, centralLabel: "Audiobooks" },
   { id: "overseerr", name: "Overseerr", cat: "request", icon: "playlist_add", logoSlug: "overseerr", version: "1.34.0", note: "Per-user requests", apiKey: "demo-overseerr-key", central: true, centralLabel: "Requests" }, // pragma: allowlist secret
   { id: "sonarr", name: "Sonarr", cat: "automation", icon: "tv", logoSlug: "sonarr", version: "4.0.14", note: "TV automation", apiKey: "demo-sonarr-key", embed: "kept" }, // pragma: allowlist secret

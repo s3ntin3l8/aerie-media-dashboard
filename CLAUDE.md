@@ -222,6 +222,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   `app/(portal)/admin/` calls `guardAdminPage()` itself.
   Each service has a page, `/admin/services/{id}` (and `new`): `components/views/admin/service/`, form values in
   `lib/admin/serviceForm.ts`, and the text about its connection only in `lib/admin/connection.ts`.
+  Plex's page has a second tab, Maintenance (`AdminPlex.tsx`, `?tab=`), once it has a key.
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.

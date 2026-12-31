@@ -38,6 +38,11 @@ describe("serviceHeading", () => {
     expect(two.down.map((s) => s.name)).toEqual(["Bee", "Zed"]);
   });
 
+  it("doesn't call services connected when none is checked", () => {
+    const unchecked = svc("A", { beats: [], status: "unknown" });
+    expect(serviceHeading([unchecked, down("B", { active: false })])).toMatchObject({ title: "No service is checked.", checked: 0 });
+  });
+
   it("claims nothing about an empty list", () => {
     expect(serviceHeading([]).title).toBe("No services yet.");
   });
@@ -52,14 +57,18 @@ describe("whoSees", () => {
   const off = (groupName: string) => ({ serviceId: "plex", groupName, visible: false });
 
   it("names the groups in the usual order, never the admins", () => {
-    expect(whoSees({ id: "plex", cat: "stream" }, groups, [], "admins")).toBe("Friends, helpers, Guests");
-    expect(whoSees({ id: "plex", cat: "stream" }, groups, [off("helpers")], "admins")).toBe("Friends, Guests");
+    expect(whoSees({ id: "plex", cat: "stream", active: true }, groups, [], "admins")).toBe("Friends, helpers, Guests");
+    expect(whoSees({ id: "plex", cat: "stream", active: true }, groups, [off("helpers")], "admins")).toBe("Friends, Guests");
+  });
+
+  it("names no group for a turned-off service", () => {
+    expect(whoSees({ id: "plex", cat: "stream", active: false }, groups, [], "admins")).toBe("Only admins");
   });
 
   it("follows a rule over the category's default", () => {
     const rules = [{ serviceId: "sonarr", groupName: "friends", visible: true }];
-    expect(whoSees({ id: "sonarr", cat: "automation" }, groups, rules, "admins")).toBe("Friends");
-    expect(whoSees({ id: "radarr", cat: "automation" }, groups, rules, "admins")).toBe("Only admins");
+    expect(whoSees({ id: "sonarr", cat: "automation", active: true }, groups, rules, "admins")).toBe("Friends");
+    expect(whoSees({ id: "radarr", cat: "automation", active: true }, groups, rules, "admins")).toBe("Only admins");
   });
 });
 

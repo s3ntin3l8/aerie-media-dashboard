@@ -3,8 +3,7 @@
 .aerie-admin-scroll { flex: 1; overflow-y: auto; }
 .aerie-admin-body { display: flex; flex-direction: column; gap: 24px; width: 100%; }
 
-/* Wraps while Plex is still in it; the four that stay fit 390px. */
-.aerie-admin-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.aerie-admin-parts { display: flex; gap: 4px; }
 .aerie-admin-parts a {
   display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 9999px;
   font-size: 14px; font-weight: 700; color: var(--on-surface-variant); text-decoration: none;

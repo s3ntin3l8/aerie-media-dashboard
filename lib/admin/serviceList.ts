@@ -45,6 +45,8 @@ export function serviceHeading(services: Service[]): ServiceHeading {
   const n = down.length;
   const title =
     services.length === 0 ? "No services yet."
+    // Nothing checked is not the same as nothing wrong.
+    : checked === 0 ? "No service is checked."
     : n === 0 ? "Every service is connected."
     : `${numberWord(n)} ${n === 1 ? "service isn’t" : "services aren’t"} responding.`;
   return { title, answering: checked - n, checked, down };
@@ -55,13 +57,15 @@ export function listNames(names: string[]): string {
   return names.length < 2 ? (names[0] ?? "") : `${names.slice(0, -1).join(", ")} and ${names[names.length - 1]}`;
 }
 
-/** The groups that see it. The admin group always does, so it isn't named. */
+/** The groups that see it. The admin group always does, so it isn't named. A turned-off service is
+ *  hidden from every group, whatever its rules say. */
 export function whoSees(
-  service: Pick<Service, "id" | "cat">,
+  service: Pick<Service, "id" | "cat" | "active">,
   groups: { name: string; label?: string | null }[],
   visibility: VisibilityRow[],
   adminGroup: string,
 ): string {
+  if (!service.active) return "Only admins";
   const names = groups
     .filter((g) => g.name !== adminGroup && isVisible(service, { role: "user", groups: [g.name] }, visibility))
     .sort(byUsualAccess)

@@ -1,5 +1,6 @@
 /* AERIE — Admin: one service's page */
 .svc-page { display: flex; flex-direction: column; gap: 24px; width: 100%; max-width: 1272px; }
+.svc-panel { display: flex; flex-direction: column; gap: inherit; min-width: 0; }
 .svc-back {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: -16px; align-self: flex-start;
   font-size: 14px; font-weight: 700; color: var(--on-surface-variant); text-decoration: none;

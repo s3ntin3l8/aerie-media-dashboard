@@ -311,6 +311,12 @@
       "settle": "text=Who sees it"
     },
     {
+      "name": "admin-plex",
+      "path": "/admin/services/plex",
+      "tags": ["check", "audit"],
+      "settle": "text=Deep analysis of new media"
+    },
+    {
       "name": "members",
       "path": "/admin/people",
       "tags": ["check", "audit"],
