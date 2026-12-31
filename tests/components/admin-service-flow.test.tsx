@@ -23,7 +23,8 @@ const patchData = vi.hoisted(() => vi.fn());
 const toggleFavorite = vi.hoisted(() => vi.fn());
 
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("next/navigation", () => ({ useRouter: () => router }));
+vi.mock("@/app/(portal)/admin/plex-actions", () => ({}));
+vi.mock("next/navigation", () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: vi.fn(),
   useRefresh: () => refresh,

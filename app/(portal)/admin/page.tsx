@@ -10,7 +10,7 @@ const OLD_TABS = new Map([
   ["members", "/admin/people"],
   ["visibility", "/admin/permissions"],
   ["permissions", "/admin/permissions"],
-  ["plex", "/admin/plex"],
+  ["plex", "/admin/services/plex"],
   ["operations", "/admin/activity"],
 ]);
 

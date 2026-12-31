@@ -1,0 +1,44 @@
+/* AERIE — Admin: Plex's page, its tabs and the Maintenance tab */
+.svc-tabs { display: flex; gap: 24px; margin-bottom: -4px; }
+.svc-tabs button {
+  min-height: 44px; min-width: 44px; padding: 0 0 4px; border: none; border-bottom: 3px solid transparent; background: none; cursor: pointer;
+  font: inherit; font-size: 16px; font-weight: 700; color: var(--on-surface-variant);
+}
+.svc-tabs button[aria-selected="true"] { border-bottom-color: var(--primary); color: var(--on-surface); }
+.svc-tab-note { font-size: 13px; color: var(--warning); }
+
+.plex { display: flex; flex-direction: column; gap: 36px; min-width: 0; }
+.plex h2 { margin: 0 0 12px; font-family: var(--font-headline); font-weight: 800; font-size: 26px; color: var(--on-surface); }
+.plex-sub { margin: -4px 0 14px; font-size: 14px; color: var(--on-surface-variant); }
+.plex-note { margin: 0; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }
+.plex-error { margin: 0; font-size: 14px; color: var(--error); }
+
+.plex-list { margin: 0; padding: 0; list-style: none; }
+.plex-list li { display: grid; align-items: center; gap: 12px; padding: 12px 0; border-bottom: 1px solid var(--outline-variant); }
+.plex-columns { display: grid; gap: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--outline-variant); font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
+/* A fixed last track, so the header's columns are the rows'. */
+.plex-library-columns, .plex-library { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 460px; }
+.plex-library .plex-actions { justify-content: flex-end; }
+.plex-task-columns, .plex-task { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(110px, 0.55fr); }
+.plex-task .plex-actions { justify-content: flex-end; }
+.plex-name { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.plex-name strong { font-size: 16px; color: var(--on-surface); overflow-wrap: anywhere; }
+.plex-name span { font-size: 13px; color: var(--on-surface-variant); }
+.plex-scanned, .plex-often { font-size: 14px; color: var(--on-surface); }
+.plex-often[data-off] { color: var(--on-surface-variant); }
+.plex [data-scanning] { color: var(--primary); }
+.plex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.plex-actions .btn { min-height: 44px; justify-content: center; }
+
+@media (max-width: 1100px) {
+  .plex:not([data-phone]) .plex-library-columns { display: none; }
+  .plex:not([data-phone]) .plex-library { grid-template-columns: minmax(0, 1fr) auto; }
+  .plex:not([data-phone]) .plex-library .plex-actions { grid-column: 1 / -1; justify-content: flex-start; }
+}
+
+.plex[data-phone] { gap: 24px; }
+.plex[data-phone] h2 { font-size: 22px; }
+.plex[data-phone] .plex-list li { grid-template-columns: minmax(0, 1fr) auto; }
+.plex[data-phone] .plex-library .plex-actions { flex-wrap: nowrap; }
+.plex-menu { position: relative; }
+.plex-menu-button { min-width: 44px; }

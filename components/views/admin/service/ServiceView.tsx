@@ -6,12 +6,14 @@
 // never resets a changed one.
 // ============================================================
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { deleteService, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
 import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { Toast } from "@/components/modals/Toast";
+import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminFrame } from "@/components/views/admin/AdminFrame";
+import { AdminPlex } from "@/components/views/admin/AdminPlex";
 import { announce, useAnnouncement } from "@/lib/admin/announce";
 import {
   BLANK_SERVICE, formFromService, internalAddress, newVisibility, savedService, serviceSlug, type ServiceForm,
@@ -21,6 +23,7 @@ import type { TestState } from "./ConnectionSection";
 import { saveService } from "./saveService";
 import { BackToServices, ServiceHeader } from "./ServiceHeader";
 import { ServiceSettings } from "./ServiceSettings";
+import { SERVICE_PANEL_ID, ServiceTabList, serviceTabId, type ServiceTab } from "./ServiceTabs";
 import { useUnsavedGuard } from "./useUnsavedGuard";
 import "@/styles/admin-service.css";
 
@@ -70,6 +73,13 @@ export function ServiceView({ id, prefill }: {
   const [test, setTest] = useState<TestState>({ state: "idle" });
   const [detecting, setDetecting] = useState(false);
   const guard = useUnsavedGuard(dirty && !removed);
+  // Plex has a second tab, for maintenance, once it has a key.
+  const tabbed = service?.id === "plex" && Boolean(service.hasSecret);
+  const asked = useSearchParams()?.get("tab");
+  // A key saved while on the settings must not move the person away from them.
+  const [firstTab] = useState<ServiceTab>(tabbed ? "maintenance" : "settings");
+  const tab: ServiceTab = !tabbed ? "settings" : asked === "settings" || asked === "maintenance" ? asked : firstTab;
+  const phone = useIsMobile();
   const canSave = form.name.trim() !== "" && form.host.trim() !== "" && !busy;
 
   /** Saves what is on screen and shows it at once. Returns the id, or null after saying why not. */
@@ -192,34 +202,44 @@ export function ServiceView({ id, prefill }: {
     <AdminFrame>
       <div className="svc-page">
         <ServiceHeader service={service} logo={{ icon: form.icon, cat: form.cat as Service["cat"], logoSlug: form.logoSlug || undefined }} lokiConfigured={lokiConfigured} onMessage={announce} />
-        <ServiceSettings
-          form={form}
-          set={set}
-          vis={vis}
-          setVisible={setVisible}
-          groups={groups}
-          adminGroup={adminGroup}
-          service={service}
-          savedId={savedId}
-          adding={adding}
-          lokiConfigured={lokiConfigured}
-          portainerConfigured={portainerConfigured}
-          test={test}
-          onTest={saveAndTest}
-          canDetect={savedId !== null || form.host.trim() !== ""}
-          detecting={detecting}
-          onDetect={detect}
-        />
-        <div className="svc-footer">
-          {service && (
-            <button type="button" data-changes className="svc-remove" onClick={() => setAsksRemoval(true)}>
-              Remove {service.name} from Aerie
-            </button>
+        {tabbed && <ServiceTabList open={tab} unsaved={dirty} />}
+        {/* One element for every service, so the tabs appearing doesn't remount the settings. */}
+        <div className="svc-panel" {...(tabbed ? { id: SERVICE_PANEL_ID, role: "tabpanel", "aria-labelledby": serviceTabId(tab) } : {})}>
+          {tab === "maintenance" ? (
+            <AdminPlex isMobile={phone} flash={announce} />
+          ) : (
+            <>
+              <ServiceSettings
+                form={form}
+                set={set}
+                vis={vis}
+                setVisible={setVisible}
+                groups={groups}
+                adminGroup={adminGroup}
+                service={service}
+                savedId={savedId}
+                adding={adding}
+                lokiConfigured={lokiConfigured}
+                portainerConfigured={portainerConfigured}
+                test={test}
+                onTest={saveAndTest}
+                canDetect={savedId !== null || form.host.trim() !== ""}
+                detecting={detecting}
+                onDetect={detect}
+              />
+              <div className="svc-footer">
+                {service && (
+                  <button type="button" data-changes className="svc-remove" onClick={() => setAsksRemoval(true)}>
+                    Remove {service.name} from Aerie
+                  </button>
+                )}
+                <div className="svc-footer-actions">
+                  <button type="button" className="btn btn-secondary" onClick={discard} disabled={!dirty || busy}>Discard</button>
+                  <button type="button" data-changes className="btn btn-primary" onClick={save} disabled={!canSave}>Save</button>
+                </div>
+              </div>
+            </>
           )}
-          <div className="svc-footer-actions">
-            <button type="button" className="btn btn-secondary" onClick={discard} disabled={!dirty || busy}>Discard</button>
-            <button type="button" data-changes className="btn btn-primary" onClick={save} disabled={!canSave}>Save</button>
-          </div>
         </div>
       </div>
 
