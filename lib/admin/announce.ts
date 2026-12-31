@@ -18,7 +18,14 @@ export function useAnnouncement(): string | null {
   const [message, flash] = useFlash();
   useEffect(() => {
     listeners.add(flash);
-    if (last && Date.now() - last.at < FLASH_MS) flash(last.text);
+    if (last && Date.now() - last.at < FLASH_MS) {
+      flash(last.text);
+      // Shown once. Later, so that React running this effect twice in development still shows it.
+      const shown = last;
+      setTimeout(() => {
+        if (last === shown) last = null;
+      }, 0);
+    }
     return () => {
       listeners.delete(flash);
     };

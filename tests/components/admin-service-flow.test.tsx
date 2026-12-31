@@ -37,6 +37,7 @@ vi.mock("@/components/modals/LogsModal", () => ({ LogsModal: ({ serviceName }: {
 import { useData } from "@/components/portal/DataProvider";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
 import { useAnnouncement } from "@/lib/admin/announce";
+import { navigate } from "@/lib/navGuard";
 
 const sonarr = {
   id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", host: "sonarr.test", scheme: "https",
@@ -355,7 +356,7 @@ describe("unsaved changes", () => {
     expect(field("Address").value).toBe("https://moved.test");
   });
 
-  it("stop a link until the person says to leave", () => {
+  it("stop a link until the person says to leave", async () => {
     shell();
     type("Note", "Mine");
     link();
@@ -365,7 +366,7 @@ describe("unsaved changes", () => {
 
     link();
     press("Leave");
-    expect(elsewhere).toHaveBeenCalledTimes(1);
+    await waitFor(() => expect(elsewhere).toHaveBeenCalledTimes(1));
   });
 
   it("guard the back link and go there when its link is gone", () => {
@@ -375,14 +376,14 @@ describe("unsaved changes", () => {
     expect(screen.getByRole("dialog", { name: "Leave without saving?" })).toBeInTheDocument();
   });
 
-  it("go to the link's address when the link has closed meanwhile", () => {
+  it("go to the link's address when the link has closed meanwhile", async () => {
     render(<ServiceView id="sonarr" />);
     type("Note", "Mine");
     const menuLink = document.body.appendChild(Object.assign(document.createElement("a"), { href: "/following", textContent: "Following" }));
     act(() => { menuLink.click(); });
     menuLink.remove();
     press("Leave");
-    expect(router.push).toHaveBeenCalledWith("/following");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/following"));
   });
 
   it("hold back closing the tab, until they are discarded", () => {
@@ -404,6 +405,73 @@ describe("unsaved changes", () => {
     press("Friends");
     press("Friends");
     expect(unload()).toBe(false);
+  });
+});
+
+describe("unsaved changes and moves that aren't links", () => {
+  const dialog = () => screen.queryByRole("dialog", { name: "Leave without saving?" });
+  const dirty = () => {
+    render(<ServiceView id="sonarr" />);
+    fireEvent.change(field("Address"), { target: { value: "other.lan" } });
+  };
+
+  it("are asked about before a shortcut or the palette goes anywhere", async () => {
+    const go = vi.fn();
+    dirty();
+    act(() => navigate(go));
+    expect(go).not.toHaveBeenCalled();
+    press("Stay here");
+    expect(dialog()).not.toBeInTheDocument();
+    act(() => navigate(go));
+    press("Leave");
+    await waitFor(() => expect(go).toHaveBeenCalledTimes(1));
+  });
+
+  it("let a move through when nothing was changed", () => {
+    const go = vi.fn();
+    render(<ServiceView id="sonarr" />);
+    navigate(go);
+    expect(go).toHaveBeenCalledTimes(1);
+  });
+
+  it("are asked about on Back, which stays on the page until the person leaves", async () => {
+    window.history.pushState({}, "", "/admin");
+    window.history.pushState({}, "", "/admin/services/sonarr");
+    dirty();
+    act(() => window.history.back());
+    expect(await screen.findByRole("dialog", { name: "Leave without saving?" })).toBeInTheDocument();
+    press("Stay here");
+    expect(window.history.state?.aerieUnsaved).toBe(true);
+    expect(field("Address").value).toBe("other.lan");
+
+    act(() => window.history.back());
+    await screen.findByRole("dialog", { name: "Leave without saving?" });
+    press("Leave");
+    await waitFor(() => expect(window.location.pathname).toBe("/admin"));
+  });
+
+  it("go to the list when Back has nowhere to go", async () => {
+    const back = vi.spyOn(window.history, "back");
+    window.history.pushState({}, "", "/admin/services/sonarr");
+    dirty();
+    act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+    // A pop that leaves our entry in place (the phone's apps panel closing) is not Back.
+    expect(dialog()).not.toBeInTheDocument();
+    window.history.replaceState({}, "");
+    act(() => window.dispatchEvent(new PopStateEvent("popstate")));
+    back.mockImplementation(() => window.dispatchEvent(new PopStateEvent("popstate")));
+    press("Leave");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin"), { timeout: 2000 });
+    back.mockRestore();
+  });
+
+  it("leave no extra history entry behind once saved", async () => {
+    window.history.pushState({}, "", "/admin/services/sonarr");
+    dirty();
+    expect(window.history.state?.aerieUnsaved).toBe(true);
+    press("Save");
+    await waitFor(() => expect(window.history.state?.aerieUnsaved).toBeFalsy());
+    expect(dialog()).not.toBeInTheDocument();
   });
 });
 

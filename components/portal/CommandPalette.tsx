@@ -4,6 +4,7 @@
 // ============================================================
 import React, { useEffect, useId, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
+import { navigate } from "@/lib/navGuard";
 import { Icon, Kbd, Eyebrow, catColor } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -131,7 +132,7 @@ export function CommandPalette() {
   const cur = items.length ? Math.min(active, items.length - 1) : -1;
   const optId = (key: string) => `${uid}-${key}`;
   const go = (href: string) => {
-    router.push(href);
+    navigate(() => router.push(href));
     close();
   };
 

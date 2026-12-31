@@ -112,7 +112,7 @@ export function ServiceView({ id, prefill }: {
     setBusy(false);
     if (!writtenId) return;
     const name = form.name.trim();
-    if (adding) router.push("/admin");
+    if (adding) guard.go(() => router.push("/admin"));
     refresh();
     // Auto-detect the version when none was entered and there is a key to ask with.
     if (!form.version && (form.apiKey.trim() || !adding)) {
@@ -168,7 +168,7 @@ export function ServiceView({ id, prefill }: {
     }
     patchData((snap) => ({ ...snap, services: snap.services.filter((x) => x.id !== s.id) }));
     announce(`${s.name} removed`, true);
-    router.push("/admin");
+    guard.go(() => router.push("/admin"));
     refresh();
   };
 
