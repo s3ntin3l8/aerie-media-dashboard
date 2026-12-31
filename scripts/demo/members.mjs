@@ -1,5 +1,5 @@
 /**
- * The demo's other members, so Admin → Members has people to choose for. A member normally appears by
+ * The demo's other members, so Admin → People has people to choose for. A member normally appears by
  * signing in, which the demo can't do for them, so they are written straight into the scratch database.
  * None of them can sign in (no password).
  */

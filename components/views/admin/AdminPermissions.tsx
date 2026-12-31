@@ -115,7 +115,7 @@ function Groups({ data, onAdd, onRemove }: { data: PermissionsData; onAdd: (name
   const [confirming, setConfirming] = useState<string | null>(null);
   return (
     <section aria-labelledby="perm-groups" className="perm-stack">
-      <h3 id="perm-groups">Groups</h3>
+      <h2 id="perm-groups">Groups</h2>
       <p className="perm-muted">
         A group’s name has to match the name in the OIDC groups claim exactly, including capitals. A name with spaces or commas only matches
         if your provider sends the groups as a list.
@@ -230,10 +230,6 @@ export function AdminPermissions({ isMobile }: { isMobile: boolean }) {
 
   return (
     <div className={`perm-stack perm${isMobile ? " perm--phone" : ""}`}>
-      <div>
-        <h2>Who can do what</h2>
-        <p className="perm-muted">Groups come from your sign-in provider. Someone in several groups gets the highest level. Admins can do everything.</p>
-      </div>
       {error && (
         <p role="alert" className="perm-error">
           <Icon name="error" size={16} /> {error}

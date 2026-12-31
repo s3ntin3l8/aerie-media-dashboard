@@ -1,20 +1,17 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import React from "react";
 import { levelsFor } from "../levels";
 
 // Integration smoke: render the big authenticated views with a realistic snapshot so their
 // composition (panels, tables, metric cards, modals' closed state) executes end-to-end.
 
-vi.mock("@/app/(portal)/admin/permission-actions", () => ({ getPermissions: vi.fn(), setSectionLevel: vi.fn(), addGroup: vi.fn(), removeGroup: vi.fn(), setFallbackGroup: vi.fn() }));
-vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
   ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService", "setServiceActive",
     "setServiceKeepAlive", "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
     "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem",
   ].map((n) => [n, vi.fn(async () => [])])));
-vi.mock("@/app/(portal)/admin/plex-actions", () => ({ getPlexPanelData: vi.fn(async () => ({ configured: false, hasToken: false, sections: [], tasks: [] })), scanSectionAction: vi.fn(), analyzeSectionAction: vi.fn(), emptyTrashAction: vi.fn(), cleanBundlesAction: vi.fn(), optimizeDbAction: vi.fn(), runButlerTaskAction: vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ["getQualityProfiles", "submitRequest", "reviewRequest", "deleteRequest", "editRequest",
     "getSeasonQuality", "getMediaDetail", "resolveDiscoverItem",
@@ -28,7 +25,7 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefres
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Admin } from "@/components/views/Admin";
+import { ServicesView } from "@/components/views/admin/ServicesView";
 import { Streams } from "@/components/views/Streams";
 import { Home } from "@/components/views/Home";
 
@@ -62,23 +59,14 @@ beforeEach(() => {
 
 describe("view smoke renders", () => {
   it("Admin renders without crashing and shows the managed service", () => {
-    const { container } = render(<Admin />);
+    const { container } = render(<ServicesView />);
     expect(container.textContent).toBeTruthy();
     expect(screen.getAllByText(/Sonarr/i).length).toBeGreaterThan(0);
   });
 
-  it("Admin renders each tab (services → members → visibility)", () => {
-    render(<Admin />);
-    fireEvent.click(screen.getByText("Members"));
-    expect(screen.getByText("Ada")).toBeInTheDocument(); // member row
-    fireEvent.click(screen.getByText("Visibility"));
-    // visibility matrix lists the service + a group column
-    expect(screen.getAllByText(/Sonarr/i).length).toBeGreaterThan(0);
-  });
-
-  it("Admin shows Metrics Source section in the Services tab when a metrics source is configured", () => {
+  it("Admin shows Metrics Source section on Services when a metrics source is configured", () => {
     // Metrics config is folded into the Services & Secrets tab — no separate Metrics tab.
-    render(<Admin />);
+    render(<ServicesView />);
     // No standalone Metrics tab button.
     expect(screen.queryByRole("button", { name: /^Metrics$/i })).not.toBeInTheDocument();
     // The Metrics Source panel is visible directly in the Services tab.

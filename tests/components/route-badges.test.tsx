@@ -1,10 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { TraefikRoute } from "@/lib/types";
-
-// shared.tsx pulls next/navigation in for PageHeader; RouteBadges itself doesn't route.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { RouteBadges } from "@/components/views/shared";
 

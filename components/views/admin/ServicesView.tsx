@@ -1,24 +1,21 @@
 "use client";
 // ============================================================
-// AERIE — Admin area (services · members · visibility)
+// AERIE — Admin · Services: the list, and adding and editing a service
 // ============================================================
 import React, { useRef, useState } from "react";
-import { useRouter, useSearchParams } from "next/navigation";
+import { useRouter } from "next/navigation";
 import type { Service } from "@/lib/types";
 import { useData, useRefresh, usePatchData } from "@/components/portal/DataProvider";
 import { setVisibility, upsertService, setServiceSecret, mergeServiceForwardAuth, clearServiceForwardAuth, deleteService, serviceExists, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
 import { Icon } from "@/components/primitives";
-import { PageHeader } from "@/components/views/shared";
 import { ServiceModal, type ServiceForm } from "@/components/modals/ServiceModal";
 import { Toast } from "@/components/modals/Toast";
 import { useFlash } from "@/components/hooks/useFlash";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminServices } from "@/components/views/admin/AdminServices";
-import { AdminMembers } from "@/components/views/admin/AdminMembers";
-import { AdminVisibility } from "@/components/views/admin/AdminVisibility";
-import { AdminPlex } from "@/components/views/admin/AdminPlex";
-import { AdminOperations } from "@/components/views/admin/AdminOperations";
-import { AdminPermissions } from "@/components/views/admin/AdminPermissions";
+import { AdminFrame } from "@/components/views/admin/AdminFrame";
+import { AdminHeading } from "@/components/views/admin/AdminHeading";
+import { AdminParts } from "@/components/views/admin/AdminParts";
 
 // Optimistic (non-secret) forward-auth config for the local snapshot after a save, mirroring what
 // the server stores. "remove" clears it; an unset method keeps the prior value (server keeps it too).
@@ -36,33 +33,18 @@ const slug = (name: string) =>
     .replace(/[^a-z0-9]+/g, "-")
     .replace(/^-+|-+$/g, "");
 const isIconName = (s: string) => /^[a-z_]+$/.test(s);
-const TAB_IDS = ["services", "members", "visibility", "permissions", "plex", "operations"];
 
-export function Admin() {
+export function ServicesView() {
   const router = useRouter();
-  const { groups, visibility, adminGroup, lokiConfigured = false, portainerConfigured = false, allServices } = useData();
+  const { groups, visibility, adminGroup, lokiConfigured = false, portainerConfigured = false } = useData();
   const refresh = useRefresh();
   const patchData = usePatchData();
   const isMobile = useIsMobile();
-  // `/admin?tab=<id>` opens that tab; an unknown id opens the first one. Read here, not in the
-  // page, because the phone shell renders this view itself.
-  const wanted = useSearchParams()?.get("tab");
-  const [tab, setTab] = useState(() => (wanted && TAB_IDS.includes(wanted) ? wanted : "services"));
   const [svcModal, setSvcModal] = useState<{ mode: "add" | "edit"; service?: Service; prefill?: Partial<ServiceForm> } | null>(null);
   // The id auto-saved by "Test connection" in add mode — lets a subsequent save/test of the
   // same id reconcile idempotently instead of tripping the duplicate-id guard.
   const lastAutoSavedId = useRef<string | null>(null);
   const [toast, flash] = useFlash();
-  // The Plex Maintenance tab only appears once a Plex token is stored (maintenance actions need it).
-  const plexConfigured = allServices.some((s) => s.id === "plex" && s.hasSecret);
-  const tabs: [string, string, string, string][] = [
-    ["services", "Services & Secrets", "Services", "dns"],
-    ["members", "Members", "Members", "group"],
-    ["visibility", "Visibility", "Visibility", "visibility"],
-    ["permissions", "Permissions", "Permissions", "lock"],
-    ...(plexConfigured ? ([["plex", "Plex Maintenance", "Plex", "smart_display"]] as [string, string, string, string][]) : []),
-    ["operations", "Operations", "Operations", "history"],
-  ];
   const openService = (s: Service) => router.push(`/s/${s.id}`);
 
   // Build the per-group visibility map the modal seeds from.
@@ -200,55 +182,14 @@ export function Admin() {
   };
 
   return (
-    <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
-      <PageHeader eyebrow="Lead operator" title="Admin" icon="tune" accent="var(--primary)" sub="Manage services, members and what each group can see.">
-        <button onClick={() => { lastAutoSavedId.current = null; setSvcModal({ mode: "add" }); }} className="btn btn-primary btn-sm">
+    <AdminFrame>
+      <AdminParts current="services" />
+      <AdminHeading title="Services" sub="What Aerie connects to, and the key for each.">
+        <button onClick={() => { lastAutoSavedId.current = null; setSvcModal({ mode: "add" }); }} className="btn btn-primary">
           <Icon name="add" size={15} /> Add service
         </button>
-      </PageHeader>
-      <div style={{ display: "flex", flexWrap: "wrap", gap: 4, padding: `12px ${isMobile ? 16 : 32}px 0`, borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
-        {tabs.map(([id, desktopLabel, mobileLabel, icon]) => (
-          <button
-            key={id}
-            onClick={() => {
-              setTab(id);
-              // Keeps the address in step with the view, so a reload stays on this tab.
-              window.history.replaceState(null, "", `/admin?tab=${id}`);
-            }}
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: 7,
-              padding: "9px 14px",
-              border: "none",
-              background: "transparent",
-              cursor: "pointer",
-              fontFamily: "var(--font-body)",
-              fontSize: 12.5,
-              fontWeight: 600,
-              color: tab === id ? "var(--primary)" : "var(--on-surface-variant)",
-              borderBottom: "2px solid " + (tab === id ? "var(--primary)" : "transparent"),
-              marginBottom: -1,
-              whiteSpace: "nowrap",
-              minHeight: isMobile ? 44 : undefined,
-            }}
-          >
-            <Icon name={icon} size={16} />
-            {isMobile ? mobileLabel : desktopLabel}
-          </button>
-        ))}
-      </div>
-      <div className="custom-scrollbar" style={{ flex: 1, overflowY: "auto" }}>
-        <div className="aerie-page-pad aerie-page-pad--readable">
-          {tab === "services" && <AdminServices isMobile={isMobile} onOpenService={openService} onEdit={(s) => setSvcModal({ mode: "edit", service: s })} onAddDiscovered={(prefill) => { lastAutoSavedId.current = null; setSvcModal({ mode: "add", prefill }); }} />}
-          {tab === "members" && <AdminMembers isMobile={isMobile} />}
-          {tab === "visibility" && <AdminVisibility isMobile={isMobile} />}
-          {tab === "permissions" && <AdminPermissions isMobile={isMobile} />}
-          {tab === "plex" && <AdminPlex isMobile={isMobile} flash={flash} />}
-          {tab === "operations" && <AdminOperations isMobile={isMobile} />}
-        </div>
-      </div>
-
+      </AdminHeading>
+      <AdminServices isMobile={isMobile} onOpenService={openService} onEdit={(s) => setSvcModal({ mode: "edit", service: s })} onAddDiscovered={(prefill) => { lastAutoSavedId.current = null; setSvcModal({ mode: "add", prefill }); }} />
       {svcModal && (
         <ServiceModal
           open
@@ -282,6 +223,6 @@ export function Admin() {
         />
       )}
       <Toast message={toast} />
-    </section>
+    </AdminFrame>
   );
 }

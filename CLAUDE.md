@@ -218,6 +218,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
   renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
+  Admin has one page and one view (`components/views/admin/*View.tsx`) per part; every page under
+  `app/(portal)/admin/` calls `guardAdminPage()` itself.
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.

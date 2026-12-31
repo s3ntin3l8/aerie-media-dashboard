@@ -11,11 +11,8 @@ const actions = vi.hoisted(() => ({
   dismissTraefikHost: vi.fn(), restoreTraefikHost: vi.fn(),
 }));
 
-vi.mock("@/app/(portal)/admin/permission-actions", () => ({ getPermissions: vi.fn(), setSectionLevel: vi.fn(), addGroup: vi.fn(), removeGroup: vi.fn(), setFallbackGroup: vi.fn() }));
-vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("@/app/(portal)/admin/plex-actions", () => ({ getPlexPanelData: vi.fn(async () => ({ configured: false, hasToken: false, sections: [], tasks: [] })), scanSectionAction: vi.fn(), analyzeSectionAction: vi.fn(), emptyTrashAction: vi.fn(), cleanBundlesAction: vi.fn(), optimizeDbAction: vi.fn(), runButlerTaskAction: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: vi.fn(), useRefresh: () => vi.fn(), usePatchData: () => vi.fn(),
 }));
@@ -29,7 +26,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Admin } from "@/components/views/Admin";
+import { ServicesView } from "@/components/views/admin/ServicesView";
 import type { TraefikInstance } from "@/lib/types";
 
 const mkSvc = (over: Record<string, unknown> = {}) => ({
@@ -60,7 +57,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Admin — Traefik nodes panel", () => {
   it("is collapsed by default and expands to show node health + served count", () => {
     seed([node()]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     // Header present, but the node detail is hidden until expanded.
     expect(screen.getByText("Traefik nodes")).toBeInTheDocument();
@@ -78,7 +75,7 @@ describe("Admin — Traefik nodes panel", () => {
   it("shows the degraded status and warning count for an unhealthy node", () => {
     seed([node({ name: "node-02", status: "degraded", role: undefined,
       counts: { routers: 3, services: 2, middlewares: 1, warnings: 2 }, serves: ["sonarr", "radarr"] })]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByText("Traefik nodes"));
 
     expect(screen.getByText("degraded")).toBeInTheDocument();
@@ -88,14 +85,14 @@ describe("Admin — Traefik nodes panel", () => {
 
   it("renders no nodes panel when there are no scoped instances", () => {
     seed([]);
-    render(<Admin />);
+    render(<ServicesView />);
     expect(screen.queryByText("Traefik nodes")).not.toBeInTheDocument();
   });
 
   it("renders the nodes panel (and service cards) in the mobile Admin layout", () => {
     mobile.value = true;
     seed([node()]);
-    render(<Admin />);
+    render(<ServicesView />);
     expect(screen.getByText("Traefik nodes")).toBeInTheDocument();
     // mobile layout renders service cards too
     expect(screen.getByText("Sonarr")).toBeInTheDocument();
@@ -114,7 +111,7 @@ describe("Admin — key badge for key-optional Traefik sources", () => {
     // id/name match /traefik/i but normalize to no preset, and no logoSlug → strict matchPreset
     // would flag it as needing a key; isTraefikSource keeps it key-optional → neutral "No key".
     seedSvcs([mkSvc({ id: "traefik-viewer", name: "Traefik Viewer", host: "traefik.test", hasSecret: false })]);
-    render(<Admin />);
+    render(<ServicesView />);
     // Desktop table renders the compact (icon-only) key indicator; the state is in the tooltip.
     expect(screen.getByTitle("No API key needed for this service")).toBeInTheDocument();
     expect(screen.queryByTitle("No API key set — this service expects one")).not.toBeInTheDocument();
@@ -122,7 +119,7 @@ describe("Admin — key badge for key-optional Traefik sources", () => {
 
   it("still warns ('Not set') for a non-Traefik service missing a required key", () => {
     seedSvcs([mkSvc({ id: "sonarr", name: "Sonarr", host: "sonarr.test", hasSecret: false })]);
-    render(<Admin />);
+    render(<ServicesView />);
     expect(screen.getByTitle("No API key set — this service expects one")).toBeInTheDocument();
   });
 });
@@ -140,7 +137,7 @@ describe("Admin — discovered Traefik dismiss / restore", () => {
 
   it("dismisses a discovered host, persisting via the action", () => {
     seedDiscovered({ traefikDiscovered: [discovered()], traefikDismissed: [] });
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByText("Discovered via Traefik")); // expand
     fireEvent.click(screen.getByTitle(/Dismiss grafana.lan/));
     expect(actions.dismissTraefikHost).toHaveBeenCalledWith("grafana.lan");
@@ -148,7 +145,7 @@ describe("Admin — discovered Traefik dismiss / restore", () => {
 
   it("restores a previously dismissed host from the disclosure", () => {
     seedDiscovered({ traefikDiscovered: [], traefikDismissed: ["grafana.lan"] });
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByText("Discovered via Traefik")); // expand
     fireEvent.click(screen.getByText("1 dismissed")); // open the <details>
     fireEvent.click(screen.getByTitle(/Restore grafana.lan/));
@@ -162,7 +159,7 @@ describe("Admin — discovered Traefik dismiss / restore", () => {
       services: [t1, t2], allServices: [t1, t2], groups: [], visibility: [], adminGroup: "admins", users: [],
       traefikConfigured: true, traefikDiscovered: [discovered({ via: "traefik-b" })], traefikDismissed: [],
     } as never);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByText("Discovered via Traefik"));
     expect(screen.getByText("via Traefik B")).toBeInTheDocument();
   });

@@ -1,12 +1,12 @@
 # Plex — maintenance actions (admin-only)
 
 Plex is otherwise **monitor-only** in AERIE (panel data comes via Tautulli — see
-[media-servers.md](media-servers.md)). The **Plex Maintenance** tab under **Admin** is the one
+[media-servers.md](media-servers.md)). **Admin → Plex** (`/admin/plex`) is the one
 place that talks to Plex's own API to *trigger* work: library scans, metadata refresh, analyze,
 trash/bundle/database housekeeping, and the scheduled **butler** tasks (including intro/credit
 marker generation where the server has Plex Pass).
 
-The tab only appears once a Plex token is stored, and the route + every action is admin-guarded.
+Its link only appears once a Plex token is stored, and the route + every action is admin-guarded.
 
 ## The token must be the server **owner's** `X-Plex-Token`
 
