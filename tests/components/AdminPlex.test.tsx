@@ -87,23 +87,61 @@ describe.each([["desktop", false], ["phone", true]])("Plex maintenance, %s", (_l
   it.each([
     ["Refresh details", h.scanSectionAction, ["1", true]],
     ["Analyze", h.analyzeSectionAction, ["1"]],
-    ["Empty trash", h.emptyTrashAction, ["1"]],
-  ])("%s calls its action", async (label, action, args) => {
+  ])("%s calls its action without asking", async (label, action, args) => {
     renderPanel(phone);
     await openMenu();
     await item(label);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(action).toHaveBeenCalledWith(...args));
   });
 
   it.each([
     ["Clean bundles", h.cleanBundlesAction, []],
     [phone ? "Optimize" : "Optimize the database", h.optimizeDbAction, []],
-    ["Empty all trash", h.emptyTrashAction, []],
     ["Run now: Detect intros", h.runButlerTaskAction, ["IntroMarkers"]],
-  ])("%s calls its action", async (label, action, args) => {
+  ])("%s calls its action without asking", async (label, action, args) => {
     renderPanel(phone);
     await clickReady(label);
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
     await waitFor(() => expect(action).toHaveBeenCalledWith(...args));
+  });
+
+  describe.each([
+    { label: "Empty trash", title: "Empty the trash of Movies?", args: ["1"], opener: phone ? "More for Movies" : "Empty trash: Movies" },
+    { label: "Empty all trash", title: "Empty the trash of every library?", args: [], opener: "Empty all trash" },
+  ])("$label", ({ label, title, args, opener }) => {
+    const ask = async () => {
+      renderPanel(phone);
+      const button = await screen.findByRole("button", { name: opener });
+      await waitFor(() => expect(button).not.toBeDisabled());
+      button.focus();
+      if (label === "Empty trash") {
+        await openMenu();
+        await item(label);
+      } else await clickReady(label);
+      return screen.getByRole("dialog", { name: title });
+    };
+
+    it("asks first, saying which titles go, and runs once confirmed", async () => {
+      const dialog = await ask();
+      expect(dialog).toHaveTextContent("Titles whose files Plex can’t find right now, for example because a disk is offline, are removed from Plex.");
+      expect(h.emptyTrashAction).not.toHaveBeenCalled();
+      expect(h.setModalOpen).toHaveBeenLastCalledWith(true);
+      fireEvent.click(within(dialog).getByRole("button", { name: label }));
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      await waitFor(() => expect(flash).toHaveBeenCalledWith("Emptying trash"));
+      expect(h.emptyTrashAction).toHaveBeenCalledTimes(1);
+      expect(h.emptyTrashAction).toHaveBeenCalledWith(...args);
+    });
+
+    it.each(["Cancel", "Escape"])("does nothing after %s", async (way) => {
+      const dialog = await ask();
+      if (way === "Cancel") fireEvent.click(within(dialog).getByRole("button", { name: way }));
+      else fireEvent.keyDown(document, { key: way });
+      expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+      expect(h.emptyTrashAction).not.toHaveBeenCalled();
+      expect(screen.getByRole("button", { name: opener })).toHaveFocus();
+    });
   });
 });
 

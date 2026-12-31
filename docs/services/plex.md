@@ -30,6 +30,8 @@ See Plex's article *"Finding an authentication token / X-Plex-Token"* for the ca
   (`PUT …/analyze`), **Empty trash** (`PUT …/emptyTrash`). On a phone the last three are in a menu.
 - **Clean up** — **Clean bundles** (`PUT /library/clean/bundles?async=1`), **Optimize the database**
   (`PUT /library/optimize?async=1`), **Empty all trash** (each library in turn).
+- **Asks first** — only the two that empty trash: titles whose files Plex can’t find at that moment,
+  for example because a disk is offline, are removed from Plex.
 - **Plex does these by itself** — listed live from `GET /butler`, with how often Plex runs each;
   **Run now** posts `POST /butler/{name}`. Intro/credit detection, deep analysis and loudness tasks
   **require Plex Pass** and only appear when the server supports them — AERIE never hardcodes task names.

@@ -182,7 +182,7 @@ describe("a service's page — every setting reaches the server", () => {
     type("Address", "http://tv.test");
     type("Address inside your network", "https://10.0.0.2:8989");
     type("Name", "Series");
-    press(/^Watch|Media|Stream/);
+    press("Streaming");
     press("Show in the spotlight");
     type("Spotlight label", "Watch");
     type("Version", "4.4");

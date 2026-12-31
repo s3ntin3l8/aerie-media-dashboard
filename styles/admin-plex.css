@@ -42,3 +42,4 @@
 .plex[data-phone] .plex-library .plex-actions { flex-wrap: nowrap; }
 .plex-menu { position: relative; }
 .plex-menu-button { min-width: 44px; }
+.plex-ask { margin: 0; padding: 18px 20px; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }

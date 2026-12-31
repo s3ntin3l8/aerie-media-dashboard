@@ -17,6 +17,7 @@ import {
   type PlexPanelData,
   type PlexActionResult,
 } from "@/app/(portal)/admin/plex-actions";
+import { ModalShell } from "@/components/modals/ModalShell";
 import { howOften, lastScan, libraryKind } from "@/lib/admin/plexText";
 import { PlexLibraryMenu } from "./PlexLibraryMenu";
 import "@/styles/admin-plex.css";
@@ -26,10 +27,19 @@ export const SCAN_POLL_MS = 10_000;
 
 const UNREADABLE = "Couldn’t ask Plex. Reload the page to try again.";
 
+/** What asks before it runs: emptying one library's trash, or all of it. */
+interface Asking {
+  title: string;
+  label: string;
+  run: () => Promise<PlexActionResult>;
+}
+
 export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; isMobile: boolean }) {
   const [data, setData] = useState<PlexPanelData | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
+  const [asking, setAsking] = useState<Asking | null>(null);
+  const stopAsking = useCallback(() => setAsking(null), []);
 
   const read = useCallback(async () => {
     try {
@@ -74,8 +84,8 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
   if (data === null) return <p className="plex-note">{failed ? UNREADABLE : "Asking Plex…"}</p>;
   if (!data.hasToken) return <p className="plex-note">Plex is turned off or has no key. Check its settings.</p>;
 
-  const button = (label: string, run: () => Promise<PlexActionResult>, name?: string) => (
-    <button type="button" data-changes className="btn btn-secondary" aria-label={name && `${label}: ${name}`} disabled={pending} onClick={() => act(run)}>
+  const button = (label: string, run: () => void, name?: string) => (
+    <button type="button" data-changes className="btn btn-secondary" aria-label={name && `${label}: ${name}`} disabled={pending} onClick={run}>
       {label}
     </button>
   );
@@ -100,9 +110,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
               {data.sections.map((s) => {
                 const scanned = s.refreshing ? "Scanning now" : lastScan(s.scannedAt, now);
                 const others = [
-                  { label: "Refresh details", run: () => scanSectionAction(s.id, true) },
-                  { label: "Analyze", run: () => analyzeSectionAction(s.id) },
-                  { label: "Empty trash", run: () => emptyTrashAction(s.id) },
+                  { label: "Refresh details", run: () => act(() => scanSectionAction(s.id, true)) },
+                  { label: "Analyze", run: () => act(() => analyzeSectionAction(s.id)) },
+                  { label: "Empty trash", run: () => setAsking({ title: `Empty the trash of ${s.title}?`, label: "Empty trash", run: () => emptyTrashAction(s.id) }) },
                 ];
                 return (
                   <li key={s.id} className="plex-library">
@@ -113,9 +123,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
                     </div>
                     {!isMobile && <span className="plex-scanned" data-scanning={s.refreshing || undefined}>{scanned}</span>}
                     <div className="plex-actions">
-                      {button("Scan", () => scanSectionAction(s.id), s.title)}
+                      {button("Scan", () => act(() => scanSectionAction(s.id)), s.title)}
                       {isMobile ? (
-                        <PlexLibraryMenu library={s.title} disabled={pending} actions={others.map((o) => ({ label: o.label, run: () => act(o.run) }))} />
+                        <PlexLibraryMenu library={s.title} disabled={pending} actions={others} />
                       ) : (
                         others.map((o) => <React.Fragment key={o.label}>{button(o.label, o.run, s.title)}</React.Fragment>)
                       )}
@@ -132,9 +142,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
         <h2>Clean up</h2>
         <p className="plex-sub">These run in the background and can take a while.</p>
         <div className="plex-actions plex-clean">
-          {button("Clean bundles", cleanBundlesAction)}
-          {button(isMobile ? "Optimize" : "Optimize the database", optimizeDbAction)}
-          {button("Empty all trash", () => emptyTrashAction())}
+          {button("Clean bundles", () => act(cleanBundlesAction))}
+          {button(isMobile ? "Optimize" : "Optimize the database", () => act(optimizeDbAction))}
+          {button("Empty all trash", () => setAsking({ title: "Empty the trash of every library?", label: "Empty all trash", run: () => emptyTrashAction() }))}
         </div>
       </section>
 
@@ -159,13 +169,43 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
                     {isMobile && <span>{howOften(t.interval, t.enabled)}</span>}
                   </div>
                   {!isMobile && <span className="plex-often" data-off={!t.enabled || undefined}>{howOften(t.interval, t.enabled)}</span>}
-                  <div className="plex-actions">{button("Run now", () => runButlerTaskAction(t.name), t.title)}</div>
+                  <div className="plex-actions">{button("Run now", () => act(() => runButlerTaskAction(t.name)), t.title)}</div>
                 </li>
               ))}
             </ul>
           </>
         )}
       </section>
+
+      {/* Always there, so it knows which button to give the focus back to. */}
+      <ModalShell
+        open={asking !== null}
+        onClose={stopAsking}
+        accent="var(--error)"
+        icon="delete"
+        title={asking?.title ?? ""}
+        width={440}
+        footer={(
+          <>
+            <button type="button" onClick={stopAsking} className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }}>Cancel</button>
+            <button
+              type="button"
+              data-changes
+              className="btn btn-danger btn-sm"
+              onClick={() => {
+                if (asking) act(asking.run);
+                stopAsking();
+              }}
+            >
+              {asking?.label}
+            </button>
+          </>
+        )}
+      >
+        <p className="plex-ask">
+          Titles whose files Plex can’t find right now, for example because a disk is offline, are removed from Plex.
+        </p>
+      </ModalShell>
     </div>
   );
 }
