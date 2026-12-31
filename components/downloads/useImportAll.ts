@@ -4,7 +4,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { importDownload } from "@/app/(portal)/downloads/actions";
 import { targetOf } from "@/components/downloads/useDownloadActions";
 import { follow, outcome } from "@/components/downloads/useImport";
-import type { DownloadItem, DownloadResult } from "@/lib/media/downloadTypes";
+import type { DownloadItem, DownloadResult, Downloads } from "@/lib/media/downloadTypes";
 import type { ImportChoice, ImportResult } from "@/lib/media/importTypes";
 
 export interface ImportJob {
@@ -27,6 +27,8 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
   const [result, setResult] = useState<DownloadResult | null>(null);
   const running = useRef(false);
   const gone = useRef(false);
+  /** Still importing when we stopped asking: busy until the queue says it isn't waiting any more. */
+  const locked = useRef(new Set<string>());
   useEffect(() => {
     gone.current = false;
     return () => {
@@ -53,7 +55,8 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
         const status = sent.ok && sent.commandId ? await follow(sent.service!, sent.commandId, () => gone.current) : null;
         if (gone.current) return;
         if (sent.ok && !status) {
-          // It stays busy, so that it isn't sent a second time.
+          // It stays busy, so that it isn't sent a second time (see `settle`).
+          locked.current.add(item.key);
           unfinished.push(name);
         } else {
           const end = status ? outcome(status) : sent;
@@ -70,9 +73,22 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
     [mark, changed],
   );
 
+  /** A newer queue: unlock what is gone or imports by now; if it gets stuck again it can be tried. */
+  const settle = useCallback(
+    ({ items, sources }: Downloads) => {
+      for (const key of locked.current) {
+        const item = items.find((i) => i.key === key);
+        const answered = sources.some((s) => s.ok && key.startsWith(`${s.id}:`));
+        if (item ? item.importable : !answered) continue;
+        locked.current.delete(key);
+        mark(key, false);
+      }
+    },
+    [mark],
+  );
   const close = useCallback(() => setOpened(null), []);
   const dismiss = useCallback(() => setResult(null), []);
-  return { opened, open: setOpened, close, start, progress, running: progress !== null, result, dismiss };
+  return { opened, open: setOpened, close, start, progress, running: progress !== null, result, dismiss, settle };
 }
 
 export type ImportAll = ReturnType<typeof useImportAll>;

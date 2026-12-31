@@ -85,14 +85,17 @@ export function ImportAllDialog({
   const lines = loaded?.lines ?? [];
   const chosen = lines.filter((l) => l.on);
   const shared = sharedKeys(lines.map((l) => l.pick));
-  const clash = sharedKeys(chosen.map((l) => l.pick)).size > 0;
+  const clashing = sharedKeys(chosen.map((l) => l.pick));
+  const clash = clashing.size > 0;
   const ready = chosen.length > 0 && !clash && chosen.every((l) => complete(l.pick, false));
 
   const change = (id: string, next: Partial<Line>) =>
     setLoaded((l) => l && { ...l, lines: l.lines.map((x) => (x.id === id ? { ...x, ...next } : x)) });
   const markOf = (l: Line) => {
     if (!complete(l.pick, false)) return "Choose the episode to import this file.";
-    return episodeKeys(l.pick).some((k) => shared.has(k)) ? "Another file is for the same episode." : undefined;
+    // A ticked file whose twin is left out is settled; the one left out still says why.
+    const twins = l.on ? clashing : shared;
+    return episodeKeys(l.pick).some((k) => twins.has(k)) ? "Another file is for the same episode." : undefined;
   };
 
   return (
@@ -120,7 +123,7 @@ export function ImportAllDialog({
         {loaded && loaded.unread.length > 0 && (
           <>
             {loaded.unread.map((u) => (
-              <p key={u.item.key} className="aerie-imp-error">{nameOf(u.item)}: {u.why}</p>
+              <p key={u.item.key} className="aerie-imp-error" role="alert">{nameOf(u.item)}: {u.why}</p>
             ))}
             <button
               type="button"

@@ -25,7 +25,7 @@ import { summary } from "@/components/downloads/useImportAll";
 import { groupStuck } from "@/components/downloads/StuckGroup";
 
 const item = (n: number, over: Partial<DownloadItem> = {}): DownloadItem => ({
-  key: `e${n}`,
+  key: `sonarr:e${n}`,
   serviceId: "sonarr",
   queueIds: [n],
   title: "Hollow",
@@ -162,6 +162,8 @@ describe("a mixed list", () => {
 
     fireEvent.click(box("two.mkv"));
     expect(go()).toBeEnabled();
+    // The ticked one is settled, the one left out still says why.
+    expect(dialog().getAllByText("Another file is for the same episode.")).toHaveLength(1);
     fireEvent.click(box("again.mkv"));
     expect(go()).toBeDisabled();
     expect(dialog().getByRole("alert")).toHaveTextContent("same episode");
@@ -207,6 +209,36 @@ describe("what goes wrong", () => {
     // The one still running is left out of the next go.
     await click("Import all");
     expect(dialog().queryByRole("checkbox", { name: "two.mkv" })).toBeNull();
+  });
+
+  it.each([
+    ["it imports", { state: "importing" as const, importable: undefined }],
+    ["it is gone", null],
+  ])("frees one that was still running once %s", async (_, next) => {
+    commands[2] = { status: "started" };
+    await open();
+    await click("Import 3 files");
+    await tick(IMPORT_POLL_MS * (IMPORT_POLLS + 4));
+    const busy = () => {
+      fireEvent.click(screen.getByRole("button", { name: /Show (one by one|as one)/ }));
+      const card = screen.queryByRole("heading", { level: 3, name: /S01E02/ })?.closest("li");
+      const is = card?.getAttribute("aria-busy");
+      fireEvent.click(screen.getByRole("button", { name: /Show (one by one|as one)/ }));
+      return is;
+    };
+    expect(busy()).toBe("true");
+    // A source that doesn't answer says nothing about it.
+    const all = queue;
+    queue = { ...all, items: [item(1), item(3)], sources: [{ id: "sonarr", name: "Sonarr", ok: false }] };
+    await tick(30_000);
+    queue = all;
+    await tick(30_000);
+    expect(busy()).toBe("true");
+    queue = { ...all, items: [item(1), ...(next ? [item(2, next)] : []), item(3)] };
+    await tick(30_000);
+    queue = all;
+    await tick(30_000);
+    expect(busy()).toBeNull();
   });
 
   it("stops after the current one when the page is left", async () => {

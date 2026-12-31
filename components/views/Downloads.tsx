@@ -4,7 +4,7 @@
 // One tree for desktop and phone (styles/downloads.css). The data
 // comes from /api/downloads, which checks `downloads` read.
 // ============================================================
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -67,6 +67,10 @@ export function Downloads() {
   const mayChange = atLeast(levels, "downloads", "write");
   const actions = useDownloadActions(reload);
   useImportLink(data, mayChange, actions.setImporting);
+  const { settle } = actions.bulk;
+  useEffect(() => {
+    if (data) settle(data);
+  }, [data, settle]);
   const phone = useIsMobile();
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
