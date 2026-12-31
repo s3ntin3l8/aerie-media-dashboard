@@ -226,6 +226,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
 - `app/(portal)/library/space/page.tsx` — "Free up space" (`components/views/Space.tsx`, `library` write); a tab is
   one line in `components/space/tabs.ts` and one component. Its disks come from `lib/data/spaceDisks.ts`.
+- "Leaving soon" (`lib/media/leaving.ts`, `components/leaving/`): `library` write marks, `library` read sees it on Discover and the title page, `requests` write also keeps a title ("Please keep"); a kept title needs one more confirmation to remove (`lib/media/protection.ts`).
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin

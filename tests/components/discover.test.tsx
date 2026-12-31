@@ -141,7 +141,7 @@ describe("Discover", () => {
     expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/new"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements").sort()).toEqual(["/api/discover/new", "/api/library/leaving"]);
   });
 
   it("leaves New here and Coming soon out without `library` read", async () => {

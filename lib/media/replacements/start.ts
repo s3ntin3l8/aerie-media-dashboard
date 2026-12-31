@@ -11,12 +11,12 @@ import { logText } from "@/lib/logText";
 import { checkReplacement, currentFacts } from "@/lib/media/fileFacts";
 import { readHistory } from "@/lib/media/importHistory";
 import { arrFor, bustMonitoring, findRecord, NotThere, targetName } from "@/lib/media/monitoring";
-import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { missingEpisodes, type EpisodeGap } from "@/lib/media/replacements/episodesCovered";
 import { recycleBinPath } from "@/lib/media/recycleBin";
 import { RECYCLE_BIN_TEXT } from "@/lib/media/recycleBinText";
-import { GrabFailed, releaseToReplace, searchKept, type Covers } from "@/lib/media/releases";
+import { GrabFailed, releaseToReplace, searchKept } from "@/lib/media/releases";
 import type { ReplacementResult } from "@/lib/media/replacementTypes";
-import { filesFor, readNow, type FileNow, type TitleNow } from "@/lib/media/replacements/current";
+import { filesFor, readNow } from "@/lib/media/replacements/current";
 import { restoreFailed, settleFailed } from "@/lib/media/replacements/failed";
 import { monitoredOf, turnOff } from "@/lib/media/replacements/monitor";
 import { addRow, MAX_RUNNING, runningRows, sameTitle, unrestoredRows, withRow, withStartLock } from "@/lib/media/replacements/store";
@@ -27,19 +27,11 @@ const AGAIN: ReplacementResult = { ok: false, searchAgain: true, message: "Searc
 
 const no = (message: string): ReplacementResult => ({ ok: false, message });
 
-/** Why the release doesn't hold the episodes it would have to, as far as that is known. */
-function missingEpisodes(target: MonitorTarget, covers: Covers, now: TitleNow, files: FileNow[]): string | null {
-  if (target.kind === "movie") return null;
-  if (target.episodes && covers.fullSeason) return "This release is a whole season, not one episode.";
-  if (covers.fullSeason || (covers.fullSeason === undefined && covers.episodes.length === 0)) return null;
-  const held = new Set(files.flatMap((f) => f.episodeIds));
-  const needed = now.episodes.filter((e) => held.has(e.id)).map((e) => e.number);
-  // An episode search can answer with a release that names no number.
-  const has = new Set(covers.episodes.length > 0 ? covers.episodes : (target.episodes ?? []));
-  if (!needed.every((n) => has.has(n))) return "This release doesn't hold every episode that would be replaced.";
-  // For one episode, more than its file holds now would be refused at the import.
-  return target.episodes && [...has].some((n) => !needed.includes(n)) ? "This release holds more episodes than would be replaced." : null;
-}
+const GAP: Record<EpisodeGap, string> = {
+  season: "This release is a whole season, not one episode.",
+  missing: "This release doesn't hold every episode that would be replaced.",
+  more: "This release holds more episodes than would be replaced.",
+};
 
 export async function beginReplacement(user: AppUser, input: unknown): Promise<ReplacementResult> {
   const { searchId, index, confirmNoBin } = (input ?? {}) as Record<string, unknown>;
@@ -67,7 +59,7 @@ export async function beginReplacement(user: AppUser, input: unknown): Promise<R
     if (files.length === 0) return no("There is no file here to replace.");
     const episodes = target.kind === "series" && target.episodes ? now.episodes.filter((e) => files.some((f) => f.episodeIds.includes(e.id))).map((e) => e.number) : null;
     const missing = missingEpisodes(target, held.covers, now, files);
-    if (missing) return no(missing);
+    if (missing) return no(GAP[missing]);
     const facts = files.map((f) => currentFacts([f.media]));
     const check = checkReplacement(currentFacts(files.map((f) => f.media)), release);
     if (!check.allowed) return no(`${check.reasons.join(". ")}.`);

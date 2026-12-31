@@ -169,6 +169,13 @@
       ]
     },
     {
+      "name": "leaving-soon",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "text=Winter Signal" }, { "hover": "text=Winter Signal" }]
+    },
+    {
       "name": "unwatched",
       "path": "/library/space?tab=unwatched",
       "tags": ["check", "audit"],

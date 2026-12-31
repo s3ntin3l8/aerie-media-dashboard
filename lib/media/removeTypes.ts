@@ -11,6 +11,8 @@ export interface RemoveRequest {
   deleteFiles: boolean;
   /** Stop import lists from adding it again. Counts only when exactly `true`. */
   exclude: boolean;
+  /** The protection that was shown and confirmed (RemoveInfo.kept.token). */
+  confirmKept?: string;
 }
 
 /** What the dialog shows before anything is removed. */
@@ -22,6 +24,8 @@ export interface RemoveInfo {
   recycleBin: boolean | null;
   /** null: the queue could not be read. */
   downloading: boolean | null;
+  /** Someone asked to keep it: removing it needs one more confirmation. */
+  kept?: { name: string; until: string; token: string };
 }
 
 export type RemoveResult =

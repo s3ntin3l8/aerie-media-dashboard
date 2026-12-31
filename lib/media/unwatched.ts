@@ -6,13 +6,15 @@
 // ============================================================
 import "server-only";
 import { neutralArtwork } from "@/lib/data/redact";
-import { arrGet, arrPoster } from "@/lib/integrations/clients/arr";
+import { arrGet } from "@/lib/integrations/clients/arr";
 import { bustCache, cached } from "@/lib/integrations/clients/cache";
 import { overseerrAllRequests, type RawRequest } from "@/lib/integrations/clients/overseerr-requests";
 import { tautulliCommand } from "@/lib/integrations/clients/surprise";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
+import { externalId, posterOf, readList, SERVICE_OF, sizeOf, type ArrTitle } from "@/lib/media/arrTitles";
 import { keptKey, protectedKeys } from "@/lib/media/keptTitles";
+import { markedRows, recordsOf, type LeavingRow } from "@/lib/media/leaving";
 import { downloading, on, playing, reported, type Configs, type Matcher } from "@/lib/media/largeFiles";
 import { libraryKey } from "@/lib/media/libraryCache";
 import { LIBRARY_KINDS, type LibraryKind } from "@/lib/media/libraryTypes";
@@ -21,6 +23,8 @@ import { askerOf } from "@/lib/media/spaceByPerson";
 import {
   UNWATCHED_PAGE_SIZE,
   type KeptOut,
+  type MarkedElsewhere,
+  type Marking,
   type Unchecked,
   type UnwatchedPage,
   type UnwatchedTitle,
@@ -33,22 +37,6 @@ const TTL_MS = 60_000;
 const FILES_TTL_MS = 10 * 60_000;
 const TIMEOUT_MS = 30_000;
 const FILE_READS = 5;
-const SERVICE_OF = { movie: "radarr", series: "sonarr" } as const;
-
-interface ArrTitle {
-  id?: number;
-  tmdbId?: number;
-  tvdbId?: number;
-  title?: string;
-  year?: number;
-  added?: string;
-  /** Sonarr's: "continuing", "ended", "upcoming", "deleted". */
-  status?: string;
-  images?: { coverType: string; remoteUrl?: string; url?: string }[];
-  sizeOnDisk?: number;
-  movieFile?: { dateAdded?: string };
-  statistics?: { sizeOnDisk?: number };
-}
 
 interface Options {
   /** Before a removal: nothing from a cache. */
@@ -79,29 +67,10 @@ export interface Assessment {
   refused: Map<string, Verdict>;
 }
 
-const externalId = (kind: LibraryKind, r: ArrTitle) => (kind === "movie" ? r.tmdbId : r.tvdbId);
-const sizeOf = (kind: LibraryKind, r: ArrTitle) => (kind === "movie" ? r.sizeOnDisk : r.statistics?.sizeOnDisk) ?? 0;
-
 /** The later of two dates; null when either of the ones that must be there is missing. */
 function latest(dates: (string | undefined)[]): string | null {
   const times = dates.map((d) => Date.parse(d ?? ""));
   return times.length && times.every((t) => !Number.isNaN(t)) ? new Date(Math.max(...times)).toISOString() : null;
-}
-
-function posterOf(kind: LibraryKind, r: ArrTitle) {
-  const art = arrPoster(SERVICE_OF[kind], { images: (r.images ?? []).filter((i) => i.coverType === "poster") });
-  return art?.startsWith("/api/artwork?") ? `${art}&size=small` : undefined;
-}
-
-async function readList(kind: LibraryKind, fresh?: boolean): Promise<ArrTitle[]> {
-  const read = async () => {
-    // Radarr's default, spelled out: the demo knows this read by it (scripts/demo/unwatched.mjs).
-    const path = kind === "movie" ? "/api/v3/movie?excludeLocalCovers=false" : "/api/v3/series";
-    const list = await arrGet<ArrTitle[]>(SERVICE_OF[kind], path, TIMEOUT_MS);
-    if (!Array.isArray(list)) throw new Error("no list");
-    return list;
-  };
-  return fresh ? read() : cached(`${libraryKey(SERVICE_OF[kind])}unwatched`, TTL_MS, read);
 }
 
 /** When the newest file of a series arrived; null when that can't be told. */
@@ -123,13 +92,13 @@ function isOpen(r: RawRequest): boolean {
   return r.status === 2 && (r.is4k ? r.media?.status4k : r.media?.status) !== 5;
 }
 
-const forTitle = (kind: LibraryKind, r: RawRequest, t: ArrTitle) =>
+export const forTitle = (kind: LibraryKind, r: RawRequest, t: ArrTitle) =>
   kind === "movie"
     ? r.type === "movie" && Boolean(t.tmdbId) && r.media?.tmdbId === t.tmdbId
     : r.type === "tv" && ((Boolean(t.tvdbId) && r.media?.tvdbId === t.tvdbId) || (Boolean(t.tmdbId) && r.media?.tmdbId === t.tmdbId));
 
 /** Every request. Throws when they can't all be read; none without a request system. */
-async function readRequests(configs: Configs, fresh?: boolean): Promise<RawRequest[]> {
+export async function readRequests(configs: Configs, fresh?: boolean): Promise<RawRequest[]> {
   if (!(await on(configs, "overseerr"))) return [];
   if (fresh) bustCache("overseerr:requests:all");
   const { requests, complete } = await cached("overseerr:requests:all", TTL_MS, overseerrAllRequests);
@@ -296,6 +265,20 @@ function askedBy(title: UnwatchedTitle, requests: RawRequest[]): string | undefi
   return own && askerOf(own.requestedBy).name;
 }
 
+/** Marked titles that aren't suggested, so that they can still be taken off. */
+async function elsewhere(rows: LeavingRow[], markings: Map<string, Marking>, suggested: Set<string>): Promise<MarkedElsewhere[]> {
+  const others = rows.filter((r) => !suggested.has(keptKey(r.kind, r.externalId)));
+  const { found, unread } = await recordsOf(others);
+  return others
+    .flatMap((r) => {
+      const record = found.get(keptKey(r.kind, r.externalId));
+      // Gone from the library; a list that can't be read says nothing about that.
+      if (!record && !unread.has(r.kind)) return [];
+      return [{ kind: r.kind, externalId: r.externalId, tmdbId: record?.tmdbId, title: record?.title ?? r.title, ...markings.get(keptKey(r.kind, r.externalId))! }];
+    })
+    .sort((a, b) => a.until.localeCompare(b.until) || a.title.localeCompare(b.title));
+}
+
 export async function getUnwatched(
   user: Pick<AppUser, "role">,
   page: number,
@@ -309,9 +292,15 @@ export async function getUnwatched(
     if (verdict === "unknown") unknown++;
     else if (verdict in leftOut) leftOut[verdict as KeptOut]++;
   }
+  const rows = await markedRows();
+  const markings = new Map(rows.map((r) => [keptKey(r.kind, r.externalId), { until: r.until.toISOString(), expired: r.until.getTime() <= now }]));
+  const marked = await elsewhere(rows, markings, new Set(titles.map((t) => keptKey(t.kind, t.externalId))));
   const items = titles
     .slice((page - 1) * UNWATCHED_PAGE_SIZE, page * UNWATCHED_PAGE_SIZE)
-    .map((t) => (withAsker ? { ...t, askedBy: askedBy(t, requests) } : t));
+    .map((t) => {
+      const leaving = markings.get(keptKey(t.kind, t.externalId));
+      return { ...t, ...(withAsker ? { askedBy: askedBy(t, requests) } : {}), ...(leaving ? { leaving } : {}) };
+    });
   const result: UnwatchedPage = {
     items,
     total: titles.length,
@@ -322,6 +311,7 @@ export async function getUnwatched(
     leftOut,
     unknown,
     unchecked,
+    ...(marked.length ? { marked } : {}),
     ...(empty ? { empty } : {}),
   };
   // Covers are addressed by their service's id, which not everyone may see.

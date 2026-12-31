@@ -2,7 +2,7 @@
    AERIE — Free up space: the tab "Not watched for long"
    ============================================================ */
 
-.unw, .unw-confirm { list-style: none; margin: 0; padding: 0; }
+.unw, .unw-confirm, .unw-marked { list-style: none; margin: 0; padding: 0; }
 .unw-note { font-size: 14px; line-height: 1.6; color: var(--on-surface-variant); }
 .unw-total { font-family: var(--font-headline); font-weight: 800; font-size: 17px; color: var(--on-surface); }
 .unw-link { align-self: center; min-height: 44px; padding: 0 8px; border: none; background: none; color: var(--primary); font: inherit; font-weight: 700; cursor: pointer; }
@@ -27,6 +27,18 @@
 .unw-bar p { min-width: 0; font-weight: 700; color: var(--on-surface); }
 .unw-bar .btn { min-height: 44px; flex-shrink: 0; }
 .unw-bar .btn:disabled { opacity: 0.5; cursor: default; }
+
+.unw-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+.unw-mark { font-weight: 700; }
+.unw-when p.unw-mark { color: var(--on-surface); }
+.unw-off { min-height: 44px; align-self: center; }
+.unw-heading { margin: 8px 0 0; font-size: 17px; color: var(--on-surface); }
+.unw-marked li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; border-bottom: 1px solid var(--outline-variant); font-size: 14px; color: var(--on-surface); }
+.unw-marked li > span:first-child { flex: 1; min-width: 160px; font-weight: 700; overflow-wrap: anywhere; }
+.unw-notes p { font-size: 14px; line-height: 1.6; color: var(--on-surface); }
+.space[data-phone] .unw-bar { flex-wrap: wrap; }
+.space[data-phone] .unw-actions { width: 100%; }
+.space[data-phone] .unw-actions .btn { flex: 1; justify-content: center; }
 
 .space[data-phone] .unw li { grid-template-columns: 44px 44px minmax(0, 1fr) auto; column-gap: 10px; row-gap: 2px; align-items: start; }
 .space[data-phone] .unw-pick { grid-row: 1 / 3; }

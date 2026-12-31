@@ -26,6 +26,21 @@ export interface UnwatchedTitle {
   added: string;
   /** Only with `approvals` read. Never an address. */
   askedBy?: string;
+  /** Marked as leaving soon; `expired` when the 14 days passed and nobody asked to keep it. */
+  leaving?: Marking;
+}
+
+export interface Marking {
+  until: string;
+  expired: boolean;
+}
+
+/** Marked, but not among the suggestions any more (or they can't be told right now). */
+export interface MarkedElsewhere extends Marking {
+  kind: LibraryKind;
+  externalId: number;
+  tmdbId?: number;
+  title: string;
 }
 
 /** Not suggested although nobody watched them. */
@@ -45,6 +60,7 @@ export interface UnwatchedPage {
   /** Not listed because nobody can tell when they were last watched. */
   unknown: number;
   unchecked: Unchecked[];
+  marked?: MarkedElsewhere[];
   /** Neither Radarr nor Sonarr holds a title to look at. */
   empty?: boolean;
 }

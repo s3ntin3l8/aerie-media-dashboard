@@ -6,7 +6,9 @@
 import React, { useState } from "react";
 import { Icon } from "@/components/primitives";
 import { useRefresh } from "@/components/portal/DataProvider";
+import { LeavingMarks, markingText, TakeOff } from "@/components/space/LeavingMarks";
 import { RemoveUnwatched } from "@/components/space/RemoveUnwatched";
+import { useMarking } from "@/components/space/useMarking";
 import { useUnwatched } from "@/components/space/useUnwatched";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Cover } from "@/components/views/discover/Cover";
@@ -41,6 +43,11 @@ export function UnwatchedTab() {
   const keep = (items: UnwatchedTitle[]) =>
     setSelected((was) => new Map(items.filter((t) => was.has(titleKey(t))).map((t) => [titleKey(t), t])));
   const { data, items, failed, busy, more, reload } = useUnwatched(keep);
+
+  const marking = useMarking((marked) => {
+    setSelected((was) => new Map([...was].filter(([key]) => !marked.has(key))));
+    reload();
+  });
 
   const toggle = (t: UnwatchedTitle) =>
     setSelected((was) => {
@@ -105,6 +112,11 @@ export function UnwatchedTab() {
                 <p>{watchedLine(t)}</p>
                 <p>Here since {monthText(t.added)}</p>
                 {t.askedBy && <p>Asked for by {t.askedBy}</p>}
+                {t.leaving && (
+                  <p className="unw-mark">
+                    {markingText(t.leaving)} <TakeOff name={t.title} disabled={marking.busy} onClick={() => marking.unmark(t)} />
+                  </p>
+                )}
               </div>
               <strong>{spaceText(t.sizeBytes)}</strong>
             </li>
@@ -119,15 +131,28 @@ export function UnwatchedTab() {
       )}
       {out && <p className="unw-note">{out}</p>}
       {data.unknown > 0 && <p className="unw-note">{unknownText(data.unknown)}</p>}
+      <LeavingMarks items={data.marked ?? []} busy={marking.busy} onTakeOff={marking.unmark} />
+      {marking.notes.length > 0 && (
+        <div className="unw-notes" role="status">
+          {marking.notes.map((line) => (
+            <p key={line}>{line}</p>
+          ))}
+        </div>
+      )}
       {items.length > 0 && (
         <div className="unw-bar">
           <p role="status">{chosen.length ? `${chosen.length} selected, ${spaceText(size)}` : "Nothing selected"}</p>
-          <button type="button" className="btn remove-go" data-changes disabled={!chosen.length} onClick={() => setRemoving(chosen)}>
+          <div className="unw-actions">
+          <button type="button" className="btn btn-secondary" data-changes disabled={!chosen.length || marking.busy} onClick={() => marking.mark(chosen)}>
+            Mark as leaving soon
+          </button>
+          <button type="button" className="btn remove-go" data-changes disabled={!chosen.length || marking.busy} onClick={() => setRemoving(chosen)}>
             <span aria-hidden="true">
               <Icon name="delete" size={18} />
             </span>
             Remove
           </button>
+          </div>
         </div>
       )}
       </>

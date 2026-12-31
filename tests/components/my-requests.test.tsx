@@ -9,6 +9,10 @@ const actions = vi.hoisted(() => ({ deleteRequest: vi.fn() }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "" } }));
 const refresh = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
+// "Leaving soon" reads its own list; tests/components/leaving.test.tsx covers it.
+const leaving = vi.hoisted(() => ({ data: null as null | { items: object[] } }));
+vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: leaving.data, reload: () => {} }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
@@ -55,6 +59,7 @@ const fetchMock = vi.fn(async () => {
 beforeEach(() => {
   viewer.levels = { ...NO_LEVELS, requests: "write" };
   viewer.phone = false;
+  leaving.data = null;
   body = { items: ITEMS, ok: true, linked: true, left: { movies: 3, seasons: 1, days: 7 } };
   fail = false;
   vi.clearAllMocks();
@@ -72,6 +77,25 @@ const open = async () => {
 };
 
 describe("MyRequestsView", () => {
+  it("lists a title that is here and leaving only under Leaving soon", async () => {
+    viewer.levels = { ...NO_LEVELS, requests: "write", library: "read" };
+    body.items = [
+      row("Film", { state: "ready", tmdbId: 7 }),
+      row("Show", { state: "partial", kind: "series", tmdbId: undefined as never, tvdbId: 70 }),
+      row("Other Show", { state: "partial", kind: "series", tmdbId: undefined as never, tvdbId: 71 }),
+    ];
+    leaving.data = {
+      items: [
+        { kind: "movie", externalId: 7, title: "Film", until: "2027-01-08T00:00:00Z" },
+        { kind: "series", externalId: 70, title: "Show", until: "2027-01-08T00:00:00Z" },
+      ],
+    };
+    render(<MyRequestsView />);
+    await screen.findByText("Other Show");
+    for (const name of [/^Film/, /^Show/]) expect(screen.getAllByRole("heading", { level: 3, name })).toHaveLength(1);
+    expect(screen.queryByRole("heading", { name: "Ready" })).toBeNull();
+  });
+
   it("shows each request's state, grouped, with what is left to ask for", async () => {
     await open();
     expect(screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent)).toEqual(["Ready", "On their way", "Needs another look"]);

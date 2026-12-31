@@ -8,6 +8,7 @@ import type { TitleDetail } from "@/lib/media/titleTypes";
 
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 const actions = vi.hoisted(() => ({ removeTitle: vi.fn(), addTitle: vi.fn(), setMonitored: vi.fn(), startSearch: vi.fn() }));
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
 vi.mock("@/app/(portal)/library/follow-actions", () => ({ getFollowStateAction: async () => null }));
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
@@ -149,6 +150,29 @@ describe("the dialog", () => {
       await new Promise((r) => requestAnimationFrame(r));
     });
     expect(document.activeElement?.className).toBe("title-back");
+  });
+
+  it("asks once more for a protected title, and sends what was confirmed", async () => {
+    info = { ...facts, kept: { name: "Bo", until: "2027-12-31T00:00:00Z", token: "t1" } };
+    await page();
+    await openDialog();
+    expect(screen.getByRole("alert").textContent).toContain("Bo asked to keep this until 31 December 2027.");
+    const go = screen.getByRole("button", { name: "Remove from library" });
+    expect(go).toBeDisabled();
+    fireEvent.click(screen.getByRole("checkbox", { name: "Remove it anyway" }));
+    expect(go).toBeEnabled();
+    await press("Remove from library");
+    expect(actions.removeTitle).toHaveBeenCalledWith(expect.objectContaining({ confirmKept: "t1" }));
+  });
+
+  it("reads the facts again after a refusal, and wants a new protection confirmed", async () => {
+    actions.removeTitle.mockResolvedValueOnce({ ok: false, message: "Someone has asked to keep this title." });
+    await page();
+    await openDialog();
+    info = { ...facts, kept: { name: "Cy", until: "2027-12-31T00:00:00Z", token: "t2" } };
+    await press("Remove from library");
+    expect(screen.getByRole("checkbox", { name: "Remove it anyway" })).not.toBeChecked();
+    expect(screen.getByRole("button", { name: "Remove from library" })).toBeDisabled();
   });
 
   it("shows why it failed and lets the person try again", async () => {

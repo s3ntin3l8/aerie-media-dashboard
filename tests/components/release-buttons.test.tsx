@@ -8,6 +8,9 @@ import type { TitleDetail } from "@/lib/media/titleTypes";
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
 const actions = vi.hoisted(() => ({ setMonitored: vi.fn(), startSearch: vi.fn(), grabRelease: vi.fn() }));
 const picker = vi.hoisted(() => ({ props: null as null | Record<string, unknown> }));
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
+// "Leaving soon" reads its own list; tests/components/leaving.test.tsx covers it.
+vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: null, reload: () => {} }) }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
 vi.mock("@/app/(portal)/library/follow-actions", () => ({ getFollowStateAction: async () => null }));
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
