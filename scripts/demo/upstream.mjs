@@ -361,17 +361,21 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   }
   if (path === "status") return { version: "1.34.0" };
   if (path === "user") {
-    return { pageInfo: { results: ACCOUNTS.length }, results: ACCOUNTS.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
+    const known = ACCOUNTS.filter((u) => !NO_ACCOUNT.has(u.username));
+    return { pageInfo: { results: known.length }, results: known.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
   }
   const quota = /^user\/(\d+)\/quota$/.exec(path);
   if (quota) {
     const base = Number(quota[1]) % 4;
-    const limit = (max, used) => ({ limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max });
+    // As Overseerr: 0 is no limit.
+    const unlimited = userById(quota[1])?.username === "ada";
+    const limit = (max, used) =>
+      unlimited ? { limit: 0, days: 7, used, remaining: 0, restricted: false } : { limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max };
     // Milo waits for two seasons, so those count against their limit.
     const tvBefore = Number(quota[1]) === 3 ? 2 : base % 3;
     return {
       movie: limit(5, base + requesting.used(Number(quota[1]), "movie")),
-      tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
+      tv: limit(10, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
   const media = /^(movie|tv)\/(\d+)$/.exec(path);
@@ -412,8 +416,11 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   }
 }
 
+/** Who has signed in to Aerie but has no Overseerr account. */
+const NO_ACCOUNT = new Set(["jonas"]);
+
 /** Admin for the owner; the others may request (32), some with auto-approval for movies (256) or series (512). */
-const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)]);
+const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 3: 256, 5: 256 + 512 }[u.id] ?? 0)]);
 const FORBIDDEN = Symbol("forbidden");
 
 /** GET user/{id} and POST user/{id}/settings/permissions; undefined for any other path. */

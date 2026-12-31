@@ -199,7 +199,7 @@ describe("tautulli", () => {
 
 describe("overseerr", () => {
   it("keeps a user's permissions as written, and refuses to change the owner", async () => {
-    expect(await overseerrPermissions(3)).toBe(32);
+    expect(await overseerrPermissions(3)).toBe(32 + 256);
     await overseerrSetPermissions(3, 32 + 512);
     expect(await overseerrPermissions(3)).toBe(32 + 512);
     await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
@@ -224,8 +224,11 @@ describe("overseerr", () => {
   it("serves users, quota, issues, version and the discover feeds", async () => {
     const users = await overseerrUsers();
     expect(users.map((u) => u.email)).toContain("demo@aerie.invalid");
-    const quota = await overseerrUserQuota(2);
-    expect(quota.movie.limit).toBe(5);
+    // Noah has a limit, Ada none, and Jonas no account.
+    const quota = await overseerrUserQuota(5);
+    expect([quota.movie.limit, quota.tv.limit, quota.movie.days]).toEqual([5, 10, 7]);
+    expect((await overseerrUserQuota(2)).movie.limit).toBeNull();
+    expect(users.map((u) => u.email)).not.toContain("jonas@aerie.example");
     expect((await overseerrIssues()).open).toBe(2);
     expect(await overseerrVersion()).toBe("1.34.0");
     for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, () => overseerrWatchlist(1)]) {
