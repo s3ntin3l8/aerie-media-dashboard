@@ -155,7 +155,18 @@
       "name": "optimize",
       "path": "/library/space",
       "tags": ["check", "audit"],
-      "settle": "text=You choose every replacement"
+      "settle": "text=The Cartographer's Daughter"
+    },
+    {
+      "name": "optimize-choice",
+      "path": "/library/space",
+      "tags": ["check", "audit"],
+      "settle": "text=Your choice counts",
+      "steps": [
+        { "click": "role=button[name=\"Find smaller ones: The Far Quay\"]" },
+        { "waitFor": "text=LOWTIDE" },
+        { "click": "text=The.Far.Quay.2023.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-LOWTIDE" }
+      ]
     },
     {
       "name": "space-people",

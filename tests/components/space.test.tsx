@@ -10,6 +10,7 @@ const search = vi.hoisted(() => ({ value: "" }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(window.location.search || search.value) }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
+vi.mock("@/app/(portal)/library/actions", () => ({ startReplacement: vi.fn(), retryReplacementImport: vi.fn(), allowReplacementUpgrades: vi.fn() }));
 // Stand-ins for the tabs later parts add.
 vi.mock("@/components/space/tabs", async () => {
   const { OptimizeTab } = await import("@/components/space/OptimizeTab");
@@ -74,7 +75,7 @@ describe("Free up space: tabs", () => {
   it("opens the first tab, with what always stays", () => {
     render(<Space disks={[full]} />);
     expect(tab("Optimize files")).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("keeps Dolby Vision, object sound and all languages");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Dolby Vision, object sound and all languages are kept");
   });
 
   it("opens the tab in the address, and the first for an unknown one", () => {

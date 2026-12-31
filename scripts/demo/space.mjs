@@ -8,7 +8,8 @@ const GiB = 1024 ** 3;
 const iso = (ms) => new Date(ms).toISOString();
 
 /** Movie sizes in GiB, by TMDB id. */
-const MOVIES = { 9101: 62, 9102: 71, 9105: 48.6, 9106: 38, 9108: 55, 9111: 24 };
+// 9102, 9106 and 9108 are as large as their files (./optimize.mjs).
+const MOVIES = { 9101: 62, 9102: 24.6, 9105: 48.6, 9106: 71, 9108: 62.3, 9111: 24 };
 /** Series: GiB of each season with files. */
 const SEASONS = { 9201: [92, 88, 41], 9202: [66], 9204: [96], 9205: [58, 52], 9206: [168], 9210: [68] };
 

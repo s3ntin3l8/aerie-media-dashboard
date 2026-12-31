@@ -8,6 +8,7 @@ import React, { useCallback, useEffect, useState } from "react";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { partOf, ReplacementActions } from "@/components/replacements/ReplacementActions";
+import { OLD_FILE, STATE, stateText } from "@/components/replacements/stateWords";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
@@ -18,29 +19,6 @@ import "@/styles/replacements.css";
 const POLL_MS = 10_000;
 
 const running = (item: ReplacementView) => item.state === "downloading" || item.state === "importing";
-
-const STATE: Record<ReplacementView["state"], { text: string; icon: string }> = {
-  downloading: { text: "Downloading the new file", icon: "download" },
-  importing: { text: "Importing the new file", icon: "sync" },
-  done: { text: "Replaced", icon: "check_circle" },
-  failed: { text: "Not replaced", icon: "cancel" },
-  attention: { text: "Needs a look", icon: "warning" },
-};
-
-/** The same states where the old version is on its way back. */
-const BACK: Partial<Record<ReplacementView["state"], string>> = {
-  importing: "Bringing back the old version",
-  done: "Old version brought back",
-  failed: "Not brought back",
-};
-
-const stateText = (item: ReplacementView) => (item.source === "restore" && BACK[item.state]) || STATE[item.state].text;
-
-const OLD_FILE = {
-  bin: "The old file is in the recycle bin.",
-  gone: "The old file is gone.",
-  unknown: "It couldn’t be checked whether the old file is in a recycle bin.",
-};
 
 export function ReplacementStatus({ title }: { title: TitleDetail }) {
   const { levels } = usePortal();

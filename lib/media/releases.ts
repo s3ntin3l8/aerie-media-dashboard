@@ -271,6 +271,9 @@ export function releaseToReplace(user: AppUser, searchId: string, index: number)
   };
 }
 
+/** What a search of the person's own is looking for; undefined once it is gone. */
+export const searchTarget = (user: AppUser, searchId: string): MonitorTarget | undefined => jobOf(user, searchId)?.target;
+
 /** Whether a release search of the person's own is still kept. */
 export const searchKept = (user: AppUser, searchId: string) => jobOf(user, searchId)?.held !== undefined;
 

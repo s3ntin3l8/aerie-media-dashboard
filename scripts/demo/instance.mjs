@@ -14,6 +14,7 @@ import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoDiskHistory } from "./disks.mjs";
 import { createDemoFollows } from "./follows.mjs";
+import { createDemoReplacements } from "./replacements.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { keepNextEnv, preparePreviewDist, previewPort } from "./preview.mjs";
@@ -296,6 +297,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   await createDemoDecisions({ databaseUrl, now });
   await createDemoFollows({ databaseUrl, now });
   await createDemoDiskHistory({ databaseUrl, now });
+  await createDemoReplacements({ databaseUrl, now });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;
