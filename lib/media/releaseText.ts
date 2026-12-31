@@ -1,6 +1,7 @@
 // ============================================================
 // AERIE — releases in plain words, and how the list is ordered (client-safe)
 // ============================================================
+import { listed } from "@/lib/format";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 import type { Release } from "@/lib/media/releaseTypes";
 import type { TitleFile } from "@/lib/media/titleTypes";
@@ -64,11 +65,11 @@ export function fileSound(sound: string | undefined): string | undefined {
   return name ? [name, channels].filter(Boolean).join(" ") : sound;
 }
 
-/** "English and German"; nothing when unknown, and English alone goes without saying. */
+/** "English, German and Italian"; nothing when unknown, and English alone goes without saying. */
 export function spokenText(languages: string[]): string | undefined {
   const known = languages.filter((l) => l !== "Unknown");
   if (known.length === 0 || (known.length === 1 && known[0] === "English")) return undefined;
-  return known.join(" and ");
+  return listed(known);
 }
 
 /** e.g. "4K WEB-DL, Dolby Vision, Dolby Digital+ Atmos"; English alone goes without saying. */

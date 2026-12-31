@@ -45,3 +45,12 @@ export async function readList(kind: LibraryKind, fresh?: boolean): Promise<ArrT
   };
   return fresh ? read() : cached(`${libraryKey(SERVICE_OF[kind])}unwatched`, TTL_MS, read);
 }
+
+/** One title as it is now, by its external id; empty when it isn't in the library. */
+export async function readOne(kind: LibraryKind, id: number): Promise<ArrTitle[]> {
+  // With the list's parameter: the demo knows this tab's reads by it.
+  const path = kind === "movie" ? `/api/v3/movie?tmdbId=${id}&excludeLocalCovers=false` : `/api/v3/series?tvdbId=${id}`;
+  const list = await arrGet<ArrTitle[]>(SERVICE_OF[kind], path, TIMEOUT_MS);
+  if (!Array.isArray(list)) throw new Error("no list");
+  return list.filter((r) => externalId(kind, r) === id);
+}

@@ -5,7 +5,8 @@
 import "server-only";
 import { runOperationFor, safeErrorText } from "@/lib/admin/operations";
 import { logText } from "@/lib/logText";
-import { lossesOf, currentFacts, mergeFacts, missingLanguages, listed } from "@/lib/media/fileFacts";
+import { lossesOf, currentFacts, mergeFacts, missingLanguages } from "@/lib/media/fileFacts";
+import { listed } from "@/lib/format";
 import { IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import type { FileFacts, LanguageWarning } from "@/lib/media/fileFactTypes";
 import type { ReplacedFile } from "@/lib/media/replacementTypes";

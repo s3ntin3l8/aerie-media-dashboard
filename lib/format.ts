@@ -23,3 +23,6 @@ export function fmtPercent(value: number, max: number | null | undefined): numbe
 export function fmtMbps(bps: number): string {
   return (bps / 1e6).toFixed(1);
 }
+
+/** "a", "a and b", "a, b and c". */
+export const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);

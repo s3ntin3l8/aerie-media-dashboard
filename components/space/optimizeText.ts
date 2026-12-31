@@ -1,6 +1,6 @@
 // Words and order for "Optimize files" (pure).
 import type { CheckedRelease } from "@/lib/media/checkedReleaseTypes";
-import { listed } from "@/lib/media/fileFacts";
+import { listed } from "@/lib/format";
 import type { FileFacts } from "@/lib/media/fileFactTypes";
 import type { LargePage, LeftOut } from "@/lib/media/largeTypes";
 import type { LibraryKind } from "@/lib/media/libraryTypes";

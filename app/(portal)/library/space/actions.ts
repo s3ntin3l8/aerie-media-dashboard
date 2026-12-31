@@ -2,7 +2,8 @@
 // ============================================================
 // AERIE — remove titles nobody watches. Needs `library` write.
 // The browser names titles by TMDB or TVDB id; each one is judged
-// again from fresh reads right before it is removed. Marking a
+// again right before it is removed (the long reads are fresh, and
+// shared by the batch). Marking a
 // title as leaving soon judges it the same way; the change is
 // Aerie's own and is recorded like one.
 // ============================================================
@@ -16,7 +17,7 @@ import { sameTitle, type MarkOutcome, type MarkResult, type UnmarkResult } from 
 import { NotThere } from "@/lib/media/monitoring";
 import { recycleBin } from "@/lib/media/recycleBin";
 import { removeFromArr, Unsure } from "@/lib/media/removeTitle";
-import { assess, type Verdict } from "@/lib/media/unwatched";
+import { assess, assessAgain, readShared, type Shared, type Verdict } from "@/lib/media/unwatched";
 import {
   MAX_REMOVE,
   NO_SUGGESTIONS_TEXT,
@@ -68,9 +69,11 @@ function parse(input: unknown) {
   return { titles: refs, exclude: exclude === true, bins: bins as RemoveUnwatchedInput["bins"] };
 }
 
-/** Why this title isn't suggested now, or its name when it is. */
-async function judged({ kind, externalId }: Ref): Promise<{ why: string } | { title: string }> {
-  const { history, unchecked, titles, refused } = await assess([kind], { fresh: true, only: externalId, now: Date.now() });
+/** Why this title isn't suggested now, or its name when it is. `shared`: what a batch has read already. */
+async function judged({ kind, externalId }: Ref, shared?: Shared): Promise<{ why: string } | { title: string }> {
+  const { history, unchecked, titles, refused } = shared
+    ? await assessAgain(shared, kind, externalId, Date.now())
+    : await assess([kind], { fresh: true, only: externalId, now: Date.now() });
   const found = titles.find((t) => t.externalId === externalId);
   if (found) return { title: found.title };
   if (!history.known) return { why: NO_SUGGESTIONS_TEXT[history.why] };
@@ -107,6 +110,7 @@ export async function removeUnwatched(input: RemoveUnwatchedInput): Promise<Remo
 
   const results: RemovalOutcome[] = [];
   let stopped = false;
+  let shared: Shared | undefined;
   // One after another: each is judged against what the one before left.
   for (const title of request.titles) {
     const skip = (message: string) => results.push({ ...title, status: "skipped", message });
@@ -115,7 +119,8 @@ export async function removeUnwatched(input: RemoveUnwatchedInput): Promise<Remo
       continue;
     }
     try {
-      const verdict = await judged(title);
+      shared ??= await readShared([...new Set(request.titles.map((t) => t.kind))], { fresh: true, now: Date.now() });
+      const verdict = await judged(title, shared);
       if ("why" in verdict) {
         skip(verdict.why);
         continue;

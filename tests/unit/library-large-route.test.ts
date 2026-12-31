@@ -175,6 +175,31 @@ describe("GET /api/library/large", () => {
     expect(body.leftOut).toEqual({ playing: 0, downloading: 0, reported: 0 });
   });
 
+  const calls = (path: string) => fetchMock.mock.calls.filter((c) => new URL(c[0]).pathname === path).length;
+  const reads = () => ["/api/v2", "/Sessions", "/api/v3/queue", "/api/v1/issue"].map(calls);
+
+  it("keeps what the checks found as long as the title list", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    const first = (await get("kind=movie")).body;
+    const asked = reads();
+    expect((await get("kind=movie")).body.leftOut).toEqual(first.leftOut);
+    expect(reads()).toEqual(asked);
+    vi.advanceTimersByTime(61_000);
+    // Then they are asked again, and a failure shows at once instead of the old answer.
+    fail = (p) => p === "/api/v1/issue";
+    expect((await get("kind=movie")).body.unread).toEqual(["reported"]);
+    vi.useRealTimers();
+  });
+
+  it("asks again after a failed check instead of keeping it as an empty answer", async () => {
+    fail = (p) => p === "/api/v2" || p === "/api/v1/issue";
+    const down = (await get("kind=movie")).body;
+    expect(down.unread).toEqual(["playing", "reported"]);
+    expect((await get("kind=movie")).body.unread).toEqual(["playing", "reported"]);
+    fail = () => false;
+    expect((await get("kind=movie")).body).toMatchObject({ unread: [], leftOut: { playing: 1, downloading: 1, reported: 1 } });
+  });
+
   it("says when the library can't be read, or isn't set up", async () => {
     fail = (p) => p === "/api/v3/movie";
     expect((await get("kind=movie")).body).toMatchObject({ ok: false, items: [] });

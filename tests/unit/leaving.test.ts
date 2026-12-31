@@ -255,6 +255,22 @@ describe("Please keep", () => {
     expect((await tab()).items.map((t) => t.title)).toEqual(["Other"]);
   });
 
+  it("records it in the operations log, for someone who may only look at the library", async () => {
+    await mark(film);
+    asFriend();
+    await keepTitle(film);
+    expect((await log()).at(-1)).toEqual([BO, "Keep title", "Film"]);
+  });
+
+  it("records a keep that is refused as failed", async () => {
+    await mark(film);
+    asFriend();
+    for (let i = 0; i < 10; i++) await db.insert(schema.keptTitles).values({ kind: "movie", externalId: 500 + i, title: "x", userId: BO, keptAt: new Date(), until: new Date(START + DAY) });
+    expect(await keepTitle(film)).toMatchObject({ ok: false, message: expect.stringContaining("10 titles") });
+    const [entry] = (await db.select().from(schema.actionLog)).filter((r) => r.action === "Keep title");
+    expect(entry).toMatchObject({ ok: false, serviceId: "Aerie", target: "Film" });
+  });
+
   it("works only for a title that is on the list right now, and for who may ask", async () => {
     asFriend();
     expect(await keepTitle(film)).toMatchObject({ ok: false });

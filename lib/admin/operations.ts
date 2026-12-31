@@ -20,6 +20,8 @@ export interface Operation {
   target?: string;
   /** Also open to anyone with `write` on this section; without it the operation is admin-only. */
   section?: Section;
+  /** The level `section` asks for; `write` without it. */
+  level?: "read";
 }
 
 export type OperationEntry = typeof schema.actionLog.$inferSelect;
@@ -74,7 +76,7 @@ async function recorded<T>(user: Pick<AppUser, "id" | "name">, op: Operation, fn
 export async function runOperation<T>(op: Operation, fn: () => Promise<T>): Promise<T> {
   // Loaded here, so that the background jobs, which record too, don't pull in Auth.js.
   const user = op.section
-    ? await (await import("@/lib/auth/permissions")).requireSection(op.section, "write")
+    ? await (await import("@/lib/auth/permissions")).requireSection(op.section, op.level ?? "write")
     : await (await import("@/lib/auth/requireAdmin")).requireAdmin();
   return recorded(user, op, fn);
 }

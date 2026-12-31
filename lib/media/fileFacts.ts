@@ -9,7 +9,7 @@
 import type { FileFacts, Known, LanguageWarning, ObjectSound, ReplacementCheck } from "./fileFactTypes";
 import type { Release } from "./releaseTypes";
 import { soundText, source } from "./releaseText";
-import { fmtBytes } from "@/lib/format";
+import { fmtBytes, listed } from "@/lib/format";
 
 const GiB = 1024 ** 3;
 /** A replacement saves at least this much, or SMALLER_BY of the current size, whichever is less. */
@@ -112,8 +112,6 @@ function hasUnlabelled(list: string | undefined, tracks: number | undefined): bo
   const labelled = entries.filter((s) => s && s !== "und").length;
   return labelled < Math.max(entries.length, tracks ?? 0);
 }
-
-export const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
 /** The languages of `current` that `next` doesn't have. */
 export function missingLanguages(current: string[], next: string[]): string[] {

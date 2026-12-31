@@ -183,10 +183,19 @@ export async function downloading(kind: LibraryKind) {
   return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };
 }
 
-export async function reported(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+/** The open reports, read once for all the kinds asked about. */
+export async function reportedMatchers(kinds: readonly LibraryKind[], configs: Configs): Promise<Map<LibraryKind, Matcher>> {
   const issues = (await on(configs, "overseerr")) ? await overseerrIssueList({ filter: "open" }) : [];
-  const own = issues.filter((i) => i.kind === kind);
-  return { match: byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId))), failed: false };
+  return new Map(
+    kinds.map((kind) => {
+      const own = issues.filter((i) => i.kind === kind);
+      return [kind, byIds(kind, new Set(own.map((i) => i.tmdbId)), new Set(own.map((i) => i.tvdbId)))];
+    }),
+  );
+}
+
+export async function reported(kind: LibraryKind, configs: Configs): Promise<{ match: Matcher; failed: boolean }> {
+  return { match: (await reportedMatchers([kind], configs)).get(kind)!, failed: false };
 }
 
 /** In this order: a title counts for the first that has it. */
@@ -195,6 +204,28 @@ const CHECKS: [LeftOut, (kind: LibraryKind, configs: Configs) => Promise<{ match
   ["downloading", downloading],
   ["reported", reported],
 ];
+
+/** A check that got only part of its answer. */
+class PartlyFailed extends Error {
+  constructor(readonly match: Matcher) {
+    super("a media server didn't answer");
+  }
+}
+
+/** A check, kept as long as the title list. Only a whole answer is kept: a failure is asked again. */
+function keptCheck(what: LeftOut, read: (typeof CHECKS)[number][1], kind: LibraryKind, configs: Configs) {
+  const key = `${libraryKey(SERVICE_OF[kind])}large:${what}`;
+  return cached(
+    key,
+    TTL_MS,
+    async () => {
+      const found = await read(kind, configs);
+      if (found.failed) throw new PartlyFailed(found.match);
+      return found;
+    },
+    { stale: false },
+  );
+}
 
 // ── One page ────────────────────────────────────────────────
 
@@ -226,8 +257,9 @@ export async function getLargeFiles(query: LargeQuery, user: Pick<AppUser, "role
   const checks = await Promise.all(
     CHECKS.map(async ([what, read]) => {
       try {
-        return { what, ...(await read(kind, configs)) };
+        return { what, ...(await keptCheck(what, read, kind, configs)) };
       } catch (e) {
+        if (e instanceof PartlyFailed) return { what, match: e.match, failed: true };
         console.warn(`[large] ${what}: ${logText(e)}`);
         return { what, match: () => false, failed: true };
       }
