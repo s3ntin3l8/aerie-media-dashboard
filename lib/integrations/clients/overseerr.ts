@@ -2,8 +2,8 @@
 // AERIE — Overseerr upstream client (server-only)
 // Requests, discover/search, request mutations, users, issues, quotas.
 // ============================================================
-import { requestFields, requestStatus } from "./overseerr-request-map";
 import "server-only";
+import { requestFields, requestStatus } from "./overseerr-request-map";
 import { IntegrationError, type HttpOpts } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { cached, bustCache } from "./cache";
