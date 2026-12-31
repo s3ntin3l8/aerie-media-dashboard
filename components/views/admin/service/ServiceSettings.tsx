@@ -1,6 +1,7 @@
 "use client";
 // The settings of one service, section by section. Holds no values of its own: the page does.
 import React from "react";
+import { byUsualAccess } from "@/lib/admin/permissions";
 import type { ServiceForm } from "@/lib/admin/serviceForm";
 import type { Service } from "@/lib/types";
 import { ConnectionSection, type TestState } from "./ConnectionSection";
@@ -28,7 +29,7 @@ export interface ServiceSettingsProps {
 
 export function ServiceSettings({ form, set, vis, setVisible, groups, adminGroup, service, savedId, adding, test, onTest, ...more }: ServiceSettingsProps) {
   const name = form.name.trim() || "the service";
-  const members = groups.filter((g) => g.name !== adminGroup);
+  const members = groups.filter((g) => g.name !== adminGroup).sort(byUsualAccess);
   const admins = groups.find((g) => g.name === adminGroup);
   return (
     <>

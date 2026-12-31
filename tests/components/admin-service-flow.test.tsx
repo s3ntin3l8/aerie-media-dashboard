@@ -379,6 +379,13 @@ describe("a service's page — header, sections and removal", () => {
     expect(screen.queryByLabelText("Container name")).not.toBeInTheDocument();
   });
 
+  it("lists the groups as Permissions does, the admins last", () => {
+    seed(undefined, { groups: [{ name: "guests", label: "Guests" }, { name: "admins", label: "Admins" }, { name: "media-helpers", label: "Helpers" }, { name: "friends", label: "Friends" }] });
+    render(<ServiceView id="sonarr" />);
+    const who = screen.getByRole("region", { name: "Who sees it" });
+    expect([...who.querySelectorAll("strong")].map((e) => e.textContent)).toEqual(["Friends", "Helpers", "Guests", "Admins"]);
+  });
+
   it("locks the admin group on", () => {
     render(<ServiceView id="sonarr" />);
     const who = within(screen.getByRole("region", { name: "Who sees it" }));

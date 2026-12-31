@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 // The parts used to be tabs, `/admin?tab=<id>`. Any other value opens Services.
 const OLD_TABS = new Map([
   ["members", "/admin/people"],
-  ["visibility", "/admin/visibility"],
+  ["visibility", "/admin/permissions"],
   ["permissions", "/admin/permissions"],
   ["plex", "/admin/plex"],
   ["operations", "/admin/activity"],

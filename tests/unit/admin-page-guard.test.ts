@@ -19,7 +19,6 @@ vi.mock("@/components/views/admin/ServicesView", () => ({ ServicesView: () => nu
 vi.mock("@/components/views/admin/PeopleView", () => ({ PeopleView: () => null }));
 vi.mock("@/components/views/admin/PermissionsView", () => ({ PermissionsView: () => null }));
 vi.mock("@/components/views/admin/ActivityView", () => ({ ActivityView: () => null }));
-vi.mock("@/components/views/admin/VisibilityView", () => ({ VisibilityView: () => null }));
 vi.mock("@/components/views/admin/PlexView", () => ({ PlexView: () => null }));
 vi.mock("@/components/views/admin/service/ServiceView", () => ({ ServiceView: () => null }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceConfigs: vi.fn(async () => [{ id: "sonarr" }]) }));
@@ -28,7 +27,6 @@ import { ServicesView } from "@/components/views/admin/ServicesView";
 import { PeopleView } from "@/components/views/admin/PeopleView";
 import { PermissionsView } from "@/components/views/admin/PermissionsView";
 import { ActivityView } from "@/components/views/admin/ActivityView";
-import { VisibilityView } from "@/components/views/admin/VisibilityView";
 import { PlexView } from "@/components/views/admin/PlexView";
 import ServicesPage from "@/app/(portal)/admin/page";
 import PeoplePage from "@/app/(portal)/admin/people/page";
@@ -51,11 +49,12 @@ const PAGES: [string, () => Promise<unknown>, React.ElementType][] = [
   ["/admin/people", PeoplePage, PeopleView],
   ["/admin/permissions", PermissionsPage, PermissionsView],
   ["/admin/activity", ActivityPage, ActivityView],
-  ["/admin/visibility", VisibilityPage, VisibilityView],
   ["/admin/plex", PlexPage, PlexView],
   ["/admin/services/[id]", () => servicePage("sonarr"), ServiceView],
   ["/admin/services/new", () => newServicePage(), ServiceView],
 ];
+/** Pages that only send an admin on to where the part went. */
+const MOVED: [string, () => Promise<unknown>, string][] = [["/admin/visibility", VisibilityPage, "/admin/permissions"]];
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -67,7 +66,7 @@ describe("Admin pages", () => {
     const found = readdirSync("app/(portal)/admin", { recursive: true, encoding: "utf8" })
       .filter((f) => f.endsWith("page.tsx"))
       .map((f) => `/admin/${f}`.replace(/\/page\.tsx$/, ""));
-    expect(found.sort()).toEqual(PAGES.map(([path]) => path).sort());
+    expect(found.sort()).toEqual([...PAGES, ...MOVED].map(([path]) => path).sort());
   });
 
   it.each(PAGES)("%s shows its own part to an admin", async (_path, page, view) => {
@@ -75,9 +74,15 @@ describe("Admin pages", () => {
     expect(React.isValidElement(el) && el.type === view).toBe(true);
   });
 
-  it.each(PAGES)("%s sends anyone else home", async (_path, page) => {
+  it.each([...PAGES, ...MOVED].map(([path, page]) => [path, page] as const))("%s sends anyone else home", async (_path, page) => {
     sessionUser.role = "user";
     await expect(page()).rejects.toThrow(/^NEXT_REDIRECT:\/$/);
+  });
+});
+
+describe("moved Admin pages", () => {
+  it.each(MOVED)("%s redirects an admin", async (_path, page, to) => {
+    await expect(page()).rejects.toThrow(`NEXT_REDIRECT:${to}`);
   });
 });
 
@@ -103,7 +108,7 @@ describe("a service's page", () => {
 describe("old /admin?tab= addresses", () => {
   it.each([
     ["members", "/admin/people"],
-    ["visibility", "/admin/visibility"],
+    ["visibility", "/admin/permissions"],
     ["permissions", "/admin/permissions"],
     ["plex", "/admin/plex"],
     ["operations", "/admin/activity"],

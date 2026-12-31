@@ -4,14 +4,13 @@ import React from "react";
 import Link from "next/link";
 import { useData } from "@/components/portal/DataProvider";
 
-export type AdminPart = "services" | "people" | "permissions" | "activity" | "visibility" | "plex";
+export type AdminPart = "services" | "people" | "permissions" | "activity" | "plex";
 
 const PARTS: { id: AdminPart; href: string; label: string }[] = [
   { id: "services", href: "/admin", label: "Services" },
   { id: "people", href: "/admin/people", label: "People" },
   { id: "permissions", href: "/admin/permissions", label: "Permissions" },
   { id: "activity", href: "/admin/activity", label: "Activity" },
-  { id: "visibility", href: "/admin/visibility", label: "Visibility" },
   { id: "plex", href: "/admin/plex", label: "Plex" },
 ];
 
