@@ -8,7 +8,7 @@
 // ============================================================
 import "server-only";
 import { runOperationFor, type Operation } from "@/lib/admin/operations";
-import { errorText, type Job } from "@/lib/background/scheduler";
+import { errorText, INTERVAL_MS, type Job } from "@/lib/background/scheduler";
 import { jobState } from "@/lib/background/state";
 import { nzbgetSetSpeedLimit, nzbgetSpeedLimit, qbittorrentAltLimits, qbittorrentSetAltLimits } from "@/lib/integrations/clients/download";
 import { jellyfinNowPlaying } from "@/lib/integrations/clients/jellyfin";
@@ -90,6 +90,12 @@ export async function slowdownClients(): Promise<Record<ClientId, boolean>> {
   };
 }
 
+/** Whether Aerie still has an address (and for qBittorrent a password) for it, switched off or not. */
+async function known(id: ClientId): Promise<boolean> {
+  if (!(await getServiceConfigs()).some((c) => c.id === id)) return false;
+  return id === "nzbget" || (await getServiceSecret(id)) !== null;
+}
+
 // ── what Aerie remembers per client ────────────────────────
 
 type Limit =
@@ -143,6 +149,8 @@ async function step(client: Client, want: "on" | "off" | "keep", forget: boolean
     return;
   }
   if (!limit && want !== "on") return;
+  // Taken out of Aerie: nothing to talk to. The record stays, so the limit comes off if it is added again.
+  if (!(await known(client.id))) return;
   // Read before every change: what a person set in the meantime stays.
   const current = await client.read();
   if (limit) limit = await reconcile(client, limit, current, state);
@@ -277,7 +285,9 @@ async function check(signal: AbortSignal): Promise<void> {
     return;
   }
 
-  const since = watching ? (before.since ?? now) : undefined;
+  // Only an unbroken run counts: after a gap (streams unread, a restart) the minute starts again.
+  const unbroken = before.lastSeen !== undefined && now - before.lastSeen <= 2 * INTERVAL_MS;
+  const since = watching ? ((unbroken && before.since) || now) : undefined;
   const lastSeen = watching ? now : before.lastSeen;
   await state.set("watch", { since, lastSeen } satisfies Watch);
   const gone = !watching && (lastSeen === undefined || now - lastSeen >= STOP_MS);

@@ -66,7 +66,7 @@ export function AdminSlowdown() {
         >
           <label className="admin-svc-limit">
             Limit for NZBGet, in KB per second
-            <input className="input admin-svc-select" type="number" min={1} max={2000000} step={1} required value={limit} onChange={(e) => setLimit(e.target.value)} />
+            <input data-changes className="input admin-svc-select" type="number" min={1} max={2000000} step={1} required value={limit} onChange={(e) => setLimit(e.target.value)} />
           </label>
           <button data-changes type="submit" className="btn btn-secondary admin-svc-btn" disabled={pending}>
             Save limit

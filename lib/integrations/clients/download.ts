@@ -416,7 +416,13 @@ export async function qbittorrentAltLimits(): Promise<0 | 1> {
 }
 
 export async function qbittorrentSetAltLimits(mode: 0 | 1): Promise<void> {
-  const res = await qbitPost(await serviceClient("qbittorrent"), "/api/v2/transfer/setSpeedLimitsMode", `mode=${mode}`);
+  const svc = await serviceClient("qbittorrent");
+  let res = await qbitPost(svc, "/api/v2/transfer/setSpeedLimitsMode", `mode=${mode}`);
+  // Before 4.5 there is only a toggle, so it is pressed only when the state differs.
+  if (res.status === 404) {
+    if ((await qbittorrentAltLimits()) === mode) return;
+    res = await qbitPost(svc, "/api/v2/transfer/toggleSpeedLimitsMode", "");
+  }
   if (!res.ok) throw new IntegrationError("qbittorrent", `HTTP ${res.status}`, res.status);
 }
 

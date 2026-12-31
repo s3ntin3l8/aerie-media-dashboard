@@ -1,6 +1,7 @@
 // The job `slowdown` against a real database. Only `fetch` is stubbed: it plays
 // NZBGet, qBittorrent, Tautulli and Jellyfin.
 import { rmSync } from "node:fs";
+import { eq } from "drizzle-orm";
 import { afterAll, afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 // A file, not :memory:, so that a restart (new modules, new connection) finds the same database.
@@ -35,6 +36,8 @@ const world = {
   /** Writes that arrive, but whose answer is lost. */
   lost: new Set<string>(),
   writes: [] as string[],
+  /** qBittorrent before 4.5: only the toggle. */
+  oldQbit: false,
 };
 
 const json = (body: unknown, headers: Record<string, string> = {}) => new Response(JSON.stringify(body), { headers });
@@ -57,7 +60,9 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
   if (host === "qbittorrent") {
     if (url.pathname.endsWith("/auth/login")) return new Response("Ok.", { headers: { "set-cookie": "SID=1" } });
     if (url.pathname.endsWith("/speedLimitsMode")) return json(world.qbitAlt);
-    world.qbitAlt = Number(new URLSearchParams(String(init?.body)).get("mode"));
+    if (url.pathname.endsWith("/toggleSpeedLimitsMode")) world.qbitAlt = 1 - world.qbitAlt;
+    else if (world.oldQbit) return new Response("", { status: 404 });
+    else world.qbitAlt = Number(new URLSearchParams(String(init?.body)).get("mode"));
     world.writes.push(`qbittorrent ${world.qbitAlt}`);
     return answer(new Response(""));
   }
@@ -124,7 +129,7 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn(upstream));
   await db.delete(schema.backgroundState);
   await db.delete(schema.actionLog);
-  Object.assign(world, { nzbKbps: 0, qbitAlt: 0, tautulli: "nobody", jellyfin: "nobody", writes: [] });
+  Object.assign(world, { nzbKbps: 0, qbitAlt: 0, tautulli: "nobody", jellyfin: "nobody", writes: [], oldQbit: false });
   world.down.clear();
   world.lost.clear();
   await saveSlowdownSetting({ on: true, nzbgetKbps: 5000 });
@@ -184,6 +189,17 @@ describe("slowing down", () => {
       "Aerie: Slow down downloads nzbget",
       "Aerie: Slow down downloads qbittorrent",
     ]);
+  });
+
+  it("uses the toggle of a qBittorrent older than 4.5, and only when the state differs", async () => {
+    world.oldQbit = true;
+    await slowed();
+    await leave();
+    expect(limits()).toEqual([0, 0]);
+    const { qbittorrentSetAltLimits } = await import("@/lib/integrations/clients/download");
+    world.writes.length = 0;
+    await qbittorrentSetAltLimits(0);
+    expect(world.writes).toEqual([]);
   });
 
   it("counts a Jellyfin stream from outside", async () => {
@@ -295,6 +311,32 @@ describe("never staying slow", () => {
     world.down.clear();
     await until(minute + 1);
     expect(limits()).toEqual([0, 0]);
+  });
+
+  it("leaves a removed client alone without complaint, and removes its limit once it is back", async () => {
+    await slowed();
+    const [row] = await db.select().from(schema.services).where(eq(schema.services.id, "nzbget"));
+    await db.delete(schema.services).where(eq(schema.services.id, "nzbget"));
+    const again = await restarted();
+    world.tautulli = "nobody";
+    await until(minute + 6, again);
+    expect(limits()).toEqual([5000, 0]);
+    expect(console.warn).not.toHaveBeenCalled();
+    await db.insert(schema.services).values(row);
+    await until(minute + 1, await restarted());
+    expect(limits()).toEqual([0, 0]);
+  });
+
+  it("starts the minute again after a gap in what it saw", async () => {
+    world.tautulli = "outside";
+    await until(1);
+    world.tautulli = "broken";
+    await until(5);
+    world.tautulli = "outside";
+    await until(6);
+    expect(world.writes).toEqual([]);
+    await until(7);
+    expect(limits()).toEqual([5000, 1]);
   });
 
   it("removes a limit whose answer got lost", async () => {
