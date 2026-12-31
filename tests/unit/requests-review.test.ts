@@ -20,6 +20,7 @@ import { reviewRequest } from "@/app/(portal)/requests/actions";
 import { GET as waiting } from "@/app/api/requests/waiting/route";
 import { GET as mine } from "@/app/api/requests/mine/route";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
+import { clearEnrichCache } from "@/lib/integrations/clients";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
@@ -68,6 +69,7 @@ beforeEach(async () => {
   posted = [];
   refuse = false;
   clearTtlCache();
+  clearEnrichCache();
   vi.stubGlobal("fetch", vi.fn(upstream));
   vi.mocked(auth).mockResolvedValue({ user: {} } as never);
   await ensureDb();
@@ -85,6 +87,13 @@ describe("approving and declining", () => {
     expect(posted).toEqual(["/api/v1/request/1/approve"]);
     expect(await decisions()).toMatchObject([{ requestId: 1, decision: "approved", reason: null, byUserId: "boss@x" }]);
     expect(await db.select().from(schema.actionLog)).toMatchObject([{ action: "approve request", target: "request 1", ok: true }]);
+  });
+
+  it.each([["approve", undefined], ["decline", "Too big."]] as const)("logs the title the list has read (%s)", async (action, reason) => {
+    as({ approvals: "write" });
+    await (await waiting()).json();
+    expect((await reviewRequest("os-1", action, reason)).ok).toBe(true);
+    expect(await db.select().from(schema.actionLog)).toMatchObject([{ action: `${action} request`, target: "Film 501", ok: true }]);
   });
 
   it("shows the friend the reason, never who decided", async () => {
