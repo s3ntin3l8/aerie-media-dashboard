@@ -17,6 +17,11 @@ vi.mock("@/lib/integrations/clients/arr", () => ({ arrDiskSpace: reads.arrDiskSp
 vi.mock("@/lib/integrations/clients/monitoring", () => ({ beszelMetrics: reads.beszelMetrics, prometheusDisks: reads.prometheusDisks }));
 const registry = vi.hoisted(() => ({ getServiceConfigs: vi.fn(), getAllServiceSecrets: vi.fn(), getDeploymentSetting: vi.fn() }));
 vi.mock("@/lib/integrations/registry", async (original) => ({ ...(await original<object>()), ...registry }));
+const viewers = vi.hoisted(() => vi.fn());
+vi.mock("@/lib/auth/storedViewer", async (original) => {
+  const real = await original<typeof import("@/lib/auth/storedViewer")>();
+  return { ...real, storedViewers: viewers.mockImplementation(real.storedViewers) };
+});
 const notify = vi.hoisted(() => vi.fn());
 vi.mock("@/lib/notifications/send", () => ({ notify }));
 
@@ -154,7 +159,10 @@ describe("services", () => {
 
   it("picks each service's own readers when one run reports several", async () => {
     reads.gatusChecks.mockResolvedValue([check("plex", [0, 0]), check("sonarr", [0, 0])]);
+    viewers.mockClear();
     await until(servicesJob, 7);
+    // Once for the run, not once for each service.
+    expect(viewers).toHaveBeenCalledTimes(1);
     expect(titles()).toEqual(["Plex isn’t responding", "Sonarr isn’t responding"]);
     expect([to(0), to(1)]).toEqual([["admin", "helper"], ["admin"]]);
   });

@@ -233,6 +233,14 @@ describe("fetchRaw", () => {
     await fetchRaw("http://svc/x", { service: "svc", method: "POST", body: { a: 1 } });
     const init = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
     expect(init.body).toBe(JSON.stringify({ a: 1 }));
+    expect(init.headers).toEqual({ "Content-Type": "application/json" });
+  });
+
+  it("keeps the caller's Content-Type, in any spelling", async () => {
+    globalThis.fetch = vi.fn().mockResolvedValue({ ok: true });
+    await fetchRaw("http://svc/x", { service: "svc", method: "POST", body: { a: 1 }, headers: { "content-type": "application/x+json" } });
+    const init = (globalThis.fetch as ReturnType<typeof vi.fn>).mock.calls[0][1];
+    expect(init.headers).toEqual({ "content-type": "application/x+json" });
   });
 
   it("wraps network errors in IntegrationError", async () => {

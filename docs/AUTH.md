@@ -168,6 +168,8 @@ service. The server applies it: what a non-admin receives contains only the serv
 - **Admins** see every service.
 - Someone sees a service if **any** of their groups may. A group without a rule for it follows the
   category default: streaming and request services are visible, everything else is not.
+- A `visibility:` rule in the config file that names a group AERIE doesn't know (for example a removed
+  `admins`) is ignored, with a warning in the log.
 - The groups that count are the same as for levels (above): the listed ones, else the fallback
   group, else none — and then they see no service. The same applies if the rules can't be read.
 - `/s/<id>` answers "not found" for a hidden service, exactly as for one that doesn't exist, and

@@ -8,6 +8,7 @@ import { arrGet } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { findRecord } from "@/lib/media/monitoring";
 import type { ImportEpisode, ImportTitle } from "@/lib/media/importTypes";
+import { plain } from "@/lib/searchView";
 
 const MAX_RESULTS = 20;
 const TIMEOUT_MS = 15_000;
@@ -19,8 +20,6 @@ interface ArrTitle {
   year?: number;
   seasons?: { seasonNumber: number }[];
 }
-
-const plain = (s: string) => s.normalize("NFKD").replace(/\p{M}/gu, "").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 
 async function allTitles(serviceId: "radarr" | "sonarr"): Promise<ImportTitle[]> {
   return cached(`importtitles:${serviceId}`, 60_000, async () => {
