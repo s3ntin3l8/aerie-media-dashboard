@@ -110,6 +110,13 @@ describe("GET /api/media/releases?check=1", () => {
     }
   });
 
+  it("says a lost language as a warning and as data, and allows the release", async () => {
+    movieFile = media(62, { audioLanguages: "eng/ger" });
+    found = [release(0, "Far.Quay.2023.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-A", 24)];
+    const { body } = await get("kind=movie&id=10&check=1");
+    expect(body.checks?.[0]).toMatchObject({ allowed: true, warnings: ["Would lose German"], languages: { lost: ["German"] } });
+  });
+
   it("says what a release adds that the file lacks", async () => {
     movieFile = media(62, { videoDynamicRangeType: "HDR10", audioCodec: "DTS-HD MA" });
     found = [release(0, "Far.Quay.2023.2160p.WEB-DL.DV.HDR.DDP5.1.Atmos-A", 24)];

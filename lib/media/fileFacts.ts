@@ -5,7 +5,7 @@
 // something isn't said, the more doubtful reading counts: better to
 // refuse a good release than to lose something with a bad one.
 // ============================================================
-import type { FileFacts, Known, ObjectSound, ReplacementCheck } from "./fileFactTypes";
+import type { FileFacts, Known, LanguageWarning, ObjectSound, ReplacementCheck } from "./fileFactTypes";
 import type { Release } from "./releaseTypes";
 import { soundText, source } from "./releaseText";
 import { fmtBytes } from "@/lib/format";
@@ -27,6 +27,7 @@ export interface MediaFile {
     videoDynamicRangeType?: string;
     audioCodec?: string;
     audioLanguages?: string;
+    audioStreamCount?: number;
     runTime?: string;
   };
 }
@@ -99,6 +100,43 @@ function releaseLanguages(tags: string, recognised: string[]): Known<string[]> {
   if (named.length === 0 || more) return known;
   const says = new Set(named.map(sameLanguage));
   return known.filter((l) => says.has(sameLanguage(l)));
+}
+
+/**
+ * Radarr writes "und" for a track without a language. Sonarr leaves it out of the list, so only
+ * the number of tracks tells. The list isn't distinct: "eng/eng" are two tracks.
+ */
+function hasUnlabelled(list: string | undefined, tracks: number | undefined): boolean {
+  const entries = list?.trim() ? list.split("/").map((s) => s.trim()) : [];
+  const labelled = entries.filter((s) => s && s !== "und").length;
+  return labelled < Math.max(entries.length, tracks ?? 0);
+}
+
+const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+
+/** The languages of `current` that `next` doesn't have. */
+export function missingLanguages(current: string[], next: string[]): string[] {
+  const has = new Set(next.map(sameLanguage));
+  return current.filter((l) => !has.has(sameLanguage(l)));
+}
+
+export function languageWarning(current: FileFacts, next: FileFacts): LanguageWarning | undefined {
+  const lost = current.audioLanguages !== "unknown" && next.audioLanguages !== "unknown" ? missingLanguages(current.audioLanguages, next.audioLanguages) : [];
+  const warning: LanguageWarning = {
+    lost,
+    ...(next.audioLanguages === "unknown" ? { releaseUnknown: true as const } : {}),
+    ...(current.audioLanguages === "unknown" || current.unlabelledAudio ? { currentUnlabelled: true as const } : {}),
+  };
+  return lost.length > 0 || warning.releaseUnknown || warning.currentUnlabelled ? warning : undefined;
+}
+
+/** A warning in words, one sentence each. */
+export function languageTexts({ lost, releaseUnknown, currentUnlabelled }: LanguageWarning): string[] {
+  return [
+    ...(lost.length > 0 ? [`Would lose ${listed(lost)}`] : []),
+    ...(releaseUnknown ? ["The release names no language"] : []),
+    ...(currentUnlabelled ? ["Not all current sound has a language, so it can’t be fully compared"] : []),
+  ];
 }
 
 // ── A release's name ────────────────────────────────────────
@@ -254,6 +292,7 @@ function oneFile(file: MediaFile): CurrentFiles {
     ...filePicture(info),
     ...fileSoundFacts(info.audioCodec),
     audioLanguages: languages.length > 0 ? languages : "unknown",
+    ...(hasUnlabelled(info.audioLanguages, info.audioStreamCount) ? { unlabelledAudio: true as const } : {}),
     sizeBytes: size,
     bitrate: bitrateOf(size, runtimeSeconds),
     runtimeSeconds,
@@ -275,14 +314,17 @@ export function mergeFacts(all: FileFacts[]): FileFacts {
   if (all.length === 1) return all[0];
   const objects = all.map((f) => f.objectSound);
   const objectSound = (["lossless", "lossy"] as const).find((o) => objects.includes(o)) ?? shared(objects);
-  const languages = all.map((f) => f.audioLanguages);
+  const languages = [...new Set(all.flatMap((f) => (f.audioLanguages === "unknown" ? [] : f.audioLanguages)))];
+  // A file without any label among labelled ones is such a track too.
+  const unlabelled = all.some((f) => f.unlabelledAudio || f.audioLanguages === "unknown");
   return {
     resolution: shared(all.map((f) => f.resolution)),
     dolbyVision: any(all.map((f) => f.dolbyVision)),
     hdr10: any(all.map((f) => f.hdr10)),
     objectSound,
     sound: all.find((f) => f.objectSound === objectSound && objectSound !== "none")?.sound ?? shared(all.map((f) => f.sound)),
-    audioLanguages: languages.every((l) => l !== "unknown") ? [...new Set(languages.flat() as string[])] : "unknown",
+    audioLanguages: languages.length > 0 ? languages : "unknown",
+    ...(unlabelled ? { unlabelledAudio: true as const } : {}),
     sizeBytes: all.reduce((sum, f) => sum + f.sizeBytes, 0),
     bitrate: "unknown",
   };
@@ -310,14 +352,13 @@ const spoken = (resolution: string) => (resolution === "2160p" ? "4K" : resoluti
 
 /** Something that has to stay and wouldn't, or didn't. */
 export interface Loss {
-  /** Said of a release before it is grabbed; missing when it is only worth a warning. */
-  release?: string;
-  warning?: string;
+  /** Said of a release before it is grabbed. */
+  release: string;
   /** Said of the file that came. */
   file: string;
 }
 
-/** What must stay: resolution, picture, object sound and languages. */
+/** What must stay: resolution, picture and object sound. Languages only warn (`languageWarning`). */
 export function lossesOf(current: FileFacts, next: FileFacts): Loss[] {
   const losses: Loss[] = [];
   const lose = (release: string, file: string) => losses.push({ release, file });
@@ -339,13 +380,6 @@ export function lossesOf(current: FileFacts, next: FileFacts): Loss[] {
     lose(`Would lose ${name}`, `The new file has no ${name}`);
   }
 
-  if (current.audioLanguages === "unknown") lose("The current languages can't be read", "The old languages aren't known, so they can't be compared");
-  else if (next.audioLanguages === "unknown") losses.push({ warning: "The release names no language", file: "The languages of the new file can't be read" });
-  else {
-    const has = new Set(next.audioLanguages.map(sameLanguage));
-    const lost = current.audioLanguages.filter((l) => !has.has(sameLanguage(l)));
-    if (lost.length > 0) lose(`Would lose ${lost.join(" and ")}`, `The new file has no ${lost.join(" and ")} sound`);
-  }
   return losses;
 }
 
@@ -353,8 +387,9 @@ export function checkReplacement(current: CurrentFiles, release: ReleaseInput): 
   if (!current.readable) return { allowed: false, reasons: ["The details of the current file can't be read"], warnings: [] };
   const next = releaseFacts(release, current.runtimeSeconds);
   const losses = lossesOf(current, next);
-  const reasons = losses.flatMap((l) => (l.release ? [l.release] : []));
-  const warnings = losses.flatMap((l) => (l.warning ? [l.warning] : []));
+  const reasons = losses.map((l) => l.release);
+  const languages = languageWarning(current, next);
+  const warnings = languages ? languageTexts(languages) : [];
 
   const enough = Math.min(SAVE_BYTES, current.sizeBytes * SMALLER_BY);
   if (current.sizeBytes <= 0 || next.sizeBytes <= 0) reasons.push("The size isn't known");
@@ -367,5 +402,5 @@ export function checkReplacement(current: CurrentFiles, release: ReleaseInput): 
 
   if (release.protocol !== "usenet" && !((release.seeders ?? 0) >= MIN_SEEDERS)) reasons.push(`Fewer than ${MIN_SEEDERS} seeders`);
 
-  return { allowed: reasons.length === 0, reasons, warnings };
+  return { allowed: reasons.length === 0, reasons, warnings, ...(languages ? { languages } : {}) };
 }

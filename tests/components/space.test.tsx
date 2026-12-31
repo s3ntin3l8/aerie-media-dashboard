@@ -75,7 +75,7 @@ describe("Free up space: tabs", () => {
   it("opens the first tab, with what always stays", () => {
     render(<Space disks={[full]} />);
     expect(tab("Optimize files")).toHaveAttribute("aria-selected", "true");
-    expect(screen.getByRole("tabpanel")).toHaveTextContent("Dolby Vision, object sound and all languages are kept");
+    expect(screen.getByRole("tabpanel")).toHaveTextContent("Dolby Vision and object sound are kept");
   });
 
   it("opens the tab in the address, and the first for an unknown one", () => {

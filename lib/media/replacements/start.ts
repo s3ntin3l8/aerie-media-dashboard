@@ -8,7 +8,8 @@ import "server-only";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { IntegrationError } from "@/lib/integrations/http";
 import { logText } from "@/lib/logText";
-import { checkReplacement, currentFacts } from "@/lib/media/fileFacts";
+import { checkReplacement, currentFacts, languageTexts, missingLanguages } from "@/lib/media/fileFacts";
+import type { LanguageWarning } from "@/lib/media/fileFactTypes";
 import { readHistory } from "@/lib/media/importHistory";
 import { arrFor, bustMonitoring, findRecord, NotThere, targetName } from "@/lib/media/monitoring";
 import { missingEpisodes, type EpisodeGap } from "@/lib/media/replacements/episodesCovered";
@@ -33,9 +34,28 @@ const GAP: Record<EpisodeGap, string> = {
   more: "This release holds more episodes than would be replaced.",
 };
 
+const isFlag = (value: unknown) => value === undefined || value === true;
+
+/** `undefined`: none sent. `null`: not what the page sends. */
+function sentWarning(value: unknown): LanguageWarning | null | undefined {
+  if (value === undefined) return undefined;
+  const { lost, releaseUnknown, currentUnlabelled } = (value ?? {}) as Record<string, unknown>;
+  if (!Array.isArray(lost) || lost.length > 100 || !lost.every((l) => typeof l === "string" && l.length <= 100)) return null;
+  if (!isFlag(releaseUnknown) || !isFlag(currentUnlabelled)) return null;
+  return value as LanguageWarning;
+}
+
+/** Whether the person saw everything that is to be warned of now. Having seen more is fine. */
+const covers = (seen: LanguageWarning | undefined, now: LanguageWarning) =>
+  seen !== undefined &&
+  missingLanguages(now.lost, seen.lost).length === 0 &&
+  (!now.releaseUnknown || seen.releaseUnknown === true) &&
+  (!now.currentUnlabelled || seen.currentUnlabelled === true);
+
 export async function beginReplacement(user: AppUser, input: unknown): Promise<ReplacementResult> {
-  const { searchId, index, confirmNoBin } = (input ?? {}) as Record<string, unknown>;
-  if (typeof searchId !== "string" || typeof index !== "number" || !Number.isInteger(index)) return INVALID;
+  const { searchId, index, confirmNoBin, confirmLanguages } = (input ?? {}) as Record<string, unknown>;
+  const seen = sentWarning(confirmLanguages);
+  if (typeof searchId !== "string" || typeof index !== "number" || !Number.isInteger(index) || seen === null) return INVALID;
   const held = releaseToReplace(user, searchId, index);
   if (!held) return searchKept(user, searchId) ? INVALID : AGAIN;
   const { target, release } = held;
@@ -66,9 +86,12 @@ export async function beginReplacement(user: AppUser, input: unknown): Promise<R
 
     const binPath = await recycleBinPath(service);
     const recycleBin = binPath === null ? null : binPath !== "";
-    if (recycleBin !== true && confirmNoBin !== true) {
-      const confirm = recycleBin === null ? "unknown" : "none";
-      return { ok: false, confirm, message: RECYCLE_BIN_TEXT[confirm] };
+    const { languages } = check;
+    if ((recycleBin !== true && confirmNoBin !== true) || (languages && !covers(seen, languages))) {
+      // Everything that applies is asked in one go: what is sent back has then all been shown.
+      const confirm = recycleBin === true ? undefined : recycleBin === null ? "unknown" : "none";
+      const said = [...(languages ? languageTexts(languages).map((t) => `${t}.`) : []), ...(confirm ? [RECYCLE_BIN_TEXT[confirm]] : [])];
+      return { ok: false, message: said.join(" "), ...(confirm ? { confirm } : {}), ...(languages ? { languages } : {}) };
     }
 
     const added = await withStartLock(async () => {
@@ -96,6 +119,7 @@ export async function beginReplacement(user: AppUser, input: unknown): Promise<R
         releaseTitle: release.title,
         releaseSize: release.size,
         releaseScore: release.customFormatScore,
+        languageWarnings: languages ?? null,
         historyAfter: history.reduce((max, h) => Math.max(max, h.id), 0),
         state: "downloading",
         recycleBin,

@@ -5,8 +5,9 @@
 import "server-only";
 import { runOperationFor, safeErrorText } from "@/lib/admin/operations";
 import { logText } from "@/lib/logText";
-import { lossesOf, currentFacts, mergeFacts } from "@/lib/media/fileFacts";
+import { lossesOf, currentFacts, mergeFacts, missingLanguages } from "@/lib/media/fileFacts";
 import { IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
+import type { FileFacts, LanguageWarning } from "@/lib/media/fileFactTypes";
 import type { ReplacedFile } from "@/lib/media/replacementTypes";
 import type { FileNow, TitleNow } from "@/lib/media/replacements/current";
 import { needsAttention } from "@/lib/media/replacements/failed";
@@ -130,6 +131,14 @@ export async function settleRestore(row: Row, now: TitleNow): Promise<void> {
   await patchRow(row, { state: "done", reason: null, newFiles, finishedAt: new Date() });
 }
 
+/** A language that went, or that can't be checked, and that the person wasn't warned of. */
+function unwarned(before: FileFacts, next: FileFacts, warned: LanguageWarning | null): string[] {
+  if (before.audioLanguages === "unknown") return [];
+  if (next.audioLanguages === "unknown") return warned?.releaseUnknown ? [] : ["The languages of the new file can't be read"];
+  const lost = missingLanguages(missingLanguages(before.audioLanguages, next.audioLanguages), warned?.lost ?? []);
+  return lost.length > 0 ? [`The new file has no ${lost.join(" and ")} sound`] : [];
+}
+
 async function compare(row: Row, now: TitleNow): Promise<void> {
   if (row.state !== "importing") await patchRow(row, { state: "importing", reason: null, finishedAt: null });
   const files = filesNow(row, now);
@@ -150,7 +159,8 @@ async function compare(row: Row, now: TitleNow): Promise<void> {
   const newFiles = files.map((f) => ({ fileId: f.fileId, facts: currentFacts([f.media]) }));
   const losses = files.flatMap((f, i) => {
     const before = row.oldFiles.filter((o) => row.kind === "movie" || o.episodeIds.some((id) => f.episodeIds.includes(id)));
-    return lossesOf(mergeFacts(before.map((o) => o.facts)), newFiles[i].facts).map((l) => l.file);
+    const old = mergeFacts(before.map((o) => o.facts));
+    return [...lossesOf(old, newFiles[i].facts).map((l) => l.file), ...unwarned(old, newFiles[i].facts, row.languageWarnings)];
   });
   if (losses.length > 0) return needsAttention(row, [...new Set(losses)].join(". "), { newFiles });
   await patchRow(row, { state: "done", reason: null, newFiles, finishedAt: new Date() });

@@ -87,6 +87,7 @@ function judge(release: Release, read: Read, target: MonitorTarget, covers: Cove
     allowed: reasons.length === 0,
     reasons,
     warnings: check.warnings,
+    ...(check.languages ? { languages: check.languages } : {}),
     text: plainRelease(release),
     savedBytes: read.about.sizeBytes - release.size,
     gains,

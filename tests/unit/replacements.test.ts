@@ -26,6 +26,7 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { searchReleases } from "@/lib/media/releases";
+import type { LanguageWarning } from "@/lib/media/fileFactTypes";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import type { ReplacementList } from "@/lib/media/replacementTypes";
 import { addRow } from "@/lib/media/replacements/store";
@@ -50,8 +51,8 @@ async function search(target: MonitorTarget = MOVIE) {
   if (found.status !== "done") throw new Error(found.status);
   return found.searchId;
 }
-const start = async (target: MonitorTarget = MOVIE, confirmNoBin?: boolean) =>
-  startReplacement({ searchId: await search(target), index: 0, confirmNoBin });
+const start = async (target: MonitorTarget = MOVIE, confirmNoBin?: boolean, confirmLanguages?: LanguageWarning) =>
+  startReplacement({ searchId: await search(target), index: 0, confirmNoBin, confirmLanguages });
 
 const DAY_MS = 86_400_000;
 const rows = () => db.select().from(schema.replacements);
@@ -143,8 +144,8 @@ describe("starting", () => {
 
   it("refuses a release that would lose something, read from the file as it is now", async () => {
     const searchId = await search();
-    t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: "eng/ger" });
-    expect(await startReplacement({ searchId, index: 0 })).toEqual({ ok: false, message: "Would lose German." });
+    t.world.movie.movieFile!.mediaInfo = media({ resolution: "1920x1080" });
+    expect(await startReplacement({ searchId, index: 0 })).toEqual({ ok: false, message: "It's 4K, not 1080p." });
     expect(t.world.sent).toEqual([]);
   });
 
@@ -166,6 +167,53 @@ describe("starting", () => {
     expect(await start(MOVIE, true)).toMatchObject({ ok: true });
     expect((await row()).recycleBin).toBe(bin === null ? null : false);
   });
+
+  const german = { lost: ["German"] };
+  const twoLanguages = () => (t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: "eng/ger" }));
+
+  it("asks before a language is lost, and stores what was confirmed", async () => {
+    twoLanguages();
+    expect(await start()).toEqual({ ok: false, message: "Would lose German.", languages: german });
+    expect(t.world.sent).toEqual([]);
+    expect(await rows()).toEqual([]);
+    // More confirmed than applies is fine; what is stored is what applies.
+    expect(await start(MOVIE, undefined, { lost: ["German", "French"], currentUnlabelled: true })).toMatchObject({ ok: true });
+    expect((await row()).languageWarnings).toEqual(german);
+  });
+
+  it("stores nothing when there was nothing to warn of", async () => {
+    await start(MOVIE, undefined, german);
+    expect((await row()).languageWarnings).toBeNull();
+  });
+
+  it("asks again for a warning that is new since the search", async () => {
+    const searchId = await search();
+    t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: "eng/ger/fre" });
+    expect(await startReplacement({ searchId, index: 0, confirmLanguages: german })).toMatchObject({ ok: false, languages: { lost: ["German", "French"] } });
+    t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: "eng/ger/und" });
+    expect(await startReplacement({ searchId, index: 0, confirmLanguages: german })).toMatchObject({ ok: false, languages: { ...german, currentUnlabelled: true } });
+    expect(t.world.sent).toEqual([]);
+  });
+
+  it("doesn't take one confirmation for the other", async () => {
+    twoLanguages();
+    t.world.bin = "";
+    const asked = { ok: false, confirm: "none", languages: german, message: "Would lose German. There is no recycle bin, so this can’t be undone." };
+    expect(await start()).toEqual(asked);
+    expect(await start(MOVIE, true)).toEqual(asked);
+    expect(await start(MOVIE, undefined, german)).toEqual(asked);
+    expect(t.world.sent).toEqual([]);
+    expect(await start(MOVIE, true, german)).toMatchObject({ ok: true });
+  });
+
+  it.each([null, "German", { lost: "German" }, { lost: [1] }, { lost: ["x".repeat(101)] }, { lost: [], releaseUnknown: "yes" }, { lost: [], currentUnlabelled: false }])(
+    "refuses a confirmation the page never sends: %j",
+    async (confirmLanguages) => {
+      twoLanguages();
+      expect(await start(MOVIE, undefined, confirmLanguages as never)).toEqual({ ok: false, message: "That release can't replace a file." });
+      expect(t.world.sent).toEqual([]);
+    },
+  );
 
   it("runs at most five at a time, also when two start at once", async () => {
     const other = (externalId: number) => ({
@@ -338,6 +386,46 @@ describe("following a movie", () => {
     expect((await list()).items[0]).toMatchObject({ oldFile: "bin", may: { retryImport: false, allowUpgrades: true }, keep: true });
   });
 
+  describe("languages after the import", () => {
+    const replaced = async (old: string, confirmed: LanguageWarning | undefined, next: string, release: Record<string, unknown> = {}, type = "DV HDR10") => {
+      t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: old });
+      t.world.releases = [t.movieRelease(release)];
+      const found = await searchReleases(user as never, MOVIE);
+      if (found.status !== "done") throw new Error(found.status);
+      expect(await startReplacement({ searchId: found.searchId, index: 0, confirmLanguages: confirmed })).toMatchObject({ ok: true });
+      await run();
+      t.importMovie(media({ audioLanguages: next, videoDynamicRangeType: type }));
+      await run();
+      return row();
+    };
+    const noLanguage = { languages: [] };
+
+    it.each<[string, string, LanguageWarning | undefined, string, Record<string, unknown>, string | null]>([
+      ["a warned loss", "eng/ger", { lost: ["German"] }, "eng", {}, null],
+      ["a loss nobody was warned of", "eng/ger", { lost: ["German"] }, "ger", {}, "The new file has no English sound"],
+      ["one of two warned", "eng/ger/fre", { lost: ["German", "French"] }, "ger", {}, "The new file has no English sound"],
+      ["unknown and warned", "eng", { lost: [], releaseUnknown: true }, "und", noLanguage, null],
+      ["unknown and not warned", "eng", undefined, "und", {}, "The languages of the new file can't be read"],
+      ["unknown before and after", "und", { lost: [], currentUnlabelled: true }, "", {}, null],
+      ["no language named, and one gone", "eng/ger", { lost: [], releaseUnknown: true }, "eng", noLanguage, "The new file has no German sound"],
+      ["unlabelled tracks before", "eng/und", { lost: [], currentUnlabelled: true }, "eng", {}, null],
+      ["unlabelled tracks in the new file", "eng/ger", undefined, "eng/und", { languages: [{ name: "English" }, { name: "German" }] }, "The new file has no German sound"],
+    ])("%s", async (_name, old, confirmed, next, release, reason) => {
+      expect(await replaced(old, confirmed, next, release)).toMatchObject({ state: reason ? "attention" : "done", reason });
+    });
+
+    it("still asks about the picture, without the warned language", async () => {
+      expect(await replaced("eng/ger", { lost: ["German"] }, "eng", {}, "HDR10")).toMatchObject({ reason: "The new file has no Dolby Vision" });
+    });
+
+    it("takes a row from before, without the column, as warned of nothing", async () => {
+      await replaced("eng/ger", { lost: ["German"] }, "eng");
+      await db.update(schema.replacements).set({ state: "importing", languageWarnings: null });
+      await run();
+      expect(await row()).toMatchObject({ state: "attention", reason: "The new file has no German sound" });
+    });
+  });
+
   it("waits for the details of the new file, within limits", async () => {
     await started();
     t.importMovie();
@@ -496,6 +584,22 @@ describe("a season pack", () => {
     await run();
     await allowReplacementUpgrades((await row()).id);
     expect(before()).toEqual({ season: true, episodes: [true, true] });
+  });
+
+  it("asks for a person when one file of the season lost a language nobody was warned of", async () => {
+    t.world.episodes.pop();
+    t.world.episodeFiles.forEach((f) => (f.mediaInfo = media({ audioLanguages: "eng/ger/fre" })));
+    // The pack names English and German: French is warned of.
+    t.world.releases = [t.packRelease({ languages: [{ name: "English" }, { name: "German" }] })];
+    const found = await searchReleases(user as never, SEASON);
+    if (found.status !== "done") throw new Error(found.status);
+    expect(await startReplacement({ searchId: found.searchId, index: 0, confirmLanguages: { lost: ["French"] } })).toMatchObject({ ok: true });
+    await run();
+    [1, 2].forEach((e) => t.importEpisode(e));
+    t.world.episodeFiles.find((f) => f.id === 21)!.mediaInfo = media({ audioLanguages: "eng/ger" });
+    t.world.episodeFiles.find((f) => f.id === 22)!.mediaInfo = media({ audioLanguages: "eng" });
+    await run();
+    expect(await row()).toMatchObject({ state: "attention", reason: "The new file has no German sound", languageWarnings: { lost: ["French"] } });
   });
 
   it("turns a season without gaps off and puts exactly the same back", async () => {
@@ -713,6 +817,24 @@ describe("what a person can do", () => {
     expect(await row()).toMatchObject({ state: "importing", importCommandId: 99 });
     expect(await retryReplacementImport(id)).toMatchObject({ ok: false });
     expect(imports()).toBe(1);
+  });
+
+  it("still knows what was warned of after trying the import again", async () => {
+    t.world.movie.movieFile!.mediaInfo = media({ audioLanguages: "eng/ger" });
+    await start(MOVIE, undefined, { lost: ["German"] });
+    await run();
+    t.refused();
+    await run();
+    t.world.command = "completed";
+    await run();
+    expect((await row()).state).toBe("attention");
+    t.world.command = "started";
+    forget();
+    expect(await retryReplacementImport((await row()).id)).toMatchObject({ ok: true });
+    t.importMovie();
+    t.world.command = "completed";
+    await run();
+    expect(await row()).toMatchObject({ state: "done", reason: null });
   });
 
   it("doesn't import again what arrived meanwhile", async () => {

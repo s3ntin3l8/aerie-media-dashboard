@@ -30,7 +30,7 @@ const SUFFIX = {
 const pad = (n) => String(n).padStart(2, "0");
 
 function releases(name, rows = ROWS) {
-  return rows.map(([quality, gib, indexer, protocol, ageHours, seeders, formats, score, rejections, suffix = SUFFIX[quality]], i) => {
+  return rows.map(([quality, gib, indexer, protocol, ageHours, seeders, formats, score, rejections, suffix = SUFFIX[quality], languages = ["English"]], i) => {
     const hash = `${i}`.repeat(40);
     const page = `https://indexer.invalid/${i}?apikey=demo-indexer-key`;
     return {
@@ -45,7 +45,7 @@ function releases(name, rows = ROWS) {
       quality: { quality: { name: quality } },
       customFormats: formats.map((f) => ({ name: f })),
       customFormatScore: score,
-      languages: [{ name: "English" }],
+      languages: languages.map((name) => ({ name })),
       rejected: rejections.length > 0,
       rejections,
       infoHash: protocol === "torrent" ? hash : undefined,

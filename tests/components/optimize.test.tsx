@@ -92,7 +92,7 @@ const check = (index: number, saved: number, more: Partial<CheckedRelease> = {})
   gains: [],
   ...more,
 });
-const CHECKS = [check(0, 38), check(1, 43, { warnings: ["The release names no language"], gains: ["Atmos"] }), check(2, 46, { allowed: false, reasons: ["Would lose Atmos"] })];
+const CHECKS = [check(0, 38), check(1, 43, { gains: ["Atmos"] }), check(2, 46, { allowed: false, reasons: ["Would lose Atmos"] })];
 const about = (more: Partial<ReplaceAbout> = {}): ReplaceAbout => ({
   title: "Far Quay",
   sizeBytes: 62 * GiB,
@@ -235,7 +235,6 @@ describe("Optimize files: choosing a release", () => {
     expect(screen.getByRole("button", { name: "Replace, save 38.0 GB" })).toBeInTheDocument();
     expect(screen.getByText("Highest score")).toBeInTheDocument();
     expect(screen.getByText("Lower score than now")).toBeInTheDocument();
-    expect(screen.getByText("The release names no language")).toBeInTheDocument();
     expect(screen.getByText("Adds Atmos")).toBeInTheDocument();
     expect(screen.getByText("Score now 7,300")).toBeInTheDocument();
     expect(screen.getByText(/then 7 more days in the recycle bin/)).toBeInTheDocument();
@@ -244,6 +243,78 @@ describe("Optimize files: choosing a release", () => {
     expect(actions.startReplacement).toHaveBeenCalledWith({ searchId: "s1", index: 1 });
     expect(screen.getByText("The download started.")).toBeInTheDocument();
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
+  });
+
+  const lost = { warnings: ["Would lose German"], languages: { lost: ["German"] } };
+  const unknown = { warnings: ["The release names no language"], languages: { lost: [], releaseUnknown: true as const } };
+
+  it.each([false, true])("preselects the highest score without a language warning (phone: %s)", async (isPhone) => {
+    phone.value = isPhone;
+    searchAnswer = () => done({ checks: [check(0, 38, lost), check(1, 43), CHECKS[2]] });
+    await open();
+    await find();
+    expect(radio(/LOWTIDE/)).toBeChecked();
+    expect(radio(/KESTREL.*Would lose German/)).not.toBeChecked();
+    expect(screen.getByText("Would lose German")).toBeInTheDocument();
+    expect(screen.getByText(isPhone ? /Score 8,350, the highest/ : "Highest score")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Replace, save 43.0 GB" })).toBeInTheDocument();
+  });
+
+  it("never folds the preselected release away", async () => {
+    const many = Array.from({ length: 10 }, (_, i) => release(i, 20, 100 - i, `R${i}.`));
+    searchAnswer = () => done({ releases: many, checks: many.map((r, i) => check(i, 40, i < 9 ? lost : {})) });
+    await open();
+    await find();
+    expect(radio(/R9\./)).toBeChecked();
+  });
+
+  it.each([false, true])("picks nothing when every release has a language warning (phone: %s)", async (isPhone) => {
+    phone.value = isPhone;
+    searchAnswer = () => done({ checks: [check(0, 38, lost), check(1, 43, unknown), CHECKS[2]] });
+    await open();
+    await find();
+    for (const r of screen.getAllByRole("radio")) expect(r).not.toBeChecked();
+    expect(screen.queryByRole("button", { name: /^Replace/ })).not.toBeInTheDocument();
+    expect(screen.queryByText(/Your choice counts/)).not.toBeInTheDocument();
+    expect(screen.getByText(/so none is picked. Please choose one/)).toBeInTheDocument();
+    fireEvent.click(radio(/LOWTIDE/));
+    await wait();
+    expect(screen.getByRole("button", { name: "Replace, save 43.0 GB" })).toBeInTheDocument();
+    expect(screen.queryByText(/Please choose one/)).not.toBeInTheDocument();
+  });
+
+  it.each([false, true])("shows the language warnings again and confirms them (phone: %s)", async (isPhone) => {
+    phone.value = isPhone;
+    searchAnswer = () => done({ checks: [check(0, 38, lost), check(1, 43)] });
+    const languages = { lost: ["German"], currentUnlabelled: true as const };
+    actions.startReplacement.mockResolvedValueOnce({ ok: false, message: "…", languages }).mockResolvedValue({ ok: true, message: "Started." });
+    await open();
+    await find();
+    fireEvent.click(radio(/KESTREL/));
+    await click("Replace, save 38.0 GB");
+    expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 0 });
+    expect(screen.getByRole("alert")).toHaveTextContent("Would lose German.");
+    expect(screen.getByRole("alert")).toHaveTextContent("can’t be fully compared");
+    expect(screen.getByRole("alert")).not.toHaveTextContent("can’t be brought back");
+    await click("Replace anyway");
+    expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 0, confirmLanguages: languages });
+  });
+
+  it("says both in one confirmation, and drops it when another release is chosen", async () => {
+    actions.startReplacement.mockResolvedValue({ ok: false, message: "…", confirm: "none", languages: { lost: ["German"] } });
+    await open();
+    await find();
+    await click("Replace, save 38.0 GB");
+    expect(screen.getByRole("alert")).toHaveTextContent("Would lose German.");
+    expect(screen.getByRole("alert")).toHaveTextContent("The old file can’t be brought back.");
+    await click("Replace anyway");
+    expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 0, confirmNoBin: true, confirmLanguages: { lost: ["German"] } });
+    // By a click on the row, as well as on the radio.
+    fireEvent.click(screen.getByText("LOWTIDE"));
+    await wait();
+    expect(screen.queryByRole("alert")).not.toBeInTheDocument();
+    await click("Replace, save 43.0 GB");
+    expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 1 });
   });
 
   it("doesn't let a release that isn't allowed be picked, and links to the title's page", async () => {

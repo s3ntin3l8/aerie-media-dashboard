@@ -2,17 +2,19 @@
 // ============================================================
 // AERIE — the releases a search found for one title: a table on
 // desktop, cards on a phone. The highest score among the allowed
-// ones is preselected; a person picks and confirms.
+// ones without a language warning is preselected; a person picks and
+// confirms.
 // ============================================================
-import React, { useRef, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { startReplacement } from "@/app/(portal)/library/actions";
 import { Glyph } from "@/components/space/TitleRow";
 import { compareScore, orderChoices, scoreNumber, type Choice } from "@/components/space/optimizeText";
 import type { Search } from "@/components/space/useReleaseSearches";
 import { fmtBytes } from "@/lib/format";
+import { languageTexts } from "@/lib/media/fileFacts";
 import type { ReplacementResult } from "@/lib/media/replacementTypes";
-import { recycleBinText } from "@/lib/media/recycleBinText";
+import { RECYCLE_BIN_TEXT, recycleBinText } from "@/lib/media/recycleBinText";
 import { titleHref } from "@/lib/media/titleHref";
 import type { ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { reloadIfStale } from "@/lib/reloadIfStale";
@@ -41,23 +43,39 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
   const { allowed, refused } = orderChoices(search.releases, search.checks);
   const [picked, setPicked] = useState<number | null>(null);
   const [all, setAll] = useState(false);
-  const [ask, setAsk] = useState<string | null>(null);
+  const [ask, setAsk] = useState<Extract<ReplacementResult, { ok: false }> | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   // State arrives a render late: this stops a second tap at once.
   const sending = useRef(false);
-  const chosen = allowed.find((c) => c.release.index === picked) ?? allowed[0];
+  // The confirmation pushes the button down, on a phone behind the bottom bar.
+  const foot = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (ask) foot.current?.scrollIntoView?.({ block: "nearest" });
+  }, [ask]);
+  const chosen = allowed.find((c) => c.release.index === picked) ?? allowed.find((c) => !c.check.languages);
   const highest = allowed[0]?.release.customFormatScore ?? 0;
   const href = titleHref(target);
 
-  const start = async (confirmNoBin: boolean) => {
+  // A confirmation is for the release it was asked about.
+  const pick = (index: number) => {
+    setPicked(index);
+    setAsk(null);
+  };
+
+  const start = async () => {
     if (sending.current || !chosen) return;
     sending.current = true;
     setBusy(true);
     setProblem(null);
     let result: ReplacementResult;
     try {
-      result = await startReplacement({ searchId, index: chosen.release.index, ...(confirmNoBin ? { confirmNoBin } : {}) });
+      result = await startReplacement({
+        searchId,
+        index: chosen.release.index,
+        ...(ask?.confirm ? { confirmNoBin: true } : {}),
+        ...(ask?.languages ? { confirmLanguages: ask.languages } : {}),
+      });
     } catch (e) {
       reloadIfStale(e);
       result = { ok: false, message: "No answer came back. Check the list before trying again." };
@@ -67,7 +85,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
     setAsk(null);
     if (result.ok) onStarted(result.message);
     else if (result.searchAgain) onExpired(result.message);
-    else if (result.confirm) setAsk(result.message);
+    else if (result.confirm || result.languages) setAsk(result);
     else setProblem(result.message);
   };
 
@@ -83,11 +101,8 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
       name={`release-${searchId}`}
       checked={c.check.allowed && c === chosen}
       disabled={!c.check.allowed || busy}
-      onChange={() => {
-        setPicked(c.release.index);
-        setAsk(null);
-      }}
-      aria-label={`${fmtBytes(c.release.size)}, ${c.check.text}, ${c.release.title}${c.check.allowed ? "" : `. ${c.check.reasons.join(". ")}`}`}
+      onChange={() => pick(c.release.index)}
+      aria-label={[`${fmtBytes(c.release.size)}, ${c.check.text}, ${c.release.title}`, ...(c.check.allowed ? c.check.warnings : c.check.reasons)].join(". ")}
     />
   );
   const hints = (c: Choice) => (
@@ -164,7 +179,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
                     key={c.release.index}
                     data-allowed={c.check.allowed}
                     data-picked={c === chosen || undefined}
-                    onClick={c.check.allowed && !busy ? () => setPicked(c.release.index) : undefined}
+                    onClick={c.check.allowed && !busy ? () => pick(c.release.index) : undefined}
                   >
                     <td>{radio(c)}</td>
                     <td className="opt-release">
@@ -198,11 +213,13 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
         </p>
       )}
       {ask && (
-        <p className="opt-problem" role="alert">
-          {ask} The old file can’t be brought back.
-        </p>
+        <div className="opt-problem" role="alert">
+          {ask.languages && languageTexts(ask.languages).map((t) => <p key={t}>{t}.</p>)}
+          {ask.confirm && <p>{RECYCLE_BIN_TEXT[ask.confirm]} The old file can’t be brought back.</p>}
+        </div>
       )}
-      <div className="opt-foot">
+      <div className="opt-foot" ref={foot}>
+        {!chosen && allowed.length > 0 && <p>Each of these would change the languages or can’t be compared, so none is picked. Please choose one.</p>}
         {chosen && about && (
           <p>
             <strong>Your choice counts, even with a lower score.</strong> It won’t be replaced by an upgrade later. {oldFileText(about)}
@@ -220,7 +237,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
           </button>
         )}
         {chosen && (
-          <button type="button" data-changes className="btn btn-primary opt-replace" disabled={busy} onClick={() => void start(ask !== null)}>
+          <button type="button" data-changes className="btn btn-primary opt-replace" disabled={busy} onClick={() => void start()}>
             <Glyph name="compress" size={18} />
             {busy ? "Starting…" : ask ? "Replace anyway" : `Replace, save ${fmtBytes(chosen.check.savedBytes)}`}
           </button>
