@@ -174,6 +174,8 @@ export function systemProblems({ services, disks, arrHealth }: SystemInput): Pro
 export const isMonitored = (s: Service) => s.beats.some((b) => b >= 0);
 
 const WORDS = ["", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
+/** A count that starts a sentence: in words up to ten. */
+export const numberWord = (n: number) => WORDS[n] ?? String(n);
 
 export interface SystemSummary {
   tone: "ok" | "warn" | "unknown";
@@ -187,7 +189,7 @@ export function systemSummary(problems: Problem[], services: Service[]): SystemS
   if (n > 0) {
     return {
       tone: "warn",
-      headline: `${WORDS[n] ?? n} ${n === 1 ? "thing needs" : "things need"} you.`,
+      headline: `${numberWord(n)} ${n === 1 ? "thing needs" : "things need"} you.`,
       chip: `${n} ${n === 1 ? "problem" : "problems"}`,
     };
   }

@@ -2,97 +2,70 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 
-// AdminServices container-restart action (issue #41): per-row restart button gated on
-// `canRestart`, a confirm modal, and toast feedback.
-const actions = vi.hoisted(() => ({
-  setServiceActive: vi.fn(),
-  setServiceKeepAlive: vi.fn(),
-  dismissTraefikHost: vi.fn(),
-  restoreTraefikHost: vi.fn(),
-  restartServiceContainer: vi.fn(async () => undefined),
-}));
+// Restarting a container (issue #41): a button in the service's header gated on `canRestart`, a
+// confirm dialog, and what it reports back.
+const actions = vi.hoisted(() => ({ restartServiceContainer: vi.fn(async () => undefined) }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => refresh, usePatchData: () => vi.fn() }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ favorites: [], toggleFavorite: vi.fn(), keptAliveIds: [], modalOpen: false, setModalOpen: vi.fn() }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn() }) }));
 
-import { useData } from "@/components/portal/DataProvider";
-import { restartServiceContainer } from "@/app/(portal)/admin/actions";
-import { AdminServices } from "@/components/views/admin/AdminServices";
+import { ServiceHeader } from "@/components/views/admin/service/ServiceHeader";
+import type { Service } from "@/lib/types";
 
-const mkSvc = (over: Record<string, unknown> = {}) => ({
+const mkSvc = (over: Partial<Service> = {}) => ({
   id: "tautulli", name: "Tautulli", cat: "monitor", icon: "dns", host: "t.test", scheme: "https",
-  status: "up", uptime: 99, ms: 5, beats: [], active: true, embeddable: true, keepAlive: false, hasSecret: true, ...over,
-});
-const data = (services: unknown[]) => ({ allServices: services, services, traefikDiscovered: [], traefikDismissed: [], traefikInstances: [], lokiConfigured: false });
-const props = { isMobile: false, onOpenService: vi.fn() };
+  status: "up", uptime: 99, ms: 5, beats: [], active: true, embeddable: true, keepAlive: false, hasSecret: true,
+  canRestart: true, containerName: "tautulli", ...over,
+}) as Service;
+const onMessage = vi.fn();
+const header = (over: Partial<Service> = {}) => {
+  const service = mkSvc(over);
+  return render(<ServiceHeader service={service} logo={service} lokiConfigured={false} onMessage={onMessage} />);
+};
+const open = () => fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+const confirm = () => fireEvent.click(screen.getAllByRole("button", { name: /Restart$/ }).at(-1)!);
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("AdminServices — container restart", () => {
-  it("renders an Actions header and a restart button only for restartable rows", () => {
-    vi.mocked(useData).mockReturnValue(data([
-      mkSvc({ id: "tautulli", name: "Tautulli", canRestart: true, containerName: "tautulli" }),
-      mkSvc({ id: "plex", name: "Plex", canRestart: false }),
-    ]) as never);
-    render(<AdminServices {...props} />);
-    expect(screen.getByText("Actions")).toBeTruthy();
-    expect(screen.getAllByTitle("Restart container")).toHaveLength(1);
+describe("restarting a service's container", () => {
+  it("has no button for a service that can't be restarted", () => {
+    header({ canRestart: false });
+    expect(screen.queryByRole("button", { name: "Restart" })).not.toBeInTheDocument();
   });
 
-  it("opens a confirm modal and calls the action + refresh on confirm", async () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ canRestart: true, containerName: "tautulli", portainerEndpointId: "3" })]) as never);
-    render(<AdminServices {...props} />);
-
-    fireEvent.click(screen.getByTitle("Restart container"));
-    expect(screen.getByText("Restart Tautulli?")).toBeTruthy();
-    expect(restartServiceContainer).not.toHaveBeenCalled();
-
-    fireEvent.click(screen.getByRole("button", { name: /Restart$/ }));
-    await waitFor(() => expect(restartServiceContainer).toHaveBeenCalledWith("tautulli"));
+  it("asks first, then calls the action and refreshes", async () => {
+    header();
+    open();
+    expect(screen.getByText("Restart Tautulli?")).toBeInTheDocument();
+    expect(actions.restartServiceContainer).not.toHaveBeenCalled();
+    confirm();
+    await waitFor(() => expect(actions.restartServiceContainer).toHaveBeenCalledWith("tautulli"));
     await waitFor(() => expect(refresh).toHaveBeenCalled());
   });
 
-  it("falls back to the service id in the confirm modal when no container name is set", () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ id: "sonarr", name: "Sonarr", canRestart: true })]) as never);
-    render(<AdminServices {...props} />);
-    fireEvent.click(screen.getByTitle("Restart container"));
-    // The modal shows the resolved container name — the id when none is explicitly stored.
-    expect(screen.getByText("sonarr")).toBeTruthy();
+  it("names the service's id when no container name is stored", () => {
+    header({ id: "sonarr", name: "Sonarr", containerName: undefined });
+    open();
+    expect(screen.getByText("sonarr")).toBeInTheDocument();
   });
 
-  it("cancel closes the modal without calling the action", () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ canRestart: true, containerName: "tautulli" })]) as never);
-    render(<AdminServices {...props} />);
-    fireEvent.click(screen.getByTitle("Restart container"));
-    fireEvent.click(screen.getByText("Cancel"));
-    expect(restartServiceContainer).not.toHaveBeenCalled();
-    expect(screen.queryByText("Restart Tautulli?")).toBeNull();
+  it.each([
+    ["Cancel", () => fireEvent.click(screen.getByText("Cancel"))],
+    ["Escape", () => fireEvent.keyDown(window, { key: "Escape" })],
+  ])("%s closes the dialog without restarting", (_how, close) => {
+    header();
+    open();
+    close();
+    expect(screen.queryByText("Restart Tautulli?")).not.toBeInTheDocument();
+    expect(actions.restartServiceContainer).not.toHaveBeenCalled();
   });
 
-  it("Escape closes the confirm modal without calling the action", () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ canRestart: true, containerName: "tautulli" })]) as never);
-    render(<AdminServices {...props} />);
-    fireEvent.click(screen.getByTitle("Restart container"));
-    expect(screen.getByText("Restart Tautulli?")).toBeTruthy();
-    fireEvent.keyDown(window, { key: "Escape" });
-    expect(screen.queryByText("Restart Tautulli?")).toBeNull();
-    expect(restartServiceContainer).not.toHaveBeenCalled();
-  });
-
-  it("renders the restart action in the mobile card layout and opens the modal", () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ canRestart: true, containerName: "tautulli" })]) as never);
-    render(<AdminServices {...props} isMobile />);
-    fireEvent.click(screen.getByTitle("Restart container"));
-    expect(screen.getByText("Restart Tautulli?")).toBeTruthy();
-  });
-
-  it("surfaces an error toast when the restart fails", async () => {
-    vi.mocked(useData).mockReturnValue(data([mkSvc({ canRestart: true, containerName: "tautulli" })]) as never);
-    vi.mocked(restartServiceContainer).mockRejectedValueOnce(new Error("Portainer is not configured"));
-    render(<AdminServices {...props} />);
-    fireEvent.click(screen.getByTitle("Restart container"));
-    fireEvent.click(screen.getByRole("button", { name: /Restart$/ }));
-    await waitFor(() => expect(screen.getByText("Portainer is not configured")).toBeTruthy());
+  it("passes on why a restart failed", async () => {
+    actions.restartServiceContainer.mockRejectedValueOnce(new Error("Portainer is not configured"));
+    header();
+    open();
+    confirm();
+    await waitFor(() => expect(onMessage).toHaveBeenCalledWith("Portainer is not configured"));
   });
 });

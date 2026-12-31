@@ -11,8 +11,8 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePat
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ["submitRequest", "getQualityProfiles", "deleteRequest", "editRequest", "getMediaDetail", "getSeasonQuality", "resolveDiscoverItem"].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
-  ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService", "setServiceActive",
-    "setServiceKeepAlive", "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
+  ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService",
+    "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
     "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem"].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn(), setDashboardsAction: vi.fn() }));
 

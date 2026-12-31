@@ -75,7 +75,7 @@ and aggregators can even coexist; each is classified independently.
    `Authorization`.
 
 Within ~12 s (the snapshot poll) the route badges appear on services whose host matches a router
-in the aggregator snapshot — and the **"Discovered via Traefik"** panel populates from any host
+in the aggregator snapshot — and **Admin → Services → "Not in Aerie yet"** lists any host
 the aggregator sees that has no matching AERIE service.
 
 ## Mapping (what AERIE reads from the snapshot)
@@ -94,7 +94,7 @@ Because the aggregator's merged snapshot is richer than a single Traefik's API, 
 extras when it's the source — all **scoped to your configured services** so unrelated infra never
 clutters the view:
 
-- **Traefik nodes panel** (Admin, collapsed by default) — health/version/counts for each Traefik
+- **Traefik nodes** (on System, admins only) — health/version/counts for each Traefik
   node, limited to **only the nodes that route at least one configured AERIE service**. A node that
   serves nothing in your stack never appears.
 - **Serving node + middleware types** — each service's route tooltip names the Traefik node serving

@@ -15,6 +15,7 @@ import { useSystemProblems } from "@/components/hooks/useSystemProblems";
 import { ProblemCards } from "@/components/views/system/ProblemCards";
 import { ServicesSection } from "@/components/views/system/ServicesSection";
 import { ServerGlance, ServerSection } from "@/components/views/system/ServerSection";
+import { TraefikNodes } from "@/components/views/system/TraefikNodes";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import { isDown, isMonitored } from "@/lib/systemProblems";
 
@@ -72,6 +73,7 @@ export function SystemView() {
           <ServerSection disks={disks} />
         </div>
       )}
+      <TraefikNodes />
     </div>
   );
 }

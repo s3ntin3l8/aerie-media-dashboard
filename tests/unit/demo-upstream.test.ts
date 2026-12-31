@@ -55,7 +55,7 @@ import { nzbgetItems, nzbgetSetPaused } from "@/lib/integrations/clients/downloa
 import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
-import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
+import { aerieYaml, GATUS_NAMES, SERVICES } from "../../scripts/demo/config.mjs";
 import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
@@ -398,7 +398,7 @@ describe("nzbget", () => {
 describe("gatus", () => {
   it("reports every service, with one blip and qBittorrent down", async () => {
     const health = await gatusHealth();
-    expect(health.map((h) => h.name).sort()).toEqual(SERVICES.map((s) => s.name).sort());
+    expect(health.map((h) => h.name).sort()).toEqual([...GATUS_NAMES].sort());
     expect(health.filter((h) => h.status !== "up").map((h) => h.name)).toEqual(["qBittorrent"]);
     expect(health.every((h) => h.beats.length === 30 && h.msHistory.length === 30)).toBe(true);
     const failing = health.filter((h) => h.beats.includes(0));

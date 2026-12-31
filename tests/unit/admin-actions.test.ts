@@ -26,7 +26,7 @@ import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { revalidatePath } from "next/cache";
 import * as C from "@/lib/integrations/clients";
 import {
-  upsertService, setServiceKeepAlive, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth, setServiceActive,
+  upsertService, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth,
   serviceExists, deleteService, detectServiceVersion, setMetricsSource, setQueueSource,
   setBeszelSystem, setPrometheusInstance, setUserOverseerrQuota,
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
@@ -42,35 +42,6 @@ beforeAll(async () => {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("setServiceKeepAlive", () => {
-  it("persists the keep-alive flag and revalidates the admin path (admin)", async () => {
-    asAdmin();
-    await upsertService({
-      id: "sonarr",
-      name: "Sonarr",
-      cat: "automation",
-      icon: "dns",
-      host: "sonarr.test",
-      embeddable: true,
-      keepAlive: false,
-    });
-
-    await setServiceKeepAlive("sonarr", true);
-
-    const [row] = await db
-      .select()
-      .from(schema.services)
-      .where(eq(schema.services.id, "sonarr"));
-    expect(row.keepAlive).toBe(true);
-    expect(revalidatePath).toHaveBeenCalledWith("/admin");
-  });
-
-  it("rejects a non-admin caller", async () => {
-    asUser();
-    await expect(setServiceKeepAlive("sonarr", true)).rejects.toThrow("forbidden");
-  });
-});
-
 describe("service CRUD + secrets", () => {
   beforeEach(async () => { asAdmin(); await upsertService({ id: "radarr", name: "Radarr", cat: "automation", icon: "dns", host: "radarr.test", embeddable: false, keepAlive: false }); });
 
@@ -82,12 +53,6 @@ describe("service CRUD + secrets", () => {
   it("serviceExists rejects a non-admin caller", async () => {
     asUser();
     await expect(serviceExists("radarr")).rejects.toThrow("forbidden");
-  });
-
-  it("setServiceActive flips the active flag", async () => {
-    await setServiceActive("radarr", false);
-    const [row] = await db.select().from(schema.services).where(eq(schema.services.id, "radarr"));
-    expect(row.active).toBe(false);
   });
 
   it("setServiceSecret stores then clears the encrypted key", async () => {

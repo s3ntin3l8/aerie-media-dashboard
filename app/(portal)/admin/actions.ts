@@ -266,25 +266,6 @@ export async function upsertService(input: ServiceInput) {
   revalidatePath("/admin");
 }
 
-/** Flip a service active/inactive without opening the edit modal (inline Admin toggle). */
-export async function setServiceActive(id: string, active: boolean) {
-  await requireAdmin();
-  await ensureDb();
-  await db.update(schema.services).set({ active }).where(eq(schema.services.id, id));
-  invalidateRegistryCache();
-  revalidatePath("/admin");
-}
-
-/** Flip a service's keep-alive flag without opening the edit modal (inline Admin toggle).
- *  When on, EmbedHost keeps the embeddable service's iframe mounted (hidden) after first open. */
-export async function setServiceKeepAlive(id: string, keepAlive: boolean) {
-  await requireAdmin();
-  await ensureDb();
-  await db.update(schema.services).set({ keepAlive }).where(eq(schema.services.id, id));
-  invalidateRegistryCache();
-  revalidatePath("/admin");
-}
-
 /** True if a service id already exists (used to guard add-mode slug collisions). */
 export async function serviceExists(id: string): Promise<boolean> {
   await requireAdmin();

@@ -68,6 +68,14 @@
 .aerie-system-beats { width: 40%; min-width: 130px; }
 .aerie-system-beats > span { display: block; }
 
+.aerie-system-nodes ul { list-style: none; margin: 8px 0 0; padding: 0; }
+.aerie-system-nodes li {
+  display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 56px; padding: 8px 0;
+  border-top: 1px solid var(--outline-variant); font-size: 13.5px; color: var(--on-surface);
+}
+.aerie-system-nodes li > div { display: flex; flex-direction: column; gap: 2px; min-width: 0; overflow-wrap: anywhere; }
+.aerie-system-nodes li > div span { font-size: 12.5px; color: var(--on-surface-variant); }
+
 .aerie-system-state { --tone: var(--originator-own); display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
 .aerie-system-state > span { display: inline-flex; color: var(--tone); }
 .aerie-system-state[data-tone="warn"] { --tone: var(--warning); }
