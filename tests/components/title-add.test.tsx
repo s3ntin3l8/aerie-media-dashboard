@@ -8,6 +8,7 @@ import type { TitleDetail } from "@/lib/media/titleTypes";
 
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, phone: false }));
 const actions = vi.hoisted(() => ({ addTitle: vi.fn(), setMonitored: vi.fn(), startSearch: vi.fn() }));
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
 vi.mock("@/app/(portal)/library/actions", () => actions);
 vi.mock("@/app/(portal)/library/follow-actions", () => ({ getFollowStateAction: async () => null }));
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));

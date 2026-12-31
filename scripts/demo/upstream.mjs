@@ -29,6 +29,7 @@ import { createNzbget } from "./nzbget.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
+import { leavingRequests } from "./leaving.mjs";
 import { spaceRequests, spaceSizes, spaceTautulli } from "./space.mjs";
 import { unwatchedMovies, unwatchedTautulli, unwatchedUsers } from "./unwatched.mjs";
 
@@ -337,7 +338,7 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   if (path === "request") {
     // Only space per person reads every page.
     if (q.get("filter") === "all" && q.has("skip")) {
-      const results = [...REQUESTS, ...spaceRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));
+      const results = [...REQUESTS, ...spaceRequests(), ...leavingRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));
       return { pageInfo: { results: results.length }, results: results.slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take"))) };
     }
     return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [

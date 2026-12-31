@@ -9,7 +9,7 @@
 // too and compared by name: any that could be this title counts.
 // ============================================================
 import "server-only";
-import { bustCache, bustCachePrefix, cached } from "@/lib/integrations/clients/cache";
+import { bustCache, bustCachePrefix, cached, peekCached } from "@/lib/integrations/clients/cache";
 import { tautulliCommand } from "@/lib/integrations/clients/surprise";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
@@ -18,7 +18,9 @@ import { LIST_PAGE, tautulliListPage, tautulliSections } from "@/lib/media/tautu
 import { QUIET_MONTHS, type HistoryState, type LastPlayed, type NoHistory } from "@/lib/media/watchTypes";
 import { plain } from "@/lib/searchView";
 
-const TTL_MS = 60 * 60 * 1000;
+/** How long what was read is used again; nothing needs to look more often. */
+export const HISTORY_TTL_MS = 60 * 60 * 1000;
+const TTL_MS = HISTORY_TTL_MS;
 const MAX_PAGES = 200;
 const PLAY_PAGE = 1000;
 /** More plays of one sort in a year than this aren't read: 100,000. */
@@ -168,6 +170,13 @@ function playedAt(plays: Plays, t: WatchTitle): number {
   const bare = plays.movies.get(name) ?? 0;
   const anyYear = t.year ? 0 : Math.max(0, ...[...plays.movies].filter(([key]) => key.startsWith(`${name}|`)).map(([, at]) => at));
   return Math.max(own, bare, anyYear);
+}
+
+/** The last play of this title among the plays already read, in ms; null without one. Reads nothing. */
+export function lastCachedPlay(t: WatchTitle): number | null {
+  const plays = peekCached<Plays>("space:tautulli:plays", TTL_MS);
+  const at = plays ? playedAt(plays, t) : 0;
+  return at ? at * 1000 : null;
 }
 
 /** Every row of every movie and series section, by its match key; null where two share one. */

@@ -113,6 +113,8 @@ without `system` read. A path that names a service the person may not see is lef
 sentence on a waiting request about how much space the asker's titles use, also need `approvals` read, as does
 the line saying who asked for a title under "Not watched for long".
 
+"Leaving soon": marking a title and taking it off need `library` write; `library` read sees the marked titles and dates on Discover and the title page (on the Requests page, one's own, also with `requests` read); "Please keep" needs `requests` write and `library` read.
+
 The Notifications page (`/notifications`, in the account menu) is open to everyone signed in. Which kinds
 a person can choose follows their levels, and the levels are checked again when a notification is sent:
 my requests and reports need `requests` write, series I follow `library` read, new requests and reports `approvals` write, services and

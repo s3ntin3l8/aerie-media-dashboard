@@ -8,6 +8,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
+import { TitleLeaving } from "@/components/leaving/TitleLeaving";
 import { libraryHref } from "@/components/library/memory";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
@@ -69,6 +70,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
             <TitleMenu key={`${kind}:${id}`} title={title} />
             <TitleHeader title={title}>
               <TitleActions title={title} part={phone ? "rest" : undefined} />
+              {!phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
             </TitleHeader>
             <div className="title-body">
               {note && (
@@ -79,6 +81,8 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
               {kind === "series" && <Seasons title={title} manages={manages} />}
               {manages && <TitleInfo title={title} />}
               <ExtraSections title={title} />
+              {/* On a phone it is the last thing on the page. */}
+              {phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
             </div>
             {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
           </div>

@@ -7,6 +7,8 @@
 import React, { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
+import { LeavingRequests } from "@/components/leaving/LeavingRequests";
+import { useLeaving } from "@/components/leaving/useLeaving";
 import { ReportProblem } from "@/components/issues/ReportProblem";
 import { useMyReports } from "@/components/issues/useMyReports";
 import { YourReports } from "@/components/issues/YourReports";
@@ -74,14 +76,19 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
       })
       .catch(() => flash("The request could not be cancelled. Please try again."));
 
-  const items = data?.items ?? [];
+  const leaving = useLeaving(atLeast(levels, "requests", "read") && atLeast(levels, "library", "read"), true);
+  // A ready title that is leaving is listed once, under "Leaving soon".
+  const going = leaving.data?.items ?? [];
+  const items = (data?.items ?? []).filter(
+    (r) => !(r.state === "ready" && going.some((g) => g.kind === r.kind && (r.kind === "movie" ? g.externalId === r.tmdbId : g.tmdbId === r.tmdbId))),
+  );
   const allowance = allowanceText(data?.left);
 
   return (
     <div className="myreq custom-scrollbar">
       <div className="myreq-page">
         <header className="myreq-head">
-          <h1>{headline(data)}</h1>
+          <h1>{headline(data && { ...data, items })}</h1>
           {allowance && <p>{allowance}</p>}
           {switcher}
           {write && (
@@ -116,6 +123,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           );
         })}
         <YourReports data={reports.data} />
+        <LeavingRequests data={leaving.data} onKept={leaving.reload} />
       </div>
       {dialog && (
         <RequestDialog

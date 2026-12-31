@@ -47,6 +47,12 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   return refresh;
 }
 
+/** What is cached under `key` and not older than `ttlMs`, without reading anything. */
+export function peekCached<T>(key: string, ttlMs: number): T | undefined {
+  const hit = ttlCache.get(key);
+  return hit && Date.now() - hit.at < ttlMs ? (hit.value as T) : undefined;
+}
+
 /** Forget `key`, and whatever a read already under way brings back for it: the next read asks again. */
 export function bustCache(key: string): void {
   ttlCache.delete(key);

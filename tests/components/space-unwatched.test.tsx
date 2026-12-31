@@ -4,9 +4,11 @@ import React from "react";
 import type { RemoveUnwatchedResult, UnwatchedPage, UnwatchedTitle } from "@/lib/media/unwatchedTypes";
 
 const removeUnwatched = vi.hoisted(() => vi.fn());
+const markLeaving = vi.hoisted(() => vi.fn());
+const unmarkLeaving = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
 const reloadIfStale = vi.hoisted(() => vi.fn());
-vi.mock("@/app/(portal)/library/space/actions", () => ({ removeUnwatched }));
+vi.mock("@/app/(portal)/library/space/actions", () => ({ removeUnwatched, markLeaving, unmarkLeaving }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: {}, setModalOpen: vi.fn() }) }));
 vi.mock("@/components/title/TitleLink", () => ({ TitleLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
@@ -75,6 +77,8 @@ beforeEach(() => {
   bins = { movie: true, series: true };
   listStatus = 200;
   removeUnwatched.mockReset();
+  markLeaving.mockReset();
+  unmarkLeaving.mockReset().mockResolvedValue({ ok: true });
   refresh.mockReset();
   reloadIfStale.mockReset();
   fetchMock.mockClear();
@@ -253,5 +257,56 @@ describe("Not watched for long", () => {
     view.unmount();
     await act(async () => answer(done(A)));
     expect(removeUnwatched).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("Leaving soon", () => {
+  const press = async (name: string | RegExp) => {
+    fireEvent.click(screen.getByRole("button", { name }));
+    await flush();
+  };
+  const answer = (status: "marked" | "skipped", message?: string) => ({ ok: true, results: [{ kind: "movie", externalId: 1, status, message }] });
+
+  it("marks the selected ones one at a time and says which weren't", async () => {
+    await show();
+    expect(screen.getByRole("button", { name: "Mark as leaving soon" })).toBeDisabled();
+    pick("Alpha");
+    pick("Gamma");
+    markLeaving.mockResolvedValueOnce(answer("marked")).mockResolvedValueOnce(answer("skipped", "It is protected."));
+    await press("Mark as leaving soon");
+    expect(markLeaving).toHaveBeenCalledTimes(2);
+    expect(screen.getByText("1 title is marked as leaving soon.")).toBeInTheDocument();
+    expect(screen.getByText("Gamma: not marked. It is protected.")).toBeInTheDocument();
+    expect(screen.getByText("1 selected, 2 GB")).toBeInTheDocument();
+  });
+
+  it("stops at a refusal, and says when no answer came", async () => {
+    await show();
+    pick("Alpha");
+    markLeaving.mockResolvedValueOnce({ ok: false, message: "You may not change the library." });
+    await press("Mark as leaving soon");
+    expect(screen.getByText("You may not change the library.")).toBeInTheDocument();
+    markLeaving.mockRejectedValueOnce(new Error("lost"));
+    await press("Mark as leaving soon");
+    expect(screen.getByText(/No answer came back/)).toBeInTheDocument();
+    expect(reloadIfStale).toHaveBeenCalled();
+  });
+
+  it("shows the date or that nobody asked, and takes a title off, also one no longer suggested", async () => {
+    pages = [
+      page([{ ...A, leaving: { until: "2027-01-14T00:00:00Z", expired: false } }, { ...C, leaving: { until: "2026-01-01T00:00:00Z", expired: true } }], {
+        marked: [{ kind: "series", externalId: 9, title: "Delta", until: "2027-01-20T00:00:00Z", expired: false }],
+      }),
+    ];
+    await show();
+    expect(screen.getByText(/Leaving soon, until 14 January/)).toBeInTheDocument();
+    expect(screen.getByText(/Nobody asked to keep it/)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Also marked as leaving soon" })).toBeInTheDocument();
+    await press("Take off “Leaving soon”: Delta");
+    expect(unmarkLeaving).toHaveBeenCalledWith({ kind: "series", externalId: 9 });
+    expect(screen.getByText("Delta is no longer marked.")).toBeInTheDocument();
+    unmarkLeaving.mockResolvedValueOnce({ ok: false, message: "That couldn’t be taken off." });
+    await press("Take off “Leaving soon”: Alpha");
+    expect(screen.getByText("That couldn’t be taken off.")).toBeInTheDocument();
   });
 });

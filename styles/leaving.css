@@ -1,0 +1,24 @@
+/* ============================================================
+   AERIE — "Leaving soon": a title's page and the Requests page
+   ============================================================ */
+
+.title-leaving { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-top: 16px; }
+.title-leaving p { margin: 0; }
+.leaving-when { font-weight: 800; color: var(--warning); }
+.leaving-left, .leaving-answer { font-size: 13px; color: var(--on-surface-variant); }
+.leaving-answer[data-ok] { color: var(--on-surface); }
+.leaving-keep { min-height: 44px; font-size: 14px; }
+.leaving-keep:disabled { opacity: 0.5; cursor: default; }
+
+.leaving-item { display: grid; grid-template-columns: 84px minmax(0, 1fr) auto; align-items: center; gap: 8px 24px; padding: 22px 0; border-bottom: 1px solid var(--outline-variant); }
+.leaving-item .disc-cover { width: 84px; }
+.leaving-text h3 { margin: 0; font-size: 18px; overflow-wrap: anywhere; }
+.leaving-text h3 span { font-size: 14px; font-weight: 400; color: var(--on-surface-variant); }
+.leaving-text p { margin: 4px 0 0; font-size: 14px; color: var(--on-surface-variant); }
+.leaving-text p.leaving-when { color: var(--warning); font-size: 16px; }
+
+@media (max-width: 700px) {
+  .leaving-item { grid-template-columns: 64px minmax(0, 1fr); column-gap: 14px; }
+  .leaving-item .disc-cover { width: 64px; grid-row: 1 / 3; align-self: start; }
+  .leaving-item .leaving-keep { grid-column: 2; justify-self: start; }
+}

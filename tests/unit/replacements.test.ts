@@ -53,6 +53,7 @@ async function search(target: MonitorTarget = MOVIE) {
 const start = async (target: MonitorTarget = MOVIE, confirmNoBin?: boolean) =>
   startReplacement({ searchId: await search(target), index: 0, confirmNoBin });
 
+const DAY_MS = 86_400_000;
 const rows = () => db.select().from(schema.replacements);
 const row = async (i = 0) => (await rows())[i];
 const log = async () => (await db.select().from(schema.actionLog)).map((l) => `${l.action}|${l.userName}|${l.ok}`);
@@ -116,6 +117,12 @@ describe("starting", () => {
     expect(t.world.sent.map((s) => s.path)).toEqual(["/api/v3/movie/editor", "/api/v3/release"]);
     expect(t.world.movie.monitored).toBe(false);
     expect(await log()).toEqual(["Replace file|Bo|true"]);
+  });
+
+  it("replaces a protected title too: keeping it is about removing it", async () => {
+    await db.insert(schema.keptTitles).values({ kind: "movie", externalId: (MOVIE as { tmdbId: number }).tmdbId, title: "Old", userId: "u1", keptAt: new Date(), until: new Date(Date.now() + DAY_MS) });
+    expect(await start()).toMatchObject({ ok: true });
+    await db.delete(schema.keptTitles);
   });
 
   it("needs library write", async () => {

@@ -10,6 +10,9 @@ const push = vi.hoisted(() => vi.fn());
 const data = vi.hoisted(() => ({
   services: ["plex", "radarr", "sonarr"].map((id) => ({ id, active: true, embeddable: false, scheme: "https", host: `${id}.x` })),
 }));
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
+// "Leaving soon" reads its own list; tests/components/leaving.test.tsx covers it.
+vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: null, reload: () => {} }) }));
 vi.mock("@/app/(portal)/library/actions", () => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));

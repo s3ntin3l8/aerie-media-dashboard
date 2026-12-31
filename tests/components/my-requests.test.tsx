@@ -9,6 +9,9 @@ const actions = vi.hoisted(() => ({ deleteRequest: vi.fn() }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "" } }));
 const refresh = vi.hoisted(() => vi.fn());
 const push = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle: vi.fn() }));
+// "Leaving soon" reads its own list; tests/components/leaving.test.tsx covers it.
+vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: null, reload: () => {} }) }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
