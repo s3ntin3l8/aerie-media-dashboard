@@ -33,7 +33,7 @@ export function ServiceSettings({ form, set, vis, setVisible, groups, adminGroup
   const admins = groups.find((g) => g.name === adminGroup);
   return (
     <>
-      <ConnectionSection form={form} set={set} savedId={savedId} adding={adding} hasSecret={Boolean(service?.hasSecret)} test={test} onTest={onTest} />
+      <ConnectionSection form={form} set={set} savedId={savedId} adding={adding} hasSecret={Boolean(service?.hasSecret)} refused={service?.keyRefused ? service.name : undefined} test={test} onTest={onTest} />
 
       <Section title="Who sees it" sub={`Whoever sees it here can open it. What they can do there is up to ${name}.`}>
         {members.map((g) => (

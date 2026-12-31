@@ -171,3 +171,28 @@ describe("Admin — nothing found", () => {
     expect(screen.getByRole("button", { name: "1 ignored address" })).toBeInTheDocument();
   });
 });
+
+describe("Admin — a service that refuses its key", () => {
+  const sonarr = mkSvc("Sonarr", { keyRefused: true });
+
+  it("puts a card on top, says so in the row and counts it as not answering", () => {
+    seed([mkSvc("Bazarr", { beats: [0, 0], status: "down" }), mkSvc("Radarr"), sonarr]);
+    render(<ServicesView />);
+    expect(screen.getByRole("heading", { level: 1, name: "One service needs a new key." })).toBeTruthy();
+    expect(screen.getByRole("heading", { name: "Sonarr refuses its key" })).toBeTruthy();
+    expect(screen.getByText("Series and their downloads are missing until it has a new one.")).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Enter a new key" }).getAttribute("href")).toBe("/admin/services/sonarr");
+    expect(screen.getByRole("link", { name: "Open Sonarr" }).getAttribute("href")).toBe("/s/sonarr");
+    expect(cells("Sonarr")[1]).toBe("Refuses its key");
+    expect(within(rows()[0]).getByText("Sonarr")).toBeTruthy();
+    expect(document.body.textContent).toContain("1 of 3 services answer. Bazarr isn’t responding");
+  });
+
+  it("has a heading and a card each for two, on a phone too", () => {
+    mobile.value = true;
+    seed([sonarr, mkSvc("Radarr", { keyRefused: true })]);
+    render(<ServicesView />);
+    expect(screen.getByRole("heading", { level: 1, name: "Two services need new keys." })).toBeTruthy();
+    expect(screen.getAllByRole("link", { name: "Enter a new key" })).toHaveLength(2);
+  });
+});

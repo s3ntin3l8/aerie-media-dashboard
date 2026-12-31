@@ -210,6 +210,7 @@ export function savedService(id: string, form: ServiceForm, prior: Service | nul
     canRestart: input.active && portainerConfigured,
     hasSecret: Boolean(prior?.hasSecret || form.apiKey.trim()),
     forwardAuthConfig: forwardAuthAfter(form, prior?.forwardAuthConfig),
+    keyRefused: undefined,
   };
 }
 

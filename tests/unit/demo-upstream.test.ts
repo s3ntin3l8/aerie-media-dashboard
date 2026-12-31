@@ -506,3 +506,19 @@ describe("tmdb stand-in", () => {
     }
   });
 });
+
+describe("a Sonarr that refuses its key", () => {
+  it("answers its API with 401 while switched on, and nothing else", async () => {
+    const upstream = await startUpstream({ control: { set: () => false } });
+    const status = async (path: string, method = "GET") => (await fetch(`http://127.0.0.1:${upstream.port}${path}`, { method })).status;
+    try {
+      expect(await status("/__refuse/sonarr/on", "POST")).toBe(200);
+      expect(await status("/sonarr/api/v3/queue")).toBe(401);
+      expect(await status("/radarr/api/v3/queue")).toBe(200);
+      expect(await status("/__refuse/sonarr/off", "POST")).toBe(200);
+      expect(await status("/sonarr/api/v3/queue")).toBe(200);
+    } finally {
+      await upstream.close();
+    }
+  });
+});

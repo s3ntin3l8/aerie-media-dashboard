@@ -11,7 +11,7 @@ import type { Service } from "@/lib/types";
 import { isVisible } from "@/lib/visibility";
 
 /** Connections that need someone, the most urgent first. */
-const PROBLEMS: ConnectionKind[] = ["down"];
+const PROBLEMS: ConnectionKind[] = ["key", "down"];
 
 function rank(s: Service): number {
   const at = PROBLEMS.indexOf(connectionOf(s)?.kind as ConnectionKind);
@@ -37,19 +37,27 @@ export interface ServiceHeading {
   checked: number;
   /** Those that don't respond, by name. */
   down: Service[];
+  /** Those that refuse their key, by name. */
+  refused: Service[];
 }
 
 export function serviceHeading(services: Service[]): ServiceHeading {
-  const down = orderServices(services).filter((s) => connectionOf(s)?.kind === "down");
+  const ordered = orderServices(services);
+  const down = ordered.filter((s) => connectionOf(s)?.kind === "down");
+  const refused = ordered.filter((s) => connectionOf(s)?.kind === "key");
   const checked = services.filter((s) => s.active && isMonitored(s)).length;
   const n = down.length;
+  const keys = refused.length;
   const title =
     services.length === 0 ? "No services yet."
+    : keys > 0 ? `${numberWord(keys)} ${keys === 1 ? "service needs a new key" : "services need new keys"}.`
     // Nothing checked is not the same as nothing wrong.
     : checked === 0 ? "No service is checked."
     : n === 0 ? "Every service is connected."
     : `${numberWord(n)} ${n === 1 ? "service isn’t" : "services aren’t"} responding.`;
-  return { title, answering: checked - n, checked, down };
+  // One that refuses its key doesn't count as answering.
+  const silent = n + refused.filter(isMonitored).length;
+  return { title, answering: checked - silent, checked, down, refused };
 }
 
 /** "Bazarr", "Bazarr and Sonarr", "Bazarr, Radarr and Sonarr". */

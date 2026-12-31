@@ -5,6 +5,7 @@
 #   clock <mode>   switches the fake upstream's clock to `frozen` (the stills) or `live` (the loop, which then runs
 #                  from DEMO_NOW); see scripts/demo/clock.mjs. Back to `frozen` it waits for the app's polling to
 #                  pick the frozen data up again, so a still never shows the loop's moving values.
+#   refuse <mode>  makes the fake upstream's Sonarr refuse its key (`on`) or take it again (`off`).
 set -euo pipefail
 
 case "$1" in
@@ -18,6 +19,10 @@ case "$1" in
     answer="$(curl -fsS --max-time 10 -X POST "http://127.0.0.1:${DEMO_UPSTREAM_PORT:-3931}/__clock/$mode")"
     if [ "$mode" = frozen ] && [[ "$answer" == *'"changed":true'* ]]; then sleep 10; fi
     echo "$answer"
+    ;;
+  refuse)
+    mode="${3:?refuse needs on or off}"
+    curl -fsS --max-time 10 -X POST "http://127.0.0.1:${DEMO_UPSTREAM_PORT:-3931}/__refuse/sonarr/$mode"
     ;;
   *) echo "unknown host hook $1" >&2; exit 2 ;;
 esac

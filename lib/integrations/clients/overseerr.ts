@@ -622,6 +622,7 @@ export async function overseerrVersion(): Promise<string | null> {
   return cached("overseerr:version", 30 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
     const d = await afetchJson<{ version?: string }>(`${baseUrl}/api/v1/status`, {
+      keyless: true,
       service: "overseerr",
       headers: { "X-Api-Key": apiKey },
     });

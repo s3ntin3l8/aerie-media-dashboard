@@ -15,7 +15,7 @@ import { filterServices, howItOpens, orderServices, whoSees } from "@/lib/admin/
 import type { Service } from "@/lib/types";
 
 /** Any other kind gets a dash. */
-const ICONS: Partial<Record<ConnectionKind, string>> = { down: "warning", connected: "check" };
+const ICONS: Partial<Record<ConnectionKind, string>> = { down: "warning", key: "warning", connected: "check" };
 
 function ConnectionText({ service }: { service: Service }) {
   const connection = connectionOf(service);

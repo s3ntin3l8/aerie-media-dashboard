@@ -12,6 +12,7 @@ import { encrypt } from "@/lib/crypto";
 import { parseForwardAuthConfig, getForwardAuthConfig, type ForwardAuthConfig } from "@/lib/integrations/forwardAuth";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { IntegrationError } from "@/lib/integrations/http";
+import { forgetKeyRefusal } from "@/lib/integrations/keyRefusals";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { alwaysApproved, approvalState, withApproval, type ApprovalKind, type ApprovalRead, type ApprovalSave, type ApprovalState } from "@/lib/admin/autoApprove";
@@ -153,6 +154,7 @@ export async function setServiceSecret(serviceId: string, plaintext: string) {
       });
   }
   invalidateRegistryCache();
+  forgetKeyRefusal(serviceId);
   revalidatePath("/admin");
 }
 
@@ -173,6 +175,7 @@ export async function setServiceForwardAuth(serviceId: string, config: ForwardAu
       set: { iv: enc.iv, authTag: enc.authTag, ciphertext: enc.ciphertext, updatedAt: new Date() },
     });
   invalidateRegistryCache();
+  forgetKeyRefusal(serviceId);
   revalidatePath("/admin");
 }
 
@@ -206,6 +209,7 @@ export async function clearServiceForwardAuth(serviceId: string) {
     .delete(schema.serviceSecrets)
     .where(and(eq(schema.serviceSecrets.serviceId, serviceId), eq(schema.serviceSecrets.kind, "forwardAuth")));
   invalidateRegistryCache();
+  forgetKeyRefusal(serviceId);
   revalidatePath("/admin");
 }
 
@@ -263,6 +267,7 @@ export async function upsertService(input: ServiceInput) {
     .values(values)
     .onConflictDoUpdate({ target: schema.services.id, set: values });
   invalidateRegistryCache();
+  forgetKeyRefusal(input.id);
   revalidatePath("/admin");
 }
 
@@ -280,6 +285,7 @@ export async function deleteService(id: string) {
   await ensureDb();
   await db.delete(schema.services).where(eq(schema.services.id, id));
   invalidateRegistryCache();
+  forgetKeyRefusal(id);
   revalidatePath("/admin");
 }
 

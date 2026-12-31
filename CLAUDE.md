@@ -178,6 +178,9 @@ when unconfigured), and surface it on the `Snapshot` type.
   reads `system_stats` live (uncached; only the token is cached) and converts GiB→bytes and the `b`
   bytes/s network field (not the legacy `ns`/`nr` MiB/s) into the shared `NodeMetrics` shape. Deployment
   settings `metricsSource` + `beszelSystem` (and the existing `prometheusInstance`) persist the UI choices.
+- `keyRefusals.ts` — which services answer their stored key with 401 (in memory, the rule is at its top),
+  fed by `serviceClient()` and qBittorrent's sign-in, shown to admins as `Service.keyRefused`. Call
+  `forgetKeyRefusal()` from any action that saves a service; mark a call to an address that needs no key `keyless`.
 - `registry.ts` — bridges DB config ↔ runtime. `getServiceConfigs()`, `getServiceCredentials()`,
   `getServiceSecret()` (decrypts), `isConfigured()`, visibility/groups/members helpers, plus the
   local-account helpers (`getUserByEmail`, `localAdminExists`, `createLocalAdmin`). Readers

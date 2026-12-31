@@ -121,3 +121,23 @@ describe("the headline", () => {
     expect(systemSummary([], [svc("plex", { beats: [-1] })])).toMatchObject({ tone: "unknown", headline: "Can’t check right now." });
   });
 });
+
+describe("a service that refuses its key", () => {
+  it("is a problem that leads to its page and says what is missing", () => {
+    expect(find({ services: [svc("sonarr", { name: "Sonarr", keyRefused: true })] })).toEqual([
+      { key: "key:sonarr", kind: "key", tone: "bad", serviceId: "sonarr", title: "Sonarr refuses its key", text: "Series and their downloads are missing until it has a new one." },
+    ]);
+  });
+
+  it.each([
+    ["radarr", "automation", "Movies and their downloads are missing"],
+    ["qbittorrent", "automation", "Its downloads are missing"],
+    ["bazarr", "automation", "Subtitles are missing"],
+    ["jellyfin", "stream", "What is playing and newly added may be missing"],
+    ["overseerr", "request", "Requests are missing"],
+    ["tautulli", "monitor", "Some figures or alerts are missing"],
+    ["portainer", "infra", "Whatever depends on it is missing"],
+  ] as const)("says what is missing for %s", (id, cat, missing) => {
+    expect(find({ services: [svc(id, { cat, keyRefused: true })] })[0].text).toBe(`${missing} until it has a new one.`);
+  });
+});
