@@ -61,6 +61,7 @@ export const PROBLEM_TEXT: Record<PeopleProblem, string> = {
 export const NO_HISTORY_TEXT: Record<NoHistory, string> = {
   none: "When titles were last watched isn’t shown: there is no viewing history to read.",
   "other-server": "When titles were last watched isn’t shown: one of your streaming services keeps no history.",
+  untracked: "When titles were last watched isn’t shown: what some people watch isn’t kept in the viewing history.",
   unreadable: "When titles were last watched isn’t shown: the viewing history can’t be read right now.",
 };
 

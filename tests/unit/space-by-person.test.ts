@@ -90,7 +90,13 @@ const fetchMock = async (input: string) => {
   if (p === "/api/v2") {
     const cmd = url.searchParams.get("cmd");
     const data =
-      cmd === "get_history"
+      cmd === "get_users"
+        ? [{ is_active: 1, keep_history: 1 }]
+        : cmd === "get_libraries_table"
+        ? { data: [{ section_id: 1, keep_history: 1 }] }
+        : cmd === "get_history" && url.searchParams.get("media_type")
+        ? { data: [], recordsFiltered: 0 }
+        : cmd === "get_history"
         ? { data: [{ date: Date.parse("2023-01-01") / 1000 }] }
         : cmd === "get_libraries"
           ? [{ section_id: 1, section_type: "movie" }]

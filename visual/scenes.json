@@ -169,6 +169,12 @@
       ]
     },
     {
+      "name": "unwatched",
+      "path": "/library/space?tab=unwatched",
+      "tags": ["check", "audit"],
+      "settle": "text=Here since"
+    },
+    {
       "name": "space-people",
       "path": "/library/space?tab=people",
       "tags": ["check", "audit"],

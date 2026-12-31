@@ -4,8 +4,8 @@
 // never make a title look unwatched.
 // ============================================================
 
-/** Why there is no history: none to read, a streaming service without one, or a failed read. */
-export type NoHistory = "none" | "other-server" | "unreadable";
+/** Why there is no history: none to read, a streaming service without one, a person whose plays aren't kept, or a failed read. */
+export type NoHistory = "none" | "other-server" | "untracked" | "unreadable";
 
 export type HistoryState = { known: true; since: string } | { known: false; why: NoHistory };
 

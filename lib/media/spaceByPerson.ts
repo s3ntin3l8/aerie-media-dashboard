@@ -66,14 +66,14 @@ function addedOf(r: ArrTitle) {
 /** Approved or completed: a waiting, declined or failed request led to nothing. */
 const LED_TO_SOMETHING = new Set([2, 5]);
 
-interface Asker {
+export interface Asker {
   key: string;
   name: string;
   id?: number;
 }
 
 /** As the Requests page names people, cut before an "@": Overseerr falls back to the address. */
-function askerOf(by: RawRequest["requestedBy"]): Asker {
+export function askerOf(by: RawRequest["requestedBy"]): Asker {
   if (!by) return { key: "gone", name: "Someone who has left" };
   const name = (by.displayName || by.plexUsername || by.email || "").split("@")[0];
   return { key: personKey(by.id), name: name || "Someone", id: by.id };
