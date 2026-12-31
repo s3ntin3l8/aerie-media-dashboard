@@ -140,9 +140,10 @@ async function forgetInOverseerr(kind: RemoveRequest["kind"], tmdbId: number | u
     if (!tmdbId) return false;
     const { baseUrl, apiKey, json } = await serviceClient("overseerr");
     const opts = { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS };
+    const entryUrl = `${baseUrl}/api/v1/${kind === "movie" ? "movie" : "tv"}/${tmdbId}`;
     let found: MediaEntry;
     try {
-      found = await json(`${baseUrl}/api/v1/${kind === "movie" ? "movie" : "tv"}/${tmdbId}`, opts);
+      found = await json(entryUrl, opts);
     } catch (e) {
       if (e instanceof IntegrationError && e.status === 404) return true;
       throw e;
@@ -159,7 +160,15 @@ async function forgetInOverseerr(kind: RemoveRequest["kind"], tmdbId: number | u
         () => json(`${baseUrl}/api/v1/media/${media}`, { ...opts, method: "DELETE" }),
       );
     } catch (e) {
-      if (!(e instanceof IntegrationError && e.status === 404)) {
+      // Overseerr also answers 404 when deleting failed, so look whether the entry is still there.
+      const gone =
+        e instanceof IntegrationError &&
+        e.status === 404 &&
+        (await json<MediaEntry>(entryUrl, opts).then(
+          (now) => !positive(now.mediaInfo?.id),
+          () => false,
+        ));
+      if (!gone) {
         // Still in Overseerr, so they must not be listed a second time.
         await dropRemovedRequests(kept);
         throw e;

@@ -26,6 +26,7 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { overseerrRequestsOf } from "@/lib/integrations/clients/overseerr-requests";
 import { EARLIER_LIMIT } from "@/lib/media/earlier";
+import { keepRemovedRequests } from "@/lib/media/removedRequests";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
 import type { EarlierList } from "@/lib/media/earlierTypes";
 
@@ -38,12 +39,14 @@ const AMY = { id: 3, email: "amy@secret.example" };
 const asked = (id: number, tmdbId: number, days: number, who: { id: number; displayName?: string; email?: string } = SAM) => ({
   id, tmdbId, status: 2, type: "movie", createdAt: ago(days), updatedAt: ago(days), requestedBy: who,
   media: { status: 5, tmdbId, mediaAddedAt: ago(days) },
+  seasons: undefined as { seasonNumber: number }[] | undefined,
 });
 
 /** What Overseerr holds, and Radarr's movies. */
 let live: ReturnType<typeof asked>[];
 let movies: { id: number; tmdbId: number; title: string; path: string; hasFile: boolean }[];
 let fail: (url: URL, method: string) => Response | undefined;
+let series: { id: number; tvdbId: number; tmdbId: number; title: string; path: string }[];
 
 const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
   const url = new URL(input);
@@ -61,7 +64,21 @@ const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
     const id = url.searchParams.get("tmdbId");
     return p === "/api/v3/movie" ? Response.json(movies.filter((m) => !id || m.tmdbId === Number(id))) : Response.json([]);
   }
-  if (url.host.startsWith("sonarr")) return Response.json([]);
+  if (url.host.startsWith("sonarr")) {
+    const one = /^\/api\/v3\/series\/(\d+)$/.exec(p);
+    if (one) {
+      const found = series.find((m) => m.id === Number(one[1]));
+      if (method === "DELETE") series = series.filter((m) => m !== found);
+      return found ? Response.json(found) : new Response(null, { status: 404 });
+    }
+    const id = url.searchParams.get("tvdbId");
+    return p === "/api/v3/series" ? Response.json(series.filter((m) => !id || m.tvdbId === Number(id))) : Response.json([]);
+  }
+  const show = /^\/api\/v1\/tv\/(\d+)$/.exec(p);
+  if (show) {
+    const tmdbId = Number(show[1]);
+    return Response.json({ name: `Show ${tmdbId}`, firstAirDate: "2010-05-06", mediaInfo: { id: tmdbId, requests: live.filter((r) => r.tmdbId === tmdbId) } });
+  }
   const media = /^\/api\/v1\/media\/(\d+)$/.exec(p);
   if (media) {
     // The entry's number is the title's, so its requests go with it.
@@ -75,7 +92,7 @@ const fetchMock = vi.fn(async (input: string, init?: RequestInit) => {
   }
   if (p === "/api/v1/request") {
     const by = url.searchParams.get("requestedBy");
-    const list = live.filter((r) => !by || r.requestedBy.id === Number(by)).sort((a, b) => Date.parse(b.createdAt) - Date.parse(a.createdAt));
+    const list = live.filter((r) => !by || r.requestedBy.id === Number(by)).sort((a, b) => b.id - a.id);
     const skip = Number(url.searchParams.get("skip"));
     return Response.json({ pageInfo: { results: list.length }, results: list.slice(skip, skip + Number(url.searchParams.get("take"))) });
   }
@@ -107,6 +124,7 @@ beforeEach(async () => {
   account.mockResolvedValue({ id: 8, failed: false });
   live = [];
   movies = [];
+  series = [];
   fail = () => undefined;
   clearTtlCache();
   forgetRequestStates();
@@ -177,11 +195,77 @@ describe("removing a title", () => {
     expect(ids(await read("?scope=all"))).toEqual(["os-1"]);
   });
 
+  /** Deleting answers 404; `after` is what reading the title answers from then on. */
+  const notFound = (after: () => Response | undefined) => {
+    let tried = false;
+    fail = (url) => {
+      if (url.pathname.startsWith("/api/v1/media/")) {
+        tried = true;
+        return new Response(null, { status: 404 });
+      }
+      return tried && url.pathname === "/api/v1/movie/100" ? after() : undefined;
+    };
+  };
+
   it("keeps them when the entry turns out to be gone already", async () => {
     live = [asked(1, 100, 90)];
-    fail = (url) => (url.pathname.startsWith("/api/v1/media/") ? new Response(null, { status: 404 }) : undefined);
+    notFound(() => Response.json({ title: "Film 100" }));
     expect(await remove(100)).toEqual({ ok: true });
     expect(await stored()).toHaveLength(1);
+  });
+
+  it.each([
+    ["is still there", () => undefined],
+    ["can't be read again", () => new Response(null, { status: 500 })],
+  ])("takes them back when deleting answers 404 and the entry %s", async (_, after) => {
+    live = [asked(1, 100, 90)];
+    notFound(after);
+    expect(await remove(100)).toMatchObject({ ok: true, warning: expect.stringContaining("still lists it") });
+    expect(await stored()).toEqual([]);
+  });
+
+  it("keeps a series' seasons, under its name and the year it first aired", async () => {
+    series = [{ id: 5, tvdbId: 900, tmdbId: 300, title: "Show", path: "/tv/Show" }];
+    live = [{ ...asked(1, 300, 90), type: "tv", seasons: [{ seasonNumber: 0 }, { seasonNumber: 1 }, { seasonNumber: 2 }] }];
+    expect(await removeTitle({ kind: "series", externalId: 900, deleteFiles: true, exclude: false })).toEqual({ ok: true });
+    expect(await stored()).toEqual([expect.objectContaining({ kind: "series", tmdbId: 300, title: "Show 300", year: 2010, seasons: [1, 2] })]);
+    expect((await read()).items).toEqual([expect.objectContaining({ id: "os-1", kind: "series", year: 2010, seasons: [1, 2], state: "removed" })]);
+  });
+
+  it("stores nothing for a title nobody asked for", async () => {
+    expect(await remove(100)).toEqual({ ok: true });
+    expect(await stored()).toEqual([]);
+    expect(console.warn).not.toHaveBeenCalled();
+  });
+
+  it("keeps a request that says neither who asked nor when", async () => {
+    const entry = { mediaInfo: { id: 100, requests: [{ id: 1 }] } };
+    expect(await keepRemovedRequests("movie", 100, "Radarr's title", entry)).toEqual([1]);
+    expect(await stored()).toEqual([expect.objectContaining({ title: "Radarr's title", year: null, userId: null, userName: null, askedAt: null })]);
+    expect((await read("?scope=all")).items).toEqual([expect.objectContaining({ id: "os-1", askedBy: "Someone", state: "removed" })]);
+  });
+
+  it("only logs it when they can't be taken back", async () => {
+    live = [asked(1, 100, 90)];
+    fail = (url) => (url.pathname.startsWith("/api/v1/media/") ? new Response(null, { status: 500 }) : undefined);
+    // Deleting works until they are stored, and fails when they are to be taken back.
+    const real = db.delete.bind(db);
+    let calls = 0;
+    vi.spyOn(db, "delete").mockImplementation((table) => {
+      if (table === schema.removedRequests && ++calls > 1) throw new Error("locked");
+      return real(table);
+    });
+    expect(await remove(100)).toMatchObject({ ok: true, warning: expect.stringContaining("still lists it") });
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("not taken back: locked"));
+  });
+
+  it("lists what Overseerr has when the kept ones can't be read", async () => {
+    live = [asked(1, 100, 90)];
+    vi.spyOn(db, "select").mockImplementation(() => {
+      throw new Error("no such table");
+    });
+    expect(ids(await read("?scope=all"))).toEqual(["os-1"]);
+    expect(console.warn).toHaveBeenCalledWith(expect.stringContaining("removed ones not read"));
   });
 
   it("removes the title all the same when the requests can't be read", async () => {
@@ -212,11 +296,13 @@ describe("paging over both", () => {
       list = await read(`${query}&from=${list.next}&removedFrom=${list.nextRemoved ?? 0}`);
     }
   }
-  const expected = (n: number) => Array.from({ length: n }, (_, i) => `os-${i + 1}`);
+  /** `n` requests, the higher number asked later, and the list they make. */
+  const many = (n: number, tmdbId: (i: number) => number) => Array.from({ length: n }, (_, i) => asked(n - i, tmdbId(i), 40 + i));
+  const expected = (n: number) => Array.from({ length: n }, (_, i) => `os-${n - i}`);
 
   it("merges by the date asked for, across the page boundary, each once", async () => {
-    // Odd ones stay in Overseerr, even ones belong to the removed title. Lower number, asked later.
-    live = expected(EARLIER_LIMIT * 2 + 3).map((_, i) => asked(i + 1, (i + 1) % 2 ? 200 : 100, 40 + i));
+    // Every other one belongs to the removed title.
+    live = many(EARLIER_LIMIT * 2 + 3, (i) => (i % 2 ? 100 : 200));
     await remove(100);
     const found = await pages();
     expect(found.map((p) => p.length)).toEqual([EARLIER_LIMIT, EARLIER_LIMIT, 3]);
@@ -229,17 +315,27 @@ describe("paging over both", () => {
     for (const kept of [(i: number) => i < total, (i: number) => i >= 4]) {
       await db.delete(schema.removedRequests);
       clearTtlCache();
-      live = expected(total + 4).map((_, i) => asked(i + 1, kept(i) ? 100 : 200, 40 + i));
+      live = many(total + 4, (i) => (kept(i) ? 100 : 200));
       await remove(100);
       expect((await pages()).flat()).toEqual(expected(total + 4));
     }
   });
 
   it("pages a title filter over kept ones alone", async () => {
-    live = expected(EARLIER_LIMIT + 2).map((_, i) => asked(i + 1, 100, 40 + i));
+    live = many(EARLIER_LIMIT + 2, () => 100);
     await remove(100);
     const found = await pages("?scope=all&title=film%20100");
     expect(found.map((p) => p.length)).toEqual([EARLIER_LIMIT, 2]);
     expect(found.flat()).toEqual(expected(EARLIER_LIMIT + 2));
+  });
+
+  it("loses and repeats none when the request numbers don't follow the dates", async () => {
+    // The highest number is the oldest, the next one the newest.
+    const n = EARLIER_LIMIT + 1;
+    const odd = [asked(n, 200, 500), asked(n - 1, 200, 1), ...Array.from({ length: n - 2 }, (_, i) => asked(n - 2 - i, 200, 40 + i * 2))];
+    live = [...odd, asked(n + 1, 100, 45), asked(n + 2, 100, 600)];
+    await remove(100);
+    const found = (await pages()).flat();
+    expect([...found].sort()).toEqual(expected(n + 2).sort());
   });
 });

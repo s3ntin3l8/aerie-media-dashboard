@@ -104,6 +104,27 @@ interface Row {
 
 const askedTime = (iso: string | undefined) => Date.parse(iso ?? "") || 0;
 
+/**
+ * The stored ones between the found ones, by the date asked for. Neither list is reordered
+ * (Overseerr pages by request number, not by date), so what is taken of each is its beginning
+ * and reading on neither skips nor repeats one. A stored one older than `oldest` waits for a
+ * later page.
+ */
+function merge(found: Row[], stored: MediaRequest[], oldest: number): Row[] {
+  const out: Row[] = [];
+  let s = 0;
+  const upTo = (due: (at: number) => boolean) => {
+    while (s < stored.length && due(askedTime(stored[s].createdAt))) out.push({ request: stored[s++] });
+  };
+  for (const row of found) {
+    const own = askedTime(row.request.createdAt);
+    upTo((at) => at > own);
+    out.push(row);
+  }
+  upTo((at) => at >= oldest);
+  return out;
+}
+
 export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<EarlierList> {
   const empty: EarlierList = { items: [], ok: true, linked: true };
   if ((await getServiceSecret("overseerr")) == null) return empty;
@@ -155,10 +176,9 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
     if (needle) found = await matching(found, needle, room);
     const end = skip + results.length;
     const more = results.length > 0 && (total === undefined ? results.length === EARLIER_PAGE : end < total);
-    // A stored one older than all of this page belongs to a later one.
+    // Where the next page is expected to begin; 0 when there is none.
     const oldest = more ? askedTime(results[results.length - 1].createdAt) : 0;
-    const due: Row[] = removed.slice(removedAt, removedAt + room).filter((r) => askedTime(r.createdAt) >= oldest).map((request) => ({ request }));
-    const taken = [...found, ...due].sort((a, b) => askedTime(b.request.createdAt) - askedTime(a.request.createdAt)).slice(0, room);
+    const taken = merge(found, removed.slice(removedAt, removedAt + room), oldest).slice(0, room);
     rows.push(...taken);
     removedAt += taken.filter((r) => r.index === undefined).length;
     if (rows.length >= EARLIER_LIMIT) {
