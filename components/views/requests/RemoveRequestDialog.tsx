@@ -5,6 +5,7 @@ import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { deleteRequest } from "@/app/(portal)/requests/actions";
 import type { EarlierRequest } from "@/lib/media/earlierTypes";
+import "@/styles/remove-title.css";
 import "@/styles/request-dialog.css";
 
 export function RemoveRequestDialog({
@@ -44,7 +45,7 @@ export function RemoveRequestDialog({
               {failed}
             </p>
           )}
-          <button type="button" className="btn btn-secondary reqd-main remove-go" disabled={busy} onClick={() => void remove()}>
+          <button type="button" data-changes className="btn reqd-main remove-go" disabled={busy} onClick={() => void remove()}>
             Remove request
           </button>
           <button type="button" className="btn btn-secondary reqd-main" onClick={onClose}>
