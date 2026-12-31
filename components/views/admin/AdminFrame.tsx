@@ -1,6 +1,6 @@
 "use client";
-// The scrolling body every Admin page shares. The row of parts is not part of it: pages below
-// an address have a link back instead.
+// The scrolling body every Admin page shares. It doesn't add the row of parts itself, because
+// pages below an address have a link back instead.
 import React from "react";
 import "@/styles/admin.css";
 

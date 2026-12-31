@@ -17,7 +17,8 @@ vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/views/admin/AdminServices", () => ({ AdminServices: () => <div>services content</div> }));
 vi.mock("@/components/views/admin/AdminMembers", () => ({ AdminMembers: () => <div>members content</div> }));
 vi.mock("@/components/views/admin/AdminPermissions", () => ({ AdminPermissions: () => <div>permissions content</div> }));
-vi.mock("@/components/views/admin/AdminOperations", () => ({ AdminOperations: () => <div>operations content</div> }));
+// One part is real, so the wiring between a view and its part is exercised too.
+vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
 vi.mock("@/components/views/admin/AdminVisibility", () => ({ AdminVisibility: () => <div>visibility content</div> }));
 vi.mock("@/components/views/admin/AdminPlex", () => ({ AdminPlex: () => <div>plex content</div> }));
 
@@ -39,13 +40,13 @@ describe("Admin parts", () => {
     ["Services", ServicesView, "Services", "services content"],
     ["People", PeopleView, "Whose requests need an OK?", "members content"],
     ["Permissions", PermissionsView, "Who can do what", "permissions content"],
-    ["Activity", ActivityView, "What people changed", "operations content"],
+    ["Activity", ActivityView, "What people changed", "No operations recorded yet."],
     ["Visibility", VisibilityView, "Who sees which service", "visibility content"],
     ["Plex", PlexView, "Looking after Plex", "plex content"],
-  ])("%s shows its heading and content, and marks its link", (part, View, heading, content) => {
+  ])("%s shows its heading and content, and marks its link", async (part, View, heading, content) => {
     render(<View />);
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
-    expect(screen.getByText(content)).toBeInTheDocument();
+    expect(await screen.findByText(content)).toBeInTheDocument();
     expect(row().filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual([part]);
     expect(screen.queryByRole("button", { name: /Add service/ }) !== null).toBe(part === "Services");
   });

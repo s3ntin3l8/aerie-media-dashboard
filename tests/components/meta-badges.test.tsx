@@ -1,10 +1,7 @@
-import { describe, it, expect, vi } from "vitest";
+import { describe, it, expect } from "vitest";
 import { render, screen } from "@testing-library/react";
 import React from "react";
 import type { TraefikRoute, AuthentikAccess } from "@/lib/types";
-
-// shared.tsx imports next/navigation for PageHeader; MetaBadges itself doesn't use the router.
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 
 import { MetaBadges } from "@/components/views/shared";
 
