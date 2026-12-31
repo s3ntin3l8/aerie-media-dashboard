@@ -122,6 +122,8 @@ interface Failure {
 async function reconcile(client: Client, limit: Limit, current: number, state: State): Promise<Limit | undefined> {
   if (limit.phase === "theirs") return limit;
   const { set, before, was, phase } = limit;
+  // A change whose answer was lost did work: its next failure is news again.
+  if ((phase === "sending" && current === set) || (phase === "lifting" && current === before)) await state.delete(failureKey(client.id));
   let next: Limit | undefined;
   if (current === set) next = phase === "sending" ? { phase: "on", set, before } : limit;
   // Recorded, but it never arrived.

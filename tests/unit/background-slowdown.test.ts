@@ -462,6 +462,30 @@ describe("a refused change", () => {
     expect(await entries()).toEqual([liftFailed]);
   });
 
+  it("is logged anew after a slow-down whose answer was lost turns out to have worked", async () => {
+    world.lost.add("nzbget");
+    world.tautulli = "outside";
+    await until(3);
+    world.lost.clear();
+    expect(await entries()).toEqual([slowFailed]);
+    await setSlowdown(true, 3000);
+    world.lost.add("nzbget");
+    await until(5);
+    expect(world.nzbKbps).toBe(3000);
+    expect(await entries()).toEqual([slowFailed, slowFailed]);
+  });
+
+  it("forgets the failure of a removal whose answer was lost once it turns out to have worked", async () => {
+    await slowed();
+    world.lost.add("nzbget");
+    world.tautulli = "nobody";
+    await until(minute + 5); // the removal is sent, its answer lost
+    const kept = async () => (await db.select().from(schema.backgroundState)).filter((r) => r.key.includes("failed:nzbget"));
+    expect(await kept()).toHaveLength(1);
+    await until(minute + 1);
+    expect(await kept()).toEqual([]);
+  });
+
   it("isn't logged again after a restart", async () => {
     world.refuses.set("nzbget", 401);
     world.tautulli = "outside";
