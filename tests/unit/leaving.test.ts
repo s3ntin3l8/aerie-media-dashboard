@@ -390,7 +390,7 @@ describe("the background job", () => {
     vi.setSystemTime(Date.now() + SETTLE_MS);
     await job();
     expect(notify).toHaveBeenCalledTimes(1);
-    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ userIds: [BO], kind: "requests", title: "Leaving soon", body: "Film: could leave after 15 january." }));
+    expect(notify).toHaveBeenCalledWith(expect.objectContaining({ userIds: [BO], kind: "requests", title: "Leaving soon", body: "Film could leave after 15 January." }));
     await mark(other);
     pass(0.1);
     await job();

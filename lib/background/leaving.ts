@@ -15,7 +15,7 @@ import { getServiceConfigs } from "@/lib/integrations/registry";
 import { readList, externalId } from "@/lib/media/arrTitles";
 import { keptKey } from "@/lib/media/keptTitles";
 import { markedRows, readLeaving, recordsOf, takeMarking } from "@/lib/media/leaving";
-import { couldLeaveText, dayText } from "@/lib/media/leavingTypes";
+import { dayText } from "@/lib/media/leavingTypes";
 import { forTitle, readRequests } from "@/lib/media/unwatched";
 import { HISTORY_TTL_MS, readWatchHistory } from "@/lib/media/watchHistory";
 import { notify } from "@/lib/notifications/send";
@@ -96,7 +96,7 @@ export async function tellRequesters(state: State, signal: AbortSignal, now: num
     const [first] = news;
     const body =
       news.length === 1
-        ? `${first.title}: ${couldLeaveText(first.until).toLowerCase()}.`
+        ? `${first.title} could leave after ${dayText(first.until)}.`
         : `${first.title} and ${news.length - 1} more you asked for are leaving soon, the first after ${dayText(first.until)}.`;
     const value: Told = { at: now, keys: [...(told?.keys.filter((k) => listed.has(k)) ?? []), ...news.map(keyOf)] };
     await state.once(`told:${userId}`, value, () => notify({ userIds: [userId], kind: "requests", title: "Leaving soon", body, url: "/requests?view=yours" }));

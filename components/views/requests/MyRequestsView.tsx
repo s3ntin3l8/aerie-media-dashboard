@@ -77,10 +77,14 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
       .catch(() => flash("The request could not be cancelled. Please try again."));
 
   const leaving = useLeaving(atLeast(levels, "requests", "read") && atLeast(levels, "library", "read"), true);
-  // A ready title that is leaving is listed once, under "Leaving soon".
+  // A title that is here (or partly) and leaving is listed once, under "Leaving soon".
   const going = leaving.data?.items ?? [];
   const items = (data?.items ?? []).filter(
-    (r) => !(r.state === "ready" && going.some((g) => g.kind === r.kind && (r.kind === "movie" ? g.externalId === r.tmdbId : g.tmdbId === r.tmdbId))),
+    (r) => {
+      // The id the list is keyed by: TMDB for a movie, TVDB for a series.
+      const id = r.kind === "movie" ? r.tmdbId : r.tvdbId;
+      return !((r.state === "ready" || r.state === "partial") && going.some((g) => g.kind === r.kind && g.externalId === id));
+    },
   );
   const allowance = allowanceText(data?.left);
 
