@@ -24,6 +24,13 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "home-watching",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=min left",
+      "target": "role=region[name=\"You're watching\"]"
+    },
+    {
       "name": "surprise",
       "path": "/",
       "tags": ["check", "audit"],

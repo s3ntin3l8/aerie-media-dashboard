@@ -12,7 +12,9 @@ const actions = vi.hoisted(() => ({ getReportOptions: vi.fn(), reportProblem: vi
 vi.mock("@/app/(portal)/requests/report-actions", () => actions);
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshotTime: () => 0 }));
+// The stream progress line ticks with the panels' clock.
+vi.mock("@/components/panels", () => ({ useTick: () => 0 }));
 
 import { TitleReport } from "@/components/issues/TitleReport";
 import { YourReports } from "@/components/issues/YourReports";
