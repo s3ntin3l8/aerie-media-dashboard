@@ -479,6 +479,8 @@ const MORE_QUEUE = {
     // A season pack: one record per episode, each with the size of the whole pack.
     ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
     { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Unable to identify the episode from the file name" },
+    // The rest of that season, one stuck download each: here Sonarr's guess is right ("Import all").
+    ...[1, 2, 3, 4, 6, 7, 8].map((episode) => ({ title: `Copper.Hollow.S01E0${episode}.1080p.WEB-DL.DDP5.1.H.264-DEMO`, tmdbId: 9209, season: 1, episode, pack: `9209-e${episode}`, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Matched to series by ID, manual import required" })),
     { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
   ],
   radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],

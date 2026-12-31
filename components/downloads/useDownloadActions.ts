@@ -2,6 +2,7 @@
 // What the Downloads page does to a download: which rows are busy, the open dialog and the toast.
 import { useCallback, useRef, useState } from "react";
 import { useImport } from "@/components/downloads/useImport";
+import { useImportAll } from "@/components/downloads/useImportAll";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(portal)/downloads/actions";
 import type { DownloadItem, DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
@@ -41,6 +42,7 @@ export function useDownloadActions(reload: () => void) {
     refresh();
   }, [reload, refresh]);
   const importing = useImport({ mark, show, changed });
+  const bulk = useImportAll({ mark, changed });
 
   const run = useCallback(
     async (item: DownloadItem, action: (target: DownloadTarget) => Promise<DownloadResult>) => {
@@ -68,7 +70,7 @@ export function useDownloadActions(reload: () => void) {
     [run],
   );
 
-  return { busy, toast, removing, setRemoving, remove, start, setPaused, ...importing };
+  return { busy, toast, removing, setRemoving, remove, start, setPaused, bulk, ...importing };
 }
 
 export type DownloadActions = ReturnType<typeof useDownloadActions>;

@@ -7,22 +7,17 @@
 // ============================================================
 import React, { useEffect, useState } from "react";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { ImportMatchEditor } from "@/components/downloads/ImportMatch";
-import { choiceOf, complete, firstPick, firstSelected, pickText, type Pick } from "@/components/downloads/importPick";
+import { ImportFileLine } from "@/components/downloads/ImportFileLine";
+import { filesUrl, readImportFiles } from "@/components/downloads/importFiles";
+import { choiceOf, complete, firstPick, firstSelected, type Pick } from "@/components/downloads/importPick";
 import { isMovie } from "@/components/downloads/text";
-import { fmtBytes } from "@/lib/format";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
-import type { ImportCandidate, ImportCandidates, ImportChoice, ImportResult } from "@/lib/media/importTypes";
+import type { ImportCandidate, ImportChoice, ImportResult } from "@/lib/media/importTypes";
 
 interface Loaded {
   files: ImportCandidate[];
   picks: Record<number, Pick>;
   selected: number[];
-}
-
-function filesUrl(item: DownloadItem): string {
-  const by = item.downloadId ? `downloadId=${encodeURIComponent(item.downloadId)}` : `queueId=${item.queueIds[0]}`;
-  return `/api/downloads/import?service=${item.serviceId}&${by}`;
 }
 
 export function ImportDialog({
@@ -48,22 +43,14 @@ export function ImportDialog({
   useEffect(() => {
     const ctrl = new AbortController();
     (async () => {
-      try {
-        const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
-        const body = (await res.json()) as ImportCandidates & { message?: string };
-        if (ctrl.signal.aborted) return;
-        if (!res.ok) {
-          setFailed(res.status === 404 ? "It isn’t waiting to be imported any more." : `The files couldn’t be read. ${body.message ?? "Please try again."}`);
-          return;
-        }
-        setLoaded({
-          files: body.files,
-          picks: Object.fromEntries(body.files.map((f) => [f.index, firstPick(f, season)])),
-          selected: firstSelected(body.files),
-        });
-      } catch {
-        if (!ctrl.signal.aborted) setFailed("The files couldn’t be read. Please try again.");
-      }
+      const read = await readImportFiles(url, ctrl.signal);
+      if (ctrl.signal.aborted) return;
+      if ("error" in read) return setFailed(read.error);
+      setLoaded({
+        files: read.files,
+        picks: Object.fromEntries(read.files.map((f) => [f.index, firstPick(f, season)])),
+        selected: firstSelected(read.files),
+      });
     })();
     return () => ctrl.abort();
   }, [url, season, version]);
@@ -128,38 +115,21 @@ export function ImportDialog({
         )}
         {loaded?.files.length === 0 && <p>There are no files to import in this download.</p>}
         <ul>
-          {loaded?.files.map((f) => {
-            const pick = loaded.picks[f.index];
-            const on = loaded.selected.includes(f.index);
-            const open = editing === f.index;
-            return (
-              <li key={f.index} data-on={on || undefined}>
-                <label className="aerie-imp-file">
-                  <input type="checkbox" checked={on} onChange={() => toggle(f.index)} />
-                  <span>{f.path}</span>
-                </label>
-                <p className="aerie-imp-facts">
-                  {[f.quality, f.languages.join(", "), fmtBytes(f.sizeBytes)].filter(Boolean).join(" · ")}
-                </p>
-                <div className="aerie-imp-match">
-                  <p data-missing={!complete(pick, movie) || undefined}>{pickText(pick, movie)}</p>
-                  <button type="button" className="btn btn-secondary" aria-expanded={open} aria-label={`${open ? "Done" : "Change"}: ${f.path}`} onClick={() => setEditing(open ? undefined : f.index)}>
-                    {open ? "Done" : "Change"}
-                  </button>
-                </div>
-                {open && (
-                  <ImportMatchEditor serviceId={item.serviceId} movie={movie} pick={pick} seasons={item.seasons ?? []} onChange={(next) => setPick(f.index, next)} />
-                )}
-                {f.warnings.length > 0 && (
-                  <ul className="aerie-imp-warnings" aria-label="Warnings">
-                    {f.warnings.map((w) => (
-                      <li key={w}>{w}</li>
-                    ))}
-                  </ul>
-                )}
-              </li>
-            );
-          })}
+          {loaded?.files.map((f) => (
+            <ImportFileLine
+              key={f.index}
+              serviceId={item.serviceId}
+              movie={movie}
+              seasons={item.seasons ?? []}
+              file={f}
+              pick={loaded.picks[f.index]}
+              on={loaded.selected.includes(f.index)}
+              open={editing === f.index}
+              onToggle={() => toggle(f.index)}
+              onOpen={(open) => setEditing(open ? f.index : undefined)}
+              onPick={(next) => setPick(f.index, next)}
+            />
+          ))}
         </ul>
       </div>
     </ModalShell>
