@@ -7,7 +7,7 @@
 import "server-only";
 import { serviceClient } from "../serviceClient";
 import { IntegrationError } from "../http";
-import { cached } from "./cache";
+import { cached, peekCached } from "./cache";
 import type { MediaKind } from "@/lib/types";
 
 const TIMEOUT_MS = 8_000;
@@ -250,6 +250,12 @@ export async function overseerrIssueTitle(tmdbId: number, kind: MediaKind): Prom
   }
 }
 
+const issueTitleKey = (tmdbId: number, kind: MediaKind) => `overseerr:issuetitle:${kind}:${tmdbId}`;
+
+/** The title a list of reports has read, if it has. Reads nothing. */
+export const peekIssueTitle = (tmdbId: number, kind: MediaKind): string | undefined =>
+  peekCached<OverseerrIssueTitle | null>(issueTitleKey(tmdbId, kind), TITLE_TTL)?.title || undefined;
+
 /** The same, kept for an hour: for the names and covers in a list of reports. */
 export const overseerrIssueTitleCached = (tmdbId: number, kind: MediaKind) =>
-  cached(`overseerr:issuetitle:${kind}:${tmdbId}`, TITLE_TTL, () => overseerrIssueTitle(tmdbId, kind));
+  cached(issueTitleKey(tmdbId, kind), TITLE_TTL, () => overseerrIssueTitle(tmdbId, kind));
