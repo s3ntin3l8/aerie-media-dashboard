@@ -752,8 +752,8 @@ function prometheus(parts, q, ctx) {
 /** What an embedded app's frame shows: plainly a stand-in, nothing like the real product. */
 function standInPage(name) {
   const rows = Array.from({ length: 6 }, () => "<li></li>").join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} stand-in</title>
-<style>body{margin:0;padding:24px;background:#1b1f2a;color:#e6e8ef;font:15px/1.5 sans-serif}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 20px;color:#aeb4c4}ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{height:52px;border:1px dashed #4a5168;border-radius:8px}</style>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>${name} stand-in</title>
+<style>body{margin:0;padding:24px;background:#1b1f2a;color:#e6e8ef;font:15px/1.5 sans-serif}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 20px;color:#aeb4c4}ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{height:52px;border:1px dashed #4a5168;border-radius:8px}@media (prefers-color-scheme:light){body{background:#f4f5f8;color:#1b1f2a}p{color:#4a5168}li{border-color:#aeb4c4}}</style>
 <h1>Demo stand-in for ${name}</h1><p>This is not the real app. The demo frames this page in its place.</p><ul>${rows}</ul></html>`;
 }
 
