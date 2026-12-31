@@ -465,6 +465,14 @@ describe("unsaved changes and moves that aren't links", () => {
     back.mockRestore();
   });
 
+  it("reuse the entry a reload left behind, so Back asks the first time", () => {
+    window.history.pushState({ aerieUnsaved: true }, "", "/admin/services/sonarr");
+    const push = vi.spyOn(window.history, "pushState");
+    dirty();
+    expect(push).not.toHaveBeenCalled();
+    push.mockRestore();
+  });
+
   it("leave no extra history entry behind once saved", async () => {
     window.history.pushState({}, "", "/admin/services/sonarr");
     dirty();

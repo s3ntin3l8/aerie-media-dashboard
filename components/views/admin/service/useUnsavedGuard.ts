@@ -36,7 +36,8 @@ export function useUnsavedGuard(dirty: boolean) {
 
   const arm = useCallback(() => {
     if (armed.current || popping.current) return;
-    pushEntry();
+    // A page reloaded with changes still stands on the entry from before.
+    if (!window.history.state?.aerieUnsaved) pushEntry();
     armed.current = true;
   }, []);
 
