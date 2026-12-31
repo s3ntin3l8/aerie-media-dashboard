@@ -2,6 +2,7 @@
 // AERIE — Overseerr upstream client (server-only)
 // Requests, discover/search, request mutations, users, issues, quotas.
 // ============================================================
+import { requestFields, requestStatus } from "./overseerr-request-map";
 import "server-only";
 import { IntegrationError, type HttpOpts } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
@@ -134,29 +135,8 @@ function queueEnrich(afetchJson: ServiceClient["json"], baseUrl: string, apiKey:
   pumpEnrichQueue();
 }
 
-const OVERSEERR_STATUS: Record<number, MediaRequest["status"]> = { 1: "pending", 2: "approved", 3: "declined", 4: "failed" };
-
-/**
- * A request waiting for a decision, or declined, stays that whatever the title does: another
- * season or another person's request can have put it in the library meanwhile.
- */
-/** Its title was in the library and no longer is (7 is Seerr's "deleted"; 5 a completed request). */
-export function isGone(r: { status: number; media?: { status?: number; mediaAddedAt?: string } | null }): boolean {
-  if (r.status === 1 || r.status === 3) return false;
-  const media = r.media?.status ?? 1;
-  return media === 7 || (media === 1 && (r.status === 5 || Boolean(r.media?.mediaAddedAt)));
-}
-
 /** The newest requests the list holds. */
 export const REQUEST_WINDOW = 250;
-
-export function requestStatus(r: Pick<OverseerrRequest, "status" | "media">): MediaRequest["status"] {
-  if (r.status === 1) return "pending";
-  if (r.status === 3) return "declined";
-  if (r.media?.status === 5) return "available";
-  if (r.media?.status === 3 || r.media?.status === 4) return "processing";
-  return OVERSEERR_STATUS[r.status] ?? "approved";
-}
 
 // Cache resolved quality profile names (profileId → name) for 1 hour.
 // Radarr (movies) and Sonarr (TV) have independent profile ID spaces so we keep
@@ -358,19 +338,12 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
   return results.map((r, i) => {
     const { title, posterPath, year, overview } = enriched[i];
     const fallbackYear = r.createdAt ? new Date(r.createdAt).getFullYear() : 0;
-    const seasons = r.seasons?.map((s) => s.seasonNumber).filter((n) => n > 0);
     return {
-      id: `os-${r.id}`,
+      ...requestFields(r),
       title: title || `Request ${r.id}`,
-      kind: r.type === "tv" ? "series" : "movie",
       year: year ?? fallbackYear,
-      user: String(r.requestedBy?.id ?? "unknown"),
-      status: requestStatus(r),
-      requested: r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "",
       art: posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(posterPath)}` : undefined,
-      requesterName: r.requestedBy?.displayName || r.requestedBy?.plexUsername || r.requestedBy?.email?.split("@")[0],
       requesterEmail: r.requestedBy?.email,
-      seasons: seasons && seasons.length > 0 ? seasons : undefined,
       overview: overview || undefined,
       qualityProfile: (() => {
         const map = profileMaps[r.type === "tv" ? "tv" : "movie"];
@@ -379,16 +352,9 @@ async function fetchOverseerrRequests(): Promise<MediaRequest[]> {
         const pid = r.profileId ?? (r.type === "movie" && r.media?.tmdbId ? profileIndex.get(r.media.tmdbId) : undefined);
         return pid != null ? (map[pid] ?? `Profile ${pid}`) : undefined;
       })(),
-      ...(r.type === "tv" && r.media?.status === PARTIALLY_AVAILABLE ? { partial: true } : {}),
-      createdAt: r.createdAt,
-      tmdbId: r.media?.tmdbId,
       plexUrl: r.media?.mediaUrl ?? r.media?.plexUrl,
       jellyfinItemId: r.media?.jellyfinMediaId,
       serviceUrl: r.media?.serviceUrl,
-      arrId: r.media?.externalServiceId,
-      modified: r.updatedAt ?? r.createdAt,
-      ...(r.media?.mediaAddedAt ? { addedAt: r.media.mediaAddedAt } : {}),
-      ...(isGone(r) ? { gone: true } : {}),
       fileInfo: r.type === "movie" && r.media?.tmdbId ? fileIndex.get(r.media.tmdbId) : undefined,
     };
   });

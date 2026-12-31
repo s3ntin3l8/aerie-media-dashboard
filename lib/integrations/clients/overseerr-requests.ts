@@ -6,7 +6,8 @@
 import "server-only";
 import { IntegrationError } from "../http";
 import { serviceClient } from "../serviceClient";
-import { isGone, requestStatus } from "./overseerr";
+import { requestFields } from "./overseerr-request-map";
+import { cached } from "./cache";
 import type { MediaRequest } from "@/lib/types";
 
 export interface RawRequest {
@@ -103,38 +104,25 @@ export async function overseerrRequestPage({ take, skip, requestedBy }: { take: 
 
 /** A raw request in the shape the request list has, without its title (overseerrFillDetails reads that). */
 export function asMediaRequest(r: RawRequest): MediaRequest {
-  const seasons = r.seasons?.map((s) => s.seasonNumber).filter((n) => n > 0);
-  const media = r.media;
-  return {
-    id: `os-${r.id}`,
-    title: `Request ${r.id}`,
-    kind: r.type === "tv" ? "series" : "movie",
-    year: 0,
-    user: String(r.requestedBy?.id ?? "unknown"),
-    status: requestStatus({ status: r.status, media: media ? { status: media.status } : undefined }),
-    requested: r.createdAt ? new Date(r.createdAt).toLocaleDateString("en-GB", { day: "numeric", month: "short" }) : "",
-    requesterName: r.requestedBy?.displayName || r.requestedBy?.plexUsername || r.requestedBy?.email?.split("@")[0],
-    seasons: seasons?.length ? seasons : undefined,
-    createdAt: r.createdAt,
-    modified: r.updatedAt ?? r.createdAt,
-    tmdbId: media?.tmdbId,
-    arrId: media?.externalServiceId,
-    ...(media?.mediaAddedAt ? { addedAt: media.mediaAddedAt } : {}),
-    ...(r.type === "tv" && media?.status === 4 ? { partial: true } : {}),
-    ...(isGone(r) ? { gone: true } : {}),
-  };
+  return { ...requestFields(r), title: `Request ${r.id}`, year: 0 };
 }
 
 /** A person's requests are read this far back: 2,000. */
 const PERSON_MAX_PAGES = 20;
 
+/** Changing a request here drops these at once (app/(portal)/requests/actions.ts). */
+export const PERSON_REQUESTS_KEY = "overseerr:requests-of:";
+const PERSON_TTL_MS = 60_000;
+
 /** All of one person's requests. */
-export async function overseerrRequestsOf(userId: number): Promise<MediaRequest[]> {
-  const found: MediaRequest[] = [];
-  for (let page = 0; page < PERSON_MAX_PAGES; page++) {
-    const { results, total } = await overseerrRequestPage({ take: ALL_PAGE, skip: page * ALL_PAGE, requestedBy: userId });
-    found.push(...results.filter((r) => r.requestedBy?.id === userId).map(asMediaRequest));
-    if (results.length === 0 || (total === undefined ? results.length < ALL_PAGE : page * ALL_PAGE + results.length >= total)) break;
-  }
-  return found;
+export function overseerrRequestsOf(userId: number): Promise<MediaRequest[]> {
+  return cached(`${PERSON_REQUESTS_KEY}${userId}`, PERSON_TTL_MS, async () => {
+    const found: MediaRequest[] = [];
+    for (let page = 0; page < PERSON_MAX_PAGES; page++) {
+      const { results, total } = await overseerrRequestPage({ take: ALL_PAGE, skip: page * ALL_PAGE, requestedBy: userId });
+      found.push(...results.filter((r) => r.requestedBy?.id === userId).map(asMediaRequest));
+      if (results.length === 0 || (total === undefined ? results.length < ALL_PAGE : page * ALL_PAGE + results.length >= total)) break;
+    }
+    return found;
+  });
 }

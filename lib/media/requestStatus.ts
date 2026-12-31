@@ -147,11 +147,14 @@ function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: D
 
 const ORDER = { ready: 0, way: 1, off: 2 } as const;
 
-/** The title was here and has been taken out since, and no file of it is left. */
+/**
+ * The title was here and has been taken out since, and no file of it is left. When Radarr or
+ * Sonarr can't be read that is unknown, so it isn't said.
+ */
 export function isRemoved(r: MediaRequest, facts: Facts): boolean {
   if (!r.gone) return false;
-  if (r.kind === "movie") return !(r.tmdbId != null && facts.movies?.get(r.tmdbId)?.hasFile);
-  return !seasonsOf(r, facts.series)?.some((s) => s.have > 0);
+  if (r.kind === "movie") return facts.movies != null && !(r.tmdbId != null && facts.movies.get(r.tmdbId)?.hasFile);
+  return facts.series != null && !seasonsOf(r, facts.series)?.some((s) => s.have > 0);
 }
 
 /**

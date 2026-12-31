@@ -6,6 +6,7 @@ const auth = vi.fn();
 const session = vi.fn();
 const account = vi.fn();
 const json = vi.fn();
+let filled = 0;
 const users = vi.fn();
 const stored = { decisions: [] as object[], people: [] as object[] };
 const movies = new Map<number, { hasFile: boolean; fileAdded?: string }>();
@@ -23,7 +24,7 @@ vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: async () => "k
 vi.mock("@/lib/integrations/serviceClient", () => ({ serviceClient: async () => ({ baseUrl: "http://o", apiKey: "k", json: (url: string) => json(url) }) }));
 vi.mock("@/lib/integrations/clients", () => ({
   overseerrUsers: () => users(),
-  overseerrFillDetails: async (list: { id: string; tmdbId?: number }[]) => list.map((r) => ({ ...r, title: `Film ${r.tmdbId}`, art: "/api/artwork?svc=overseerr&ref=%2Fp.jpg" })),
+  overseerrFillDetails: async (list: { id: string; tmdbId?: number }[]) => (filled += list.length, list).map((r) => ({ ...r, title: `Film ${r.tmdbId}`, art: "/api/artwork?svc=overseerr&ref=%2Fp.jpg" })),
 }));
 vi.mock("@/lib/media/requestFacts", () => ({ movieFacts: async () => movies, seriesFacts: async () => null }));
 vi.mock("@/lib/media/seriesIds", () => ({ tmdbSeries: vi.fn(), withSeriesIds: async (l: unknown) => l }));
@@ -31,6 +32,7 @@ vi.mock("@/lib/media/seriesIds", () => ({ tmdbSeries: vi.fn(), withSeriesIds: as
 import { GET } from "@/app/api/requests/earlier/route";
 import { overseerrRequestsOf } from "@/lib/integrations/clients/overseerr-requests";
 import { EARLIER_LIMIT, EARLIER_MAX_PAGES, EARLIER_PAGE } from "@/lib/media/earlier";
+import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 
@@ -62,6 +64,8 @@ const ids = (body: { items: { id: string }[] }) => body.items.map((r) => r.id);
 
 beforeEach(() => {
   vi.clearAllMocks();
+  clearTtlCache();
+  filled = 0;
   forgetRequestStates();
   movies.clear();
   stored.decisions = [];
@@ -195,6 +199,14 @@ describe("paging", () => {
     expect((await call(`?scope=all&title=film%20${read + 1}&from=${read}`)).body.items).toHaveLength(1);
   });
 
+  it("reads no more titles than the answer takes", async () => {
+    all = Array.from({ length: EARLIER_PAGE }, (_, i) => raw(i + 1, 3));
+    const first = (await call("?scope=all&title=film")).body;
+    expect(first.items).toHaveLength(EARLIER_LIMIT);
+    expect(first.next).toBe(EARLIER_LIMIT);
+    expect(filled).toBeLessThan(EARLIER_PAGE);
+  });
+
   it("keeps what it found when a later page fails", async () => {
     all = Array.from({ length: EARLIER_PAGE + 1 }, (_, i) => raw(i + 1, 3));
     json.mockImplementationOnce(serve).mockRejectedValue(new Error("down"));
@@ -213,6 +225,9 @@ describe("all of one person's requests, for the current list", () => {
     const found = await overseerrRequestsOf(8);
     expect(found).toHaveLength(101);
     expect(found[0]).toMatchObject({ id: "os-1", title: "Request 1", status: "available", user: "8" });
+    expect(json).toHaveBeenCalledTimes(2);
+    // The next poll doesn't read it all again.
+    await overseerrRequestsOf(8);
     expect(json).toHaveBeenCalledTimes(2);
   });
 });

@@ -248,8 +248,14 @@ describe("RequestsScreen", () => {
     expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
+  it("opens everyone's earlier requests for `approvals` at ?view=earlier", async () => {
+    viewer.levels = approvals;
+    render(<RequestsScreen view="earlier" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Earlier requests" })).toBeInTheDocument();
+  });
+
   it("shows only their own list without `approvals`, whatever the address says", async () => {
-    render(<RequestsScreen view="waiting" />);
+    render(<RequestsScreen view="earlier" />);
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
     expect(screen.queryByTestId("inbox")).toBeNull();
     expect(screen.queryByRole("link", { name: "Waiting" })).toBeNull();

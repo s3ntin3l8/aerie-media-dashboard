@@ -215,5 +215,9 @@ describe("Earlier", () => {
     const show = { ...gone, kind: "series" } as const;
     const series = [{ id: 1, tmdbId: 1, seasons: [{ season: 1, have: 2, total: 2 }] }];
     expect(myRequestList([show], { ...facts, series }, new Map())).toHaveLength(1);
+    expect(myRequestList([show], { ...facts, series: [] }, new Map())).toEqual([]);
+    // Radarr or Sonarr unread: nobody looked for the file.
+    expect(myRequestList([show], facts, new Map())).toHaveLength(1);
+    expect(myRequestList([gone], { ...facts, movies: null }, new Map())).toHaveLength(1);
   });
 });

@@ -68,6 +68,17 @@ async function titled(requests: MediaRequest[]): Promise<MediaRequest[]> {
   return out;
 }
 
+/** The first `room` of them whose title holds `needle`; no more titles are read than that takes. */
+async function matching<T extends { request: MediaRequest }>(found: T[], needle: string, room: number): Promise<T[]> {
+  const hits: T[] = [];
+  for (let i = 0; i < found.length && hits.length < room; i += DETAILS_AT_ONCE) {
+    const some = found.slice(i, i + DETAILS_AT_ONCE);
+    const named = await titled(some.map((f) => f.request));
+    hits.push(...some.map((f, j) => ({ ...f, request: named[j] })).filter((f) => f.request.title.toLowerCase().includes(needle)));
+  }
+  return hits;
+}
+
 function endOf(r: MediaRequest, facts: Facts): EarlierState {
   if (isRemoved(r, facts)) return "removed";
   const { state } = standingOf(r, facts);
@@ -129,11 +140,8 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
         : isEarlier(request, standingOf(request, facts).state, facts, decision, Date.now());
       return belongs ? [{ request, decision, index }] : [];
     });
-    if (needle) {
-      const named = await titled(found.map((f) => f.request));
-      found = found.map((f, i) => ({ ...f, request: named[i] })).filter((f) => f.request.title.toLowerCase().includes(needle));
-    }
     const room = EARLIER_LIMIT - rows.length;
+    if (needle) found = await matching(found, needle, room);
     const taken = found.slice(0, room);
     rows.push(...taken);
     const end = skip + results.length;
