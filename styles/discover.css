@@ -55,9 +55,18 @@
 .disc-requests .disc-cover { width: 72px; flex-shrink: 0; }
 
 .disc-sections ul.disc-watching { display: flex; flex-direction: column; gap: 12px; }
-.disc-watching li { display: flex; align-items: center; gap: 20px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-container-low); }
-.disc-watching .disc-cover { width: 44px; flex-shrink: 0; }
-.disc-watching li > div:last-child { flex: 1; min-width: 0; }
+.disc-watching li { display: flex; align-items: flex-start; gap: 20px; padding: 16px 20px; border-radius: var(--radius-lg); background: var(--surface-container-low); }
+.disc-watching .disc-cover { width: 92px; flex-shrink: 0; }
+.disc-watching li[data-kind="track"] .disc-cover { aspect-ratio: 1; }
+.disc-watching-body { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
+.disc-watching p { margin: 0; }
+.disc-watching .disc-name span { font-weight: 400; color: var(--on-surface-variant); }
+.disc-watching-summary {
+  max-width: 70ch; font-size: 13.5px; line-height: 1.45; color: var(--on-surface-variant);
+  display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden;
+}
+.disc-watching .aerie-watch-progress { max-width: 520px; margin-top: 6px; }
+.disc-watching .aerie-watch-progress p { margin-top: 6px; }
 .disc-progress { height: 5px; margin-top: 8px; border-radius: 9999px; overflow: hidden; background: var(--surface-container-highest); }
 .disc-progress span { display: block; height: 100%; border-radius: inherit; background: var(--primary); }
 
@@ -92,6 +101,8 @@
     scroll-snap-type: x proximity; scroll-padding-inline: 18px;
   }
   .disc-watching li { gap: 14px; padding: 12px 14px; }
+  .disc-watching .disc-cover { width: 56px; }
+  .disc-watching-summary { display: none; }
   .disc-row li { flex: 0 0 40%; scroll-snap-align: start; }
   .disc-sections ul.disc-requests, .disc-sections ul.disc-soon { grid-template-columns: minmax(0, 1fr); }
 }

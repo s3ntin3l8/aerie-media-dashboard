@@ -44,6 +44,11 @@
 .aerie-dl-warn { display: inline-flex; margin-right: 6px; vertical-align: text-bottom; color: var(--warning); }
 .aerie-dl-text { flex: 1; min-width: 0; }
 
+.aerie-dl-bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 18px; border-radius: 16px; background: var(--surface-container-low); font-size: 14px; color: var(--on-surface); }
+.aerie-dl-bulk[data-failed] { background: color-mix(in srgb, var(--warning) 11%, var(--surface-container-low)); }
+.aerie-dl-bulk p { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.aerie-dl-bulk .btn { min-height: 44px; }
+
 .aerie-dl-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .aerie-dl-section > span { font-size: 14px; color: var(--on-surface-variant); }
 .aerie-dl-columns, .aerie-dl-row { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) auto; gap: 8px 24px; }

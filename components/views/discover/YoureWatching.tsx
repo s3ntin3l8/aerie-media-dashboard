@@ -8,6 +8,7 @@ import React, { useState } from "react";
 import { ReportButton, ReportProblem, type ReportTarget } from "@/components/issues/ReportProblem";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
+import { kindText, StreamProgressLine, StreamSentence, whereText } from "@/components/streams/StreamItem";
 import { Cover } from "@/components/views/discover/Cover";
 import { TitleLink } from "@/components/title/TitleLink";
 import { atLeast } from "@/lib/auth/sections";
@@ -33,19 +34,23 @@ export function YoureWatching({ userId }: { userId: string }) {
       <section className="disc-section" aria-label="You're watching">
         <ul className="disc-watching">
           {streams.map((s) => {
-            const pct = Math.round(Math.min(1, Math.max(0, s.pos)) * 100);
             const target = write ? reportTarget(s) : null;
+            // kindText() already is the episode's name when there are no numbers.
+            const detail = [...new Set([kindText(s), s.kind === "series" ? s.ep : undefined])].filter(Boolean).join(", ");
+            const where = whereText(s);
             return (
-              <li key={s.id}>
+              <li key={s.id} data-kind={s.kind}>
                 <Cover art={s.art} kind={s.kind} />
-                <div>
+                <div className="disc-watching-body">
                   <div className="disc-sub">You&apos;re watching</div>
                   <div className="disc-name">
                     <TitleLink kind={s.kind} tmdbId={s.tmdbId} tvdbId={s.tvdbId}>{s.title}</TitleLink>
+                    {detail && <> <span>{detail}</span></>}
                   </div>
-                  <div className="disc-progress" role="progressbar" aria-label={`${s.title}: progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-                    <span style={{ width: `${pct}%` }} />
-                  </div>
+                  {where && <div className="disc-sub">{where}</div>}
+                  {s.summary && <p className="disc-watching-summary">{s.summary}</p>}
+                  <StreamProgressLine s={s} />
+                  <StreamSentence s={s} />
                   {target && <ReportButton title={s.title} onClick={() => setReporting(target)} />}
                 </div>
               </li>

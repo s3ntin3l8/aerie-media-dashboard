@@ -49,7 +49,7 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
   background?: boolean;
   onLoaded?: (id: string) => void;
 }) {
-  const { paletteOpen, modalOpen } = usePortal();
+  const { paletteOpen, modalOpen, theme } = usePortal();
   const inBrowser = useInBrowser();
   const c = catColor(s.cat);
   const url = `${s.scheme}://${s.host}`;
@@ -137,7 +137,8 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
               // onError rarely fires for cross-origin frame blocks, but when it
               // does, resolve immediately instead of waiting out the timeout.
               onError={onError}
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
+              // colorScheme: what an app that follows the device reads as prefers-color-scheme.
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", colorScheme: theme, opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
             />
           )}
           {/* Iframes paint in their own compositing layer and ignore z-index from the

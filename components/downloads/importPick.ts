@@ -47,3 +47,15 @@ export function firstSelected(files: ImportCandidate[]): number[] {
   if (known.length > 0 || files.length === 0) return known;
   return [files.reduce((a, b) => (b.sizeBytes > a.sizeBytes ? b : a)).index];
 }
+
+/** The episodes a complete series pick names, to find two files for one. */
+export const episodeKeys = (pick: Pick): string[] =>
+  complete(pick, false) ? pick.episodes.map((e) => `${pick.title!.tvdbId}:${pick.season}:${e}`) : [];
+
+/** Those that more than one of the picks names. */
+export function sharedKeys(picks: Pick[]): Set<string> {
+  const seen = new Set<string>();
+  const shared = new Set<string>();
+  for (const key of picks.flatMap(episodeKeys)) (seen.has(key) ? shared : seen).add(key);
+  return shared;
+}
