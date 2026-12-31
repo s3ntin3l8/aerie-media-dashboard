@@ -70,6 +70,18 @@ describe("EarlierView", () => {
     expect(within(screen.getByLabelText("Person")).getByRole("option", { name: "Sam" })).toBeInTheDocument();
   });
 
+  it("reads on with both places", async () => {
+    answer = (url) =>
+      url.searchParams.get("removedFrom")
+        ? { items: [row("Two")], ok: true, linked: true }
+        : { items: [row("One")], ok: true, linked: true, next: 3, nextRemoved: 2 };
+    render(<EarlierView />);
+    const more = await screen.findByRole("button", { name: "Show more" });
+    await act(async () => fireEvent.click(more));
+    expect(urls.at(-1)).toBe("/api/requests/earlier?scope=all&from=3&removedFrom=2");
+    expect(shown()).toHaveLength(2);
+  });
+
   it("says when it can't be read, at first and further on", async () => {
     answer = () => new Response("", { status: 500 });
     const first = render(<EarlierView />);

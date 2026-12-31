@@ -35,6 +35,8 @@ export interface EarlierList {
   linked: boolean;
   /** Where to read on; absent at the end. */
   next?: number;
+  /** How many of the requests Overseerr no longer has are listed so far; sent back with `next`. */
+  nextRemoved?: number;
   /** Who can be filtered by: with the first page of everyone's list. */
   people?: { id: number; name: string }[];
 }
@@ -45,6 +47,7 @@ export interface EarlierQuery {
   person?: number;
   title?: string;
   from?: number;
+  removedFrom?: number;
 }
 
 export const MAX_TITLE_FILTER = 100;

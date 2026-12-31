@@ -1,7 +1,8 @@
 // ============================================================
 // AERIE — earlier requests, read a page at a time (server-only)
 // One's own: what the current list leaves out (isEarlier). For
-// approvers: everyone's decided requests. The route checks the level.
+// approvers: everyone's decided requests. Both with those Overseerr
+// no longer has (./removedRequests). The route checks the level.
 // ============================================================
 import "server-only";
 import { inArray } from "drizzle-orm";
@@ -14,6 +15,7 @@ import { nameOnly } from "@/lib/data/scrub";
 import { overseerrFillDetails, overseerrUsers } from "@/lib/integrations/clients";
 import { asMediaRequest, overseerrRequestPage } from "@/lib/integrations/clients/overseerr-requests";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { removedRequestsOf } from "@/lib/media/removedRequests";
 import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
 import { isEarlier, isRemoved, standingOf, type Decision, type Facts } from "@/lib/media/requestStatus";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
@@ -96,6 +98,31 @@ async function people(): Promise<EarlierList["people"]> {
 interface Row {
   request: MediaRequest;
   decision?: Stored;
+  /** Its place in the page Overseerr answered with; absent for a stored one. */
+  index?: number;
+}
+
+const askedTime = (iso: string | undefined) => Date.parse(iso ?? "") || 0;
+
+/**
+ * The stored ones between the found ones, by the date asked for. Neither list is reordered
+ * (Overseerr pages by request number, not by date), so what is taken of each is its beginning
+ * and reading on neither skips nor repeats one. A stored one older than `oldest` waits for a
+ * later page.
+ */
+function merge(found: Row[], stored: MediaRequest[], oldest: number): Row[] {
+  const out: Row[] = [];
+  let s = 0;
+  const upTo = (due: (at: number) => boolean) => {
+    while (s < stored.length && due(askedTime(stored[s].createdAt))) out.push({ request: stored[s++] });
+  };
+  for (const row of found) {
+    const own = askedTime(row.request.createdAt);
+    upTo((at) => at > own);
+    out.push(row);
+  }
+  upTo((at) => at >= oldest);
+  return out;
 }
 
 export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<EarlierList> {
@@ -114,6 +141,10 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
   const [movies, series] = await Promise.all([movieFacts().catch(() => null), seriesFacts().catch(() => null)]);
   const facts: Facts = { movies, series, downloads: null };
   const needle = query.title?.trim().toLowerCase();
+  // Those Overseerr no longer has, merged in by when they were asked for.
+  const removed = (await removedRequestsOf(requestedBy)).filter((r) => !needle || r.title.toLowerCase().includes(needle));
+  let removedAt = query.removedFrom ?? 0;
+  let nextRemoved: number | undefined;
   const rows: Row[] = [];
   let skip = query.from ?? 0;
   let next: number | undefined;
@@ -126,11 +157,12 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
       // What was found stands; the rest can be asked for again.
       if (rows.length === 0) return { ...empty, ok: false };
       next = skip;
+      nextRemoved = removedAt;
       break;
     }
     const { results, total } = read;
     const decisions = await decisionsFor(results.map((r) => r.id));
-    let found = results.flatMap((raw, index) => {
+    let found: Row[] = results.flatMap((raw, index) => {
       // Overseerr filters by person itself; this makes sure of it.
       if (requestedBy && raw.requestedBy?.id !== requestedBy) return [];
       const request = asMediaRequest(raw);
@@ -142,24 +174,35 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
     });
     const room = EARLIER_LIMIT - rows.length;
     if (needle) found = await matching(found, needle, room);
-    const taken = found.slice(0, room);
-    rows.push(...taken);
     const end = skip + results.length;
     const more = results.length > 0 && (total === undefined ? results.length === EARLIER_PAGE : end < total);
+    // Where the next page is expected to begin; 0 when there is none.
+    const oldest = more ? askedTime(results[results.length - 1].createdAt) : 0;
+    const taken = merge(found, removed.slice(removedAt, removedAt + room), oldest).slice(0, room);
+    rows.push(...taken);
+    removedAt += taken.filter((r) => r.index === undefined).length;
     if (rows.length >= EARLIER_LIMIT) {
-      const after = skip + taken[taken.length - 1].index + 1;
-      if (more || after < end) next = after;
+      const last = taken.findLast((r) => r.index !== undefined)?.index;
+      const after = last === undefined ? skip : skip + last + 1;
+      if (more || after < end || removedAt < removed.length) {
+        next = after;
+        nextRemoved = removedAt;
+      }
       break;
     }
     skip = end;
     if (!more) break;
-    if (page === EARLIER_MAX_PAGES - 1) next = skip;
+    if (page === EARLIER_MAX_PAGES - 1) {
+      next = skip;
+      nextRemoved = removedAt;
+    }
   }
 
   const named = needle ? rows.map((r) => r.request) : await titled(rows.map((r) => r.request));
   const deciders = query.everyone ? await namesOf([...new Set(rows.flatMap((r) => (r.decision ? [r.decision.by] : [])))]) : new Map<string, string>();
   const listed: EarlierRequest[] = named.map((r, i) => {
-    const state = endOf(r, facts);
+    // A stored one was removed, whatever the library holds by now.
+    const state = rows[i].index === undefined ? "removed" : endOf(r, facts);
     const stored = rows[i].decision;
     // A decision made again elsewhere leaves the old row behind.
     const decision = stored && (stored.decision === "declined") === (r.status === "declined") ? stored : undefined;
@@ -184,7 +227,8 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
     ...empty,
     items,
     ...(next !== undefined ? { next } : {}),
-    ...(query.everyone && !query.from ? { people: await people() } : {}),
+    ...(nextRemoved ? { nextRemoved } : {}),
+    ...(query.everyone && !query.from && !query.removedFrom ? { people: await people() } : {}),
   };
   // Artwork links name their service; a member gets the neutral form.
   return user.role === "admin" ? result : neutralArtwork(result);

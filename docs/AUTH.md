@@ -105,6 +105,9 @@ Streams page (`/streams`, "Who's watching") `streams` read, with its history. Th
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
 another person's request, or cancelling one that still waits, stays admin-only at any level.
 
+A title removed through Aerie with its files takes its requests out of the request system (removing it
+and keeping the files leaves them there). Aerie keeps them (title, seasons,
+dates, and the requester's name and id there, never an address) and lists them under "Earlier" as "Removed since".
 "Remove request" under "Earlier" needs `approvals` read and `library` write: it removes anyone's approved
 request, also without `requests` write, as long as none of it is here yet. It doesn't stop a download or delete
 anything from the library.
