@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach } from "vitest";
-import { forgetRequestStates, myRequestList, standingOf, type Facts } from "@/lib/media/requestStatus";
+import { forgetRequestStates, isEarlier, myRequestList, standingOf, type Facts } from "@/lib/media/requestStatus";
 import { requestGroup, requestKindText, requestStateText, timeLeft } from "@/lib/media/requestStatusTypes";
 import type { DownloadItem, Downloads } from "@/lib/media/downloadTypes";
 import type { MovieFacts, SeriesFacts } from "@/lib/media/requestFacts";
@@ -219,5 +219,16 @@ describe("Earlier", () => {
     // Radarr or Sonarr unread: nobody looked for the file.
     expect(myRequestList([show], facts, new Map())).toHaveLength(1);
     expect(myRequestList([gone], { ...facts, movies: null }, new Map())).toHaveLength(1);
+  });
+});
+
+describe("the current list and Earlier", () => {
+  it("agree on a request approved in Aerie and declined in Overseerr later", () => {
+    const old = { decision: "approved" as const, at: new Date(NOW - 60 * 86_400_000) };
+    for (const [modified, earlier] of [[days(-2), false], [days(-40), true]] as const) {
+      const r = req({ status: "declined", modified });
+      expect(isEarlier(r, "declined", facts(), old, NOW)).toBe(earlier);
+      expect(myRequestList([r], facts(), new Map([[1, old]]), NOW)).toHaveLength(earlier ? 0 : 1);
+    }
   });
 });

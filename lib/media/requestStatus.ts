@@ -135,7 +135,8 @@ export function standingOf(r: MediaRequest, facts: Facts, now: number = Date.now
 /** Ready and declined requests are old news after 30 days. */
 function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: Decision | undefined, now: number): boolean {
   let since: number;
-  if (state === "declined") since = decision?.at.getTime() ?? time(r.modified);
+  // An approval that was later taken back in Overseerr says nothing about when it was declined.
+  if (state === "declined") since = decision?.decision === "declined" ? decision.at.getTime() : time(r.modified);
   else if (state === "ready") {
     // Movie and series ids overlap: only a movie may look itself up in Radarr's list.
     const file = r.kind === "movie" && r.tmdbId != null ? facts.movies?.get(r.tmdbId)?.fileAdded : undefined;
