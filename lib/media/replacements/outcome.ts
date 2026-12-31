@@ -5,7 +5,7 @@
 import "server-only";
 import { runOperationFor, safeErrorText } from "@/lib/admin/operations";
 import { logText } from "@/lib/logText";
-import { lossesOf, currentFacts, mergeFacts, missingLanguages } from "@/lib/media/fileFacts";
+import { lossesOf, currentFacts, mergeFacts, missingLanguages, listed } from "@/lib/media/fileFacts";
 import { IMPORTED, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import type { FileFacts, LanguageWarning } from "@/lib/media/fileFactTypes";
 import type { ReplacedFile } from "@/lib/media/replacementTypes";
@@ -136,7 +136,7 @@ function unwarned(before: FileFacts, next: FileFacts, warned: LanguageWarning | 
   if (before.audioLanguages === "unknown") return [];
   if (next.audioLanguages === "unknown") return warned?.releaseUnknown ? [] : ["The languages of the new file can't be read"];
   const lost = missingLanguages(missingLanguages(before.audioLanguages, next.audioLanguages), warned?.lost ?? []);
-  return lost.length > 0 ? [`The new file has no ${lost.join(" and ")} sound`] : [];
+  return lost.length > 0 ? [`The new file has no ${listed(lost)} sound`] : [];
 }
 
 async function compare(row: Row, now: TitleNow): Promise<void> {

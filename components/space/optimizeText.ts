@@ -1,5 +1,6 @@
 // Words and order for "Optimize files" (pure).
 import type { CheckedRelease } from "@/lib/media/checkedReleaseTypes";
+import { listed } from "@/lib/media/fileFacts";
 import type { FileFacts } from "@/lib/media/fileFactTypes";
 import type { LargePage, LeftOut } from "@/lib/media/largeTypes";
 import type { LibraryKind } from "@/lib/media/libraryTypes";
@@ -29,7 +30,7 @@ export interface Choice {
 }
 
 /**
- * The allowed ones, the preselected one first: the highest score; on equal scores one that gains
+ * The allowed ones by score: the highest first; on equal scores one that gains
  * Dolby Vision or Atmos, then the smaller one. The others follow in the same order.
  */
 export function orderChoices(releases: Release[], checks: CheckedRelease[]): { allowed: Choice[]; refused: Choice[] } {
@@ -72,8 +73,6 @@ export function compareScore(score: number, highest: number, now: number | undef
 const NOUN: Record<LibraryKind, [string, string]> = { movie: ["movie", "movies"], series: ["series", "series"] };
 const LEFT_OUT: Record<LeftOut, string> = { playing: "being watched", downloading: "downloading", reported: "reported as broken" };
 const UNREAD: Record<LeftOut, string> = { playing: "what is being watched", downloading: "what is downloading", reported: "what was reported as broken" };
-
-const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
 /** What the list doesn't show, and what couldn't be checked; nothing to say: an empty array. */
 export function listNotes(page: Pick<LargePage, "kind" | "leftOut" | "unread">): string[] {

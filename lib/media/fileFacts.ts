@@ -4,6 +4,7 @@
 // what Radarr or Sonarr recognised in it. Where the two disagree, or
 // something isn't said, the more doubtful reading counts: better to
 // refuse a good release than to lose something with a bad one.
+// Audio languages are the exception: they only warn.
 // ============================================================
 import type { FileFacts, Known, LanguageWarning, ObjectSound, ReplacementCheck } from "./fileFactTypes";
 import type { Release } from "./releaseTypes";
@@ -112,7 +113,7 @@ function hasUnlabelled(list: string | undefined, tracks: number | undefined): bo
   return labelled < Math.max(entries.length, tracks ?? 0);
 }
 
-const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
+export const listed = (words: string[]) => (words.length < 2 ? words.join("") : `${words.slice(0, -1).join(", ")} and ${words.at(-1)}`);
 
 /** The languages of `current` that `next` doesn't have. */
 export function missingLanguages(current: string[], next: string[]): string[] {

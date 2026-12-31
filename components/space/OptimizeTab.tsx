@@ -276,7 +276,7 @@ export function OptimizeTab() {
     <>
       {filter && <FilterSentence filter={filter} onChange={change} />}
       <p className="space-keeps">
-        You choose every replacement. The resolution stays the same, and Dolby Vision and object sound are kept if the file has them. A language that would be lost is shown as a warning.
+        You choose every replacement. The resolution stays the same, and Dolby Vision and object sound are kept if the file has them. A language that would be lost, or can’t be compared, is shown as a warning.
       </p>
       <p className="opt-message" role="status">
         {message}
