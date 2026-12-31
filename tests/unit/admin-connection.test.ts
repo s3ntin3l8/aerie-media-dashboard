@@ -16,7 +16,7 @@ describe("connectionOf", () => {
   it.each([
     ["a key and a passing check", {}, "Connected"],
     ["two failed checks in a row", { beats: [1, 0, 0] }, "Not responding"],
-    ["one failed check", { status: "down" as const, beats: [1, 1, 0] }, "Connected"],
+    ["one failed check", { status: "down" as const, beats: [1, 1, 0] }, "Last check failed"],
     ["turned off, even while failing", { active: false, beats: [0, 0] }, "Turned off"],
     ["a key and no check", { status: "unknown" as const, beats: [-1, -1] }, "Key saved, not checked"],
     ["no key where one is needed", { hasSecret: false }, "No key, opens only"],

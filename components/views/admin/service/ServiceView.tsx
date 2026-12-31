@@ -5,7 +5,7 @@
 // as the latest snapshot has it: a poll updates every other field and
 // never resets a changed one.
 // ============================================================
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { deleteService, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
 import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
@@ -75,6 +75,14 @@ export function ServiceView({ id, prefill }: {
   const [test, setTest] = useState<TestState>({ state: "idle" });
   const [detecting, setDetecting] = useState(false);
   const guard = useUnsavedGuard(dirty && !removed);
+  // A save can finish after the page was left: the one arrived at is listening by then.
+  const onScreen = useRef(true);
+  useEffect(() => {
+    onScreen.current = true;
+    return () => {
+      onScreen.current = false;
+    };
+  }, []);
   // Plex has a second tab, for maintenance, once it has a key.
   const tabbed = service?.id === "plex" && Boolean(service.hasSecret);
   const asked = useSearchParams()?.get("tab");
@@ -131,11 +139,11 @@ export function ServiceView({ id, prefill }: {
       const detected = await detectServiceVersion(writtenId);
       if (detected) {
         refresh();
-        announce(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`, adding);
+        announce(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`, adding && onScreen.current);
         return;
       }
     }
-    announce(adding ? `${name} added to the portal` : `Saved changes to ${name}`, adding);
+    announce(adding ? `${name} added to the portal` : `Saved changes to ${name}`, adding && onScreen.current);
   };
 
   // Test what is stored, so it is exactly what the server will use: save first.

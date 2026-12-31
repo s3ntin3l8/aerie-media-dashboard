@@ -54,6 +54,12 @@ const fileNow = (f: ArrFile & { id: number }, episodeIds: number[]): FileNow => 
 type MovieRecord = { id?: number; monitored?: boolean; movieFile?: ArrFile };
 type SeriesRecord = { id?: number; seasons?: { seasonNumber: number; monitored?: boolean }[] };
 
+/**
+ * The `known` record for a look that follows one at the history. A movie's file is part of its record,
+ * which therefore has to be read after the history; a series' files are asked for in any case.
+ */
+export const seriesSource = (target: MonitorTarget, record: { source?: unknown }): unknown => (target.kind === "series" ? record.source : undefined);
+
 /** `known`: the record of this title (`findRecord().source`), when it was read just now. */
 export async function readNow(target: MonitorTarget, recordId: number, known?: unknown): Promise<TitleNow> {
   if (target.kind === "movie") {

@@ -1,8 +1,8 @@
 # Loki — per-service log debugging (admin-only)
 
 [Loki](https://grafana.com/oss/loki/) (Grafana's log aggregator) powers an **admin-only, read-only**
-log viewer: open **Admin → Services → Logs** on any service to see its recent log tail in-portal
-instead of shelling into the host for `docker logs`.
+log viewer: **View logs** on any service’s page in **Admin → Services** shows its recent log tail
+in-portal instead of shelling into the host for `docker logs`.
 
 | Surfaces | Secret |
 |---|---|

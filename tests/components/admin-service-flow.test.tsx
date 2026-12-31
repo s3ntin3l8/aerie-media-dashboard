@@ -256,6 +256,25 @@ describe("messages", () => {
     expect(screen.queryByText("Saved changes to Sonarr")).not.toBeInTheDocument();
   });
 
+  it("aren't kept for a third page when the save ends after the list was reached", async () => {
+    let answer!: (version: string) => void;
+    actions.detectServiceVersion.mockReturnValue(new Promise((resolve) => (answer = resolve)));
+    seed([]);
+    const view = render(<ServiceView />);
+    type("Name", "Grafana");
+    type("Address", "grafana.lan");
+    type("Key", "k");
+    press("Save");
+    await waitFor(() => expect(actions.detectServiceVersion).toHaveBeenCalled());
+    view.unmount();
+    const list = render(<Next />);
+    await act(async () => answer("11.0"));
+    expect(screen.getByText("Grafana added — v11.0 detected")).toBeInTheDocument();
+    list.unmount();
+    render(<Next />);
+    expect(screen.queryByText("Grafana added — v11.0 detected")).not.toBeInTheDocument();
+  });
+
   it("follow a removal", async () => {
     const view = render(<ServiceView id="sonarr" />);
     press("Remove Sonarr from Aerie");
@@ -601,6 +620,14 @@ describe("a service that refuses its key", () => {
     expect(screen.getByText("Sonarr answered “401 Unauthorized”. Copy the key from Sonarr under Settings, General.")).toBeTruthy();
     expect(field("Key").getAttribute("aria-invalid")).toBe("true");
     expect(field("Key").placeholder).toBe("Paste the new key");
+  });
+
+  it("knows a renamed qBittorrent by its logo", () => {
+    seed([{ ...sonarr, id: "qbit", name: "Qbit", logoSlug: "qbittorrent", keyRefused: true }]);
+    render(<ServiceView id="qbit" />);
+    expect(screen.getByText("Qbit refused the sign-in.")).toBeTruthy();
+    type("Credentials", "admin");
+    expect(screen.getByText(/include the “:” separator/)).toBeInTheDocument();
   });
 
   it.each([

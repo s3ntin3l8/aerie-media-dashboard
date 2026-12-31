@@ -22,7 +22,7 @@ export function ConnectionSection({ form, set, savedId, adding, hasSecret, refus
 }) {
   const [reveal, setReveal] = useState(false);
   const preset = matchPreset(savedId ?? form.name) ?? matchPreset(form.logoSlug);
-  const secret = matchPreset(savedId ?? form.name)?.secret;
+  const secret = preset?.secret;
   // A "userpass" service wants a colon-separated pair; a test without the ":" can't work.
   const malformed = secret?.kind === "userpass" && form.apiKey.trim() !== "" && !form.apiKey.includes(":");
   const canTest = !malformed && form.name.trim() !== "" && form.host.trim() !== "" && (savedId !== null || form.apiKey.trim() !== "");
@@ -56,7 +56,7 @@ export function ConnectionSection({ form, set, savedId, adding, hasSecret, refus
         {refused && (
           <p id="svc-key-refused" className="svc-help" data-tone="bad">
             {/* qBittorrent is asked to sign in, and mostly refuses with a 200. */}
-            {savedId === "qbittorrent" ? `${refused} refused the sign-in.` : `${refused} answered “401 Unauthorized”.`}
+            {preset?.logoSlug === "qbittorrent" ? `${refused} refused the sign-in.` : `${refused} answered “401 Unauthorized”.`}
             {preset?.keyAt && ` Copy the key from ${refused} under ${preset.keyAt}.`}
           </p>
         )}

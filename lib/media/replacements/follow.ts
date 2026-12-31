@@ -14,7 +14,7 @@ import { GONE_AFTER_MS, newDownload, stateOfDownload } from "@/lib/media/downloa
 import { IMPORTED, readHistory, sameId, type HistoryRecord } from "@/lib/media/importHistory";
 import { findRecord, NotThere, type TitleRecord } from "@/lib/media/monitoring";
 import { findOldFiles } from "@/lib/media/replacements/bin";
-import { readNow, type TitleNow } from "@/lib/media/replacements/current";
+import { readNow, seriesSource, type TitleNow } from "@/lib/media/replacements/current";
 import { needsAttention, restoreFailed, settleFailed } from "@/lib/media/replacements/failed";
 import { downloadSource, importByHand } from "@/lib/media/replacements/import";
 import {
@@ -69,7 +69,7 @@ const grabbedSince = (row: Row, history: HistoryRecord[], downloadId: string) =>
 async function downloading(row: Row, record: TitleRecord, signal: AbortSignal): Promise<void> {
   const queue = await arrQueueAll(row.serviceId);
   const history = await readHistory(row.serviceId, row.recordId);
-  const now = await readNow(targetOf(row), row.recordId);
+  const now = await readNow(targetOf(row), row.recordId, seriesSource(targetOf(row), record));
   signal.throwIfAborted();
   const episodeIds = episodeIdsOf(row);
 
@@ -126,11 +126,11 @@ async function commandOver(row: Row): Promise<boolean> {
   }
 }
 
-async function importing(row: Row, signal: AbortSignal): Promise<void> {
+async function importing(row: Row, record: TitleRecord, signal: AbortSignal): Promise<void> {
   // The command first: once it is over, the history read after it has what it did.
   const over = row.importCommandId ? await commandOver(row) : null;
   const history = await readHistory(row.serviceId, row.recordId);
-  const now: TitleNow = await readNow(targetOf(row), row.recordId);
+  const now: TitleNow = await readNow(targetOf(row), row.recordId, seriesSource(targetOf(row), record));
   signal.throwIfAborted();
   const since = Date.now() - (row.importSentAt?.getTime() ?? 0);
   if (allImported(row, history)) {
@@ -149,20 +149,20 @@ async function brought(row: Row, signal: AbortSignal): Promise<void> {
   const record = await findRecord(target);
   if (record.id !== row.recordId) return;
   const history = await readHistory(row.serviceId, row.recordId);
-  const now = await readNow(target, row.recordId);
+  const now = await readNow(target, row.recordId, seriesSource(target, record));
   signal.throwIfAborted();
   await turnOffBrought(row, now, history);
 }
 
 /** The import of an old version from the recycle bin. Never sends anything: it only looks. */
-async function restoring(row: Row, signal: AbortSignal): Promise<void> {
+async function restoring(row: Row, record: TitleRecord, signal: AbortSignal): Promise<void> {
   // Written before the command: without it, nothing was sent.
   if (!row.importSentAt) return settleFailed(row, "Aerie stopped before it could bring it back. Nothing was changed.", signal);
   const from = await getRow(row.restoreOf ?? 0);
   if (!from) return needsAttention(row, "Aerie no longer knows which files were to be brought back.");
   const over = row.importCommandId ? await commandOver(row) : null;
   const history = await readHistory(row.serviceId, row.recordId);
-  const now = await readNow(targetOf(row), row.recordId);
+  const now = await readNow(targetOf(row), row.recordId, seriesSource(targetOf(row), record));
   signal.throwIfAborted();
   const since = Date.now() - row.importSentAt.getTime();
   const running = (over === false && since < LONG_IMPORT_MS) || (over === null && since < UNKNOWN_IMPORT_MS);
@@ -193,8 +193,8 @@ async function look(row: Row, signal: AbortSignal): Promise<void> {
   if (record?.id !== row.recordId) {
     return needsAttention(row, "The title was removed from the library in the meantime.", { keep: false });
   }
-  if (row.source === "restore") return restoring(row, signal);
-  await (row.state === "importing" ? importing(row, signal) : downloading(row, record, signal));
+  if (row.source === "restore") return restoring(row, record, signal);
+  await (row.state === "importing" ? importing(row, record, signal) : downloading(row, record, signal));
 }
 
 export async function followReplacements(signal: AbortSignal): Promise<void> {

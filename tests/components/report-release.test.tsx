@@ -33,7 +33,7 @@ const fetchMock = vi.fn(async (url: string) => {
   if (url.startsWith("/api/media/releases")) {
     searched.push(url);
     const releases = [{ index: 0, title: "Better.Release", indexer: "Lantern", protocol: "usenet", ageMinutes: 1, size: 1, quality: "WEBDL-1080p", customFormats: [], customFormatScore: 0, languages: [], rejected: false, rejections: [] }];
-    return new Response(JSON.stringify({ status: "done", searchId: "s1", service: "sonarr", releases }));
+    return new Response(JSON.stringify({ status: "done", searchId: "s1", releases }));
   }
   return new Response(JSON.stringify(body));
 });

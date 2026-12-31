@@ -183,6 +183,9 @@ const qbitSalt = (shared.__aerieQbitSalt ??= randomBytes(16));
 const qbitKey = (baseUrl: string, username: string, password: string): string =>
   scryptSync(JSON.stringify([baseUrl, username, password]), qbitSalt, 32, { N: 1024 }).toString("hex");
 
+// A poll asks several times with one client; the derivation blocks, so it is done once for it.
+const qbitSvcKeys = new WeakMap<ServiceClient, string>();
+
 /** A wrong password (`401`, or `200` without a cookie) or a banned address (`403`). */
 const isRefusal = (e: unknown): e is IntegrationError =>
   // Not the service's own: a failed forward-auth token request says nothing about the password.
@@ -255,7 +258,8 @@ function qbitLogin(key: string, signIn: () => Promise<string>): Promise<string> 
  */
 async function qbitAuth(svc: ServiceClient, force = false, timeoutMs?: number): Promise<string> {
   const { username, password } = splitQbitCreds(svc.apiKey ?? "");
-  const key = qbitKey(svc.baseUrl, username, password);
+  let key = qbitSvcKeys.get(svc);
+  if (!key) qbitSvcKeys.set(svc, (key = qbitKey(svc.baseUrl, username, password)));
   const { cookie } = await qbitSidCache.get(
     key,
     async () => ({ cookie: await qbitLogin(key, () => qbitSignIn(svc, username, password, timeoutMs)), at: Date.now() }),

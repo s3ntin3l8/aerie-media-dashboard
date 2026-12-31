@@ -110,7 +110,8 @@ function serviceProblems(services: Service[]): Problem[] {
 
 function keyProblems(services: Service[]): Problem[] {
   return services
-    .filter((s) => s.keyRefused)
+    // A service that is down has its card already: one per service, and the key's follows once it answers.
+    .filter((s) => s.keyRefused && !isDown(s.beats))
     .map((s) => ({
       key: `key:${s.id}`,
       kind: "key",
