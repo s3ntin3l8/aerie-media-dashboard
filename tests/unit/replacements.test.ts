@@ -120,6 +120,29 @@ describe("starting", () => {
     expect(await log()).toEqual(["Replace file|Bo|true"]);
   });
 
+  /** How often the movie, record and file, was asked for. */
+  const movieReads = () => t.fetchMock.mock.calls.filter(([url]) => String(url).includes("/api/v3/movie?tmdbId=")).length;
+
+  it("reads the movie once to start with", async () => {
+    const searchId = await search();
+    t.fetchMock.mockClear();
+    expect(await startReplacement({ searchId, index: 0 })).toMatchObject({ ok: true });
+    expect(movieReads()).toBe(1);
+  });
+
+  it("reads a movie again after the history, so that an import just before isn't taken for a failure", async () => {
+    await start();
+    t.world.override = (path) => {
+      if (path.startsWith("/api/v3/history/")) t.importMovie();
+      return undefined;
+    };
+    // The record found first still has the old file: it has to be read a second time.
+    t.fetchMock.mockClear();
+    await run();
+    expect(movieReads()).toBe(2);
+    expect((await row()).state).toBe("done");
+  });
+
   it("replaces a protected title too: keeping it is about removing it", async () => {
     await db.insert(schema.keptTitles).values({ kind: "movie", externalId: (MOVIE as { tmdbId: number }).tmdbId, title: "Old", userId: "u1", keptAt: new Date(), until: new Date(Date.now() + DAY_MS) });
     expect(await start()).toMatchObject({ ok: true });
@@ -547,7 +570,7 @@ describe("following a movie", () => {
   // The job's time can run out while one of its own writes is under way.
   it.each([
     ["noting the download", { downloadId: null }, () => {}],
-    ["noting that it is still in the queue", { downloadId: "DL1" }, () => t.refused()],
+    ["noting that it is still in the queue", { downloadId: "DL1" }, () => t.refused([], "importBlocked")],
   ])("writes nothing more once aborted while %s", async (_, patch, prepare) => {
     await started();
     await db.update(schema.replacements).set(patch);

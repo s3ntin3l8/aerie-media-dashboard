@@ -9,7 +9,7 @@ import { logText } from "@/lib/logText";
 import { readHistory, sameId } from "@/lib/media/importHistory";
 import { bustMonitoring, findRecord, NotThere, targetName } from "@/lib/media/monitoring";
 import type { ReplacementResult } from "@/lib/media/replacementTypes";
-import { readNow } from "@/lib/media/replacements/current";
+import { readNow, seriesSource } from "@/lib/media/replacements/current";
 import { downloadSource, importByHand } from "@/lib/media/replacements/import";
 import { allowAgain } from "@/lib/media/replacements/monitor";
 import { allImported, settleImport } from "@/lib/media/replacements/outcome";
@@ -82,7 +82,7 @@ export async function retryImport(user: AppUser, input: unknown): Promise<Replac
         const record = await ownRecord(row);
         const queue = await arrQueueAll(row.serviceId);
         const history = await readHistory(row.serviceId, row.recordId);
-        const now = await readNow(targetOf(row), row.recordId);
+        const now = await readNow(targetOf(row), row.recordId, seriesSource(targetOf(row), record));
         const done: ReplacementResult = { ok: true, message: "It was imported in the meantime." };
         if (allImported(row, history)) {
           await settleImport(row, now, history);

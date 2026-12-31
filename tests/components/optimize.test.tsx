@@ -102,7 +102,7 @@ const about = (more: Partial<ReplaceAbout> = {}): ReplaceAbout => ({
   binDays: 7,
   ...more,
 });
-const done = (more: object = {}) => ({ status: "done", searchId: "s1", service: "radarr", releases: RELEASES, about: about(), checks: CHECKS, ...more });
+const done = (more: object = {}) => ({ status: "done", searchId: "s1", releases: RELEASES, about: about(), checks: CHECKS, ...more });
 
 let large: LargePage | "error";
 let replacements: ReplacementView[];

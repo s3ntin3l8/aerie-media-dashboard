@@ -70,11 +70,13 @@ export async function beginReplacement(user: AppUser, input: unknown): Promise<R
     const about = { kind, externalId, season, episodes: null };
 
     // Monitoring an earlier try left off goes back first, or it would be taken for how things were.
-    for (const earlier of (await unrestoredRows()).filter((r) => sameTitle(r, about))) {
+    const unrestored = (await unrestoredRows()).filter((r) => sameTitle(r, about));
+    for (const earlier of unrestored) {
       if (!(await restoreFailed(earlier))) return no("Monitoring from an earlier try couldn't be put back yet. Try again in a minute.");
     }
 
-    const now = await readNow(target, record.id);
+    // Where monitoring was just put back, the record read before it is out of date.
+    const now = await readNow(target, record.id, unrestored.length ? undefined : record.source);
     const files = filesFor(now, target);
     if (files.length === 0) return no("There is no file here to replace.");
     const episodes = target.kind === "series" && target.episodes ? now.episodes.filter((e) => files.some((f) => f.episodeIds.includes(e.id))).map((e) => e.number) : null;

@@ -1,5 +1,12 @@
 // A wrong password must not be sent again and again: qBittorrent bans the address that does.
+import { scryptSync } from "node:crypto";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+
+vi.mock("node:crypto", async (importOriginal) => {
+  const crypto = await importOriginal<typeof import("node:crypto")>();
+  const scrypt = vi.fn(crypto.scryptSync);
+  return { ...crypto, default: { ...crypto, scryptSync: scrypt }, scryptSync: scrypt };
+});
 
 let creds: { baseUrl: string; apiKey: string };
 vi.mock("@/lib/integrations/registry", () => ({
@@ -60,6 +67,14 @@ async function readFor(ms: number) {
     await vi.advanceTimersByTimeAsync(RETRY_MS);
   }
 }
+
+it("derives the account's key once for the requests of one read", async () => {
+  login = welcome;
+  vi.mocked(scryptSync).mockClear();
+  await qbittorrentStats();
+  expect(requests).toBeGreaterThan(2);
+  expect(scryptSync).toHaveBeenCalledTimes(1);
+});
 
 describe.each([
   ["a wrong password up to 5.1", wrong, "invalid credentials"],

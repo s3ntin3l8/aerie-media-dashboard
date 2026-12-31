@@ -45,6 +45,7 @@ export function connectionOf(s: Known): Connection | null {
   const kind = kindOf(s);
   if (!kind) return null;
   const { text, tone } = CONNECTIONS[kind];
-  // One failed check doesn't make it "Not responding" (isDown), but it gets no green tick either.
-  return { kind, text, tone: kind === "connected" && s.status !== "up" ? "quiet" : tone };
+  // One failed check doesn't make it "Not responding" (isDown), but it isn't called connected either.
+  if (kind === "connected" && s.status !== "up") return { kind, text: "Last check failed", tone: "quiet" };
+  return { kind, text, tone };
 }

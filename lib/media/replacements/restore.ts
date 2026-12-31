@@ -126,7 +126,7 @@ async function start(user: AppUser, from: Row): Promise<ReplacementResult> {
   if (bin === "") return no("There is no recycle bin now, so the file here couldn’t be kept. Nothing was changed.");
 
   const target = targetOf(from);
-  const now = await readNow(target, record.id);
+  const now = await readNow(target, record.id, record.source);
   const current = currentFiles(from, now);
   if (!current) return no(CHANGED);
   const found = await readBin(from, bin);

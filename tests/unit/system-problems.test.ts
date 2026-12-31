@@ -129,6 +129,13 @@ describe("a service that refuses its key", () => {
     ]);
   });
 
+  it("has one card while it is also down, and the key's once it answers", () => {
+    const refused = { keyRefused: true };
+    expect(find({ services: [svc("sonarr", { ...refused, beats: [0, 0] })] }).map((p) => p.key)).toEqual(["service:sonarr"]);
+    // One failed check raises no card of its own, so the key's stays.
+    expect(find({ services: [svc("sonarr", { ...refused, beats: [1, 0] })] }).map((p) => p.key)).toEqual(["key:sonarr"]);
+  });
+
   it.each([
     ["radarr", "automation", "Movies and their downloads are missing"],
     ["qbittorrent", "automation", "Its downloads are missing"],
