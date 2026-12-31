@@ -76,23 +76,29 @@ export function ServiceView({ id, prefill }: {
   const persist = async (): Promise<string | null> => {
     const sent = { form, vis };
     const result = await saveService({ id: savedId, ...sent, groups, adminGroup });
-    const writtenId = "id" in result ? result.id : result.savedId;
-    if (writtenId) {
-      const next = savedService(writtenId, sent.form, service, portainerConfigured);
-      if (adding) setAdded(next);
-      patchData((s) => ({
-        ...s,
-        services: s.services.some((x) => x.id === writtenId) ? s.services.map((x) => (x.id === writtenId ? next : x)) : [...s.services, next],
-        visibility: [
-          ...s.visibility.filter((v) => v.serviceId !== writtenId),
-          ...groups.map((g) => ({ serviceId: writtenId, groupName: g.name, visible: g.name === adminGroup || Boolean(sent.vis[g.name]) })),
-        ],
-      }));
-    }
     if ("error" in result) {
       announce(result.error);
+      if (result.savedId) {
+        // Only part of it was written, so the next snapshot says what. A new service is edited
+        // from here on, and what was chosen for it stays chosen, still to be saved.
+        if (savedId === null) {
+          setAdded(savedService(result.savedId, { ...sent.form, apiKey: "", forwardAuthMethod: "" }, null, portainerConfigured));
+          setVisEdits((current) => ({ ...sent.vis, ...current }));
+        }
+        refresh();
+      }
       return null;
     }
+    const next = savedService(result.id, sent.form, service, portainerConfigured);
+    if (adding) setAdded(next);
+    patchData((s) => ({
+      ...s,
+      services: s.services.some((x) => x.id === result.id) ? s.services.map((x) => (x.id === result.id ? next : x)) : [...s.services, next],
+      visibility: [
+        ...s.visibility.filter((v) => v.serviceId !== result.id),
+        ...groups.map((g) => ({ serviceId: result.id, groupName: g.name, visible: g.name === adminGroup || Boolean(sent.vis[g.name]) })),
+      ],
+    }));
     // Keep what was typed while the save was under way.
     setEdits((current) => without(current, (k) => current[k] === sent.form[k]));
     setVisEdits((current) => without(current, (g) => current[g] === sent.vis[g]));
@@ -113,11 +119,11 @@ export function ServiceView({ id, prefill }: {
       const detected = await detectServiceVersion(writtenId);
       if (detected) {
         refresh();
-        announce(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`);
+        announce(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`, adding);
         return;
       }
     }
-    announce(adding ? `${name} added to the portal` : `Saved changes to ${name}`);
+    announce(adding ? `${name} added to the portal` : `Saved changes to ${name}`, adding);
   };
 
   // Test what is stored, so it is exactly what the server will use: save first.
@@ -161,7 +167,7 @@ export function ServiceView({ id, prefill }: {
       return;
     }
     patchData((snap) => ({ ...snap, services: snap.services.filter((x) => x.id !== s.id) }));
-    announce(`${s.name} removed`);
+    announce(`${s.name} removed`, true);
     router.push("/admin");
     refresh();
   };

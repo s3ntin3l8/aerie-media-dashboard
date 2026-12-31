@@ -36,6 +36,7 @@ vi.mock("@/components/modals/LogsModal", () => ({ LogsModal: ({ serviceName }: {
 
 import { useData } from "@/components/portal/DataProvider";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
+import { useAnnouncement } from "@/lib/admin/announce";
 
 const sonarr = {
   id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", host: "sonarr.test", scheme: "https",
@@ -200,6 +201,56 @@ describe("a service's page — every setting reaches the server", () => {
     expect(field("Address").value).toBe("moved.test");
     fireEvent.blur(field("Address"));
     expect(field("Address").value).toBe("https://moved.test");
+  });
+});
+
+describe("a save that only partly worked", () => {
+  it("doesn't show as saved what may not be", async () => {
+    actions.mergeServiceForwardAuth.mockRejectedValue(new Error("bad"));
+    render(<ServiceView id="sonarr" />);
+    fireEvent.change(field("Forward-auth"), { target: { value: "basic" } });
+    press("Save");
+    expect(await screen.findByText(/Invalid forward-auth config/)).toBeInTheDocument();
+    expect(patchData).not.toHaveBeenCalled();
+    expect(refresh).toHaveBeenCalled();
+    expect(field("Forward-auth").value).toBe("basic");
+  });
+
+  it("keeps who was chosen to see a new service, and saves it under the same id", async () => {
+    actions.mergeServiceForwardAuth.mockRejectedValueOnce(new Error("bad"));
+    newService("Jellyfin");
+    fireEvent.change(field("Forward-auth"), { target: { value: "basic" } });
+    press("Save");
+    expect(await screen.findByText(/Invalid forward-auth config/)).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "Friends" })).toHaveAttribute("aria-pressed", "true");
+
+    actions.serviceExists.mockResolvedValue(true);
+    press("Save");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin"));
+    expect(actions.setVisibility).toHaveBeenCalledWith("jellyfin", "friends", true);
+  });
+});
+
+describe("messages", () => {
+  const Next = () => <p>{useAnnouncement()}</p>;
+
+  it("follow to the next page only when the page is left", async () => {
+    const view = render(<ServiceView id="sonarr" />);
+    press("Save");
+    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
+    view.unmount();
+    render(<Next />);
+    expect(screen.queryByText("Saved changes to Sonarr")).not.toBeInTheDocument();
+  });
+
+  it("follow a removal", async () => {
+    const view = render(<ServiceView id="sonarr" />);
+    press("Remove Sonarr from Aerie");
+    press("Remove");
+    await waitFor(() => expect(router.push).toHaveBeenCalled());
+    view.unmount();
+    render(<Next />);
+    expect(screen.getByText("Sonarr removed")).toBeInTheDocument();
   });
 });
 

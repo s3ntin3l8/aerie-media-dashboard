@@ -16,7 +16,7 @@ describe("connectionOf", () => {
   it.each([
     ["a key and a passing check", {}, "Connected"],
     ["two failed checks in a row", { beats: [1, 0, 0] }, "Not responding"],
-    ["one failed check", { beats: [1, 1, 0] }, "Connected"],
+    ["one failed check", { status: "down" as const, beats: [1, 1, 0] }, "Connected"],
     ["turned off, even while failing", { active: false, beats: [0, 0] }, "Turned off"],
     ["a key and no check", { status: "unknown" as const, beats: [-1, -1] }, "Key saved, not checked"],
     ["no key where one is needed", { hasSecret: false }, "No key, opens only"],
@@ -30,6 +30,10 @@ describe("connectionOf", () => {
 
   it("goes by the logo for a renamed service that needs no key", () => {
     expect(text({ id: "checks", name: "Checks", logoSlug: "gatus", hasSecret: false })).toBe("Connected");
+  });
+
+  it.each(["down", "degraded"] as const)("gives no green tick while the last check says %s", (status) => {
+    expect(connectionOf(service({ status, beats: [1, 1, 0] }))?.tone).toBe("quiet");
   });
 
   it("marks only what is wrong as bad", () => {

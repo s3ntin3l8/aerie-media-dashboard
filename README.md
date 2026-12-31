@@ -38,7 +38,7 @@ Built with **Next.js (App Router, TypeScript)**.
 | Live data | `/api/snapshot` polled by the client; now-playing/status stay fresh, incl. a live now-playing chip in the top bar while an app is open |
 | Cover art | Tautulli/Jellyfin/ABS proxy (`/api/artwork`) with placeholder fallback |
 | Embedding | Real `<iframe>` + Traefik `frame-ancestors` middleware + OIDC forward-auth (`docs/EMBEDDING.md`) |
-| Admin | Add/edit/remove **service modal** (wired to `upsertService`/`setServiceSecret`/`deleteService`), persisted visibility matrix |
+| Admin | Add/edit/remove **service page** (wired to `upsertService`/`setServiceSecret`/`deleteService`), persisted visibility matrix |
 | Requests | **request dialog** (seasons and limits, checked on the server) + **approval inbox** (approve, or decline with a reason); real Overseerr search/create/review when configured |
 | Deploy | Standalone Dockerfile + `docker-compose.yml` behind Traefik (`docker-compose.traefik.example.yml` is the security-reviewed internet-facing reference); `.env.example` |
 

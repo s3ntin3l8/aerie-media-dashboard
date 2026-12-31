@@ -1,7 +1,7 @@
 // ============================================================
 // AERIE — what Aerie knows about its connection to a service
-// (pure, client-safe). The one place these texts are written; the
-// service's page and the list of services both show them.
+// (pure, client-safe). The one place these texts are written: a
+// service's page shows them, and the list of services is to reuse them.
 // ============================================================
 import { isTraefikSource, serviceRequiresKey } from "@/lib/servicePresets";
 import { isDown } from "@/lib/systemProblems";
@@ -41,5 +41,8 @@ function kindOf(s: Known): ConnectionKind | null {
 
 export function connectionOf(s: Known): Connection | null {
   const kind = kindOf(s);
-  return kind && { kind, ...CONNECTIONS[kind] };
+  if (!kind) return null;
+  const { text, tone } = CONNECTIONS[kind];
+  // One failed check doesn't make it "Not responding" (isDown), but it gets no green tick either.
+  return { kind, text, tone: kind === "connected" && s.status !== "up" ? "quiet" : tone };
 }

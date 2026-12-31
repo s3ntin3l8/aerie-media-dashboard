@@ -7,8 +7,9 @@ import { FLASH_MS, useFlash } from "@/components/hooks/useFlash";
 let last: { text: string; at: number } | null = null;
 const listeners = new Set<(text: string) => void>();
 
-export function announce(text: string): void {
-  last = { text, at: Date.now() };
+/** `carry`: the page is being left, so the one arrived at shows the message too. */
+export function announce(text: string, carry = false): void {
+  last = carry ? { text, at: Date.now() } : null;
   listeners.forEach((listener) => listener(text));
 }
 
