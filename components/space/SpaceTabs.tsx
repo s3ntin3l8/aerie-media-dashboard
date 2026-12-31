@@ -1,7 +1,8 @@
 "use client";
 // The tab row of "Free up space": arrow keys, Home and End move between
 // tabs, and the open one is in the address.
-import React, { useRef } from "react";
+import React from "react";
+import { useTabList } from "@/components/hooks/useTabList";
 import { Icon } from "@/components/primitives";
 import { atLeast, type Requirement, type SectionLevels } from "@/lib/auth/sections";
 
@@ -22,23 +23,9 @@ export function openTabs(tabs: readonly SpaceTab[], levels: Readonly<SectionLeve
 }
 
 export function SpaceTabList({ tabs, open }: { tabs: readonly SpaceTab[]; open: string }) {
-  const list = useRef<HTMLDivElement>(null);
-  const show = (id: string) => {
-    const query = new URLSearchParams(window.location.search);
-    query.set("tab", id);
-    window.history.replaceState(null, "", `${window.location.pathname}?${query}`);
-  };
-  const onKeyDown = (e: React.KeyboardEvent) => {
-    const at = tabs.findIndex((t) => t.id === open);
-    const to = { ArrowRight: at + 1, ArrowLeft: at - 1, Home: 0, End: tabs.length - 1 }[e.key];
-    if (to === undefined) return;
-    e.preventDefault();
-    const next = (to + tabs.length) % tabs.length;
-    list.current?.querySelectorAll<HTMLButtonElement>('[role="tab"]')[next]?.focus();
-    show(tabs[next].id);
-  };
+  const { ref, onKeyDown, show } = useTabList(tabs.map((t) => t.id), open);
   return (
-    <div ref={list} role="tablist" aria-label="Ways to free up space" className="space-tabs" onKeyDown={onKeyDown}>
+    <div ref={ref} role="tablist" aria-label="Ways to free up space" className="space-tabs" onKeyDown={onKeyDown}>
       {tabs.map((t) => (
         <button
           key={t.id}
