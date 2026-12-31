@@ -5,7 +5,7 @@ import React from "react";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { SORT_KEY } from "@/components/library/sortMemory";
-import { forget } from "@/lib/offline/store";
+import { claim } from "@/lib/offline/store";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { LibraryEntry, LibraryPage } from "@/lib/media/libraryTypes";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
@@ -248,11 +248,12 @@ describe("the remembered order", () => {
     expect(libraryHref()).toBe("/library?sort=title");
   });
 
-  it("is under a key that sign-out and a change of person delete", async () => {
+  it("is forgotten when another person signs in", async () => {
+    claim("u1");
     await draw();
     await choose("year");
     expect(localStorage.getItem("aerie.librarySort")).toBe("year");
-    forget();
+    claim("u2");
     await reopen();
     expect(order()).toHaveValue("added");
   });
@@ -293,6 +294,9 @@ describe("the remembered order", () => {
     expect(order()).toHaveValue("added");
     expect(sorts()).toEqual(["added"]);
     expect(window.location.search).toBe("");
+    fireEvent.click(chip("Movies"));
+    await tick();
+    expect(window.location.search).toBe("?kind=movie");
   });
 
   it("works as before without storage", async () => {

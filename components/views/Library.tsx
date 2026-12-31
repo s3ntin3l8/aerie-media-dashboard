@@ -54,7 +54,8 @@ export function Library() {
     setText(state.q);
   }, [state.q]);
 
-  const href = pageHref(state, remembered);
+  const bare = readState(new URLSearchParams(), write, remembered).sort;
+  const href = pageHref(state, bare);
   useEffect(() => {
     if (unnamed) show(href);
   }, [unnamed, href]);
@@ -64,7 +65,7 @@ export function Library() {
     written.current = next.q;
     // Only the control's choice is remembered, not an order that came with a link.
     if (patch.sort) rememberSort(patch.sort);
-    show(pageHref(next, patch.sort ?? remembered));
+    show(pageHref(next, patch.sort ?? bare));
   };
   const search = useRef(go);
   useEffect(() => {

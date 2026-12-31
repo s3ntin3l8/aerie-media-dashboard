@@ -31,10 +31,11 @@ function viewParams({ view, q }: LibraryState): URLSearchParams {
   return params;
 }
 
-/** The page's address; what is as usual is left out. The default order is named when another one is remembered. */
-export function pageHref(state: LibraryState, remembered?: LibrarySort | null): string {
+/** The page's address; what is as usual is left out. `bare` is the order an address without one gets here: while that
+ *  isn't the default, the default is named too. */
+export function pageHref(state: LibraryState, bare: LibrarySort = DEFAULT_SORT): string {
   const params = viewParams(state);
-  if (state.sort !== DEFAULT_SORT || (remembered && remembered !== DEFAULT_SORT)) params.set("sort", state.sort);
+  if (state.sort !== DEFAULT_SORT || bare !== DEFAULT_SORT) params.set("sort", state.sort);
   const query = params.toString();
   return query ? `/library?${query}` : "/library";
 }
