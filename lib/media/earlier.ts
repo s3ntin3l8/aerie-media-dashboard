@@ -1,0 +1,194 @@
+// ============================================================
+// AERIE — earlier requests, read a page at a time (server-only)
+// One's own: what the current list leaves out (isEarlier). For
+// approvers: everyone's decided requests. The route checks the level.
+// ============================================================
+import "server-only";
+import { inArray } from "drizzle-orm";
+import { db, schema } from "@/lib/db/client";
+import { ensureDb } from "@/lib/db/bootstrap";
+import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
+import { atLeast } from "@/lib/auth/sections";
+import { neutralArtwork } from "@/lib/data/redact";
+import { nameOnly } from "@/lib/data/scrub";
+import { overseerrFillDetails, overseerrUsers } from "@/lib/integrations/clients";
+import { asMediaRequest, overseerrRequestPage } from "@/lib/integrations/clients/overseerr-requests";
+import { getServiceSecret } from "@/lib/integrations/registry";
+import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
+import { isEarlier, isRemoved, standingOf, type Decision, type Facts } from "@/lib/media/requestStatus";
+import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
+import type { EarlierList, EarlierQuery, EarlierRequest, EarlierState } from "@/lib/media/earlierTypes";
+import type { AppUser, MediaRequest } from "@/lib/types";
+
+/** Requests in one answer. */
+export const EARLIER_LIMIT = 25;
+/** Requests read from Overseerr at a time, and how often at most for one answer. */
+export const EARLIER_PAGE = 50;
+export const EARLIER_MAX_PAGES = 6;
+/** Titles read at once. */
+const DETAILS_AT_ONCE = 10;
+
+interface Stored extends Decision {
+  by: string;
+}
+
+async function decisionsFor(ids: number[]): Promise<Map<number, Stored>> {
+  if (ids.length === 0) return new Map();
+  try {
+    await ensureDb();
+    const table = schema.requestDecisions;
+    const rows = await db
+      .select({ requestId: table.requestId, decision: table.decision, reason: table.reason, at: table.at, by: table.byUserId })
+      .from(table)
+      .where(inArray(table.requestId, ids));
+    return new Map(rows.map((row) => [row.requestId, row]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function namesOf(ids: string[]): Promise<Map<string, string>> {
+  if (ids.length === 0) return new Map();
+  try {
+    await ensureDb();
+    const rows = await db.select({ id: schema.users.id, name: schema.users.name }).from(schema.users).where(inArray(schema.users.id, ids));
+    return new Map(rows.map((row) => [row.id, row.name]));
+  } catch {
+    return new Map();
+  }
+}
+
+async function titled(requests: MediaRequest[]): Promise<MediaRequest[]> {
+  const out: MediaRequest[] = [];
+  for (let i = 0; i < requests.length; i += DETAILS_AT_ONCE) {
+    const some = requests.slice(i, i + DETAILS_AT_ONCE);
+    // Without the titles the list is still worth showing.
+    out.push(...(await overseerrFillDetails(some).catch(() => some)));
+  }
+  return out;
+}
+
+/** The first `room` of them whose title holds `needle`; no more titles are read than that takes. */
+async function matching<T extends { request: MediaRequest }>(found: T[], needle: string, room: number): Promise<T[]> {
+  const hits: T[] = [];
+  for (let i = 0; i < found.length && hits.length < room; i += DETAILS_AT_ONCE) {
+    const some = found.slice(i, i + DETAILS_AT_ONCE);
+    const named = await titled(some.map((f) => f.request));
+    hits.push(...some.map((f, j) => ({ ...f, request: named[j] })).filter((f) => f.request.title.toLowerCase().includes(needle)));
+  }
+  return hits;
+}
+
+function endOf(r: MediaRequest, facts: Facts): EarlierState {
+  if (isRemoved(r, facts)) return "removed";
+  const { state } = standingOf(r, facts);
+  if (state === "declined" || state === "partial") return state;
+  return state === "ready" ? "here" : "approved";
+}
+
+async function people(): Promise<EarlierList["people"]> {
+  const users = await overseerrUsers().catch(() => []);
+  return users
+    .map((u) => ({ id: u.id, name: nameOnly(u.displayName || u.plexUsername || u.email) || "Someone" }))
+    .sort((a, b) => a.name.localeCompare(b.name));
+}
+
+interface Row {
+  request: MediaRequest;
+  decision?: Stored;
+}
+
+export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<EarlierList> {
+  const empty: EarlierList = { items: [], ok: true, linked: true };
+  if ((await getServiceSecret("overseerr")) == null) return empty;
+
+  // Whose: the session's own account, or whoever an approver picked.
+  let requestedBy = query.person;
+  if (!query.everyone) {
+    const account = await resolveOverseerrUserId(user);
+    if (account.failed) return { ...empty, ok: false };
+    if (!account.id) return { ...empty, linked: false };
+    requestedBy = account.id;
+  }
+
+  const [movies, series] = await Promise.all([movieFacts().catch(() => null), seriesFacts().catch(() => null)]);
+  const facts: Facts = { movies, series, downloads: null };
+  const needle = query.title?.trim().toLowerCase();
+  const rows: Row[] = [];
+  let skip = query.from ?? 0;
+  let next: number | undefined;
+
+  for (let page = 0; page < EARLIER_MAX_PAGES; page++) {
+    let read: Awaited<ReturnType<typeof overseerrRequestPage>>;
+    try {
+      read = await overseerrRequestPage({ take: EARLIER_PAGE, skip, requestedBy });
+    } catch {
+      // What was found stands; the rest can be asked for again.
+      if (rows.length === 0) return { ...empty, ok: false };
+      next = skip;
+      break;
+    }
+    const { results, total } = read;
+    const decisions = await decisionsFor(results.map((r) => r.id));
+    let found = results.flatMap((raw, index) => {
+      // Overseerr filters by person itself; this makes sure of it.
+      if (requestedBy && raw.requestedBy?.id !== requestedBy) return [];
+      const request = asMediaRequest(raw);
+      const decision = decisions.get(raw.id);
+      const belongs = query.everyone
+        ? request.status !== "pending"
+        : isEarlier(request, standingOf(request, facts).state, facts, decision, Date.now());
+      return belongs ? [{ request, decision, index }] : [];
+    });
+    const room = EARLIER_LIMIT - rows.length;
+    if (needle) found = await matching(found, needle, room);
+    const taken = found.slice(0, room);
+    rows.push(...taken);
+    const end = skip + results.length;
+    const more = results.length > 0 && (total === undefined ? results.length === EARLIER_PAGE : end < total);
+    if (rows.length >= EARLIER_LIMIT) {
+      const after = skip + taken[taken.length - 1].index + 1;
+      if (more || after < end) next = after;
+      break;
+    }
+    skip = end;
+    if (!more) break;
+    if (page === EARLIER_MAX_PAGES - 1) next = skip;
+  }
+
+  const named = needle ? rows.map((r) => r.request) : await titled(rows.map((r) => r.request));
+  const deciders = query.everyone ? await namesOf([...new Set(rows.flatMap((r) => (r.decision ? [r.decision.by] : [])))]) : new Map<string, string>();
+  const listed: EarlierRequest[] = named.map((r, i) => {
+    const state = endOf(r, facts);
+    const stored = rows[i].decision;
+    // A decision made again elsewhere leaves the old row behind.
+    const decision = stored && (stored.decision === "declined") === (r.status === "declined") ? stored : undefined;
+    const decidedBy = decision && nameOnly(deciders.get(decision.by));
+    return {
+      id: r.id,
+      title: r.title,
+      kind: r.kind,
+      year: r.year || (r.createdAt ? new Date(r.createdAt).getFullYear() : 0),
+      art: r.art,
+      tmdbId: r.tmdbId,
+      seasons: r.seasons,
+      askedAt: r.createdAt,
+      state,
+      reason: state === "declined" ? withoutAddresses(decision?.reason) : undefined,
+      ...(query.everyone ? { askedBy: nameOnly(r.requesterName) || "Someone" } : {}),
+      ...(decidedBy ? { decidedBy } : {}),
+    };
+  });
+  const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
+  const result: EarlierList = {
+    ...empty,
+    items,
+    ...(next !== undefined ? { next } : {}),
+    ...(query.everyone && !query.from ? { people: await people() } : {}),
+  };
+  // Artwork links name their service; a member gets the neutral form.
+  return user.role === "admin" ? result : neutralArtwork(result);
+}
+
+/** A reason is free text: an address typed into it stays here. */
+const withoutAddresses = (text: string | null | undefined) => text?.replace(/[^\s<>()]+@[^\s<>()]+\.[^\s<>()]+/g, "…") || undefined;

@@ -147,6 +147,24 @@ function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: D
 
 const ORDER = { ready: 0, way: 1, off: 2 } as const;
 
+/**
+ * The title was here and has been taken out since, and no file of it is left. When Radarr or
+ * Sonarr can't be read that is unknown, so it isn't said.
+ */
+export function isRemoved(r: MediaRequest, facts: Facts): boolean {
+  if (!r.gone) return false;
+  if (r.kind === "movie") return facts.movies != null && !(r.tmdbId != null && facts.movies.get(r.tmdbId)?.hasFile);
+  return facts.series != null && !seasonsOf(r, facts.series)?.some((s) => s.have > 0);
+}
+
+/**
+ * Whether a request has left the current list for "Earlier". The one rule both lists use, so that
+ * no request is in both or in neither.
+ */
+export function isEarlier(r: MediaRequest, state: RequestState, facts: Facts, decision: Decision | undefined, now: number = Date.now()): boolean {
+  return isRemoved(r, facts) || expired(r, state, facts, decision, now);
+}
+
 /** The person's requests as the page shows them: ready, on their way, then declined. */
 export function myRequestList(requests: MediaRequest[], facts: Facts, decisions: Map<number, Decision>, now: number = Date.now()): MyRequest[] {
   return requests
@@ -156,7 +174,7 @@ export function myRequestList(requests: MediaRequest[], facts: Facts, decisions:
       const decision = stored?.decision === "declined" ? stored : undefined;
       return { r, standing, decision };
     })
-    .filter(({ r, standing, decision }) => !expired(r, standing.state, facts, decision, now))
+    .filter(({ r, standing, decision }) => !isEarlier(r, standing.state, facts, decision, now))
     .sort((a, b) => ORDER[requestGroup(a.standing.state)] - ORDER[requestGroup(b.standing.state)] || latest(b.r.modified) - latest(a.r.modified) || 0)
     .map(({ r, standing, decision }) => ({
       id: r.id,

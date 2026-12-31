@@ -205,3 +205,19 @@ it("passes on when it was asked for, as a date and as a time", () => {
   const [row] = myRequestList([request], { movies: null, series: null, downloads: null }, new Map(), Date.parse("2026-10-15T10:00:00Z"));
   expect(row).toMatchObject({ state: "waiting", asked: "15 Oct", askedAt: "2026-10-15T07:00:00.000Z" });
 });
+
+describe("Earlier", () => {
+  it("takes a removed title out of the current list", () => {
+    const gone = { id: "os-1", title: "T", kind: "movie", year: 2025, user: "1", status: "approved", requested: "", modified: new Date().toISOString(), tmdbId: 1, gone: true } as const;
+    const facts = { movies: new Map(), series: null, downloads: null };
+    expect(myRequestList([gone], facts, new Map())).toEqual([]);
+    expect(myRequestList([gone], { ...facts, movies: new Map([[1, { hasFile: true }]]) }, new Map())).toHaveLength(1);
+    const show = { ...gone, kind: "series" } as const;
+    const series = [{ id: 1, tmdbId: 1, seasons: [{ season: 1, have: 2, total: 2 }] }];
+    expect(myRequestList([show], { ...facts, series }, new Map())).toHaveLength(1);
+    expect(myRequestList([show], { ...facts, series: [] }, new Map())).toEqual([]);
+    // Radarr or Sonarr unread: nobody looked for the file.
+    expect(myRequestList([show], facts, new Map())).toHaveLength(1);
+    expect(myRequestList([gone], { ...facts, movies: null }, new Map())).toHaveLength(1);
+  });
+});

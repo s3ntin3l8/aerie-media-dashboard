@@ -4,6 +4,7 @@
  */
 import { createClient } from "@libsql/client";
 import { ADMIN, REQUESTS } from "./catalog.mjs";
+import { LONG_AGO, LONG_AGO_DECISIONS } from "./history.mjs";
 
 /** By request id, see REQUESTS in ./catalog.mjs: the admin's Paper Harbour and the friend's Glasswing. */
 const REASONS = {
@@ -20,15 +21,15 @@ const REASONS = {
  */
 export async function createDemoDecisions({ databaseUrl, now = Date.now() }) {
   /** Decided half way between asking and now. */
-  const decidedAt = (id) => Math.floor(now / 1000 - (REQUESTS.find((r) => r.id === id).ageHours * 3600) / 2);
+  const decidedAt = (id) => Math.floor(now / 1000 - ([...REQUESTS, ...LONG_AGO].find((r) => r.id === id).ageHours * 3600) / 2);
   const client = createClient({ url: databaseUrl });
   try {
     const { rows } = await client.execute("SELECT 1 FROM sqlite_master WHERE type = 'table' AND name = 'request_decisions'");
     if (rows.length === 0) return;
     await client.batch(
-      Object.entries(REASONS).map(([id, reason]) => ({
-        sql: "INSERT OR IGNORE INTO request_decisions (request_id, decision, reason, by_user_id, at) VALUES (?, 'declined', ?, ?, ?)",
-        args: [Number(id), reason, ADMIN.email, decidedAt(Number(id))],
+      [...Object.entries(REASONS).map(([id, reason]) => ({ id: Number(id), decision: "declined", reason })), ...LONG_AGO_DECISIONS].map((d) => ({
+        sql: "INSERT OR IGNORE INTO request_decisions (request_id, decision, reason, by_user_id, at) VALUES (?, ?, ?, ?, ?)",
+        args: [d.id, d.decision, d.reason ?? null, ADMIN.email, decidedAt(d.id)],
       })),
       "write",
     );

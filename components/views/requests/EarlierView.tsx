@@ -1,0 +1,63 @@
+"use client";
+// Everyone's decided requests, for people with `approvals` read, filtered by person and title.
+import React, { useEffect, useState } from "react";
+import { EarlierList } from "@/components/views/requests/EarlierList";
+import { RequestsSwitch } from "@/components/views/requests/RequestsSwitch";
+import { useEarlier } from "@/components/views/requests/useEarlier";
+import { MAX_TITLE_FILTER, type EarlierList as List } from "@/lib/media/earlierTypes";
+
+export const TITLE_WAIT_MS = 300;
+
+export function EarlierView() {
+  const [person, setPerson] = useState<number | undefined>();
+  const [typed, setTyped] = useState("");
+  const [title, setTitle] = useState("");
+  useEffect(() => {
+    const timer = setTimeout(() => setTitle(typed.trim()), TITLE_WAIT_MS);
+    return () => clearTimeout(timer);
+  }, [typed]);
+  const earlier = useEarlier(true, { everyone: true, person, title: title || undefined });
+  // The people come with a first page; they stay while the next one is read.
+  const [people, setPeople] = useState<NonNullable<List["people"]>>([]);
+  const found = earlier.data?.people;
+  if (found && found !== people) setPeople(found);
+  const nothing = earlier.data?.ok && earlier.data.items.length === 0;
+  const filtered = person !== undefined || title !== "";
+
+  return (
+    <div className="myreq inbox custom-scrollbar">
+      <div className="myreq-page">
+        <header className="myreq-head">
+          <h1>Earlier requests</h1>
+          <RequestsSwitch view="earlier" />
+        </header>
+        <div className="earlier-filters">
+          <label>
+            <span>Person</span>
+            <select value={person ?? ""} onChange={(e) => setPerson(Number(e.target.value) || undefined)}>
+              <option value="">Everyone</option>
+              {people.map((p) => (
+                <option key={p.id} value={p.id}>
+                  {p.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span>Title</span>
+            <input type="search" value={typed} maxLength={MAX_TITLE_FILTER} onChange={(e) => setTyped(e.target.value)} />
+          </label>
+        </div>
+        {nothing && (
+          <p className="myreq-note">
+            {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : "Nothing has been decided yet."}
+          </p>
+        )}
+        <section className="myreq-group" aria-labelledby="earlier-decided">
+          <h2 id="earlier-decided">Decided</h2>
+          <EarlierList earlier={earlier} />
+        </section>
+      </div>
+    </div>
+  );
+}
