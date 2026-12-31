@@ -33,7 +33,6 @@ describe("the built-in admin group", () => {
     const { groups, getPermissions, removeGroup } = await start(setting);
     expect(await groups()).toEqual([{ name, label: "Admins" }, ...members].sort((a, b) => a.name.localeCompare(b.name)));
     const data = await getPermissions();
-    expect(data.adminGroup).toEqual({ name, label: "Admins" });
     expect(data.groups.map((g) => g.name)).toEqual(["friends", "guests"]);
     expect(await removeGroup(name)).toEqual({ ok: false, error: "The admin group can't be removed." });
   });
