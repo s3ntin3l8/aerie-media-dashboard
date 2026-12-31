@@ -86,7 +86,7 @@ async function show_(kind: "movie" | "series" = "movie") {
 const write = () => (viewer.levels = ADMIN_LEVELS);
 
 describe("TitlePage for a friend", () => {
-  it("says what it is, that it is ready, and where to watch, and nothing about the file", async () => {
+  it("says what it is, that it is ready, and where to watch", async () => {
     const { container } = await show_();
     expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
     expect(screen.getByText("Movie, 2025, 1 h 58 min")).toBeInTheDocument();
@@ -94,7 +94,7 @@ describe("TitlePage for a friend", () => {
     expect(screen.getByRole("link", { name: /Watch on Plex/ })).toHaveAttribute("href", "https://app.plex.tv/x");
     expect(screen.getByRole("link", { name: /Back/ })).toHaveAttribute("href", "/library");
     expect(screen.queryByRole("button", { name: /Radarr|Request/ })).toBeNull();
-    for (const name of ["File", "What happened", "Details", "Seasons"]) expect(screen.queryByRole("heading", { name })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Seasons" })).toBeNull();
     expect(container.querySelector("img.title-hero-image")).toHaveAttribute("src", movie().background);
     expect(fetchMock.mock.calls[0][0]).toBe("/api/media/movie/9104");
   });
@@ -143,6 +143,36 @@ describe("TitlePage for a friend", () => {
     expect(screen.getByText(/Some details are missing right now/)).toBeInTheDocument();
     expect(screen.getByText("We can’t check the library right now")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Request/ })).toBeNull();
+  });
+});
+
+describe("TitlePage file and details for a friend", () => {
+  // As the server answers someone without `library` write (lib/media/titleViewer.ts).
+  const forFriend = (over: Partial<TitleDetail> = {}) => {
+    const full = movie();
+    const { release: _release, ...file } = full.library!.file!;
+    const { qualityProfile: _profile, ...library } = full.library!;
+    return movie({ library: { ...library, file }, history: [], request: null, links: {}, ...over });
+  };
+
+  it("shows both, without the release, profile, monitoring or history", async () => {
+    answer = forFriend();
+    await show_();
+    const file = screen.getByRole("region", { name: "File" });
+    for (const text of ["WEBDL-2160p", "4K HDR10", "2.0 GB", "EAC3 5.1", "English, German", "French"]) expect(within(file).getByText(text)).toBeInTheDocument();
+    for (const label of ["Quality profile", "Release"]) expect(within(file).queryByText(label)).toBeNull();
+    expect(within(file).queryByText(/monitored/i)).toBeNull();
+    const details = screen.getByRole("region", { name: "Details" });
+    expect(within(details).getByText("Drama")).toBeInTheDocument();
+    expect(within(details).queryByText("Requested by")).toBeNull();
+    expect(screen.queryByRole("heading", { name: "What happened" })).toBeNull();
+  });
+
+  it("leaves out a section without rows, heading included", async () => {
+    answer = forFriend({ library: null, releaseDates: {}, studio: undefined, genres: [] });
+    const { container } = await show_();
+    for (const name of ["File", "Details"]) expect(screen.queryByRole("heading", { name })).toBeNull();
+    expect(container.querySelector(".title-columns")).toBeNull();
   });
 });
 
@@ -197,7 +227,8 @@ describe("TitlePage seasons", () => {
     expect(within(list).getByText("Ready to watch")).toBeInTheDocument();
     expect(within(list).getByText("Not here")).toBeInTheDocument();
     expect(within(list).getByText("Not out yet")).toBeInTheDocument();
-    // A friend reads no monitoring.
+    // A friend reads the sizes but no monitoring.
+    expect(buttons[1]).toHaveTextContent("8 episodes, 1.0 GB");
     expect(screen.queryByText(/Not monitored/)).toBeNull();
     await act(async () => void fireEvent.click(buttons[0]));
     expect(screen.queryByRole("list", { name: "Episodes of Season 2" })).toBeNull();
