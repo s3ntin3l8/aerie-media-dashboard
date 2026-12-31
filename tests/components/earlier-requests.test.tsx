@@ -127,6 +127,19 @@ describe("removing from Earlier", () => {
     expect(urls.at(-1)).toBe("/api/requests/earlier?scope=all&from=3");
   });
 
+  it("says nothing is left after the last one, and takes the message away", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "read", library: "write" };
+    remove.mockResolvedValue({ ok: true, message: "Request removed" });
+    answer = () => ({ items: [row("Going", { state: "approved" })], ok: true, linked: true });
+    render(<EarlierView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove request for Going" }));
+    vi.useFakeTimers();
+    await act(async () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove request" })));
+    expect(screen.getByText("Nothing left here.")).toBeInTheDocument();
+    await act(async () => vi.advanceTimersByTime(4000));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
   it("keeps the entry and shows why when it fails", async () => {
     viewer.levels = { ...NO_LEVELS, approvals: "read", library: "write" };
     remove.mockResolvedValueOnce({ ok: false, message: "No luck." }).mockRejectedValueOnce(new Error("offline"));

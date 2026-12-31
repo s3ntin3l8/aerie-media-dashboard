@@ -235,6 +235,8 @@ export interface OverseerrRequestDetails {
   createdAt?: string;
   /** Some of a series' episodes are here. */
   partial?: boolean;
+  /** Its Sonarr or Radarr id. */
+  arrId?: number;
 }
 
 interface OverseerrMediaDetails {
@@ -452,6 +454,7 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
   const seasons = r.seasons?.map((s) => s.seasonNumber);
   return {
     tmdbId: r.media?.tmdbId,
+    arrId: r.media?.externalServiceId,
     kind: r.type === "tv" ? "series" : "movie",
     createdAt: r.createdAt,
     id: r.id,

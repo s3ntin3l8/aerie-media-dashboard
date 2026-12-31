@@ -32,13 +32,20 @@ export function EarlierView() {
   const { levels } = usePortal();
   const refresh = useRefresh();
   const [removing, setRemoving] = useState<EarlierRequest | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  // An object, so that the same words twice start the time again.
+  const [toast, setToast] = useState<{ message: string } | null>(null);
+  useEffect(() => {
+    if (!toast) return;
+    const timer = setTimeout(() => setToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [toast]);
+  const [emptied, setEmptied] = useState(false);
   const removed = (id: string, message: string) => {
     setRemoving(null);
     earlier.drop(id);
     refresh();
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
+    setEmptied(true);
+    setToast({ message });
   };
   const remove = atLeast(levels, "library", "write")
     ? (r: EarlierRequest) =>
@@ -75,7 +82,7 @@ export function EarlierView() {
         </div>
         {nothing && (
           <p className="myreq-note">
-            {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : "Nothing has been decided yet."}
+            {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : emptied ? "Nothing left here." : "Nothing has been decided yet."}
           </p>
         )}
         <section className="myreq-group" aria-labelledby="earlier-decided">
@@ -84,7 +91,7 @@ export function EarlierView() {
         </section>
       </div>
       {removing && <RemoveRequestDialog request={removing} onClose={() => setRemoving(null)} onRemoved={(message) => removed(removing.id, message)} />}
-      <Toast message={toast} />
+      <Toast message={toast?.message ?? null} />
     </div>
   );
 }

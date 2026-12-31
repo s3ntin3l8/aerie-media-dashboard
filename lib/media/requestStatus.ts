@@ -50,7 +50,7 @@ const earliest = (isos: (string | undefined)[]) =>
   isos.filter((i): i is string => !Number.isNaN(time(i))).sort((a, b) => time(a) - time(b))[0];
 
 /** The requested seasons as Sonarr has them; all of them when the request names none. */
-function seasonsOf(r: MediaRequest, list: SeriesFacts[] | null): SeasonFacts[] | null {
+function seasonsOf(r: Pick<MediaRequest, "arrId" | "tmdbId" | "seasons">, list: SeriesFacts[] | null): SeasonFacts[] | null {
   const found = list?.find((s) => s.id === r.arrId) ?? list?.find((s) => r.tmdbId != null && s.tmdbId === r.tmdbId);
   if (!found) return null;
   return r.seasons?.length ? found.seasons.filter((s) => r.seasons!.includes(s.season)) : found.seasons;
@@ -62,6 +62,12 @@ function episodesOf(seasons: SeasonFacts[] | null): { episodes?: { have: number;
   const total = seasons.reduce((sum, s) => sum + s.total, 0);
   if (total === 0) return {};
   return { episodes: { have, total }, seasonDetails: seasons.map(({ season, have, total }) => ({ season, have, total })) };
+}
+
+/** Whether any of what was asked for is in the library, by what Sonarr and Radarr hold. */
+export function someHere(r: Pick<MediaRequest, "kind" | "tmdbId" | "arrId" | "seasons">, facts: Facts): boolean {
+  if (r.kind === "movie") return Boolean(r.tmdbId != null && facts.movies?.get(r.tmdbId)?.hasFile);
+  return Boolean(seasonsOf(r, facts.series)?.some((s) => s.have > 0));
 }
 
 /** When the title could first be had, and whether that moment has passed. */

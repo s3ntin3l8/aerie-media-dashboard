@@ -4,6 +4,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
 const logged = vi.hoisted(() => [] as Record<string, unknown>[]);
+const arr = vi.hoisted(() => ({ movies: null as unknown, series: null as unknown }));
+vi.mock("@/lib/media/requestFacts", () => ({ movieFacts: async () => arr.movies, seriesFacts: async () => arr.series }));
 const viewer = vi.hoisted(() => ({ user: null as unknown as { id: string; name: string; email: string; role: string; levels: SectionLevels } }));
 vi.mock("@/lib/db/client", () => ({
   db: {
@@ -37,6 +39,8 @@ const deletes = () => vi.mocked(globalThis.fetch).mock.calls.filter(([, init]) =
 
 beforeEach(() => {
   logged.length = 0;
+  arr.movies = null;
+  arr.series = null;
   found = true;
   deleteStatus = 204;
   request = { status: 2, type: "movie", media: { status: 3, tmdbId: 9110 } };
@@ -92,6 +96,21 @@ describe("removing another person's approved request", () => {
     as(APPROVER);
     request = now;
     expect((await deleteRequest("os-14")).ok).toBe(false);
+    expect(deletes()).toHaveLength(0);
+  });
+
+  it.each([
+    ["a movie's file", { type: "movie", media: { status: 3, tmdbId: 9110 } }],
+    ["a series' episodes", { type: "tv", media: { status: 3, tmdbId: 9110 } }],
+  ])("is refused when the library already has %s, also for who asked", async (_name, now) => {
+    arr.movies = new Map([[9110, { hasFile: true }]]);
+    arr.series = [{ id: 1, tmdbId: 9110, seasons: [{ season: 1, have: 2, total: 8 }] }];
+    request = { status: 2, ...now };
+    for (const [levels, email] of [[APPROVER, "m@x"], [{ requests: "write", library: "write" }, "other@x"]] as const) {
+      as(levels);
+      viewer.user.email = email;
+      expect(await deleteRequest("os-14")).toEqual({ ok: false, message: "Some of this is already here, so the request can't be removed." });
+    }
     expect(deletes()).toHaveLength(0);
   });
 

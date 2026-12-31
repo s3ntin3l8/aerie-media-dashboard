@@ -103,7 +103,11 @@ decided requests (who asked, how it ended, who decided); `requests` shows one's 
 ones at the end. A switch leads between what a person may see. The System page (`/system`) needs `system` write and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
-or cancelling **another person's** request stays admin-only at any level.
+another person's request, or cancelling one that still waits, stays admin-only at any level.
+
+"Remove request" under "Earlier" needs `approvals` read and `library` write: it removes anyone's approved
+request, also without `requests` write, as long as none of it is here yet. It doesn't stop a download or delete
+anything from the library.
 
 `downloads` write includes importing a stuck download by hand. To correct what a file is, its dialog
 searches the movie and series titles in Radarr and Sonarr and lists a season's episodes, also for someone

@@ -20,6 +20,8 @@ import { PERSON_REQUESTS_KEY } from "@/lib/integrations/clients/overseerr-reques
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { oneAtATime } from "@/lib/issues/queue";
 import { logText } from "@/lib/logText";
+import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
+import { someHere } from "@/lib/media/requestStatus";
 import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
 import { MAX_REASON } from "@/lib/requests/waitingTypes";
@@ -274,6 +276,16 @@ export async function reviewRequest(id: string, action: "approve" | "decline", r
   }
 }
 
+/** Episodes or a file Overseerr may not know of yet. Unreadable counts as none. */
+async function partlyHere(request: OverseerrRequestDetails): Promise<boolean> {
+  const movie = request.kind === "movie";
+  const [movies, series] = await Promise.all([
+    movie ? movieFacts().catch(() => null) : null,
+    movie ? null : seriesFacts().catch(() => null),
+  ]);
+  return someHere(request, { movies, series, downloads: null });
+}
+
 /**
  * Cancel one's own waiting request (`requests` write), or remove an approved one that isn't here
  * yet: one's own with `library` write too, anyone's with `approvals` read and `library` write.
@@ -309,7 +321,9 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
       if (approved && !manages) {
         return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
       }
-      if (!theirs && request.partial) return { ok: false, message: "Part of this is already here, so the request can't be removed." };
+      if (approved && (request.partial || (await partlyHere(request)))) {
+        return { ok: false, message: "Some of this is already here, so the request can't be removed." };
+      }
       const remove = () => overseerrDeleteRequest(numeric);
       if (approved) {
         const target = knownTitle(request.kind, request.tmdbId) ?? `request ${numeric}`;
@@ -318,6 +332,7 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
         await remove();
       }
       bustRequests();
+      for (const key of DISCOVER_CACHES) bustCache(key);
       if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);
       return { ok: true, message: approved ? "Request removed" : "Request cancelled" };
     });
