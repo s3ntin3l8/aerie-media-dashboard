@@ -15,6 +15,7 @@ import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminFrame } from "@/components/views/admin/AdminFrame";
 import { AdminPlex } from "@/components/views/admin/AdminPlex";
 import { announce, useAnnouncement } from "@/lib/admin/announce";
+import { isVisible } from "@/lib/visibility";
 import {
   BLANK_SERVICE, formFromService, internalAddress, newVisibility, savedService, serviceSlug, type ServiceForm,
 } from "@/lib/admin/serviceForm";
@@ -54,8 +55,9 @@ export function ServiceView({ id, prefill }: {
   const base: ServiceForm = service ? formFromService(service) : { ...BLANK_SERVICE, ...prefill };
   const form: ServiceForm = { ...base, ...edits };
   const baseVis = service
-    ? {
-        ...Object.fromEntries(visibility.filter((v) => v.serviceId === service.id).map((v) => [v.groupName, v.visible])),
+    ? // A group without a rule of its own follows the category, here as everywhere else.
+      {
+        ...Object.fromEntries(groups.map((g) => [g.name, isVisible(service, { role: "user", groups: [g.name] }, visibility)])),
         [adminGroup]: true,
       }
     : newVisibility(groups, adminGroup, form.cat);

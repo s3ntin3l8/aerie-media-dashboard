@@ -97,6 +97,17 @@ describe("a service's page — saving", () => {
     expect(router.push).not.toHaveBeenCalled();
   });
 
+  it("keeps a group that sees the service only through its category", async () => {
+    // No rule for either group: streaming services are visible until someone says otherwise.
+    seed([{ ...sonarr, cat: "stream" }], { visibility: [] });
+    render(<ServiceView id="sonarr" />);
+    expect(screen.getByRole("button", { name: "Friends" })).toHaveAttribute("aria-pressed", "true");
+    type("Note", "Series");
+    press("Save");
+    await waitFor(() => expect(actions.setVisibility).toHaveBeenCalledWith("sonarr", "friends", true));
+    expect(actions.setVisibility).toHaveBeenCalledWith("sonarr", "guests", true);
+  });
+
   it("writes a typed key and the switches that were changed", async () => {
     render(<ServiceView id="sonarr" />);
     type("Key", " new-key ");
