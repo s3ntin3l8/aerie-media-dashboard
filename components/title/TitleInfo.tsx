@@ -2,11 +2,10 @@
 // The file, what happened to it, and the record's details, for everyone who may
 // read the library. What a person may not get (release name, quality profile,
 // history) the server leaves out (lib/media/titleViewer.ts), so its row or
-// section doesn't appear; neither does any other one without rows.
+// section doesn't appear. A section without rows isn't shown either, except
+// "File" for `library` write, which holds the monitoring switch.
 import React from "react";
-import { usePortal } from "@/components/portal/PortalProvider";
 import { TitleMonitoring } from "@/components/title/MonitoringControls";
-import { atLeast } from "@/lib/auth/sections";
 import { fmtBytes } from "@/lib/format";
 import { dateText, eventText, sharpness, whenText } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -63,10 +62,9 @@ function detailRows(t: TitleDetail): Row[] {
   ];
 }
 
-export function TitleInfo({ title }: { title: TitleDetail }) {
+export function TitleInfo({ title, manages }: { title: TitleDetail; manages: boolean }) {
   const file = fileRows(title);
   // With `library` write the monitoring switch sits here too, rows or not.
-  const manages = atLeast(usePortal().levels, "library", "write");
   const hasFile = file.some(([, value]) => value) || (manages && title.library != null);
   const details = detailRows(title);
   const hasDetails = details.some(([, value]) => value);
