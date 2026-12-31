@@ -29,6 +29,7 @@ export async function GET(req: NextRequest) {
       person: everyone ? whole(query.get("person")) || undefined : undefined,
       title: query.get("title")?.slice(0, MAX_TITLE_FILTER) || undefined,
       from: whole(query.get("from")),
+      removedFrom: whole(query.get("removedFrom")),
     }),
   );
 }

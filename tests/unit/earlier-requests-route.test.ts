@@ -19,6 +19,8 @@ vi.mock("@/lib/db/client", () => ({
 }));
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("drizzle-orm", () => ({ inArray: vi.fn() }));
+// Those Overseerr no longer has: removed-requests.test.ts.
+vi.mock("@/lib/media/removedRequests", () => ({ removedRequestsOf: async () => [] }));
 vi.mock("@/lib/auth/overseerrAccount", () => ({ resolveOverseerrUserId: () => account() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: async () => "key" }));
 vi.mock("@/lib/integrations/serviceClient", () => ({ serviceClient: async () => ({ baseUrl: "http://o", apiKey: "k", json: (url: string) => json(url) }) }));

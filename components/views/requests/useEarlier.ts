@@ -5,12 +5,13 @@ import type { EarlierList, EarlierQuery } from "@/lib/media/earlierTypes";
 
 const UNREAD: EarlierList = { items: [], ok: false, linked: true };
 
-async function read({ everyone, person, title, from }: EarlierQuery, signal: AbortSignal): Promise<EarlierList> {
+async function read({ everyone, person, title, from, removedFrom }: EarlierQuery, signal: AbortSignal): Promise<EarlierList> {
   const params = new URLSearchParams();
   if (everyone) params.set("scope", "all");
   if (person) params.set("person", String(person));
   if (title) params.set("title", title);
   if (from) params.set("from", String(from));
+  if (removedFrom) params.set("removedFrom", String(removedFrom));
   try {
     const res = await fetch(`/api/requests/earlier?${params}`, { cache: "no-store", signal });
     return res.ok ? ((await res.json()) as EarlierList) : UNREAD;
@@ -50,9 +51,9 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
   const more = useCallback(() => {
     const signal = ctrl.current?.signal;
     if (!current || current.busy || current.data.next === undefined || !signal) return;
-    const from = current.data.next;
+    const { next: from, nextRemoved: removedFrom } = current.data;
     setState({ ...current, busy: true, failed: false });
-    void read({ everyone, person, title, from }, signal).then((page) => {
+    void read({ everyone, person, title, from, removedFrom }, signal).then((page) => {
       if (signal.aborted) return;
       setState((old) => {
         if (!old || old.key !== key) return old;
@@ -60,7 +61,7 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
         // A request made meanwhile shifts the pages, so one may come twice.
         const seen = new Set(old.data.items.map((r) => r.id));
         const items = [...old.data.items, ...page.items.filter((r) => !seen.has(r.id))];
-        return { key, busy: false, failed: false, data: { ...old.data, items, next: page.next } };
+        return { key, busy: false, failed: false, data: { ...old.data, items, next: page.next, nextRemoved: page.nextRemoved } };
       });
     });
   }, [current, everyone, person, title, key]);

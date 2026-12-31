@@ -8,7 +8,8 @@
 import "server-only";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
 import { arrGet, arrSend } from "@/lib/integrations/clients/arr";
-import { bustCache } from "@/lib/integrations/clients/cache";
+import { bustCache, bustCachePrefix } from "@/lib/integrations/clients/cache";
+import { PERSON_REQUESTS_KEY } from "@/lib/integrations/clients/overseerr-requests";
 import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { serviceClient } from "@/lib/integrations/serviceClient";
@@ -18,6 +19,7 @@ import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { putBack, takeLeaving } from "@/lib/media/leaving";
 import { endProtection, protectionOf } from "@/lib/media/protection";
 import { recycleBin } from "@/lib/media/recycleBin";
+import { dropRemovedRequests, keepRemovedRequests, type MediaEntry } from "@/lib/media/removedRequests";
 import type { RemoveRequest } from "@/lib/media/removeTypes";
 import { forgetRequestStates } from "@/lib/media/requestStatus";
 
@@ -127,15 +129,18 @@ async function send(target: MonitorTarget, path: string, deleteFiles: boolean): 
   }
 }
 
-/** Delete Overseerr's entry, so the title can be asked for again. Returns false when that failed. */
-async function forgetInOverseerr(kind: RemoveRequest["kind"], tmdbId: number | undefined, externalId: number): Promise<boolean> {
+/**
+ * Delete Overseerr's entry, so the title can be asked for again. Its requests go with it, so they
+ * are kept for "Earlier" first. Returns false when that failed.
+ */
+async function forgetInOverseerr(kind: RemoveRequest["kind"], tmdbId: number | undefined, externalId: number, title: string): Promise<boolean> {
   try {
     const configs = await getServiceConfigs();
     if (!configs.some((c) => c.id === "overseerr" && c.active) || (await getServiceSecret("overseerr")) == null) return true;
     if (!tmdbId) return false;
     const { baseUrl, apiKey, json } = await serviceClient("overseerr");
     const opts = { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS };
-    let found: { externalIds?: { tvdbId?: number }; mediaInfo?: { id?: number; tvdbId?: number } };
+    let found: MediaEntry;
     try {
       found = await json(`${baseUrl}/api/v1/${kind === "movie" ? "movie" : "tv"}/${tmdbId}`, opts);
     } catch (e) {
@@ -147,14 +152,22 @@ async function forgetInOverseerr(kind: RemoveRequest["kind"], tmdbId: number | u
     // Never delete the entry of another show: the TMDB id came from Sonarr.
     const tvdbId = found.mediaInfo?.tvdbId || found.externalIds?.tvdbId;
     if (kind === "series" && tvdbId && tvdbId !== externalId) return false;
+    const kept = await keepRemovedRequests(kind, tmdbId, title, found);
     try {
       await runOperation(
         { action: "Clear media entry", serviceId: "overseerr", target: `TMDB ${tmdbId}`, section: "library" },
         () => json(`${baseUrl}/api/v1/media/${media}`, { ...opts, method: "DELETE" }),
       );
     } catch (e) {
-      if (!(e instanceof IntegrationError && e.status === 404)) throw e;
+      if (!(e instanceof IntegrationError && e.status === 404)) {
+        // Still in Overseerr, so they must not be listed a second time.
+        await dropRemovedRequests(kept);
+        throw e;
+      }
     }
+    // The cached lists still hold the deleted requests.
+    bustCache("overseerr:requests");
+    bustCachePrefix(PERSON_REQUESTS_KEY);
     return true;
   } catch (e) {
     console.warn(`[remove] overseerr: ${logText(safeErrorText(e))}`);
@@ -192,7 +205,7 @@ export async function removeFromArr({ kind, externalId, deleteFiles, exclude, co
     );
     removed = true;
     if (protection) await endProtection(protection);
-    if (deleteFiles && !(await forgetInOverseerr(kind, record.tmdbId, externalId))) {
+    if (deleteFiles && !(await forgetInOverseerr(kind, record.tmdbId, externalId, record.title))) {
       warning = [warning, NOT_CLEARED].filter(Boolean).join(" ");
     }
     return warning;

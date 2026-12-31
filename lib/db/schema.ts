@@ -275,6 +275,24 @@ export const keptTitles = sqliteTable("kept_titles", {
   until: integer("until", { mode: "timestamp" }).notNull(),
 }, (t) => [primaryKey({ columns: [t.kind, t.externalId] }), index("kept_titles_user_idx").on(t.userId)]);
 
+// Requests whose title was removed through Aerie. Overseerr deletes them with the title's media
+// entry, and "Earlier" still lists them (lib/media/removedRequests.ts). Never an e-mail address.
+export const removedRequests = sqliteTable("removed_requests", {
+  /** The request's number in Overseerr. */
+  requestId: integer("request_id").primaryKey(),
+  kind: text("kind").$type<"movie" | "series">().notNull(),
+  tmdbId: integer("tmdb_id").notNull(),
+  title: text("title").notNull(),
+  year: integer("year"),
+  seasons: text("seasons", { mode: "json" }).$type<number[]>(),
+  /** The requester in Overseerr. */
+  userId: integer("user_id"),
+  userName: text("user_name"),
+  askedAt: integer("asked_at", { mode: "timestamp_ms" }),
+  removedAt: integer("removed_at", { mode: "timestamp" }).notNull(),
+});
+
+export type RemovedRequestRow = typeof removedRequests.$inferSelect;
 export type ReplacementRow = typeof replacements.$inferSelect;
 export type DiskHistoryRow = typeof diskHistory.$inferSelect;
 export type LeavingTitleRow = typeof leavingTitles.$inferSelect;
