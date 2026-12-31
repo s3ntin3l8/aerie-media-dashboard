@@ -1,5 +1,9 @@
 "use client";
-// For `library` write: the file, what happened to it, and the record's details.
+// The file, what happened to it, and the record's details, for everyone who may
+// read the library. What a person may not get (release name, quality profile,
+// history) the server leaves out (lib/media/titleViewer.ts), so its row or
+// section doesn't appear. A section without rows isn't shown either, except
+// "File" for `library` write, which holds the monitoring switch.
 import React from "react";
 import { TitleMonitoring } from "@/components/title/MonitoringControls";
 import { fmtBytes } from "@/lib/format";
@@ -58,40 +62,48 @@ function detailRows(t: TitleDetail): Row[] {
   ];
 }
 
-export function TitleInfo({ title }: { title: TitleDetail }) {
+export function TitleInfo({ title, manages }: { title: TitleDetail; manages: boolean }) {
   const file = fileRows(title);
+  // With `library` write the monitoring switch sits here too, rows or not.
+  const hasFile = file.some(([, value]) => value) || (manages && title.library != null);
+  const details = detailRows(title);
+  const hasDetails = details.some(([, value]) => value);
   return (
     <>
-      {file.length > 0 && (
+      {hasFile && (
         <section className="title-section" aria-labelledby="title-file">
           <h2 id="title-file">File</h2>
           <Rows rows={file} />
           <TitleMonitoring title={title} />
         </section>
       )}
-      <div className="title-columns">
-        {title.history.length > 0 && (
-          <section className="title-section" aria-labelledby="title-history">
-            <h2 id="title-history">What happened</h2>
-            <ul className="title-history">
-              {title.history.map((e) => (
-                <li key={e.id} data-event={e.event}>
-                  <div>
-                    <strong>{[eventText(e.event), e.episode].filter(Boolean).join(", ")}</strong>
-                    <span>{[e.quality, e.indexer].filter(Boolean).join(" from ")}</span>
-                    {e.release && <span>{e.release}</span>}
-                  </div>
-                  <time dateTime={e.when}>{whenText(e.when)}</time>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-        <section className="title-section" aria-labelledby="title-details">
-          <h2 id="title-details">Details</h2>
-          <Rows rows={detailRows(title)} />
-        </section>
-      </div>
+      {(hasDetails || title.history.length > 0) && (
+        <div className="title-columns">
+          {title.history.length > 0 && (
+            <section className="title-section" aria-labelledby="title-history">
+              <h2 id="title-history">What happened</h2>
+              <ul className="title-history">
+                {title.history.map((e) => (
+                  <li key={e.id} data-event={e.event}>
+                    <div>
+                      <strong>{[eventText(e.event), e.episode].filter(Boolean).join(", ")}</strong>
+                      <span>{[e.quality, e.indexer].filter(Boolean).join(" from ")}</span>
+                      {e.release && <span>{e.release}</span>}
+                    </div>
+                    <time dateTime={e.when}>{whenText(e.when)}</time>
+                  </li>
+                ))}
+              </ul>
+            </section>
+          )}
+          {hasDetails && (
+            <section className="title-section" aria-labelledby="title-details">
+              <h2 id="title-details">Details</h2>
+              <Rows rows={details} />
+            </section>
+          )}
+        </div>
+      )}
     </>
   );
 }
