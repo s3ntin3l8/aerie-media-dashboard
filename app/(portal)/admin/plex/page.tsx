@@ -1,10 +1,10 @@
-import { PlexView } from "@/components/views/admin/PlexView";
+import { redirect } from "next/navigation";
 import { guardAdminPage } from "../guard";
 
-// Session is request-scoped; never prerender the admin shell.
 export const dynamic = "force-dynamic";
 
+/** Plex maintenance is a tab of Plex's page now. */
 export default async function AdminPlexPage() {
   await guardAdminPage();
-  return <PlexView />;
+  redirect("/admin/services/plex");
 }

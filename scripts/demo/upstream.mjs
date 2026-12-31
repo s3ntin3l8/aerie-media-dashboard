@@ -26,6 +26,7 @@ import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
+import { plex } from "./plex.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
@@ -848,6 +849,12 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         const answer = bazarr.handle(req.method, parts.join("/"), q);
         if (!answer) return notFound();
         return answer.status === 204 ? res.writeHead(204).end() : json(answer.body, answer.status);
+      }
+
+      if (svc === "plex") {
+        const answer = plex(req.method, parts.filter(Boolean).join("/"), ctx.now);
+        if (!answer) return notFound();
+        return answer.body ? json(answer.body) : res.writeHead(200).end();
       }
 
       let data;

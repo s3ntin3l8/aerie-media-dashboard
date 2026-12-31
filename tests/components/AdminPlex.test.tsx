@@ -1,21 +1,22 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
 import React from "react";
 
 // Hoisted mock surface for @/app/(portal)/admin/plex-actions. `panel.value` is what
-// getPlexPanelData resolves to; each test sets it before rendering. Action mocks resolve
-// the same { ok, message } shape the real server actions return.
+// getPlexPanelData resolves to; each test sets it before rendering.
 const h = vi.hoisted(() => {
   const panel = { value: null as unknown };
+  const done = (message: string) => vi.fn(async () => ({ ok: true, message }));
   return {
     panel,
+    setModalOpen: vi.fn(),
     getPlexPanelData: vi.fn(async () => panel.value),
-    scanSectionAction: vi.fn(async () => ({ ok: true, message: "Library scan started" })),
-    analyzeSectionAction: vi.fn(async () => ({ ok: true, message: "Analysis started" })),
-    emptyTrashAction: vi.fn(async () => ({ ok: true, message: "Emptying trash" })),
-    cleanBundlesAction: vi.fn(async () => ({ ok: true, message: "Clean bundles started" })),
-    optimizeDbAction: vi.fn(async () => ({ ok: true, message: "Database optimization started" })),
-    runButlerTaskAction: vi.fn(async () => ({ ok: true, message: "Task started" })),
+    scanSectionAction: done("Library scan started"),
+    analyzeSectionAction: done("Analysis started"),
+    emptyTrashAction: done("Emptying trash"),
+    cleanBundlesAction: done("Clean bundles started"),
+    optimizeDbAction: done("Database optimization started"),
+    runButlerTaskAction: done("Task started"),
   };
 });
 
@@ -28,24 +29,28 @@ vi.mock("@/app/(portal)/admin/plex-actions", () => ({
   optimizeDbAction: h.optimizeDbAction,
   runButlerTaskAction: h.runButlerTaskAction,
 }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: h.setModalOpen }) }));
 
-import { AdminPlex } from "@/components/views/admin/AdminPlex";
+import { AdminPlex, SCAN_POLL_MS } from "@/components/views/admin/AdminPlex";
 
+const library = { id: "1", title: "Movies", type: "movie", agent: "", refreshing: false, scannedAt: Math.floor(Date.now() / 1000) - 7200 };
 const fullData = (over: Record<string, unknown> = {}) => ({
   configured: true,
   hasToken: true,
-  sections: [{ id: "1", title: "Movies", type: "movie", agent: "", refreshing: false }],
-  tasks: [{ name: "ButlerTaskGenerateIntroMarkers", title: "Detect intros", description: "Find intro markers", enabled: true, interval: 259200 }],
+  sections: [library],
+  tasks: [
+    { name: "IntroMarkers", title: "Detect intros", description: "", enabled: true, interval: 3 },
+    { name: "Deep", title: "Deep analysis", description: "", enabled: false, interval: 1 },
+  ],
   ...over,
 });
 
 const flash = vi.fn();
-const renderPanel = () => render(<AdminPlex flash={flash} isMobile={false} />);
+const renderPanel = (isMobile = false) => render(<AdminPlex flash={flash} isMobile={isMobile} />);
 
-// Action buttons are disabled while a transition is pending; under load the mount transition
-// can still be settling when we click. Wait for the button to be enabled, then click it.
-async function clickReady(name: RegExp) {
-  const btn = await screen.findByRole("button", { name });
+// Buttons are disabled while a transition is pending, so wait before clicking.
+async function clickReady(name: string | RegExp, role = "button") {
+  const btn = await screen.findByRole(role, { name });
   await waitFor(() => expect(btn).not.toBeDisabled());
   fireEvent.click(btn);
 }
@@ -54,99 +59,127 @@ beforeEach(() => {
   vi.clearAllMocks();
   h.panel.value = fullData();
 });
+afterEach(() => vi.useRealTimers());
 
-describe("AdminPlex — setup states", () => {
-  it("prompts to configure Plex when no service is set up", async () => {
-    h.panel.value = { configured: false, hasToken: false, sections: [], tasks: [] };
-    renderPanel();
-    expect(await screen.findByText(/Plex isn.t configured/)).toBeInTheDocument();
-    // No library table / actions in the setup state.
-    expect(screen.queryByText("Libraries")).not.toBeInTheDocument();
+describe.each([["desktop", false], ["phone", true]])("Plex maintenance, %s", (_layout, phone) => {
+  const openMenu = async () => {
+    if (phone) await clickReady("More for Movies");
+  };
+  const item = (label: string) => (phone ? clickReady(label, "menuitem") : clickReady(`${label}: Movies`));
+
+  it("says what each library is and when it was scanned, and how often each task runs", async () => {
+    renderPanel(phone);
+    expect(await screen.findByText("Movies", { selector: "strong" })).toBeInTheDocument();
+    expect(screen.getByText("2 hours ago")).toBeInTheDocument();
+    expect(screen.getByText("Every 3 days")).toBeInTheDocument();
+    expect(screen.getByText("Turned off in Plex")).toBeInTheDocument();
+    expect(screen.queryByText("How often") !== null).toBe(!phone);
   });
 
-  it("prompts to add a token when configured but no token is stored", async () => {
-    h.panel.value = { configured: true, hasToken: false, sections: [], tasks: [] };
-    renderPanel();
-    expect(await screen.findByText("Add a Plex token")).toBeInTheDocument();
-    expect(screen.queryByRole("button", { name: /Scan/ })).not.toBeInTheDocument();
-  });
-});
-
-describe("AdminPlex — library actions", () => {
-  it("Scan triggers scanSectionAction(id) and flashes + re-reads on success", async () => {
-    renderPanel();
-    await clickReady(/Scan/);
-
+  it("Scan is a button; it says what started and reads again", async () => {
+    renderPanel(phone);
+    await clickReady("Scan: Movies");
     await waitFor(() => expect(h.scanSectionAction).toHaveBeenCalledWith("1"));
-    expect(flash).toHaveBeenCalledWith("Library scan started");
-    // Initial mount load + the post-action re-read.
+    await waitFor(() => expect(flash).toHaveBeenCalledWith("Library scan started"));
     await waitFor(() => expect(h.getPlexPanelData).toHaveBeenCalledTimes(2));
   });
 
-  it("Refresh metadata forces a full refresh (force=true)", async () => {
-    renderPanel();
-    await clickReady(/Refresh metadata/);
-
-    await waitFor(() => expect(h.scanSectionAction).toHaveBeenCalledWith("1", true));
+  it.each([
+    ["Refresh details", h.scanSectionAction, ["1", true]],
+    ["Analyze", h.analyzeSectionAction, ["1"]],
+    ["Empty trash", h.emptyTrashAction, ["1"]],
+  ])("%s calls its action", async (label, action, args) => {
+    renderPanel(phone);
+    await openMenu();
+    await item(label);
+    await waitFor(() => expect(action).toHaveBeenCalledWith(...args));
   });
 
-  it("Analyze triggers analyzeSectionAction(id)", async () => {
-    renderPanel();
-    await clickReady(/Analyze/);
-
-    await waitFor(() => expect(h.analyzeSectionAction).toHaveBeenCalledWith("1"));
-  });
-
-  it("Empty trash targets the section by id", async () => {
-    renderPanel();
-    await clickReady(/Empty trash/);
-
-    await waitFor(() => expect(h.emptyTrashAction).toHaveBeenCalledWith("1"));
-  });
-});
-
-describe("AdminPlex — housekeeping + butler", () => {
-  it("Clean bundles calls cleanBundlesAction", async () => {
-    renderPanel();
-    await clickReady(/Clean bundles/);
-
-    await waitFor(() => expect(h.cleanBundlesAction).toHaveBeenCalled());
-  });
-
-  it("Optimize database calls optimizeDbAction", async () => {
-    renderPanel();
-    await clickReady(/Optimize database/);
-
-    await waitFor(() => expect(h.optimizeDbAction).toHaveBeenCalled());
-  });
-
-  it("Empty all trash calls emptyTrashAction with no id", async () => {
-    renderPanel();
-    await clickReady(/Empty all trash/);
-
-    await waitFor(() => expect(h.emptyTrashAction).toHaveBeenCalledWith());
-  });
-
-  it("Run now runs the butler task by name", async () => {
-    renderPanel();
-    await screen.findByText("Detect intros");
-    await clickReady(/Run now/);
-
-    await waitFor(() => expect(h.runButlerTaskAction).toHaveBeenCalledWith("ButlerTaskGenerateIntroMarkers"));
+  it.each([
+    ["Clean bundles", h.cleanBundlesAction, []],
+    [phone ? "Optimize" : "Optimize the database", h.optimizeDbAction, []],
+    ["Empty all trash", h.emptyTrashAction, []],
+    ["Run now: Detect intros", h.runButlerTaskAction, ["IntroMarkers"]],
+  ])("%s calls its action", async (label, action, args) => {
+    renderPanel(phone);
+    await clickReady(label);
+    await waitFor(() => expect(action).toHaveBeenCalledWith(...args));
   });
 });
 
-describe("AdminPlex — edge states", () => {
-  it("renders the error banner when the read reports an error", async () => {
-    h.panel.value = fullData({ error: "Could not reach Plex — check the URL and token." });
-    renderPanel();
-    expect(await screen.findByText(/Could not reach Plex/)).toBeInTheDocument();
+describe("a library's menu on a phone", () => {
+  const open = async () => {
+    renderPanel(true);
+    await clickReady("More for Movies");
+    return screen.getByRole("menu", { name: "Movies" });
+  };
+
+  it("takes focus, is walked with the arrows and closes with Escape", async () => {
+    const menu = await open();
+    const items = within(menu).getAllByRole("menuitem");
+    expect(items.map((i) => i.textContent)).toEqual(["Refresh details", "Analyze", "Empty trash"]);
+    expect(items[0]).toHaveFocus();
+    expect(h.setModalOpen).toHaveBeenLastCalledWith(true);
+    fireEvent.keyDown(menu, { key: "ArrowUp" });
+    expect(items[2]).toHaveFocus();
+    fireEvent.keyDown(menu, { key: "ArrowDown" });
+    expect(items[0]).toHaveFocus();
+    fireEvent.keyDown(document, { key: "a" });
+    expect(screen.getByRole("menu")).toBeInTheDocument();
+    fireEvent.keyDown(document, { key: "Escape" });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    expect(screen.getByRole("button", { name: "More for Movies" })).toHaveFocus();
+    expect(h.setModalOpen).toHaveBeenLastCalledWith(false);
   });
 
-  it("shows the Plex Pass note for the empty butler list but still renders libraries", async () => {
-    h.panel.value = fullData({ tasks: [] });
+  it("closes on a click elsewhere and when focus leaves", async () => {
+    await open();
+    fireEvent.mouseDown(document.body);
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+    fireEvent.click(screen.getByRole("button", { name: "More for Movies" }));
+    fireEvent.blur(screen.getAllByRole("menuitem")[0], { relatedTarget: screen.getByRole("button", { name: "Clean bundles" }) });
+    expect(screen.queryByRole("menu")).not.toBeInTheDocument();
+  });
+});
+
+describe("Plex maintenance, states", () => {
+  it("says a library is being scanned and asks again until it is done", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    h.panel.value = fullData({ sections: [{ ...library, refreshing: true }] });
     renderPanel();
-    expect(await screen.findByText(/require Plex Pass/)).toBeInTheDocument();
-    expect(screen.getByText("Movies")).toBeInTheDocument();
+    expect(await screen.findByText("Scanning now")).toBeInTheDocument();
+    h.panel.value = fullData();
+    await act(() => vi.advanceTimersByTimeAsync(SCAN_POLL_MS));
+    expect(await screen.findByText("2 hours ago")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(SCAN_POLL_MS * 2));
+    expect(h.getPlexPanelData).toHaveBeenCalledTimes(2);
+  });
+
+  it("says so when an action never reaches Aerie", async () => {
+    h.cleanBundlesAction.mockRejectedValueOnce(new Error("offline"));
+    renderPanel();
+    await clickReady("Clean bundles");
+    await waitFor(() => expect(flash).toHaveBeenCalledWith("That didn’t reach Aerie. Try again."));
+  });
+
+  it("says so when it cannot read", async () => {
+    h.getPlexPanelData.mockRejectedValueOnce(new Error("offline"));
+    renderPanel();
+    expect(await screen.findByText(/Couldn’t ask Plex/)).toBeInTheDocument();
+  });
+
+  it("offers nothing without a key", async () => {
+    h.panel.value = { configured: false, hasToken: false, sections: [], tasks: [] };
+    renderPanel();
+    expect(await screen.findByText(/turned off or has no key/)).toBeInTheDocument();
+    expect(screen.queryByRole("button")).not.toBeInTheDocument();
+  });
+
+  it("shows the error, and what Plex did not report", async () => {
+    h.panel.value = fullData({ error: "Could not reach Plex.", sections: [], tasks: [] });
+    renderPanel();
+    expect(await screen.findByRole("alert")).toHaveTextContent("Could not reach Plex.");
+    expect(screen.getByText("No libraries found.")).toBeInTheDocument();
+    expect(screen.getByText(/no scheduled tasks/)).toBeInTheDocument();
   });
 });
