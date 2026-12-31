@@ -6,7 +6,7 @@ AERIE instead of SSHing to the host or opening Portainer.
 
 | Surfaces | Secret |
 |---|---|
-| per-service **restart** button on **System** (`system` write) and **Admin → Services** | Portainer **access token** (`X-API-Key`) |
+| per-service **restart** button on **System** (`system` write) and a service’s page in **Admin** | Portainer **access token** (`X-API-Key`) |
 
 AERIE talks to Portainer's API with a stored access token and uses Portainer's proxied Docker Engine
 endpoint — it **never mounts the Docker socket** (`/var/run/docker.sock`) and gains no host-level
@@ -26,15 +26,15 @@ depth, not the gate.
    logo). Set **Host** (and an **internal/LAN URL** if the API should bypass the public proxy), and
    paste the token in the **API token** field. There can be **one** Portainer instance; it may manage
    many environments (endpoints) via Portainer agents.
-3. Once an **active** Portainer service with a stored token exists, two optional fields appear in the
-   service add/edit modal for **every** service:
+3. Once an **active** Portainer service with a stored token exists, two optional fields appear on
+   **every** service’s page in Admin, under **More**:
    - **Container name** — the Docker container to restart (e.g. `jellyfin`). A container **name** is
      used (not a volatile id), so it survives image pulls / recreations.
    - **Endpoint id** — the Portainer environment id the container lives on. Leave it **blank** to
      auto-resolve when the instance manages exactly one environment; set it when you run several
      agent-connected environments.
 
-Set a service's **Container name** and the **restart** button appears on its **System** problem card and in **Admin → Services**
+Set a service's **Container name** and a **Restart** button appears on its page in Admin, and on its **System** problem card
 when it stops responding. Find the endpoint id in Portainer (the environment's URL contains
 `…/endpoints/<id>/…`) or via `GET /api/endpoints` with your token.
 

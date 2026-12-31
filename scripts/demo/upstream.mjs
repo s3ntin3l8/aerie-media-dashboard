@@ -26,6 +26,8 @@ import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
+import { traefikSnapshot } from "./traefik.mjs";
+import { plex } from "./plex.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
@@ -333,7 +335,7 @@ function overseerrResult(t) {
   };
 }
 
-function overseerr(parts, q, ctx, asUser, requesting) {
+function overseerr(parts, q, ctx, asUser, requesting, quotas) {
   const path = parts.join("/");
   if (path === "request") {
     // Only space per person reads every page.
@@ -361,17 +363,25 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   }
   if (path === "status") return { version: "1.34.0" };
   if (path === "user") {
-    return { pageInfo: { results: ACCOUNTS.length }, results: ACCOUNTS.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
+    const known = ACCOUNTS.filter((u) => !NO_ACCOUNT.has(u.username));
+    return { pageInfo: { results: known.length }, results: known.map((u) => ({ id: u.id, email: u.email, displayName: u.name, plexUsername: u.username })) };
   }
   const quota = /^user\/(\d+)\/quota$/.exec(path);
   if (quota) {
     const base = Number(quota[1]) % 4;
-    const limit = (max, used) => ({ limit: max, days: 7, used, remaining: Math.max(0, max - used), restricted: used >= max });
+    // As Overseerr: 0 is no limit. A saved limit replaces the one a person starts with.
+    const saved = quotas.get(Number(quota[1])) ?? {};
+    const unlimited = userById(quota[1])?.username === "ada";
+    const limit = (kind, start, used) => {
+      const max = saved[`${kind}QuotaLimit`] ?? (unlimited ? 0 : start);
+      const days = saved[`${kind}QuotaDays`] ?? 7;
+      return { limit: max, days, used, remaining: max ? Math.max(0, max - used) : 0, restricted: max > 0 && used >= max };
+    };
     // Milo waits for two seasons, so those count against their limit.
     const tvBefore = Number(quota[1]) === 3 ? 2 : base % 3;
     return {
-      movie: limit(5, base + requesting.used(Number(quota[1]), "movie")),
-      tv: limit(3, tvBefore + requesting.used(Number(quota[1]), "tv")),
+      movie: limit("movie", 5, base + requesting.used(Number(quota[1]), "movie")),
+      tv: limit("tv", 10, tvBefore + requesting.used(Number(quota[1]), "tv")),
     };
   }
   const media = /^(movie|tv)\/(\d+)$/.exec(path);
@@ -412,8 +422,11 @@ function overseerr(parts, q, ctx, asUser, requesting) {
   }
 }
 
+/** Who has signed in to Aerie but has no Overseerr account. */
+const NO_ACCOUNT = new Set(["jonas"]);
+
 /** Admin for the owner; the others may request (32), some with auto-approval for movies (256) or series (512). */
-const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 4: 128, 5: 512 }[u.id] ?? 0)]);
+const PERMISSIONS = ACCOUNTS.map((u) => [u.id, u.id === ADMIN.id ? 2 : 32 + ({ 2: 256, 3: 256, 5: 256 + 512 }[u.id] ?? 0)]);
 const FORBIDDEN = Symbol("forbidden");
 
 /** GET user/{id} and POST user/{id}/settings/permissions; undefined for any other path. */
@@ -430,6 +443,16 @@ async function userPermissions(req, path, permissions) {
     permissions.set(id, JSON.parse(raw).permissions);
   }
   return { permissions: permissions.get(id) };
+}
+
+/** POST user/{id}/settings/main, which saves a person's request limits; undefined for anything else. */
+async function userQuota(req, path, quotas) {
+  const match = /^user\/(\d+)\/settings\/main$/.exec(path);
+  if (!match || req.method !== "POST") return undefined;
+  let raw = "";
+  for await (const chunk of req) raw += chunk;
+  quotas.set(Number(match[1]), JSON.parse(raw));
+  return {};
 }
 
 // ── Sonarr / Radarr ─────────────────────────────────────────────────────────
@@ -753,6 +776,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
   const permissions = new Map(PERMISSIONS);
+  const quotas = new Map();
   const imports = createImports();
   const monitoring = createMonitoring(library, imports.command);
   const held = createHeld(library);
@@ -763,6 +787,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const issues = createIssues();
   const bazarr = createBazarr();
+  const refused = new Set();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -792,6 +817,16 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         return json({ error: err.message }, 400);
       }
     }
+
+    // `POST /__refuse/<service>/on|off`: that service answers its API with 401, as if its key was changed.
+    if (svc === "__refuse") {
+      const [id, mode] = parts;
+      if (!control || req.method !== "POST" || (mode !== "on" && mode !== "off")) return notFound();
+      if (mode === "on") refused.add(id);
+      else refused.delete(id);
+      return json({ service: id, mode });
+    }
+    if (refused.has(svc) && parts[0] === "api" && parts[2] !== "mediacover") return json({ error: "Unauthorized" }, 401);
 
     if (svc === "stand-in") {
       const app = SERVICES.find((s) => s.id === parts[0] && s.embed);
@@ -828,17 +863,23 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         return answer.status === 204 ? res.writeHead(204).end() : json(answer.body, answer.status);
       }
 
+      if (svc === "plex") {
+        const answer = plex(req.method, parts.filter(Boolean).join("/"), ctx.now);
+        if (!answer) return notFound();
+        return answer.body ? json(answer.body) : res.writeHead(200).end();
+      }
+
       let data;
       if (svc === "tautulli" && parts.join("/") === "api/v2") {
         data = tautulli(q.get("cmd"), q, ctx);
         if (data !== undefined) return json({ response: { result: "success", message: null, data } });
       } else if (svc === "overseerr" && parts[0] === "api" && parts[1] === "v1") {
-        data = await userPermissions(req, parts.slice(2).join("/"), permissions);
+        data = (await userPermissions(req, parts.slice(2).join("/"), permissions)) ?? (await userQuota(req, parts.slice(2).join("/"), quotas));
         if (data === FORBIDDEN) return json({ message: "You do not have permission to modify this user" }, 403);
         data ??= await issues.handle(req, parts.slice(2).join("/"), q, req.headers["x-api-user"], ctx.now);
         if (data === BAD_QUERY) return json({ message: "Unknown query parameter" }, 400);
         data ??= await requesting.handle(req, parts.slice(2).join("/"), req.headers["x-api-user"], ACCOUNTS);
-        data = held.overseerr(req, parts.slice(2).join("/"), data ?? overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting));
+        data = held.overseerr(req, parts.slice(2).join("/"), data ?? overseerr(parts.slice(2), q, ctx, req.headers["x-api-user"], requesting, quotas));
       } else if ((svc === "sonarr" || svc === "radarr") && parts[0] === "api") {
         const release = await releases.handle(req, svc, parts.join("/"), q);
         if (release) return json(release.body, release.status);
@@ -866,6 +907,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         }
       } else if (svc === "prometheus") {
         data = prometheus(parts, q, ctx);
+      } else if (svc === "traefik" && parts.join("/") === "api/snapshot") {
+        data = traefikSnapshot(ctx.now);
       }
       return data === undefined ? notFound() : json(data);
     } catch (err) {

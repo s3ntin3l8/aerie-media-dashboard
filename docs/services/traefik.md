@@ -29,31 +29,28 @@ You can add **more than one** Traefik service (e.g. one per host — `traefik-un
 their routers into a single correlated set. Each source is classified independently by probing
 `/api/snapshot`: a [traefik-dashboard-aggregator](traefik-aggregator.md) is read via that merged
 endpoint, a raw Traefik via its `routers + services + metrics` API — so raw instances and an
-aggregator can coexist. A discovered host is attributed to its source (shown as `via <source>` in
-the panel when more than one Traefik is configured). If one source is unreachable, the others still
+aggregator can coexist. If one source is unreachable, the others still
 resolve — only when *every* source fails does the insight drop out. Because the credential is
-optional, a renamed instance with no key shows a neutral **"No key"** (not a warning).
+optional, a renamed instance with no key is never reported as missing one.
 
 ## Where it shows up
 
 - **System** page — a service's details show its certificate and sign-in, and a `route`
   chip when the router/backend is unhealthy. A certificate with under 14 days gets a problem card.
-- **Admin → Services** — the same badges under each service (table and mobile card).
 - **`GET /api/traefik/routes`** — an admin-only JSON endpoint returning the raw
   correlated routers (for debugging). The System/Admin data is the source of truth;
   this just exposes it directly.
 
 ### Discovered routers (one-click add)
 
-Traefik routers whose host matches **no** AERIE service are surfaced in **Admin → Services**
-under a **"Discovered via Traefik"** panel — each row shows the host inline with its route badges
-and two actions:
+Traefik routers whose host matches **no** AERIE service are listed in **Admin → Services** under
+**"Not in Aerie yet"**, each with two actions:
 
-- **Add** — opens the service modal pre-filled with the host, scheme, and a guessed name/icon.
+- **Add** — opens the page for a new service, filled in with the host, scheme, and a guessed name/icon.
   A suggestion **self-clears** once you add it (the host then matches a service on the next poll).
-- **Dismiss** (✕) — for hosts you never want to add (infra, internal-only). The host is remembered
-  (persisted as the `traefikDismissed` deployment setting) and stops being suggested. Dismissed
-  hosts are listed under a collapsible **"N dismissed"** disclosure where each can be **restored**.
+- **Ignore** — for hosts you never want to add (infra, internal-only). The host is remembered
+  (persisted as the `traefikDismissed` deployment setting) and stops being suggested. **"N ignored
+  addresses"** lists them, each with **Bring back**.
 
 It's admin-driven and additive — no automatic writes.
 

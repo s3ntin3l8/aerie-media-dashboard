@@ -33,7 +33,7 @@ import {
   overseerrSetPermissions,
   overseerrIssues,
   overseerrVersion,
-  overseerrUserQuota,
+  overseerrUserQuota, overseerrUpdateUserQuota,
   overseerrTrending,
   overseerrPopularMovies,
   overseerrPopularTv,
@@ -55,7 +55,7 @@ import { nzbgetItems, nzbgetSetPaused } from "@/lib/integrations/clients/downloa
 import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
-import { aerieYaml, SERVICES } from "../../scripts/demo/config.mjs";
+import { aerieYaml, GATUS_NAMES, SERVICES } from "../../scripts/demo/config.mjs";
 import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
@@ -199,11 +199,17 @@ describe("tautulli", () => {
 
 describe("overseerr", () => {
   it("keeps a user's permissions as written, and refuses to change the owner", async () => {
-    expect(await overseerrPermissions(3)).toBe(32);
+    expect(await overseerrPermissions(3)).toBe(32 + 256);
     await overseerrSetPermissions(3, 32 + 512);
     expect(await overseerrPermissions(3)).toBe(32 + 512);
     await expect(overseerrSetPermissions(ADMIN.id, 32)).rejects.toThrow("403");
     expect(await overseerrPermissions(FRIEND.id)).toBe(32);
+  });
+
+  it("keeps a saved limit, where 0 is none", async () => {
+    await overseerrUpdateUserQuota(4, { movieQuotaLimit: 2, movieQuotaDays: 30, tvQuotaLimit: null, tvQuotaDays: 7 });
+    const quota = await overseerrUserQuota(4);
+    expect([quota.movie.limit, quota.movie.days, quota.tv.limit]).toEqual([2, 30, null]);
   });
 
   it("resolves every request to a catalogue title once enrichment lands", async () => {
@@ -224,8 +230,11 @@ describe("overseerr", () => {
   it("serves users, quota, issues, version and the discover feeds", async () => {
     const users = await overseerrUsers();
     expect(users.map((u) => u.email)).toContain("demo@aerie.invalid");
-    const quota = await overseerrUserQuota(2);
-    expect(quota.movie.limit).toBe(5);
+    // Noah has a limit, Ada none, and Jonas no account.
+    const quota = await overseerrUserQuota(5);
+    expect([quota.movie.limit, quota.tv.limit, quota.movie.days]).toEqual([5, 10, 7]);
+    expect((await overseerrUserQuota(2)).movie.limit).toBeNull();
+    expect(users.map((u) => u.email)).not.toContain("jonas@aerie.example");
     expect((await overseerrIssues()).open).toBe(2);
     expect(await overseerrVersion()).toBe("1.34.0");
     for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, () => overseerrWatchlist(1)]) {
@@ -389,7 +398,7 @@ describe("nzbget", () => {
 describe("gatus", () => {
   it("reports every service, with one blip and qBittorrent down", async () => {
     const health = await gatusHealth();
-    expect(health.map((h) => h.name).sort()).toEqual(SERVICES.map((s) => s.name).sort());
+    expect(health.map((h) => h.name).sort()).toEqual([...GATUS_NAMES].sort());
     expect(health.filter((h) => h.status !== "up").map((h) => h.name)).toEqual(["qBittorrent"]);
     expect(health.every((h) => h.beats.length === 30 && h.msHistory.length === 30)).toBe(true);
     const failing = health.filter((h) => h.beats.includes(0));
@@ -494,6 +503,22 @@ describe("tmdb stand-in", () => {
       expect(await res.text()).toContain("<svg");
     } finally {
       await up.close();
+    }
+  });
+});
+
+describe("a Sonarr that refuses its key", () => {
+  it("answers its API with 401 while switched on, and nothing else", async () => {
+    const upstream = await startUpstream({ control: { set: () => false } });
+    const status = async (path: string, method = "GET") => (await fetch(`http://127.0.0.1:${upstream.port}${path}`, { method })).status;
+    try {
+      expect(await status("/__refuse/sonarr/on", "POST")).toBe(200);
+      expect(await status("/sonarr/api/v3/queue")).toBe(401);
+      expect(await status("/radarr/api/v3/queue")).toBe(200);
+      expect(await status("/__refuse/sonarr/off", "POST")).toBe(200);
+      expect(await status("/sonarr/api/v3/queue")).toBe(200);
+    } finally {
+      await upstream.close();
     }
   });
 });

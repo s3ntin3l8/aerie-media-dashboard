@@ -1,16 +1,23 @@
 import { redirect } from "next/navigation";
-import { Admin } from "@/components/views/Admin";
-import { getSessionUser } from "@/lib/session";
+import { ServicesView } from "@/components/views/admin/ServicesView";
+import { guardAdminPage } from "./guard";
 
 // Session is request-scoped; never prerender the admin shell.
 export const dynamic = "force-dynamic";
 
-// Server-side admin gate (defence in depth alongside proxy.ts and the
-// per-action requireAdmin() guards). A non-admin who reaches /admin — e.g. if
-// the proxy matcher is ever misconfigured — is redirected home rather than
-// served the admin view route.
-export default async function AdminPage() {
-  const user = await getSessionUser();
-  if (user.role !== "admin") redirect("/");
-  return <Admin />;
+// The parts used to be tabs, `/admin?tab=<id>`. Any other value opens Services.
+const OLD_TABS = new Map([
+  ["members", "/admin/people"],
+  ["visibility", "/admin/permissions"],
+  ["permissions", "/admin/permissions"],
+  ["plex", "/admin/services/plex"],
+  ["operations", "/admin/activity"],
+]);
+
+export default async function AdminServicesPage({ searchParams }: { searchParams: Promise<{ tab?: string | string[] }> }) {
+  await guardAdminPage();
+  const { tab } = await searchParams;
+  const moved = typeof tab === "string" ? OLD_TABS.get(tab) : undefined;
+  if (moved) redirect(moved);
+  return <ServicesView />;
 }

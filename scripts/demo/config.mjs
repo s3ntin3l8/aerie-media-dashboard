@@ -11,7 +11,7 @@
 
 /** @type {DemoService[]} */
 export const SERVICES = [
-  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", central: true, centralLabel: "Stream" },
+  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", apiKey: "demo-plex-key", central: true, centralLabel: "Stream" }, // pragma: allowlist secret
   { id: "audiobookshelf", name: "Audiobookshelf", cat: "stream", icon: "headphones", logoSlug: "audiobookshelf", version: "2.19.4", note: "External · launch only", central: true, centralLabel: "Audiobooks" },
   { id: "overseerr", name: "Overseerr", cat: "request", icon: "playlist_add", logoSlug: "overseerr", version: "1.34.0", note: "Per-user requests", apiKey: "demo-overseerr-key", central: true, centralLabel: "Requests" }, // pragma: allowlist secret
   { id: "sonarr", name: "Sonarr", cat: "automation", icon: "tv", logoSlug: "sonarr", version: "4.0.14", note: "TV automation", apiKey: "demo-sonarr-key", embed: "kept" }, // pragma: allowlist secret
@@ -24,13 +24,15 @@ export const SERVICES = [
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
   // Last, so the other services keep their place in the seeded status history.
   { id: "bazarr", name: "Bazarr", cat: "automation", icon: "subtitles", logoSlug: "bazarr", version: "1.5.6", note: "Subtitles", apiKey: "demo-bazarr-key" }, // pragma: allowlist secret
+  // The Traefik dashboard aggregator (./traefik.mjs). Gatus doesn't check it.
+  { id: "traefik", name: "Traefik", cat: "infra", icon: "alt_route", logoSlug: "traefik", version: "3.3.4", note: "Reverse proxy" },
 ];
 
 /** The apps the demo admin pins (see ./admin.mjs), in the order of the rail. */
 export const PINNED = ["plex", "overseerr", "sonarr", "radarr"];
 
 /** Gatus endpoint names: the service names, so Aerie matches them to rows by name. */
-export const GATUS_NAMES = SERVICES.map((s) => s.name);
+export const GATUS_NAMES = SERVICES.filter((s) => s.id !== "traefik").map((s) => s.name);
 
 const q = (value) => JSON.stringify(value);
 

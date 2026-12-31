@@ -305,16 +305,41 @@
       "tags": ["check", "audit"]
     },
     {
-      "name": "members",
-      "path": "/admin?tab=members",
+      "name": "admin-key-refused",
+      "path": "/admin",
       "tags": ["check", "audit"],
-      "settle": "text=Approved automatically"
+      "serial": true,
+      "settle": "text=Sonarr refuses its key"
+    },
+    {
+      "name": "admin-service",
+      "path": "/admin/services/sonarr",
+      "tags": ["check", "audit"],
+      "settle": "text=Who sees it"
+    },
+    {
+      "name": "admin-plex",
+      "path": "/admin/services/plex",
+      "tags": ["check", "audit"],
+      "settle": "text=Deep analysis of new media"
+    },
+    {
+      "name": "members",
+      "path": "/admin/people",
+      "tags": ["check", "audit"],
+      "settle": "text=No Overseerr account"
     },
     {
       "name": "admin-permissions",
-      "path": "/admin?tab=permissions",
+      "path": "/admin/permissions",
       "tags": ["check", "audit"],
       "settle": "text=People in none of these groups"
+    },
+    {
+      "name": "admin-activity",
+      "path": "/admin/activity",
+      "tags": ["check", "audit"],
+      "settle": "text=Yesterday"
     },
     {
       "name": "embed-sonarr",

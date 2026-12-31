@@ -1,82 +1,67 @@
 "use client";
 // ============================================================
-// AERIE — Admin · Metrics Settings sub-view
-// Controls which source (Prometheus / Beszel) fills the System
-// Metrics cards on /services, and which host/system is selected.
-// The display cards themselves live on /services; this tab is
-// admin-only configuration only.
+// AERIE — Admin · Services: server figures
+// Which source (Prometheus / Beszel) fills the server's figures on
+// System, and which server. The figures themselves are on System.
 // ============================================================
-import React from "react";
-import { Icon, Eyebrow } from "@/components/primitives";
-import { PanelShell } from "@/components/panels";
-import { useData } from "@/components/portal/DataProvider";
-import { SourceToggle, InstanceSelect, BeszelSystemSelect } from "@/components/status/metricsControls";
+import React, { useTransition } from "react";
+import { setMetricsSource } from "@/app/(portal)/admin/actions";
+import { useData, useRefresh } from "@/components/portal/DataProvider";
+import { BeszelSystemSelect, InstanceSelect } from "@/components/status/metricsControls";
 
-export function AdminMetrics({ isMobile }: { isMobile: boolean }) {
+const NAMES = { prometheus: "Prometheus", beszel: "Beszel" } as const;
+type Source = keyof typeof NAMES;
+
+function SourceSelect({ current, sources }: { current: Source; sources: Source[] }) {
+  const refresh = useRefresh();
+  const [pending, startTransition] = useTransition();
+  return (
+    <select
+      data-changes
+      className="input admin-svc-select"
+      aria-label="Source of the server figures"
+      value={current}
+      disabled={pending}
+      onChange={(e) => {
+        const next = e.target.value as Source;
+        startTransition(async () => {
+          await setMetricsSource(next);
+          refresh();
+        });
+      }}
+    >
+      {sources.map((s) => (
+        <option key={s} value={s}>{NAMES[s]}</option>
+      ))}
+    </select>
+  );
+}
+
+export function AdminMetrics() {
   const { metrics, metricsSource, prometheusConfigured, beszelConfigured, beszelSystemId } = useData();
-  const bothConfigured = prometheusConfigured && beszelConfigured;
-  const anyConfigured = prometheusConfigured || beszelConfigured;
-  void isMobile; // reserved for future mobile-specific layout
-
-  if (!anyConfigured) {
-    return (
-      <PanelShell title="Metrics Source" icon="monitoring" accent="var(--primary)">
-        <div style={{ padding: "14px 16px", color: "var(--on-surface-variant)", fontSize: 13 }}>
-          No metrics source configured. Add a <strong>Prometheus</strong> or <strong>Beszel</strong> service in{" "}
-          <em>Services &amp; Secrets</em> with its API key set to light up the System Metrics cards on{" "}
-          <em>/services</em>.
-        </div>
-      </PanelShell>
-    );
-  }
+  const configured = { prometheus: prometheusConfigured, beszel: beszelConfigured };
+  const sources = (Object.keys(NAMES) as Source[]).filter((s) => configured[s]);
+  const active: Source = metricsSource === "beszel" ? "beszel" : "prometheus";
 
   return (
-    <PanelShell title="Metrics Source" icon="monitoring" accent="var(--primary)">
-      <div style={{ padding: "14px 16px", display: "flex", flexDirection: "column", gap: 16 }}>
-        <div style={{ color: "var(--on-surface-variant)", fontSize: 12.5, lineHeight: 1.5 }}>
-          Choose which source drives the System Metrics cards on <em>/services</em>, and optionally
-          pin a specific host or system.
-        </div>
-
-        {/* Source toggle — only shown when both sources are configured */}
-        {bothConfigured && metricsSource && (
-          <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-            <Eyebrow>Source</Eyebrow>
-            <SourceToggle current={metricsSource} />
+    <section className="admin-svc-part" aria-labelledby="admin-svc-figures">
+      <h2 id="admin-svc-figures">Server figures</h2>
+      {sources.length === 0 ? (
+        <p>Where System reads processor, memory and disks. Add Prometheus or Beszel as a service to choose it here.</p>
+      ) : (
+        <>
+          <p>Where System reads processor, memory and disks.</p>
+          <div className="admin-svc-choices">
+            <SourceSelect current={active} sources={sources.includes(active) ? sources : [active, ...sources]} />
+            {active === "beszel" ? (
+              <BeszelSystemSelect current={beszelSystemId} className="input admin-svc-select" />
+            ) : (
+              <InstanceSelect current={metrics?.instance ?? null} className="input admin-svc-select" allLabel="All servers" />
+            )}
           </div>
-        )}
-
-        {/* Host / system selector for the active source */}
-        <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-          <Eyebrow>{metricsSource === "beszel" ? "System" : "Instance"}</Eyebrow>
-          {metricsSource === "beszel" ? (
-            <BeszelSystemSelect current={beszelSystemId} />
-          ) : (
-            <InstanceSelect current={metrics?.instance ?? null} />
-          )}
-          {metricsSource === "prometheus" && !prometheusConfigured && (
-            <span style={{ fontSize: 12, color: "var(--on-surface-variant)" }}>
-              Prometheus not configured
-            </span>
-          )}
-          {metricsSource === "beszel" && !beszelConfigured && (
-            <span style={{ fontSize: 12, color: "var(--on-surface-variant)" }}>
-              Beszel not configured
-            </span>
-          )}
-        </div>
-
-        {/* Active source indicator */}
-        <div style={{ display: "flex", alignItems: "center", gap: 8, paddingTop: 4, borderTop: "1px solid var(--outline-variant)" }}>
-          <Icon name={metricsSource === "beszel" ? "dns" : "query_stats"} size={14} color="var(--on-surface-variant)" />
-          <span style={{ fontSize: 12, color: "var(--on-surface-variant)" }}>
-            Active source:{" "}
-            <strong style={{ color: "var(--on-surface)" }}>
-              {metricsSource === "beszel" ? "Beszel" : "Prometheus"}
-            </strong>
-          </span>
-        </div>
-      </div>
-    </PanelShell>
+          {!configured[active] && <p>{NAMES[active]} isn’t set up.</p>}
+        </>
+      )}
+    </section>
   );
 }

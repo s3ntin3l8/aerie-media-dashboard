@@ -1,9 +1,8 @@
 /* AERIE — Admin · Permissions */
 .perm-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
 .perm { gap: 24px; font-size: 13px; color: var(--on-surface); }
-.perm h2, .perm h3, .perm p { margin: 0; }
-.perm h2 { font-size: 22px; }
-.perm h3 { font-size: 15px; }
+.perm h2, .perm p { margin: 0; }
+.perm h2 { font-size: 15px; }
 .perm ul { list-style: none; margin: 0; padding: 0; }
 .perm-list { display: flex; flex-direction: column; gap: 12px; }
 .perm-muted { display: block; color: var(--on-surface-variant); font-size: 12.5px; line-height: 1.5; }
@@ -16,7 +15,6 @@
 .perm-table th, .perm-table td { padding: 12px 8px; border-bottom: 1px solid var(--outline-variant); text-align: left; vertical-align: middle; }
 .perm-table thead th { vertical-align: bottom; }
 .perm-table tbody th { font-weight: 400; min-width: 220px; }
-.perm-table td.perm-everywhere { text-align: center; font-weight: 700; color: var(--primary); white-space: nowrap; }
 
 .perm-seg, .perm-picker { display: flex; gap: 4px; padding: 4px; border: 1px solid var(--outline-variant); border-radius: 12px; }
 .perm-seg { width: max-content; }
@@ -24,12 +22,11 @@
 .perm-opt { position: relative; display: flex; flex: 1; cursor: pointer; }
 .perm-opt input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
 .perm-opt span { flex: 1; display: flex; align-items: center; justify-content: center; min-height: 32px; padding: 0 12px; border-radius: 8px; font-weight: 600; font-size: 12.5px; color: var(--on-surface-variant); text-align: center; }
-.perm-opt input:checked + span { background: var(--surface-container-high); color: var(--on-surface); }
-.perm-opt--read input:checked + span { outline: 1px solid var(--primary); outline-offset: -1px; color: var(--primary); }
-.perm-opt--write input:checked + span, .perm-opt--pick input:checked + span { background: var(--primary); color: var(--on-primary); }
+.perm-opt input:checked + span { background: var(--surface-container-high); color: var(--on-surface); font-weight: 700; }
+.perm-opt--read input:checked + span { background: color-mix(in srgb, var(--originator-court) 18%, transparent); color: var(--originator-court); }
+.perm-opt--write input:checked + span { background: var(--primary); color: var(--on-primary); }
 .perm-opt input:focus-visible + span { outline: 2px solid var(--on-surface); outline-offset: 2px; }
 
-.perm-card { display: flex; flex-direction: column; gap: 10px; padding: 14px; border: 1px solid var(--outline-variant); border-radius: 16px; background: var(--surface-container-lowest); }
 .perm-row { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
 .perm-row-name { flex: 1; min-width: 180px; overflow-wrap: anywhere; font-weight: 600; }
 .perm-row-name .perm-claim { display: inline; }
@@ -37,5 +34,37 @@
 .perm-field { min-height: 36px; padding: 0 10px; border: 1px solid var(--outline-variant); border-radius: 10px; background: var(--surface-container-lowest); color: var(--on-surface); font: inherit; max-width: 100%; }
 
 .perm--phone .perm-seg { width: auto; }
-.perm--phone .perm-opt span, .perm--phone .perm-field, .perm--phone .perm-target { min-height: 44px; }
+.perm--phone .perm-opt span, .perm--phone .perm-field, .perm--phone .perm-target, .perm--phone .perm-table .perm-opt span { min-height: 44px; }
 .perm--phone input.perm-field { font-size: 16px; }
+
+/* The Permissions page itself: `.perm-seg` and `.perm-table` are also used on People. */
+.perm-page .perm-table th, .perm-page .perm-table td { padding: 16px 8px; }
+.perm-page .perm-table tbody th { width: 34%; }
+.perm-page .perm-table td { min-width: 200px; }
+.perm-page .perm-table .perm-seg { width: 100%; }
+.perm-page .perm-table .perm-opt span { min-height: 38px; }
+.perm-page .perm-table tr > :first-child { padding-left: 0; }
+.perm-page strong { color: var(--on-surface); }
+
+.perm-app-cell { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.perm-page .perm-logos { display: flex; flex-wrap: wrap; gap: 5px; }
+
+.perm-foot { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 20px 48px; }
+.perm-foot > * { flex: 1; min-width: min(100%, 360px); }
+.perm-foot .perm-row-name { min-width: 180px; }
+.perm-foot .perm-muted { font-weight: 400; }
+
+.perm-item { display: flex; flex-direction: column; gap: 10px; padding-bottom: 16px; border-bottom: 1px solid var(--outline-variant); }
+.perm-item .perm-muted + .perm-muted { margin-top: -10px; }
+
+.perm-apps { display: flex; flex-direction: column; gap: 4px; padding: 14px 20px 20px; font-size: 13px; color: var(--on-surface); }
+.perm-apps p { margin: 0 0 6px; }
+.perm-app { display: flex; align-items: center; gap: 12px; min-height: 48px; padding: 4px 0; border: 0; background: none; color: inherit; font: inherit; font-weight: 600; text-align: left; cursor: pointer; }
+.perm-app-name { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.perm-switch { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 9999px; background: color-mix(in srgb, var(--on-surface-variant) 24%, transparent); transition: background .15s; }
+.perm-switch::after { content: ""; position: absolute; top: 4px; left: 4px; width: 18px; height: 18px; border-radius: 9999px; background: var(--on-surface-variant); transition: left .15s; }
+.perm-app[aria-checked="true"] .perm-switch { background: var(--primary); }
+.perm-app[aria-checked="true"] .perm-switch::after { left: 22px; background: var(--on-primary); }
+
+/* Keeps the heading's buttons beside its text, as in the picture. */
+.aerie-admin-head:has(~ .perm-page) p { max-width: 600px; }

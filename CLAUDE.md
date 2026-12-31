@@ -178,6 +178,9 @@ when unconfigured), and surface it on the `Snapshot` type.
   reads `system_stats` live (uncached; only the token is cached) and converts GiB→bytes and the `b`
   bytes/s network field (not the legacy `ns`/`nr` MiB/s) into the shared `NodeMetrics` shape. Deployment
   settings `metricsSource` + `beszelSystem` (and the existing `prometheusInstance`) persist the UI choices.
+- `keyRefusals.ts` — which services answer their stored key with 401 (in memory, the rule is at its top),
+  fed by `serviceClient()` and qBittorrent's sign-in, shown to admins as `Service.keyRefused`. Call
+  `forgetKeyRefusal()` from any action that saves a service; mark a call to an address that needs no key `keyless`.
 - `registry.ts` — bridges DB config ↔ runtime. `getServiceConfigs()`, `getServiceCredentials()`,
   `getServiceSecret()` (decrypts), `isConfigured()`, visibility/groups/members helpers, plus the
   local-account helpers (`getUserByEmail`, `localAdminExists`, `createLocalAdmin`). Readers
@@ -218,6 +221,11 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
   renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
+  Admin has one page and one view (`components/views/admin/*View.tsx`) per part; every page under
+  `app/(portal)/admin/` calls `guardAdminPage()` itself.
+  Each service has a page, `/admin/services/{id}` (and `new`): `components/views/admin/service/`, form values in
+  `lib/admin/serviceForm.ts`, and the text about its connection only in `lib/admin/connection.ts`.
+  Plex's page has a second tab, Maintenance (`AdminPlex.tsx`, `?tab=`), once it has a key.
   Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.

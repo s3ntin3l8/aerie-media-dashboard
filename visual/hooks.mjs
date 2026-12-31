@@ -46,6 +46,21 @@ function pending() {
   return reasons;
 }
 
+// Only the `admin-key-refused` scene has a Sonarr that refuses its key. It is `serial`, so no other scene renders
+// meanwhile. The app learns of a change from its next poll, so one is made before anything is shot.
+const keyState = new Map();
+function setKeyRefused(context, origin, refused, host) {
+  if (keyState.get(origin)?.refused !== refused) {
+    const done = (async () => {
+      await host("refuse", refused ? "on" : "off");
+      const res = await context.request.get(`${origin}/api/snapshot`, { timeout: 120_000 });
+      if (!res.ok()) throw new Error(`/api/snapshot answered ${res.status()}`);
+    })();
+    keyState.set(origin, { refused, done });
+  }
+  return keyState.get(origin).done;
+}
+
 export async function beforeScene({ context, scene, variant, cfg, host }) {
   const origin = demoOrigin(cfg);
 
@@ -72,6 +87,8 @@ export async function beforeScene({ context, scene, variant, cfg, host }) {
 
   // Every scene states its upstream clock: stills are frozen at DEMO_NOW, the loop runs from it.
   await host("clock", scene.loop ? "live" : "frozen");
+
+  await setKeyRefused(context, origin, scene.name === "admin-key-refused", host);
 
   // Not in a loop's recording context: a second page there would be recorded and shift the trim.
   const key = `${cookies.map((c) => c.value).join()}${scene.path}`;

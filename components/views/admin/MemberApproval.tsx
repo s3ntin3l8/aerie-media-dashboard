@@ -1,10 +1,10 @@
 "use client";
 // ============================================================
-// AERIE — Admin · Members: does a person's request need an OK?
+// AERIE — Admin · People: does a person's request need an OK?
 // ============================================================
 import React, { useCallback, useEffect, useState } from "react";
 import { getApprovalChoices, setAutoApprove } from "@/app/(portal)/admin/actions";
-import type { AlwaysReason, ApprovalKind, ApprovalState } from "@/lib/admin/autoApprove";
+import type { ApprovalChoices, ApprovalKind, ApprovalState } from "@/lib/admin/autoApprove";
 import { Icon } from "@/components/primitives";
 import "@/styles/permissions.css";
 
@@ -12,12 +12,6 @@ export const APPROVAL_KINDS: { kind: ApprovalKind; label: string }[] = [
   { kind: "movies", label: "Movies" },
   { kind: "series", label: "Series" },
 ];
-
-const ALWAYS_TEXT: Record<AlwaysReason, string> = {
-  owner: "Always approved: they own Overseerr.",
-  admin: "Always approved: they are an administrator in Overseerr.",
-  manager: "Always approved: they manage requests in Overseerr.",
-};
 
 export interface Approvals {
   /** `null` while loading, and after a failed read. */
@@ -51,18 +45,25 @@ export function useApprovals(): Approvals {
   }, [load]);
 
   const choose = async (userId: string, kind: ApprovalKind, on: boolean) => {
+    const before = people?.[userId];
+    if (before?.status !== "choice") return;
+    const show = (state: ApprovalState) => setPeople((p) => p && { ...p, [userId]: state });
     setSaving(userId);
     setSaveError(null);
+    show({ ...before, [kind]: on } satisfies ApprovalState & ApprovalChoices);
     try {
       const saved = await setAutoApprove({ userId, kind, on });
-      if (saved.ok) setPeople((p) => p && { ...p, [userId]: saved.state });
+      if (saved.ok) show(saved.state);
       else {
+        show(before);
         setSaveError({ userId, text: saved.error });
-        // What Overseerr holds now is unknown after a failure, so read it again.
-        await load();
+        // What Overseerr holds now is unknown after a failure, so read it again; without an answer the old value stays.
+        const read = await getApprovalChoices();
+        if (read.ok) setPeople(read.people);
       }
     } catch {
-      setSaveError({ userId, text: "The change couldn't be saved. Try again." });
+      show(before);
+      setSaveError((e) => e ?? { userId, text: "The change couldn't be saved. Try again." });
     }
     setSaving(null);
   };
@@ -77,6 +78,8 @@ export function useApprovals(): Approvals {
   };
 }
 
+const NO_ACCOUNT = "No Overseerr account";
+
 /** What to show instead of the two choices, or `null` when the person has them. */
 export function approvalNote(approvals: Approvals, userId: string): React.ReactNode {
   if (!approvals.people) return <span className="perm-muted">{approvals.loadError ? "Not available right now." : "Loading…"}</span>;
@@ -84,18 +87,32 @@ export function approvalNote(approvals: Approvals, userId: string): React.ReactN
   // Someone who appeared after the choices were read.
   if (!state) return <span className="perm-muted">Reload to see their choices.</span>;
   if (state.status === "choice") return null;
-  if (state.status === "always") return <span className="perm-muted">{ALWAYS_TEXT[state.reason]}</span>;
+  if (state.status === "always") return <span className="perm-muted">Always approved</span>;
   if (state.status === "unlinked")
     return (
       <span className="member-unlinked">
-        <Icon name="link_off" size={15} />
+        <Icon name="warning" size={16} />
         <span>
-          <strong>No Overseerr account linked</strong>
-          <span className="perm-muted">There is nothing to choose until they have one.</span>
+          <strong>{NO_ACCOUNT}</strong>
+          <span className="perm-muted">Can look, but not ask for anything</span>
         </span>
       </span>
     );
   return <span className="perm-muted">Their Overseerr account couldn&apos;t be read. Reload to try again.</span>;
+}
+
+/** The same in one line, for the phone's list. */
+export function approvalSummary(approvals: Approvals, userId: string): string {
+  if (!approvals.people) return approvals.loadError ? "Not available right now." : "Loading…";
+  const state = approvals.people[userId];
+  if (!state) return "Reload to see their choices.";
+  if (state.status === "always") return "Always approved";
+  if (state.status === "unlinked") return NO_ACCOUNT;
+  if (state.status === "unreadable") return "Their account couldn't be read";
+  if (state.movies && state.series) return "Movies and series automatic";
+  if (state.movies) return "Movies automatic, series need an OK";
+  if (state.series) return "Series automatic, movies need an OK";
+  return "Everything needs an OK";
 }
 
 export function ApprovalChoice({ approvals, userId, person, kind, label }: { approvals: Approvals; userId: string; person: string; kind: ApprovalKind; label: string }) {
@@ -105,10 +122,10 @@ export function ApprovalChoice({ approvals, userId, person, kind, label }: { app
   return (
     <div role="radiogroup" aria-label={`${label} for ${person}`} aria-busy={approvals.saving === userId} className="perm-seg member-seg">
       {[
-        { on: false, text: "Needs an OK", tone: "read" },
-        { on: true, text: "Approved automatically", tone: "write" },
+        { on: false, text: "Needs an OK", className: "perm-opt" },
+        { on: true, text: "Automatic", className: "perm-opt perm-opt--write" },
       ].map((option) => (
-        <label key={option.text} className={`perm-opt perm-opt--${option.tone}`}>
+        <label key={option.text} className={option.className}>
           <input data-changes
             type="radio"
             name={name}

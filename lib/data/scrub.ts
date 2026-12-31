@@ -307,6 +307,6 @@ function scrubService(s: Service, who: Viewer, hidden: Hidden): Service {
     route: figures && s.route ? redactRoute(s.route, hidden) : undefined,
     canRestart: figures ? s.canRestart : undefined,
     // Omitted (admin-only): internalUrl, insecureTls, monitoringKey, lokiQuery,
-    // containerName, portainerEndpointId, hasSecret, forwardAuthConfig, authentik
+    // containerName, portainerEndpointId, hasSecret, keyRefused, forwardAuthConfig, authentik
   };
 }

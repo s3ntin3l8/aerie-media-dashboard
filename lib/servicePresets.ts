@@ -20,6 +20,8 @@ export interface ServicePreset {
    *  so the Admin "configured" indicator stays neutral instead of warning. Note this is
    *  orthogonal to `kind`: NZBGet is `userpass` *and* optional. */
   secret?: { kind: SecretKind; optional?: boolean; label?: string; hint?: string; placeholder?: string };
+  /** Where in the service itself to find its key. */
+  keyAt?: string;
 }
 
 const USERPASS_EMAIL: ServicePreset["secret"] = {
@@ -48,24 +50,24 @@ const PLEX_TOKEN: ServicePreset["secret"] = {
 
 // Known service presets applied to blank fields when the name matches.
 export const SERVICE_PRESETS: Record<string, ServicePreset> = {
-  jellyfin:      { cat: "stream",     icon: "smart_display", logoSlug: "jellyfin" },
+  jellyfin:      { cat: "stream",     icon: "smart_display", logoSlug: "jellyfin", keyAt: "Dashboard, API Keys" },
   emby:          { cat: "stream",     icon: "smart_display", logoSlug: "emby" },
   plex:          { cat: "stream",     icon: "smart_display", logoSlug: "plex", secret: PLEX_TOKEN },
-  tautulli:      { cat: "monitor",    icon: "bar_chart",     logoSlug: "tautulli" },
-  overseerr:     { cat: "request",    icon: "add_circle",    logoSlug: "overseerr" },
-  jellyseerr:    { cat: "request",    icon: "add_circle",    logoSlug: "jellyseerr" },
-  sonarr:        { cat: "automation", icon: "live_tv",       logoSlug: "sonarr" },
-  radarr:        { cat: "automation", icon: "movie",         logoSlug: "radarr" },
-  lidarr:        { cat: "automation", icon: "library_music", logoSlug: "lidarr" },
-  readarr:       { cat: "automation", icon: "menu_book",     logoSlug: "readarr" },
+  tautulli:      { cat: "monitor",    icon: "bar_chart",     logoSlug: "tautulli", keyAt: "Settings, Web Interface" },
+  overseerr:     { cat: "request",    icon: "add_circle",    logoSlug: "overseerr", keyAt: "Settings, General" },
+  jellyseerr:    { cat: "request",    icon: "add_circle",    logoSlug: "jellyseerr", keyAt: "Settings, General" },
+  sonarr:        { cat: "automation", icon: "live_tv",       logoSlug: "sonarr", keyAt: "Settings, General" },
+  radarr:        { cat: "automation", icon: "movie",         logoSlug: "radarr", keyAt: "Settings, General" },
+  lidarr:        { cat: "automation", icon: "library_music", logoSlug: "lidarr", keyAt: "Settings, General" },
+  readarr:       { cat: "automation", icon: "menu_book",     logoSlug: "readarr", keyAt: "Settings, General" },
   listenarr:     { cat: "automation", icon: "headphones",    logoSlug: "listenarr" },
-  prowlarr:      { cat: "automation", icon: "search",        logoSlug: "prowlarr" },
+  prowlarr:      { cat: "automation", icon: "search",        logoSlug: "prowlarr", keyAt: "Settings, General" },
   nzbget:        { cat: "automation", icon: "download",      logoSlug: "nzbget", secret: { ...USERPASS_USER, optional: true } },
   qbittorrent:   { cat: "automation", icon: "downloading",   logoSlug: "qbittorrent", secret: USERPASS_USER },
   nzbhydra:      { cat: "automation", icon: "manage_search", logoSlug: "nzbhydra2" },
   nzbhydra2:     { cat: "automation", icon: "manage_search", logoSlug: "nzbhydra2" },
-  bazarr:        { cat: "automation", icon: "subtitles",     logoSlug: "bazarr" },
-  whisparr:      { cat: "automation", icon: "movie",         logoSlug: "whisparr" },
+  bazarr:        { cat: "automation", icon: "subtitles",     logoSlug: "bazarr", keyAt: "Settings, General" },
+  whisparr:      { cat: "automation", icon: "movie",         logoSlug: "whisparr", keyAt: "Settings, General" },
   agregarr:      { cat: "automation", icon: "collections",   logoSlug: "agregarr" },
   wizarr:        { cat: "automation", icon: "person_add",    logoSlug: "wizarr" },
   audiobookshelf:{ cat: "stream",     icon: "headphones",    logoSlug: "audiobookshelf" },
@@ -78,7 +80,7 @@ export const SERVICE_PRESETS: Record<string, ServicePreset> = {
   loki:          { cat: "monitor",    icon: "receipt_long",  logoSlug: "loki", secret: { kind: "apiKey", optional: true, label: "Auth token", hint: "optional — Bearer token, or user:password for Basic", placeholder: "token or user:password (optional)" } },
   // Portainer: container management. The stored apiKey is a Portainer access token (X-API-Key),
   // used by the admin-only container-restart control (no Docker socket mounted into AERIE).
-  portainer:     { cat: "infra",      icon: "dns",           logoSlug: "portainer", secret: { kind: "apiKey", label: "API token", hint: "Portainer access token — Settings → My account → Access tokens", placeholder: "ptr_…" } },
+  portainer:     { cat: "infra",      icon: "dns",           logoSlug: "portainer", keyAt: "My account, Access tokens", secret: { kind: "apiKey", label: "API token", hint: "Portainer access token — Settings → My account → Access tokens", placeholder: "ptr_…" } },
   traefik:       { cat: "infra",      icon: "router",        logoSlug: "traefik", secret: { ...USERPASS_USER, optional: true } },
   // The traefik-dashboard-aggregator: one upstream that merges every Traefik node's /api into a
   // single /api/snapshot. A distinct logoSlug keeps it OUT of the per-instance "traefik" scrape;

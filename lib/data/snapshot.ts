@@ -76,6 +76,7 @@ import { env } from "@/lib/env";
 import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/assemble";
 import { diskForecasts } from "@/lib/data/diskForecast";
 import { systemDisks } from "@/lib/systemProblems";
+import { isKeyRefused } from "@/lib/integrations/keyRefusals";
 
 export interface Snapshot {
   services: Service[];
@@ -558,6 +559,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     forwardAuthConfig: faConfigs.get(c.id),
     route: routeFor(c),
     authentik: accessFor(c),
+    ...(c.active && apiKeySecrets.has(c.id) && !faConfigs.get(c.id) && isKeyRefused(c.id) && { keyRefused: true }),
     ...healthFor(c.id, c.name, c.monitoringKey),
   }));
 

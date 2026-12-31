@@ -1,185 +1,58 @@
 "use client";
 // ============================================================
-// AERIE — Admin · Members sub-view
+// AERIE — Admin · People: a table on a desktop, a list and a sheet on a phone
 // ============================================================
-import React, { useEffect, useState, useTransition } from "react";
-import type { OverseerrQuota } from "@/lib/types";
-import { useData, useRefresh } from "@/components/portal/DataProvider";
+import React, { useCallback, useState } from "react";
+import Link from "next/link";
+import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { setUserOverseerrQuota } from "@/app/(portal)/admin/actions";
-import { Icon, Eyebrow, Pill, Chip, Avatar, Divider, ProgressBar } from "@/components/primitives";
-import { APPROVAL_KINDS, ApprovalChoice, ApprovalSaveError, approvalNote, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
+import { Icon, Avatar } from "@/components/primitives";
+import { ModalShell } from "@/components/modals/ModalShell";
+import { APPROVAL_KINDS, ApprovalChoice, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
+import { LimitFields, LimitSaveError, limitLines, useLimits, type Limits } from "@/components/views/admin/MemberLimits";
 import type { User } from "@/lib/types";
+import "@/styles/request-dialog.css";
 import "@/styles/members.css";
 
-function QuotaEditor({ userId, linked, movieQuota, tvQuota, isMobile }: { userId: string; linked: boolean; movieQuota: OverseerrQuota | null; tvQuota: OverseerrQuota | null; isMobile: boolean }) {
-  const refresh = useRefresh();
-  const [pending, start] = useTransition();
+interface ListProps {
+  users: User[];
+  approvals: Approvals;
+  limits: Limits;
+  /** The person whose dialog is open. */
+  openId: string | null;
+  open: (id: string) => void;
+  groupsOf: (u: User) => string;
+}
 
-  const [movieUnlim, setMovieUnlim] = useState(movieQuota?.limit == null);
-  const [movieLimit, setMovieLimit] = useState(String(movieQuota?.limit ?? 10));
-  const [movieDays, setMovieDays] = useState(String(movieQuota?.days ?? 7));
-  const [tvUnlim, setTvUnlim] = useState(tvQuota?.limit == null);
-  const [tvLimit, setTvLimit] = useState(String(tvQuota?.limit ?? 10));
-  const [tvDays, setTvDays] = useState(String(tvQuota?.days ?? 7));
+const face = (u: User, size: number) => <Avatar name={u.name} src={u.avatar} size={size} color={u.role === "admin" ? "var(--primary)" : "var(--originator-court)"} />;
 
-  useEffect(() => {
-    setMovieUnlim(movieQuota?.limit == null);
-    setMovieLimit(String(movieQuota?.limit ?? 10));
-    setMovieDays(String(movieQuota?.days ?? 7));
-    setTvUnlim(tvQuota?.limit == null);
-    setTvLimit(String(tvQuota?.limit ?? 10));
-    setTvDays(String(tvQuota?.days ?? 7));
-  }, [movieQuota?.limit, movieQuota?.days, tvQuota?.limit, tvQuota?.days]);
+/** Overseerr holds no limit against an owner or administrator, so there is none to change. */
+function exempt(approvals: Approvals, userId: string) {
+  const state = approvals.people?.[userId];
+  return state?.status === "always" && state.reason !== "manager";
+}
 
-  const save = (overrides: { mu?: boolean; tu?: boolean } = {}) => {
-    const mu = overrides.mu !== undefined ? overrides.mu : movieUnlim;
-    const tu = overrides.tu !== undefined ? overrides.tu : tvUnlim;
-    start(async () => {
-      await setUserOverseerrQuota(userId, {
-        movieQuotaLimit: mu ? null : Math.max(1, Math.floor(Number(movieLimit) || 1)),
-        movieQuotaDays: Math.max(1, Math.floor(Number(movieDays) || 7)),
-        tvQuotaLimit: tu ? null : Math.max(1, Math.floor(Number(tvLimit) || 1)),
-        tvQuotaDays: Math.max(1, Math.floor(Number(tvDays) || 7)),
-      });
-      refresh();
-    });
-  };
-
-  const inpStyle: React.CSSProperties = {
-    width: isMobile ? 48 : 36,
-    padding: isMobile ? "6px 4px" : "2px 4px",
-    height: isMobile ? 38 : "auto",
-    borderRadius: 6,
-    border: "1px solid var(--outline-variant)",
-    background: "var(--surface-container)",
-    color: "var(--on-surface)",
-    fontFamily: "var(--font-mono)",
-    fontSize: isMobile ? 13 : 11,
-    textAlign: "center",
-  };
-  const disabled = !linked || pending;
-
-  const row = (
-    label: string, icon: string,
-    quota: OverseerrQuota | null,
-    unlim: boolean, onUnlim: (v: boolean) => void,
-    limit: string, onLimit: (v: string) => void,
-    days: string, onDays: (v: string) => void,
-    onToggleSave: (v: boolean) => void,
-  ) => {
-    const used = quota?.used ?? 0;
-    const lim = quota?.limit ?? null;
-    const pct = lim ? Math.min(100, (used / lim) * 100) : 0;
-    const atLimit = quota?.restricted ?? false;
-
-    if (isMobile) {
-      return (
-        <div style={{ marginTop: 10, opacity: linked ? 1 : 0.45 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 7, marginBottom: 6 }}>
-            <Icon name={icon} size={13} color="var(--on-surface-variant)" />
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)", width: 42, flexShrink: 0 }}>{label}</span>
-            {linked && !unlim && (
-              <div style={{ flex: 1, minWidth: 48 }}>
-                <ProgressBar pct={pct} color={atLimit ? "var(--amber)" : "var(--originator-court)"} h={5} />
-              </div>
-            )}
-            <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: atLimit ? "var(--amber)" : "var(--on-surface-variant)" }}>
-              {used}/{lim ?? "∞"}
-            </span>
-          </div>
-          {linked && (
-            <div style={{ display: "flex", alignItems: "center", gap: 8, paddingLeft: 20 }}>
-              <label style={{ display: "inline-flex", alignItems: "center", gap: 4, cursor: "pointer", userSelect: "none", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>
-                <input data-changes type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 16, height: 16, accentColor: "var(--primary)" }} />
-                Unlimited
-              </label>
-              {!unlim && (
-                <>
-                  <input data-changes type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
-                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>/</span>
-                  <input data-changes type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={inpStyle} />
-                  <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>days</span>
-                </>
-              )}
-            </div>
-          )}
-        </div>
-      );
-    }
-
-    return (
-      <div style={{ display: "flex", alignItems: "center", gap: 6, marginTop: 7, opacity: linked ? 1 : 0.45 }}>
-        <Icon name={icon} size={12} color="var(--on-surface-variant)" />
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)", width: 32, flexShrink: 0 }}>{label}</span>
-        {linked && !unlim && <div style={{ width: 48, flexShrink: 0 }}><ProgressBar pct={pct} color={atLimit ? "var(--amber)" : "var(--originator-court)"} h={4} /></div>}
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: atLimit ? "var(--amber)" : "var(--on-surface-variant)", flexShrink: 0 }}>{used}/{lim ?? "∞"}</span>
-        <span style={{ flex: 1 }} />
-        {linked && (
-          <>
-            <label style={{ display: "inline-flex", alignItems: "center", gap: 3, cursor: "pointer", userSelect: "none", fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>
-              <input data-changes type="checkbox" checked={unlim} disabled={pending} onChange={(e) => { onUnlim(e.target.checked); onToggleSave(e.target.checked); }} style={{ width: 12, height: 12, accentColor: "var(--primary)" }} />
-              ∞
-            </label>
-            {!unlim && (
-              <>
-                <input data-changes type="number" min={1} value={limit} disabled={disabled} onChange={(e) => onLimit(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota limit`} style={inpStyle} />
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>/</span>
-                <input data-changes type="number" min={1} value={days} disabled={disabled} onChange={(e) => onDays(e.target.value)} onBlur={() => save()} onKeyDown={(e) => e.key === "Enter" && e.currentTarget.blur()} aria-label={`${label} quota days`} style={{ ...inpStyle, width: 30 }} />
-                <span style={{ fontFamily: "var(--font-mono)", fontSize: 10, color: "var(--on-surface-variant)" }}>d</span>
-              </>
-            )}
-          </>
-        )}
-      </div>
-    );
-  };
-
+function LimitCell({ u, approvals, limits, open }: { u: User } & Pick<ListProps, "approvals" | "limits" | "open">) {
+  // Whatever is stored for them, Overseerr doesn't apply it.
+  if (exempt(approvals, u.id)) return <span>No limit</span>;
+  const current = limits.of(u);
+  if (approvals.people?.[u.id]?.status === "unlinked" || (!current && !u.linked)) return <span className="perm-muted">–</span>;
+  if (!current) return <span className="perm-muted">Not available</span>;
+  const [first, second] = limitLines(current);
   return (
-    <div style={{ marginTop: 11 }}>
-      <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-        <Eyebrow>Requests</Eyebrow>
-        {!linked && <span style={{ fontFamily: "var(--font-mono)", fontSize: 9.5, color: "var(--amber)" }}>no Overseerr account</span>}
-      </div>
-      {row("Movies", "movie", movieQuota, movieUnlim, setMovieUnlim, movieLimit, setMovieLimit, movieDays, setMovieDays, (v) => save({ mu: v }))}
-      {row("TV", "live_tv", tvQuota, tvUnlim, setTvUnlim, tvLimit, setTvLimit, tvDays, setTvDays, (v) => save({ tu: v }))}
+    <div className="member-limit">
+      <span>
+        {first}
+        {second && <span className="perm-muted">{second}</span>}
+      </span>
+      <button type="button" className="btn btn-sm btn-secondary member-change" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
+        Change
+      </button>
     </div>
   );
 }
 
-function Person({ u, you }: { u: User; you: boolean }) {
-  return (
-    <>
-      <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
-        <Avatar name={u.name} src={u.avatar} size={38} color={u.role === "admin" ? "var(--primary)" : "var(--originator-court)"} you={you} />
-        <div style={{ flex: 1, minWidth: 0 }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 7 }}>
-            <span style={{ fontFamily: "var(--font-headline)", fontWeight: 800, fontSize: 14, color: "var(--on-surface)" }}>{u.name}</span>
-            {u.role === "admin" && <Pill tone="primary">Admin</Pill>}
-          </div>
-          <div style={{ fontFamily: "var(--font-mono)", fontSize: 10.5, color: "var(--on-surface-variant)", overflowWrap: "anywhere" }}>{u.email}</div>
-        </div>
-      </div>
-      <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap", marginTop: 10 }}>
-        {u.groups.map((g) => (
-          <Chip key={g} icon="group">
-            {g}
-          </Chip>
-        ))}
-        <span style={{ display: "inline-flex", alignItems: "center", gap: 5, fontFamily: "var(--font-mono)", fontSize: 11, color: u.linked ? "var(--originator-own)" : "var(--amber)" }}>
-          <Icon name={u.linked ? "link" : "link_off"} size={13} />
-          {u.linked ? "linked" : "unlinked"}
-        </span>
-      </div>
-    </>
-  );
-}
-
-const Limits = ({ u, isMobile }: { u: User; isMobile: boolean }) => (
-  <QuotaEditor userId={u.id} linked={u.linked} movieQuota={u.movieQuota} tvQuota={u.tvQuota} isMobile={isMobile} />
-);
-
-function MemberTable({ users, youId, approvals }: { users: User[]; youId: string; approvals: Approvals }) {
+function MemberTable({ users, approvals, limits, openId, open, groupsOf }: ListProps) {
   return (
     <div className="aerie-x-scroll">
       <table className="perm-table member-table">
@@ -189,32 +62,44 @@ function MemberTable({ users, youId, approvals }: { users: User[]; youId: string
             {APPROVAL_KINDS.map(({ kind, label }) => (
               <th scope="col" key={kind}>{label}</th>
             ))}
-            <th scope="col">Limits</th>
+            <th scope="col" className="member-limit-col">Limit</th>
           </tr>
         </thead>
         <tbody>
           {users.map((u) => {
             const note = approvalNote(approvals, u.id);
+            const state = approvals.people?.[u.id]?.status;
             return (
               <tr key={u.id}>
-                <td className="member-who">
-                  <Person u={u} you={u.id === youId} />
-                </td>
-                {note ? (
-                  <td colSpan={APPROVAL_KINDS.length}>
-                    {note}
-                    <ApprovalSaveError approvals={approvals} userId={u.id} />
-                  </td>
-                ) : (
+                <th scope="row">
+                  <div className="member-who">
+                    {face(u, 44)}
+                    <span>
+                      <strong>{u.name}</strong>
+                      <span className="perm-muted">{groupsOf(u)}</span>
+                    </span>
+                  </div>
+                </th>
+                {!note ? (
                   APPROVAL_KINDS.map(({ kind, label }) => (
                     <td key={kind}>
                       <ApprovalChoice approvals={approvals} userId={u.id} person={u.name} kind={kind} label={label} />
                       {kind === "movies" && <ApprovalSaveError approvals={approvals} userId={u.id} />}
                     </td>
                   ))
+                ) : state === "always" ? (
+                  APPROVAL_KINDS.map(({ kind }) => <td key={kind}>{note}</td>)
+                ) : state === "unlinked" ? (
+                  <>
+                    <td>{note}</td>
+                    <td><span className="perm-muted">–</span></td>
+                  </>
+                ) : (
+                  <td colSpan={APPROVAL_KINDS.length}>{note}</td>
                 )}
-                <td className="member-limits">
-                  <Limits u={u} isMobile={false} />
+                <td className="member-limit-col">
+                  <LimitCell u={u} approvals={approvals} limits={limits} open={open} />
+                  {openId !== u.id && <LimitSaveError limits={limits} userId={u.id} />}
                 </td>
               </tr>
             );
@@ -225,53 +110,93 @@ function MemberTable({ users, youId, approvals }: { users: User[]; youId: string
   );
 }
 
-function MemberCards({ users, youId, approvals }: { users: User[]; youId: string; approvals: Approvals }) {
+function MemberList({ users, approvals, limits, openId, open }: ListProps) {
   return (
-    <div className="member-cards">
+    <ul className="member-list">
       {users.map((u) => (
-        <div key={u.id} className="member-card">
-          <Person u={u} you={u.id === youId} />
-          <Divider style={{ margin: "13px 0 11px" }} />
-          {approvalNote(approvals, u.id) ??
-            APPROVAL_KINDS.map(({ kind, label }) => (
-              <div key={kind} className="member-row">
-                <span className="member-row-label">{label}</span>
-                <ApprovalChoice approvals={approvals} userId={u.id} person={u.name} kind={kind} label={label} />
-              </div>
-            ))}
-          <ApprovalSaveError approvals={approvals} userId={u.id} />
-          <Limits u={u} isMobile />
-        </div>
+        <li key={u.id}>
+          <button type="button" aria-haspopup="dialog" onClick={() => open(u.id)}>
+            <span aria-hidden="true">{face(u, 40)}</span>
+            <span className="member-list-text">
+              <strong>{u.name}</strong>
+              <span className="perm-muted">{approvalSummary(approvals, u.id)}</span>
+            </span>
+            <span aria-hidden="true">
+              <Icon name="chevron_right" size={20} />
+            </span>
+          </button>
+          {openId !== u.id && (
+            <>
+              <ApprovalSaveError approvals={approvals} userId={u.id} />
+              <LimitSaveError limits={limits} userId={u.id} />
+            </>
+          )}
+        </li>
       ))}
-    </div>
+    </ul>
+  );
+}
+
+/** A person's settings: on a phone all of them, on a desktop the limit (the choices are in the table). */
+function PersonDialog({ u, choices, approvals, limits, groups, onClose }: { u: User; choices: boolean; approvals: Approvals; limits: Limits; groups: string; onClose: () => void }) {
+  const note = approvalNote(approvals, u.id);
+  const unlinked = approvals.people?.[u.id]?.status === "unlinked" || (!limits.of(u) && !u.linked);
+  return (
+    <ModalShell open sheet onClose={onClose} width={460} title={u.name} sub={groups} lead={face(u, 40)}>
+      <div className="member-dialog">
+        {choices &&
+          (note ?? (
+            <>
+              {APPROVAL_KINDS.map(({ kind, label }) => (
+                <div key={kind} className="member-choice">
+                  <strong>{label}</strong>
+                  <ApprovalChoice approvals={approvals} userId={u.id} person={u.name} kind={kind} label={label} />
+                </div>
+              ))}
+              <ApprovalSaveError approvals={approvals} userId={u.id} />
+            </>
+          ))}
+        {!unlinked && (exempt(approvals, u.id) ? <p className="perm-muted">No limit applies to them.</p> : <LimitFields u={u} limits={limits} />)}
+      </div>
+    </ModalShell>
   );
 }
 
 export function AdminMembers({ isMobile }: { isMobile: boolean }) {
-  const { users } = useData();
+  const { users, groups } = useData();
   const { user } = usePortal();
   const approvals = useApprovals();
-  // Admins are usually always approved, so the people with something to choose come first.
-  const ordered = [...users].sort((a, b) => Number(a.role === "admin") - Number(b.role === "admin"));
-  const List = isMobile ? MemberCards : MemberTable;
+  const limits = useLimits();
+  const [openId, setOpenId] = useState<string | null>(null);
+  const close = useCallback(() => setOpenId(null), []);
+
+  // The people with something to choose come first, then those without an account, then admins.
+  const rank = (u: User) => (u.role === "admin" ? 2 : u.linked ? 0 : 1);
+  const ordered = [...users].sort((a, b) => rank(a) - rank(b));
+  const groupsOf = (u: User) =>
+    [...u.groups.map((name) => groups.find((g) => g.name === name)?.label ?? name), ...(u.id === user.id ? ["you"] : [])].join(", ");
+  const opened = users.find((u) => u.id === openId);
+  const List = isMobile ? MemberList : MemberTable;
+
   return (
     <div className="member-page">
-      <p className="perm-muted">
-        Requests approved automatically start downloading straight away. The others wait for an OK in Requests.
-      </p>
       {approvals.loadError && (
         <p role="alert" className="member-note">
           <span>{approvals.loadError}</span>
-          <button type="button" className="btn btn-sm" style={{ minHeight: isMobile ? 44 : undefined }} onClick={approvals.reload}>
+          <button type="button" className="btn btn-sm btn-secondary" style={{ minHeight: isMobile ? 44 : undefined }} onClick={approvals.reload}>
             Try again
           </button>
         </p>
       )}
-      <List users={ordered} youId={user.id} approvals={approvals} />
+      <List users={ordered} approvals={approvals} limits={limits} openId={openId} open={setOpenId} groupsOf={groupsOf} />
       <p className="member-note">
         <Icon name="info" size={15} />
-        <span>Whether a request needs an OK is stored in Overseerr, so it applies there too.</span>
+        <span>
+          Saved in Overseerr, so it applies there too. People appear here after they first sign in. What they can open depends on their{" "}
+          <Link href="/admin/permissions">group</Link>.
+        </span>
       </p>
+      {opened && <PersonDialog key={opened.id} u={opened} choices={isMobile} approvals={approvals} limits={limits} groups={groupsOf(opened)} onClose={close} />}
     </div>
   );
 }

@@ -6,7 +6,7 @@ instead of shelling into the host for `docker logs`.
 
 | Surfaces | Secret |
 |---|---|
-| per-service recent log tail (Admin → Services → **Logs** button) | Bearer token *or* `user:password` (both **optional**) |
+| per-service recent log tail (a service’s page in Admin → **View logs**) | Bearer token *or* `user:password` (both **optional**) |
 
 Unlike most integrations, Loki does **not** drive a panel and does **not** ride the 12s snapshot
 poll. Each service's tail is fetched **on-demand** (with an optional auto-refresh while the viewer
@@ -26,14 +26,14 @@ API route (`/api/loki/logs`) are **admin-gated**.
      NZBGet/Beszel).
    Leave it blank for an open Loki.
 
-Once an **active** Loki service exists, a **Logs** button appears on every row in **Admin →
-Services** (and the **Loki query** field appears in the service add/edit modal).
+Once an **active** Loki service exists, a **View logs** button appears on every service’s page in
+**Admin → Services** (and the **Loki query** field appears there under **More**).
 
 ## Mapping a service to its log stream
 
 Each service resolves a **LogQL selector**:
 
-- The service's explicit **`lokiQuery`** field (Admin → Services → edit → *Loki query*), e.g.
+- The service's explicit **`lokiQuery`** field (on the service’s page in Admin → **More** → *Loki query*), e.g.
   `{container="sonarr"}` or `{app="sonarr",namespace="media"}`.
 - When blank, an **inferred default** of `{container="<service-id>"}`.
 

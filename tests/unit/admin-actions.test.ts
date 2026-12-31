@@ -25,8 +25,9 @@ import { getSessionUser } from "@/lib/session";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { revalidatePath } from "next/cache";
 import * as C from "@/lib/integrations/clients";
+import { isKeyRefused, keyGeneration, noteKeyAnswer } from "@/lib/integrations/keyRefusals";
 import {
-  upsertService, setServiceKeepAlive, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth, setServiceActive,
+  upsertService, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth,
   serviceExists, deleteService, detectServiceVersion, setMetricsSource, setQueueSource,
   setBeszelSystem, setPrometheusInstance, setUserOverseerrQuota,
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
@@ -42,35 +43,6 @@ beforeAll(async () => {
 
 beforeEach(() => vi.clearAllMocks());
 
-describe("setServiceKeepAlive", () => {
-  it("persists the keep-alive flag and revalidates the admin path (admin)", async () => {
-    asAdmin();
-    await upsertService({
-      id: "sonarr",
-      name: "Sonarr",
-      cat: "automation",
-      icon: "dns",
-      host: "sonarr.test",
-      embeddable: true,
-      keepAlive: false,
-    });
-
-    await setServiceKeepAlive("sonarr", true);
-
-    const [row] = await db
-      .select()
-      .from(schema.services)
-      .where(eq(schema.services.id, "sonarr"));
-    expect(row.keepAlive).toBe(true);
-    expect(revalidatePath).toHaveBeenCalledWith("/admin");
-  });
-
-  it("rejects a non-admin caller", async () => {
-    asUser();
-    await expect(setServiceKeepAlive("sonarr", true)).rejects.toThrow("forbidden");
-  });
-});
-
 describe("service CRUD + secrets", () => {
   beforeEach(async () => { asAdmin(); await upsertService({ id: "radarr", name: "Radarr", cat: "automation", icon: "dns", host: "radarr.test", embeddable: false, keepAlive: false }); });
 
@@ -82,12 +54,6 @@ describe("service CRUD + secrets", () => {
   it("serviceExists rejects a non-admin caller", async () => {
     asUser();
     await expect(serviceExists("radarr")).rejects.toThrow("forbidden");
-  });
-
-  it("setServiceActive flips the active flag", async () => {
-    await setServiceActive("radarr", false);
-    const [row] = await db.select().from(schema.services).where(eq(schema.services.id, "radarr"));
-    expect(row.active).toBe(false);
   });
 
   it("setServiceSecret stores then clears the encrypted key", async () => {
@@ -408,5 +374,27 @@ describe("restartServiceContainer", () => {
     await deleteService("portainer");
     await upsertService({ id: "jellyfin", name: "Jellyfin", cat: "stream", icon: "dns", logoSlug: "jellyfin", host: "jf.test", containerName: "jellyfin" });
     await expect(restartServiceContainer("jellyfin")).rejects.toThrow(/Portainer is not configured/);
+  });
+});
+
+describe("a refused key is forgotten when its service is saved or removed", () => {
+  const refuse = () => {
+    noteKeyAnswer("radarr", { generation: keyGeneration("radarr"), address: "GET /a", accepted: false, startedAt: 0 });
+    expect(isKeyRefused("radarr")).toBe(true);
+  };
+  const service = { id: "radarr", name: "Radarr", cat: "automation", icon: "dns", host: "radarr.test" };
+
+  it.each([
+    ["saving it", () => upsertService(service)],
+    ["a new key", () => setServiceSecret("radarr", "new")],
+    ["new forward-auth", () => setServiceForwardAuth("radarr", { method: "basic", username: "u", password: "p" })],
+    ["clearing forward-auth", () => clearServiceForwardAuth("radarr")],
+    ["removing it", () => deleteService("radarr")],
+  ])("by %s", async (_name, act) => {
+    asAdmin();
+    await upsertService(service);
+    refuse();
+    await act();
+    expect(isKeyRefused("radarr")).toBe(false);
   });
 });

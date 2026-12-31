@@ -29,7 +29,9 @@ interface EnrichedDetails {
   arrId?: number;
   backdropPath?: string;
 }
-const enrichCache = new Map<string, EnrichedDetails>();
+// One per process, not per module (see ./cache.ts): a server action reads here what a route has filled.
+const sharedTitles = globalThis as typeof globalThis & { __aerieEnrichCache?: Map<string, EnrichedDetails> };
+const enrichCache = (sharedTitles.__aerieEnrichCache ??= new Map<string, EnrichedDetails>());
 const ENRICH_TTL = 60 * 60 * 1000;
 // On failed fetch, retry after 30s to avoid hammering a slow upstream.
 const ENRICH_RETRY = 30 * 1000;
@@ -57,6 +59,11 @@ function enrichPeek(type: "movie" | "tv", tmdbId: number): EnrichedDetails | und
     if (Date.now() - cached.cachedAt < ttl) return cached;
   }
   return undefined;
+}
+
+/** A title already read for a list, however long ago (titles don't change). Reads nothing. */
+export function peekEnrichedTitle(type: "movie" | "tv", tmdbId: number): string | undefined {
+  return enrichCache.get(`${type}:${tmdbId}`)?.title || undefined;
 }
 
 async function enrichMedia(afetchJson: ServiceClient["json"], baseUrl: string, apiKey: string, type: "movie" | "tv", tmdbId: number): Promise<EnrichedDetails> {
@@ -615,6 +622,7 @@ export async function overseerrVersion(): Promise<string | null> {
   return cached("overseerr:version", 30 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
     const d = await afetchJson<{ version?: string }>(`${baseUrl}/api/v1/status`, {
+      keyless: true,
       service: "overseerr",
       headers: { "X-Api-Key": apiKey },
     });

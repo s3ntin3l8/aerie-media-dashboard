@@ -65,6 +65,8 @@ export interface Service {
    *  itself never leaves the server; only this boolean is surfaced (drives the Admin "configured"
    *  indicator). */
   hasSecret?: boolean;
+  /** It answered the stored key with 401 (lib/integrations/keyRefusals.ts). Admins only. */
+  keyRefused?: boolean;
   /** Non-secret forward-auth config (method + account), surfaced so the Admin edit form can
    *  reflect what's stored instead of defaulting to "keep current". The password is NEVER
    *  included — it stays encrypted server-side. Absent when no forward-auth config is stored. */

@@ -19,7 +19,7 @@ import { getSessionUser } from "@/lib/session";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { portainerRestartContainer, plexCleanBundles } from "@/lib/integrations/clients";
-import { runOperation, recentOperations, safeErrorText } from "@/lib/admin/operations";
+import { runOperation, operationPage, safeErrorText } from "@/lib/admin/operations";
 import { restartServiceContainer } from "@/app/(portal)/admin/actions";
 import {
   scanSectionAction, analyzeSectionAction, emptyTrashAction, cleanBundlesAction, optimizeDbAction, runButlerTaskAction,
@@ -177,12 +177,45 @@ describe("recorded admin actions", () => {
 });
 
 describe("getOperations", () => {
-  it("returns the newest 50, newest first", async () => {
-    for (let i = 0; i < 55; i++) await runOperation({ ...op, target: String(i) }, async () => undefined);
-    const list = await getOperations();
-    expect(list).toHaveLength(50);
-    expect(list[0].target).toBe("54");
-    expect(await recentOperations(1)).toHaveLength(1);
+  const entry = (n: number, over: Partial<typeof schema.actionLog.$inferInsert> = {}) => ({
+    at: new Date(1_760_000_000_000 + n * 1000), userId: "u1", userName: "Ada", action: "Scan library", serviceId: "plex", target: String(n), ok: true, ...over,
+  });
+
+  it("pages all kept entries, newest first, from the oldest one shown", async () => {
+    await db.insert(schema.actionLog).values(Array.from({ length: 120 }, (_, n) => entry(n)));
+    const first = await getOperations();
+    expect(first.entries).toHaveLength(50);
+    expect(first.entries[0].target).toBe("119");
+    expect(first.more).toBe(true);
+    const second = await getOperations({ before: first.entries.at(-1)!.id });
+    expect(second.entries[0].target).toBe("69");
+    const last = await getOperations({ before: second.entries.at(-1)!.id });
+    expect(last.entries.map((e) => e.target)).toEqual(Array.from({ length: 20 }, (_, i) => String(19 - i)));
+    expect(last.more).toBe(false);
+  });
+
+  it("filters beyond the first page, and offers everyone and every service", async () => {
+    await db.insert(schema.actionLog).values([
+      entry(0, { userId: "u2", userName: "Bo (old name)", serviceId: "radarr", ok: false, error: "no" }),
+      entry(1, { userId: "u2", userName: "Bo", serviceId: "sonarr" }),
+      ...Array.from({ length: 60 }, (_, n) => entry(n + 2)),
+    ]);
+    const targets = async (query: Parameters<typeof getOperations>[0]) => (await getOperations(query)).entries.map((e) => e.target);
+    expect(await targets({ failed: true })).toEqual(["0"]);
+    expect(await targets({ userId: "u2" })).toEqual(["1", "0"]);
+    expect(await targets({ serviceId: "sonarr" })).toEqual(["1"]);
+    expect(await targets({ userId: "u2", serviceId: "radarr", failed: true })).toEqual(["0"]);
+    expect(await targets({ userId: "u1", failed: true })).toEqual([]);
+    const filtered = await getOperations({ userId: "u1" });
+    expect(filtered.people).toEqual([{ id: "u1", name: "Ada" }, { id: "u2", name: "Bo" }]);
+    expect(filtered.services.sort()).toEqual(["plex", "radarr", "sonarr"]);
+  });
+
+  it("drops what isn't a filter", async () => {
+    await db.insert(schema.actionLog).values([entry(0), entry(1, { ok: false })]);
+    const page = await getOperations({ failed: "yes", userId: 7, serviceId: "", before: -1 } as never);
+    expect(page.entries).toHaveLength(2);
+    expect((await operationPage()).entries).toHaveLength(2);
   });
 
   it("is admin-only", async () => {

@@ -11,12 +11,10 @@ service. AERIE stays generic OIDC for every other deployment.
 
 ## Where it shows up
 
-- **Admin → Services** — each service whose Authentik launch URL matches its host gains an access chip:
-  `everyone` (no access binding → all users), the bound **group name(s)**, or `restricted` (user/policy
-  bindings only). The tooltip lists the provider type/name, groups, user count, and whether a policy gates
-  access. Table and mobile card both show it.
-- **`GET /api/authentik/apps`** — an admin-only JSON endpoint returning the correlated apps (debugging).
-  The Admin data is the source of truth.
+- **System** page — a service's details say under **Sign-in** who Authentik lets in: all users, the bound
+  group name(s), or `restricted` (user/policy bindings only). For admins only.
+- **`GET /api/authentik/apps`** — an admin-only JSON endpoint returning the correlated apps (debugging),
+  with provider, user count and whether a policy gates access.
 - **Connection test.** The Admin "Test" action validates the token by calling
   `/api/v3/admin/version/` (Bearer). Because that endpoint is admin-namespaced, a green result also
   confirms the token belongs to a **superuser** (which AERIE needs for `superuser_full_list`); a
@@ -68,11 +66,11 @@ Within ~12 s (the snapshot poll) the access chips appear on services whose host 
 
 ## Troubleshooting
 
-- **No chips appear.** Confirm the Authentik service is active with a stored token, and the app launch-URL
+- **No groups appear.** Confirm the Authentik service is active with a stored token, and the app launch-URL
   hosts match the AERIE service **Host** (or a parent-domain forward-auth outpost covers them). Use the
   Admin **Test** action — a green version means the token is valid and a superuser. Check
   `GET /api/authentik/apps` (as an admin) returns entries.
-- **A service under a forward-auth outpost still shows no chip.** Only **Proxy Provider** apps are used
+- **A service under a forward-auth outpost still shows no groups.** Only **Proxy Provider** apps are used
   for parent-domain matching, and the outpost app must have an **absolute launch URL** on the parent
   domain. OAuth2 apps deliberately don't suffix-match their subdomains.
 - **An app shows `everyone` unexpectedly.** That app has no enabled group/user/policy binding in Authentik
@@ -86,4 +84,4 @@ Within ~12 s (the snapshot poll) the access chips appear on services whose host 
   visibility" feature is a possible future follow-up).
 - Correlation is **by launch-URL host only**.
 - Group access reflects **bindings on the application**; nested-group/inherited access and complex policy
-  expressions are summarized as group chips + a "policy-gated" flag, not fully evaluated.
+  expressions are summarized as group names + a "policy-gated" flag, not fully evaluated.

@@ -1,0 +1,51 @@
+/* AERIE — Admin · Activity */
+.activity { display: flex; flex-direction: column; gap: 24px; min-width: 0; color: var(--on-surface); font-size: 14px; }
+.activity p { margin: 0; }
+.activity h2 { margin: 0 0 8px; font-family: var(--font-headline); font-weight: 800; font-size: 22px; }
+
+.activity-filters { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
+.activity-chips { display: flex; gap: 4px; margin-left: -6px; }
+.activity-chips button {
+  min-height: 44px; padding: 0 16px; border: none; border-radius: 9999px; background: none; cursor: pointer;
+  color: var(--on-surface-variant); font: inherit; font-size: 14px; font-weight: 700;
+}
+.activity-chips button[aria-pressed="true"] { background: var(--surface-container-high); color: var(--on-surface); }
+.activity-selects { display: flex; flex-wrap: wrap; gap: 12px; }
+.activity-selects .input { width: 200px; min-height: 44px; }
+.activity-filter { min-height: 44px; border-radius: var(--radius-md); }
+.activity-sheet { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
+.activity-sheet .input { min-height: 44px; font-size: 16px; }
+.activity-done { flex: 1; justify-content: center; min-height: 44px; }
+
+.activity-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+.activity-table th, .activity-table td {
+  padding: 12px 12px 12px 0; border-bottom: 1px solid var(--outline-variant); text-align: left; vertical-align: middle; overflow-wrap: anywhere;
+}
+.activity-table th { padding-block: 6px 10px; font-size: 13px; color: var(--on-surface-variant); }
+.activity-table .activity-time { width: 112px; }
+.activity-table .activity-service { width: 17%; }
+.activity-table .activity-result { width: 28%; }
+.activity-table td.activity-time { font-family: var(--font-mono); font-size: 13px; color: var(--on-surface-variant); }
+
+.activity-what { display: flex; align-items: center; gap: 12px; }
+.activity-what > div:last-child { min-width: 0; line-height: 1.5; overflow-wrap: anywhere; }
+.activity-outcome { display: flex; align-items: flex-start; gap: 8px; }
+.activity-reason { color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.activity-outcome .activity-reason { display: block; font-size: 13px; }
+
+/* Phone: one entry under the other. */
+.activity-list { margin: 0; padding: 0; list-style: none; }
+.activity-list li { padding: 14px 0; }
+.activity-list li + li { border-top: 1px solid var(--outline-variant); }
+.activity-list .activity-what { align-items: flex-start; }
+.activity-list .activity-meta { font-size: 13px; color: var(--on-surface-variant); }
+.activity .activity-failed { display: flex; align-items: flex-start; gap: 8px; margin-top: 6px; }
+
+.activity-note { padding: 32px 0; text-align: center; color: var(--on-surface-variant); }
+.activity-older { display: flex; flex-direction: column; align-items: center; gap: 8px; }
+.activity-older .btn { min-height: 44px; }
+
+@media (max-width: 768px) {
+  .activity { gap: 16px; }
+  .activity-head .aerie-admin-head p { display: none; }
+}
