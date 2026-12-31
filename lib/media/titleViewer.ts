@@ -1,7 +1,9 @@
 // ============================================================
 // AERIE — a title as one person may get it (server-only)
 // Without `library` write: no path, release name, record id,
-// history or other people's requests, and no service is named.
+// quality profile, history, a file's own size or score, or other
+// people's requests, and no service is named. The sizes of the
+// title and its seasons are for everyone who may read the library.
 // A hidden service is never named to anyone who can't see it.
 // ============================================================
 import "server-only";
@@ -55,14 +57,12 @@ export async function titleForViewer(full: FullTitle, user: AppUser): Promise<Ti
 
   let shownLibrary: TitleLibrary | null = null;
   if (library) {
-    const { id, path, file, ...rest } = library;
+    const { id, path, qualityProfile, file, ...rest } = library;
     const { release, sizeBytes, score, ...plainFile }: TitleFile = file ?? { audioLanguages: [], subtitles: [] };
     shownLibrary = {
       ...rest,
-      // Sizes on disk are part of what only `library` write reads.
-      ...(manages ? {} : { sizeBytes: 0, ...(rest.seasons ? { seasons: rest.seasons.map((s) => ({ ...s, sizeBytes: 0 })) } : {}) }),
       file: file ? { ...plainFile, ...(manages ? { ...(release ? { release } : {}), sizeBytes, score } : {}) } : null,
-      ...(manages ? { id, ...(hidden.mentions(path) ? {} : { path }) } : {}),
+      ...(manages ? { id, qualityProfile, ...(hidden.mentions(path) ? {} : { path }) } : {}),
       ...(shownDownload ? { download: shownDownload } : {}),
     };
   }

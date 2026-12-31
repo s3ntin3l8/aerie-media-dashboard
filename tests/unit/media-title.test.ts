@@ -494,11 +494,23 @@ describe("GET /api/media/[kind]/[id]", () => {
   });
 });
 
-describe("sizes on disk", () => {
-  it("are read with `library` write only", async () => {
-    const friend = (await seriesFor(member("read"))).library!;
-    expect(friend.sizeBytes).toBe(0);
-    expect(friend.seasons!.map((season) => season.sizeBytes)).toEqual([0, 0, 0]);
-    expect((await movieFor(member("read"))).library!.sizeBytes).toBe(0);
+describe("the file and the details, by `library` level", () => {
+  it("with library read: title and season sizes, no profile, release, history or file size", async () => {
+    const series = (await seriesFor(member("read"))).library!;
+    expect(series.sizeBytes).toBe(40);
+    expect(series.seasons!.map((season) => season.sizeBytes)).toContain(20);
+
+    const title = await movieFor(member("read"));
+    expect(title.library).toMatchObject({ sizeBytes: 500, file: { quality: expect.any(String) } });
+    expect(title.library).not.toHaveProperty("qualityProfile");
+    expect(title.library!.file).not.toHaveProperty("release");
+    expect(title.library!.file).not.toHaveProperty("sizeBytes");
+    expect(title.history).toEqual([]);
+  });
+
+  it("with library write: the profile, release and history too", async () => {
+    const title = await movieFor(member("write"));
+    expect(title.library).toMatchObject({ sizeBytes: 500, qualityProfile: "Ultra-HD", file: { release: expect.any(String) } });
+    expect(title.history.length).toBeGreaterThan(0);
   });
 });
