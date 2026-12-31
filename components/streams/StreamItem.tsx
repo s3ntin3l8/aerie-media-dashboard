@@ -36,6 +36,9 @@ export function StreamTitle({ s }: { s: NowPlaying }) {
 
 const atHome = (s: NowPlaying) => (s.local === true || s.location === "lan" ? "at home" : s.local === false || s.location ? "away" : "");
 
+/** The device and "at home" or "away", as far as they are known. */
+export const whereText = (s: NowPlaying) => [s.device === "—" ? "" : s.device, atHome(s)].filter(Boolean).join(", ");
+
 function timeLeft(minutes: number): string {
   return minutes >= 60 ? `${Math.floor(minutes / 60)} h ${minutes % 60} min left` : `${minutes} min left`;
 }
@@ -50,7 +53,7 @@ export function aboutOf(s: NowPlaying): string {
 }
 
 export function StreamHead({ s, person, about, heading: Heading = "h2", linked }: { s: NowPlaying; person: string; about?: boolean; heading?: "h1" | "h2"; /** the title opens its page; not inside a row that is a link itself */ linked?: boolean }) {
-  const where = [s.device === "—" ? "" : s.device, atHome(s)].filter(Boolean).join(", ");
+  const where = whereText(s);
   return (
     <div className="aerie-watch-who">
       <Heading className="aerie-watch-person">
@@ -71,13 +74,21 @@ export function StreamProgressLine({ s, rate }: { s: NowPlaying; rate?: boolean 
   const { cur, pct } = useStreamProgress(s);
   const left = s.dur > 0 ? timeLeft(Math.max(1, Math.ceil((s.dur * 60 - cur) / 60))) : "";
   const mbps = rate ? fmtMbps(Number(s.bitrate)) : undefined;
+  const state = [s.paused ? "Paused" : "", left].filter(Boolean).join(", ");
+  if (!(s.dur > 0) && !state && !mbps) return null;
   return (
     <div className="aerie-watch-progress">
-      {s.dur > 0 && <ProgressBar pct={pct} color="var(--primary)" h={5} />}
-      <p>
-        <span>{[s.paused ? "Paused" : "", left].filter(Boolean).join(", ")}</span>
-        {mbps && <span className="aerie-watch-rate-inline">{mbps} Mbps</span>}
-      </p>
+      {s.dur > 0 && (
+        <div role="progressbar" aria-label={`${s.title}: progress`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(Math.min(100, Math.max(0, pct)))}>
+          <ProgressBar pct={pct} color="var(--primary)" h={5} />
+        </div>
+      )}
+      {(state || mbps) && (
+        <p>
+          <span>{state}</span>
+          {mbps && <span className="aerie-watch-rate-inline">{mbps} Mbps</span>}
+        </p>
+      )}
     </div>
   );
 }

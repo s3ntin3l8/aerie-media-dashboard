@@ -2,6 +2,8 @@
 // AERIE — one title, as the browser gets it (client-safe)
 // Filled by lib/media/title.ts and shortened for the person by
 // lib/media/titleViewer.ts. Served by /api/media/[kind]/[id].
+// Whoever may read the library gets the file and the details;
+// what is marked "Only with `library` write" is left out for others.
 // ============================================================
 import type { DownloadState } from "@/lib/media/downloadTypes";
 import type { RequestStatus } from "@/lib/types";
@@ -41,6 +43,7 @@ export interface TitleSeason {
   episodeCount: number;
   /** All episodes of the season, aired or not. */
   totalEpisodeCount: number;
+  /** On disk. */
   sizeBytes: number;
 }
 
@@ -59,9 +62,11 @@ export interface TitleLibrary {
   /** The Radarr/Sonarr record id. Only with `library` write. */
   id?: number;
   monitored: boolean;
+  /** Only with `library` write. */
   qualityProfile?: string;
   /** Only with `library` write. */
   path?: string;
+  /** On disk, for everyone who may read the library. */
   sizeBytes: number;
   state: LibraryState;
   file: TitleFile | null;

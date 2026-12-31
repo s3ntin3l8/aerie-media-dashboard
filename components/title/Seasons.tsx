@@ -73,7 +73,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
           <span className="title-season-count">
             {[
               `${season.totalEpisodeCount} ${season.totalEpisodeCount === 1 ? "episode" : "episodes"}`,
-              manages && season.sizeBytes ? fmtBytes(season.sizeBytes) : undefined,
+              season.sizeBytes ? fmtBytes(season.sizeBytes) : undefined,
               manages && !season.monitored ? "Not monitored" : undefined,
             ]
               .filter(Boolean)

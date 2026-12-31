@@ -50,7 +50,7 @@ const earliest = (isos: (string | undefined)[]) =>
   isos.filter((i): i is string => !Number.isNaN(time(i))).sort((a, b) => time(a) - time(b))[0];
 
 /** The requested seasons as Sonarr has them; all of them when the request names none. */
-function seasonsOf(r: MediaRequest, list: SeriesFacts[] | null): SeasonFacts[] | null {
+function seasonsOf(r: Pick<MediaRequest, "arrId" | "tmdbId" | "seasons">, list: SeriesFacts[] | null): SeasonFacts[] | null {
   const found = list?.find((s) => s.id === r.arrId) ?? list?.find((s) => r.tmdbId != null && s.tmdbId === r.tmdbId);
   if (!found) return null;
   return r.seasons?.length ? found.seasons.filter((s) => r.seasons!.includes(s.season)) : found.seasons;
@@ -62,6 +62,12 @@ function episodesOf(seasons: SeasonFacts[] | null): { episodes?: { have: number;
   const total = seasons.reduce((sum, s) => sum + s.total, 0);
   if (total === 0) return {};
   return { episodes: { have, total }, seasonDetails: seasons.map(({ season, have, total }) => ({ season, have, total })) };
+}
+
+/** Whether any of what was asked for is in the library, by what Sonarr and Radarr hold. */
+export function someHere(r: Pick<MediaRequest, "kind" | "tmdbId" | "arrId" | "seasons">, facts: Facts): boolean {
+  if (r.kind === "movie") return Boolean(r.tmdbId != null && facts.movies?.get(r.tmdbId)?.hasFile);
+  return Boolean(seasonsOf(r, facts.series)?.some((s) => s.have > 0));
 }
 
 /** When the title could first be had, and whether that moment has passed. */
@@ -135,7 +141,8 @@ export function standingOf(r: MediaRequest, facts: Facts, now: number = Date.now
 /** Ready and declined requests are old news after 30 days. */
 function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: Decision | undefined, now: number): boolean {
   let since: number;
-  if (state === "declined") since = decision?.at.getTime() ?? time(r.modified);
+  // An approval that was later taken back in Overseerr says nothing about when it was declined.
+  if (state === "declined") since = decision?.decision === "declined" ? decision.at.getTime() : time(r.modified);
   else if (state === "ready") {
     // Movie and series ids overlap: only a movie may look itself up in Radarr's list.
     const file = r.kind === "movie" && r.tmdbId != null ? facts.movies?.get(r.tmdbId)?.fileAdded : undefined;
@@ -147,6 +154,24 @@ function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: D
 
 const ORDER = { ready: 0, way: 1, off: 2 } as const;
 
+/**
+ * The title was here and has been taken out since, and no file of it is left. When Radarr or
+ * Sonarr can't be read that is unknown, so it isn't said.
+ */
+export function isRemoved(r: MediaRequest, facts: Facts): boolean {
+  if (!r.gone) return false;
+  if (r.kind === "movie") return facts.movies != null && !(r.tmdbId != null && facts.movies.get(r.tmdbId)?.hasFile);
+  return facts.series != null && !seasonsOf(r, facts.series)?.some((s) => s.have > 0);
+}
+
+/**
+ * Whether a request has left the current list for "Earlier". The one rule both lists use, so that
+ * no request is in both or in neither.
+ */
+export function isEarlier(r: MediaRequest, state: RequestState, facts: Facts, decision: Decision | undefined, now: number = Date.now()): boolean {
+  return isRemoved(r, facts) || expired(r, state, facts, decision, now);
+}
+
 /** The person's requests as the page shows them: ready, on their way, then declined. */
 export function myRequestList(requests: MediaRequest[], facts: Facts, decisions: Map<number, Decision>, now: number = Date.now()): MyRequest[] {
   return requests
@@ -156,7 +181,7 @@ export function myRequestList(requests: MediaRequest[], facts: Facts, decisions:
       const decision = stored?.decision === "declined" ? stored : undefined;
       return { r, standing, decision };
     })
-    .filter(({ r, standing, decision }) => !expired(r, standing.state, facts, decision, now))
+    .filter(({ r, standing, decision }) => !isEarlier(r, standing.state, facts, decision, now))
     .sort((a, b) => ORDER[requestGroup(a.standing.state)] - ORDER[requestGroup(b.standing.state)] || latest(b.r.modified) - latest(a.r.modified) || 0)
     .map(({ r, standing, decision }) => ({
       id: r.id,

@@ -17,6 +17,7 @@
   line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
 }
 .aerie-dl-total { text-align: right; font-size: 13px; color: var(--on-surface-variant); }
+.aerie-dl-slowed { flex-basis: 100%; font-size: 14px; color: var(--on-surface-variant); }
 .aerie-dl-total strong { display: block; font-family: var(--font-headline); font-size: 24px; color: var(--on-surface); }
 .aerie-dl-empty { color: var(--on-surface-variant); font-size: 14.5px; }
 .aerie-dl-empty a, .aerie-dl-notice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; text-decoration: underline; }
@@ -42,6 +43,11 @@
 .aerie-dl-stuck .aerie-dl-text > p { margin-top: 4px; font-size: 14px; color: var(--on-surface); }
 .aerie-dl-warn { display: inline-flex; margin-right: 6px; vertical-align: text-bottom; color: var(--warning); }
 .aerie-dl-text { flex: 1; min-width: 0; }
+
+.aerie-dl-bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 18px; border-radius: 16px; background: var(--surface-container-low); font-size: 14px; color: var(--on-surface); }
+.aerie-dl-bulk[data-failed] { background: color-mix(in srgb, var(--warning) 11%, var(--surface-container-low)); }
+.aerie-dl-bulk p { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
+.aerie-dl-bulk .btn { min-height: 44px; }
 
 .aerie-dl-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .aerie-dl-section > span { font-size: 14px; color: var(--on-surface-variant); }

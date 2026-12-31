@@ -14,6 +14,7 @@ import { AdminFound } from "@/components/views/admin/AdminFound";
 import { AdminFrame } from "@/components/views/admin/AdminFrame";
 import { AdminHeading } from "@/components/views/admin/AdminHeading";
 import { AdminMetrics } from "@/components/views/admin/AdminMetrics";
+import { AdminSlowdown } from "@/components/views/admin/AdminSlowdown";
 import { AdminParts } from "@/components/views/admin/AdminParts";
 import { useAnnouncement } from "@/lib/admin/announce";
 import { listNames, serviceHeading, type ServiceHeading } from "@/lib/admin/serviceList";
@@ -80,6 +81,7 @@ export function ServicesView() {
       <div className="admin-svc-parts">
         <AdminFound />
         <AdminMetrics />
+        <AdminSlowdown />
       </div>
       <Toast message={message} />
     </AdminFrame>

@@ -2,6 +2,10 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, screen, within, cleanup } from "@testing-library/react";
 import React from "react";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
+import { SORT_KEY } from "@/components/library/sortMemory";
+import { claim } from "@/lib/offline/store";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { LibraryEntry, LibraryPage } from "@/lib/media/libraryTypes";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
@@ -21,7 +25,7 @@ vi.mock("next/navigation", async () => {
     return () => state.listeners.delete(f);
   };
   return {
-    useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search)),
+    useSearchParams: () => new URLSearchParams(useSyncExternalStore(subscribe, () => window.location.search, () => window.location.search)),
     useRouter: () => ({ push: vi.fn() }),
     usePathname: () => "/library",
   };
@@ -103,6 +107,7 @@ beforeEach(() => {
   fetchMock.mockClear();
   fetchMock.mockImplementation(async (url: string) => reply(url));
   resetLibraryMemory();
+  localStorage.clear();
   replaceState(null, "", "/library");
   vi.spyOn(window.history, "replaceState").mockImplementation((...args) => {
     replaceState(...args);
@@ -213,6 +218,114 @@ describe("chips, order and search", () => {
     await tick();
     expect(screen.getByText("Movie 8")).toBeInTheDocument();
     expect(screen.queryByText("Movie 7")).not.toBeInTheDocument();
+  });
+});
+
+describe("the remembered order", () => {
+  const order = () => screen.getByRole("combobox", { name: "Sort by" });
+  const choose = async (value: string) => {
+    fireEvent.change(order(), { target: { value } });
+    await tick();
+  };
+  const sorts = () => asked().map((u) => new URL(u, "http://x").searchParams.get("sort"));
+  /** Opened from the menu: the address says nothing. */
+  const reopen = async (address = "/library") => {
+    cleanup();
+    resetLibraryMemory();
+    replaceState(null, "", address);
+    fetchMock.mockClear();
+    return draw();
+  };
+
+  it("opens in the chosen order, asks for it alone and names it in the address", async () => {
+    await draw();
+    await choose("title");
+    await reopen();
+    expect(order()).toHaveValue("title");
+    expect(sorts()).toEqual(["title"]);
+    expect(window.location.search).toBe("?sort=title");
+    fireEvent.click(tiles()[0]);
+    expect(libraryHref()).toBe("/library?sort=title");
+  });
+
+  it("is forgotten when another person signs in", async () => {
+    claim("u1");
+    await draw();
+    await choose("year");
+    expect(localStorage.getItem("aerie.librarySort")).toBe("year");
+    claim("u2");
+    await reopen();
+    expect(order()).toHaveValue("added");
+  });
+
+  it("lets an order in the address win, without remembering it", async () => {
+    localStorage.setItem(SORT_KEY, "title");
+    await reopen("/library?sort=year");
+    expect(sorts()).toEqual(["year"]);
+    fireEvent.click(chip("Movies"));
+    await tick();
+    expect(window.location.search).toBe("?kind=movie&sort=year");
+    await reopen();
+    expect(order()).toHaveValue("title");
+  });
+
+  it("keeps the default order from a link, through a chip", async () => {
+    localStorage.setItem(SORT_KEY, "title");
+    await reopen("/library?sort=added");
+    fireEvent.click(chip("Movies"));
+    await tick();
+    expect(order()).toHaveValue("added");
+    expect(window.location.search).toBe("?kind=movie&sort=added");
+  });
+
+  it("remembers the default once it is chosen again", async () => {
+    await draw();
+    await choose("title");
+    await choose("added");
+    expect(window.location.search).toBe("");
+    await reopen();
+    expect(order()).toHaveValue("added");
+  });
+
+  it("gives the default order to someone who may not sort by size", async () => {
+    localStorage.setItem(SORT_KEY, "size");
+    state.levels = { ...NO_LEVELS, library: "read" };
+    await draw();
+    expect(order()).toHaveValue("added");
+    expect(sorts()).toEqual(["added"]);
+    expect(window.location.search).toBe("");
+    fireEvent.click(chip("Movies"));
+    await tick();
+    expect(window.location.search).toBe("?kind=movie");
+  });
+
+  it("works as before without storage", async () => {
+    const refuse = () => {
+      throw new Error("blocked");
+    };
+    vi.spyOn(Storage.prototype, "getItem").mockImplementation(refuse);
+    vi.spyOn(Storage.prototype, "setItem").mockImplementation(refuse);
+    await draw();
+    expect(sorts()).toEqual(["added"]);
+    await choose("title");
+    expect(window.location.search).toBe("?sort=title");
+    expect(sorts().at(-1)).toBe("title");
+    await choose("added");
+    expect(window.location.search).toBe("");
+  });
+
+  it("asks nothing for the wrong order while a server-rendered page hydrates", async () => {
+    localStorage.setItem(SORT_KEY, "title");
+    const container = document.body.appendChild(document.createElement("div"));
+    container.innerHTML = renderToString(<Library />);
+    expect(fetchMock).not.toHaveBeenCalled();
+    const errors = vi.fn();
+    const root = await act(async () => hydrateRoot(container, <Library />, { onRecoverableError: errors }));
+    await tick();
+    expect(errors).not.toHaveBeenCalled();
+    expect(sorts()).toEqual(["title"]);
+    act(() => root.unmount());
+    container.remove();
   });
 });
 

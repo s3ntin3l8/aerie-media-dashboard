@@ -1,4 +1,4 @@
-/* Importing a stuck download by hand (components/downloads/ImportDialog.tsx). */
+/* Importing a stuck download by hand (ImportDialog.tsx, ImportAllDialog.tsx). */
 .aerie-imp { padding: 18px 20px; display: flex; flex-direction: column; gap: 12px; color: var(--on-surface); font-size: 14px; }
 .aerie-imp p { margin: 0; }
 .aerie-imp ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 12px; }
@@ -14,6 +14,7 @@
 .aerie-imp .btn { min-height: 44px; justify-content: center; flex-shrink: 0; }
 .aerie-imp-warnings { gap: 4px !important; }
 .aerie-imp-warnings li { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warning) 14%, transparent); font-size: 13px; overflow-wrap: anywhere; }
+.aerie-imp-mark { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--warning); font-size: 13px; font-weight: 700; }
 .aerie-imp-error { color: var(--error); font-weight: 700; }
 
 .aerie-imp-editor { display: flex; flex-direction: column; gap: 10px; }

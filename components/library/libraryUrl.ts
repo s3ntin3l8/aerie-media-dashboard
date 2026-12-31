@@ -12,13 +12,13 @@ export interface LibraryState {
 export const DEFAULT_SORT: LibrarySort = "added";
 export const MAX_SEARCH = 200;
 
-/** What the address says, without anything this person may not ask for. */
-export function readState(params: URLSearchParams, write: boolean): LibraryState {
+/** What the address says (the order: else the remembered one), without anything this person may not ask for. */
+export function readState(params: URLSearchParams, write: boolean, remembered?: LibrarySort | null): LibraryState {
   const kind = params.get("kind");
   const filter = params.get("filter");
   const view: LibraryView =
     write && (filter === "missing" || filter === "cutoff") ? filter : kind === "movie" || kind === "series" ? kind : "all";
-  const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? DEFAULT_SORT;
+  const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? remembered ?? DEFAULT_SORT;
   const sort = asked === "size" && !write ? DEFAULT_SORT : asked;
   return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH) };
 }
@@ -31,10 +31,11 @@ function viewParams({ view, q }: LibraryState): URLSearchParams {
   return params;
 }
 
-/** The page's address; what is as usual is left out. */
-export function pageHref(state: LibraryState): string {
+/** The page's address; what is as usual is left out. `bare` is the order an address without one gets here: while that
+ *  isn't the default, the default is named too. */
+export function pageHref(state: LibraryState, bare: LibrarySort = DEFAULT_SORT): string {
   const params = viewParams(state);
-  if (state.sort !== DEFAULT_SORT) params.set("sort", state.sort);
+  if (state.sort !== DEFAULT_SORT || bare !== DEFAULT_SORT) params.set("sort", state.sort);
   const query = params.toString();
   return query ? `/library?${query}` : "/library";
 }

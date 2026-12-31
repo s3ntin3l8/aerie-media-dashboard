@@ -3,7 +3,7 @@
 // AERIE — Library: every movie and series, as posters
 // One tree for desktop and phone (styles/library.css). The titles come
 // from /api/library, which checks `library`; the search, the chip and
-// the order are in the address.
+// the order are in the address. The order is also remembered on the device.
 // ============================================================
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -12,10 +12,11 @@ import { useDownloads } from "@/components/downloads/useDownloads";
 import { LibraryGrid, LoadMore } from "@/components/library/LibraryGrid";
 import { MissingSources, NoMatch, NotSetUp, Unreadable } from "@/components/library/LibraryNotices";
 import { LibraryChips, LibrarySearch, LibrarySortControl } from "@/components/library/LibraryToolbar";
-import { pageHref, readState, type LibraryState } from "@/components/library/libraryUrl";
+import { DEFAULT_SORT, pageHref, readState, type LibraryState } from "@/components/library/libraryUrl";
 import { leaveLibrary, placeFor } from "@/components/library/memory";
 import { SelectionBar } from "@/components/library/SelectionBar";
 import { downloadsByTitle } from "@/components/library/text";
+import { rememberSort, useRememberedSort } from "@/components/library/sortMemory";
 import { useLibrary } from "@/components/library/useLibrary";
 import { useSelection } from "@/components/library/useSelection";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
@@ -26,15 +27,19 @@ import { atLeast } from "@/lib/auth/sections";
 
 export const SEARCH_DELAY_MS = 250;
 
-const show = (state: LibraryState) => window.history.replaceState(null, "", pageHref(state));
+const show = (href: string) => window.history.replaceState(null, "", href);
 
 export function Library() {
   const { levels, role, user } = usePortal();
   const write = atLeast(levels, "library", "write");
   const phone = useIsMobile();
-  const state = readState(new URLSearchParams(useSearchParams()?.toString()), write);
+  const params = new URLSearchParams(useSearchParams()?.toString());
+  const remembered = useRememberedSort();
+  const state = readState(params, write, remembered);
+  // A remembered order is written into the address, like a chosen one.
+  const unnamed = state.sort !== DEFAULT_SORT && params.get("sort") !== state.sort;
   // What the list depends on besides the query: an admin's preview changes what may be seen.
-  const list = useLibrary(state, `${user.id}:${role}:${write}`);
+  const list = useLibrary(state, `${user.id}:${role}:${write}`, remembered !== undefined);
   const queue = useDownloads(atLeast(levels, "downloads", "read"));
   const downloads = useMemo(() => downloadsByTitle(queue.data?.items ?? []), [queue.data]);
   const selection = useSelection(list.data?.items ?? [], write);
@@ -49,10 +54,18 @@ export function Library() {
     setText(state.q);
   }, [state.q]);
 
+  const bare = readState(new URLSearchParams(), write, remembered).sort;
+  const href = pageHref(state, bare);
+  useEffect(() => {
+    if (unnamed) show(href);
+  }, [unnamed, href]);
+
   const go = (patch: Partial<LibraryState>) => {
     const next = { ...state, q: text.trim(), ...patch };
     written.current = next.q;
-    show(next);
+    // Only the control's choice is remembered, not an order that came with a link.
+    if (patch.sort) rememberSort(patch.sort);
+    show(pageHref(next, patch.sort ?? bare));
   };
   const search = useRef(go);
   useEffect(() => {
@@ -82,7 +95,7 @@ export function Library() {
 
   const remember = (e: React.MouseEvent) => {
     if (!(e.target as HTMLElement).closest("a.aerie-lib-tile") || !list.data || !list.current) return;
-    leaveLibrary({ key: list.key, data: list.data, scrollTop: scroller()?.scrollTop ?? 0 }, pageHref(state));
+    leaveLibrary({ key: list.key, data: list.data, scrollTop: scroller()?.scrollTop ?? 0 }, href);
   };
 
   const { data } = list;

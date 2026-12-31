@@ -4,6 +4,7 @@ import { levelsFor } from "../levels";
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/media/downloads", () => ({ getDownloads: vi.fn() }));
+vi.mock("@/lib/background/slowdown", () => ({ downloadsSlowed: vi.fn(async () => false) }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceConfigs: vi.fn() }));
 
@@ -12,6 +13,7 @@ import { getSessionUser } from "@/lib/session";
 import { getDownloads } from "@/lib/media/downloads";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getServiceConfigs } from "@/lib/integrations/registry";
+import { downloadsSlowed } from "@/lib/background/slowdown";
 import { GET } from "@/app/api/downloads/route";
 import type { Downloads } from "@/lib/media/downloadTypes";
 
@@ -84,6 +86,13 @@ describe("GET /api/downloads", () => {
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual(downloads);
+  });
+
+  it("says that Aerie has slowed the downloads, to everyone who reads them", async () => {
+    signIn("user", mayRead);
+    vi.mocked(getServiceAccess).mockResolvedValue(() => false);
+    vi.mocked(downloadsSlowed).mockResolvedValueOnce(true);
+    expect((await (await GET()).json()).slowed).toBe(true);
   });
 
   it("names no hidden service to someone else", async () => {

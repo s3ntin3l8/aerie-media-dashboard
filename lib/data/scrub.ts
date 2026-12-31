@@ -258,7 +258,7 @@ function visibleMounts(metrics: Snapshot["metrics"], hidden: Hidden): Snapshot["
 }
 
 /** A name that is really an e-mail address is cut down to the part before the "@". */
-const nameOnly = (name: string | undefined) => name?.split("@")[0];
+export const nameOnly = (name: string | undefined) => name?.split("@")[0];
 
 function scrubRequest({ requesterEmail: _email, serviceUrl: _serviceUrl, ...r }: MediaRequest, who: Viewer): MediaRequest {
   // Portal ids are often e-mail addresses. Someone else's is swapped for their

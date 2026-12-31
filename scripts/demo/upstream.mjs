@@ -32,6 +32,7 @@ import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 import { leavingRequests } from "./leaving.mjs";
+import { LONG_AGO } from "./history.mjs";
 import { spaceRequests, spaceSizes, spaceTautulli } from "./space.mjs";
 import { unwatchedMovies, unwatchedTautulli, unwatchedUsers } from "./unwatched.mjs";
 
@@ -338,20 +339,31 @@ function overseerrResult(t) {
 function overseerr(parts, q, ctx, asUser, requesting, quotas) {
   const path = parts.join("/");
   if (path === "request") {
+    // The earlier requests are read page by page, without a filter, of one person when asked.
+    if (q.has("skip") && !q.has("filter")) {
+      const all = [
+        ...requesting.made.map((r) => ({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 })),
+        ...requesting.listed([...REQUESTS, ...leavingRequests(), ...LONG_AGO]),
+      ].filter((r) => !q.has("requestedBy") || r.userId === Number(q.get("requestedBy")));
+      const results = all.sort((a, b) => a.ageHours - b.ageHours).slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take")));
+      return { pageInfo: { results: all.length }, results: results.map((r) => overseerrRequest(r, ctx.now)) };
+    }
     // Only space per person reads every page.
     if (q.get("filter") === "all" && q.has("skip")) {
-      const results = [...REQUESTS, ...spaceRequests(), ...leavingRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));
+      const results = requesting.listed([...REQUESTS, ...spaceRequests(), ...leavingRequests()]).map((r) => overseerrRequest(r, ctx.now));
       return { pageInfo: { results: results.length }, results: results.slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take"))) };
     }
-    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
+    const kept = requesting.listed(REQUESTS);
+    return { pageInfo: { pages: 1, pageSize: 250, results: kept.length, page: 1 }, results: [
       ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
-      ...REQUESTS.map((r) => overseerrRequest(requesting.current(r), ctx.now)),
+      ...kept.map((r) => overseerrRequest(r, ctx.now)),
     ] };
   }
   if (path === "request/count") {
-    const count = (fn) => REQUESTS.map(requesting.current).filter(fn).length;
+    const kept = requesting.listed(REQUESTS);
+    const count = (fn) => kept.filter(fn).length;
     return {
-      total: REQUESTS.length,
+      total: kept.length,
       movie: count((r) => titleById(r.tmdbId).type === "movie"),
       tv: count((r) => titleById(r.tmdbId).type === "tv"),
       pending: count((r) => r.status === 1),
@@ -479,6 +491,8 @@ const MORE_QUEUE = {
     // A season pack: one record per episode, each with the size of the whole pack.
     ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
     { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Unable to identify the episode from the file name" },
+    // The rest of that season, one stuck download each: here Sonarr's guess is right ("Import all").
+    ...[1, 2, 3, 4, 6, 7, 8].map((episode) => ({ title: `Copper.Hollow.S01E0${episode}.1080p.WEB-DL.DDP5.1.H.264-DEMO`, tmdbId: 9209, season: 1, episode, pack: `9209-e${episode}`, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Matched to series by ID, manual import required" })),
     { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
   ],
   radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
@@ -752,8 +766,8 @@ function prometheus(parts, q, ctx) {
 /** What an embedded app's frame shows: plainly a stand-in, nothing like the real product. */
 function standInPage(name) {
   const rows = Array.from({ length: 6 }, () => "<li></li>").join("");
-  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>${name} stand-in</title>
-<style>body{margin:0;padding:24px;background:#1b1f2a;color:#e6e8ef;font:15px/1.5 sans-serif}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 20px;color:#aeb4c4}ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{height:52px;border:1px dashed #4a5168;border-radius:8px}</style>
+  return `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="color-scheme" content="light dark"><title>${name} stand-in</title>
+<style>body{margin:0;padding:24px;background:#1b1f2a;color:#e6e8ef;font:15px/1.5 sans-serif}h1{margin:0 0 4px;font-size:20px}p{margin:0 0 20px;color:#aeb4c4}ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}li{height:52px;border:1px dashed #4a5168;border-radius:8px}@media (prefers-color-scheme:light){body{background:#f4f5f8;color:#1b1f2a}p{color:#4a5168}li{border-color:#aeb4c4}}</style>
 <h1>Demo stand-in for ${name}</h1><p>This is not the real app. The demo frames this page in its place.</p><ul>${rows}</ul></html>`;
 }
 
@@ -784,7 +798,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
-  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS, older: [...LONG_AGO, ...leavingRequests()] });
   const issues = createIssues();
   const bazarr = createBazarr();
   const refused = new Set();
