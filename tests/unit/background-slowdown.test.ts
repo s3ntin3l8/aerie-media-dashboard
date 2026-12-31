@@ -35,6 +35,10 @@ const world = {
   down: new Set<string>(),
   /** Writes that arrive, but whose answer is lost. */
   lost: new Set<string>(),
+  /** Answers reads, but refuses every change with this status. */
+  refuses: new Map<string, number>(),
+  /** Changes that were refused. */
+  refused: [] as string[],
   writes: [] as string[],
   /** qBittorrent before 4.5: only the toggle. */
   oldQbit: false,
@@ -46,6 +50,12 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
   const url = new URL(String(input));
   const host = url.hostname.split(".")[0];
   if (world.down.has(host)) throw new Error("connection refused");
+  const refusal = () => {
+    const status = world.refuses.get(host);
+    if (status === undefined) return null;
+    world.refused.push(host);
+    return new Response("", { status });
+  };
   const answer = (body: Response) => {
     if (world.lost.has(host)) throw new Error("timed out");
     return body;
@@ -53,6 +63,8 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
   if (host === "nzbget") {
     const { method, params } = JSON.parse(String(init?.body));
     if (method === "status") return json({ result: { DownloadLimit: world.nzbKbps * 1024 } });
+    const no = refusal();
+    if (no) return no;
     world.nzbKbps = params[0];
     world.writes.push(`nzbget ${params[0]}`);
     return answer(json({ result: true }));
@@ -60,6 +72,8 @@ async function upstream(input: string | URL | Request, init?: RequestInit): Prom
   if (host === "qbittorrent") {
     if (url.pathname.endsWith("/auth/login")) return new Response("Ok.", { headers: { "set-cookie": "SID=1" } });
     if (url.pathname.endsWith("/speedLimitsMode")) return json(world.qbitAlt);
+    const no = refusal();
+    if (no) return no;
     if (url.pathname.endsWith("/toggleSpeedLimitsMode")) world.qbitAlt = 1 - world.qbitAlt;
     else if (world.oldQbit) return new Response("", { status: 404 });
     else world.qbitAlt = Number(new URLSearchParams(String(init?.body)).get("mode"));
@@ -129,9 +143,10 @@ beforeEach(async () => {
   vi.stubGlobal("fetch", vi.fn(upstream));
   await db.delete(schema.backgroundState);
   await db.delete(schema.actionLog);
-  Object.assign(world, { nzbKbps: 0, qbitAlt: 0, tautulli: "nobody", jellyfin: "nobody", writes: [], oldQbit: false });
+  Object.assign(world, { nzbKbps: 0, qbitAlt: 0, tautulli: "nobody", jellyfin: "nobody", writes: [], refused: [], oldQbit: false });
   world.down.clear();
   world.lost.clear();
+  world.refuses.clear();
   await saveSlowdownSetting({ on: true, nzbgetKbps: 5000 });
 });
 afterEach(() => {
@@ -391,6 +406,72 @@ describe("never staying slow", () => {
   });
 });
 
+describe("a refused change", () => {
+  const entries = async (client = "nzbget") => (await log()).filter((l) => l.includes(client));
+  const slowFailed = "Aerie: Slow down downloads nzbget failed";
+  const liftFailed = "Aerie: Lift download limit nzbget failed";
+
+  it("is logged once in an hour, and still sent every minute", async () => {
+    world.refuses.set("nzbget", 401);
+    world.tautulli = "outside";
+    await until(61);
+    expect(world.refused).toHaveLength(60);
+    expect(await entries()).toEqual([slowFailed]);
+    expect(await downloadsSlowed()).toBe(true); // qBittorrent took it
+  });
+
+  it("is logged again when the error changes", async () => {
+    world.tautulli = "outside";
+    for (const status of [401, 500, 401]) {
+      world.refuses.set("nzbget", status);
+      await until(minute + 5);
+    }
+    expect(await entries()).toEqual([slowFailed, slowFailed, slowFailed]);
+  });
+
+  it("is a removal that stays one entry, goes through within a minute, and is logged anew afterwards", async () => {
+    await slowed();
+    await db.delete(schema.actionLog);
+    world.refuses.set("nzbget", 401);
+    await leave();
+    await until(minute + 30);
+    expect(await entries()).toEqual([liftFailed]);
+    world.refuses.clear();
+    await until(minute + 1);
+    expect(world.nzbKbps).toBe(0);
+    expect(await entries()).toEqual([liftFailed, "Aerie: Lift download limit nzbget"]);
+
+    await slowed();
+    await db.delete(schema.actionLog);
+    world.refuses.set("nzbget", 401);
+    await leave();
+    expect(await entries()).toEqual([liftFailed]);
+  });
+
+  it("is logged anew after the admin's removal worked", async () => {
+    await slowed();
+    world.refuses.set("nzbget", 401);
+    await leave();
+    world.refuses.clear();
+    await setSlowdown(false, 5000);
+    await setSlowdown(true, 5000);
+    await slowed();
+    await db.delete(schema.actionLog);
+    world.refuses.set("nzbget", 401);
+    await leave();
+    expect(await entries()).toEqual([liftFailed]);
+  });
+
+  it("isn't logged again after a restart", async () => {
+    world.refuses.set("nzbget", 401);
+    world.tautulli = "outside";
+    await until(5);
+    await until(10, await restarted());
+    expect(world.refused.length).toBeGreaterThan(5);
+    expect(await entries()).toEqual([slowFailed]);
+  });
+});
+
 describe("the setting", () => {
   it("turned off removes the limits straight away, logged under the admin", async () => {
     await slowed();
@@ -398,6 +479,15 @@ describe("the setting", () => {
     expect(await setSlowdown(false, 5000)).toEqual({ removed: true });
     expect(limits()).toEqual([0, 0]);
     expect((await log()).sort()).toEqual(["Boss: Lift download limit nzbget", "Boss: Lift download limit qbittorrent"]);
+  });
+
+  it("turned off records a refused removal under the admin every time", async () => {
+    await slowed();
+    await db.delete(schema.actionLog);
+    world.refuses.set("nzbget", 401);
+    await setSlowdown(false, 5000);
+    await setSlowdown(false, 5000);
+    expect((await log()).filter((l) => l === "Boss: Lift download limit nzbget failed")).toHaveLength(2);
   });
 
   it("says when a limit couldn't be removed yet, and the job removes it later", async () => {

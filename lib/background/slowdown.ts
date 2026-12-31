@@ -4,10 +4,11 @@
 // qBittorrent's alternative limits are turned on and NZBGet gets its limit; after
 // 5 minutes without one they are removed. What Aerie set is recorded before it is
 // sent. A limit that isn't what Aerie set was changed by a person: it stays, and
-// Aerie only forgets about its own.
+// Aerie only forgets about its own. A change that is refused is tried again every
+// minute, but the job logs the same failure only once, until the change works.
 // ============================================================
 import "server-only";
-import { runOperationFor, type Operation } from "@/lib/admin/operations";
+import { runOperationFor, safeErrorText, type Operation } from "@/lib/admin/operations";
 import { errorText, INTERVAL_MS, type Job } from "@/lib/background/scheduler";
 import { jobState } from "@/lib/background/state";
 import { nzbgetSetSpeedLimit, nzbgetSpeedLimit, qbittorrentAltLimits, qbittorrentSetAltLimits } from "@/lib/integrations/clients/download";
@@ -108,6 +109,14 @@ type State = ReturnType<typeof jobState>;
 type Log = (op: Operation, send: () => Promise<void>) => Promise<void>;
 
 const key = (client: Client) => `client:${client.id}`;
+/** Not under `client:`, which downloadsSlowed() reads as limits. */
+const failureKey = (serviceId: string) => `failed:${serviceId}`;
+
+/** The failure the job logged last for a client. */
+interface Failure {
+  action: string;
+  error: string;
+}
 
 /** What the record means now that the client says `current`. */
 async function reconcile(client: Client, limit: Limit, current: number, state: State): Promise<Limit | undefined> {
@@ -129,6 +138,7 @@ async function lift(client: Client, limit: Extract<Limit, { set: number }>, stat
   await state.set(key(client), { ...limit, phase: "lifting" } satisfies Limit);
   await log({ action: "Lift download limit", serviceId: client.id }, () => client.write(limit.before));
   await state.delete(key(client));
+  await state.delete(failureKey(client.id));
 }
 
 async function send(client: Client, set: number, before: number, was: number | undefined, state: State, log: Log): Promise<void> {
@@ -136,6 +146,7 @@ async function send(client: Client, set: number, before: number, was: number | u
   await state.set(key(client), { phase: "sending", set, before, ...(was !== undefined && { was }) } satisfies Limit);
   await log({ action: "Slow down downloads", serviceId: client.id }, () => client.write(set));
   await state.set(key(client), { phase: "on", set, before } satisfies Limit);
+  await state.delete(failureKey(client.id));
 }
 
 /**
@@ -264,9 +275,21 @@ interface Watch {
 async function check(signal: AbortSignal): Promise<void> {
   const state = jobState(JOB, signal);
   const setting = await slowdownSetting();
-  const log: Log = (op, work) => {
+  // Sent first, logged after: whether a failure is a repeat shows only once it has happened.
+  const log: Log = async (op, work) => {
     signal.throwIfAborted();
-    return runOperationFor(AERIE, op, work);
+    try {
+      await work();
+    } catch (e) {
+      const failure: Failure = { action: op.action, error: safeErrorText(e) };
+      const last = await state.get<Failure>(failureKey(op.serviceId));
+      if (last?.action !== failure.action || last.error !== failure.error) {
+        await runOperationFor(AERIE, op, () => Promise.reject(e)).catch(() => {});
+        await state.set(failureKey(op.serviceId), failure);
+      }
+      throw e;
+    }
+    await runOperationFor(AERIE, op, async () => {});
   };
   if (!setting.on) {
     // Whatever couldn't be removed when it was turned off.
