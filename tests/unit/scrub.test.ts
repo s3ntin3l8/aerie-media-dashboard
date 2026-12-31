@@ -252,3 +252,50 @@ describe("scrubForMember", () => {
     expect((scrubbed.services[0] as unknown as Record<string, unknown>).futureAdminField).toBeUndefined();
   });
 });
+
+describe("scrubForMember: disk mounts", () => {
+  const writer = { ...member, levels: { ...member.levels, system: "write" as const } };
+  const noSonarr = (svc: { id: string }) => svc.id !== "sonarr";
+  const disk = (mount: string) => ({ mount, usedBytes: 1, totalBytes: 2 });
+  const host = (mounts: string[]) => ({ instance: "nas", cpuPct: 5, filesystems: mounts.map(disk) }) as NonNullable<Snapshot["metrics"]>;
+  const withMounts = (...mounts: string[]) =>
+    makeSnapshot({ metrics: host(mounts), metricsBySource: { prometheus: host(mounts), beszel: host(mounts) } });
+
+  it("leaves out a mount that names a hidden service, though the metrics source is visible", () => {
+    const scrubbed = scrubForMember(withMounts("/mnt/sonarr", "/mnt/data"), writer, noSonarr);
+    for (const m of [scrubbed.metrics, scrubbed.metricsBySource.prometheus, scrubbed.metricsBySource.beszel]) {
+      expect(m).toEqual(host(["/mnt/data"]));
+    }
+  });
+
+  it("does so too when the metrics source is hidden, along with the instance", () => {
+    const s = makeSnapshot({
+      services: [makeService(), makeService({ id: "prometheus", name: "Prometheus", host: "prom.example.com" })],
+      metrics: host(["/mnt/sonarr", "/mnt/data"]),
+    });
+    const scrubbed = scrubForMember(s, writer, () => false);
+    expect(scrubbed.metrics).toEqual({ ...host(["/mnt/data"]), instance: null });
+  });
+
+  it("keeps a mount that names no service", () => {
+    expect(scrubForMember(withMounts("/", "/mnt/data"), writer, noSonarr).metrics).toEqual(host(["/", "/mnt/data"]));
+  });
+
+  it("keeps every mount for a person who may see every service, and for admins", () => {
+    const s = withMounts("/mnt/sonarr");
+    expect(scrubForMember(s, writer, all).metrics).toEqual(host(["/mnt/sonarr"]));
+    expect(scrubForMember(s, { ...writer, role: "admin" }, noSonarr)).toBe(s);
+  });
+
+  it("keeps metrics without disks as they are", () => {
+    for (const metrics of [host([]), { instance: "nas", cpuPct: 5 } as NonNullable<Snapshot["metrics"]>]) {
+      expect(scrubForMember(makeSnapshot({ metrics }), writer, noSonarr).metrics).toStrictEqual(metrics);
+    }
+  });
+
+  it("keeps null metrics null", () => {
+    const scrubbed = scrubForMember(makeSnapshot(), writer, noSonarr);
+    expect(scrubbed.metrics).toBeNull();
+    expect(scrubbed.metricsBySource).toEqual({ prometheus: null, beszel: null });
+  });
+});

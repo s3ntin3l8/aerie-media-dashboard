@@ -99,7 +99,7 @@ const RULES: Rules = {
   metrics: (s, who, hidden) => (may(who, "system", "write") ? hostFigures(s.metrics, s.metricsSource, hidden) : null),
   metricsBySource: (s, who, hidden) => {
     const read = (source: "prometheus" | "beszel") =>
-      may(who, "system", "write") && !hidden.has(source) ? s.metricsBySource[source] : null;
+      may(who, "system", "write") && !hidden.has(source) ? visibleMounts(s.metricsBySource[source], hidden) : null;
     return { prometheus: read("prometheus"), beszel: read("beszel") };
   },
   // null: a source they may not see. Without the figures it is a constant that says nothing.
@@ -247,7 +247,14 @@ function redactRecent(r: RecentItem, hidden: Hidden): RecentItem {
 }
 
 function hostFigures(metrics: Snapshot["metrics"], source: Snapshot["metricsSource"], hidden: Hidden): Snapshot["metrics"] {
-  return metrics && source && hidden.has(source) ? { ...metrics, instance: null } : metrics;
+  const shown = visibleMounts(metrics, hidden);
+  return shown && source && hidden.has(source) ? { ...shown, instance: null } : shown;
+}
+
+/** A mount path can name a service ("/mnt/plex"). */
+function visibleMounts(metrics: Snapshot["metrics"], hidden: Hidden): Snapshot["metrics"] {
+  if (!metrics?.filesystems) return metrics;
+  return { ...metrics, filesystems: metrics.filesystems.filter((f) => !hidden.mentions(f.mount)) };
 }
 
 /** A name that is really an e-mail address is cut down to the part before the "@". */
