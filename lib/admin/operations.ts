@@ -4,7 +4,7 @@
 // upstream can't tell who did what. Aerie records it here instead.
 // ============================================================
 import "server-only";
-import { desc, eq, lt, sql } from "drizzle-orm";
+import { and, desc, eq, lt, sql } from "drizzle-orm";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import type { Section } from "@/lib/auth/sections";
@@ -97,8 +97,52 @@ export async function runOperationFor<T>(userId: string, op: Operation, fn: () =
   return recorded({ id: userId, name }, op, fn);
 }
 
-/** The newest entries, newest first. */
-export async function recentOperations(limit = 50): Promise<OperationEntry[]> {
+export interface OperationQuery {
+  /** Only what didn't work. */
+  failed?: boolean;
+  userId?: string;
+  serviceId?: string;
+  /** The id of the oldest entry already shown. */
+  before?: number;
+}
+
+export interface OperationPage {
+  entries: OperationEntry[];
+  /** Whether there are older entries that match. */
+  more: boolean;
+  /** Everyone and every service in all kept entries, whatever the filters say. */
+  people: { id: string; name: string }[];
+  services: string[];
+}
+
+export const PAGE_SIZE = 50;
+
+/** One page of the entries that match, newest first. */
+export async function operationPage({ failed, userId, serviceId, before }: OperationQuery = {}): Promise<OperationPage> {
   await ensureDb();
-  return db.select().from(schema.actionLog).orderBy(desc(schema.actionLog.id)).limit(limit);
+  const log = schema.actionLog;
+  const [rows, people, services] = await Promise.all([
+    db
+      .select()
+      .from(log)
+      .where(
+        and(
+          failed ? eq(log.ok, false) : undefined,
+          userId !== undefined ? eq(log.userId, userId) : undefined,
+          serviceId !== undefined ? eq(log.serviceId, serviceId) : undefined,
+          before !== undefined ? lt(log.id, before) : undefined,
+        ),
+      )
+      .orderBy(desc(log.id))
+      .limit(PAGE_SIZE + 1),
+    // With max(), SQLite takes the other columns from that row: the name is the newest one.
+    db.select({ id: log.userId, name: log.userName, newest: sql<number>`max(${log.id})` }).from(log).groupBy(log.userId),
+    db.selectDistinct({ id: log.serviceId }).from(log),
+  ]);
+  return {
+    entries: rows.slice(0, PAGE_SIZE),
+    more: rows.length > PAGE_SIZE,
+    people: people.map(({ id, name }) => ({ id, name })).sort((a, b) => a.name.localeCompare(b.name)),
+    services: services.map((s) => s.id),
+  };
 }

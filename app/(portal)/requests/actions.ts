@@ -13,6 +13,7 @@ import { db, schema } from "@/lib/db/client";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { knownTitle } from "@/lib/integrations/clients/knownTitle";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { oneAtATime } from "@/lib/issues/queue";
@@ -255,7 +256,7 @@ export async function reviewRequest(id: string, action: "approve" | "decline", r
         bustRequests();
         return ALREADY_DECIDED;
       }
-      await runOperation({ action: `${action} request`, serviceId: "overseerr", target: `request ${numeric}`, section: "approvals" }, () => overseerrReview(numeric, action));
+      await runOperation({ action: `${action} request`, serviceId: "overseerr", target: knownTitle(request.kind, request.tmdbId) ?? `request ${numeric}`, section: "approvals" }, () => overseerrReview(numeric, action));
       bustRequests();
       for (const key of DISCOVER_CACHES) bustCache(key);
       if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);

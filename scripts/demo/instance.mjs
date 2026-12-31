@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { fileURLToPath, pathToFileURL } from "node:url";
+import { createDemoActivity } from "./activity.mjs";
 import { createDemoAdmin, warmEnrichment } from "./admin.mjs";
 import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from "./env.mjs";
 import { startUpstream } from "./upstream.mjs";
@@ -295,6 +296,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
+  await createDemoActivity({ databaseUrl, now });
   await createDemoDecisions({ databaseUrl, now });
   await createDemoFollows({ databaseUrl, now });
   await createDemoDiskHistory({ databaseUrl, now });
