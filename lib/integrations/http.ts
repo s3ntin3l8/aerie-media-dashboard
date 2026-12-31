@@ -46,16 +46,18 @@ export interface HttpOpts {
  * Use for endpoints that return non-JSON bodies (e.g. qBittorrent login → text/plain)
  * or where you need response headers (Set-Cookie).
  * Does NOT throw on non-2xx — the caller must inspect res.status / res.ok.
+ * A string body is sent as is, so the caller names its Content-Type; anything else is sent as JSON.
  */
 export async function fetchRaw(url: string, opts: HttpOpts): Promise<Response> {
   const { service, timeoutMs = 5000, headers = {}, method = "GET", body, insecureTls = false, redirect } = opts;
   const ctrl = new AbortController();
   const timer = setTimeout(() => ctrl.abort(), timeoutMs);
+  const json = body != null && typeof body !== "string" && !Object.keys(headers).some((h) => h.toLowerCase() === "content-type");
   try {
     const init = {
       method,
       redirect,
-      headers: { ...headers },
+      headers: { ...(json && { "Content-Type": "application/json" }), ...headers },
       body: body != null ? (typeof body === "string" ? body : JSON.stringify(body)) : undefined,
       signal: ctrl.signal,
       cache: "no-store" as const,

@@ -10,7 +10,7 @@ vi.mock("@/lib/integrations/registry", () => ({
 vi.mock("@/lib/integrations/forwardAuth", () => ({ getForwardAuthConfig: async () => null, forwardAuthHeaders: vi.fn() }));
 
 import { clearClientReads, readClients, RETRY_MS } from "@/lib/media/downloadClients";
-import { qbittorrentStats } from "@/lib/integrations/clients/download";
+import { qbittorrentQueue, qbittorrentStats } from "@/lib/integrations/clients/download";
 
 const MINUTES = 60_000;
 
@@ -147,6 +147,35 @@ describe("a session that ran out", () => {
     await readFor(10 * MINUTES);
     expect(signIns).toHaveLength(2);
     expect(requests).toBe(sent);
+  });
+});
+
+describe("callers at the same time", () => {
+  /** The module loaded a second time, as Next does for route handlers. */
+  const secondInstance = async () => {
+    vi.resetModules();
+    return import("@/lib/integrations/clients/download");
+  };
+
+  it("share one sign-in and its refusal, also across two module instances", async () => {
+    const other = await secondInstance();
+    expect(other.qbittorrentQueue).not.toBe(qbittorrentQueue);
+    const results = await Promise.allSettled([qbittorrentStats(), qbittorrentQueue(), other.qbittorrentQueue()]);
+    expect(results.map((r) => r.status)).toEqual(["rejected", "rejected", "rejected"]);
+    expect(signIns).toHaveLength(1);
+    const third = await secondInstance();
+    await expect(third.qbittorrentQueue()).rejects.toThrow("invalid credentials");
+    expect(requests).toBe(1);
+  });
+
+  it("renew a session that ran out with one sign-in", async () => {
+    login = welcome;
+    const other = await secondInstance();
+    await Promise.all([qbittorrentStats(), other.qbittorrentStats()]);
+    expect(signIns).toHaveLength(1);
+    session = "two";
+    await Promise.all([qbittorrentStats(), qbittorrentQueue(), other.qbittorrentQueue()]);
+    expect(signIns).toHaveLength(2);
   });
 });
 

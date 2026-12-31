@@ -18,6 +18,7 @@ import {
 } from "@/lib/integrations/clients/overseerr-issues";
 import { IntegrationError } from "@/lib/integrations/http";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { oneAtATime } from "@/lib/issues/queue";
 import { reportsFor } from "@/lib/issues/reports";
 import { episodeText, MAX_NOTE, NO_REPORT_ACCOUNT, problemOf, type ReportInput, type ReportOptions, type ReportResult, type ReportSubject } from "@/lib/issues/types";
 import { logText } from "@/lib/logText";
@@ -85,18 +86,6 @@ export async function getReportOptions(subject: ReportSubject): Promise<ReportOp
   }
 }
 
-// One person's reports of one title are checked and sent one at a time, so two at once make one.
-// Within this process only: Aerie runs as one.
-const queues = new Map<string, Promise<unknown>>();
-function oneAtATime<T>(key: string, fn: () => Promise<T>): Promise<T> {
-  const next = (queues.get(key) ?? Promise.resolve()).then(fn, fn);
-  const tail = next.catch(() => {}).finally(() => {
-    if (queues.get(key) === tail) queues.delete(key);
-  });
-  queues.set(key, tail);
-  return next;
-}
-
 export async function reportProblem(input: ReportInput): Promise<ReportResult> {
   const user = await permitted();
   if (!user) return { ok: false, message: NOT_ALLOWED };
@@ -117,7 +106,8 @@ export async function reportProblem(input: ReportInput): Promise<ReportResult> {
       season = chosen.season;
       episode = input.episode;
     }
-    return await oneAtATime(`${accountId}:${title.mediaId}`, async (): Promise<ReportResult> => {
+    // One person's reports of one title are checked and sent one at a time, so two at once make one.
+    return await oneAtATime(`problem:${accountId}:${title.mediaId}`, async (): Promise<ReportResult> => {
       const same = (await openReports(accountId, title.mediaId)).filter((i) => i.season === season && i.episode === episode);
       if (same.length > 0) {
         const [report] = await reportsFor(user, accountId, same.slice(0, 1));

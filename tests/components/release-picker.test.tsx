@@ -29,7 +29,7 @@ const fetchMock = vi.fn(async (_url: string, init: { signal: AbortSignal }) => {
   if (next instanceof Error) throw next;
   return typeof next === "number" ? new Response("<html>", { status: next }) : Response.json(next);
 });
-const done = (releases: Release[] = LIST) => ({ status: "done", searchId: "s1", service: "radarr", releases });
+const done = (releases: Release[] = LIST) => ({ status: "done", searchId: "s1", releases });
 
 const grab = vi.fn();
 const onGrabbed = vi.fn();

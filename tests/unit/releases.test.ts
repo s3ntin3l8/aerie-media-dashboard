@@ -143,7 +143,8 @@ describe("GET /api/media/releases", () => {
     signIn("user", { library: "write" });
     found = [release(0, { title: `Film ${GUID}`, rejections: [`see magnet:?xt=urn:btih:${HASH}`, { reason: `hash ${HASH}` }] })];
     const { body, text } = await get("kind=movie&id=100");
-    expect(body).toMatchObject({ status: "done", service: "radarr" });
+    expect(body).toMatchObject({ status: "done" });
+    expect(body).not.toHaveProperty("service");
     expect(body.releases[0]).toEqual({
       index: 0,
       title: "Film [redacted]",

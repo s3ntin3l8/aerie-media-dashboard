@@ -3,6 +3,7 @@
 // NZBGet (JSON-RPC) and qBittorrent (WebUI v2 cookie-session).
 // ============================================================
 import "server-only";
+import { randomBytes, scryptSync } from "node:crypto";
 import { IntegrationError } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { createAuthCache } from "../tokenCache";
@@ -32,7 +33,18 @@ interface NzbgetGroup {
   NZBName?: string;
   FileSizeMB?: number;
   RemainingSizeMB?: number;
+  PausedSizeMB?: number;
   Status?: string;
+}
+
+/**
+ * What is still to be fetched. The repair files NZBGet holds back count as remaining, also after
+ * the download is done. In a paused group everything counts as paused, so there they can't be told apart.
+ */
+function nzbgetLeftMB(g: NzbgetGroup): number | undefined {
+  if (g.RemainingSizeMB == null) return undefined;
+  const held = g.Status === "PAUSED" ? 0 : (g.PausedSizeMB ?? 0);
+  return Math.max(0, g.RemainingSizeMB - held);
 }
 
 export async function nzbgetQueue(): Promise<QueueItem[]> {
@@ -40,7 +52,8 @@ export async function nzbgetQueue(): Promise<QueueItem[]> {
   return (groups ?? []).map((g, i) => {
     // Per-item rate/ETA aren't exposed (DownloadRate is global — see nzbgetStatus),
     // so rows carry progress only; the panel header shows the server-wide rate.
-    const pct = g.FileSizeMB && g.RemainingSizeMB != null ? fmtPercent(g.FileSizeMB - g.RemainingSizeMB, g.FileSizeMB) : 0;
+    const left = nzbgetLeftMB(g);
+    const pct = g.FileSizeMB && left != null ? fmtPercent(g.FileSizeMB - left, g.FileSizeMB) : 0;
     return { id: `nzbget-${i}`, title: g.NZBName || "(unnamed)", svc: "nzbget", pct, eta: "—", speed: "" };
   });
 }
@@ -90,13 +103,9 @@ export interface NzbgetItems {
   held: boolean;
 }
 
-interface NzbgetItemRecord {
+interface NzbgetItemRecord extends NzbgetGroup {
   NZBID?: number;
-  Status?: string;
   ActiveDownloads?: number;
-  FileSizeMB?: number;
-  RemainingSizeMB?: number;
-  PausedSizeMB?: number;
   Parameters?: { Name?: string; Value?: unknown }[];
 }
 
@@ -109,9 +118,6 @@ export async function nzbgetItems(timeoutMs?: number): Promise<NzbgetItems> {
     items: (groups ?? []).flatMap((g) => {
       if (!isNzbId(g.NZBID)) return [];
       const drone = g.Parameters?.find((p) => p.Name === "drone")?.Value;
-      // The repair files NZBGet holds back count as remaining, also after the download is done. In a
-      // paused group everything counts as paused, so there they can't be told apart.
-      const held = g.Status === "PAUSED" ? 0 : (g.PausedSizeMB ?? 0);
       return [
         {
           id: g.NZBID,
@@ -119,7 +125,7 @@ export async function nzbgetItems(timeoutMs?: number): Promise<NzbgetItems> {
           status: g.Status ?? "",
           activeDownloads: g.ActiveDownloads ?? 0,
           sizeMB: g.FileSizeMB,
-          leftMB: g.RemainingSizeMB == null ? undefined : Math.max(0, g.RemainingSizeMB - held),
+          leftMB: nzbgetLeftMB(g),
         },
       ];
     }),
@@ -161,13 +167,20 @@ const qbitSidCache = createAuthCache<{ cookie: string; at: number }>({
 const QBIT_REFUSED_MS = 30 * 60_000;
 
 // One per process: Next loads this module once for server actions and once more for route handlers.
-// The keys hold the password, so they are never logged.
+// The keys are derived, so neither map holds a password.
 const shared = globalThis as typeof globalThis & {
+  __aerieQbitSalt?: Buffer;
   __aerieQbitLogins?: Map<string, Promise<string>>;
   __aerieQbitRefusals?: Map<string, { until: number; error: IntegrationError }>;
 };
 const qbitLogins = (shared.__aerieQbitLogins ??= new Map());
 const qbitRefusals = (shared.__aerieQbitRefusals ??= new Map());
+// Shared like the maps, so both module instances derive the same key.
+const qbitSalt = (shared.__aerieQbitSalt ??= randomBytes(16));
+
+/** One address and account. scrypt because the password is part of it; a low cost, as every request derives it. */
+const qbitKey = (baseUrl: string, username: string, password: string): string =>
+  scryptSync(JSON.stringify([baseUrl, username, password]), qbitSalt, 32, { N: 1024 }).toString("hex");
 
 /** A wrong password (`401`, or `200` without a cookie) or a banned address (`403`). */
 const isRefusal = (e: unknown): e is IntegrationError =>
@@ -229,7 +242,7 @@ function qbitLogin(key: string, signIn: () => Promise<string>): Promise<string> 
  */
 async function qbitAuth(svc: ServiceClient, force = false, timeoutMs?: number): Promise<string> {
   const { username, password } = splitQbitCreds(svc.apiKey ?? "");
-  const key = JSON.stringify([svc.baseUrl, username, password]);
+  const key = qbitKey(svc.baseUrl, username, password);
   const { cookie } = await qbitSidCache.get(
     key,
     async () => ({ cookie: await qbitLogin(key, () => qbitSignIn(svc, username, password, timeoutMs)), at: Date.now() }),

@@ -52,6 +52,12 @@ describe("nzbgetQueue", () => {
     expect(q[0]).toMatchObject({ title: "Some.Release", svc: "nzbget", pct: 75 });
   });
 
+  it("leaves out the repair files NZBGet holds back, except in a paused group", async () => {
+    const group = { FileSizeMB: 100, RemainingSizeMB: 20, PausedSizeMB: 20 };
+    mockJson.mockResolvedValue({ result: [{ ...group, Status: "DOWNLOADING" }, { ...group, Status: "PAUSED" }] } as never);
+    expect((await nzbgetQueue()).map((i) => i.pct)).toEqual([100, 80]);
+  });
+
   it("is empty-safe and names unnamed groups", async () => {
     mockJson.mockResolvedValue({ result: [{ FileSizeMB: 0 }] } as never);
     const q = await nzbgetQueue();

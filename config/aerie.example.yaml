@@ -261,12 +261,13 @@ services:
 # a rule, admins see all and every other group sees streaming and request services.
 # beszel, like prometheus, is a metrics-only source: admin-only, never a
 # launchable tile, but visible in the Service Health status list.
-# Groups referenced here must exist (admins/friends/guests are seeded).
+# A rule for a group that doesn't exist is ignored, with a warning. Seeded groups:
+# the admin group (the one named in AERIE_ADMIN_GROUP, default `admins`), friends, guests.
 # visibility:
 #   - { serviceId: prometheus, groupName: friends, visible: false }
 #   - { serviceId: jellyfin,   groupName: guests,  visible: true }
 
 # ── Groups (optional) ────────────────────────────────────────
-# Extra visibility groups beyond the seeded admins/friends/guests.
+# Extra visibility groups beyond the seeded admin group, friends and guests.
 # groups:
 #   - { name: family, label: Family }

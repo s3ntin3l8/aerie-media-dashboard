@@ -7,11 +7,8 @@
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
-import { getServiceAccess } from "@/lib/auth/serviceAccess";
-import { hiddenServices, tagFor } from "@/lib/data/redact";
 import { arrGet, arrSend } from "@/lib/integrations/clients/arr";
 import { IntegrationError } from "@/lib/integrations/http";
-import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
 import { arrFor, bustMonitoring, findEpisodes, findRecord, NotThere, targetName, type ArrId } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
@@ -230,9 +227,7 @@ export async function readReleaseSearch(user: AppUser, searchId: string): Promis
   clearTimeout(timer);
   if (job.error !== undefined) return { status: "failed", message: words(user, "The search failed.", job.error) };
   if (!job.held) return { status: "searching", searchId };
-  const service = arrFor(job.target);
-  const hidden = hiddenServices(await getServiceConfigs(), await getServiceAccess(user));
-  return { status: "done", searchId, service: tagFor(service, hidden), releases: job.held.map((h) => h.release) };
+  return { status: "done", searchId, releases: job.held.map((h) => h.release) };
 }
 
 /** A grab that failed, already without anything secret: this is what the operations log keeps. */

@@ -30,7 +30,7 @@ export interface Release {
  */
 export type ReleaseSearch =
   | { status: "searching"; searchId: string }
-  | { status: "done"; searchId: string; service: string; releases: Release[] }
+  | { status: "done"; searchId: string; releases: Release[] }
   | { status: "failed"; message: string }
   /** Too old, unknown, or somebody else's. */
   | { status: "expired"; message: string };

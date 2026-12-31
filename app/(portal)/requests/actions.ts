@@ -15,6 +15,7 @@ import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { IntegrationError } from "@/lib/integrations/http";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
+import { oneAtATime } from "@/lib/issues/queue";
 import { logText } from "@/lib/logText";
 import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
@@ -79,17 +80,6 @@ async function requestAccount(user: AppUser): Promise<Account> {
   return account.failed
     ? { ok: false, unlinked: false, message: "Your request account could not be checked. Please try again." }
     : { ok: false, unlinked: true, message: "No request account is linked to you. Please ask the administrator." };
-}
-
-// One person's requests are checked and sent one at a time, so two at once can't both pass the limit.
-const queues = new Map<string, Promise<unknown>>();
-function oneAtATime<T>(key: string, fn: () => Promise<T>): Promise<T> {
-  const next = (queues.get(key) ?? Promise.resolve()).then(fn, fn);
-  const tail = next.catch(() => {}).finally(() => {
-    if (queues.get(key) === tail) queues.delete(key);
-  });
-  queues.set(key, tail);
-  return next;
 }
 
 /** Choosing a profile is for people who manage the library; anyone else's choice is dropped. */
@@ -186,7 +176,8 @@ export async function submitRequest(pick: Pick<DiscoverItem, "id" | "kind">, sea
     const account = await requestAccount(user);
     if (!account.ok) return { ok: false, message: account.message };
     const userId = account.id;
-    return await oneAtATime(String(userId ?? "api"), async (): Promise<SubmitResult> => {
+    // One person's requests are checked and sent one at a time, so two at once can't both pass the limit.
+    return await oneAtATime(`requester:${userId ?? "api"}`, async (): Promise<SubmitResult> => {
       const chosen = kind === "series" ? seasonNumbers(seasons) : [];
       const [title, quota] = await Promise.all([readTitle(tmdbId, kind), userId ? readQuota(userId, kind) : null]);
       const refused = refusal(kind, title, chosen, quota);
@@ -316,7 +307,7 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
     const { tmdbId, kind, requesterId } = request;
     if (request.status !== "pending") return { ok: false, message: "Only pending requests can be edited" };
     if (!tmdbId) return { ok: false, message: "That request can’t be changed." };
-    return await oneAtATime(String(requesterId ?? "api"), async (): Promise<SubmitResult> => {
+    return await oneAtATime(`requester:${requesterId ?? "api"}`, async (): Promise<SubmitResult> => {
       const chosen = kind === "series" ? seasonNumbers(seasons) : [];
       // A movie's request only has its profile to change.
       if (kind === "series") {
