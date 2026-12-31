@@ -68,8 +68,8 @@ describe("YoureWatching", () => {
     expect(item).toHaveTextContent("Converted from 4K to HD");
   });
 
-  it("is short, without empty lines, when only the title is known", () => {
-    const { item } = card({ pos: 0, dur: 0 });
+  it.each([0, undefined, NaN])("is short, without empty lines, when only the title is known (duration %s)", (dur) => {
+    const { item } = card({ pos: 0, dur });
     expect(item).toHaveTextContent("Title mine Movie");
     expect(item).not.toHaveTextContent("undefined");
     expect(within(item).queryByRole("progressbar")).toBeNull();

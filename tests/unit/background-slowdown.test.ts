@@ -342,6 +342,18 @@ describe("never staying slow", () => {
     expect(limits()).toEqual([5000, 1]);
   });
 
+  it("starts the minute again after a single run that couldn't read the streams", async () => {
+    world.tautulli = "outside";
+    await until(1);
+    world.tautulli = "broken";
+    await until(2);
+    world.tautulli = "outside";
+    await until(3);
+    expect(world.writes).toEqual([]);
+    await until(4);
+    expect(limits()).toEqual([5000, 1]);
+  });
+
   it("removes a limit whose answer got lost", async () => {
     world.lost.add("nzbget").add("qbittorrent");
     world.tautulli = "outside";

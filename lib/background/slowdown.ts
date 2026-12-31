@@ -286,7 +286,7 @@ async function check(signal: AbortSignal): Promise<void> {
   }
 
   // Only an unbroken run counts: after a gap (streams unread, a restart) the minute starts again.
-  const unbroken = before.lastSeen !== undefined && now - before.lastSeen <= 2 * INTERVAL_MS;
+  const unbroken = before.unreadSince === undefined && before.lastSeen !== undefined && now - before.lastSeen <= 2 * INTERVAL_MS;
   const since = watching ? ((unbroken && before.since) || now) : undefined;
   const lastSeen = watching ? now : before.lastSeen;
   await state.set("watch", { since, lastSeen } satisfies Watch);

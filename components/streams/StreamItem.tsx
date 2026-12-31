@@ -75,7 +75,7 @@ export function StreamProgressLine({ s, rate }: { s: NowPlaying; rate?: boolean 
   const left = s.dur > 0 ? timeLeft(Math.max(1, Math.ceil((s.dur * 60 - cur) / 60))) : "";
   const mbps = rate ? fmtMbps(Number(s.bitrate)) : undefined;
   const state = [s.paused ? "Paused" : "", left].filter(Boolean).join(", ");
-  if (s.dur <= 0 && !state && !mbps) return null;
+  if (!(s.dur > 0) && !state && !mbps) return null;
   return (
     <div className="aerie-watch-progress">
       {s.dur > 0 && (
