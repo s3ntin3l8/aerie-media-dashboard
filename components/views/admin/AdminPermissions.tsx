@@ -342,14 +342,16 @@ export function AdminPermissions({ isMobile, adding, onCloseAdd }: { isMobile: b
     const rule = { serviceId, groupName, visible };
     setError(null);
     setUnsaved((u) => ({ ...u, [key]: rule }));
+    let saved = true;
     try {
       await setVisibility(serviceId, groupName, visible);
-      patchData((s) => ({ ...s, visibility: withRule(s.visibility, rule) }));
     } catch {
-      setError("The change couldn't be saved. Try again.");
+      saved = false;
     }
-    // A later tap on the same switch decides what it shows.
+    // A later tap on the same switch decides what it shows, whichever save ends first.
     if (latest.current[key] !== turn) return;
+    if (saved) patchData((s) => ({ ...s, visibility: withRule(s.visibility, rule) }));
+    else setError("The change couldn't be saved. Try again.");
     setUnsaved(({ [key]: _done, ...rest }) => rest);
     refresh();
   };

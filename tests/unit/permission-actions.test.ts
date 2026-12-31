@@ -147,10 +147,13 @@ describe("setFallbackGroup", () => {
 });
 
 describe("getPermissions", () => {
-  it("lists built-in groups first and keeps the admin group apart", async () => {
-    const data = await getPermissions();
-    expect(data.adminGroup).toEqual({ name: "admins", label: "Admins" });
-    expect(data.groups.slice(0, 2).map((g) => g.name)).toEqual(["friends", "guests"]);
-    expect(data.groups.map((g) => g.name)).not.toContain("admins");
+  it("lists friends first and guests last, without the admin group", async () => {
+    await addGroup("zz-crew");
+    const names = (await getPermissions()).groups.map((g) => g.name);
+    expect(names[0]).toBe("friends");
+    expect(names.at(-1)).toBe("guests");
+    expect(names).toContain("zz-crew");
+    expect(names).not.toContain("admins");
+    await removeGroup("zz-crew");
   });
 });

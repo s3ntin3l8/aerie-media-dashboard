@@ -12,7 +12,6 @@ export interface PermissionGroup {
 }
 
 export interface PermissionsData {
-  adminGroup: { name: string; label: string | null };
   /** every listed group except the admin group */
   groups: PermissionGroup[];
   fallbackGroup: string | null;

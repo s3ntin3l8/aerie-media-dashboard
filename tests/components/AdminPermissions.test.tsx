@@ -35,7 +35,6 @@ import { NO_LEVELS } from "@/lib/auth/sections";
 import type { PermissionsData } from "@/lib/admin/permissions";
 
 const data: PermissionsData = {
-  adminGroup: { name: "admins", label: "Admins" },
   groups: [
     { name: "friends", label: "Friends", builtin: true, levels: { ...NO_LEVELS, library: "read" } },
     { name: "media-helpers", label: null, builtin: false, levels: { ...NO_LEVELS } },
@@ -264,6 +263,21 @@ describe("AdminPermissions apps", () => {
     expect(snap.visibility).toHaveLength(1);
     fireEvent.click(within(dialog).getByTitle("Close (esc)"));
     expect(screen.queryByRole("alert")).toBeNull();
+  });
+
+  it("ignores an earlier save that ends after the later one", async () => {
+    const settle: { ok: () => void; fail: () => void }[] = [];
+    vi.mocked(setVisibility).mockImplementation(() => new Promise<void>((ok, reject) => settle.push({ ok, fail: () => reject(new Error("x")) })));
+    render(<Page />);
+    await choose("Friends");
+    for (const _ of [1, 2, 3, 4]) fireEvent.click(appSwitch(/^Plex/));
+    await act(async () => settle[3].ok());
+    await act(async () => settle[0].ok());
+    await act(async () => settle[1].fail());
+    expect(isOn(/^Plex/)).toBe(true);
+    expect(snap.visibility).toContainEqual({ serviceId: "plex", groupName: "friends", visible: true });
+    expect(screen.queryByRole("alert")).toBeNull();
+    expect(refresh).toHaveBeenCalledTimes(1);
   });
 
   it("lets the last tap on a switch decide while an earlier save is still running", async () => {
