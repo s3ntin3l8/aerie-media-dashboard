@@ -9,7 +9,7 @@ import { arrGet, arrPoster } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { mergeFacts } from "@/lib/media/fileFacts";
 import type { FileFacts } from "@/lib/media/fileFactTypes";
-import { fileSound, plainRelease, spokenText } from "@/lib/media/releaseText";
+import { plainRelease, spokenText } from "@/lib/media/releaseText";
 import type { ReplacementList, ReplacementView } from "@/lib/media/replacementTypes";
 import { mayAllowUpgrades, mayRestore, mayRetry, superseded } from "@/lib/media/replacements/person";
 import { allRows, isRunning, rowsOfTitle, type Row } from "@/lib/media/replacements/store";
@@ -25,7 +25,8 @@ export function factsText(f: FileFacts): string {
   return [
     f.resolution === "unknown" ? undefined : f.resolution === "2160p" ? "4K" : f.resolution,
     picture,
-    f.sound === "unknown" ? undefined : fileSound(f.sound),
+    // Already in plain words (lib/media/fileFacts.ts): naming it again would lose "Digital+".
+    f.sound === "unknown" ? undefined : f.sound,
     f.audioLanguages === "unknown" ? undefined : spokenText(f.audioLanguages),
   ]
     .filter(Boolean)

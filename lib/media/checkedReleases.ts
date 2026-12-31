@@ -8,6 +8,7 @@ import { safeErrorText } from "@/lib/admin/operations";
 import { neutralArtwork } from "@/lib/data/redact";
 import { arrGet, arrPoster } from "@/lib/integrations/clients/arr";
 import { logText } from "@/lib/logText";
+import { missingEpisodes, type EpisodeGap } from "@/lib/media/replacements/episodesCovered";
 import type { CheckedRelease, CheckedSearch, ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { checkReplacement, currentFacts, releaseFacts, type CurrentFiles } from "@/lib/media/fileFacts";
 import { arrFor, findRecord, NotThere } from "@/lib/media/monitoring";
@@ -66,24 +67,16 @@ async function readCurrent(user: AppUser, target: MonitorTarget): Promise<Read> 
   return { about: user.role === "admin" ? about : neutralArtwork(about), current, now, files };
 }
 
-/**
- * Why the release doesn't hold the episodes it would have to. The same rule as the start
- * (lib/media/replacements/start.ts), so that nothing is offered that it would refuse.
- */
-function missingEpisodes(target: MonitorTarget, covers: Covers, now: TitleNow, files: FileNow[]): string | null {
-  if (target.kind === "movie") return null;
-  if (target.episodes && covers.fullSeason) return "It’s a whole season, not one episode";
-  if (covers.fullSeason || (covers.fullSeason === undefined && covers.episodes.length === 0)) return null;
-  const held = new Set(files.flatMap((f) => f.episodeIds));
-  const needed = now.episodes.filter((e) => held.has(e.id)).map((e) => e.number);
-  const has = new Set(covers.episodes.length > 0 ? covers.episodes : (target.episodes ?? []));
-  if (!needed.every((n) => has.has(n))) return "Doesn’t hold every episode that would be replaced";
-  return target.episodes && [...has].some((n) => !needed.includes(n)) ? "Holds more episodes than would be replaced" : null;
-}
+const GAP: Record<EpisodeGap, string> = {
+  season: "It’s a whole season, not one episode",
+  missing: "Doesn’t hold every episode that would be replaced",
+  more: "Holds more episodes than would be replaced",
+};
 
 function judge(release: Release, read: Read, target: MonitorTarget, covers: Covers | undefined): CheckedRelease {
   const check = checkReplacement(read.current, release);
-  const missing = covers ? missingEpisodes(target, covers, read.now, read.files) : null;
+  const gap = covers ? missingEpisodes(target, covers, read.now, read.files) : null;
+  const missing = gap && GAP[gap];
   const reasons = missing ? [missing, ...check.reasons] : check.reasons;
   const next = releaseFacts(release, read.current.runtimeSeconds);
   const gains: CheckedRelease["gains"] = [];
