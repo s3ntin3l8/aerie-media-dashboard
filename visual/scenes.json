@@ -306,13 +306,13 @@
     },
     {
       "name": "members",
-      "path": "/admin?tab=members",
+      "path": "/admin/people",
       "tags": ["check", "audit"],
       "settle": "text=Approved automatically"
     },
     {
       "name": "admin-permissions",
-      "path": "/admin?tab=permissions",
+      "path": "/admin/permissions",
       "tags": ["check", "audit"],
       "settle": "text=People in none of these groups"
     },

@@ -45,7 +45,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Admin } from "@/components/views/Admin";
+import { ServicesView } from "@/components/views/admin/ServicesView";
 import { ServiceModal } from "@/components/modals/ServiceModal";
 
 const mkSvc = (over: Record<string, unknown> = {}) => ({
@@ -89,7 +89,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Admin — keep-alive toggle", () => {
   it("toggles keep-alive from the desktop services table", async () => {
     seedData([mkSvc(), plex]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     const cell = screen.getByTitle(/Keep this service's iframe mounted/);
     fireEvent.click(within(cell).getByRole("button"));
@@ -106,7 +106,7 @@ describe("Admin — keep-alive toggle", () => {
       route: { serviceId: "sonarr", router: "sonarr@docker", rule: "", hosts: ["sonarr.test"], status: "enabled", tls: true, forwardAuth: true, middlewares: ["authentik@docker"], serverStatus: "up", cert },
       authentik: { serviceId: "sonarr", appName: "Sonarr", appSlug: "sonarr", host: "sonarr.test", providerName: null, providerType: null, everyone: true, groups: [], users: 0, policyGated: false },
     })]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     // Proxy & access column: SSO chip + cert expiry + Authentik access, all in one cell.
     expect(screen.getByText("SSO")).toBeInTheDocument();
@@ -121,7 +121,7 @@ describe("Admin — keep-alive toggle", () => {
     // keepAlive:true so the mobile card's corner keep-alive glyph branch renders too;
     // hasSecret:true so the (non-compact) stored-key indicator renders in the mobile card.
     seedData([mkSvc({ keepAlive: true, hasSecret: true }), plex]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     // Embeddable service: enabled toggle; non-embeddable: disabled with explanatory title.
     expect(screen.getByTitle(/Keep the iframe mounted/)).toBeInTheDocument();
@@ -172,7 +172,7 @@ describe("Admin — discovered Traefik routers", () => {
       traefikConfigured: true,
       traefikDiscovered: [{ serviceId: "", router: "grafana@docker", rule: "Host(`grafana.lan`)", hosts: ["grafana.lan"], status: "enabled", tls: true, forwardAuth: true, middlewares: ["authentik@docker"], serverStatus: "up" }],
     } as never);
-    render(<Admin />);
+    render(<ServicesView />);
 
     // The discovery card is collapsed by default — expand it via the header toggle.
     expect(screen.getByText("Discovered via Traefik")).toBeInTheDocument();

@@ -1,10 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
+import { readdirSync } from "node:fs";
 import React from "react";
 
-// admin/page.tsx is a server component that gates on the session role and
-// redirects non-admins to "/". The real next/navigation redirect() throws to
-// halt rendering; mimic that so the guard's control flow is exercised. Stub the
-// session + the Admin view (a client component we don't want to render here).
+// The Admin pages are server components that check the session role themselves. The real
+// next/navigation redirect() throws to halt rendering; mimic that so the control flow is
+// exercised. The views are client components we don't want to render here.
 vi.mock("next/navigation", () => ({
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
@@ -12,27 +12,79 @@ vi.mock("next/navigation", () => ({
 }));
 const sessionUser = vi.hoisted(() => ({ role: "admin" as "admin" | "user" }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn(async () => sessionUser) }));
-vi.mock("@/components/views/Admin", () => ({ Admin: () => null }));
+vi.mock("@/components/views/admin/ServicesView", () => ({ ServicesView: () => null }));
+vi.mock("@/components/views/admin/PeopleView", () => ({ PeopleView: () => null }));
+vi.mock("@/components/views/admin/PermissionsView", () => ({ PermissionsView: () => null }));
+vi.mock("@/components/views/admin/ActivityView", () => ({ ActivityView: () => null }));
+vi.mock("@/components/views/admin/VisibilityView", () => ({ VisibilityView: () => null }));
+vi.mock("@/components/views/admin/PlexView", () => ({ PlexView: () => null }));
 
-import { redirect } from "next/navigation";
-import { Admin } from "@/components/views/Admin";
-import AdminPage from "@/app/(portal)/admin/page";
+import { ServicesView } from "@/components/views/admin/ServicesView";
+import { PeopleView } from "@/components/views/admin/PeopleView";
+import { PermissionsView } from "@/components/views/admin/PermissionsView";
+import { ActivityView } from "@/components/views/admin/ActivityView";
+import { VisibilityView } from "@/components/views/admin/VisibilityView";
+import { PlexView } from "@/components/views/admin/PlexView";
+import ServicesPage from "@/app/(portal)/admin/page";
+import PeoplePage from "@/app/(portal)/admin/people/page";
+import PermissionsPage from "@/app/(portal)/admin/permissions/page";
+import ActivityPage from "@/app/(portal)/admin/activity/page";
+import VisibilityPage from "@/app/(portal)/admin/visibility/page";
+import PlexPage from "@/app/(portal)/admin/plex/page";
 
-describe("AdminPage — server-side admin guard", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
+const services = (tab?: string | string[]) => ServicesPage({ searchParams: Promise.resolve({ tab }) });
+
+const PAGES: [string, () => Promise<unknown>, () => unknown][] = [
+  ["/admin", () => services(), ServicesView],
+  ["/admin/people", PeoplePage, PeopleView],
+  ["/admin/permissions", PermissionsPage, PermissionsView],
+  ["/admin/activity", ActivityPage, ActivityView],
+  ["/admin/visibility", VisibilityPage, VisibilityView],
+  ["/admin/plex", PlexPage, PlexView],
+];
+
+beforeEach(() => {
+  vi.clearAllMocks();
+  sessionUser.role = "admin";
+});
+
+describe("Admin pages", () => {
+  it("has a case here for every page under app/(portal)/admin", () => {
+    const found = readdirSync("app/(portal)/admin", { recursive: true, encoding: "utf8" })
+      .filter((f) => f.endsWith("page.tsx"))
+      .map((f) => `/admin/${f}`.replace(/\/page\.tsx$/, ""));
+    expect(found.sort()).toEqual(PAGES.map(([path]) => path).sort());
   });
 
-  it("redirects a non-admin to / and never renders the Admin view", async () => {
+  it.each(PAGES)("%s shows its own part to an admin", async (_path, page, view) => {
+    const el = await page();
+    expect(React.isValidElement(el) && el.type === view).toBe(true);
+  });
+
+  it.each(PAGES)("%s sends anyone else home", async (_path, page) => {
     sessionUser.role = "user";
-    await expect(AdminPage()).rejects.toThrow("NEXT_REDIRECT:/");
-    expect(redirect).toHaveBeenCalledWith("/");
+    await expect(page()).rejects.toThrow(/^NEXT_REDIRECT:\/$/);
+  });
+});
+
+describe("old /admin?tab= addresses", () => {
+  it.each([
+    ["members", "/admin/people"],
+    ["visibility", "/admin/visibility"],
+    ["permissions", "/admin/permissions"],
+    ["plex", "/admin/plex"],
+    ["operations", "/admin/activity"],
+  ])("?tab=%s leads to %s", async (tab, to) => {
+    await expect(services(tab)).rejects.toThrow(`NEXT_REDIRECT:${to}`);
   });
 
-  it("renders the Admin view for an admin", async () => {
-    sessionUser.role = "admin";
-    const el = await AdminPage();
-    expect(redirect).not.toHaveBeenCalled();
-    expect(React.isValidElement(el) && el.type === Admin).toBe(true);
+  it.each(["services", "bogus", "constructor"])("?tab=%s opens Services", async (tab) => {
+    const el = await services(tab);
+    expect(React.isValidElement(el) && el.type === ServicesView).toBe(true);
+  });
+
+  it("does not redirect someone who isn't an admin to the new address", async () => {
+    sessionUser.role = "user";
+    await expect(services("members")).rejects.toThrow(/^NEXT_REDIRECT:\/$/);
   });
 });

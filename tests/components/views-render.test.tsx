@@ -1,5 +1,5 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent } from "@testing-library/react";
+import { render, screen } from "@testing-library/react";
 import React from "react";
 import { levelsFor } from "../levels";
 
@@ -28,7 +28,7 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefres
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Admin } from "@/components/views/Admin";
+import { ServicesView } from "@/components/views/admin/ServicesView";
 import { Streams } from "@/components/views/Streams";
 import { Home } from "@/components/views/Home";
 
@@ -62,23 +62,14 @@ beforeEach(() => {
 
 describe("view smoke renders", () => {
   it("Admin renders without crashing and shows the managed service", () => {
-    const { container } = render(<Admin />);
+    const { container } = render(<ServicesView />);
     expect(container.textContent).toBeTruthy();
     expect(screen.getAllByText(/Sonarr/i).length).toBeGreaterThan(0);
   });
 
-  it("Admin renders each tab (services → members → visibility)", () => {
-    render(<Admin />);
-    fireEvent.click(screen.getByText("Members"));
-    expect(screen.getByText("Ada")).toBeInTheDocument(); // member row
-    fireEvent.click(screen.getByText("Visibility"));
-    // visibility matrix lists the service + a group column
-    expect(screen.getAllByText(/Sonarr/i).length).toBeGreaterThan(0);
-  });
-
-  it("Admin shows Metrics Source section in the Services tab when a metrics source is configured", () => {
+  it("Admin shows Metrics Source section on Services when a metrics source is configured", () => {
     // Metrics config is folded into the Services & Secrets tab — no separate Metrics tab.
-    render(<Admin />);
+    render(<ServicesView />);
     // No standalone Metrics tab button.
     expect(screen.queryByRole("button", { name: /^Metrics$/i })).not.toBeInTheDocument();
     // The Metrics Source panel is visible directly in the Services tab.

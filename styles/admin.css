@@ -1,0 +1,27 @@
+/* AERIE — Admin: the row of parts and a page's heading */
+.aerie-admin { flex: 1; min-height: 0; display: flex; flex-direction: column; overflow: hidden; background: var(--surface); }
+.aerie-admin-scroll { flex: 1; overflow-y: auto; }
+.aerie-admin-body { display: flex; flex-direction: column; gap: 24px; width: 100%; }
+
+/* Wraps while Visibility and Plex are still in it; the four that stay fit 390px. */
+.aerie-admin-parts { display: flex; flex-wrap: wrap; gap: 4px; }
+.aerie-admin-parts a {
+  display: inline-flex; align-items: center; min-height: 44px; padding: 0 18px; border-radius: 9999px;
+  font-size: 14px; font-weight: 700; color: var(--on-surface-variant); text-decoration: none;
+}
+.aerie-admin-parts a[aria-current="page"] { background: var(--surface-container-high); color: var(--on-surface); }
+
+.aerie-admin-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 12px 24px; }
+.aerie-admin-head h1 {
+  margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: clamp(30px, 4.4vw, 56px);
+  line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
+}
+.aerie-admin-head p { margin: 10px 0 0; font-size: 14px; color: var(--on-surface-variant); }
+.aerie-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.aerie-admin-actions .btn { min-height: 44px; }
+
+@media (max-width: 768px) {
+  .aerie-admin-body { gap: 16px; }
+  .aerie-admin-parts { gap: 2px; }
+  .aerie-admin-parts a { padding: 0 11px; }
+}

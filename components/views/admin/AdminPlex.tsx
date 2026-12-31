@@ -120,9 +120,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
     return (
       <div className="card" style={{ padding: 24, borderRadius: 18, background: "var(--surface-container-lowest)", textAlign: "center" }}>
         <Icon name="smart_display" size={28} color="var(--on-surface-variant)" />
-        <h3 style={{ margin: "10px 0 6px", fontSize: 15, fontWeight: 700, color: "var(--on-surface)" }}>
+        <h2 style={{ margin: "10px 0 6px", fontSize: 15, fontWeight: 700, color: "var(--on-surface)" }}>
           {data.configured ? "Add a Plex token" : "Plex isn’t configured"}
-        </h3>
+        </h2>
         <p style={{ margin: "0 auto", maxWidth: 460, fontSize: 12.5, lineHeight: 1.5, color: "var(--on-surface-variant)" }}>
           {data.configured
             ? "Maintenance actions need the server owner’s X-Plex-Token. Add it under Services → Plex → API key. See docs/services/plex.md for how to obtain it."

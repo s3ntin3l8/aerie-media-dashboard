@@ -256,9 +256,6 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
   const List = isMobile ? MemberCards : MemberTable;
   return (
     <div className="member-page">
-      <p className="perm-muted">
-        Requests approved automatically start downloading straight away. The others wait for an OK in Requests.
-      </p>
       {approvals.loadError && (
         <p role="alert" className="member-note">
           <span>{approvals.loadError}</span>

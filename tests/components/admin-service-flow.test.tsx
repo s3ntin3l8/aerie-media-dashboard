@@ -51,7 +51,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { Admin } from "@/components/views/Admin";
+import { ServicesView } from "@/components/views/admin/ServicesView";
 
 const mkSvc = (over: Record<string, unknown> = {}) => ({
   id: "sonarr",
@@ -99,7 +99,7 @@ afterEach(() => vi.unstubAllGlobals());
 describe("Admin — add-service save flow", () => {
   it("persists config + visibility for every group and patches the snapshot", async () => {
     seedData([]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
     fillAddForm("Grafana", "grafana.lan");
@@ -123,7 +123,7 @@ describe("Admin — add-service save flow", () => {
 
   it("writes the secret only when an API key was typed", async () => {
     seedData([]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
     fillAddForm("Grafana", "grafana.lan");
 
@@ -136,7 +136,7 @@ describe("Admin — add-service save flow", () => {
 
   it("does not write a secret when the key field is left blank", async () => {
     seedData([]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
     fillAddForm("Grafana", "grafana.lan");
     const addButtons = screen.getAllByRole("button", { name: /Add service/ });
@@ -149,7 +149,7 @@ describe("Admin — add-service save flow", () => {
   it("rejects a duplicate id and does NOT upsert (flashes the clash)", async () => {
     actions.serviceExists.mockResolvedValue(true);
     seedData([]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
     fillAddForm("Grafana", "grafana.lan");
     const addButtons = screen.getAllByRole("button", { name: /Add service/ });
@@ -164,7 +164,7 @@ describe("Admin — add-service save flow", () => {
 describe("Admin — edit-service save flow", () => {
   it("opens the edit modal from the services list and saves edited fields under the existing id", async () => {
     seedData([mkSvc()]);
-    render(<Admin />);
+    render(<ServicesView />);
 
     // The services table renders an edit affordance per row (icon button). Open the modal for sonarr.
     fireEvent.click(screen.getByRole("button", { name: /Edit Sonarr|Edit/i }));
@@ -184,7 +184,7 @@ describe("Admin — edit-service save flow", () => {
 describe("Admin — delete flow", () => {
   it("removes the service via deleteService and refreshes", async () => {
     seedData([mkSvc()]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByRole("button", { name: /Edit Sonarr|Edit/i }));
     await screen.findByText("Edit Sonarr");
 
@@ -198,7 +198,7 @@ describe("Admin — save-and-test flow (add mode)", () => {
   it("auto-saves on Test, then tests the stored connection by id", async () => {
     actions.testStoredConnection.mockResolvedValue("9.9.9");
     seedData([]);
-    render(<Admin />);
+    render(<ServicesView />);
     fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
     fillAddForm("Grafana", "grafana.lan");
     // A typed key is required to enable the Test button in add mode.

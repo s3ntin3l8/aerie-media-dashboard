@@ -131,7 +131,7 @@ release and blocks the one the file came from.
 Choosing a quality profile when asking for a title needs `library` write as well; without it the
 request service's default profile applies.
 
-Change the levels in **Admin → Permissions** (`/admin?tab=permissions`). A change applies on the
+Change the levels in **Admin → Permissions** (`/admin/permissions`). A change applies on the
 person's next request or poll; they don't have to sign in again.
 
 - **Admins** always have `write` everywhere. The admin group can't be edited.
