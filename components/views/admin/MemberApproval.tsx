@@ -105,7 +105,7 @@ export function ApprovalChoice({ approvals, userId, person, kind, label }: { app
   return (
     <div role="radiogroup" aria-label={`${label} for ${person}`} aria-busy={approvals.saving === userId} className="perm-seg member-seg">
       {[
-        { on: false, text: "Needs an OK", tone: "read" },
+        { on: false, text: "Needs an OK", tone: "none" },
         { on: true, text: "Approved automatically", tone: "write" },
       ].map((option) => (
         <label key={option.text} className={`perm-opt perm-opt--${option.tone}`}>

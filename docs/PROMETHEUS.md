@@ -82,7 +82,7 @@ visibility:
   - { serviceId: prometheus, groupName: friends, visible: true }
 ```
 
-Or adjust it in **Admin → Visibility**.
+Or adjust it in **Admin → Permissions**.
 
 ## Writing custom metric queries
 
