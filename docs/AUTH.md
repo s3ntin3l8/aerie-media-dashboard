@@ -162,7 +162,7 @@ person's next request or poll; they don't have to sign in again.
 
 ## Service visibility
 
-**Admin → Visibility** (or `visibility:` in the config file) says which group may see which
+**Admin → Permissions** (or `visibility:` in the config file) says which group may see which
 service. The server applies it: what a non-admin receives contains only the services they may see.
 
 - **Admins** see every service.

@@ -1,10 +1,10 @@
-import { VisibilityView } from "@/components/views/admin/VisibilityView";
+import { redirect } from "next/navigation";
 import { guardAdminPage } from "../guard";
 
-// Session is request-scoped; never prerender the admin shell.
 export const dynamic = "force-dynamic";
 
+// Which apps a group sees is chosen on Permissions now.
 export default async function AdminVisibilityPage() {
   await guardAdminPage();
-  return <VisibilityView />;
+  redirect("/admin/permissions");
 }
