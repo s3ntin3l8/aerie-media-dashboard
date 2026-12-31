@@ -66,36 +66,45 @@ export async function overseerrRawRequest(id: number): Promise<RawRequest | null
 }
 
 const ALL_PAGE = 100;
-/** More requests than this aren't read: 10,000. */
-const ALL_MAX_PAGES = 100;
 
-/** Every request, page by page; `complete` is false when there are more than are read. */
-export async function overseerrAllRequests(): Promise<{ requests: RawRequest[]; complete: boolean }> {
-  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+/** Requests page by page, newest first; `complete` is false when there are more than are read. */
+async function readPages(maxPages: number, query: { filter?: string; requestedBy?: number }): Promise<{ requests: RawRequest[]; complete: boolean }> {
   // A request made while reading shifts the pages, so one may come twice.
   const found = new Map<number, RawRequest>();
-  for (let page = 0; page < ALL_MAX_PAGES; page++) {
+  for (let page = 0; page < maxPages; page++) {
     const skip = page * ALL_PAGE;
-    const data = await json<{ pageInfo?: { results?: number }; results?: RawRequest[] }>(
-      `${baseUrl}/api/v1/request?take=${ALL_PAGE}&skip=${skip}&filter=all&sort=added`,
-      { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS },
-    );
-    if (!Array.isArray(data?.results)) throw new IntegrationError("overseerr", "request list has no results");
-    for (const r of data.results) found.set(r.id, r);
-    const total = data.pageInfo?.results;
-    if (data.results.length === 0 || (total === undefined ? data.results.length < ALL_PAGE : skip + data.results.length >= total)) {
+    const { results, total } = await overseerrRequestPage({ take: ALL_PAGE, skip, ...query });
+    for (const r of results) found.set(r.id, r);
+    if (results.length === 0 || (total === undefined ? results.length < ALL_PAGE : skip + results.length >= total)) {
       return { requests: [...found.values()], complete: true };
     }
   }
   return { requests: [...found.values()], complete: false };
 }
 
+/** More waiting requests than this aren't read: 1,000. */
+const PENDING_MAX_PAGES = 10;
+
+/** The requests waiting for a decision however old they are, newest first. */
+export async function overseerrPendingRequests(): Promise<RawRequest[]> {
+  return (await readPages(PENDING_MAX_PAGES, { filter: "pending" })).requests;
+}
+
+/** More requests than this aren't read: 10,000. */
+const ALL_MAX_PAGES = 100;
+
+/** Every request there is, as far as they are read. */
+export function overseerrAllRequests(): Promise<{ requests: RawRequest[]; complete: boolean }> {
+  return readPages(ALL_MAX_PAGES, { filter: "all" });
+}
+
 /** One page of requests, newest first, of one person when `requestedBy` is given. */
-export async function overseerrRequestPage({ take, skip, requestedBy }: { take: number; skip: number; requestedBy?: number }): Promise<{ results: RawRequest[]; total?: number }> {
+export async function overseerrRequestPage({ take, skip, requestedBy, filter }: { take: number; skip: number; requestedBy?: number; filter?: string }): Promise<{ results: RawRequest[]; total?: number }> {
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  const only = filter ? `&filter=${filter}` : "";
   const by = requestedBy ? `&requestedBy=${requestedBy}` : "";
   const data = await json<{ pageInfo?: { results?: number }; results?: RawRequest[] }>(
-    `${baseUrl}/api/v1/request?take=${take}&skip=${skip}&sort=added${by}`,
+    `${baseUrl}/api/v1/request?take=${take}&skip=${skip}${only}&sort=added${by}`,
     { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS },
   );
   if (!Array.isArray(data?.results)) throw new IntegrationError("overseerr", "request list has no results");
@@ -117,12 +126,7 @@ const PERSON_TTL_MS = 60_000;
 /** All of one person's requests. */
 export function overseerrRequestsOf(userId: number): Promise<MediaRequest[]> {
   return cached(`${PERSON_REQUESTS_KEY}${userId}`, PERSON_TTL_MS, async () => {
-    const found: MediaRequest[] = [];
-    for (let page = 0; page < PERSON_MAX_PAGES; page++) {
-      const { results, total } = await overseerrRequestPage({ take: ALL_PAGE, skip: page * ALL_PAGE, requestedBy: userId });
-      found.push(...results.filter((r) => r.requestedBy?.id === userId).map(asMediaRequest));
-      if (results.length === 0 || (total === undefined ? results.length < ALL_PAGE : page * ALL_PAGE + results.length >= total)) break;
-    }
-    return found;
+    const { requests } = await readPages(PERSON_MAX_PAGES, { requestedBy: userId });
+    return requests.filter((r) => r.requestedBy?.id === userId).map(asMediaRequest);
   });
 }

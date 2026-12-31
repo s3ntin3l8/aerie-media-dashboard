@@ -372,7 +372,7 @@ export async function overseerrFillDetails(requests: MediaRequest[]): Promise<Me
   const bare = (r: MediaRequest) => r.tmdbId != null && r.title === `Request ${r.id.replace(/^os-/, "")}`;
   if (!requests.some(bare)) return requests;
   const { baseUrl, apiKey, json } = await serviceClient("overseerr");
-  return Promise.all(requests.map(async (r) => {
+  const fill = async (r: MediaRequest): Promise<MediaRequest> => {
     if (!bare(r)) return r;
     const d = await enrichMedia(json, baseUrl, apiKey!, r.kind === "series" ? "tv" : "movie", r.tmdbId!);
     if (!d.title) return r;
@@ -383,7 +383,18 @@ export async function overseerrFillDetails(requests: MediaRequest[]): Promise<Me
       overview: d.overview,
       art: d.posterPath ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(d.posterPath)}` : r.art,
     };
-  }));
+  };
+  // A list can be long and nothing of it read yet, so only a few titles are asked for at once.
+  const filled = [...requests];
+  let next = 0;
+  const worker = async () => {
+    while (next < requests.length) {
+      const i = next++;
+      filled[i] = await fill(requests[i]);
+    }
+  };
+  await Promise.all(Array.from({ length: ENRICH_CONCURRENCY }, worker));
+  return filled;
 }
 
 // ── Overseerr — discover/search + request create/approve/decline ──

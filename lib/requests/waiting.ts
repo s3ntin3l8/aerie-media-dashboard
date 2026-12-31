@@ -5,6 +5,9 @@
 import "server-only";
 import { neutralArtwork } from "@/lib/data/redact";
 import { overseerrFillDetails, overseerrRequests, overseerrUserQuota } from "@/lib/integrations/clients";
+import { cached } from "@/lib/integrations/clients/cache";
+import { REQUEST_WINDOW } from "@/lib/integrations/clients/overseerr";
+import { asMediaRequest, overseerrPendingRequests, type RawRequest } from "@/lib/integrations/clients/overseerr-requests";
 import { getServiceSecret } from "@/lib/integrations/registry";
 import { expectedSize, freeSpace } from "@/lib/requests/sizes";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
@@ -59,13 +62,26 @@ async function waitingRequest(r: MediaRequest): Promise<WaitingRequest> {
   };
 }
 
+/** asMediaRequest() with a year to show should the title not be read. */
+function pendingRequest(r: RawRequest): MediaRequest {
+  return { ...asMediaRequest(r), year: r.createdAt ? new Date(r.createdAt).getFullYear() : 0 };
+}
+
+/** The waiting requests the list of the newest ones no longer holds. */
+async function olderPending(newest: MediaRequest[]): Promise<MediaRequest[]> {
+  if (newest.length < REQUEST_WINDOW) return [];
+  const pending = await extra(() => cached("overseerr:requests:pending", 10_000, overseerrPendingRequests));
+  const listed = new Set(newest.map((r) => r.id));
+  return (pending ?? []).map(pendingRequest).filter((r) => !listed.has(r.id));
+}
+
 export async function getWaiting(user: AppUser): Promise<WaitingList> {
   if ((await getServiceSecret("overseerr")) == null) return { items: [], ok: true, off: true };
   const all = await overseerrRequests().catch(() => null);
   if (!all) return { items: [], ok: false };
-  const pending = all.filter((r) => r.status === "pending");
+  const pending = [...all.filter((r) => r.status === "pending"), ...(await olderPending(all))];
   // Without the titles the list is still worth showing.
-  const named = await overseerrFillDetails(pending).catch(() => pending);
+  const named = (await extra(() => overseerrFillDetails(pending))) ?? pending;
   const listed = await Promise.all(named.map(waitingRequest));
   const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
   const result: WaitingList = { items, ok: true };
