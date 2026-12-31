@@ -1,5 +1,6 @@
 "use client";
 import React from "react";
+import Link from "next/link";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminFrame } from "@/components/views/admin/AdminFrame";
 import { AdminHeading } from "@/components/views/admin/AdminHeading";
@@ -11,7 +12,16 @@ export function PeopleView() {
   return (
     <AdminFrame>
       <AdminParts current="people" />
-      <AdminHeading title="Whose requests need an OK?" sub="Requests approved automatically start downloading straight away. The others wait for an OK in Requests." />
+      <AdminHeading
+        title="Whose requests need an OK?"
+        sub={
+          isMobile ? undefined : (
+            <>
+              Automatic requests start downloading straight away. The others wait for you in <Link href="/requests">Requests</Link>.
+            </>
+          )
+        }
+      />
       <AdminMembers isMobile={isMobile} />
     </AdminFrame>
   );

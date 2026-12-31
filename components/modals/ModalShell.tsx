@@ -21,6 +21,7 @@ export function ModalShell({
   icon,
   logoUrl,
   logoSlug,
+  lead,
   accent = "var(--primary)",
   title,
   sub,
@@ -35,6 +36,8 @@ export function ModalShell({
   icon?: string;
   logoUrl?: string;
   logoSlug?: string;
+  /** in place of the icon, e.g. a person's picture */
+  lead?: React.ReactNode;
   accent?: string;
   title: string;
   sub?: string;
@@ -152,6 +155,7 @@ export function ModalShell({
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: 13, padding: "18px 20px", borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
+          {lead}
           {(logoSlug || logoUrl || icon) && (
             <div style={{ width: 38, height: 38, borderRadius: 11, flexShrink: 0, display: "flex", alignItems: "center", justifyContent: "center", background: `color-mix(in srgb, ${accent} 14%, transparent)` }}>
               {logoSlug
