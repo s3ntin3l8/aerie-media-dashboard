@@ -99,6 +99,7 @@ export function Downloads() {
             <span>{counts}</span>
           </p>
         )}
+        {data?.slowed && <p className="aerie-dl-slowed" role="status">Slower, because someone is watching</p>}
       </header>
 
       {!data && <p className="aerie-dl-empty" role="status">{failed ? "Trying again in a moment." : "Looking for downloads…"}</p>}

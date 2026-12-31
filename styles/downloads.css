@@ -17,6 +17,7 @@
   line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
 }
 .aerie-dl-total { text-align: right; font-size: 13px; color: var(--on-surface-variant); }
+.aerie-dl-slowed { flex-basis: 100%; font-size: 14px; color: var(--on-surface-variant); }
 .aerie-dl-total strong { display: block; font-family: var(--font-headline); font-size: 24px; color: var(--on-surface); }
 .aerie-dl-empty { color: var(--on-surface-variant); font-size: 14.5px; }
 .aerie-dl-empty a, .aerie-dl-notice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; text-decoration: underline; }

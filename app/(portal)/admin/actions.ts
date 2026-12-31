@@ -14,6 +14,7 @@ import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { IntegrationError } from "@/lib/integrations/http";
 import { forgetKeyRefusal } from "@/lib/integrations/keyRefusals";
 import { runOperation, safeErrorText } from "@/lib/admin/operations";
+import { MAX_NZBGET_KBPS, removeLimits, saveSlowdownSetting, slowdownClients, slowdownSetting } from "@/lib/background/slowdown";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { alwaysApproved, approvalState, withApproval, type ApprovalKind, type ApprovalRead, type ApprovalSave, type ApprovalState } from "@/lib/admin/autoApprove";
 import { setDeploymentSetting, getDeploymentSetting, invalidateRegistryCache, isConfigured, getServiceConfigs, getServiceSecret, configMatchesLogo } from "@/lib/integrations/registry";
@@ -465,6 +466,25 @@ export async function setMetricsSource(source: "prometheus" | "beszel"): Promise
   await setDeploymentSetting("metricsSource", source);
   revalidatePath("/system");
   revalidatePath("/admin");
+}
+
+/** "Slow down downloads while someone watches from outside", and which clients it would slow. */
+export async function getSlowdown() {
+  await requireAdmin();
+  const [setting, clients] = await Promise.all([slowdownSetting(), slowdownClients()]);
+  return { ...setting, clients };
+}
+
+/** `removed` is false when a limit couldn't be taken off yet; the background job keeps trying. */
+export async function setSlowdown(on: boolean, nzbgetKbps: number): Promise<{ removed: boolean }> {
+  await requireAdmin();
+  if (typeof on !== "boolean" || !Number.isInteger(nzbgetKbps) || nzbgetKbps < 1 || nzbgetKbps > MAX_NZBGET_KBPS) {
+    throw new Error("Not a speed limit");
+  }
+  await saveSlowdownSetting({ on, nzbgetKbps });
+  revalidatePath("/admin");
+  if (on) return { removed: true };
+  return { removed: await removeLimits((op, work) => runOperation(op, work)) };
 }
 
 /** Select which source fills the Download Queue panel. */

@@ -74,6 +74,8 @@ export interface Downloads {
   sources: DownloadSource[];
   /** Imports since local midnight. */
   importedToday: number;
+  /** Aerie has slowed the downloads down because someone watches from outside. */
+  slowed?: boolean;
 }
 
 /** How the browser names a download it wants changed. */
