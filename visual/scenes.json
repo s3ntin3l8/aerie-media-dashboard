@@ -305,6 +305,12 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "admin-service",
+      "path": "/admin/services/sonarr",
+      "tags": ["check", "audit"],
+      "settle": "text=Who sees it"
+    },
+    {
       "name": "members",
       "path": "/admin/people",
       "tags": ["check", "audit"],

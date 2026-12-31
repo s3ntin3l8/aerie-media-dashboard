@@ -13,7 +13,7 @@ import { env } from "@/lib/env";
 import { requireAdmin } from "@/lib/auth/requireAdmin";
 import { isLevel, isSection, NO_LEVELS, type Level, type Section, type SectionLevels } from "@/lib/auth/sections";
 import { FALLBACK_GROUP_SETTING, defaultGroups } from "@/lib/db/defaults";
-import { allowedLevels, type PermissionsData, type SaveResult } from "@/lib/admin/permissions";
+import { allowedLevels, type PermissionsData, type SaveResult, byUsualAccess } from "@/lib/admin/permissions";
 
 const isBuiltin = (name: string) => defaultGroups().some(([n]) => n === name);
 const fail = (error: string): SaveResult => ({ ok: false, error });
@@ -45,12 +45,9 @@ export async function getPermissions(): Promise<PermissionsData> {
     db.select().from(schema.sectionPermissions),
     db.select().from(schema.deploymentSettings).where(eq(schema.deploymentSettings.key, FALLBACK_GROUP_SETTING)).limit(1),
   ]);
-  const builtins = defaultGroups().map(([n]) => n);
-  // Friends, then the groups an admin added, then guests: the most usual access first.
-  const rank = (name: string) => (name === "guests" ? 2 : builtins.includes(name) ? 0 : 1);
   const members = groups
     .filter((g) => g.name !== env.adminGroup)
-    .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
+    .sort(byUsualAccess)
     .map((g) => {
       const own: SectionLevels = { ...NO_LEVELS };
       for (const row of levels) {

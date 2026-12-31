@@ -17,6 +17,13 @@ export interface PermissionsData {
   fallbackGroup: string | null;
 }
 
+/** The order groups are listed in (never the admin group): Friends, then the groups an admin added,
+ *  then Guests, the most usual access first. */
+export function byUsualAccess(a: { name: string }, b: { name: string }): number {
+  const rank = (name: string) => (name === "friends" ? 0 : name === "guests" ? 2 : 1);
+  return rank(a.name) - rank(b.name) || a.name.localeCompare(b.name);
+}
+
 export type SaveResult = { ok: true } | { ok: false; error: string };
 
 /** `streams` has nothing to change, so it stops at `read`. */

@@ -6,6 +6,7 @@
 // ============================================================
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
+import { navigate } from "@/lib/navGuard";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
@@ -224,7 +225,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
         clearTimeout(gT);
         const dest = destinationsRef.current.find((d) => d.gKey === e.key)?.href;
         if (dest) {
-          router.push(dest);
+          navigate(() => router.push(dest));
           return;
         }
       }

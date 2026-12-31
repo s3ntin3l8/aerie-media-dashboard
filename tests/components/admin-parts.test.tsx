@@ -45,7 +45,7 @@ describe("Admin parts", () => {
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
     expect(await screen.findByText(content)).toBeInTheDocument();
     expect(row().filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual([part]);
-    expect(screen.queryByRole("button", { name: /Add service/ }) !== null).toBe(part === "Services");
+    expect(screen.queryByRole("link", { name: /Add service/ }) !== null).toBe(part === "Services");
   });
 
   it("links each part to its own address", () => {

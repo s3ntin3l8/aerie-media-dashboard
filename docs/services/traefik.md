@@ -49,7 +49,7 @@ Traefik routers whose host matches **no** AERIE service are surfaced in **Admin 
 under a **"Discovered via Traefik"** panel — each row shows the host inline with its route badges
 and two actions:
 
-- **Add** — opens the service modal pre-filled with the host, scheme, and a guessed name/icon.
+- **Add** — opens the page for a new service, filled in with the host, scheme, and a guessed name/icon.
   A suggestion **self-clears** once you add it (the host then matches a service on the next poll).
 - **Dismiss** (✕) — for hosts you never want to add (infra, internal-only). The host is remembered
   (persisted as the `traefikDismissed` deployment setting) and stops being suggested. Dismissed
