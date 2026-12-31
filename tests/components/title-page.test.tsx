@@ -168,6 +168,12 @@ describe("TitlePage file and details for a friend", () => {
     expect(screen.queryByRole("heading", { name: "What happened" })).toBeNull();
   });
 
+  it.each(["missing", "unmonitored"] as const)("shows no File heading for a %s title without a file", async (state) => {
+    answer = forFriend({ library: { monitored: false, sizeBytes: 0, state, file: null } });
+    await show_();
+    expect(screen.queryByRole("heading", { name: "File" })).toBeNull();
+  });
+
   it("leaves out a section without rows, heading included", async () => {
     answer = forFriend({ library: null, releaseDates: {}, studio: undefined, genres: [] });
     const { container } = await show_();
@@ -194,6 +200,13 @@ describe("TitlePage with `library` write", () => {
     await show_();
     expect(screen.getByText(/Radarr and Overseerr didn’t respond/)).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Radarr/ })).toBeNull();
+  });
+
+  it("keeps the monitoring switch for a title without any file rows", async () => {
+    write();
+    answer = movie({ library: { monitored: false, sizeBytes: 0, state: "unmonitored", file: null } });
+    await show_();
+    expect(within(screen.getByRole("region", { name: "File" })).getByText("Not monitored")).toBeInTheDocument();
   });
 
   it("shows the running download with the file", async () => {
