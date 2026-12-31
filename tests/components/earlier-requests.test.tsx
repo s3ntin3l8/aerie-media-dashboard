@@ -5,7 +5,12 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { EarlierList as List, EarlierRequest } from "@/lib/media/earlierTypes";
 
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
+const refresh = vi.hoisted(() => vi.fn());
+vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
+vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => [{ id: "overseerr", name: "Overseerr" }] }));
+const remove = vi.hoisted(() => vi.fn());
+vi.mock("@/app/(portal)/requests/actions", () => ({ deleteRequest: remove }));
 
 import { EarlierList } from "@/components/views/requests/EarlierList";
 import { EarlierView, TITLE_WAIT_MS } from "@/components/views/requests/EarlierView";
@@ -79,6 +84,77 @@ describe("EarlierView", () => {
   });
 });
 
+describe("removing from Earlier", () => {
+  const list = () => ({ items: [row("Going", { state: "approved" }), row("Here"), row("No", { state: "declined" }), row("Some", { state: "partial" })], ok: true, linked: true, next: 4 });
+  const button = () => screen.queryByRole("button", { name: /^Remove request/ });
+
+  beforeEach(() => {
+    remove.mockReset();
+    refresh.mockClear();
+    answer = (url) => (url.searchParams.get("from") ? { items: [], ok: true, linked: true } : list());
+  });
+
+  it("offers no button without `library` write", async () => {
+    render(<EarlierView />);
+    await screen.findByRole("link", { name: "Going" });
+    expect(button()).toBeNull();
+  });
+
+  it("offers it for an approved request only, asks first and takes the entry out", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "read", library: "write" };
+    remove.mockResolvedValue({ ok: true, message: "Request removed" });
+    render(<EarlierView />);
+    await screen.findByRole("link", { name: "Going" });
+    expect(screen.getAllByRole("button", { name: /^Remove request/ })).toHaveLength(1);
+    fireEvent.click(screen.getByRole("button", { name: "Remove request for Going" }));
+    const dialog = screen.getByRole("dialog");
+    expect(dialog).toHaveTextContent("in Overseerr too");
+    expect(dialog).toHaveTextContent("A download that is already running isn’t stopped.");
+    expect(dialog).toHaveTextContent("Nothing in the library is deleted.");
+    fireEvent.click(within(dialog).getByRole("button", { name: "Keep" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(remove).not.toHaveBeenCalled();
+
+    fireEvent.click(screen.getByRole("button", { name: "Remove request for Going" }));
+    await act(async () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove request" })));
+    expect(remove).toHaveBeenCalledWith("Going");
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.queryByRole("link", { name: "Going" })).toBeNull();
+    expect(screen.getByRole("status")).toHaveTextContent("Request removed");
+    expect(refresh).toHaveBeenCalled();
+    // One fewer before the place to read on from.
+    await act(async () => fireEvent.click(screen.getByRole("button", { name: "Show more" })));
+    expect(urls.at(-1)).toBe("/api/requests/earlier?scope=all&from=3");
+  });
+
+  it("says nothing is left after the last one, and takes the message away", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "read", library: "write" };
+    remove.mockResolvedValue({ ok: true, message: "Request removed" });
+    answer = () => ({ items: [row("Going", { state: "approved" })], ok: true, linked: true });
+    render(<EarlierView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove request for Going" }));
+    vi.useFakeTimers();
+    await act(async () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove request" })));
+    expect(screen.getByText("Nothing left here.")).toBeInTheDocument();
+    await act(async () => vi.advanceTimersByTime(4000));
+    expect(screen.queryByRole("status")).toBeNull();
+  });
+
+  it("keeps the entry and shows why when it fails", async () => {
+    viewer.levels = { ...NO_LEVELS, approvals: "read", library: "write" };
+    remove.mockResolvedValueOnce({ ok: false, message: "No luck." }).mockRejectedValueOnce(new Error("offline"));
+    render(<EarlierView />);
+    fireEvent.click(await screen.findByRole("button", { name: "Remove request for Going" }));
+    const go = () => act(async () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove request" })));
+    await go();
+    expect(screen.getByRole("alert")).toHaveTextContent("No luck.");
+    await go();
+    expect(screen.getByRole("alert")).toHaveTextContent("The request could not be removed. Please try again.");
+    expect(screen.getByRole("link", { name: "Going" })).toBeInTheDocument();
+    expect(refresh).not.toHaveBeenCalled();
+  });
+});
+
 describe("EarlierList", () => {
   it("says it can't be read when there is no answer at all", async () => {
     answer = () => {
@@ -89,7 +165,7 @@ describe("EarlierList", () => {
   });
 
   it("has a place for a row's action", () => {
-    const earlier: Earlier = { data: { items: [row("os-3", { state: "approved" })], ok: true, linked: true }, busy: false, failed: false, more: () => {} };
+    const earlier: Earlier = { data: { items: [row("os-3", { state: "approved" })], ok: true, linked: true }, busy: false, failed: false, more: () => {}, drop: () => {} };
     render(<EarlierList earlier={earlier} action={(r) => <button type="button">{`${r.id} ${r.state}`}</button>} />);
     expect(screen.getByRole("button", { name: "os-3 approved" })).toBeInTheDocument();
   });

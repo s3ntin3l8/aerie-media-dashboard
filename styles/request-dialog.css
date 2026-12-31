@@ -48,3 +48,6 @@
 .decline-suggestions .btn[aria-pressed="true"] { box-shadow: inset 0 0 0 2px var(--primary); }
 .decline-reason { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
 .decline-reason textarea { width: 100%; box-sizing: border-box; resize: vertical; font-family: var(--font-body); font-size: 16px; line-height: 1.5; }
+
+/* Removing an approved request (components/views/requests/RemoveRequestDialog.tsx). */
+.reqd-foot .remove-go { color: var(--error); }

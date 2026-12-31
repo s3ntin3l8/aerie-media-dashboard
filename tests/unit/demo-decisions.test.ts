@@ -60,6 +60,17 @@ describe("deciding in a running demo", () => {
     expect(await requesting.handle(post, "request/999/decline", undefined, [])).toBeUndefined();
   });
 
+  it("really removes a catalogue request, also one only some lists hold", async () => {
+    const requesting = createRequesting({ adminId: 1, requests: REQUESTS, older: LONG_AGO });
+    const get = { method: "GET" } as never;
+    expect(await requesting.handle(get, "request/14", undefined, [])).toMatchObject({ status: 2, media: { status: 3 } });
+    await requesting.handle({ method: "DELETE" } as never, "request/14", undefined, []);
+    expect(await requesting.handle(get, "request/14", undefined, [])).toBeUndefined();
+    expect(requesting.listed(LONG_AGO).map((r) => r.id)).not.toContain(14);
+    await requesting.handle({ method: "DELETE" } as never, "request/36", undefined, []);
+    expect(requesting.listed(REQUESTS)).toHaveLength(REQUESTS.length - 1);
+  });
+
   it("decides a request made while it runs", async () => {
     const requesting = createRequesting({ adminId: 1, requests: REQUESTS });
     const body = (async function* () {

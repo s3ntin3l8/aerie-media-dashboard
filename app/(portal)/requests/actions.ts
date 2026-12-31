@@ -20,6 +20,8 @@ import { PERSON_REQUESTS_KEY } from "@/lib/integrations/clients/overseerr-reques
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { oneAtATime } from "@/lib/issues/queue";
 import { logText } from "@/lib/logText";
+import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
+import { someHere } from "@/lib/media/requestStatus";
 import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
 import { MAX_REASON } from "@/lib/requests/waitingTypes";
@@ -63,12 +65,15 @@ function sameEmail(a: string | undefined, b: string | undefined): boolean {
 
 async function canMutateRequest(user: AppUser, requestId: number): Promise<{ ok: true; request: OverseerrRequestDetails } | { ok: false; message: string }> {
   const request = await overseerrRequestDetails(requestId);
-  if (user.role === "admin") return { ok: true, request };
+  return (await actsFor(user, request)) ? { ok: true, request } : { ok: false, message: "forbidden" };
+}
 
+/** Whether the request is theirs to change: their own, or anyone's for an admin. */
+async function actsFor(user: AppUser, request: OverseerrRequestDetails): Promise<boolean> {
+  if (user.role === "admin") return true;
   const { id: userId } = await resolveOverseerrUserId(user);
   const ownsById = userId != null && request.requesterId === userId;
-  const ownsByEmail = sameEmail(request.requesterEmail, user.email);
-  return ownsById || ownsByEmail ? { ok: true, request } : { ok: false, message: "forbidden" };
+  return ownsById || sameEmail(request.requesterEmail, user.email);
 }
 
 /** The account a new request is made as, or why none can be. */
@@ -271,29 +276,69 @@ export async function reviewRequest(id: string, action: "approve" | "decline", r
   }
 }
 
-/** Cancel/delete a request. Server-side ownership is enforced before using the shared Overseerr mutation path. */
+/** Episodes or a file Overseerr may not know of yet. Unreadable counts as none. */
+async function partlyHere(request: OverseerrRequestDetails): Promise<boolean> {
+  const movie = request.kind === "movie";
+  const [movies, series] = await Promise.all([
+    movie ? movieFacts().catch(() => null) : null,
+    movie ? null : seriesFacts().catch(() => null),
+  ]);
+  return someHere(request, { movies, series, downloads: null });
+}
+
+/**
+ * Cancel one's own waiting request (`requests` write), or remove an approved one that isn't here
+ * yet: one's own with `library` write too, anyone's with `approvals` read and `library` write.
+ * Removing an approved request is logged.
+ */
 export async function deleteRequest(id: string): Promise<SubmitResult> {
-  const user = await permitted("requests", "write");
-  if (!user) return { ok: false, message: "You don't have permission to cancel requests." };
+  const asker = await permitted("requests", "write");
+  const user = asker ?? (await permitted("approvals", "read"));
+  const manages = user != null && atLeast(user.levels, "library", "write");
+  const removesAny = manages && atLeast(user.levels, "approvals", "read");
+  if (!user || (!asker && !removesAny)) return { ok: false, message: "You don't have permission to cancel requests." };
   if (!(await overseerrOn())) return { ok: true, message: "Deleted" };
   const numeric = parseRequestId(id);
   if (numeric == null) return { ok: true, message: "Deleted" };
+  let approved = false;
   try {
-    const allowed = await canMutateRequest(user, numeric);
-    if (!allowed.ok) return { ok: false, message: allowed.message };
-    if (allowed.request.status === "available" || allowed.request.status === "declined") {
-      return { ok: false, message: "Cannot cancel this request" };
-    }
-    // Deleting an approved request doesn't stop its download, so only someone who can is allowed to.
-    if (allowed.request.status !== "pending" && !atLeast(user.levels, "library", "write")) {
-      return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
-    }
-    await overseerrDeleteRequest(numeric);
-    bustRequests();
-    return { ok: true, message: "Request cancelled" };
+    return await oneAtATime(`decide:${numeric}`, async (): Promise<SubmitResult> => {
+      let request: OverseerrRequestDetails;
+      try {
+        request = await overseerrRequestDetails(numeric);
+      } catch (e) {
+        if (!(e instanceof IntegrationError && e.status === 404)) throw e;
+        bustRequests();
+        return { ok: true, message: "That request was already removed." };
+      }
+      approved = request.status !== "pending";
+      const theirs = asker != null && (await actsFor(user, request));
+      if (!theirs && !(removesAny && approved)) return { ok: false, message: "forbidden" };
+      if (request.status === "available" || request.status === "declined") {
+        return { ok: false, message: "This request is already here or was declined, so it can't be removed." };
+      }
+      // Deleting an approved request doesn't stop its download, so only someone who can is allowed to.
+      if (approved && !manages) {
+        return { ok: false, message: "This request is already approved, so it can't be cancelled any more." };
+      }
+      if (approved && (request.partial || (await partlyHere(request)))) {
+        return { ok: false, message: "Some of this is already here, so the request can't be removed." };
+      }
+      const remove = () => overseerrDeleteRequest(numeric);
+      if (approved) {
+        const target = knownTitle(request.kind, request.tmdbId) ?? `request ${numeric}`;
+        await runOperation({ action: "Remove request", serviceId: "overseerr", target, section: "library" }, remove);
+      } else {
+        await remove();
+      }
+      bustRequests();
+      for (const key of DISCOVER_CACHES) bustCache(key);
+      if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);
+      return { ok: true, message: approved ? "Request removed" : "Request cancelled" };
+    });
   } catch (e) {
     const message = (e instanceof IntegrationError && e.detail) || (e instanceof Error ? e.message : "Could not cancel");
-    return failure(user, e, message, "The request could not be cancelled. Please try again.");
+    return failure(user, e, message, `The request could not be ${approved ? "removed" : "cancelled"}. Please try again.`);
   }
 }
 
