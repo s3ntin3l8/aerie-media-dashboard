@@ -1,0 +1,58 @@
+/* AERIE — Admin · Services: the list, the found addresses and the server figures */
+
+.admin-svc-link { color: var(--primary); text-decoration: underline; }
+.admin-svc-btn { min-height: 44px; flex-shrink: 0; text-decoration: none; color: var(--on-surface); }
+.admin-svc-note { margin: 0; font-size: 13.5px; color: var(--on-surface-variant); }
+
+.admin-svc-search {
+  display: flex; align-items: center; gap: 10px; width: 260px; max-width: 100%; min-height: 44px; padding: 0 14px;
+  border: 1px solid var(--outline-variant); border-radius: var(--radius-md); color: var(--on-surface-variant);
+}
+.admin-svc-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+.admin-svc-search > span { display: inline-flex; }
+.admin-svc-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--on-surface); font: inherit; font-size: 13.5px; }
+
+.admin-svc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--on-surface); }
+.admin-svc-table th {
+  padding: 8px 16px 10px 0; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--on-surface-variant);
+  border-bottom: 1px solid var(--outline-variant);
+}
+.admin-svc-table td { padding: 10px 16px 10px 0; border-bottom: 1px solid var(--outline-variant); vertical-align: middle; }
+.admin-svc-table td:first-child { width: 32%; }
+.admin-svc-table td.admin-svc-end { padding-right: 0; text-align: right; }
+.admin-svc-quiet { color: var(--on-surface-variant); }
+.admin-svc-name { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.admin-svc-name strong { min-width: 0; overflow-wrap: anywhere; font-size: 14.5px; }
+
+.admin-svc-logo { display: inline-flex; flex-shrink: 0; }
+.admin-svc-connection { display: inline-flex; align-items: center; gap: 8px; }
+.admin-svc-mark { display: inline-flex; color: var(--on-surface-variant); }
+.admin-svc-connection[data-tone="good"] .admin-svc-mark { color: var(--originator-own); }
+.admin-svc-connection[data-tone="bad"] .admin-svc-mark { color: var(--error); }
+
+.admin-svc-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.admin-svc-head h2, .admin-svc-part h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 22px; color: var(--on-surface); }
+.admin-svc-list { list-style: none; margin: 8px 0 0; padding: 0; }
+.admin-svc-list li { border-bottom: 1px solid var(--outline-variant); }
+.admin-svc-list a { display: flex; align-items: center; gap: 14px; min-height: 64px; color: var(--on-surface); text-decoration: none; }
+.admin-svc-list-text { display: flex; flex: 1; flex-direction: column; gap: 2px; min-width: 0; font-size: 13.5px; }
+.admin-svc-list-text strong { font-size: 14.5px; overflow-wrap: anywhere; }
+.admin-svc-list-text .admin-svc-connection { color: var(--on-surface-variant); }
+
+.admin-svc-parts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 64px; align-items: start; margin-top: 16px; }
+.admin-svc-part { min-width: 0; }
+.admin-svc-part p { margin: 8px 0 16px; font-size: 13.5px; color: var(--on-surface-variant); }
+.admin-svc-hosts { list-style: none; margin: 0; padding: 0; }
+.admin-svc-hosts li { display: flex; align-items: center; gap: 10px; min-height: 60px; border-top: 1px solid var(--outline-variant); }
+.admin-svc-hosts li > span { flex: 1; min-width: 0; overflow-wrap: anywhere; font-family: var(--font-mono); font-size: 12.5px; color: var(--on-surface); }
+.admin-svc-more {
+  min-height: 44px; margin-top: 8px; padding: 0; border: none; background: none;
+  color: var(--primary); font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
+}
+.admin-svc-choices { display: flex; flex-wrap: wrap; gap: 12px; }
+.admin-svc-select { width: auto; min-width: min(224px, 100%); min-height: 44px; cursor: pointer; }
+
+@media (max-width: 768px) {
+  .admin-svc-parts { grid-template-columns: minmax(0, 1fr); }
+  .admin-svc-select { flex: 1; min-width: 140px; }
+}

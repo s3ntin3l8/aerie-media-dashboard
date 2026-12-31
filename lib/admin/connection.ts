@@ -1,7 +1,7 @@
 // ============================================================
 // AERIE — what Aerie knows about its connection to a service
 // (pure, client-safe). The one place these texts are written: a
-// service's page shows them, and the list of services is to reuse them.
+// service's page and the list of services show them.
 // ============================================================
 import { isTraefikSource, serviceRequiresKey } from "@/lib/servicePresets";
 import { isDown } from "@/lib/systemProblems";

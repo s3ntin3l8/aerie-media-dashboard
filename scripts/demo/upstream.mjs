@@ -26,6 +26,7 @@ import { BAD_QUERY, createIssues, mediaIdOf } from "./issues.mjs";
 import { GATUS_NAMES, SERVICES } from "./config.mjs";
 import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
+import { traefikSnapshot } from "./traefik.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
@@ -888,6 +889,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         }
       } else if (svc === "prometheus") {
         data = prometheus(parts, q, ctx);
+      } else if (svc === "traefik" && parts.join("/") === "api/snapshot") {
+        data = traefikSnapshot(ctx.now);
       }
       return data === undefined ? notFound() : json(data);
     } catch (err) {

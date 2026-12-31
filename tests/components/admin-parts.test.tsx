@@ -14,7 +14,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ toggleRole: vi.fn(), user: { id: "u1", role: "admin" }, keptAliveIds: [], setModalOpen: vi.fn() }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
-vi.mock("@/components/views/admin/AdminServices", () => ({ AdminServices: () => <div>services content</div> }));
+vi.mock("@/components/views/admin/AdminServices", () => ({
+  AdminServices: () => <div>services content</div>,
+  AddService: ({ label }: { label: string }) => React.createElement("a", { href: "/admin/services/new" }, label),
+}));
 vi.mock("@/components/views/admin/AdminMembers", () => ({ AdminMembers: () => <div>members content</div> }));
 vi.mock("@/components/views/admin/AdminPermissions", () => ({ AdminPermissions: () => <div>permissions content</div> }));
 // One part is real, so the wiring between a view and its part is exercised too.
@@ -35,7 +38,7 @@ beforeEach(() => {
 
 describe("Admin parts", () => {
   it.each([
-    ["Services", ServicesView, "Services", "services content"],
+    ["Services", ServicesView, "Every service is connected.", "services content"],
     ["People", PeopleView, "Whose requests need an OK?", "members content"],
     ["Permissions", PermissionsView, "Who can do what", "permissions content"],
     ["Activity", ActivityView, "What people changed", "Nothing has been changed from Aerie yet."],
@@ -45,7 +48,7 @@ describe("Admin parts", () => {
     expect(screen.getByRole("heading", { level: 1, name: heading })).toBeInTheDocument();
     expect(await screen.findByText(content)).toBeInTheDocument();
     expect(row().filter((a) => a.getAttribute("aria-current") === "page").map((a) => a.textContent)).toEqual([part]);
-    expect(screen.queryByRole("link", { name: /Add service/ }) !== null).toBe(part === "Services");
+    expect(screen.queryByRole("link", { name: /Add a service/ }) !== null).toBe(part === "Services");
   });
 
   it("links each part to its own address", () => {

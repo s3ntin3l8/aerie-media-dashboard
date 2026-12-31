@@ -3,11 +3,11 @@
 // AERIE — shared primitives (ported from the design prototype)
 // Icon, Btn, Pill, Chip, Eyebrow, Divider, Kbd, HealthDots,
 // StatusDot, Heartbeat, Sparkline, Equalizer, ProgressBar,
-// PosterTile, CatBadge, Avatar, SearchField, RailTip
+// PosterTile, Avatar, SearchField, RailTip
 // ============================================================
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
-import { CAT, catColor } from "@/lib/categories";
+import { catColor } from "@/lib/categories";
 
 type CSS = React.CSSProperties;
 
@@ -37,40 +37,6 @@ export function hoverGlow(c: string): {
       e.currentTarget.style.boxShadow = "none";
     },
   };
-}
-
-/** Collapsible card with an icon/title/count header and a rotating chevron. Self-manages its
- *  open state. Used by the Admin "Discovered via Traefik" and "Traefik nodes" panels. */
-export function ExpandableSection({
-  icon,
-  title,
-  count,
-  defaultOpen = false,
-  children,
-}: {
-  icon: string;
-  title: React.ReactNode;
-  count?: React.ReactNode;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}) {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div style={{ borderRadius: 16, border: "1px solid var(--outline-variant)", background: "var(--surface-container-lowest)", padding: 14, marginBottom: 12 }}>
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        aria-expanded={open}
-        style={{ display: "flex", alignItems: "center", gap: 8, width: "100%", padding: 0, border: "none", background: "transparent", color: "inherit", cursor: "pointer", marginBottom: open ? 10 : 0 }}
-      >
-        <Icon name={icon} size={16} color="var(--primary)" />
-        <Eyebrow>{title}</Eyebrow>
-        {count != null && <span style={{ fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>{count}</span>}
-        <Icon name="expand_more" size={18} color="var(--on-surface-variant)" style={{ marginLeft: "auto", transform: open ? "none" : "rotate(-90deg)", transition: "transform .15s" }} />
-      </button>
-      {open && children}
-    </div>
-  );
 }
 
 // ── Material Symbol icon ───────────────────────────────────
@@ -485,16 +451,6 @@ export function PosterTile({
       <div style={{ fontSize: 11, fontWeight: 600, color: "var(--on-surface)", marginTop: 6, ...TRUNCATE }}>{title}</div>
       {children}
     </>
-  );
-}
-
-export function CatBadge({ cat, size = "sm" }: { cat: Category; size?: "sm" | "xs" }) {
-  const c = catColor(cat);
-  const meta = CAT[cat] || CAT.infra;
-  return (
-    <Pill rawColor={c} style={size === "xs" ? { fontSize: 9, padding: "1px 6px" } : undefined}>
-      {meta.label}
-    </Pill>
   );
 }
 

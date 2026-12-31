@@ -11,6 +11,7 @@ import { createDemoAdmin, warmEnrichment } from "./admin.mjs";
 import { assertDemoEnv, assertPortsFree, assertStorageStatePath, demoEnv } from "./env.mjs";
 import { startUpstream } from "./upstream.mjs";
 import { aerieYaml } from "./config.mjs";
+import { createDemoTraefik } from "./traefik.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoDecisions } from "./decisions.mjs";
 import { createDemoDiskHistory } from "./disks.mjs";
@@ -304,6 +305,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   await createDemoDiskHistory({ databaseUrl, now });
   await createDemoReplacements({ databaseUrl, now });
   await createDemoLeaving({ databaseUrl, now });
+  await createDemoTraefik({ databaseUrl });
   console.log("[demo] warming the request-title cache...");
   await warmEnrichment({ webUrl: admin.webUrl, state, timeoutMs });
   return state;

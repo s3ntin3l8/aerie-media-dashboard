@@ -8,8 +8,8 @@ import { levelsFor } from "../levels";
 
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: vi.fn(), prefetch: vi.fn() }), usePathname: () => "/", useSearchParams: () => new URLSearchParams() }));
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
-  ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService", "setServiceActive",
-    "setServiceKeepAlive", "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
+  ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService",
+    "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
     "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem",
   ].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
@@ -64,14 +64,9 @@ describe("view smoke renders", () => {
     expect(screen.getAllByText(/Sonarr/i).length).toBeGreaterThan(0);
   });
 
-  it("Admin shows Metrics Source section on Services when a metrics source is configured", () => {
-    // Metrics config is folded into the Services & Secrets tab — no separate Metrics tab.
+  it("Admin shows the choice of server figures below the services", () => {
     render(<ServicesView />);
-    // No standalone Metrics tab button.
-    expect(screen.queryByRole("button", { name: /^Metrics$/i })).not.toBeInTheDocument();
-    // The Metrics Source panel is visible directly in the Services tab.
-    expect(screen.getByText("Metrics Source")).toBeInTheDocument();
-    expect(screen.getByText(/Active source/i)).toBeInTheDocument();
+    expect(screen.getByRole("heading", { name: "Server figures" })).toBeInTheDocument();
   });
 
   it("Streams renders its scaffold", () => {

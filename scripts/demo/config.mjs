@@ -24,13 +24,15 @@ export const SERVICES = [
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
   // Last, so the other services keep their place in the seeded status history.
   { id: "bazarr", name: "Bazarr", cat: "automation", icon: "subtitles", logoSlug: "bazarr", version: "1.5.6", note: "Subtitles", apiKey: "demo-bazarr-key" }, // pragma: allowlist secret
+  // The Traefik dashboard aggregator (./traefik.mjs). Gatus doesn't check it.
+  { id: "traefik", name: "Traefik", cat: "infra", icon: "alt_route", logoSlug: "traefik", version: "3.3.4", note: "Reverse proxy" },
 ];
 
 /** The apps the demo admin pins (see ./admin.mjs), in the order of the rail. */
 export const PINNED = ["plex", "overseerr", "sonarr", "radarr"];
 
 /** Gatus endpoint names: the service names, so Aerie matches them to rows by name. */
-export const GATUS_NAMES = SERVICES.map((s) => s.name);
+export const GATUS_NAMES = SERVICES.filter((s) => s.id !== "traefik").map((s) => s.name);
 
 const q = (value) => JSON.stringify(value);
 
