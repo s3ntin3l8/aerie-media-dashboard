@@ -65,6 +65,29 @@ export async function overseerrRawRequest(id: number): Promise<RawRequest | null
   }
 }
 
+const PENDING_PAGE = 100;
+/** More waiting requests than this aren't read: 1,000. */
+const PENDING_MAX_PAGES = 10;
+
+/** The requests waiting for a decision however old they are, newest first. */
+export async function overseerrPendingRequests(): Promise<RawRequest[]> {
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  // A request made while reading shifts the pages, so one may come twice.
+  const found = new Map<number, RawRequest>();
+  for (let page = 0; page < PENDING_MAX_PAGES; page++) {
+    const skip = page * PENDING_PAGE;
+    const data = await json<{ pageInfo?: { results?: number }; results?: RawRequest[] }>(
+      `${baseUrl}/api/v1/request?take=${PENDING_PAGE}&skip=${skip}&filter=pending&sort=added`,
+      { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS },
+    );
+    if (!Array.isArray(data?.results)) throw new IntegrationError("overseerr", "request list has no results");
+    for (const r of data.results) found.set(r.id, r);
+    const total = data.pageInfo?.results;
+    if (data.results.length === 0 || (total === undefined ? data.results.length < PENDING_PAGE : skip + data.results.length >= total)) break;
+  }
+  return [...found.values()];
+}
+
 const ALL_PAGE = 100;
 /** More requests than this aren't read: 10,000. */
 const ALL_MAX_PAGES = 100;

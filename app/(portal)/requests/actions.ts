@@ -103,6 +103,7 @@ const seasonNumbers = (seasons: unknown): number[] =>
 function bustRequests() {
   bustCache("overseerr:requests");
   bustCachePrefix(PERSON_REQUESTS_KEY);
+  bustCache("overseerr:requests:pending");
 }
 
 const ownRequest = (request: OverseerrRequestDetails): OwnRequest => ({ id: request.id, seasons: request.seasons ?? [], createdAt: request.createdAt });
