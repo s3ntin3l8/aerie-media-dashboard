@@ -28,7 +28,7 @@ describe("ServiceView — the embedded app follows Aerie's theme", () => {
     const src = frame.getAttribute("src");
 
     theme = "light";
-    rerender(<ServiceView s={{ ...sonarr }} />);
+    rerender(<ServiceView s={sonarr} />);
 
     expect(container.querySelector("iframe")).toBe(frame);
     expect(frame.getAttribute("src")).toBe(src);
