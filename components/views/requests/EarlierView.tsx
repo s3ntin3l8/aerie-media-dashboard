@@ -53,7 +53,8 @@ export function EarlierView() {
             {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : "Nothing has been decided yet."}
           </p>
         )}
-        <section className="myreq-group" aria-label="Decided requests">
+        <section className="myreq-group" aria-labelledby="earlier-decided">
+          <h2 id="earlier-decided">Decided</h2>
           <EarlierList earlier={earlier} />
         </section>
       </div>

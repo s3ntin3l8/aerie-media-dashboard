@@ -265,7 +265,8 @@
       "name": "requests-earlier",
       "path": "/requests?view=earlier",
       "tags": ["check", "audit"],
-      "settle": "text=Fourth Ferry"
+      "settle": "text=Fourth Ferry",
+      "steps": [{ "hover": "text=Fourth Ferry" }]
     },
     {
       "name": "system",
