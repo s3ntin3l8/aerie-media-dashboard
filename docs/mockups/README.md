@@ -25,6 +25,12 @@ Titles, people and addresses are invented, and the posters are drawn placeholder
 | [system.png](system.png) | System, for the admin |
 | [title-admin.png](title-admin.png) | Title page, for the admin |
 | [title-friend.png](title-friend.png) | Title page, as a friend sees it |
+| [admin-services.png](admin-services.png) | Admin: services |
+| [admin-service.png](admin-service.png) | Admin: one service, with a refused key |
+| [admin-plex.png](admin-plex.png) | Admin: Plex maintenance, on Plex's own page |
+| [admin-people.png](admin-people.png) | Admin: people |
+| [admin-permissions.png](admin-permissions.png) | Admin: permissions |
+| [admin-activity.png](admin-activity.png) | Admin: activity |
 
 ## Phone
 
@@ -51,3 +57,10 @@ Rendered at 390 × 844 with double pixel density.
 | [phone-whos-watching.png](phone-whos-watching.png) | Who's watching |
 | [phone-system.png](phone-system.png) | System |
 | [phone-title.png](phone-title.png) | Title page |
+| [phone-admin-services.png](phone-admin-services.png) | Admin: services |
+| [phone-admin-service.png](phone-admin-service.png) | Admin: one service |
+| [phone-admin-plex.png](phone-admin-plex.png) | Admin: Plex maintenance |
+| [phone-admin-people.png](phone-admin-people.png) | Admin: people |
+| [phone-admin-person.png](phone-admin-person.png) | Admin: one person |
+| [phone-admin-permissions.png](phone-admin-permissions.png) | Admin: permissions |
+| [phone-admin-activity.png](phone-admin-activity.png) | Admin: activity |
