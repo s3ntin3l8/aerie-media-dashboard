@@ -91,10 +91,22 @@
       "tags": ["check", "audit"],
       "settle": "text=Winter Signal",
       "steps": [
-        { "click": "role=button[name=\"Choose the episode\"]" },
+        { "click": "role=button[name=\"Show one by one\"]" },
+        { "click": "li:has-text(\"S01E05\") >> role=button[name=\"Choose the episode\"]" },
         { "waitFor": "role=dialog[name=\"Choose the episode\"]" },
         { "click": "role=button[name=\"Change: Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO.mkv\"]" },
         { "waitFor": "role=checkbox[name=/A Quiet Signal/]" }
+      ]
+    },
+    {
+      "name": "downloads-import-all",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Import all\"]" },
+        { "waitFor": "role=dialog[name=\"Import all\"]" },
+        { "waitFor": "role=button[name=\"Import 7 files\"]" }
       ]
     },
     {

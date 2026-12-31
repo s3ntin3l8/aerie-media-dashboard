@@ -17,3 +17,11 @@ describe("demo imports", () => {
     expect(imports.apply("sonarr", "api/v3/queue", queue)).toEqual({ records: [{ downloadId: "demo-1" }], totalRecords: 1 });
   });
 });
+
+it("knows the episode of the other stuck downloads of that season", () => {
+  const imports = createImports();
+  const [file, ...rest] = imports.read("sonarr", "api/v3/manualimport", new URLSearchParams({ downloadId: "demo-9209-e3" }))!;
+  expect(rest).toEqual([]);
+  expect(file.episodes).toEqual([expect.objectContaining({ seasonNumber: 1, episodeNumber: 3 })]);
+  expect(file.relativePath).toContain("S01E03");
+});
