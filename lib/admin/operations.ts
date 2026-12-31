@@ -115,7 +115,7 @@ export interface OperationPage {
   services: string[];
 }
 
-export const PAGE_SIZE = 50;
+const PAGE_SIZE = 50;
 
 /** One page of the entries that match, newest first. */
 export async function operationPage({ failed, userId, serviceId, before }: OperationQuery = {}): Promise<OperationPage> {

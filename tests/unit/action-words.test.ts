@@ -21,6 +21,20 @@ describe("actionWords", () => {
     expect(literals.filter((action) => actionWords(action) === action)).toEqual([]);
   });
 
+  it("has words for the actions that are put together at run time", () => {
+    const built = [
+      "approve request", "decline request", // `${action} request`
+      "Close report", "Reopen report",
+      "Block download", "Remove download", "Pause download", "Resume download",
+      "Start monitoring", "Stop monitoring", "Change quality profile", "Search", // lib/media/bulk.ts
+      "Refresh metadata", "Scan library",
+      "Approve requests automatically", "Require an OK for requests",
+      "Remove and delete files", "Remove, keep files",
+      "Tell everyone", "Change announcement", "End announcement",
+    ];
+    expect(built.filter((action) => actionWords(action) === action)).toEqual([]);
+  });
+
   it("has words for the demo's entries, and keeps an unknown action as saved", () => {
     for (const { action } of ACTIVITY) expect(actionWords(action)).not.toBe(action);
     expect(actionWords("Something new")).toBe("Something new");

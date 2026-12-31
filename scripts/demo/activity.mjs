@@ -13,7 +13,7 @@ export const ACTIVITY = [
   { minutesAgo: 18, who: ADMIN, action: "Remove download", serviceId: "radarr", target: title(9103) },
   { minutesAgo: 20, who: ADMIN, action: "Search for another release", serviceId: "radarr", target: title(9103) },
   { minutesAgo: 105, who: ADMIN, action: "Restart container", serviceId: "bazarr", error: "The container “bazarr” doesn’t exist." },
-  { minutesAgo: 237, who: person("noah"), action: "Report problem", serviceId: "overseerr", target: `${title(9201)}, season 2` },
+  { minutesAgo: 237, who: person("noah"), action: "Report problem", serviceId: "overseerr", target: `${title(9201)}, Season 2` },
   { minutesAgo: 750, who: ADMIN, action: "approve request", serviceId: "overseerr", target: title(9209) },
   { minutesAgo: 888, who: ADMIN, action: "Stop stream", serviceId: "plex", target: `${person("cleo").username}: ${title(9206)}` },
   { minutesAgo: 913, who: ADMIN, action: "Replace file", serviceId: "radarr", target: title(9104) },
