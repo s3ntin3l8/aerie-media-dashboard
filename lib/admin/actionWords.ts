@@ -47,6 +47,8 @@ const WORDS = new Map<string, string>(
     "Pause download": "paused a download",
     "Resume download": "resumed a download",
     "Import by hand": "imported a download by hand",
+    "Slow down downloads": "slowed down downloads",
+    "Lift download limit": "removed the download limit",
     // Streams, containers, announcements
     "Stop stream": "stopped a stream",
     "Restart container": "restarted the container",
@@ -67,7 +69,7 @@ const WORDS = new Map<string, string>(
 export const actionWords = (action: string): string => WORDS.get(action) ?? action;
 
 /** Actions whose service is what they were done to, so it is named when nothing else is. */
-const ON_SERVICE = new Set(["Restart container"]);
+const ON_SERVICE = new Set(["Restart container", "Slow down downloads", "Lift download limit"]);
 
 /** What follows the colon; nothing for an action that names nothing. */
 export const actionObject = (action: string, target: string | null, serviceName: string): string | null =>

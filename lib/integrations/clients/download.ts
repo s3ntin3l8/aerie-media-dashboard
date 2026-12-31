@@ -144,6 +144,19 @@ export async function nzbgetSetPaused(id: number, paused: boolean): Promise<void
   if (done !== true) throw new IntegrationError("nzbget", `refused to ${paused ? "pause" : "resume"} the download`);
 }
 
+/** The server-wide download limit in KB per second; `0` is none. `status` says bytes, `rate` takes KB. */
+export async function nzbgetSpeedLimit(): Promise<number> {
+  const bytes = (await nzbgetRpc<{ DownloadLimit?: number } | undefined>("status"))?.DownloadLimit;
+  if (typeof bytes !== "number") throw new IntegrationError("nzbget", "didn't say its speed limit");
+  // A limit under half a KB must not round to "no limit".
+  return bytes > 0 ? Math.max(1, Math.round(bytes / 1024)) : 0;
+}
+
+export async function nzbgetSetSpeedLimit(kbps: number): Promise<void> {
+  const done = await nzbgetRpc<boolean>("rate", [kbps]);
+  if (done !== true) throw new IntegrationError("nzbget", "refused to set the speed limit");
+}
+
 // ── qBittorrent — WebUI v2 cookie-session download client ──
 // qBittorrent has no API key: it authenticates via a form-POST login that returns
 // a session cookie (SID in <5.x, QBT_SID_<port> in ≥5.x). The stored secret holds
@@ -376,17 +389,11 @@ export async function qbittorrentItems(timeoutMs?: number): Promise<QbitItem[]> 
   });
 }
 
-/**
- * Pause or resume one torrent. qBittorrent 5 says stop/start, version 4 pause/resume and answers
- * `404` to the new paths. It also answers 200 for a hash it doesn't know, so the caller has to have
- * seen the torrent right before.
- */
-export async function qbittorrentSetPaused(hash: string, paused: boolean): Promise<void> {
-  if (!HASH.test(hash)) throw new IntegrationError("qbittorrent", "not a torrent hash");
-  const svc = await serviceClient("qbittorrent");
+/** A form POST, signing in again once when the session ran out. The caller reads the status. */
+async function qbitPost(svc: ServiceClient, path: string, body: string): Promise<Response> {
   const base = svc.baseUrl;
-  const post = async (verb: string, force: boolean) =>
-    svc.raw(`${base}/api/v2/torrents/${verb}`, {
+  const post = async (force: boolean) =>
+    svc.raw(`${base}${path}`, {
       service: "qbittorrent",
       method: "POST",
       headers: {
@@ -395,12 +402,39 @@ export async function qbittorrentSetPaused(hash: string, paused: boolean): Promi
         Referer: base,
         Origin: base,
       },
-      body: `hashes=${hash}`,
+      body,
     });
-  const send = async (verb: string) => {
-    const res = await post(verb, false);
-    return res.status === 401 || res.status === 403 ? post(verb, true) : res;
-  };
+  const res = await post(false);
+  return res.status === 401 || res.status === 403 ? post(true) : res;
+}
+
+/** Whether the "alternative speed limits" set in qBittorrent's options are on: `1` or `0`. */
+export async function qbittorrentAltLimits(): Promise<0 | 1> {
+  const mode = Number(await qbitGet<unknown>(await serviceClient("qbittorrent"), "/api/v2/transfer/speedLimitsMode"));
+  if (mode !== 0 && mode !== 1) throw new IntegrationError("qbittorrent", "didn't say which speed limits are on");
+  return mode;
+}
+
+export async function qbittorrentSetAltLimits(mode: 0 | 1): Promise<void> {
+  const svc = await serviceClient("qbittorrent");
+  let res = await qbitPost(svc, "/api/v2/transfer/setSpeedLimitsMode", `mode=${mode}`);
+  // Before 4.5 there is only a toggle, so it is pressed only when the state differs.
+  if (res.status === 404) {
+    if ((await qbittorrentAltLimits()) === mode) return;
+    res = await qbitPost(svc, "/api/v2/transfer/toggleSpeedLimitsMode", "");
+  }
+  if (!res.ok) throw new IntegrationError("qbittorrent", `HTTP ${res.status}`, res.status);
+}
+
+/**
+ * Pause or resume one torrent. qBittorrent 5 says stop/start, version 4 pause/resume and answers
+ * `404` to the new paths. It also answers 200 for a hash it doesn't know, so the caller has to have
+ * seen the torrent right before.
+ */
+export async function qbittorrentSetPaused(hash: string, paused: boolean): Promise<void> {
+  if (!HASH.test(hash)) throw new IntegrationError("qbittorrent", "not a torrent hash");
+  const svc = await serviceClient("qbittorrent");
+  const send = (verb: string) => qbitPost(svc, `/api/v2/torrents/${verb}`, `hashes=${hash}`);
   let res = await send(paused ? "stop" : "start");
   if (res.status === 404) res = await send(paused ? "pause" : "resume");
   if (!res.ok) throw new IntegrationError("qbittorrent", `HTTP ${res.status}`, res.status);
