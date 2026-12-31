@@ -305,6 +305,13 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "admin-key-refused",
+      "path": "/admin",
+      "tags": ["check", "audit"],
+      "serial": true,
+      "settle": "text=Sonarr refuses its key"
+    },
+    {
       "name": "admin-service",
       "path": "/admin/services/sonarr",
       "tags": ["check", "audit"],

@@ -39,7 +39,10 @@ export function useVisibleServices(mode: VisibilityMode): Service[] {
 
   const previewing = user?.role === "admin" && role !== "admin";
   const visible = previewing
-    ? services.filter((s) => isVisible(s, { role, groups: ["friends"] }, visibility))
+    ? services
+        .filter((s) => isVisible(s, { role, groups: ["friends"] }, visibility))
+        // What only admins are told stays out of the preview.
+        .map(({ keyRefused: _keyRefused, ...s }) => s)
     : services;
 
   if (mode === "bare" || role === "admin") return visible;

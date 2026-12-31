@@ -11,6 +11,7 @@ import { LogsModal } from "@/components/modals/LogsModal";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { servicePagePath } from "@/lib/admin/serviceForm";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { Problem } from "@/lib/systemProblems";
 import type { Service } from "@/lib/types";
@@ -59,7 +60,7 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                 <div>
                   <h2>{p.title}</h2>
                   <p>{p.text}</p>
-                  {(service?.canRestart || canLogs || canSpace || p.href) && (
+                  {(service?.canRestart || canLogs || canSpace || p.href || p.kind === "key") && (
                     <div className="aerie-problem-actions">
                       {service?.canRestart && (
                         <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" onClick={() => setRestartFor(service)}>
@@ -70,6 +71,11 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                         <button type="button" className="aerie-system-btn" onClick={() => setLogsFor(service!)}>
                           View logs
                         </button>
+                      )}
+                      {p.kind === "key" && (
+                        <Link className="aerie-system-btn aerie-system-btn--main" href={servicePagePath(p.serviceId!)}>
+                          Enter a new key
+                        </Link>
                       )}
                       {canSpace && (
                         <Link className="aerie-system-btn aerie-system-btn--main" href="/library/space">

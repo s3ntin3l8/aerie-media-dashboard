@@ -318,3 +318,20 @@ describe("the disk warning", () => {
     expect(screen.queryByRole("link", { name: "Free up space" })).not.toBeInTheDocument();
   });
 });
+
+describe("a refused key on the System page", () => {
+  it("counts as a problem with a button to the service's page", () => {
+    data.value = { ...data.value, services: [svc("sonarr", { name: "Sonarr", keyRefused: true })] };
+    portal.value = admin();
+    render(<SystemView />);
+    expect(screen.getByRole("heading", { name: "Sonarr refuses its key" })).toBeTruthy();
+    expect(screen.getByRole("link", { name: "Enter a new key" }).getAttribute("href")).toBe("/admin/services/sonarr");
+  });
+
+  it("stays away while an admin previews as member", () => {
+    data.value = { ...data.value, services: [svc("sonarr", { name: "Sonarr", cat: "stream", keyRefused: true })] };
+    portal.value = admin({ role: "user", user: { id: "u1", name: "Ada", role: "admin" } });
+    render(<SystemView />);
+    expect(screen.queryByText("Sonarr refuses its key")).toBeNull();
+  });
+});

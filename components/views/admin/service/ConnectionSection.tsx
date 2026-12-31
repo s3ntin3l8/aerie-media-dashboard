@@ -8,17 +8,20 @@ import { AddressInput, Input, Section } from "./fields";
 
 export type TestState = { state: "idle" } | { state: "testing" } | { state: "ok"; version: string } | { state: "failed" };
 
-export function ConnectionSection({ form, set, savedId, adding, hasSecret, test, onTest }: {
+export function ConnectionSection({ form, set, savedId, adding, hasSecret, refused, test, onTest }: {
   form: ServiceForm;
   set: (patch: Partial<ServiceForm>) => void;
   savedId: string | null;
   /** On the page for adding, the name comes first: nothing can be saved without it. */
   adding: boolean;
   hasSecret: boolean;
+  /** Set when the service refuses its stored key: its name. */
+  refused?: string;
   test: TestState;
   onTest: () => void;
 }) {
   const [reveal, setReveal] = useState(false);
+  const preset = matchPreset(savedId ?? form.name) ?? matchPreset(form.logoSlug);
   const secret = matchPreset(savedId ?? form.name)?.secret;
   // A "userpass" service wants a colon-separated pair; a test without the ":" can't work.
   const malformed = secret?.kind === "userpass" && form.apiKey.trim() !== "" && !form.apiKey.includes(":");
@@ -38,7 +41,9 @@ export function ConnectionSection({ form, set, savedId, adding, hasSecret, test,
               autoComplete="new-password"
               value={form.apiKey}
               onChange={(e) => set({ apiKey: e.target.value })}
-              placeholder={hasSecret ? "•••••••• saved" : (secret?.placeholder ?? "Paste the key")}
+              placeholder={refused ? (secret?.placeholder ?? "Paste the new key") : hasSecret ? "•••••••• saved" : (secret?.placeholder ?? "Paste the key")}
+              aria-invalid={refused ? true : undefined}
+              aria-describedby={refused ? "svc-key-refused" : undefined}
             />
           </label>
           <button type="button" className="btn btn-secondary svc-reveal" onClick={() => setReveal((r) => !r)} aria-label={reveal ? "Hide what you typed" : "Show what you typed"}>
@@ -48,6 +53,13 @@ export function ConnectionSection({ form, set, savedId, adding, hasSecret, test,
             Test
           </button>
         </div>
+        {refused && (
+          <p id="svc-key-refused" className="svc-help" data-tone="bad">
+            {/* qBittorrent is asked to sign in, and mostly refuses with a 200. */}
+            {savedId === "qbittorrent" ? `${refused} refused the sign-in.` : `${refused} answered “401 Unauthorized”.`}
+            {preset?.keyAt && ` Copy the key from ${refused} under ${preset.keyAt}.`}
+          </p>
+        )}
         {secret?.hint && <p className="svc-help">{secret.hint}</p>}
         {malformed && (
           <p className="svc-help" data-tone="warn">Expected {secret?.placeholder ?? "user:password"} — include the “:” separator</p>

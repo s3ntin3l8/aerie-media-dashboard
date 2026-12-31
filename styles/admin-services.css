@@ -12,6 +12,18 @@
 .admin-svc-search > span { display: inline-flex; }
 .admin-svc-search input { flex: 1; min-width: 0; border: none; outline: none; background: none; color: var(--on-surface); font: inherit; font-size: 13.5px; }
 
+.admin-svc-key-card {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; padding: 24px; border-radius: 16px;
+  background: color-mix(in srgb, var(--error) 14%, var(--surface)); color: var(--on-surface);
+}
+.admin-svc-key-mark { display: inline-flex; align-self: flex-start; color: var(--error); }
+.admin-svc-key-card > div:nth-child(2) { flex: 1; min-width: 200px; }
+.admin-svc-key-card h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 20px; overflow-wrap: anywhere; }
+.admin-svc-key-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
+.admin-svc-key-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.admin-svc-key-actions .btn { justify-content: center; }
+.admin-svc-key-actions .btn-primary { color: var(--on-primary); }
+
 .admin-svc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--on-surface); }
 .admin-svc-table th {
   padding: 8px 16px 10px 0; text-align: left; font-size: 12.5px; font-weight: 700; color: var(--on-surface-variant);
@@ -55,4 +67,7 @@
 @media (max-width: 768px) {
   .admin-svc-parts { grid-template-columns: minmax(0, 1fr); }
   .admin-svc-select { flex: 1; min-width: 140px; }
+  .admin-svc-key-card { padding: 18px; }
+  .admin-svc-key-actions { width: 100%; }
+  .admin-svc-key-actions .btn:first-child { flex: 1; }
 }

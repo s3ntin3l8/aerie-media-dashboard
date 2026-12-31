@@ -5,6 +5,7 @@
 import "server-only";
 import { randomBytes, scryptSync } from "node:crypto";
 import { IntegrationError } from "../http";
+import { keyGeneration } from "../keyRefusals";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { createAuthCache } from "../tokenCache";
 import { fmtPercent } from "@/lib/format";
@@ -171,7 +172,7 @@ const QBIT_REFUSED_MS = 30 * 60_000;
 const shared = globalThis as typeof globalThis & {
   __aerieQbitSalt?: Buffer;
   __aerieQbitLogins?: Map<string, Promise<string>>;
-  __aerieQbitRefusals?: Map<string, { until: number; error: IntegrationError }>;
+  __aerieQbitRefusals?: Map<string, { until: number; error: IntegrationError; generation: number }>;
 };
 const qbitLogins = (shared.__aerieQbitLogins ??= new Map());
 const qbitRefusals = (shared.__aerieQbitRefusals ??= new Map());
@@ -190,7 +191,10 @@ const isRefusal = (e: unknown): e is IntegrationError =>
 /** Sign in and return the session cookie, "name=value". */
 async function qbitSignIn(svc: ServiceClient, username: string, password: string, timeoutMs?: number): Promise<string> {
   const base = svc.baseUrl;
-  const res = await svc.raw(`${base}/api/v2/auth/login`, {
+  const url = `${base}/api/v2/auth/login`;
+  const startedAt = performance.now();
+  const res = await svc.raw(url, {
+    signIn: true,
     service: "qbittorrent",
     method: "POST",
     timeoutMs,
@@ -202,29 +206,38 @@ async function qbitSignIn(svc: ServiceClient, username: string, password: string
     body: `username=${encodeURIComponent(username)}&password=${encodeURIComponent(password)}`,
   });
   if (res.status === 403) throw new IntegrationError("qbittorrent", "IP temporarily banned by qBittorrent (too many failed logins)", 403);
-  if (res.status === 401) throw new IntegrationError("qbittorrent", "Login failed — invalid credentials", 401);
+  if (res.status === 401) {
+    svc.signedIn(url, false, startedAt);
+    throw new IntegrationError("qbittorrent", "Login failed — invalid credentials", 401);
+  }
   const setCookie = res.headers.get("set-cookie") ?? "";
   // <5.x: "SID=…"; ≥5.x: "QBT_SID_<port>=…" — capture the full name=value pair.
   const cookieMatch = setCookie.match(/((?:QBT_SID_\w+|SID)=([^;]+))/);
-  if (cookieMatch) return cookieMatch[1];
+  if (cookieMatch) {
+    svc.signedIn(url, true, startedAt);
+    return cookieMatch[1];
+  }
   // qBittorrent up to 5.1 answers a wrong password with a 200 and no cookie.
+  if (res.status === 200) svc.signedIn(url, false, startedAt);
   const why = res.status === 200 ? "invalid credentials" : `HTTP ${res.status} without a session cookie`;
   throw new IntegrationError("qbittorrent", `Login failed — ${why}`, res.status);
 }
 
 /**
  * One sign-in at a time per address and account, forced renewals included. After a refusal
- * callers get that error again for 30 minutes, without a request.
+ * callers get that error again for 30 minutes, without a request. Saving the service ends that,
+ * so the next poll signs in once and says again whether the password is refused.
  */
 function qbitLogin(key: string, signIn: () => Promise<string>): Promise<string> {
   const refused = qbitRefusals.get(key);
-  if (refused && Date.now() < refused.until) return Promise.reject(refused.error);
+  const generation = keyGeneration("qbittorrent");
+  if (refused && Date.now() < refused.until && refused.generation === generation) return Promise.reject(refused.error);
   let login = qbitLogins.get(key);
   if (!login) {
     login = signIn()
       .catch((e) => {
         if (isRefusal(e)) {
-          qbitRefusals.set(key, { until: Date.now() + QBIT_REFUSED_MS, error: e });
+          qbitRefusals.set(key, { until: Date.now() + QBIT_REFUSED_MS, error: e, generation });
           // Otherwise a session that ran out would still be sent.
           qbitSidCache.clear(key);
         }

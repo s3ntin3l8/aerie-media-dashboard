@@ -787,6 +787,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
   const issues = createIssues();
   const bazarr = createBazarr();
+  const refused = new Set();
   const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? "/", "http://127.0.0.1");
     const [, svc, ...parts] = url.pathname.split("/").map((p) => {
@@ -816,6 +817,16 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
         return json({ error: err.message }, 400);
       }
     }
+
+    // `POST /__refuse/<service>/on|off`: that service answers its API with 401, as if its key was changed.
+    if (svc === "__refuse") {
+      const [id, mode] = parts;
+      if (!control || req.method !== "POST" || (mode !== "on" && mode !== "off")) return notFound();
+      if (mode === "on") refused.add(id);
+      else refused.delete(id);
+      return json({ service: id, mode });
+    }
+    if (refused.has(svc) && parts[0] === "api" && parts[2] !== "mediacover") return json({ error: "Unauthorized" }, 401);
 
     if (svc === "stand-in") {
       const app = SERVICES.find((s) => s.id === parts[0] && s.embed);

@@ -25,6 +25,7 @@ import { getSessionUser } from "@/lib/session";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { revalidatePath } from "next/cache";
 import * as C from "@/lib/integrations/clients";
+import { isKeyRefused, keyGeneration, noteKeyAnswer } from "@/lib/integrations/keyRefusals";
 import {
   upsertService, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth,
   serviceExists, deleteService, detectServiceVersion, setMetricsSource, setQueueSource,
@@ -373,5 +374,27 @@ describe("restartServiceContainer", () => {
     await deleteService("portainer");
     await upsertService({ id: "jellyfin", name: "Jellyfin", cat: "stream", icon: "dns", logoSlug: "jellyfin", host: "jf.test", containerName: "jellyfin" });
     await expect(restartServiceContainer("jellyfin")).rejects.toThrow(/Portainer is not configured/);
+  });
+});
+
+describe("a refused key is forgotten when its service is saved or removed", () => {
+  const refuse = () => {
+    noteKeyAnswer("radarr", { generation: keyGeneration("radarr"), address: "GET /a", accepted: false, startedAt: 0 });
+    expect(isKeyRefused("radarr")).toBe(true);
+  };
+  const service = { id: "radarr", name: "Radarr", cat: "automation", icon: "dns", host: "radarr.test" };
+
+  it.each([
+    ["saving it", () => upsertService(service)],
+    ["a new key", () => setServiceSecret("radarr", "new")],
+    ["new forward-auth", () => setServiceForwardAuth("radarr", { method: "basic", username: "u", password: "p" })],
+    ["clearing forward-auth", () => clearServiceForwardAuth("radarr")],
+    ["removing it", () => deleteService("radarr")],
+  ])("by %s", async (_name, act) => {
+    asAdmin();
+    await upsertService(service);
+    refuse();
+    await act();
+    expect(isKeyRefused("radarr")).toBe(false);
   });
 });

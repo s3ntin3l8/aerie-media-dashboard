@@ -65,7 +65,7 @@ export type ProblemTone = "bad" | "warn";
 
 export interface Problem {
   key: string;
-  kind: "service" | "disk" | "warning" | "cert";
+  kind: "service" | "key" | "disk" | "warning" | "cert";
   tone: ProblemTone;
   title: string;
   text: string;
@@ -78,14 +78,18 @@ export interface Problem {
 /** Fetches new titles: Radarr, Sonarr or a download client. */
 const FETCHERS = ["radarr", "sonarr", "nzbget", "qbittorrent", "sabnzbd", "transmission", "deluge"];
 
-function consequence(s: Service): string {
+/** What someone misses: while a service is down, or until it has a new key. */
+export function consequence(s: Service, why: "down" | "key"): string {
   const is = (slug: string) => s.id === slug || s.logoSlug === slug;
-  if (is("bazarr")) return "New titles arrive without subtitles until it’s back.";
-  if (FETCHERS.some(is)) return "New titles may be delayed until it’s back.";
-  if (s.cat === "stream") return "Watching through it may not work until it’s back.";
-  if (s.cat === "request") return "New requests may not go through until it’s back.";
-  if (s.cat === "monitor") return "Some figures or alerts may be missing until it’s back.";
-  return "Whatever depends on it may not work until it’s back.";
+  const pick = (down: string, key: string) => (why === "down" ? `${down} until it’s back.` : `${key} until it has a new one.`);
+  if (is("bazarr")) return why === "down" ? "New titles arrive without subtitles until it’s back." : pick("", "Subtitles are missing");
+  if (why === "key" && is("sonarr")) return pick("", "Series and their downloads are missing");
+  if (why === "key" && is("radarr")) return pick("", "Movies and their downloads are missing");
+  if (FETCHERS.some(is)) return pick("New titles may be delayed", "Its downloads are missing");
+  if (s.cat === "stream") return pick("Watching through it may not work", "What is playing and newly added may be missing");
+  if (s.cat === "request") return pick("New requests may not go through", "Requests are missing");
+  if (s.cat === "monitor") return pick("Some figures or alerts may be missing", "Some figures or alerts are missing");
+  return pick("Whatever depends on it may not work", "Whatever depends on it is missing");
 }
 
 const nameOfService = (id: string, services: Service[]) =>
@@ -99,7 +103,20 @@ function serviceProblems(services: Service[]): Problem[] {
       kind: "service",
       tone: "bad",
       title: `${s.name} isn’t responding`,
-      text: `It failed its last ${failedInARow(s.beats)} checks. ${consequence(s)}`,
+      text: `It failed its last ${failedInARow(s.beats)} checks. ${consequence(s, "down")}`,
+      serviceId: s.id,
+    }));
+}
+
+function keyProblems(services: Service[]): Problem[] {
+  return services
+    .filter((s) => s.keyRefused)
+    .map((s) => ({
+      key: `key:${s.id}`,
+      kind: "key",
+      tone: "bad",
+      title: `${s.name} refuses its key`,
+      text: consequence(s, "key"),
       serviceId: s.id,
     }));
 }
@@ -164,9 +181,9 @@ export interface SystemInput {
   arrHealth: HealthIssue[];
 }
 
-/** The most urgent first; otherwise services, disks, warnings, certificates. */
+/** The most urgent first; otherwise services, keys, disks, warnings, certificates. */
 export function systemProblems({ services, disks, arrHealth }: SystemInput): Problem[] {
-  const all = [...serviceProblems(services), ...diskProblems(disks), ...warningProblems(arrHealth, services), ...certProblems(services)];
+  const all = [...serviceProblems(services), ...keyProblems(services), ...diskProblems(disks), ...warningProblems(arrHealth, services), ...certProblems(services)];
   return all.sort((a, b) => Number(a.tone !== "bad") - Number(b.tone !== "bad"));
 }
 

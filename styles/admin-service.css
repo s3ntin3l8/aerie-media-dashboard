@@ -33,6 +33,7 @@
 .svc-field label > span, .svc-label { font-size: 14px; font-weight: 700; color: var(--on-surface); }
 .svc-field .input { min-height: 46px; font-size: 14px; min-width: 0; }
 .svc-mono { font-family: var(--font-mono); }
+.svc-field .input[aria-invalid="true"] { border-color: var(--error); }
 .svc-key { display: flex; align-items: flex-end; gap: 8px; }
 .svc-key label { flex: 1; }
 .svc-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--on-surface-variant); }

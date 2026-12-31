@@ -592,3 +592,23 @@ describe("a service's page — header, sections and removal", () => {
     expect(screen.getByText("This service is no longer here.")).toBeInTheDocument();
   });
 });
+
+describe("a service that refuses its key", () => {
+  it("says so at the top and at the key field, with where to find a new one", () => {
+    seed([{ ...sonarr, keyRefused: true }]);
+    render(<ServiceView id="sonarr" />);
+    expect(screen.getByText("Refuses its key")).toBeTruthy();
+    expect(screen.getByText("Sonarr answered “401 Unauthorized”. Copy the key from Sonarr under Settings, General.")).toBeTruthy();
+    expect(field("Key").getAttribute("aria-invalid")).toBe("true");
+    expect(field("Key").placeholder).toBe("Paste the new key");
+  });
+
+  it.each([
+    ["qbittorrent", "qBittorrent", "qBittorrent refused the sign-in."],
+    ["grafana", "Grafana", "Grafana answered “401 Unauthorized”."],
+  ])("leaves out where to find it for %s", (id, name, text) => {
+    seed([{ ...sonarr, id, name, keyRefused: true }]);
+    render(<ServiceView id={id} />);
+    expect(screen.getByText(text)).toBeTruthy();
+  });
+});
