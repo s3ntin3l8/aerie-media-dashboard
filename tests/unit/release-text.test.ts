@@ -98,6 +98,7 @@ describe("what is here now", () => {
 
   it("leaves out unknown languages and English alone", () => {
     expect(spokenText(["English", "German"])).toBe("English and German");
+    expect(spokenText(["English", "German", "Italian"])).toBe("English, German and Italian");
     expect(spokenText(["German"])).toBe("German");
     for (const none of [[], ["Unknown"], ["English"], ["English", "Unknown"]]) expect(spokenText(none)).toBeUndefined();
   });

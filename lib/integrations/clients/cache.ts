@@ -18,7 +18,8 @@ interface Store {
 const shared = globalThis as typeof globalThis & { __aerieTtlCache?: Store };
 const { values: ttlCache, inflight: ttlInflight } = (shared.__aerieTtlCache ??= { values: new Map(), inflight: new Map() });
 
-export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>): Promise<T> {
+/** `stale: false`: after the TTL the answer is awaited, so a failure shows instead of the old value. */
+export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>, { stale = true } = {}): Promise<T> {
   const hit = ttlCache.get(key);
   if (hit && Date.now() - hit.at < ttlMs) return hit.value as T;
   // Coalesce concurrent refreshes so overlapping polls don't stack duplicate upstream calls.
@@ -40,7 +41,7 @@ export async function cached<T>(key: string, ttlMs: number, fn: () => Promise<T>
   // so an upstream that's slow only when cold (e.g. Overseerr after idle) never blocks the
   // snapshot. Only a true cold miss (no prior value) awaits the fetch. On error the stale
   // value is kept and retried next poll (a cold miss rejects → caller's safe() → null).
-  if (hit) {
+  if (hit && stale) {
     void refresh.catch(() => {});
     return hit.value as T;
   }

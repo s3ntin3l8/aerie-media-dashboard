@@ -291,6 +291,30 @@ describe("GET /api/library/unwatched", () => {
 });
 
 describe("removeUnwatched", () => {
+  const THREE: Ref[] = [FILM, { kind: "movie", externalId: 200 }, SHOW];
+  const reads = (match: (u: URL) => boolean) => fetchMock.mock.calls.filter((c) => match(new URL(c[0]))).length;
+
+  it("reads the lists, the plays, the requests and the reports once for a batch", async () => {
+    fetchMock.mockClear();
+    expect((await remove(THREE)).results.map((r) => r.status)).toEqual(["removed", "removed", "removed"]);
+    expect(reads((u) => u.pathname === "/api/v3/movie" && !u.searchParams.has("tmdbId"))).toBe(1);
+    expect(reads((u) => u.pathname === "/api/v3/series" && !u.searchParams.has("tvdbId"))).toBe(1);
+    expect(reads((u) => u.searchParams.get("cmd") === "get_history" && u.searchParams.get("media_type") === "movie")).toBe(1);
+    expect(reads((u) => u.pathname === "/api/v1/request")).toBe(1);
+    expect(reads((u) => u.pathname === "/api/v1/issue")).toBe(1);
+  });
+
+  it.each([
+    ["is playing by then", () => (sessions = [{ session_key: "1", media_type: "movie", title: "Bigger", guids: ["tmdb://200"] }]), "It is playing."],
+    ["has a new file by then", () => (movies[1].movieFile = { dateAdded: daysAgo(1) }), "It has files that arrived in the last 12 months."],
+  ])("judges every title right before removing it: the next one %s", async (_, change, message) => {
+    fail = (_url, method) => {
+      if (method === "DELETE") change();
+      return undefined;
+    };
+    expect((await remove([FILM, { kind: "movie", externalId: 200 }])).results).toMatchObject([{ status: "removed" }, { status: "skipped", message }]);
+  });
+
   it("removes each title with its files, one after another, and records it", async () => {
     const r = await remove([FILM, SHOW, FILM], { exclude: true });
     expect(r.results.map((x) => x.status)).toEqual(["removed", "removed"]);

@@ -50,13 +50,11 @@ function answer(url: string): unknown {
   const path = u.pathname;
   if (path === "/api/v3/movie" && u.searchParams.has("tmdbId")) {
     if (failFiles) return { error: true };
-    return [{ id: 1, tmdbId: 10, title: "Far Quay", monitored: true, movieFile: movieFile && { id: 5, customFormatScore: 7300, relativePath: "a.mkv", ...movieFile } }];
+    return [{ id: 1, tmdbId: 10, title: "Far Quay", year: 2023, images: [{ coverType: "poster", url: "/MediaCover/1/poster.jpg" }], monitored: true, movieFile: movieFile && { id: 5, customFormatScore: 7300, relativePath: "a.mkv", ...movieFile } }];
   }
-  if (path === "/api/v3/movie/1") return { year: 2023, images: [{ coverType: "poster", url: "/MediaCover/1/poster.jpg" }] };
   if (path === "/api/v3/config/mediamanagement") return settings;
   if (path === "/api/v3/release") return found;
-  if (path === "/api/v3/series") return [{ id: 2, tvdbId: 20, title: "Harbour", seasons: [{ seasonNumber: 1, monitored: true }] }];
-  if (path === "/api/v3/series/2") return { year: 2024 };
+  if (path === "/api/v3/series") return [{ id: 2, tvdbId: 20, title: "Harbour", year: 2024, seasons: [{ seasonNumber: 1, monitored: true }] }];
   if (path === "/api/v3/episode") return [1, 2].map((n) => ({ id: n, seasonNumber: 1, episodeNumber: n, episodeFileId: 100 + n }));
   if (path === "/api/v3/episodefile") return seasonFiles;
   return undefined;
@@ -161,6 +159,24 @@ describe("GET /api/media/releases?check=1", () => {
     settings = { error: true };
     found = [release(0, "Far.Quay.2023.2160p.WEB-DL-A", 24)];
     expect((await get("kind=movie&id=10&check=1")).body.about?.recycleBin).toBeNull();
+  });
+
+  it.each([
+    ["kind=movie&id=10", "tmdbId=10"],
+    ["kind=series&id=20&season=1", "tvdbId=20"],
+  ])("reads the title's record only once (%s)", async (query, byId) => {
+    const { checkedSearch } = await import("@/lib/media/checkedReleases");
+    const { parseTarget } = await import("@/lib/media/monitoring");
+    const q = new URLSearchParams(query);
+    const target = parseTarget(
+      q.get("kind") === "movie" ? { kind: "movie", tmdbId: 10 } : { kind: "series", tvdbId: 20, season: 1 },
+    )!;
+    const before = vi.mocked(fetch).mock.calls.length;
+    const done = { status: "done", searchId: "s", releases: [] } as never;
+    const checked = (await checkedSearch({ id: "u1", role: "admin" } as never, done, target, "s")) as { about: { year?: number } };
+    expect(checked.about.year).toBeDefined();
+    const urls = vi.mocked(fetch).mock.calls.slice(before).map((c) => String(c[0]));
+    expect(urls.filter((u) => u.includes(byId) || /\/api\/v3\/(movie|series)\/\d+$/.test(u))).toHaveLength(1);
   });
 
   it("reads nothing again for a poll that is still waiting", async () => {

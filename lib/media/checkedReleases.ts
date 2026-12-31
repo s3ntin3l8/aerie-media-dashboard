@@ -6,12 +6,12 @@
 import "server-only";
 import { safeErrorText } from "@/lib/admin/operations";
 import { neutralArtwork } from "@/lib/data/redact";
-import { arrGet, arrPoster } from "@/lib/integrations/clients/arr";
+import { arrPoster } from "@/lib/integrations/clients/arr";
 import { logText } from "@/lib/logText";
 import { missingEpisodes, type EpisodeGap } from "@/lib/media/replacements/episodesCovered";
 import type { CheckedRelease, CheckedSearch, ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { checkReplacement, currentFacts, releaseFacts, type CurrentFiles } from "@/lib/media/fileFacts";
-import { arrFor, findRecord, NotThere } from "@/lib/media/monitoring";
+import { arrFor, findRecord, NotThere, type ArrId } from "@/lib/media/monitoring";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { recycleBinSetting } from "@/lib/media/recycleBin";
 import { releaseToReplace, searchTarget, type Covers } from "@/lib/media/releases";
@@ -20,8 +20,6 @@ import type { Release, ReleaseSearch } from "@/lib/media/releaseTypes";
 import { filesFor, readNow, type FileNow, type TitleNow } from "@/lib/media/replacements/current";
 import type { AppUser } from "@/lib/types";
 
-const TIMEOUT_MS = 5_000;
-
 interface Read {
   about: ReplaceAbout;
   current: CurrentFiles;
@@ -29,34 +27,24 @@ interface Read {
   files: FileNow[];
 }
 
-/** Title, year and cover; without them the check still works. */
-async function named(target: MonitorTarget, recordId: number) {
-  const service = arrFor(target);
-  try {
-    const path = target.kind === "movie" ? "movie" : "series";
-    const record = await arrGet<{ year?: number; images?: { coverType: string; remoteUrl?: string; url?: string }[] }>(
-      service,
-      `/api/v3/${path}/${recordId}`,
-      TIMEOUT_MS,
-    );
-    const art = arrPoster(service, { images: (record.images ?? []).filter((i) => i.coverType === "poster") });
-    return { year: record.year || undefined, poster: art?.startsWith("/api/artwork?") ? `${art}&size=small` : undefined };
-  } catch {
-    return {};
-  }
+/** Year and cover, from the record that was read for the title. */
+function named(service: ArrId, source: unknown) {
+  const record = source as { year?: number; images?: { coverType: string; remoteUrl?: string; url?: string }[] };
+  const art = arrPoster(service, { images: (record.images ?? []).filter((i) => i.coverType === "poster") });
+  return { year: record.year || undefined, poster: art?.startsWith("/api/artwork?") ? `${art}&size=small` : undefined };
 }
 
 async function readCurrent(user: AppUser, target: MonitorTarget): Promise<Read> {
   const service = arrFor(target);
   const record = await findRecord(target);
-  const [now, bin, names] = await Promise.all([readNow(target, record.id), recycleBinSetting(service), named(target, record.id)]);
+  const [now, bin] = await Promise.all([readNow(target, record.id, record.source), recycleBinSetting(service)]);
   const files = filesFor(now, target);
   if (files.length === 0) throw new NotThere("There is no file here to replace.");
   const current = currentFacts(files.map((f) => f.media));
   const score = files.every((f) => f.score === files[0].score) ? files[0].score : undefined;
   const about: ReplaceAbout = {
     title: record.title,
-    ...names,
+    ...named(service, record.source),
     sizeBytes: files.reduce((sum, f) => sum + f.sizeBytes, 0),
     ...(score === undefined ? {} : { score }),
     facts: current,

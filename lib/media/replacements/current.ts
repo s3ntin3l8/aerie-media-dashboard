@@ -51,9 +51,13 @@ const fileNow = (f: ArrFile & { id: number }, episodeIds: number[]): FileNow => 
   media: { size: f.size, mediaInfo: f.mediaInfo },
 });
 
-export async function readNow(target: MonitorTarget, recordId: number): Promise<TitleNow> {
+type MovieRecord = { id?: number; monitored?: boolean; movieFile?: ArrFile };
+type SeriesRecord = { id?: number; seasons?: { seasonNumber: number; monitored?: boolean }[] };
+
+/** `known`: the record of this title (`findRecord().source`), when it was read just now. */
+export async function readNow(target: MonitorTarget, recordId: number, known?: unknown): Promise<TitleNow> {
   if (target.kind === "movie") {
-    const movies = await arrGet<{ id?: number; monitored?: boolean; movieFile?: ArrFile }[]>("radarr", `/api/v3/movie?tmdbId=${target.tmdbId}`, TIMEOUT_MS);
+    const movies = known ? [known as MovieRecord] : await arrGet<MovieRecord[]>("radarr", `/api/v3/movie?tmdbId=${target.tmdbId}`, TIMEOUT_MS);
     const movie = movies.find((m) => m.id === recordId);
     if (!movie) throw new Error("radarr didn't list the movie");
     const file = movie.movieFile;
@@ -61,7 +65,7 @@ export async function readNow(target: MonitorTarget, recordId: number): Promise<
   }
   const season = target.season!;
   const [series, list, files] = await Promise.all([
-    arrGet<{ id?: number; seasons?: { seasonNumber: number; monitored?: boolean }[] }[]>("sonarr", `/api/v3/series?tvdbId=${target.tvdbId}`, TIMEOUT_MS),
+    known ? [known as SeriesRecord] : arrGet<SeriesRecord[]>("sonarr", `/api/v3/series?tvdbId=${target.tvdbId}`, TIMEOUT_MS),
     arrGet<{ id: number; seasonNumber: number; episodeNumber: number; episodeFileId?: number; monitored?: boolean }[]>(
       "sonarr",
       `/api/v3/episode?seriesId=${recordId}&seasonNumber=${season}`,

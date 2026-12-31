@@ -48,6 +48,8 @@ export function parseTarget(value: unknown): MonitorTarget | null {
 export interface TitleRecord {
   id: number;
   title: string;
+  /** The whole record as the *arr answered it. */
+  source?: unknown;
 }
 
 /** The *arr's record of this title, checked to really be it. */
@@ -62,7 +64,7 @@ export async function findRecord(target: MonitorTarget): Promise<TitleRecord> {
   const found = await arrGet<{ id?: number; tmdbId?: number; tvdbId?: number; title?: string }[]>(service, path, TIMEOUT_MS);
   const record = found.find((r) => (target.kind === "movie" ? r.tmdbId === target.tmdbId : r.tvdbId === target.tvdbId));
   if (!record || !positive(record.id)) throw new NotThere("This title is no longer in the library.");
-  return { id: record.id, title: record.title ?? (movie ? "Movie" : "Series") };
+  return { id: record.id, title: record.title ?? (movie ? "Movie" : "Series"), source: record };
 }
 
 /** The record ids of the named episodes; all of them have to be there. */

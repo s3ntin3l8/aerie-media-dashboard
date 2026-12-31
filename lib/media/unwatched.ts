@@ -12,10 +12,10 @@ import { overseerrAllRequests, type RawRequest } from "@/lib/integrations/client
 import { tautulliCommand } from "@/lib/integrations/clients/surprise";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { logText } from "@/lib/logText";
-import { externalId, posterOf, readList, SERVICE_OF, sizeOf, type ArrTitle } from "@/lib/media/arrTitles";
+import { externalId, posterOf, readList, readOne, SERVICE_OF, sizeOf, type ArrTitle } from "@/lib/media/arrTitles";
 import { keptKey, protectedKeys } from "@/lib/media/keptTitles";
 import { markedRows, recordsOf, type LeavingRow } from "@/lib/media/leaving";
-import { downloading, on, playing, reported, type Configs, type Matcher } from "@/lib/media/largeFiles";
+import { downloading, on, playing, reportedMatchers, type Configs, type Matcher } from "@/lib/media/largeFiles";
 import { libraryKey } from "@/lib/media/libraryCache";
 import { LIBRARY_KINDS, type LibraryKind } from "@/lib/media/libraryTypes";
 import { allRows, broughtWaits, binSearchWaits, isRunning } from "@/lib/media/replacements/store";
@@ -139,18 +139,30 @@ async function attempt<T>(what: Unchecked, unchecked: Set<Unchecked>, read: () =
 
 // ── Judging ─────────────────────────────────────────────────
 
-/** `requests` for who asked first; null without them. */
-export async function assess(kinds: readonly LibraryKind[], options: Options): Promise<Assessment & { requests: RawRequest[] }> {
-  const { fresh, only, now } = options;
+/** The reads that take long, done once for the titles of a removal batch. */
+export interface Shared {
+  configs: Configs;
+  lists: Map<LibraryKind, ArrTitle[]>;
+  history: WatchHistory;
+  /** There was no title at all. */
+  empty: boolean;
+  /** Null when they couldn't be read, or weren't needed. */
+  requests: RawRequest[] | null;
+  issues: Map<LibraryKind, Matcher> | null;
+  unchecked: Set<Unchecked>;
+}
+
+const LIST_OF: Record<LibraryKind, Unchecked> = { movie: "movies", series: "series" };
+
+export async function readShared(kinds: readonly LibraryKind[], { fresh, now }: Options): Promise<Shared> {
   const unchecked = new Set<Unchecked>();
-  const refused = new Map<string, Verdict>();
   const configs = await getServiceConfigs();
 
   const lists = new Map<LibraryKind, ArrTitle[]>();
   await Promise.all(
     kinds.map(async (kind) => {
       if (!(await on(configs, SERVICE_OF[kind]))) return;
-      const list = await attempt(kind === "movie" ? "movies" : "series", unchecked, () => readList(kind, fresh));
+      const list = await attempt(LIST_OF[kind], unchecked, () => readList(kind, fresh));
       if (list) lists.set(kind, list);
     }),
   );
@@ -160,13 +172,48 @@ export async function assess(kinds: readonly LibraryKind[], options: Options): P
   const history: WatchHistory = library.length
     ? await readWatchHistory(library, { fresh, now })
     : { state: { known: true, since: new Date(now).toISOString() }, lastPlayed: () => ({ known: false }) };
+  const shared = { configs, lists, history, empty: !library.length, requests: null, issues: null, unchecked };
+  if (shared.empty || !history.state.known) return shared;
+
+  const [requests, issues] = await Promise.all([
+    attempt("requests", unchecked, () => readRequests(configs, fresh)),
+    attempt("reports", unchecked, () => reportedMatchers(kinds, configs)),
+  ]);
+  return { ...shared, requests, issues };
+}
+
+type Judged = Assessment & { requests: RawRequest[] };
+
+/** `requests` for who asked first; empty without them. */
+export async function assess(kinds: readonly LibraryKind[], options: Options): Promise<Judged> {
+  const shared = await readShared(kinds, options);
+  return judgeAll(shared, shared.lists, new Set(shared.unchecked), options);
+}
+
+/**
+ * One title of a batch, right before something is done with it: its record, what plays and downloads,
+ * protections and replacements are read now; history, requests and reports are the batch's.
+ */
+export async function assessAgain(shared: Shared, kind: LibraryKind, id: number, now: number): Promise<Judged> {
+  const unchecked = new Set(shared.unchecked);
+  unchecked.delete(LIST_OF[kind === "movie" ? "series" : "movie"]);
+  const lists = new Map<LibraryKind, ArrTitle[]>();
+  if (shared.lists.has(kind)) {
+    const read = await attempt(LIST_OF[kind], unchecked, () => readOne(kind, id));
+    if (read) lists.set(kind, read);
+  }
+  return judgeAll(shared, lists, unchecked, { fresh: true, only: id, now });
+}
+
+async function judgeAll(shared: Shared, lists: Map<LibraryKind, ArrTitle[]>, unchecked: Set<Unchecked>, options: Options): Promise<Judged> {
+  const { fresh, only, now } = options;
+  const { configs, history, requests, issues } = shared;
+  const refused = new Map<string, Verdict>();
   const nothing = { history: history.state, titles: [], refused, requests: [] };
-  if (!library.length) return { ...nothing, empty: true, unchecked: [...unchecked] };
+  if (shared.empty) return { ...nothing, empty: true, unchecked: [...unchecked] };
   if (!history.state.known) return { ...nothing, unchecked: [...unchecked] };
 
-  const [requests, issues, kept, replacing] = await Promise.all([
-    attempt("requests", unchecked, () => readRequests(configs, fresh)),
-    attempt("reports", unchecked, () => Promise.all(kinds.map(async (kind) => [kind, (await reported(kind, configs)).match] as const))),
+  const [kept, replacing] = await Promise.all([
     attempt("protected", unchecked, () => protectedKeys(now)),
     attempt("replacements", unchecked, readReplacing),
   ]);
@@ -176,14 +223,13 @@ export async function assess(kinds: readonly LibraryKind[], options: Options): P
       const [plays, queue] = await Promise.all([
         attempt("playing", unchecked, () => readPlaying(kind, configs)),
         // The queue is one service's, so only its kind depends on it.
-        attempt(kind === "movie" ? "movies" : "series", unchecked, async () => (await downloading(kind)).match),
+        attempt(LIST_OF[kind], unchecked, async () => (await downloading(kind)).match),
       ]);
       if (plays && queue) busy.set(kind, { playing: plays, downloading: queue });
     }),
   );
   if (!requests || !issues || !kept || !replacing || unchecked.has("playing")) return { ...nothing, unchecked: [...unchecked] };
 
-  const reportedOf = new Map(issues);
   const open = requests.filter(isOpen);
   const titles: UnwatchedTitle[] = [];
 
@@ -207,7 +253,7 @@ export async function assess(kinds: readonly LibraryKind[], options: Options): P
     if (busyWith.playing(candidate)) return "playing";
     if (busyWith.downloading(candidate)) return "downloading";
     if (open.some((q) => forTitle(kind, q, r))) return "requested";
-    if (reportedOf.get(kind)!(candidate)) return "reported";
+    if (issues!.get(kind)!(candidate)) return "reported";
     if (kept!.has(keptKey(kind, id))) return "protected";
     if (replacing!.has(keptKey(kind, id))) return "replacing";
 

@@ -81,7 +81,9 @@ async function downloading(row: Row, record: TitleRecord, signal: AbortSignal): 
       ? settleFailed(row, "The download never showed up. The old file is as it was.", signal)
       : needsAttention(row, "The file here has changed, and Aerie couldn't find the download.");
   }
+  // Each write below follows another: the job may have been aborted in between.
   if (!row.downloadId) await patchRow(row, { downloadId });
+  signal.throwIfAborted();
 
   const mine = queue.filter((r) => sameId(r.downloadId, downloadId));
   // Imported without help, or by someone under Downloads: that is a success, not something to repeat.
@@ -93,6 +95,7 @@ async function downloading(row: Row, record: TitleRecord, signal: AbortSignal): 
 
   // While it is in the queue, `updatedAt` says when it was last seen.
   if (mine.length > 0) await patchRow(row, {});
+  signal.throwIfAborted();
   const followed = stateOfDownload({ at: row.updatedAt.getTime(), episodeIds }, downloadId, queue, history, Date.now());
   if (!followed) return;
 

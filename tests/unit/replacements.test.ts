@@ -1,6 +1,6 @@
 // Replacing a file with a chosen release: the real actions, route and job against a stubbed fetch
 // and a real database.
-import { describe, it, expect, vi, beforeAll, beforeEach, afterEach } from "vitest";
+import { describe, it, expect, vi, beforeAll, beforeEach, afterEach, onTestFinished } from "vitest";
 import { NextRequest } from "next/server";
 import { readdirSync, readFileSync } from "node:fs";
 
@@ -542,6 +542,29 @@ describe("following a movie", () => {
     await replacementsJob.run(controller.signal);
     expect((await row()).state).toBe("downloading");
     expect(imports()).toBe(0);
+  });
+
+  // The job's time can run out while one of its own writes is under way.
+  it.each([
+    ["noting the download", { downloadId: null }, () => {}],
+    ["noting that it is still in the queue", { downloadId: "DL1" }, () => t.refused()],
+  ])("writes nothing more once aborted while %s", async (_, patch, prepare) => {
+    await started();
+    await db.update(schema.replacements).set(patch);
+    prepare();
+    // Without the abort this would settle the row, one way or the other.
+    if (!patch.downloadId) t.world.history.push({ id: 5, eventType: "downloadFailed", downloadId: "DL1" });
+    const controller = new AbortController();
+    const update = db.update.bind(db);
+    const spy = vi.spyOn(db, "update").mockImplementation((table) => {
+      controller.abort();
+      return update(table);
+    });
+    onTestFinished(() => spy.mockRestore());
+    await replacementsJob.run(controller.signal);
+    expect(spy).toHaveBeenCalledTimes(1);
+    expect((await row()).state).toBe("downloading");
+    expect(t.world.movie.monitored).toBe(false);
   });
 
   it("asks a person when the title is gone", async () => {
