@@ -18,6 +18,7 @@ import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
 import { reviewRequest } from "@/app/(portal)/requests/actions";
 import { GET as waiting } from "@/app/api/requests/waiting/route";
+import { EXTRA_WAIT_MS } from "@/lib/requests/waiting";
 import { GET as mine } from "@/app/api/requests/mine/route";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
 import { clearEnrichCache } from "@/lib/integrations/clients";
@@ -36,6 +37,14 @@ let statuses: Map<number, number>;
 let posted: string[];
 let refuse = false;
 let pendingDown = false;
+/** Whether the request list says how many there are, and its requests when they were made. */
+let bareList = false;
+/** Holds the `filter=pending` or title reads back until it settles. */
+let pendingHeld: Promise<void> | undefined;
+let titlesHeld: Promise<void> | undefined;
+/** Title reads under way, and the most there were at once. */
+let titlesNow = 0;
+let titlesMost = 0;
 /** The `filter=pending` reads made, as their `skip`. */
 let pendingReads: number[];
 
@@ -43,7 +52,7 @@ const request = (id: number) => ({
   id,
   type: "movie",
   status: statuses.get(id),
-  createdAt: "2026-01-01T10:00:00Z",
+  createdAt: bareList ? undefined : "2026-01-01T10:00:00Z",
   media: { tmdbId: 500 + id, status: 2 },
   requestedBy: { id: 7, displayName: "Friend", email: "friend@x" },
 });
@@ -57,10 +66,11 @@ async function upstream(input: string, init?: RequestInit): Promise<Response> {
     const [take, skip] = [Number(q.get("take")), Number(q.get("skip") ?? 0)];
     const pending = q.get("filter") === "pending";
     if (pending) pendingReads.push(skip);
+    if (pending) await pendingHeld;
     if (pending && pendingDown) return json({ message: "down" }, 500);
     // Newest first: a higher id is a newer request.
     const ids = [...statuses.keys()].filter((id) => !pending || statuses.get(id) === 1).sort((a, b) => b - a);
-    return json({ pageInfo: { results: ids.length }, results: ids.slice(skip, skip + take).map(request) });
+    return json({ pageInfo: bareList ? undefined : { results: ids.length }, results: ids.slice(skip, skip + take).map(request) });
   }
   const review = /^\/api\/v1\/request\/(\d+)\/(approve|decline)$/.exec(pathname);
   if (review && init?.method === "POST") {
@@ -72,7 +82,12 @@ async function upstream(input: string, init?: RequestInit): Promise<Response> {
   const one = /^\/api\/v1\/request\/(\d+)$/.exec(pathname);
   if (one) return statuses.has(Number(one[1])) ? json(request(Number(one[1]))) : json({}, 404);
   const title = /^\/api\/v1\/movie\/(\d+)$/.exec(pathname);
-  if (title) return json({ title: `Film ${title[1]}`, releaseDate: "2025-01-01" });
+  if (title) {
+    titlesMost = Math.max(titlesMost, ++titlesNow);
+    await titlesHeld;
+    titlesNow--;
+    return json({ title: `Film ${title[1]}`, releaseDate: "2025-01-01" });
+  }
   return json({}, 404);
 }
 
@@ -81,6 +96,9 @@ beforeEach(async () => {
   posted = [];
   refuse = false;
   pendingDown = false;
+  bareList = false;
+  pendingHeld = titlesHeld = undefined;
+  titlesNow = titlesMost = 0;
   pendingReads = [];
   clearTtlCache();
   clearEnrichCache();
@@ -233,10 +251,53 @@ describe("requests older than the newest 250", () => {
     expect(pendingReads).toEqual([0, 100, 200]);
   });
 
+  it("reads on without a count or a date from Overseerr", async () => {
+    behind(250);
+    bareList = true;
+    expect(await ids()).toEqual(["os-251", "os-1"]);
+    expect(pendingReads).toEqual([0]);
+  });
+
   it("reads nothing more with fewer than 250 requests", async () => {
     behind(248);
     expect(await ids()).toEqual(["os-249", "os-1"]);
     expect(pendingReads).toEqual([]);
+  });
+
+  /** Answers the inbox while `hold` keeps a read back, then lets it go. */
+  const whileHeld = async (hold: (held: Promise<void>) => void) => {
+    let release!: () => void;
+    hold(new Promise<void>((resolve) => (release = resolve)));
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    try {
+      const answer = waiting();
+      let done = false;
+      void answer.then(() => (done = true));
+      while (!done) await vi.advanceTimersByTimeAsync(EXTRA_WAIT_MS);
+      return (await (await answer).json()).items as { id: string; title: string }[];
+    } finally {
+      vi.useRealTimers();
+      release();
+    }
+  };
+
+  it("does not wait for a slow extra read, and lists the old one once it is read", async () => {
+    behind(250);
+    expect((await whileHeld((held) => (pendingHeld = held))).map((r) => r.id)).toEqual(["os-251"]);
+    await vi.waitFor(async () => expect(await ids()).toEqual(["os-251", "os-1"]));
+  });
+
+  it("does not wait for slow titles, and names the requests once they are read", async () => {
+    behind(250);
+    expect((await whileHeld((held) => (titlesHeld = held)))[1]).toMatchObject({ id: "os-1", title: "Request 1" });
+    await vi.waitFor(async () => expect((await (await waiting()).json()).items[1].title).toBe("Film 501"));
+  });
+
+  it("asks for only a few titles at once", async () => {
+    statuses = new Map(Array.from({ length: 260 }, (_, i) => [i + 1, 1]));
+    await whileHeld((held) => (titlesHeld = held));
+    // The list of the newest 250 fills its own titles with as many at once.
+    expect(titlesMost).toBeLessThanOrEqual(12);
   });
 
   it("shows what it has when the extra read fails", async () => {

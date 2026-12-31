@@ -70,14 +70,9 @@ function pendingRequest(r: RawRequest): MediaRequest {
 /** The waiting requests the list of the newest ones no longer holds. */
 async function olderPending(newest: MediaRequest[]): Promise<MediaRequest[]> {
   if (newest.length < REQUEST_WINDOW) return [];
-  try {
-    const pending = await cached("overseerr:requests:pending", 10_000, overseerrPendingRequests);
-    const listed = new Set(newest.map((r) => r.id));
-    return pending.map(pendingRequest).filter((r) => !listed.has(r.id));
-  } catch (e) {
-    console.warn(`[requests] ${e instanceof Error ? e.message : String(e)}`);
-    return [];
-  }
+  const pending = await extra(() => cached("overseerr:requests:pending", 10_000, overseerrPendingRequests));
+  const listed = new Set(newest.map((r) => r.id));
+  return (pending ?? []).map(pendingRequest).filter((r) => !listed.has(r.id));
 }
 
 export async function getWaiting(user: AppUser): Promise<WaitingList> {
@@ -86,7 +81,7 @@ export async function getWaiting(user: AppUser): Promise<WaitingList> {
   if (!all) return { items: [], ok: false };
   const pending = [...all.filter((r) => r.status === "pending"), ...(await olderPending(all))];
   // Without the titles the list is still worth showing.
-  const named = await overseerrFillDetails(pending).catch(() => pending);
+  const named = (await extra(() => overseerrFillDetails(pending))) ?? pending;
   const listed = await Promise.all(named.map(waitingRequest));
   const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
   const result: WaitingList = { items, ok: true };
