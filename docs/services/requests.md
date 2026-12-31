@@ -10,7 +10,7 @@ view and the discover feeds: browse/search media, submit requests, and (with `ap
 - **Discover** — trending, popular movies/TV, upcoming, and the user watchlist (Overseerr → TMDB,
   cached ~1h).
 - **Issues** — open Overseerr issues (count + sample).
-- **Per-user quotas** — movie/TV request quotas shown and editable in Admin.
+- **Per-user quotas** — movie/TV request quotas shown and editable in Admin → People.
 - **Version** — surfaced as the service version badge.
 
 ## Setup

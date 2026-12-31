@@ -45,5 +45,5 @@ back to whichever is configured). The *arr companions are documented in
 
 ## Notes
 
-- A malformed pair (no `:`) is caught by inline validation in the add/edit modal before you can test.
+- A malformed pair (no `:`) is caught by inline validation on the service’s page before you can test.
 - Credentials are encrypted at rest (AES-256-GCM) and never sent to the browser.

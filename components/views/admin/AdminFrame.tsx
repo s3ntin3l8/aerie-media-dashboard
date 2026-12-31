@@ -9,7 +9,7 @@ export function AdminFrame({ children }: { children: React.ReactNode }) {
   return (
     <section className="aerie-admin">
       <div className="aerie-admin-scroll custom-scrollbar">
-        <div className="aerie-page-pad aerie-page-pad--readable aerie-admin-body">{children}</div>
+        <div className="aerie-admin-body">{children}</div>
       </div>
     </section>
   );
