@@ -5,6 +5,7 @@ import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { getDownloads } from "@/lib/media/downloads";
 import { downloadsForMember } from "@/lib/data/downloads";
+import { downloadsSlowed } from "@/lib/background/slowdown";
 
 export const dynamic = "force-dynamic";
 
@@ -17,6 +18,7 @@ export async function GET() {
   const user = await getSessionUser();
   if (!atLeast(user.levels, "downloads", "read")) return reply({ error: "forbidden" }, 403);
 
-  const downloads = await getDownloads();
-  return reply(user.role === "admin" ? downloads : await downloadsForMember(downloads, user));
+  const [downloads, slowed] = await Promise.all([getDownloads(), downloadsSlowed()]);
+  const shown = user.role === "admin" ? downloads : await downloadsForMember(downloads, user);
+  return reply(slowed ? { ...shown, slowed } : shown);
 }

@@ -73,6 +73,17 @@ const draw = async (next: Queue | null) => {
 };
 const title = () => screen.getByRole("heading", { level: 1 }).textContent;
 
+describe("downloads slowed for a viewer", () => {
+  it.each([false, true])("says so only while Aerie has the limit on (phone: %s)", async (phone) => {
+    state.phone = phone;
+    const view = await draw(queue([film]));
+    expect(screen.queryByText("Slower, because someone is watching")).toBeNull();
+    view.unmount();
+    await draw(queue([film], { slowed: true }));
+    expect(screen.getByText("Slower, because someone is watching")).toBeInTheDocument();
+  });
+});
+
 beforeEach(() => {
   vi.useFakeTimers();
   vi.stubGlobal("fetch", fetchMock);
