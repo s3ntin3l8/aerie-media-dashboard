@@ -12,7 +12,7 @@ export const IMPORT_POLL_MS = 1_500;
 export const IMPORT_POLLS = 80;
 
 /** null: still running when we stopped asking, or it can't be asked about. */
-async function follow(service: string, commandId: number, gone: () => boolean): Promise<ImportStatus | null> {
+export async function follow(service: string, commandId: number, gone: () => boolean): Promise<ImportStatus | null> {
   for (let i = 0; i < IMPORT_POLLS; i++) {
     await new Promise((resolve) => setTimeout(resolve, IMPORT_POLL_MS));
     if (gone()) return null;

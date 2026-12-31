@@ -57,6 +57,18 @@ contexts even for same-site subdomains. Chrome is generally fine post-3PC-rollba
 - **Launch-only** (`embeddable: false`): external domain (Plex) or fails the spike
   → opens in a new tab; the user stays signed in via the service's own auth.
 
+## Light and dark
+
+Aerie tells each embedded app whether its own theme is light or dark, through the CSS
+`color-scheme` of the `<iframe>`. An app that follows the device reads that as
+`prefers-color-scheme`, even on another origin, and changes with Aerie's theme without
+loading again.
+
+- **Set the app to follow the device.** In Radarr and Sonarr: **Settings → UI → Theme →
+  "Auto"**. An app with a fixed light or dark theme keeps it; Aerie can't style it from outside.
+- **Safari may ignore it** (WebKit bug [284973](https://bugs.webkit.org/show_bug.cgi?id=284973)),
+  so there the app can keep following the device itself.
+
 ## Keeping the SSO session alive (avoiding the in-frame re-login)
 
 Forward-auth gates each embed on the **Authentik session**. When that session expires (default

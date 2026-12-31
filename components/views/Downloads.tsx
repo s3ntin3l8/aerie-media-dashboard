@@ -4,7 +4,7 @@
 // One tree for desktop and phone (styles/downloads.css). The data
 // comes from /api/downloads, which checks `downloads` read.
 // ============================================================
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -16,6 +16,9 @@ import { useDownloadActions } from "@/components/downloads/useDownloadActions";
 import { rowSlots, stuckSlots } from "@/components/downloads/RowActions";
 import { RemoveDialog } from "@/components/downloads/RemoveDialog";
 import { ImportDialog } from "@/components/downloads/ImportDialog";
+import { ImportAllDialog } from "@/components/downloads/ImportAllDialog";
+import { ImportAllStatus } from "@/components/downloads/ImportAllStatus";
+import { StuckGroup, groupStuck } from "@/components/downloads/StuckGroup";
 import { useImportLink } from "@/components/downloads/useImportLink";
 import { Toast } from "@/components/modals/Toast";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
@@ -64,6 +67,10 @@ export function Downloads() {
   const mayChange = atLeast(levels, "downloads", "write");
   const actions = useDownloadActions(reload);
   useImportLink(data, mayChange, actions.setImporting);
+  const { settle } = actions.bulk;
+  useEffect(() => {
+    if (data) settle(data);
+  }, [data, settle]);
   const phone = useIsMobile();
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
@@ -130,13 +137,30 @@ export function Downloads() {
       )}
       {items.length > 0 && shown.length === 0 && <p className="aerie-dl-empty">No download matches the filter.</p>}
 
+      {mayChange && <ImportAllStatus bulk={actions.bulk} />}
+
       {stuck.length > 0 && (
         <section aria-labelledby="dl-stuck">
           <h2 id="dl-stuck">Stuck</h2>
           <ul className="aerie-dl-cards">
-            {stuck.map((i) => (
-              <StuckCard key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && stuckSlots(i, actions))} />
-            ))}
+            {groupStuck(stuck).map((entry) => {
+              const card = (i: DownloadItem) => (
+                <StuckCard key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && stuckSlots(i, actions))} />
+              );
+              if (!("items" in entry)) return card(entry);
+              return (
+                <StuckGroup
+                  key={entry.key}
+                  items={entry.items}
+                  busy={entry.items.every((i) => actions.busy.has(i.key))}
+                  card={card}
+                  {...(mayChange && {
+                    onImportAll: () => actions.bulk.open(entry.items.filter((i) => !actions.busy.has(i.key))),
+                    disabled: actions.bulk.running || entry.items.every((i) => actions.busy.has(i.key)),
+                  })}
+                />
+              );
+            })}
           </ul>
         </section>
       )}
@@ -175,6 +199,9 @@ export function Downloads() {
           onClose={() => actions.setImporting(null)}
           onImport={(choices) => actions.importFiles(actions.importing!, choices)}
         />
+      )}
+      {mayChange && actions.bulk.opened && (
+        <ImportAllDialog items={actions.bulk.opened} onClose={actions.bulk.close} onImport={(jobs) => void actions.bulk.start(jobs)} />
       )}
       <Toast message={actions.toast?.message ?? null} failed={actions.toast?.ok === false} />
     </div>
