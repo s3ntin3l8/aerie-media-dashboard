@@ -27,7 +27,8 @@ function joined(data: LibraryData, next: LibraryPage): LibraryData {
   return { ...next, items: [...data.items, ...next.items.filter((e) => !seen.has(entryKey(e)))] };
 }
 
-export function useLibrary(state: LibraryState, viewer: string) {
+/** Until `ready`, the order isn't known and nothing is read. */
+export function useLibrary(state: LibraryState, viewer: string, ready = true) {
   const key = `${viewer} ${apiUrl(state, 1)}`;
   const [loaded, setLoaded] = useState<{ key: string; data: LibraryData } | null>(() => {
     const place = placeFor(key);
@@ -45,6 +46,7 @@ export function useLibrary(state: LibraryState, viewer: string) {
   });
 
   useEffect(() => {
+    if (!ready) return;
     const ctrl = new AbortController();
     running.current = ctrl;
     const { state: asked, loaded: shown } = latest.current;
@@ -63,7 +65,7 @@ export function useLibrary(state: LibraryState, viewer: string) {
       },
     );
     return () => ctrl.abort();
-  }, [key, attempt]);
+  }, [key, attempt, ready]);
 
   const current = loaded?.key === key;
   const data = loaded?.data ?? null;
