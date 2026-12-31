@@ -2,7 +2,7 @@
 // AERIE — replacing a file with a hand-picked release (client-safe)
 // The states of a row in `replacements`, and what it stores as JSON.
 // ============================================================
-import type { FileFacts } from "./fileFactTypes";
+import type { FileFacts, LanguageWarning } from "./fileFactTypes";
 
 /**
  * `downloading`: grabbed, or about to be (then without a download id). `importing`: the import was
@@ -64,6 +64,8 @@ export interface StartReplacementInput {
   index: number;
   /** Needed without a recycle bin: the person knows the old file can't be brought back. */
   confirmNoBin?: boolean;
+  /** The language warnings the person has seen, as the server sent them. */
+  confirmLanguages?: LanguageWarning;
 }
 
 export type ReplacementResult =
@@ -75,6 +77,8 @@ export type ReplacementResult =
       searchAgain?: boolean;
       /** Ask the person and send again with `confirmNoBin`: there is no recycle bin, or it couldn't be read. */
       confirm?: "none" | "unknown";
+      /** Ask the person and send again as `confirmLanguages`. */
+      languages?: LanguageWarning;
     };
 
 /** A replacement as `GET /api/library/replacements` shows it. No path, download id or command id. */

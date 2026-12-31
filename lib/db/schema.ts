@@ -7,7 +7,7 @@ import { sqliteTable, text, integer, primaryKey, index, uniqueIndex } from "driz
 import { sql } from "drizzle-orm";
 import type { Level, Section } from "../auth/sections";
 import type { NotificationKind } from "../notifications/kinds";
-import type { FileFacts } from "../media/fileFactTypes";
+import type { FileFacts, LanguageWarning } from "../media/fileFactTypes";
 import type { MonitoredBefore, ReplacedFile, ReplacementFileState, ReplacementSource } from "../media/replacementTypes";
 
 // Service registry (config only; status/uptime come from Gatus at runtime).
@@ -221,6 +221,8 @@ export const replacements = sqliteTable("replacements", {
   releaseTitle: text("release_title").notNull(),
   releaseSize: integer("release_size").notNull(),
   releaseScore: integer("release_score"),
+  /** What the person confirmed about the languages at the start; null when there was nothing. */
+  languageWarnings: text("language_warnings", { mode: "json" }).$type<LanguageWarning>(),
   /** The files that came instead, read after the import. */
   newFiles: text("new_files", { mode: "json" }).$type<{ fileId: number; facts: FileFacts }[]>(),
   /** The newest history record before the grab: the grab is newer. */
