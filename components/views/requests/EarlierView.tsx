@@ -1,10 +1,15 @@
 "use client";
 // Everyone's decided requests, for people with `approvals` read, filtered by person and title.
 import React, { useEffect, useState } from "react";
+import { Toast } from "@/components/modals/Toast";
+import { useRefresh } from "@/components/portal/DataProvider";
+import { usePortal } from "@/components/portal/PortalProvider";
 import { EarlierList } from "@/components/views/requests/EarlierList";
+import { RemoveRequestDialog } from "@/components/views/requests/RemoveRequestDialog";
 import { RequestsSwitch } from "@/components/views/requests/RequestsSwitch";
 import { useEarlier } from "@/components/views/requests/useEarlier";
-import { MAX_TITLE_FILTER, type EarlierList as List } from "@/lib/media/earlierTypes";
+import { atLeast } from "@/lib/auth/sections";
+import { MAX_TITLE_FILTER, type EarlierList as List, type EarlierRequest } from "@/lib/media/earlierTypes";
 
 export const TITLE_WAIT_MS = 300;
 
@@ -23,6 +28,26 @@ export function EarlierView() {
   if (found && found !== people) setPeople(found);
   const nothing = earlier.data?.ok && earlier.data.items.length === 0;
   const filtered = person !== undefined || title !== "";
+
+  const { levels } = usePortal();
+  const refresh = useRefresh();
+  const [removing, setRemoving] = useState<EarlierRequest | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
+  const removed = (id: string, message: string) => {
+    setRemoving(null);
+    earlier.drop(id);
+    refresh();
+    setToast(message);
+    setTimeout(() => setToast(null), 4000);
+  };
+  const remove = atLeast(levels, "library", "write")
+    ? (r: EarlierRequest) =>
+        r.state === "approved" && (
+          <button type="button" className="btn btn-secondary" aria-label={`Remove request for ${r.title}`} onClick={() => setRemoving(r)}>
+            Remove request
+          </button>
+        )
+    : undefined;
 
   return (
     <div className="myreq inbox custom-scrollbar">
@@ -55,9 +80,11 @@ export function EarlierView() {
         )}
         <section className="myreq-group" aria-labelledby="earlier-decided">
           <h2 id="earlier-decided">Decided</h2>
-          <EarlierList earlier={earlier} />
+          <EarlierList earlier={earlier} action={remove} />
         </section>
       </div>
+      {removing && <RemoveRequestDialog request={removing} onClose={() => setRemoving(null)} onRemoved={(message) => removed(removing.id, message)} />}
+      <Toast message={toast} />
     </div>
   );
 }

@@ -10,6 +10,7 @@ const WORDS = new Map<string, string>(
     // Requests and reports
     "approve request": "approved a request",
     "decline request": "declined a request",
+    "Remove request": "removed a request",
     "Report problem": "reported a problem",
     "Answer report": "answered a report",
     "Close report": "closed a report",

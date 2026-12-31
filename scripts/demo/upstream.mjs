@@ -343,25 +343,27 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
     if (q.has("skip") && !q.has("filter")) {
       const all = [
         ...requesting.made.map((r) => ({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 })),
-        ...[...REQUESTS, ...leavingRequests(), ...LONG_AGO].map(requesting.current),
+        ...requesting.listed([...REQUESTS, ...leavingRequests(), ...LONG_AGO]),
       ].filter((r) => !q.has("requestedBy") || r.userId === Number(q.get("requestedBy")));
       const results = all.sort((a, b) => a.ageHours - b.ageHours).slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take")));
       return { pageInfo: { results: all.length }, results: results.map((r) => overseerrRequest(r, ctx.now)) };
     }
     // Only space per person reads every page.
     if (q.get("filter") === "all" && q.has("skip")) {
-      const results = [...REQUESTS, ...spaceRequests(), ...leavingRequests()].map((r) => overseerrRequest(requesting.current(r), ctx.now));
+      const results = requesting.listed([...REQUESTS, ...spaceRequests(), ...leavingRequests()]).map((r) => overseerrRequest(r, ctx.now));
       return { pageInfo: { results: results.length }, results: results.slice(Number(q.get("skip")), Number(q.get("skip")) + Number(q.get("take"))) };
     }
-    return { pageInfo: { pages: 1, pageSize: 250, results: REQUESTS.length, page: 1 }, results: [
+    const kept = requesting.listed(REQUESTS);
+    return { pageInfo: { pages: 1, pageSize: 250, results: kept.length, page: 1 }, results: [
       ...requesting.made.map((r) => overseerrRequest({ ...r, mediaStatus: r.status === 2 ? 3 : 2, ageHours: 0 }, ctx.now)),
-      ...REQUESTS.map((r) => overseerrRequest(requesting.current(r), ctx.now)),
+      ...kept.map((r) => overseerrRequest(r, ctx.now)),
     ] };
   }
   if (path === "request/count") {
-    const count = (fn) => REQUESTS.map(requesting.current).filter(fn).length;
+    const kept = requesting.listed(REQUESTS);
+    const count = (fn) => kept.filter(fn).length;
     return {
-      total: REQUESTS.length,
+      total: kept.length,
       movie: count((r) => titleById(r.tmdbId).type === "movie"),
       tv: count((r) => titleById(r.tmdbId).type === "tv"),
       pending: count((r) => r.status === 1),
@@ -796,7 +798,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
   const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
-  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS });
+  const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS, older: [...LONG_AGO, ...leavingRequests()] });
   const issues = createIssues();
   const bazarr = createBazarr();
   const refused = new Set();

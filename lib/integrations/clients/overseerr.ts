@@ -233,6 +233,8 @@ export interface OverseerrRequestDetails {
   tmdbId?: number;
   kind: MediaKind;
   createdAt?: string;
+  /** Some of a series' episodes are here. */
+  partial?: boolean;
 }
 
 interface OverseerrMediaDetails {
@@ -457,6 +459,7 @@ export async function overseerrRequestDetails(requestId: number): Promise<Overse
     requesterEmail: r.requestedBy?.email,
     status: requestStatus(r),
     seasons: seasons && seasons.length > 0 ? seasons : undefined,
+    ...(r.type === "tv" && r.media?.status === PARTIALLY_AVAILABLE ? { partial: true } : {}),
   };
 }
 

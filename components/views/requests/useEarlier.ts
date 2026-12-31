@@ -26,6 +26,8 @@ export interface Earlier {
   /** Reading on failed; the list so far stays. */
   failed: boolean;
   more: () => void;
+  /** Take out a request that was removed. */
+  drop: (id: string) => void;
 }
 
 export function useEarlier(enabled: boolean, { everyone, person, title }: EarlierQuery): Earlier {
@@ -63,5 +65,14 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
     });
   }, [current, everyone, person, title, key]);
 
-  return { data: current?.data ?? null, busy: current?.busy ?? false, failed: current?.failed ?? false, more };
+  const drop = useCallback((id: string) => {
+    setState((old) => {
+      if (!old || !old.data.items.some((r) => r.id === id)) return old;
+      // One fewer before the place to read on from, or "Show more" would pass one over.
+      const next = old.data.next === undefined ? undefined : Math.max(0, old.data.next - 1);
+      return { ...old, data: { ...old.data, items: old.data.items.filter((r) => r.id !== id), next } };
+    });
+  }, []);
+
+  return { data: current?.data ?? null, busy: current?.busy ?? false, failed: current?.failed ?? false, more, drop };
 }

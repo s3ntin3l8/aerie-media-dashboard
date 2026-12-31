@@ -12,14 +12,21 @@ const SEASONS = { 9208: [12, 12, 10, 10, 10, 10, 8, 8, 8, 8, 6] };
 const SEASON_STATUS = { 9208: { 2: 5, 3: 2 } };
 
 /**
- * @param {{ adminId: number, requests: { id: number, tmdbId: number, userId: number, status: number, ageHours: number, seasons?: number[] }[] }} demo
+ * @typedef {{ id: number, tmdbId: number, userId: number, status: number, ageHours: number, mediaStatus?: number, seasons?: number[] }} CatalogueRequest
+ * @param {{ adminId: number, requests: CatalogueRequest[], older?: CatalogueRequest[] }} demo `older` are
+ *   the catalogue requests only some lists hold; they are decided and removed like the others.
  */
-export function createRequesting({ adminId, requests }) {
+export function createRequesting({ adminId, requests, older = [] }) {
   /** Requests made while the demo runs, newest first. */
   const made = [];
   /** Catalogue requests decided while the demo runs: id → Overseerr status. */
   const decided = new Map();
   const current = (r) => (decided.has(r.id) ? { ...r, status: decided.get(r.id) } : r);
+  /** Catalogue requests removed while the demo runs. */
+  const removed = new Set();
+  /** @param {CatalogueRequest[]} list */
+  const listed = (list) => list.filter((r) => !removed.has(r.id)).map(current);
+  const find = (id) => [...requests, ...older].find((r) => r.id === id && !removed.has(r.id));
   let nextId = Math.max(...requests.map((r) => r.id)) + 100;
 
   const body = async (req) => {
@@ -34,13 +41,13 @@ export function createRequesting({ adminId, requests }) {
     status: r.status,
     createdAt: r.createdAt,
     seasons: seasonsOf(r),
-    media: { status: 2, tmdbId: r.tmdbId, mediaType: r.type },
+    media: { status: r.mediaStatus ?? 2, tmdbId: r.tmdbId, mediaType: r.type },
     requestedBy: { id: r.userId, email: r.email },
   });
 
   /** A catalogue request, as read before changing it. Only a decision about it is kept. */
   function fromCatalogue(id, users) {
-    const found = requests.find((x) => x.id === id);
+    const found = find(id);
     if (!found) return undefined;
     const r = current(found);
     const type = titleById(r.tmdbId).type;
@@ -52,10 +59,11 @@ export function createRequesting({ adminId, requests }) {
   return {
     made,
     current,
+    listed,
 
     /** The parts of GET tv/{id} and movie/{id} that asking needs, on top of the title's own answer. */
     title(media, type, tmdbId) {
-      const requested = [...made, ...requests.map(current)]
+      const requested = [...made, ...listed(requests)]
         .filter((r) => r.tmdbId === tmdbId)
         .map((r) => ({ id: r.id, status: r.status, seasons: seasonsOf(type === "tv" ? { seasons: r.seasons ?? [1] } : {}) }));
       if (type !== "tv") return { ...media, mediaInfo: { ...media.mediaInfo, requests: requested } };
@@ -106,7 +114,7 @@ export function createRequesting({ adminId, requests }) {
         const status = review[2] === "approve" ? 2 : 3;
         const own = made.find((r) => r.id === id);
         if (own) own.status = status;
-        else if (requests.some((r) => r.id === id)) decided.set(id, status);
+        else if (find(id)) decided.set(id, status);
         else return undefined;
         return own ? asRequest(own) : fromCatalogue(id, users);
       }
@@ -114,7 +122,11 @@ export function createRequesting({ adminId, requests }) {
       if (!match) return undefined;
       const id = Number(match[1]);
       const request = made.find((r) => r.id === id);
-      if (!request) return fromCatalogue(id, users);
+      if (!request) {
+        const answer = fromCatalogue(id, users);
+        if (answer && req.method === "DELETE") removed.add(id);
+        return answer;
+      }
       if (req.method === "PUT") request.seasons = (await body(req)).seasons ?? request.seasons;
       if (req.method === "DELETE") made.splice(made.indexOf(request), 1);
       return asRequest(request);

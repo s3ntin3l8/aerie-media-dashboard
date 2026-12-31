@@ -278,7 +278,7 @@
       "path": "/requests?view=earlier",
       "tags": ["check", "audit"],
       "settle": "text=Fourth Ferry",
-      "steps": [{ "hover": "text=Fourth Ferry" }]
+      "steps": [{ "hover": "text=Brightwater Station" }]
     },
     {
       "name": "system",
