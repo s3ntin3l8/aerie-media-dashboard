@@ -7,6 +7,8 @@ const list = vi.fn();
 const secret = vi.fn();
 const sees = vi.fn();
 const arrGet = vi.fn();
+const older = vi.fn();
+vi.mock("@/lib/integrations/clients/overseerr-requests", () => ({ overseerrRequestsOf: (id: number) => older(id) }));
 vi.mock("@/lib/db/client", () => ({
   db: { select: () => ({ from: () => ({ where: () => rows() }) }) },
   schema: { requestDecisions: { requestId: "requestId", decision: "d", reason: "r", at: "a" } },
@@ -130,5 +132,15 @@ describe("request facts", () => {
     expect(await movieFacts()).toBeNull();
     expect(await seriesFacts()).toBeNull();
     expect(arrGet).not.toHaveBeenCalled();
+  });
+});
+
+describe("more requests than the list reaches", () => {
+  it("still shows one's own older ones that aren't settled", async () => {
+    list.mockResolvedValue(Array.from({ length: 250 }, (_, i) => request(i + 1000, i === 0 ? "8" : "3")));
+    older.mockResolvedValue([request(1000, "8"), request(5, "8", { status: "pending" })]);
+    const result = await getMyRequests(admin);
+    expect(result.items.map((r) => r.id).sort()).toEqual(["os-1000", "os-5"]);
+    expect(older).toHaveBeenCalledWith(8);
   });
 });

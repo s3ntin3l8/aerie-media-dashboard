@@ -15,6 +15,8 @@ import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { knownTitle } from "@/lib/integrations/clients/knownTitle";
 import { IntegrationError } from "@/lib/integrations/http";
+import { bustCachePrefix } from "@/lib/integrations/clients/cache";
+import { PERSON_REQUESTS_KEY } from "@/lib/integrations/clients/overseerr-requests";
 import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { oneAtATime } from "@/lib/issues/queue";
 import { logText } from "@/lib/logText";
@@ -95,6 +97,7 @@ const seasonNumbers = (seasons: unknown): number[] =>
 
 function bustRequests() {
   bustCache("overseerr:requests");
+  bustCachePrefix(PERSON_REQUESTS_KEY);
 }
 
 const ownRequest = (request: OverseerrRequestDetails): OwnRequest => ({ id: request.id, seasons: request.seasons ?? [], createdAt: request.createdAt });

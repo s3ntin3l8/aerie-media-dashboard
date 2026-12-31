@@ -78,3 +78,18 @@
   .myreq .inbox-detail .inbox-actions { grid-column: auto; }
   .inbox-detail-foot { display: flex; flex-direction: column; gap: 8px; }
 }
+
+/* ── Earlier requests ───────────────────────────────────── */
+.myreq-body p.earlier-end { font-weight: 700; color: var(--on-surface); }
+.earlier-more { align-self: center; margin-top: 16px; }
+.myreq-group.earlier-group, .myreq-group:has(> .earlier-more) { display: flex; flex-direction: column; }
+.earlier-filters { display: flex; flex-wrap: wrap; gap: 12px; }
+.earlier-filters label { display: flex; flex-direction: column; gap: 4px; flex: 1 1 200px; max-width: 320px; font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
+.earlier-filters select, .earlier-filters input { min-height: 44px; padding: 0 12px; border-radius: 12px; border: 1px solid var(--outline-variant); background: var(--surface-container-lowest); font: inherit; font-size: 16px; font-weight: 400; color: var(--on-surface); }
+
+@media (max-width: 768px) {
+  /* The end of one's own list is named on a phone too. */
+  .myreq .earlier-group h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }
+  .myreq .myreq-group.earlier-group { margin-top: 0; }
+  .earlier-filters label { max-width: none; }
+}

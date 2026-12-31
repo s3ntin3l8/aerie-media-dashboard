@@ -146,7 +146,7 @@ export function InboxView() {
         <div className="myreq-page">
           <header className="myreq-head">
             <h1>{inboxHeadline(data, openReports)}</h1>
-            {atLeast(levels, "requests", "read") && <RequestsSwitch yours={false} />}
+            <RequestsSwitch view="waiting" />
           </header>
           {data?.ok && items.length === 0 && listed.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
           {reports.data && !reports.data.ok && listed.length === 0 && <p className="myreq-note">The problem reports can’t be read right now.</p>}

@@ -6,6 +6,9 @@
 import "server-only";
 import { IntegrationError } from "../http";
 import { serviceClient } from "../serviceClient";
+import { requestFields } from "./overseerr-request-map";
+import { cached } from "./cache";
+import type { MediaRequest } from "@/lib/types";
 
 export interface RawRequest {
   id: number;
@@ -14,6 +17,7 @@ export interface RawRequest {
   type: "movie" | "tv";
   is4k?: boolean;
   createdAt?: string;
+  updatedAt?: string;
   seasons?: { seasonNumber: number }[];
   requestedBy?: { id: number; displayName?: string; plexUsername?: string; email?: string } | null;
   modifiedBy?: { id: number } | null;
@@ -24,6 +28,8 @@ export interface RawRequest {
     tmdbId?: number;
     tvdbId?: number;
     ratingKey?: string | null;
+    mediaAddedAt?: string;
+    externalServiceId?: number;
     jellyfinMediaId?: string | null;
   };
 }
@@ -82,4 +88,41 @@ export async function overseerrAllRequests(): Promise<{ requests: RawRequest[]; 
     }
   }
   return { requests: [...found.values()], complete: false };
+}
+
+/** One page of requests, newest first, of one person when `requestedBy` is given. */
+export async function overseerrRequestPage({ take, skip, requestedBy }: { take: number; skip: number; requestedBy?: number }): Promise<{ results: RawRequest[]; total?: number }> {
+  const { baseUrl, apiKey, json } = await serviceClient("overseerr");
+  const by = requestedBy ? `&requestedBy=${requestedBy}` : "";
+  const data = await json<{ pageInfo?: { results?: number }; results?: RawRequest[] }>(
+    `${baseUrl}/api/v1/request?take=${take}&skip=${skip}&sort=added${by}`,
+    { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: TIMEOUT_MS },
+  );
+  if (!Array.isArray(data?.results)) throw new IntegrationError("overseerr", "request list has no results");
+  return { results: data.results, total: data.pageInfo?.results };
+}
+
+/** A raw request in the shape the request list has, without its title (overseerrFillDetails reads that). */
+export function asMediaRequest(r: RawRequest): MediaRequest {
+  return { ...requestFields(r), title: `Request ${r.id}`, year: 0 };
+}
+
+/** A person's requests are read this far back: 2,000. */
+const PERSON_MAX_PAGES = 20;
+
+/** Changing a request here drops these at once (app/(portal)/requests/actions.ts). */
+export const PERSON_REQUESTS_KEY = "overseerr:requests-of:";
+const PERSON_TTL_MS = 60_000;
+
+/** All of one person's requests. */
+export function overseerrRequestsOf(userId: number): Promise<MediaRequest[]> {
+  return cached(`${PERSON_REQUESTS_KEY}${userId}`, PERSON_TTL_MS, async () => {
+    const found: MediaRequest[] = [];
+    for (let page = 0; page < PERSON_MAX_PAGES; page++) {
+      const { results, total } = await overseerrRequestPage({ take: ALL_PAGE, skip: page * ALL_PAGE, requestedBy: userId });
+      found.push(...results.filter((r) => r.requestedBy?.id === userId).map(asMediaRequest));
+      if (results.length === 0 || (total === undefined ? results.length < ALL_PAGE : page * ALL_PAGE + results.length >= total)) break;
+    }
+    return found;
+  });
 }

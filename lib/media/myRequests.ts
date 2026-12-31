@@ -12,6 +12,8 @@ import { overseerrFillDetails, overseerrRequests, overseerrUserQuota } from "@/l
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { hiddenServices, neutralArtwork, withoutHiddenLinks } from "@/lib/data/redact";
 import { getDownloads } from "@/lib/media/downloads";
+import { overseerrRequestsOf } from "@/lib/integrations/clients/overseerr-requests";
+import { REQUEST_WINDOW } from "@/lib/integrations/clients/overseerr";
 import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { atLeast } from "@/lib/auth/sections";
@@ -59,7 +61,10 @@ export async function getMyRequests(user: AppUser): Promise<MyRequests> {
 
   const all = await orNull(overseerrRequests());
   if (!all) return { ...empty, ok: false };
-  const own = all.filter((r) => r.user === String(account.id));
+  const newest = all.filter((r) => r.user === String(account.id));
+  // Older than the list reaches, a request that isn't settled must still show here.
+  const older = all.length >= REQUEST_WINDOW ? ((await orNull(overseerrRequestsOf(account.id))) ?? []) : [];
+  const own = [...newest, ...older.filter((o) => !newest.some((r) => r.id === o.id))];
   // Without the titles the list is still worth showing.
   const mine = await overseerrFillDetails(own).catch(() => own);
 

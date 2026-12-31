@@ -6,5 +6,6 @@ import "@/styles/my-requests.css";
 
 export default async function RequestsPage({ searchParams }: { searchParams: Promise<{ view?: string | string[] }> }) {
   await guardPageAny(REQUESTS_ACCESS);
-  return <RequestsScreen yours={(await searchParams).view === "yours"} />;
+  const { view } = await searchParams;
+  return <RequestsScreen view={view === "yours" || view === "earlier" ? view : "waiting"} />;
 }

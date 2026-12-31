@@ -405,6 +405,8 @@ export interface MediaRequest {
   fileInfo?: FileInfo;
   /** A series of which only some episodes are in the library. */
   partial?: boolean;
+  /** Its title was in the library and no longer is. */
+  gone?: boolean;
   /** How many of those episodes are there, when Sonarr can say. */
   episodes?: EpisodeCount;
 }
