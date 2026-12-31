@@ -11,7 +11,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
   usePatchData: () => vi.fn(),
 }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "u1", role: "admin" }, keptAliveIds: [], setModalOpen: vi.fn() }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ toggleRole: vi.fn(), user: { id: "u1", role: "admin" }, keptAliveIds: [], setModalOpen: vi.fn() }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/views/admin/AdminServices", () => ({ AdminServices: () => <div>services content</div> }));
@@ -19,14 +19,12 @@ vi.mock("@/components/views/admin/AdminMembers", () => ({ AdminMembers: () => <d
 vi.mock("@/components/views/admin/AdminPermissions", () => ({ AdminPermissions: () => <div>permissions content</div> }));
 // One part is real, so the wiring between a view and its part is exercised too.
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
-vi.mock("@/components/views/admin/AdminVisibility", () => ({ AdminVisibility: () => <div>visibility content</div> }));
 vi.mock("@/components/views/admin/AdminPlex", () => ({ AdminPlex: () => <div>plex content</div> }));
 
 import { ServicesView } from "@/components/views/admin/ServicesView";
 import { PeopleView } from "@/components/views/admin/PeopleView";
 import { PermissionsView } from "@/components/views/admin/PermissionsView";
 import { ActivityView } from "@/components/views/admin/ActivityView";
-import { VisibilityView } from "@/components/views/admin/VisibilityView";
 import { PlexView } from "@/components/views/admin/PlexView";
 
 const row = () => within(screen.getByRole("navigation", { name: "Admin" })).getAllByRole("link");
@@ -41,7 +39,6 @@ describe("Admin parts", () => {
     ["People", PeopleView, "Whose requests need an OK?", "members content"],
     ["Permissions", PermissionsView, "Who can do what", "permissions content"],
     ["Activity", ActivityView, "What people changed", "No operations recorded yet."],
-    ["Visibility", VisibilityView, "Who sees which service", "visibility content"],
     ["Plex", PlexView, "Looking after Plex", "plex content"],
   ])("%s shows its heading and content, and marks its link", async (part, View, heading, content) => {
     render(<View />);
@@ -58,7 +55,6 @@ describe("Admin parts", () => {
       ["People", "/admin/people"],
       ["Permissions", "/admin/permissions"],
       ["Activity", "/admin/activity"],
-      ["Visibility", "/admin/visibility"],
       ["Plex", "/admin/plex"],
     ]);
   });

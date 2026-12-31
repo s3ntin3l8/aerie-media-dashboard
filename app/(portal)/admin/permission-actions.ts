@@ -46,10 +46,8 @@ export async function getPermissions(): Promise<PermissionsData> {
     db.select().from(schema.deploymentSettings).where(eq(schema.deploymentSettings.key, FALLBACK_GROUP_SETTING)).limit(1),
   ]);
   const builtins = defaultGroups().map(([n]) => n);
-  const rank = (name: string) => {
-    const i = builtins.indexOf(name);
-    return i < 0 ? builtins.length : i;
-  };
+  // Friends, then the groups an admin added, then guests: the most usual access first.
+  const rank = (name: string) => (name === "guests" ? 2 : builtins.includes(name) ? 0 : 1);
   const members = groups
     .filter((g) => g.name !== env.adminGroup)
     .sort((a, b) => rank(a.name) - rank(b.name) || a.name.localeCompare(b.name))
@@ -62,7 +60,6 @@ export async function getPermissions(): Promise<PermissionsData> {
     });
   const stored = fallback[0]?.value;
   return {
-    adminGroup: { name: env.adminGroup, label: groups.find((g) => g.name === env.adminGroup)?.label ?? null },
     groups: members,
     fallbackGroup: stored && members.some((g) => g.name === stored) ? stored : null,
   };

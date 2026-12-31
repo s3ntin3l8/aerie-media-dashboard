@@ -17,6 +17,7 @@ import { createDemoFollows } from "./follows.mjs";
 import { createDemoLeaving } from "./leaving.mjs";
 import { createDemoReplacements } from "./replacements.mjs";
 import { createDemoFriend } from "./friend.mjs";
+import { createDemoGroups } from "./groups.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { keepNextEnv, preparePreviewDist, previewPort } from "./preview.mjs";
 import { FRIEND } from "./catalog.mjs";
@@ -295,6 +296,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   console.log("[demo] creating the throwaway admin...");
   const state = await createDemoAdmin({ ...admin, onSessionWritten });
   await createDemoMembers({ databaseUrl });
+  await createDemoGroups({ databaseUrl });
   await createDemoDecisions({ databaseUrl, now });
   await createDemoFollows({ databaseUrl, now });
   await createDemoDiskHistory({ databaseUrl, now });
