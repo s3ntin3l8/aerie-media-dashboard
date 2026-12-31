@@ -6,17 +6,18 @@
 import { createClient } from "@libsql/client";
 import { USERS } from "./catalog.mjs";
 
-const MEMBERS = ["ada", "milo", "cleo"];
+// In the order Admin → People lists them.
+const MEMBERS = ["noah", "cleo", "milo", "ada", "jonas"];
 
 /** The database must already be migrated, which it is once the admin exists. */
 export async function createDemoMembers({ databaseUrl }) {
   const client = createClient({ url: databaseUrl });
   try {
     await client.batch(
-      USERS.filter((u) => MEMBERS.includes(u.username)).map((u) => ({
+      MEMBERS.map((name) => USERS.find((u) => u.username === name)).map((u, i) => ({
         sql: "INSERT OR IGNORE INTO users (id, name, email, role, created_at) VALUES (?, ?, ?, 'user', ?)",
         // Fixed join dates, so the list keeps its order.
-        args: [u.email, u.name, u.email, 1_750_000_000 + u.id],
+        args: [u.email, u.name, u.email, 1_750_000_000 + i],
       })),
       "write",
     );

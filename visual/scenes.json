@@ -314,7 +314,7 @@
       "name": "members",
       "path": "/admin/people",
       "tags": ["check", "audit"],
-      "settle": "text=Approved automatically"
+      "settle": "text=No Overseerr account"
     },
     {
       "name": "admin-permissions",

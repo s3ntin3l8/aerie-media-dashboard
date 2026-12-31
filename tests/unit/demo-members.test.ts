@@ -16,9 +16,11 @@ describe("createDemoMembers", () => {
       await createDemoMembers({ databaseUrl });
       const { rows } = await client.execute("SELECT name, role, password_hash FROM users ORDER BY created_at");
       expect(rows.map((r) => [r.name, r.role, r.password_hash])).toEqual([
-        ["Ada Lind", "user", null],
-        ["Milo Brandt", "user", null],
+        ["Noah Reyes", "user", null],
         ["Cleo Hart", "user", null],
+        ["Milo Brandt", "user", null],
+        ["Ada Lind", "user", null],
+        ["Jonas Weir", "user", null],
       ]);
     } finally {
       client.close();
