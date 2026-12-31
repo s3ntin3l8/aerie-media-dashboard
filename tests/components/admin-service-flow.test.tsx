@@ -1,18 +1,13 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
 import React from "react";
 
-// Exercises the Admin SHELL's real mutation handlers (persistService / onSave / onSaveAndTest /
-// onDelete) by driving them through the ServiceModal the shell renders. Mirrors the mocking
-// harness from admin-keepalive.test.tsx (actions module + DataProvider + PortalProvider +
-// useIsMobile), but covers the save/delete/duplicate-guard/save-and-test paths it doesn't.
-const mobile = vi.hoisted(() => ({ value: false }));
+// A service's page and the page for adding one, against mocked server actions: what is sent on
+// Save and Test, that nothing typed is lost without asking, and what the page shows.
 const actions = vi.hoisted(() => ({
   setVisibility: vi.fn(),
   upsertService: vi.fn(),
   setServiceSecret: vi.fn(),
-  setServiceActive: vi.fn(),
-  setServiceKeepAlive: vi.fn(),
   mergeServiceForwardAuth: vi.fn(),
   clearServiceForwardAuth: vi.fn(),
   deleteService: vi.fn(),
@@ -20,199 +15,434 @@ const actions = vi.hoisted(() => ({
   detectServiceVersion: vi.fn(),
   probeServiceVersion: vi.fn(),
   testStoredConnection: vi.fn(),
-  setUserOverseerrQuota: vi.fn(),
+  restartServiceContainer: vi.fn(),
 }));
+const router = vi.hoisted(() => ({ push: vi.fn() }));
 const refresh = vi.hoisted(() => vi.fn());
 const patchData = vi.hoisted(() => vi.fn());
+const toggleFavorite = vi.hoisted(() => vi.fn());
 
-vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
+vi.mock("next/navigation", () => ({ useRouter: () => router }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useData: vi.fn(),
   useRefresh: () => refresh,
   usePatchData: () => patchData,
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({
-    favorites: [],
-    toggleFavorite: vi.fn(),
-    user: { id: "u1", name: "Admin", email: "a@b.c", role: "admin" },
-    role: "admin",
-    oidc: false,
-    setModalOpen: vi.fn(),
-    modalOpen: false,
-    paletteOpen: false,
-    setPaletteOpen: vi.fn(),
-    keptAliveIds: [],
-  }),
+  usePortal: () => ({ favorites: [], toggleFavorite, setModalOpen: vi.fn() }),
 }));
+vi.mock("@/components/modals/LogsModal", () => ({ LogsModal: ({ serviceName }: { serviceName: string }) => <div>logs of {serviceName}</div> }));
 
 import { useData } from "@/components/portal/DataProvider";
-import { ServicesView } from "@/components/views/admin/ServicesView";
+import { ServiceView } from "@/components/views/admin/service/ServiceView";
 
-const mkSvc = (over: Record<string, unknown> = {}) => ({
-  id: "sonarr",
-  name: "Sonarr",
-  cat: "automation",
-  icon: "dns",
-  host: "sonarr.test",
-  scheme: "https",
-  embeddable: true,
-  active: true,
-  keepAlive: false,
-  version: "3.0",
-  status: "up",
-  uptime: 99.9,
-  ms: 5,
-  beats: [],
-  note: "",
-  ...over,
-});
-
-const seedData = (services: unknown[]) =>
-  vi.mocked(useData).mockReturnValue({
-    services,
-    allServices: services,
-    groups: [{ name: "admins" }, { name: "friends" }],
-    visibility: [],
-    adminGroup: "admins",
-    users: [],
-  } as never);
-
-const fillAddForm = (name: string, host: string) => {
-  fireEvent.change(screen.getByPlaceholderText("e.g. Jellyfin"), { target: { value: name } });
-  fireEvent.change(screen.getByPlaceholderText("host.example.com"), { target: { value: host } });
+const sonarr = {
+  id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", host: "sonarr.test", scheme: "https",
+  internalUrl: "http://sonarr:8989", embeddable: true, keepAlive: false, active: true, hasSecret: true,
+  version: "4.0", status: "up", uptime: 99.9, ms: 5, beats: [1, 1], note: "TV",
 };
 
+const data = (services: object[] = [sonarr], extra: object = {}) => ({
+  allServices: services,
+  groups: [{ name: "admins", label: "Admins" }, { name: "friends", label: "Friends" }, { name: "guests", label: "Guests" }],
+  visibility: [{ serviceId: "sonarr", groupName: "friends", visible: true }],
+  adminGroup: "admins",
+  ...extra,
+});
+const seed = (services?: object[], extra?: object) => vi.mocked(useData).mockReturnValue(data(services, extra) as never);
+
+const field = (label: string) => screen.getByLabelText(label) as HTMLInputElement;
+const type = (label: string, value: string) => fireEvent.change(field(label), { target: { value } });
+const press = (name: string | RegExp) => fireEvent.click(screen.getByRole("button", { name }));
+const newService = (name = "Grafana", host = "grafana.lan") => {
+  render(<ServiceView />);
+  type("Name", name);
+  type("Address", host);
+};
+const sent = () => actions.upsertService.mock.calls.at(-1)![0];
+
 beforeEach(() => {
-  mobile.value = false;
   vi.clearAllMocks();
+  for (const action of Object.values(actions)) action.mockReset();
   actions.serviceExists.mockResolvedValue(false);
   actions.detectServiceVersion.mockResolvedValue(null);
-  global.fetch = vi.fn().mockResolvedValue({ ok: true, json: () => Promise.resolve([]) }) as never;
+  seed();
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [] })));
 });
 afterEach(() => vi.unstubAllGlobals());
 
-describe("Admin — add-service save flow", () => {
-  it("persists config + visibility for every group and patches the snapshot", async () => {
-    seedData([]);
-    render(<ServicesView />);
+describe("a service's page — saving", () => {
+  it("sends the whole service to the same actions, and keeps the stored key when the field is empty", async () => {
+    render(<ServiceView id="sonarr" />);
+    expect(field("Key").value).toBe("");
+    type("Note", "Series");
+    press("Save");
 
-    fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
-    fillAddForm("Grafana", "grafana.lan");
-    // The footer "Add service" button (the modal's primary action) — disambiguate from the header.
-    const addButtons = screen.getAllByRole("button", { name: /Add service/ });
-    fireEvent.click(addButtons[addButtons.length - 1]);
-
-    await waitFor(() => expect(actions.upsertService).toHaveBeenCalledTimes(1));
-    const payload = actions.upsertService.mock.calls[0][0];
-    // slug(name) → id; baseUrl rejoined from scheme + host.
-    expect(payload).toMatchObject({ id: "grafana", name: "Grafana", host: "grafana.lan", baseUrl: "https://grafana.lan" });
-
-    // Visibility written for every group; admin group is forced true.
-    expect(actions.setVisibility).toHaveBeenCalledWith("grafana", "admins", true);
-    expect(actions.setVisibility).toHaveBeenCalledWith("grafana", "friends", expect.any(Boolean));
-
-    // Optimistic snapshot patch + a refresh after the save.
-    expect(patchData).toHaveBeenCalled();
-    expect(refresh).toHaveBeenCalled();
-  });
-
-  it("writes the secret only when an API key was typed", async () => {
-    seedData([]);
-    render(<ServicesView />);
-    fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
-    fillAddForm("Grafana", "grafana.lan");
-
-    fireEvent.change(screen.getByPlaceholderText("paste service API key"), { target: { value: "secret-key" } });
-    const addButtons = screen.getAllByRole("button", { name: /Add service/ });
-    fireEvent.click(addButtons[addButtons.length - 1]);
-
-    await waitFor(() => expect(actions.setServiceSecret).toHaveBeenCalledWith("grafana", "secret-key"));
-  });
-
-  it("does not write a secret when the key field is left blank", async () => {
-    seedData([]);
-    render(<ServicesView />);
-    fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
-    fillAddForm("Grafana", "grafana.lan");
-    const addButtons = screen.getAllByRole("button", { name: /Add service/ });
-    fireEvent.click(addButtons[addButtons.length - 1]);
-
-    await waitFor(() => expect(actions.upsertService).toHaveBeenCalled());
+    await waitFor(() => expect(actions.setVisibility).toHaveBeenCalledTimes(3));
+    expect(sent()).toEqual({
+      id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", logoSlug: null, host: "sonarr.test",
+      baseUrl: "https://sonarr.test", internalUrl: "http://sonarr:8989", embeddable: true, keepAlive: false,
+      active: true, central: false, centralLabel: null, version: "4.0", note: "Series", monitoringKey: null,
+      lokiQuery: null, containerName: null, portainerEndpointId: null, insecureTls: false,
+    });
     expect(actions.setServiceSecret).not.toHaveBeenCalled();
-  });
-
-  it("rejects a duplicate id and does NOT upsert (flashes the clash)", async () => {
-    actions.serviceExists.mockResolvedValue(true);
-    seedData([]);
-    render(<ServicesView />);
-    fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
-    fillAddForm("Grafana", "grafana.lan");
-    const addButtons = screen.getAllByRole("button", { name: /Add service/ });
-    fireEvent.click(addButtons[addButtons.length - 1]);
-
-    await waitFor(() => expect(actions.serviceExists).toHaveBeenCalledWith("grafana"));
-    expect(actions.upsertService).not.toHaveBeenCalled();
-    expect(await screen.findByText(/already exists/)).toBeInTheDocument();
-  });
-});
-
-describe("Admin — edit-service save flow", () => {
-  it("opens the edit modal from the services list and saves edited fields under the existing id", async () => {
-    seedData([mkSvc()]);
-    render(<ServicesView />);
-
-    // The services table renders an edit affordance per row (icon button). Open the modal for sonarr.
-    fireEvent.click(screen.getByRole("button", { name: /Edit Sonarr|Edit/i }));
-    expect(await screen.findByText("Edit Sonarr")).toBeInTheDocument();
-
-    fireEvent.change(screen.getByDisplayValue("3.0"), { target: { value: "4.0" } });
-    fireEvent.click(screen.getByRole("button", { name: /Save changes/ }));
-
-    await waitFor(() => expect(actions.upsertService).toHaveBeenCalledTimes(1));
-    const payload = actions.upsertService.mock.calls[0][0];
-    // Edit mode keeps the existing id (no duplicate-guard check) and carries the edited version.
-    expect(payload).toMatchObject({ id: "sonarr", name: "Sonarr", version: "4.0" });
+    expect(actions.mergeServiceForwardAuth).not.toHaveBeenCalled();
     expect(actions.serviceExists).not.toHaveBeenCalled();
+    expect(actions.setVisibility.mock.calls).toEqual([["sonarr", "admins", true], ["sonarr", "friends", true], ["sonarr", "guests", false]]);
+    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("writes a typed key and the switches that were changed", async () => {
+    render(<ServiceView id="sonarr" />);
+    type("Key", " new-key ");
+    press("Friends");
+    press("Turned on");
+    press("Accept a self-signed certificate");
+    press("Save");
+
+    await waitFor(() => expect(actions.setServiceSecret).toHaveBeenCalledWith("sonarr", "new-key"));
+    await waitFor(() => expect(actions.setVisibility).toHaveBeenCalledWith("sonarr", "friends", false));
+    expect(sent()).toMatchObject({ active: false, insecureTls: true });
+    // Nothing is left to discard, and the key field is empty again.
+    await waitFor(() => expect(screen.getByRole("button", { name: "Discard" })).toBeDisabled());
+    expect(field("Key").value).toBe("");
+  });
+
+  it("asks for a version when none is entered", async () => {
+    seed([{ ...sonarr, version: "" }]);
+    actions.detectServiceVersion.mockResolvedValue("5.1");
+    render(<ServiceView id="sonarr" />);
+    press("Save");
+    expect(await screen.findByText("Saved — v5.1 detected")).toBeInTheDocument();
+  });
+
+  it("shows the change at once, visibility included", async () => {
+    render(<ServiceView id="sonarr" />);
+    type("Note", "Series");
+    press("Friends");
+    press("Save");
+    await waitFor(() => expect(patchData).toHaveBeenCalled());
+    const next = patchData.mock.calls[0][0]({ services: [sonarr], visibility: [{ serviceId: "plex", groupName: "friends", visible: true }] });
+    expect(next.services[0]).toMatchObject({ id: "sonarr", note: "Series" });
+    expect(next.visibility).toContainEqual({ serviceId: "sonarr", groupName: "friends", visible: false });
+    expect(next.visibility).toContainEqual({ serviceId: "plex", groupName: "friends", visible: true });
+  });
+
+  it("says so when saving fails, and keeps what was typed", async () => {
+    actions.upsertService.mockRejectedValue(new Error("db"));
+    render(<ServiceView id="sonarr" />);
+    type("Note", "Series");
+    press("Save");
+    expect(await screen.findByText("That couldn't be saved. Try again.")).toBeInTheDocument();
+    expect(field("Note").value).toBe("Series");
+  });
+
+  it("sends the forward-auth sign-in, and removes it when asked", async () => {
+    seed([{ ...sonarr, forwardAuthConfig: { method: "basic", username: "svc" } }]);
+    render(<ServiceView id="sonarr" />);
+    expect(field("Service account").value).toBe("svc");
+    fireEvent.change(field("Forward-auth"), { target: { value: "bearer" } });
+    type("Token URL", "https://a.test/token");
+    type("Client ID", "cid");
+    press("Save");
+    await waitFor(() =>
+      expect(actions.mergeServiceForwardAuth).toHaveBeenCalledWith("sonarr", {
+        method: "bearer", tokenUrl: "https://a.test/token", clientId: "cid", username: "svc", password: "", scope: undefined,
+      }),
+    );
+    await waitFor(() => expect(screen.getByRole("button", { name: "Save" })).toBeEnabled());
+    fireEvent.change(field("Forward-auth"), { target: { value: "remove" } });
+    press("Save");
+    await waitFor(() => expect(actions.clearServiceForwardAuth).toHaveBeenCalledWith("sonarr"));
   });
 });
 
-describe("Admin — delete flow", () => {
-  it("removes the service via deleteService and refreshes", async () => {
-    seedData([mkSvc()]);
-    render(<ServicesView />);
-    fireEvent.click(screen.getByRole("button", { name: /Edit Sonarr|Edit/i }));
-    await screen.findByText("Edit Sonarr");
+describe("a service's page — every setting reaches the server", () => {
+  it("sends each field of More and the addresses", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [{ key: "a_sonarr", name: "sonarr" }] })));
+    seed(undefined, { lokiConfigured: true, portainerConfigured: true });
+    render(<ServiceView id="sonarr" />);
+    fireEvent.change(await screen.findByLabelText("Gatus endpoint"), { target: { value: "a_sonarr" } });
+    type("Address", "http://tv.test");
+    type("Address inside your network", "https://10.0.0.2:8989");
+    type("Name", "Series");
+    press(/^Watch|Media|Stream/);
+    press("Show in the spotlight");
+    type("Spotlight label", "Watch");
+    type("Version", "4.4");
+    type("Loki query", '{app="tv"}');
+    type("Container name", "tv");
+    type("Endpoint id", "2");
+    fireEvent.change(field("Forward-auth"), { target: { value: "bearer" } });
+    type("Token URL", " https://a.test/token ");
+    type("Client ID", "cid");
+    type("Service account", "svc");
+    type("App password", "pw");
+    type("Scope", "email");
+    press("Save");
 
-    fireEvent.click(screen.getByRole("button", { name: /Remove/ }));
-    await waitFor(() => expect(actions.deleteService).toHaveBeenCalledWith("sonarr"));
-    expect(refresh).toHaveBeenCalled();
+    await waitFor(() => expect(actions.mergeServiceForwardAuth).toHaveBeenCalled());
+    expect(sent()).toMatchObject({
+      name: "Series", cat: "stream", host: "tv.test", baseUrl: "http://tv.test", internalUrl: "https://10.0.0.2:8989",
+      central: true, centralLabel: "Watch", version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
+      containerName: "tv", portainerEndpointId: "2",
+    });
+    expect(actions.mergeServiceForwardAuth).toHaveBeenCalledWith("sonarr", {
+      method: "bearer", tokenUrl: "https://a.test/token", clientId: "cid", username: "svc", password: "pw", scope: "email",
+    });
+  });
+
+  it("keeps an address as typed until the field is left", () => {
+    render(<ServiceView id="sonarr" />);
+    type("Address", "moved.test");
+    expect(field("Address").value).toBe("moved.test");
+    fireEvent.blur(field("Address"));
+    expect(field("Address").value).toBe("https://moved.test");
   });
 });
 
-describe("Admin — save-and-test flow (add mode)", () => {
-  it("auto-saves on Test, then tests the stored connection by id", async () => {
-    actions.testStoredConnection.mockResolvedValue("9.9.9");
-    seedData([]);
-    render(<ServicesView />);
-    fireEvent.click(screen.getByRole("button", { name: /Add service/ }));
-    fillAddForm("Grafana", "grafana.lan");
-    // A typed key is required to enable the Test button in add mode.
-    fireEvent.change(screen.getByPlaceholderText("paste service API key"), { target: { value: "k" } });
+describe("adding a service", () => {
+  it("saves under the name's id and goes to the list", async () => {
+    newService();
+    press("Save");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin"));
+    expect(sent()).toMatchObject({ id: "grafana", name: "Grafana", host: "grafana.lan", baseUrl: "https://grafana.lan", internalUrl: null });
+    // A known name brings its category; friends don't see infrastructure by default.
+    expect(sent().cat).toBe("infra");
+    expect(actions.setVisibility).toHaveBeenCalledWith("grafana", "friends", false);
+    expect(actions.setVisibility).toHaveBeenCalledWith("grafana", "guests", false);
+  });
 
-    fireEvent.click(screen.getByTitle("Save and test connection"));
+  it("can't be saved without a name and an address", () => {
+    render(<ServiceView />);
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+    type("Name", "Grafana");
+    expect(screen.getByRole("button", { name: "Save" })).toBeDisabled();
+  });
 
-    // onSaveAndTest → persistService (upsert) → testStoredConnection(id).
-    await waitFor(() => expect(actions.upsertService).toHaveBeenCalled());
-    await waitFor(() => expect(actions.testStoredConnection).toHaveBeenCalledWith("grafana"));
-    expect(await screen.findByText(/Connected · v9.9.9/)).toBeInTheDocument();
-
-    // A subsequent save of the same nascent id is treated as an idempotent update, not a clash:
-    // serviceExists may be consulted but the duplicate guard must not block (lastAutoSavedId).
+  it("refuses an id that exists", async () => {
     actions.serviceExists.mockResolvedValue(true);
-    const addButtons = screen.getAllByRole("button", { name: /Add service/ });
-    fireEvent.click(addButtons[addButtons.length - 1]);
-    await waitFor(() => expect(actions.upsertService).toHaveBeenCalledTimes(2));
+    newService();
+    press("Save");
+    expect(await screen.findByText(/already exists/)).toBeInTheDocument();
+    expect(actions.upsertService).not.toHaveBeenCalled();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("refuses the id “new”, which is this page's address", async () => {
+    newService("New");
+    press("Save");
+    expect(await screen.findByText(/can't be a service's name/)).toBeInTheDocument();
+    expect(actions.upsertService).not.toHaveBeenCalled();
+  });
+
+  it("starts from a found address without saving anything", () => {
+    render(<ServiceView prefill={{ name: "grafana", host: "grafana.lan", scheme: "http" }} />);
+    expect(field("Name").value).toBe("grafana");
+    expect(field("Address").value).toBe("http://grafana.lan");
+    expect(screen.getByRole("button", { name: "Discard" })).toBeDisabled();
+    expect(actions.upsertService).not.toHaveBeenCalled();
+  });
+
+  it("saves before testing, then stays with that service whatever it is renamed to", async () => {
+    actions.testStoredConnection.mockResolvedValue("9.9.9");
+    newService();
+    expect(screen.getByTitle("Save and test connection")).toBeDisabled();
+    type("Key", "k");
+    press("Test");
+
+    expect(await screen.findByText("Connected · v9.9.9")).toBeInTheDocument();
+    expect(actions.upsertService.mock.invocationCallOrder[0]).toBeLessThan(actions.testStoredConnection.mock.invocationCallOrder[0]);
+    expect(actions.setServiceSecret).toHaveBeenCalledWith("grafana", "k");
+    expect(screen.getByRole("heading", { level: 1, name: "Grafana" })).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+
+    actions.serviceExists.mockResolvedValue(true);
+    type("Name", "Graphs");
+    press("Save");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin"));
+    expect(sent()).toMatchObject({ id: "grafana", name: "Graphs" });
+  });
+
+  it("shows a failed test", async () => {
+    actions.testStoredConnection.mockResolvedValue(null);
+    render(<ServiceView id="sonarr" />);
+    press("Test");
+    expect(await screen.findByText("Could not connect — check the address and the key")).toBeInTheDocument();
+  });
+
+  it("asks for both halves of a user and password", () => {
+    newService("qBittorrent");
+    fireEvent.change(field("Credentials"), { target: { value: "admin" } });
+    expect(screen.getByText(/include the “:” separator/)).toBeInTheDocument();
+    expect(screen.getByTitle("Save and test connection")).toBeDisabled();
+  });
+});
+
+describe("unsaved changes", () => {
+  const elsewhere = vi.fn();
+  const shell = () => {
+    render(
+      <>
+        {/* eslint-disable-next-line @next/next/no-html-link-for-pages -- stands for any link in the shell */}
+        <a href={"/system"} onClick={(e) => { e.preventDefault(); elsewhere(); }}>System</a>
+        <ServiceView id="sonarr" />
+      </>,
+    );
+  };
+  const link = () => fireEvent.click(screen.getByRole("link", { name: "System" }));
+  const unload = () => !window.dispatchEvent(new Event("beforeunload", { cancelable: true }));
+
+  it("survive a poll, while untouched fields follow it", () => {
+    const view = render(<ServiceView id="sonarr" />);
+    type("Note", "Mine");
+    seed([{ ...sonarr, note: "Theirs", host: "moved.test" }]);
+    view.rerender(<ServiceView id="sonarr" />);
+    expect(field("Note").value).toBe("Mine");
+    expect(field("Address").value).toBe("https://moved.test");
+  });
+
+  it("stop a link until the person says to leave", () => {
+    shell();
+    type("Note", "Mine");
+    link();
+    expect(elsewhere).not.toHaveBeenCalled();
+    press("Stay here");
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+
+    link();
+    press("Leave");
+    expect(elsewhere).toHaveBeenCalledTimes(1);
+  });
+
+  it("guard the back link and go there when its link is gone", () => {
+    render(<ServiceView id="sonarr" />);
+    type("Note", "Mine");
+    fireEvent.click(screen.getByRole("link", { name: "Services" }));
+    expect(screen.getByRole("dialog", { name: "Leave without saving?" })).toBeInTheDocument();
+  });
+
+  it("go to the link's address when the link has closed meanwhile", () => {
+    render(<ServiceView id="sonarr" />);
+    type("Note", "Mine");
+    const menuLink = document.body.appendChild(Object.assign(document.createElement("a"), { href: "/following", textContent: "Following" }));
+    act(() => { menuLink.click(); });
+    menuLink.remove();
+    press("Leave");
+    expect(router.push).toHaveBeenCalledWith("/following");
+  });
+
+  it("hold back closing the tab, until they are discarded", () => {
+    shell();
+    expect(unload()).toBe(false);
+    type("Note", "Mine");
+    expect(unload()).toBe(true);
+    press("Discard");
+    expect(field("Note").value).toBe("TV");
+    expect(unload()).toBe(false);
+    link();
+    expect(elsewhere).toHaveBeenCalled();
+  });
+
+  it("are not claimed after a value is put back", () => {
+    render(<ServiceView id="sonarr" />);
+    type("Note", "Mine");
+    type("Note", "TV");
+    press("Friends");
+    press("Friends");
+    expect(unload()).toBe(false);
+  });
+});
+
+describe("a service's page — header, sections and removal", () => {
+  it("shows how the connection is and what can be done with it", () => {
+    seed([{ ...sonarr, canRestart: true }], { lokiConfigured: true, portainerConfigured: true });
+    render(<ServiceView id="sonarr" />);
+    expect(screen.getByText("Connected")).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: "Open" })).toHaveAttribute("href", "/s/sonarr");
+    press("View logs");
+    expect(screen.getByText("logs of Sonarr")).toBeInTheDocument();
+    press("Restart");
+    expect(screen.getByRole("dialog", { name: "Restart Sonarr?" })).toBeInTheDocument();
+    expect(screen.getByLabelText("Loki query")).toHaveAttribute("placeholder", '{container="sonarr"}');
+    type("Container name", "sonarr-tv");
+    expect(screen.getByText(/logs on, container “sonarr-tv”/)).toBeInTheDocument();
+    expect(screen.getAllByRole("region", { hidden: true }).map((r) => r.getAttribute("aria-label"))).toEqual(["Connection", "Who sees it", "How it opens", "More"]);
+  });
+
+  it("offers no logs or restart without their sources", () => {
+    render(<ServiceView id="sonarr" />);
+    expect(screen.queryByRole("button", { name: "View logs" })).not.toBeInTheDocument();
+    expect(screen.queryByRole("button", { name: "Restart" })).not.toBeInTheDocument();
+    expect(screen.queryByLabelText("Container name")).not.toBeInTheDocument();
+  });
+
+  it("locks the admin group on", () => {
+    render(<ServiceView id="sonarr" />);
+    const who = within(screen.getByRole("region", { name: "Who sees it" }));
+    expect(who.getByRole("img", { name: "Admins: always on" })).toBeInTheDocument();
+    expect(who.queryByRole("button", { name: "Admins" })).not.toBeInTheDocument();
+  });
+
+  it("hides the background switch for a service that opens in a new tab", () => {
+    render(<ServiceView id="sonarr" />);
+    press("Open inside Aerie");
+    expect(screen.queryByRole("button", { name: "Stay open in the background" })).not.toBeInTheDocument();
+  });
+
+  it("offers a spotlight label once the service is in the spotlight, and pins at once", () => {
+    render(<ServiceView id="sonarr" />);
+    press("Show in the spotlight");
+    type("Spotlight label", "Series");
+    press("Pin to rail");
+    expect(toggleFavorite).toHaveBeenCalledWith("sonarr");
+  });
+
+  it("detects a version, asking the typed address when a key is typed", async () => {
+    actions.detectServiceVersion.mockResolvedValue("4.1");
+    render(<ServiceView id="sonarr" />);
+    press("Detect");
+    await waitFor(() => expect(field("Version").value).toBe("4.1"));
+
+    actions.probeServiceVersion.mockResolvedValue("4.2");
+    type("Key", "k");
+    press("Detect");
+    await waitFor(() => expect(field("Version").value).toBe("4.2"));
+    expect(actions.probeServiceVersion).toHaveBeenCalledWith("http://sonarr:8989", "k", "sonarr", false);
+  });
+
+  it("lists the Gatus endpoints, keeping a stored one that is gone", async () => {
+    vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, json: async () => [{ key: "a_sonarr", name: "sonarr", group: "apps" }] })));
+    seed([{ ...sonarr, monitoringKey: "old" }]);
+    render(<ServiceView id="sonarr" />);
+    expect(await screen.findByRole("option", { name: "apps / sonarr" })).toBeInTheDocument();
+    expect(screen.getByRole("option", { name: /old \(stored/ })).toBeInTheDocument();
+  });
+
+  it("asks before removing", async () => {
+    render(<ServiceView id="sonarr" />);
+    press("Remove Sonarr from Aerie");
+    expect(actions.deleteService).not.toHaveBeenCalled();
+    press("Remove");
+    await waitFor(() => expect(router.push).toHaveBeenCalledWith("/admin"));
+    expect(actions.deleteService).toHaveBeenCalledWith("sonarr");
+    expect(patchData.mock.calls[0][0]({ services: [sonarr] }).services).toEqual([]);
+  });
+
+  it("stays when removing fails", async () => {
+    actions.deleteService.mockRejectedValue(new Error("db"));
+    render(<ServiceView id="sonarr" />);
+    press("Remove Sonarr from Aerie");
+    press("Remove");
+    expect(await screen.findByText("Sonarr couldn't be removed. Try again.")).toBeInTheDocument();
+    expect(router.push).not.toHaveBeenCalled();
+  });
+
+  it("says when the service is gone", () => {
+    seed([]);
+    render(<ServiceView id="sonarr" />);
+    expect(screen.getByText("This service is no longer here.")).toBeInTheDocument();
   });
 });

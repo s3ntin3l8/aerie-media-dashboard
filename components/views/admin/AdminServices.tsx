@@ -3,20 +3,22 @@
 // AERIE — Admin · Services & Secrets sub-view
 // ============================================================
 import React, { useMemo, useState, useTransition } from "react";
-import type { Service, TraefikRoute } from "@/lib/types";
-import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
+import Link from "next/link";
+import type { Service } from "@/lib/types";
+import { useData, usePatchData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { setServiceActive, setServiceKeepAlive, dismissTraefikHost, restoreTraefikHost, restartServiceContainer } from "@/app/(portal)/admin/actions";
+import { setServiceActive, setServiceKeepAlive, dismissTraefikHost, restoreTraefikHost } from "@/app/(portal)/admin/actions";
 import { useFlash } from "@/components/hooks/useFlash";
 import { Icon, Eyebrow, Pill, CatBadge, ExpandableSection, Divider, TRUNCATE, listDivider } from "@/components/primitives";
-import { Toggle, ModalShell } from "@/components/modals/ModalShell";
+import { Toggle } from "@/components/modals/ModalShell";
 import { Toast } from "@/components/modals/Toast";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { statusColor, statusWord, uptimeText } from "@/lib/display";
 import { RouteBadges, MetaBadges, KeepAliveCell, ProxyAccessCell } from "@/components/views/shared";
-import { type ServiceForm } from "@/components/modals/ServiceModal";
+import { foundServicePath, servicePagePath } from "@/lib/admin/serviceForm";
+import { RestartServiceDialog } from "@/components/views/admin/RestartServiceDialog";
 import { LogsModal } from "@/components/modals/LogsModal";
-import { serviceRequiresKey, matchPreset, isTraefikSource } from "@/lib/servicePresets";
+import { serviceRequiresKey, isTraefikSource } from "@/lib/servicePresets";
 import { CAT } from "@/lib/categories";
 import { AdminMetrics } from "./AdminMetrics";
 
@@ -86,27 +88,11 @@ function KeyIndicator({ service, dim, compact = false }: { service: Service; dim
   );
 }
 
-// Seed the add-service form from a discovered Traefik router: guess the name from the host's
-// first label, take the scheme from TLS, and pull category/icon/logo from the matching preset.
-function discoveredPrefill(r: TraefikRoute): Partial<ServiceForm> {
-  const label = r.hosts[0].split(":")[0].split(".")[0];
-  const p = matchPreset(label);
-  return {
-    name: label,
-    host: r.hosts[0],
-    scheme: r.tls ? "https" : "http",
-    cat: (p?.cat as Service["cat"]) ?? "infra",
-    icon: p?.icon ?? "dns",
-    logoSlug: p?.logoSlug ?? "",
-  };
-}
-
-export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered }: { isMobile: boolean; onOpenService: (s: Service) => void; onEdit: (s: Service) => void; onAddDiscovered: (prefill: Partial<ServiceForm>) => void }) {
+export function AdminServices({ isMobile, onOpenService }: { isMobile: boolean; onOpenService: (s: Service) => void }) {
   // Admin sees the FULL list (incl. inactive); every other surface gets active-only via useData().services.
   const { allServices: services, traefikDiscovered = [], traefikDismissed = [], traefikInstances = [], lokiConfigured = false } = useData();
   const { favorites, toggleFavorite, keptAliveIds } = usePortal();
   const patchData = usePatchData();
-  const refresh = useRefresh();
   const [, startActiveTransition] = useTransition();
   // The service whose log tail is open in the Loki viewer (admin-only; gated on lokiConfigured).
   const [logsFor, setLogsFor] = useState<Service | null>(null);
@@ -114,52 +100,13 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
     <LogsModal open serviceId={logsFor.id} serviceName={logsFor.name} logoSlug={logsFor.logoSlug} onClose={() => setLogsFor(null)} />
   ) : null;
 
-  // Container restart (Portainer): a confirm modal + transient toast. Gated per-row on
+  // Container restart (Portainer): a confirm dialog + transient toast. Gated per-row on
   // `s.canRestart` (container name set AND a Portainer instance configured); the action
   // re-checks admin server-side.
   const [restartFor, setRestartFor] = useState<Service | null>(null);
-  const [restarting, startRestart] = useTransition();
   const [restartToast, flashRestart] = useFlash();
-  const doRestart = (s: Service) => {
-    startRestart(async () => {
-      try {
-        await restartServiceContainer(s.id);
-        setRestartFor(null);
-        refresh();
-        flashRestart(`Restarting ${s.name}…`);
-      } catch (e) {
-        setRestartFor(null);
-        flashRestart(e instanceof Error ? e.message : `Failed to restart ${s.name}`);
-      }
-    });
-  };
   const restartModalEl = restartFor ? (
-    <ModalShell
-      open
-      onClose={() => setRestartFor(null)}
-      accent="var(--error)"
-      logoSlug={restartFor.logoSlug || undefined}
-      icon={restartFor.logoSlug ? undefined : "restart_alt"}
-      title={`Restart ${restartFor.name}?`}
-      sub="Bounces the service's container via Portainer."
-      width={440}
-      footer={(
-        <>
-          <button onClick={() => setRestartFor(null)} className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }}>Cancel</button>
-          <button onClick={() => doRestart(restartFor)} disabled={restarting} className="btn btn-danger btn-sm">
-            <Icon name="restart_alt" size={15} /> {restarting ? "Restarting…" : "Restart"}
-          </button>
-        </>
-      )}
-    >
-      <div style={{ padding: "18px 20px", fontSize: 13, color: "var(--on-surface-variant)", lineHeight: 1.5 }}>
-        The container <code style={{ fontFamily: "var(--font-mono)", color: "var(--on-surface)" }}>{restartFor.containerName || restartFor.id}</code> will be restarted
-        {restartFor.portainerEndpointId
-          ? <> on Portainer endpoint <code style={{ fontFamily: "var(--font-mono)", color: "var(--on-surface)" }}>{restartFor.portainerEndpointId}</code></>
-          : <> on its Portainer endpoint (auto-detected)</>}.
-        Any in-flight activity on this service may be interrupted.
-      </div>
-    </ModalShell>
+    <RestartServiceDialog service={restartFor} onClose={() => setRestartFor(null)} onResult={flashRestart} />
   ) : null;
   const restartToastEl = <Toast message={restartToast} />;
   // Service · Category · Host · Proxy & access · Embed · Active · Keep · API key · actions.
@@ -255,9 +202,9 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
               </span>
             )}
             <span style={{ marginLeft: "auto", display: "inline-flex", gap: 2, flexShrink: 0 }}>
-              <button onClick={() => onAddDiscovered(discoveredPrefill(r))} className="btn btn-ghost btn-sm" style={{ gap: 5 }} title={`Add ${r.hosts[0]} as a service`}>
+              <Link href={foundServicePath(r)} className="btn btn-ghost btn-sm" style={{ gap: 5, textDecoration: "none" }} title={`Add ${r.hosts[0]} as a service`}>
                 <Icon name="add" size={14} /> Add
-              </button>
+              </Link>
               <button data-changes onClick={() => dismissHost(r.hosts[0])} className="btn btn-ghost btn-sm" style={{ padding: 6, color: "var(--on-surface-variant)" }} title={`Dismiss ${r.hosts[0]} — stop suggesting it`}>
                 <Icon name="close" size={14} />
               </button>
@@ -420,14 +367,15 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
                 >
                   <Icon name="open_in_full" size={18} />
                 </button>
-                <button
-                  onClick={() => onEdit(s)}
+                <Link
+                  href={servicePagePath(s.id)}
                   className="btn btn-ghost btn-sm"
                   style={{ width: 44, height: 44, justifyContent: "center", flexShrink: 0, background: "var(--surface-container-high)", borderRadius: 10 }}
                   title="Edit"
+                  aria-label={`Edit ${s.name}`}
                 >
                   <Icon name="edit" size={18} />
-                </button>
+                </Link>
                 {lokiConfigured && (
                   <button
                     onClick={() => setLogsFor(s)}
@@ -547,9 +495,9 @@ export function AdminServices({ isMobile, onOpenService, onEdit, onAddDiscovered
                     <Icon name="restart_alt" size={15} />
                   </button>
                 )}
-                <button onClick={() => onEdit(s)} className="btn btn-ghost btn-sm" style={{ padding: 6 }} title="Edit">
+                <Link href={servicePagePath(s.id)} className="btn btn-ghost btn-sm" style={{ padding: 6 }} title="Edit" aria-label={`Edit ${s.name}`}>
                   <Icon name="edit" size={15} />
-                </button>
+                </Link>
               </div>
             </div>
           );

@@ -43,7 +43,6 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 
 import { useData } from "@/components/portal/DataProvider";
 import { ServicesView } from "@/components/views/admin/ServicesView";
-import { ServiceModal } from "@/components/modals/ServiceModal";
 
 const mkSvc = (over: Record<string, unknown> = {}) => ({
   id: "sonarr",
@@ -126,44 +125,8 @@ describe("Admin — keep-alive toggle", () => {
   });
 });
 
-describe("ServiceModal — keep-alive field", () => {
-  const modalProps = {
-    open: true as const,
-    groups: [{ name: "admins" }, { name: "members" }],
-    adminGroup: "admins",
-    initialVisibility: {},
-    onClose: vi.fn(),
-    onSave: vi.fn(),
-    onDelete: vi.fn(),
-    onDetectVersion: vi.fn(),
-    onTestConnection: vi.fn(),
-    onSaveAndTest: vi.fn(),
-    onTestSaved: vi.fn(),
-  };
-
-  it("shows the keep-alive ToggleRow for an embeddable service and toggles it (add mode)", () => {
-    render(<ServiceModal {...modalProps} mode="add" />);
-    const title = screen.getByText("Keep session alive");
-    expect(title).toBeInTheDocument();
-    // title <div> → text wrapper → ToggleRow; click its Toggle button to exercise onChange.
-    const row = title.parentElement!.parentElement!;
-    fireEvent.click(within(row).getByRole("button"));
-  });
-
-  it("seeds keep-alive from the service in edit mode", () => {
-    render(<ServiceModal {...modalProps} mode="edit" service={mkSvc({ keepAlive: true }) as never} />);
-    expect(screen.getByText("Keep session alive")).toBeInTheDocument();
-  });
-
-  it("seeds the add form from a prefill (discovered Traefik router)", () => {
-    render(<ServiceModal {...modalProps} mode="add" prefill={{ name: "grafana", host: "grafana.lan", scheme: "https", cat: "infra", icon: "monitoring" }} />);
-    expect(screen.getByDisplayValue("grafana")).toBeInTheDocument();
-    expect(screen.getByDisplayValue("grafana.lan")).toBeInTheDocument();
-  });
-});
-
 describe("Admin — discovered Traefik routers", () => {
-  it("lists discovered routers and opens the add modal pre-filled on Add", () => {
+  it("lists discovered routers and links Add to the new-service page with the address", () => {
     vi.mocked(useData).mockReturnValue({
       services: [mkSvc()], allServices: [mkSvc()], groups: [], visibility: [], adminGroup: "admins", users: [],
       traefikConfigured: true,
@@ -177,8 +140,6 @@ describe("Admin — discovered Traefik routers", () => {
     fireEvent.click(screen.getByText("Discovered via Traefik"));
     expect(screen.getByText("grafana.lan")).toBeInTheDocument();
 
-    fireEvent.click(screen.getByTitle("Add grafana.lan as a service"));
-    // modal opened pre-filled with the discovered host
-    expect(screen.getByDisplayValue("grafana.lan")).toBeInTheDocument();
+    expect(screen.getByTitle("Add grafana.lan as a service")).toHaveAttribute("href", "/admin/services/new?host=grafana.lan&tls=1");
   });
 });

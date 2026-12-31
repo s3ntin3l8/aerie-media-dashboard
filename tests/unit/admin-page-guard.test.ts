@@ -6,6 +6,9 @@ import React from "react";
 // next/navigation redirect() throws to halt rendering; mimic that so the control flow is
 // exercised. The views are client components we don't want to render here.
 vi.mock("next/navigation", () => ({
+  notFound: vi.fn(() => {
+    throw new Error("NEXT_NOT_FOUND");
+  }),
   redirect: vi.fn((url: string) => {
     throw new Error(`NEXT_REDIRECT:${url}`);
   }),
@@ -18,6 +21,8 @@ vi.mock("@/components/views/admin/PermissionsView", () => ({ PermissionsView: ()
 vi.mock("@/components/views/admin/ActivityView", () => ({ ActivityView: () => null }));
 vi.mock("@/components/views/admin/VisibilityView", () => ({ VisibilityView: () => null }));
 vi.mock("@/components/views/admin/PlexView", () => ({ PlexView: () => null }));
+vi.mock("@/components/views/admin/service/ServiceView", () => ({ ServiceView: () => null }));
+vi.mock("@/lib/integrations/registry", () => ({ getServiceConfigs: vi.fn(async () => [{ id: "sonarr" }]) }));
 
 import { ServicesView } from "@/components/views/admin/ServicesView";
 import { PeopleView } from "@/components/views/admin/PeopleView";
@@ -31,16 +36,25 @@ import PermissionsPage from "@/app/(portal)/admin/permissions/page";
 import ActivityPage from "@/app/(portal)/admin/activity/page";
 import VisibilityPage from "@/app/(portal)/admin/visibility/page";
 import PlexPage from "@/app/(portal)/admin/plex/page";
+import ServicePage from "@/app/(portal)/admin/services/[id]/page";
+import NewServicePage from "@/app/(portal)/admin/services/new/page";
+import { ServiceView } from "@/components/views/admin/service/ServiceView";
+import { getServiceConfigs } from "@/lib/integrations/registry";
 
 const services = (tab?: string | string[]) => ServicesPage({ searchParams: Promise.resolve({ tab }) });
 
-const PAGES: [string, () => Promise<unknown>, () => unknown][] = [
+const servicePage = (id: string) => ServicePage({ params: Promise.resolve({ id }) });
+const newServicePage = (query: { host?: string; tls?: string } = {}) => NewServicePage({ searchParams: Promise.resolve(query) });
+
+const PAGES: [string, () => Promise<unknown>, React.ElementType][] = [
   ["/admin", () => services(), ServicesView],
   ["/admin/people", PeoplePage, PeopleView],
   ["/admin/permissions", PermissionsPage, PermissionsView],
   ["/admin/activity", ActivityPage, ActivityView],
   ["/admin/visibility", VisibilityPage, VisibilityView],
   ["/admin/plex", PlexPage, PlexView],
+  ["/admin/services/[id]", () => servicePage("sonarr"), ServiceView],
+  ["/admin/services/new", () => newServicePage(), ServiceView],
 ];
 
 beforeEach(() => {
@@ -64,6 +78,25 @@ describe("Admin pages", () => {
   it.each(PAGES)("%s sends anyone else home", async (_path, page) => {
     sessionUser.role = "user";
     await expect(page()).rejects.toThrow(/^NEXT_REDIRECT:\/$/);
+  });
+});
+
+describe("a service's page", () => {
+  it("answers not-found for an id that no service has", async () => {
+    await expect(servicePage("nope")).rejects.toThrow("NEXT_NOT_FOUND");
+  });
+
+  it("does not say which ids exist to someone who isn't an admin", async () => {
+    sessionUser.role = "user";
+    await expect(servicePage("nope")).rejects.toThrow(/^NEXT_REDIRECT:\/$/);
+    expect(getServiceConfigs).not.toHaveBeenCalled();
+  });
+
+  it("fills a new service in from a found address, and ignores what isn't one", async () => {
+    const found = (await newServicePage({ host: "grafana.lan", tls: "1" })) as React.ReactElement<{ prefill?: object }>;
+    expect(found.props.prefill).toMatchObject({ name: "grafana", host: "grafana.lan", scheme: "https" });
+    const bad = (await newServicePage({ host: "evil.test/<script>" })) as React.ReactElement<{ prefill?: object }>;
+    expect(bad.props.prefill).toBeUndefined();
   });
 });
 

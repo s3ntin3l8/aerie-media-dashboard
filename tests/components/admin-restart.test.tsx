@@ -25,7 +25,7 @@ const mkSvc = (over: Record<string, unknown> = {}) => ({
   status: "up", uptime: 99, ms: 5, beats: [], active: true, embeddable: true, keepAlive: false, hasSecret: true, ...over,
 });
 const data = (services: unknown[]) => ({ allServices: services, services, traefikDiscovered: [], traefikDismissed: [], traefikInstances: [], lokiConfigured: false });
-const props = { isMobile: false, onOpenService: vi.fn(), onEdit: vi.fn(), onAddDiscovered: vi.fn() };
+const props = { isMobile: false, onOpenService: vi.fn() };
 
 beforeEach(() => vi.clearAllMocks());
 
