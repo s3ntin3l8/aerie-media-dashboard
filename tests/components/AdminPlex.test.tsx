@@ -175,11 +175,27 @@ describe("Plex maintenance, states", () => {
     expect(screen.queryByRole("button")).not.toBeInTheDocument();
   });
 
-  it("shows the error, and what Plex did not report", async () => {
+  it("says what Plex did not report", async () => {
+    h.panel.value = fullData({ sections: [], tasks: [] });
+    renderPanel();
+    expect(await screen.findByText("No libraries found.")).toBeInTheDocument();
+    expect(screen.getByText(/no scheduled tasks/)).toBeInTheDocument();
+  });
+
+  it("claims nothing about the lists when Plex could not be reached", async () => {
     h.panel.value = fullData({ error: "Could not reach Plex.", sections: [], tasks: [] });
     renderPanel();
     expect(await screen.findByRole("alert")).toHaveTextContent("Could not reach Plex.");
-    expect(screen.getByText("No libraries found.")).toBeInTheDocument();
-    expect(screen.getByText(/no scheduled tasks/)).toBeInTheDocument();
+    expect(screen.queryByText("No libraries found.")).not.toBeInTheDocument();
+    expect(screen.queryByText(/no scheduled tasks/)).not.toBeInTheDocument();
+  });
+
+  it("keeps counting the time since a scan while the tab stays open", async () => {
+    vi.useFakeTimers({ shouldAdvanceTime: true });
+    renderPanel();
+    expect(await screen.findByText("2 hours ago")).toBeInTheDocument();
+    await act(() => vi.advanceTimersByTimeAsync(3_600_000));
+    expect(screen.getByText("3 hours ago")).toBeInTheDocument();
+    expect(h.getPlexPanelData).toHaveBeenCalledTimes(1);
   });
 });

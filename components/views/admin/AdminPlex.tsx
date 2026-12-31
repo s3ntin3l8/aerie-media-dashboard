@@ -44,6 +44,13 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
     start(read);
   }, [read]);
 
+  // So "2 minutes ago" keeps counting while the tab stays open.
+  const [now, setNow] = useState(() => Date.now());
+  useEffect(() => {
+    const tick = setInterval(() => setNow(Date.now()), 60_000);
+    return () => clearInterval(tick);
+  }, []);
+
   const scanning = data?.sections.some((s) => s.refreshing) ?? false;
   useEffect(() => {
     if (!scanning) return;
@@ -80,7 +87,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
       <section>
         <h2>Libraries</h2>
         {data.sections.length === 0 ? (
-          <p className="plex-note">No libraries found.</p>
+          !data.error && <p className="plex-note">No libraries found.</p>
         ) : (
           <>
             {!isMobile && (
@@ -91,7 +98,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
             )}
             <ul className="plex-list">
               {data.sections.map((s) => {
-                const scanned = s.refreshing ? "Scanning now" : lastScan(s.scannedAt);
+                const scanned = s.refreshing ? "Scanning now" : lastScan(s.scannedAt, now);
                 const others = [
                   { label: "Refresh details", run: () => scanSectionAction(s.id, true) },
                   { label: "Analyze", run: () => analyzeSectionAction(s.id) },
@@ -135,7 +142,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
         <h2>Plex does these by itself</h2>
         <p className="plex-sub">At night, as often as shown. Plex doesn’t say when it last did.</p>
         {data.tasks.length === 0 ? (
-          <p className="plex-note">Plex reported no scheduled tasks. Some of them need Plex Pass.</p>
+          !data.error && <p className="plex-note">Plex reported no scheduled tasks. Some of them need Plex Pass.</p>
         ) : (
           <>
             {!isMobile && (
