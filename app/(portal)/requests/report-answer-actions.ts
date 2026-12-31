@@ -9,6 +9,7 @@ import { runOperation } from "@/lib/admin/operations";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { requireSection } from "@/lib/auth/permissions";
 import { bustCache, bustCachePrefix } from "@/lib/integrations/clients/cache";
+import { knownTitle } from "@/lib/integrations/clients/knownTitle";
 import {
   ISSUE_RESOLVED,
   isGoneIssue,
@@ -22,7 +23,7 @@ import { getServiceSecret } from "@/lib/integrations/registry";
 import { answerKey, answerMarks, marks, stateKey } from "@/lib/issues/marks";
 import { oneAtATime } from "@/lib/issues/queue";
 import { dropLink } from "@/lib/issues/replaceLink";
-import { MAX_ANSWER, type AnswerResult } from "@/lib/issues/types";
+import { episodeText, MAX_ANSWER, type AnswerResult } from "@/lib/issues/types";
 import { logText } from "@/lib/logText";
 import type { AppUser } from "@/lib/types";
 
@@ -93,6 +94,12 @@ async function onReport(id: unknown, step: (s: Step) => Promise<AnswerResult>): 
   });
 }
 
+/** The title and episode as the log names them, or the report's number when the title hasn't been read. */
+function logTarget(issue: OverseerrIssueDetail): string {
+  const title = knownTitle(issue.kind, issue.tmdbId);
+  return title ? [title, episodeText(issue)].filter(Boolean).join(", ") : `report ${issue.id}`;
+}
+
 /** Sends the answer unless it is already there from this person (a retry, or a second tap). */
 async function send({ user, issue, account }: Step, message: string): Promise<void> {
   const last = issue.comments.length > 1 ? issue.comments.at(-1) : undefined;
@@ -104,7 +111,7 @@ async function send({ user, issue, account }: Step, message: string): Promise<vo
   const key = answerKey(issue.id, at);
   await marks().set(key, { by: user.id, message, at });
   try {
-    await runOperation({ action: "Answer report", serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
+    await runOperation({ action: "Answer report", serviceId: "overseerr", target: logTarget(issue), section: "approvals" }, () =>
       overseerrCommentIssue(issue.id, message, account),
     );
   } catch (e) {
@@ -119,7 +126,7 @@ async function setState({ user, issue, account }: Step, to: ShownState): Promise
   await marks().set(stateKey(issue.id), { by: user.id, to, at: Date.now() });
   try {
     const action = to === "resolved" ? "Close report" : "Reopen report";
-    await runOperation({ action, serviceId: "overseerr", target: `report ${issue.id}`, section: "approvals" }, () =>
+    await runOperation({ action, serviceId: "overseerr", target: logTarget(issue), section: "approvals" }, () =>
       overseerrSetIssueState(issue.id, to, account),
     );
     // The report's download no longer matters. Never a reason to fail the close.

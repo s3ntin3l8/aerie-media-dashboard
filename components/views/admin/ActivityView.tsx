@@ -11,7 +11,9 @@ export function ActivityView() {
   return (
     <AdminFrame>
       <AdminParts current="activity" />
-      <AdminHeading title="What people changed" sub="Actions taken in Aerie that changed another service, newest first." />
+      <div className="activity-head">
+        <AdminHeading title="What people changed" sub="Everything done from Aerie that changed another service. The newest 1,000 are kept." />
+      </div>
       <AdminOperations isMobile={isMobile} />
     </AdminFrame>
   );

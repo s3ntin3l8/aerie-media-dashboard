@@ -32,6 +32,7 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
+import { clearEnrichCache } from "@/lib/integrations/clients";
 import { getMyReports } from "@/lib/issues/reports";
 import { MAX_ANSWER, type InboxReports } from "@/lib/issues/types";
 import { overseerrStub } from "./overseerrIssuesStub";
@@ -90,6 +91,7 @@ beforeEach(async () => {
   now = START;
   vi.setSystemTime(now);
   clearTtlCache();
+  clearEnrichCache();
   vi.spyOn(console, "warn").mockImplementation(() => {});
   stub = overseerrStub();
   vi.stubGlobal("fetch", vi.fn(stub.handle));
@@ -135,12 +137,21 @@ describe("the whole way", () => {
     ]);
     // Hal's account may not touch another's report in Overseerr: sent with the key, recorded as Hal's.
     expect(stub.state.writes.map((w) => [w.path, w.as])).toEqual([["issue", 2], [`issue/${report.id}/comment`, 1], [`issue/${report.id}/resolved`, 1]]);
-    expect(await log()).toContain(`Hal: Answer report report ${report.id} true`);
-    expect(await log()).toContain(`Hal: Close report report ${report.id} true`);
+    expect(await log()).toContain("Hal: Answer report The Matrix true");
+    expect(await log()).toContain("Hal: Close report The Matrix true");
 
     as("friend");
     const mine = await getMyReports(session.user as never);
     expect(mine.reports[0]).toMatchObject({ state: "resolved", answers: [{ who: "answer", message: "A better one is on its way." }] });
+  });
+
+  it("logs the number for a title nobody has read, and still sends the answer", async () => {
+    stub.add(7, 2);
+    expect(await answerReport(7, "Looking.", "open")).toMatchObject({ ok: true });
+    expect(await reopenReport(7)).toMatchObject({ ok: false });
+    expect(await closeReport(7)).toMatchObject({ ok: true });
+    expect(await reopenReport(7)).toMatchObject({ ok: true });
+    expect(await log()).toEqual(["Hal: Answer report report 7 true", "Hal: Close report report 7 true", "Hal: Reopen report report 7 true"]);
   });
 
   it("answers as the person's own account where Overseerr allows it", async () => {

@@ -18,7 +18,7 @@ vi.mock("@/components/views/admin/AdminServices", () => ({ AdminServices: () => 
 vi.mock("@/components/views/admin/AdminMembers", () => ({ AdminMembers: () => <div>members content</div> }));
 vi.mock("@/components/views/admin/AdminPermissions", () => ({ AdminPermissions: () => <div>permissions content</div> }));
 // One part is real, so the wiring between a view and its part is exercised too.
-vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => []) }));
+vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn(async () => ({ entries: [], more: false, people: [], services: [] })) }));
 vi.mock("@/components/views/admin/AdminPlex", () => ({ AdminPlex: () => <div>plex content</div> }));
 
 import { ServicesView } from "@/components/views/admin/ServicesView";
@@ -38,7 +38,7 @@ describe("Admin parts", () => {
     ["Services", ServicesView, "Services", "services content"],
     ["People", PeopleView, "Whose requests need an OK?", "members content"],
     ["Permissions", PermissionsView, "Who can do what", "permissions content"],
-    ["Activity", ActivityView, "What people changed", "No operations recorded yet."],
+    ["Activity", ActivityView, "What people changed", "Nothing has been changed from Aerie yet."],
     ["Plex", PlexView, "Looking after Plex", "plex content"],
   ])("%s shows its heading and content, and marks its link", async (part, View, heading, content) => {
     render(<View />);
