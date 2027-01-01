@@ -216,7 +216,7 @@ export function ShortcutsWidget({ fill, links = [] }: { fill?: boolean; links?: 
                 color: "var(--on-surface)",
                 textDecoration: "none",
                 cursor: "pointer",
-                transition: "background 0.15s",
+                transition: "background var(--dur-fast)",
               }}
               onMouseEnter={(e) => (e.currentTarget.style.background = "var(--surface-container-high)")}
               onMouseLeave={(e) => (e.currentTarget.style.background = "var(--surface-container)")}
@@ -443,7 +443,7 @@ export function AgregarrWidget({ fill }: { fill?: boolean } = {}) {
                 <span style={{ fontFamily: "var(--font-mono)" }}>{agregarr.progress}%</span>
               </div>
               <div style={{ height: 6, borderRadius: 3, background: "var(--surface-container-high)", overflow: "hidden" }}>
-                <div style={{ height: "100%", width: `${Math.min(100, Math.max(0, agregarr.progress))}%`, background: "var(--primary)", transition: "width 0.3s" }} />
+                <div style={{ height: "100%", width: `${Math.min(100, Math.max(0, agregarr.progress))}%`, background: "var(--primary)", transition: "width var(--dur-slow)" }} />
               </div>
             </div>
           ) : (

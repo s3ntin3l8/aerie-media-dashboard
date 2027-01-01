@@ -165,7 +165,7 @@ components/
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy
-styles/                colors_and_type.css · components.css · fonts.css + fonts
+styles/                colors_and_type.css · components.css · motion.css · fonts.css + fonts
 ```
 
 ## Contributing / quality gates

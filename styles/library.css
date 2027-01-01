@@ -63,9 +63,8 @@
 .aerie-lib-state--warn { color: var(--warning); }
 .aerie-lib-state--waiting { color: var(--secondary); }
 
-/* The room a poster and its lines will take. */
-.aerie-lib-ghost::before { content: ""; display: block; aspect-ratio: 2 / 3; border-radius: 10px; background: var(--surface-container-high); }
-.aerie-lib-ghost::after { content: ""; display: block; height: 14px; width: 70%; margin-top: 10px; border-radius: 6px; background: var(--surface-container-high); }
+/* The room a poster will take, while it loads. */
+.aerie-lib-room { display: block; aspect-ratio: 2 / 3; margin-bottom: 10px; }
 
 .aerie-lib-more { display: flex; flex-direction: column; align-items: center; gap: 8px; }
 .aerie-lib-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; color: var(--on-surface-variant); font-size: 14.5px; }

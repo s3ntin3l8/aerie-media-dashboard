@@ -279,7 +279,7 @@ export function CardSettingsModal({ open, onClose, tile, onSave }: CardSettingsM
                           opacity: dragging ? 0.4 : 1,
                           borderRadius: 11,
                           boxShadow: dropTarget ? "inset 0 2px 0 0 var(--primary)" : "none",
-                          transition: "opacity .12s, box-shadow .12s",
+                          transition: "opacity var(--dur-fast), box-shadow var(--dur-fast)",
                         }}
                       >
                         <ToggleRow icon="drag_indicator" title={s.name} desc="" on={visible.has(s.id)} onChange={() => toggle(s.id)} color="var(--on-surface-variant)" />

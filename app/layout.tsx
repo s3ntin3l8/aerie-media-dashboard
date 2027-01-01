@@ -9,6 +9,7 @@ import { APPLE_STARTUP_IMAGES } from "./_splash";
 import "../styles/fonts.css";
 import "../styles/colors_and_type.css";
 import "../styles/components.css";
+import "../styles/motion.css";
 // App-shell base + --font-mono override (must load after colors_and_type.css).
 import "./globals.css";
 

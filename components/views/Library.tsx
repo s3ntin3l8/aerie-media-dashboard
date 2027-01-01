@@ -21,6 +21,7 @@ import { useLibrary } from "@/components/library/useLibrary";
 import { useSelection } from "@/components/library/useSelection";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { Icon } from "@/components/primitives";
+import { Loading, Skeleton } from "@/components/Skeleton";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
@@ -146,14 +147,16 @@ export function Library() {
       {data && <MissingSources sources={data.sources} />}
       {list.failed && <Unreadable onRetry={list.retry} />}
       {!data && !list.failed && (
-        <>
-          <p className="sr-only" role="status">Loading the library…</p>
-          <ul className="aerie-lib-grid" aria-hidden="true">
+        <Loading label="Loading the library…">
+          <ul className="aerie-lib-grid">
             {Array.from({ length: 12 }, (_, i) => (
-              <li key={i} className="aerie-lib-ghost" />
+              <li key={i}>
+                <span className="aerie-lib-room"><Skeleton w="100%" h="100%" radius={10} /></span>
+                <Skeleton w="70%" h={14} radius={6} />
+              </li>
             ))}
           </ul>
-        </>
+        </Loading>
       )}
       {unconfigured && <NotSetUp admin={role === "admin"} />}
       {data && !unconfigured && data.total === 0 && list.current && !down && !narrowed && (

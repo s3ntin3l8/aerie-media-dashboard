@@ -147,7 +147,7 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
                     ? `color-mix(in srgb, ${catColor} 11%, transparent)`
                     : "var(--surface-container-lowest)",
                   cursor: "pointer",
-                  transition: "border-color .12s, background .12s",
+                  transition: "border-color var(--dur-fast), background var(--dur-fast)",
                 }}
               >
                 <DashboardIconImg
