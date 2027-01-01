@@ -22,9 +22,10 @@ describe("page titles", () => {
   const pages = (readdirSync("app", { recursive: true }) as string[]).filter((f) => /(^|\/)page\.tsx$/.test(f));
 
   it.each(pages)("app/%s has a title of its own, without the site's name", (file) => {
-    const title = /export const metadata: Metadata = \{ title: "([^"]+)" \};/.exec(readFileSync(`app/${file}`, "utf8"))?.[1];
-    expect(title).toBeTruthy();
-    expect(title).not.toContain("AERIE");
+    // Any way of writing it: a literal, a constant, `{ absolute }` or generateMetadata.
+    const source = readFileSync(`app/${file}`, "utf8");
+    expect(source).toMatch(/export (const metadata\b[^;]*?\btitle\b|(async )?function generateMetadata\b)/);
+    expect(source).not.toMatch(/\btitle:[^\n]*AERIE/);
   });
 
   it("gives a name the template's form, also one with a `$` in it", () => {

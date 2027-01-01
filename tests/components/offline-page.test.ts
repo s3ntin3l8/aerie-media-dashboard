@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { createHash } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { OFFLINE_SCRIPT_HASH } from "@/lib/offline/offlinePage";
+import { THEME_COLORS } from "@/lib/theme";
 import { MAX_AGE_MS, STORE_KEY } from "@/lib/offline/store";
 
 const html = readFileSync("public/offline.html", "utf8");
@@ -65,11 +66,15 @@ describe("public/offline.html", () => {
 
   it("names its tab like the other pages, and takes the light theme's browser colour", () => {
     expect(page.title).toBe("No connection · AERIE");
+    // The page can't import them, so its own copies are held to the app's.
+    expect(page.querySelector('meta[name="theme-color"]')!.getAttribute("content")).toBe(THEME_COLORS.dark);
+    expect(html).toContain(`--bg: ${THEME_COLORS.dark};`);
+    expect(html).toContain(`--bg: ${THEME_COLORS.light};`);
     document.head.innerHTML = page.head.innerHTML;
     localStorage.setItem("aerie.theme", "light");
     open();
     expect(document.title).toBe("No connection · AERIE");
-    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe("#f8fafb");
+    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe(THEME_COLORS.light);
     document.head.innerHTML = "";
     document.documentElement.className = "";
   });

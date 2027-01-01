@@ -39,7 +39,7 @@ export const metadata: Metadata = {
   // Each page names itself; shared links keep the long name.
   title: { default: SITE_TITLE, template: TITLE_TEMPLATE },
   openGraph: { title: "AERIE — Media Command Center" },
-  description: "Private media portal — every service, one vantage point.",
+  description: "AERIE — Media Command Center. Private media portal — every service, one vantage point.",
   // iOS add-to-home-screen: standalone display + black status bar, plus a branded launch
   // screen per device size (app/_splash.ts, rendered by app/pwa/splash/[size]).
   appleWebApp: {
