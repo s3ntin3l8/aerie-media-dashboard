@@ -30,7 +30,7 @@ function WidgetCard({ m, count, onAdd }: { m: CatalogEntry; count: number; onAdd
         background: "var(--surface-container-lowest)",
         border: `1px solid ${hover ? `color-mix(in srgb, ${m.accent} 55%, transparent)` : "var(--outline-variant)"}`,
         boxShadow: hover ? `0 0 0 3px color-mix(in srgb, ${m.accent} 8%, transparent)` : "none",
-        transition: "border-color .15s, box-shadow .15s",
+        transition: "border-color var(--dur-fast), box-shadow var(--dur-fast)",
       }}
     >
       <div style={{ display: "flex", alignItems: "flex-start", gap: 11 }}>

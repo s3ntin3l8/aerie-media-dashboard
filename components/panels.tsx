@@ -303,7 +303,7 @@ export function ServiceTiles({ onOpen, onAll, services, fill, serviceIds }: { on
           textDecoration: "none",
           background: "var(--surface-container-lowest)",
           border: "1px solid var(--outline-variant)",
-          transition: "border-color .18s, transform .1s, box-shadow .18s",
+          transition: "border-color var(--dur-fast), transform var(--dur-fast), box-shadow var(--dur-fast)",
           overflow: "hidden",
         }}
         {...hoverGlow(c)}

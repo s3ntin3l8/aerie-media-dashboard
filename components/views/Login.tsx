@@ -335,7 +335,7 @@ export function Login({
                     fontWeight: 700,
                     cursor: phase === "redirecting" ? "default" : "pointer",
                     opacity: phase === "redirecting" ? 0.75 : 1,
-                    transition: "opacity 0.15s",
+                    transition: "opacity var(--dur-fast)",
                     boxSizing: "border-box",
                   }}
                 >

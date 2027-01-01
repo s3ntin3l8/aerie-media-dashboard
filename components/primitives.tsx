@@ -353,7 +353,7 @@ export function ProgressBar({
           height: "100%",
           borderRadius: 9999,
           background: color,
-          transition: "width .4s linear",
+          transition: "width var(--dur-slow) linear",
         }}
       />
     </div>

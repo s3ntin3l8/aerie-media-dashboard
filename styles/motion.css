@@ -1,0 +1,36 @@
+/* ============================================================
+   AERIE — motion
+   Every shared keyframe, and the placeholders. Durations and curves
+   are tokens (colors_and_type.css); only what runs without end has
+   its own time. Reduced motion is the app-wide rule in components.css.
+   ============================================================ */
+
+/* ── Something arrives ───────────────────────────────────── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes slideRight { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+@keyframes drawerSlideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes modalIn { from { transform: translateY(10px) scale(0.985); } to { transform: none; } }
+.fade-in { animation: fadeIn var(--dur-base) var(--ease-out) both; }
+.slide-in-right { animation: slideRight var(--dur-base) var(--ease-out) both; }
+.drawer-slide-in { animation: drawerSlideIn var(--dur-base) var(--ease-out) both; }
+
+/* ── Something runs ──────────────────────────────────────── */
+@keyframes aeriePulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes aerieEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes aerieSpin { to { transform: rotate(360deg); } }
+
+/* ── Placeholders (components/Skeleton.tsx) ──────────────── */
+/* The picture is twice as wide as the shape, with the slanted band in its middle: at 150% the band waits left
+   of the shape, at -50% it has left on the right. Only the background moves, never a box. */
+@keyframes aerieShimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.aerie-skeleton {
+  --band: color-mix(in srgb, var(--surface-container-lowest) 65%, transparent);
+  display: block; max-width: 100%; background-color: var(--surface-container-high);
+  background-image: linear-gradient(100deg, transparent 38%, var(--band) 50%, transparent 62%);
+  background-size: 200% 100%; background-repeat: no-repeat; background-position: 150% 0;
+  animation: aerieShimmer 1.5s linear infinite;
+}
+.dark .aerie-skeleton { --band: color-mix(in srgb, var(--on-surface) 10%, transparent); }
