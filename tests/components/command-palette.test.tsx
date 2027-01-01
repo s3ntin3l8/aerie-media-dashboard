@@ -28,6 +28,7 @@ vi.mock("@/components/ServiceLogo", () => ({
   ServiceLogo: ({ service }: { service: Service }) => <span data-testid="svc-logo">{service.id}</span>,
 }));
 
+import { originFor, rememberOrigin } from "@/lib/embed/origin";
 import { CommandPalette } from "@/components/portal/CommandPalette";
 
 beforeEach(() => {
@@ -272,5 +273,13 @@ describe("CommandPalette", () => {
       expect(document.activeElement).toBe(opener);
       opener.remove();
     });
+  });
+
+  it("switches apps without a way back", () => {
+    rememberOrigin("radarr", { href: "/requests", label: "Requests" });
+    render(<CommandPalette />);
+    fireEvent.click(screen.getByRole("option", { name: /Radarr/ }));
+    expect(push).toHaveBeenCalledWith("/s/radarr");
+    expect(originFor("radarr")).toBeNull();
   });
 });

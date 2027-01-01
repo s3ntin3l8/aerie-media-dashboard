@@ -4,7 +4,7 @@
 // uptime and version, and the way into the app
 // ============================================================
 import React from "react";
-import Link from "next/link";
+import { AppLink } from "@/components/portal/AppLink";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -55,9 +55,9 @@ export function ServiceDetails({ s }: { s: Service }) {
         ))}
       </dl>
       <div className="aerie-problem-actions">
-        <Link href={`/s/${s.id}`} className="btn btn-primary">
+        <AppLink app={s.id} className="btn btn-primary">
           {s.embeddable ? "Open here" : "Open"}
-        </Link>
+        </AppLink>
         <button data-changes type="button" className="btn btn-secondary" onClick={() => toggleFavorite(s.id)}>
           {pinned ? "Unpin" : "Pin"}
         </button>

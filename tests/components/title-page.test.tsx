@@ -31,6 +31,7 @@ vi.mock("@/components/requests/RequestDialog", () => ({
   ),
 }));
 
+import { originFor } from "@/lib/embed/origin";
 import { TitlePage } from "@/components/views/TitlePage";
 import { useTitlePage } from "@/components/title/TitleContext";
 
@@ -192,6 +193,8 @@ describe("TitlePage with `library` write", () => {
     expect(within(screen.getByRole("region", { name: "What happened" })).getByText("Added to the library")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Open in Radarr/ }));
     expect(push).toHaveBeenCalledWith("/s/radarr?at=%2Fmovie%2Fnight-tram");
+    // Radarr's "Back" will name the title.
+    expect(originFor("radarr")?.label).toBe(movie().title);
   });
 
   it("names the service that didn't answer", async () => {

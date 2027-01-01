@@ -5,7 +5,7 @@
 // approving and declining are in components/views/requests/.
 // ============================================================
 import React from "react";
-import { useRouter } from "next/navigation";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import type { DiscoverItem, DiscoverState } from "@/lib/types";
 import { Pill } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -66,14 +66,14 @@ const HEADER: Record<string, { title: string; sub: string }> = {
 
 export function RequestModal({ item, onClose }: { item: DiscoverItem; onClose: () => void }) {
   const { services } = useData();
-  const router = useRouter();
+  const openApp = useOpenApp();
 
   // State-aware "open in" links (#27) — embed targets navigate the in-app embed.
   const links = mediaLinks(
     { kind: item.kind, state: item.state, tmdbId: Number(item.id) || undefined, plexUrl: item.plexUrl, jellyfinItemId: item.jellyfinItemId, serviceUrl: item.serviceUrl },
     linkCtxFromServices(services),
   );
-  const openServiceInApp = (svc: string, at?: string) => router.push(at ? `/s/${svc}?at=${encodeURIComponent(at)}` : `/s/${svc}`);
+  const openServiceInApp = (svc: string, at?: string) => openApp(svc, { at });
   const header = (item.state && HEADER[item.state]) || { title: "Details", sub: "See if it’s already here." };
 
   return (

@@ -28,6 +28,7 @@ vi.mock("@/app/(portal)/library/actions", () => actions);
 // The dialog of "Bring back the old version" reaches it through ModalShell.
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: () => {} }) }));
 
+import { titleOriginFor } from "@/lib/embed/origin";
 import { findHref } from "@/components/space/findLink";
 import { FILTER_KEY, OptimizeTab } from "@/components/space/OptimizeTab";
 import { forgetSearches, PAUSE_MS } from "@/components/space/useReleaseSearches";
@@ -322,6 +323,8 @@ describe("Optimize files: choosing a release", () => {
     await find();
     expect(radio(/NORTH.*Would lose Atmos/)).toBeDisabled();
     expect(screen.getByRole("link", { name: "title’s page" })).toHaveAttribute("href", "/library/movie/10");
+    fireEvent.click(screen.getByRole("link", { name: "title’s page" }));
+    expect(titleOriginFor("/library/movie/10")).not.toBeNull();
     await click("Cancel");
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await click("Show the releases of Far Quay");

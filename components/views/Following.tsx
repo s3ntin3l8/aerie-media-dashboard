@@ -6,6 +6,7 @@ import React, { useState } from "react";
 import Link from "next/link";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { unfollowSeriesAction } from "@/app/(portal)/library/follow-actions";
+import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { titleHref } from "@/lib/media/titleHref";
 
 export interface FollowedItem {
@@ -58,7 +59,12 @@ export function Following({ items }: { items: FollowedItem[] | null }) {
             const name = item.title ?? "A series whose name can’t be read right now";
             return (
               <li key={item.tvdbId}>
-                <Link href={titleHref({ kind: "series", tvdbId: item.tvdbId })!}>
+                <Link
+                  href={titleHref({ kind: "series", tvdbId: item.tvdbId })!}
+                  onClick={(e) => {
+                    if (isPlainClick(e)) rememberTitle(titleHref({ kind: "series", tvdbId: item.tvdbId })!);
+                  }}
+                >
                   <strong>{name}</strong>
                   {item.year ? <span>{item.year}</span> : null}
                 </Link>

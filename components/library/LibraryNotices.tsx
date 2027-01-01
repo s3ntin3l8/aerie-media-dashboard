@@ -2,6 +2,7 @@
 // What the library says when a service doesn't answer, when nothing is set up and when nothing is found.
 import React from "react";
 import Link from "next/link";
+import { AppLink } from "@/components/portal/AppLink";
 import { Icon } from "@/components/primitives";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import type { LibrarySource } from "@/lib/media/libraryTypes";
@@ -25,7 +26,7 @@ export function MissingSources({ sources }: { sources: LibrarySource[] }) {
               <span>
                 <strong>{s.name} isn’t responding,</strong> so {titles} may be missing here or out of date.
               </span>
-              <Link href={`/s/${s.id}`}>Open {s.name}</Link>
+              <AppLink app={s.id}>Open {s.name}</AppLink>
             </>
           ) : (
             <span>The {titles} can’t all be read right now.</span>

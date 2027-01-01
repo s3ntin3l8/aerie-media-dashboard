@@ -14,6 +14,7 @@ import type { Service, Role, DashboardStore, MobileOverlay, DiscoverItem, Upcomi
 import { usePortal } from "@/components/portal/PortalProvider";
 import { canOpen } from "@/lib/nav";
 import { useData } from "@/components/portal/DataProvider";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import { useDecisions, type Decisions } from "@/components/requests/useDecisions";
 import { Empty } from "@/components/panels";
 import { compactAll, migrateLayout, mobileStack, reorderUids, type Tile } from "@/components/portal/gridLayout";
@@ -55,6 +56,7 @@ export interface DashboardApi {
 
 export function useDashboard(initialDashboards?: DashboardStore | null): DashboardApi {
   const router = useRouter();
+  const openApp = useOpenApp();
   const { role, levels } = usePortal();
   const decisions = useDecisions();
   const { requests } = useData();
@@ -64,7 +66,7 @@ export function useDashboard(initialDashboards?: DashboardStore | null): Dashboa
     const r = requests.find((x) => x.id === id);
     if (r) decisions.setDeclining({ id, title: r.title, requesterName: r.requesterName });
   };
-  const openService = (s: Service) => router.push(`/s/${s.id}`);
+  const openService = (s: Service) => openApp(s.id);
 
   const [editing, setEditing] = useState(false);
   const [addOpen, setAddOpen] = useState(false);

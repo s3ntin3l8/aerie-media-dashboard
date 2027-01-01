@@ -5,9 +5,9 @@
 // phone, with Watch at the bottom (styles/surprise.css).
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
+import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
 import { useData } from "@/components/portal/DataProvider";
 import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
@@ -177,6 +177,6 @@ function Watch({ title }: { title: SurpriseTitle }) {
   return link.kind === "external" ? (
     <a className="btn btn-primary surp-action" href={link.href} target="_blank" rel="noreferrer">{inner}</a>
   ) : (
-    <Link className="btn btn-primary surp-action" href={`/s/${link.svc}${link.deepPath ? `?at=${encodeURIComponent(link.deepPath)}` : ""}`}>{inner}</Link>
+    <AppLink className="btn btn-primary surp-action" app={link.svc} at={link.deepPath}>{inner}</AppLink>
   );
 }

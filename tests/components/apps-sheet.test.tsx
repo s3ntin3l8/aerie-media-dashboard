@@ -17,6 +17,7 @@ const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value }));
 vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
 
+import { originFor, rememberOrigin } from "@/lib/embed/origin";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
 import { PortalProvider } from "@/components/portal/PortalProvider";
@@ -321,5 +322,16 @@ describe("the apps sheet", () => {
     resize(false);
     await closed();
     expect(nav.path).toBe("/s/sonarr");
+  });
+});
+
+describe("the apps sheet and the way back", () => {
+  it("switches apps without one", async () => {
+    rememberOrigin("radarr", { href: "/requests", label: "Requests" });
+    shell();
+    openSheet();
+    fireEvent.click(tile(/Radarr/));
+    await closed();
+    expect(originFor("radarr")).toBeNull();
   });
 });
