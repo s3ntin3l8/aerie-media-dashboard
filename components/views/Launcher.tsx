@@ -138,7 +138,7 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
               // does, resolve immediately instead of waiting out the timeout.
               onError={onError}
               // colorScheme: what an app that follows the device reads as prefers-color-scheme.
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", colorScheme: theme, opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", colorScheme: theme, opacity: loaded ? 1 : 0, transition: "opacity var(--dur-base)" }}
             />
           )}
           {/* Iframes paint in their own compositing layer and ignore z-index from the

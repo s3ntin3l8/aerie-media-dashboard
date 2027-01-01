@@ -364,7 +364,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
 
   return (
     <StackedContext.Provider value={stacked}>
-    <div ref={wrapRef} style={{ position: "relative", width: "100%", height: hPx, transition: "height .18s" }}>
+    <div ref={wrapRef} style={{ position: "relative", width: "100%", height: hPx, transition: "height var(--dur-base)" }}>
       {/* drop placeholder */}
       {act &&
         (() => {
@@ -382,7 +382,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
                 borderRadius: "var(--radius-xl)",
                 border: "1.5px dashed color-mix(in srgb, var(--primary) 60%, transparent)",
                 background: "color-mix(in srgb, var(--primary) 7%, transparent)",
-                transition: "left .12s, top .12s, width .12s, height .12s",
+                transition: "left var(--dur-fast), top var(--dur-fast), width var(--dur-fast), height var(--dur-fast)",
                 zIndex: 1,
               }}
             />
@@ -409,7 +409,7 @@ export function GridDashboard({ layout, onChange, editing, renderWidget, onRemov
               // Only animate position/size while editing (drag/resize/auto-pack). In view mode
               // the layout is static, so a transition here would only make the post-mount width
               // correction (W: 1180 guess → measured) visible as an "expand to the right".
-              transition: editing && !isActive ? "left .18s cubic-bezier(.2,.7,.2,1), top .18s cubic-bezier(.2,.7,.2,1), width .18s, height .18s, opacity .18s" : "none",
+              transition: editing && !isActive ? "left var(--dur-base) var(--ease-move), top var(--dur-base) var(--ease-move), width var(--dur-base), height var(--dur-base), opacity var(--dur-base)" : "none",
               cursor: editing ? (isActive ? "grabbing" : "grab") : "default",
               userSelect: editing ? "none" : "auto",
               borderRadius: "var(--radius-xl)",

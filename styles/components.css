@@ -14,7 +14,7 @@
   border-radius: var(--radius-md);
   cursor: pointer;
   border: none;
-  transition: background-color 150ms, opacity 150ms, transform 100ms;
+  transition: background-color var(--dur-fast), opacity var(--dur-fast), transform var(--dur-fast);
   padding: 10px 20px;
   font-size: 14px;
   line-height: 1;
@@ -70,7 +70,7 @@
   border-radius: var(--radius-xs);
   border: none;
   cursor: pointer;
-  transition: background-color 150ms;
+  transition: background-color var(--dur-fast);
 }
 .btn-tonal:hover { background: color-mix(in srgb, var(--primary) 20%, transparent); }
 
@@ -161,14 +161,6 @@
 /* Narrow rail: keep scroll behavior but hide the bar so the 56px column stays clean. */
 .rail-scroll { scrollbar-width: none; }
 .rail-scroll::-webkit-scrollbar { width: 0; height: 0; }
-
-/* ── ANIMATIONS ──────────────────────────────────────── */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideRight { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes drawerSlideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.fade-in { animation: fadeIn .16s ease both; }
-.slide-in-right { animation: slideRight .24s cubic-bezier(.2,.7,.2,1) both; }
-.drawer-slide-in { animation: drawerSlideIn .22s cubic-bezier(.2,.7,.2,1) both; }
 
 /* ── FOCUS ───────────────────────────────────────────── */
 /* One ring for every interactive element (audit #277). :where() keeps specificity at 0 so component
