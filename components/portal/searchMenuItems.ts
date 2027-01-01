@@ -3,6 +3,7 @@
 // With nothing typed: recent apps, pages, actions. With text: titles,
 // pages, apps, actions, then the two searches elsewhere.
 // ============================================================
+import { MAX_RECENT_APPS } from "@/components/portal/recentApps";
 import { titleHref } from "@/lib/media/titleHref";
 import type { LibraryEntry } from "@/lib/media/libraryTypes";
 import type { NavItem } from "@/lib/nav";
@@ -34,11 +35,11 @@ export interface MenuGroup {
   items: MenuItem[];
 }
 
-/** Up to 4 apps: the last opened first, then pinned ones. Only those in `visible`. */
+/** Up to MAX_RECENT_APPS apps: the last opened first, then pinned ones. Only those in `visible`. */
 export function recentFirst(visible: Service[], recent: string[], pinned: string[]): Service[] {
   return [...new Set([...recent, ...pinned])]
     .flatMap((id) => visible.find((s) => s.id === id) ?? [])
-    .slice(0, 4);
+    .slice(0, MAX_RECENT_APPS);
 }
 
 export function menuGroups({

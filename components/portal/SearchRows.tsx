@@ -24,7 +24,7 @@ function Marked({ text, q }: { text: string; q: string }) {
 }
 
 /** Where a title in the library stands. "On its way" only for one known to be followed. */
-export function titleStanding(entry: LibraryEntry): { text: string; tone: "ready" | "way" | "some" | "off"; icon?: string } {
+function titleStanding(entry: LibraryEntry): { text: string; tone: "ready" | "way" | "some" | "off"; icon?: string } {
   switch (entry.state) {
     case "complete":
       return { text: "In the library", tone: "ready", icon: "check" };
