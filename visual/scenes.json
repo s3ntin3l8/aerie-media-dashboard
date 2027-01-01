@@ -416,9 +416,21 @@
     {
       "name": "palette",
       "path": "/",
-      "tags": ["audit"],
+      "tags": ["check", "audit"],
       "settle": "text=Your watchlist",
       "steps": [{ "press": "Control+k" }, { "wait": 600 }]
+    },
+    {
+      "name": "palette-search",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "press": "Control+k" },
+        { "fill": "role=combobox", "value": "harb" },
+        { "waitFor": "role=option[name=/Harbour Lights/]" },
+        { "wait": 600 }
+      ]
     }
   ]
 }

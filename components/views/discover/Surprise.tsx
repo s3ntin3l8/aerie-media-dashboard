@@ -10,6 +10,7 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
 import { useData } from "@/components/portal/DataProvider";
+import { onSurpriseRequest } from "@/components/views/discover/surpriseRequest";
 import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
 import "@/styles/surprise.css";
@@ -46,6 +47,7 @@ export function Surprise() {
   useEffect(() => {
     (kind ? again : first).current?.focus();
   }, [kind]);
+  useEffect(() => onSurpriseRequest(() => setOpen(true)), []);
 
   async function ask(of: SurpriseKind) {
     const question = ++asked.current;

@@ -39,6 +39,7 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/app/(portal)/library/actions", () => ({ bulkUpdate: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/useShellNav", () => ({ useNavSections: () => [] }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: state.role, user: { id: "u1" }, paletteOpen: true, setPaletteOpen: vi.fn() }),
@@ -593,7 +594,7 @@ describe("when there is nothing to show", () => {
   });
 });
 
-describe("the command palette", () => {
+describe("the search menu", () => {
   const box = () => screen.getByRole("combobox");
 
   it("offers matching titles from the library route", async () => {
@@ -603,11 +604,11 @@ describe("the command palette", () => {
     await tick(PALETTE_DELAY_MS);
     expect(lastAsked().get("q")).toBe("movie");
     expect(lastAsked().get("pageSize")).toBe("5");
-    const group = screen.getByRole("group", { name: "Library" });
+    const group = screen.getByRole("group", { name: "Titles" });
     expect(within(group).getAllByRole("option")).toHaveLength(2);
-    // Nothing of an earlier search stays for new words.
-    fireEvent.change(box(), { target: { value: "other" } });
-    expect(screen.queryByRole("group", { name: "Library" })).not.toBeInTheDocument();
+    // Nothing of an earlier search stays for words too short to search.
+    fireEvent.change(box(), { target: { value: "o" } });
+    expect(screen.queryByRole("group", { name: "Titles" })).not.toBeInTheDocument();
   });
 
   it("asks nothing without library read", async () => {

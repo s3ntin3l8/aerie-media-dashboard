@@ -1,0 +1,72 @@
+/* ============================================================
+   AERIE — the search menu (components/portal/SearchMenu.tsx)
+   A panel on a desktop, the whole screen on a phone. 768px as
+   in shell.css; keyframes in motion.css.
+   ============================================================ */
+.sm-scrim {
+  position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-start; justify-content: center;
+  padding: 96px 16px 16px; background: var(--scrim); backdrop-filter: blur(4px);
+  animation: fadeIn var(--dur-base) var(--ease-out) both;
+}
+.sm-panel {
+  width: 100%; max-width: 640px; max-height: 100%; display: flex; flex-direction: column; overflow: hidden;
+  background: var(--surface-container-low); color: var(--on-surface);
+  border: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
+  border-radius: var(--radius-2xl); box-shadow: var(--shadow-2xl);
+  animation: searchIn var(--dur-base) var(--ease-out) both;
+}
+/* Closing is quicker than opening (SEARCH_LEAVE_MS). */
+.sm-scrim[data-leaving] { --sm-leave: 140ms; pointer-events: none; animation: fadeOut var(--sm-leave) var(--ease-in) forwards; }
+.sm-scrim[data-leaving] .sm-panel { animation: searchOut var(--sm-leave) var(--ease-in) forwards; }
+
+.sm-head { display: flex; align-items: center; gap: 8px; padding: 14px 14px 8px; }
+.sm-field {
+  flex: 1; min-width: 0; display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 8px 0 20px;
+  background: var(--surface-container-lowest); color: var(--on-surface-variant);
+  border: 1px solid color-mix(in srgb, var(--primary) 45%, transparent); border-radius: var(--radius-full);
+}
+.sm-field:focus-within { border-color: var(--primary); }
+.sm-field input { flex: 1; min-width: 0; min-height: 44px; border: none; background: transparent; color: var(--on-surface); font-family: var(--font-body); font-size: 17px; }
+.sm-field input:focus-visible { outline: none; }
+.sm-field input::placeholder { color: var(--on-surface-variant); }
+.sm-cancel.btn { color: var(--primary); padding: 0 8px; }
+
+.sm-body { min-height: 0; overflow-y: auto; overscroll-behavior: contain; padding: 0 10px 10px; }
+.sm-heading { padding: 14px 12px 6px; font-family: var(--font-headline); font-size: 15px; font-weight: 800; }
+.sm-none { margin: 0; padding: 24px; text-align: center; font-size: 14px; color: var(--on-surface-variant); }
+
+.sm-row { display: flex; align-items: center; gap: 14px; min-height: 48px; padding: 4px 10px; border-radius: var(--radius-lg); cursor: pointer; }
+.sm-row--title { min-height: 64px; }
+.sm-row[aria-selected="true"], .sm-app[aria-selected="true"] { background: color-mix(in srgb, var(--primary) 13%, transparent); }
+.sm-glyph, .sm-logo { width: 36px; height: 36px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; border-radius: var(--radius-lg); }
+.sm-glyph { background: color-mix(in srgb, var(--on-surface) 6%, transparent); color: var(--on-surface-variant); }
+.sm-poster { width: 36px; height: 54px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden; border-radius: var(--radius-sm); background: var(--surface-container-high); color: var(--on-surface-variant); }
+.sm-poster img { width: 100%; height: 100%; object-fit: cover; }
+.sm-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+.sm-placeholder .sm-text { gap: 8px; }
+.sm-name { font-size: 15px; font-weight: 700; overflow-wrap: anywhere; }
+.sm-name mark { background: none; color: var(--primary); }
+.sm-sub { font-size: 13px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
+.sm-state { display: flex; align-items: center; gap: 6px; max-width: 45%; text-align: right; font-size: 13px; font-weight: 700; color: var(--on-surface-variant); }
+.sm-state--ready { color: var(--originator-own); }
+.sm-state--way { color: var(--primary); }
+.sm-state--some, .sm-count { color: var(--amber); }
+.sm-count { font-size: 13px; font-weight: 700; white-space: nowrap; }
+.sm-keys { display: flex; gap: 6px; }
+
+.sm-group--recent .sm-items { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; max-width: 480px; }
+.sm-app { display: flex; flex-direction: column; align-items: center; gap: 6px; min-width: 0; padding: 8px 4px; border-radius: var(--radius-lg); cursor: pointer; }
+.sm-app .sm-name { max-width: 100%; font-size: 13px; text-align: center; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+.sm-foot { display: flex; gap: 20px; padding: 12px 22px; border-top: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent); font-size: 13px; color: var(--on-surface-variant); }
+.sm-foot span { display: flex; align-items: center; gap: 6px; }
+.sm-panel .kbd { text-transform: none; min-width: 2em; min-height: 2em; border: none; background: color-mix(in srgb, var(--on-surface) 7%, transparent); }
+
+@media (max-width: 768px) {
+  .sm-scrim { padding: 0; background: var(--surface); backdrop-filter: none; }
+  /* The visible height, so the list ends above the keyboard. */
+  .sm-panel { max-width: none; height: 100vh; height: 100dvh; max-height: none; border: none; border-radius: 0; box-shadow: none; background: var(--surface); }
+  .sm-head { padding: calc(8px + env(safe-area-inset-top)) 12px 4px; }
+  .sm-body { flex: 1; padding: 0 10px calc(10px + env(safe-area-inset-bottom)); }
+  .sm-group--recent .sm-items { max-width: none; }
+}
