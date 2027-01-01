@@ -17,7 +17,6 @@ vi.mock("@/lib/data/snapshot", () => ({
 }));
 vi.mock("@/lib/integrations/registry", () => ({
   getFavorites: vi.fn(async () => []),
-  getDashboards: vi.fn(async () => null),
 }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/data/scrub", () => ({ scrubForMember: (s: unknown) => s }));

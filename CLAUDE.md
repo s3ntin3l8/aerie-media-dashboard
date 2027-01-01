@@ -222,13 +222,13 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Launcher, Requests, System, Admin, Login).
   Admin has one page and one view (`components/views/admin/*View.tsx`) per part; every page under
   `app/(portal)/admin/` calls `guardAdminPage()` itself.
   Each service has a page, `/admin/services/{id}` (and `new`): `components/views/admin/service/`, form values in
   `lib/admin/serviceForm.ts`, and the text about its connection only in `lib/admin/connection.ts`.
   Plex's page has a second tab, Maintenance (`AdminPlex.tsx`, `?tab=`), once it has a key.
-  Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
+  Real UI logic lives in the views, their folders under `components/` and `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in

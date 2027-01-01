@@ -7,17 +7,17 @@ vi.mock("@/auth", () => ({ signIn: vi.fn(), signOut: vi.fn() }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/integrations/registry", () => ({
   createLocalAdmin: vi.fn(async () => true), localAdminExists: vi.fn(async () => false),
-  setFavorites: vi.fn(), setDashboards: vi.fn(), getFavorites: vi.fn(async () => []), getServiceConfigs: vi.fn(async () => []),
+  setFavorites: vi.fn(), getFavorites: vi.fn(async () => []), getServiceConfigs: vi.fn(async () => []),
 }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 
 import { AuthError } from "next-auth";
 import { signIn, signOut } from "@/auth";
 import { redirect } from "next/navigation";
-import { createLocalAdmin, localAdminExists, setFavorites, setDashboards } from "@/lib/integrations/registry";
+import { createLocalAdmin, localAdminExists, setFavorites } from "@/lib/integrations/registry";
 import { getSessionUser } from "@/lib/session";
 import { signInWithPassword, createInitialAdmin } from "@/app/login/actions";
-import { signOutAction, setFavoritesAction, setDashboardsAction } from "@/app/(portal)/actions";
+import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 
 const fd = (o: Record<string, string>) => { const f = new FormData(); for (const [k, v] of Object.entries(o)) f.set(k, v); return f; };
 beforeEach(() => { vi.clearAllMocks(); vi.mocked(localAdminExists).mockResolvedValue(false); });
@@ -80,15 +80,5 @@ describe("portal actions", () => {
     vi.mocked(getSessionUser).mockResolvedValue({ id: "u1" } as never);
     await setFavoritesAction(["radarr"]);
     expect(setFavorites).toHaveBeenCalledWith("u1", ["radarr"]);
-  });
-  it("setDashboardsAction stores nothing for someone who isn't an admin", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "user" } as never);
-    await setDashboardsAction({ admin: [] } as never);
-    expect(setDashboards).not.toHaveBeenCalled();
-  });
-  it("setDashboardsAction persists for an admin", async () => {
-    vi.mocked(getSessionUser).mockResolvedValue({ id: "u1", role: "admin" } as never);
-    await setDashboardsAction({ admin: [] } as never);
-    expect(setDashboards).toHaveBeenCalledWith("u1", { admin: [] });
   });
 });

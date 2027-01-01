@@ -77,12 +77,6 @@
       ]
     },
     {
-      "name": "dashboard",
-      "path": "/dashboard",
-      "tags": ["check", "audit"],
-      "settle": "text=Under the Tin Moon"
-    },
-    {
       "name": "downloads",
       "path": "/downloads",
       "tags": ["check", "audit"],

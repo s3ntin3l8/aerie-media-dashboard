@@ -10,7 +10,7 @@ import { getSectionLevels } from "@/lib/auth/permissions";
 import { getSnapshotFast } from "@/lib/data/snapshot";
 import { scrubForMember } from "@/lib/data/scrub";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
-import { getFavorites, getDashboards } from "@/lib/integrations/registry";
+import { getFavorites } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
 import { authConfigured } from "@/lib/env";
 import "@/styles/shell.css";
@@ -33,13 +33,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const [user, { snapshot, stale }] = await Promise.all([getSessionUser(), getSnapshotFast()]);
   const sees = await getServiceAccess(user);
   const seed = scrubForMember(snapshot, user, sees);
-  // Both prefs are per-user; the dashboards seed drives desktop Home *and* the mobile
-  // dashboard from one source (the mobile shell never renders the page that fetched it).
-  const [pinned, dashboards] = await Promise.all([
-    getFavorites(user.id),
-    // Only admins have the dashboard; nobody else is sent a saved layout.
-    user.id !== "anon" && user.role === "admin" ? getDashboards(user.id) : Promise.resolve(null),
-  ]);
+  const pinned = await getFavorites(user.id);
   // A pin on a service the person can no longer see is left out (and kept in the DB).
   const hiddenIds = new Set(snapshot.services.filter((s) => !sees(s)).map((s) => s.id));
   const favorites = pinned.filter((id) => !hiddenIds.has(id));
@@ -50,7 +44,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
     <MessageProvider>
-      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
+      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites}>
         <DataProvider initial={seed} initialStale={stale}>
           <MobileProvider initialIsMobile={initialIsMobile}>
             <MobileShell>{children}</MobileShell>

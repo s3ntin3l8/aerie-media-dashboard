@@ -202,7 +202,6 @@ describe("hydration across timezones", () => {
 
   it.each([
     ["Coming soon on the start page", async () => React.createElement((await import("@/components/views/discover/ComingSoon")).ComingSoon, { upcoming: data.upcoming as never })],
-    ["the dashboard's Coming Soon panel", async () => React.createElement((await import("@/components/panels")).UpcomingPanel, {})],
   ])("renders %s on a UTC server and hydrates in Berlin without a mismatch", async (_name, make) => {
     // 23:30 UTC is already the next day in Berlin.
     const late = new Date(Date.now() + 3 * 86_400_000);

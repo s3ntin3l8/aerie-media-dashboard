@@ -7,7 +7,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
-import type { AppUser, Role, DashboardStore } from "@/lib/types";
+import type { AppUser, Role } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { clearMessages } from "@/components/portal/MessageProvider";
@@ -34,9 +34,6 @@ interface PortalState {
   /** effective section levels: the user's own, or a friend's while an admin previews as member.
    *  Display only — the server checks every route and action itself. */
   levels: Readonly<SectionLevels>;
-  /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
-   *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
-  initialDashboards: DashboardStore | null;
   /** pinned-favorite service ids (rail quick-launch) */
   favorites: string[];
   /** pin/unpin a service; persists to the DB optimistically */
@@ -66,7 +63,7 @@ export function usePortal(): PortalState {
   return v;
 }
 
-export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   // The person's own role and levels: from the server render, then from every snapshot poll.
@@ -242,7 +239,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );

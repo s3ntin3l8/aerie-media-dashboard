@@ -15,7 +15,7 @@
 // • cur is clamped to [0, dur*60] so we never overshoot.
 // ============================================================
 import { useEffect, useState } from "react";
-import { useTick } from "@/components/panels";
+import { useTick } from "@/components/hooks/useTick";
 import { useSnapshotTime } from "@/components/portal/DataProvider";
 import type { NowPlaying } from "@/lib/types";
 
