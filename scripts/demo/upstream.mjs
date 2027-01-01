@@ -272,7 +272,7 @@ function tautulli(cmd, q, ctx) {
       const movies = CATALOG.filter((t) => t.type === "movie").slice(0, 5);
       const shows = CATALOG.filter((t) => t.type === "tv").slice(0, 5);
       // Series by how many watched them, and one movie that only one person did.
-      const popular = [9201, 9202, 9203, 9204, 9205].map((id, i) => ({ t: titleById(id), users: 6 - i }));
+      const popular = [9201, 9202, 9206, 9204, 9205].map((id, i) => ({ t: titleById(id), users: 6 - i }));
       const popularRow = (t, users) => ({ title: t.title, year: t.year, users_watched: users, ...(t.type === "tv" ? { grandparent_thumb: thumbOf(t.tmdbId) } : { thumb: thumbOf(t.tmdbId) }) });
       return [
         { stat_id: "popular_movies", rows: [popularRow(titleById(9102), 1)] },
