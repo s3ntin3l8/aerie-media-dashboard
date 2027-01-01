@@ -3,12 +3,11 @@
    A dialog on a desktop, a full page on a phone.
    ============================================================ */
 .surp-entry { max-width: 1440px; margin: 0 auto; padding: 8px 40px 0; }
-.surp-open { min-height: 44px; border-radius: 9999px; padding-inline: 20px; font-size: 14px; }
 .surp-entry + .disc-sections { padding-top: 24px; }
 
 .surp-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px; }
 .surp-kinds p { grid-column: 1 / -1; margin: 0; font-size: 15px; color: var(--on-surface-variant); }
-.surp-kind { min-height: 112px; flex-direction: column; justify-content: center; font-size: 17px; border-radius: var(--radius-lg); }
+.surp-kind { min-height: 112px; flex-direction: column; font-size: 17px; border-radius: var(--radius-lg); }
 .surp-note { margin: 0; padding: 40px 20px; text-align: center; font-size: 15px; color: var(--on-surface-variant); }
 
 .surp-picture { aspect-ratio: 16 / 9; display: flex; align-items: center; justify-content: center; overflow: hidden; background: var(--surface-container-high); color: var(--on-surface-variant); }
@@ -22,13 +21,13 @@
 .surp-body p.surp-new { font-weight: 700; color: var(--originator-own); }
 
 .surp-foot { display: flex; gap: 10px; width: 100%; }
-.surp-action { flex: 1; min-height: 48px; justify-content: center; border-radius: 9999px; font-size: 15px; text-decoration: none; }
+.surp-action { flex: 1; }
 .surp-action[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 
 @media (max-width: 768px) {
   .surp-entry { padding: 8px 18px 0; }
   .surp-entry + .disc-sections { padding-top: 20px; }
-  .surp-open { width: 100%; justify-content: center; }
+  .surp-open { width: 100%; }
   /* A full page, not a sheet: the card takes the whole screen. */
   .aerie-sheet-card:has(.surp) { height: 100dvh; max-height: 100dvh !important; border-radius: 0 !important; border: none !important; }
   /* Watch at the bottom, under the thumb. */

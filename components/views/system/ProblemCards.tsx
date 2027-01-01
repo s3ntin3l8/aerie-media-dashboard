@@ -63,27 +63,27 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                   {(service?.canRestart || canLogs || canSpace || p.href || p.kind === "key") && (
                     <div className="aerie-problem-actions">
                       {service?.canRestart && (
-                        <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" onClick={() => setRestartFor(service)}>
+                        <button data-changes type="button" className="btn btn-primary" onClick={() => setRestartFor(service)}>
                           Restart
                         </button>
                       )}
                       {canLogs && (
-                        <button type="button" className="aerie-system-btn" onClick={() => setLogsFor(service!)}>
+                        <button type="button" className="btn btn-secondary" data-offline-ok onClick={() => setLogsFor(service!)}>
                           View logs
                         </button>
                       )}
                       {p.kind === "key" && (
-                        <Link className="aerie-system-btn aerie-system-btn--main" href={servicePagePath(p.serviceId!)}>
+                        <Link className="btn btn-primary" href={servicePagePath(p.serviceId!)}>
                           Enter a new key
                         </Link>
                       )}
                       {canSpace && (
-                        <Link className="aerie-system-btn aerie-system-btn--main" href="/library/space">
+                        <Link className="btn btn-primary" href="/library/space">
                           Free up space
                         </Link>
                       )}
                       {p.href && (
-                        <a className="aerie-system-btn" href={p.href} target="_blank" rel="noopener noreferrer">
+                        <a className="btn btn-secondary" href={p.href} target="_blank" rel="noopener noreferrer">
                           How to fix it
                         </a>
                       )}
@@ -128,9 +128,9 @@ function ConfirmRestart({ service, phone, pending, onClose, onConfirm }: {
       >
         <h2 id={headingId} className="aerie-status-headline">Restart {service.name}?</h2>
         <p className="aerie-status-detail">It is unavailable for a moment while it starts again.</p>
-        <div className="aerie-system-confirm">
-          <button type="button" className="aerie-system-btn" onClick={onClose}>Cancel</button>
-          <button data-changes type="button" className="aerie-system-btn aerie-system-btn--main" disabled={pending} onClick={onConfirm}>
+        <div className="aerie-system-confirm btn-foot">
+          <button type="button" className="btn btn-secondary" data-offline-ok onClick={onClose}>Cancel</button>
+          <button data-changes type="button" className="btn btn-primary" disabled={pending} onClick={onConfirm}>
             {pending ? "Restarting…" : "Restart"}
           </button>
         </div>

@@ -25,14 +25,7 @@
 .aerie-problems h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 18px; color: var(--on-surface); overflow-wrap: anywhere; }
 .aerie-problems p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }
 .aerie-problem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
-.aerie-system-btn {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 44px; padding: 0 18px;
-  border: none; border-radius: var(--radius-md); background: var(--surface-container-high); color: var(--on-surface);
-  font: inherit; font-size: 13.5px; font-weight: 700; cursor: pointer;
-}
-.aerie-system-btn--main { background: var(--primary); color: var(--on-primary); }
-.aerie-system-btn:disabled { opacity: 0.5; cursor: progress; }
-.aerie-system[data-phone] .aerie-problems .aerie-system-btn--main { flex: 1; }
+.aerie-system[data-phone] .aerie-problems .btn-primary { flex: 1; }
 .aerie-system-result { margin: 0; font-size: 14px; font-weight: 700; color: var(--on-surface); }
 .aerie-system-result[data-tone="bad"] { color: var(--error); }
 
@@ -46,7 +39,7 @@
 
 .aerie-system-section-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; }
 .aerie-system-section-head h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 24px; color: var(--on-surface); }
-.aerie-system-section-head .input { width: min(240px, 100%); min-height: 44px; }
+.aerie-system-section-head .input { width: min(240px, 100%); min-height: var(--control-h); padding: 0 16px; border-radius: 9999px; }
 .aerie-system-note { margin: 4px 0 8px; font-size: 12.5px; color: var(--on-surface-variant); }
 .aerie-system-empty { margin: 12px 0; font-size: 13px; color: var(--on-surface-variant); }
 

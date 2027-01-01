@@ -116,10 +116,10 @@ export function RemoveDialog({ title, onClose, onSent }: {
 
   let footer: React.ReactNode = null;
   if (result?.ok || info === "gone") {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>Done</button>;
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>Done</button>;
   } else if (info === "failed") {
     footer = (
-      <button type="button" className="btn btn-primary reqd-main" data-offline-ok onClick={() => {
+      <button type="button" className="btn btn-primary btn-wide" data-offline-ok onClick={() => {
         setInfo(null);
         setAttempt((n) => n + 1);
       }}>Try again</button>
@@ -128,7 +128,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
     footer = (
       <>
         {result && <p className="reqd-over" role="alert">{result.message}</p>}
-        <button type="button" data-changes className="btn reqd-main remove-go" disabled={sending || unconfirmed} onClick={send}>
+        <button type="button" data-changes className="btn btn-wide remove-go" disabled={sending || unconfirmed} onClick={send}>
           {sending ? "Removing…" : deleteFiles ? `Delete ${size} of files` : "Remove from library"}
         </button>
       </>

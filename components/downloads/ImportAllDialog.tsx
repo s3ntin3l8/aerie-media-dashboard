@@ -107,7 +107,7 @@ export function ImportAllDialog({
       sub={items[0].title}
       width={640}
       footer={
-        <div className="aerie-imp-foot">
+        <div className="aerie-imp-foot btn-foot">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>

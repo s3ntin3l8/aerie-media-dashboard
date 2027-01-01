@@ -35,7 +35,6 @@
 
 .title-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .title-actions:empty { display: none; }
-.title-action { min-height: 48px; padding-inline: 22px; }
 /* The hero grows upwards: a message takes the free space below the buttons instead of lifting them. */
 @media (min-width: 769px) {
   .title-actions > :is(.follow-note, .search-note):not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 44px; }
@@ -98,8 +97,8 @@
   .title-footer { position: sticky; bottom: 0; margin-top: auto; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
   .title-footer:has(.title-actions:empty) { display: none; }
   .title-footer .title-actions { margin: 0; }
-  .title-footer .title-action { flex: 1 1 100%; justify-content: center; }
-  .title-hero .title-actions { width: 100%; }
-  .title-hero .title-action { flex: 1 1 auto; justify-content: center; min-height: 44px; padding-inline: 10px; font-size: 13px; }
+  .title-footer .title-action { flex: 1 1 100%; }
+  .title-hero .title-actions { width: 100%; gap: 8px; }
+  .title-hero .title-action { flex: 1 1 auto; }
   .title-hero .follow-button { flex-basis: 120px; min-width: 0; }
 }

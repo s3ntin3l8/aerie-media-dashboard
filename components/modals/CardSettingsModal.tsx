@@ -207,8 +207,8 @@ export function CardSettingsModal({ open, onClose, tile, onSave }: CardSettingsM
                         }}
                       />
                       <button
-                        className="btn btn-ghost btn-sm"
-                        style={{ padding: "4px 6px", flexShrink: 0 }}
+                        className="btn btn-ghost btn-sm btn-icon"
+                        style={{ flexShrink: 0 }}
                         onClick={() => update(links.filter((_, j) => j !== i))}
                         title="Remove"
                       >

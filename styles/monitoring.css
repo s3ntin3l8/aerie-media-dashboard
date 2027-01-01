@@ -13,9 +13,7 @@
 
 .monitor-row { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 24px; padding: 10px 0; }
 .monitor-season { padding-left: 40px; }
-.monitor-action { min-height: 44px; }
 .monitor-episode { flex-shrink: 0; display: inline-flex; justify-content: flex-end; align-items: center; gap: 8px; }
-.monitor-icon { justify-content: center; width: 44px; height: 44px; padding: 0; }
 
 .search-note { font-size: 14px; font-weight: 700; color: var(--on-surface); }
 .search-note:empty { position: absolute; width: 1px; height: 1px; overflow: hidden; }

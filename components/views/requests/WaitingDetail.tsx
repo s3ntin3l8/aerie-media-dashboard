@@ -45,7 +45,7 @@ export function WaitingDetail({ request: r, count, onBack, space, ...actions }: 
         {r.quota && <Fact icon="bookmark" title={quotaText(r.kind, r.quota)} />}
         {space && <Fact icon="hard_drive" title={space} />}
       </ul>
-      <div className="inbox-detail-foot">
+      <div className="inbox-detail-foot btn-foot">
         <WaitingButtons request={r} {...actions} />
       </div>
     </div>

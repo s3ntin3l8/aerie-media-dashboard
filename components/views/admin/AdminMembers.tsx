@@ -45,7 +45,7 @@ function LimitCell({ u, approvals, limits, open }: { u: User } & Pick<ListProps,
         {first}
         {second && <span className="perm-muted">{second}</span>}
       </span>
-      <button type="button" className="btn btn-sm btn-secondary member-change" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
+      <button type="button" className="btn btn-sm btn-secondary" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
         Change
       </button>
     </div>
@@ -183,7 +183,7 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
       {approvals.loadError && (
         <p role="alert" className="member-note">
           <span>{approvals.loadError}</span>
-          <button type="button" className="btn btn-sm btn-secondary" style={{ minHeight: isMobile ? 44 : undefined }} onClick={approvals.reload}>
+          <button type="button" className="btn btn-sm btn-secondary" onClick={approvals.reload}>
             Try again
           </button>
         </p>

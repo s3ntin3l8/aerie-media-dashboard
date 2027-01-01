@@ -3,7 +3,6 @@
 .subs-has { display: flex; align-items: flex-start; gap: 8px; margin: 0; font-size: 14px; color: var(--on-surface-variant); }
 .title-section .subs-missing, .title-season ul.subs-missing { list-style: none; margin: 0; padding: 0; }
 .subs-missing li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; min-height: 48px; font-size: 14px; color: var(--on-surface); }
-.subs-get { min-height: 44px; font-size: 13px; }
 .subs-note { margin: 0; padding: 4px 0; font-size: 13.5px; font-weight: 700; color: var(--on-surface-variant); overflow-wrap: anywhere; }
 .subs-note--found { color: var(--originator-own); }
 .subs-note--searching { color: var(--primary); }
