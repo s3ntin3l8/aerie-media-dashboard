@@ -30,18 +30,3 @@ export function localToday(now: Date = new Date()): number {
 export function formatDay(day: number, options: Intl.DateTimeFormatOptions, locale = "en-GB"): string {
   return new Date(day).toLocaleDateString(locale, { ...options, timeZone: "UTC" });
 }
-
-/**
- * Day label for an upcoming date ("Today", "Tomorrow", "Mon 5"). Pass `local: false` for the
- * server render and the first client render: it then depends on neither clock nor timezone.
- */
-export function fmtDay(iso: string, { calendar = false, local = true }: { calendar?: boolean; local?: boolean } = {}): string {
-  const day = dayOf(iso, { calendar, local });
-  if (day == null) return "";
-  if (local) {
-    const days = Math.round((day - localToday()) / DAY_MS);
-    if (days <= 0) return "Today";
-    if (days === 1) return "Tomorrow";
-  }
-  return formatDay(day, { weekday: "short", day: "numeric" }, "en-US");
-}

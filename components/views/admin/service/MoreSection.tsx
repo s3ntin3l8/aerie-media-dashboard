@@ -168,17 +168,11 @@ export function MoreSection({ form, set, service, savedId, adding, lokiConfigure
         )}
       </Fold>
 
-      <Fold title="Dashboard" summary={form.central ? "Shown in the spotlight" : "Not shown in the spotlight"}>
-        <Switch title="Show in the spotlight" desc="The quick-launch row at the top of the dashboard" on={form.central} onChange={(central) => set({ central })} />
-        {form.central && (
-          <Input label="Spotlight label" help="A short verb, for example Stream or Requests.">
-            <input className="input" maxLength={16} value={form.centralLabel} onChange={(e) => set({ centralLabel: e.target.value })} placeholder="Stream" />
-          </Input>
-        )}
-        {savedId !== null && (
+      {savedId !== null && (
+        <Fold title="Rail" summary={favorites.includes(savedId) ? "Pinned" : "Not pinned"}>
           <Switch title="Pin to rail" desc="Only for you, saved at once" on={favorites.includes(savedId)} onChange={() => toggleFavorite(savedId)} saves />
-        )}
-      </Fold>
+        </Fold>
+      )}
 
       <Fold title="Version and note" summary={[form.version, form.note && `“${form.note}”`].filter(Boolean).join(", ") || "Not set"}>
         <div className="svc-field">

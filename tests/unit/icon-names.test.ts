@@ -28,6 +28,13 @@ describe("the small icon font", () => {
     expect(missing, "Run `npm run icons` (a name that stays missing is not a Material Symbol).").toEqual([]);
   });
 
+  it("holds the icons of the demo's services, which show when a logo can't load", () => {
+    const demo = readFileSync(path.resolve(__dirname, "../../scripts/demo/config.mjs"), "utf8");
+    const used = [...demo.matchAll(/\bicon:\s*"([a-z0-9_]+)"/g)].map((m) => m[1]);
+    expect(used.length).toBeGreaterThan(5);
+    expect(used.filter((name) => !names.includes(name))).toEqual([]);
+  });
+
   it("stays small", () => {
     const font = readFileSync(path.resolve(__dirname, "../../styles/fonts/icons.woff2"));
     expect(font.length).toBeLessThan(80 * 1024);

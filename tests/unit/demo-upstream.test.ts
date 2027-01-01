@@ -345,7 +345,7 @@ describe("sonarr and radarr", () => {
     expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
     expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
     expect(importedToday).toBeGreaterThan(0);
-    // The dashboard panel's short read is left as it was.
+    // The snapshot's short read is left as it was.
     expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });
 

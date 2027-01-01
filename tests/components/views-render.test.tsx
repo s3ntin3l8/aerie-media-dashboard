@@ -16,10 +16,10 @@ vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ["getQualityProfiles", "submitRequest", "reviewRequest", "deleteRequest", "editRequest",
     "getSeasonQuality", "getMediaDetail", "resolveDiscoverItem",
   ].map((n) => [n, vi.fn(async () => [])])));
-vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn(), setDashboardsAction: vi.fn() }));
+vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn() }));
 vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 
-const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [], initialDashboards: null };
+const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [] };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useSnapshotTime: () => 0, useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
@@ -27,7 +27,6 @@ vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }))
 import { useData } from "@/components/portal/DataProvider";
 import { ServicesView } from "@/components/views/admin/ServicesView";
 import { Streams } from "@/components/views/Streams";
-import { Home } from "@/components/views/Home";
 
 const metrics = {
   instance: "node1", cpuPct: 12, cpuHistory: [1, 2], memUsedBytes: 1e9, memTotalBytes: 4e9, memHistory: [1],
@@ -74,8 +73,4 @@ describe("view smoke renders", () => {
     expect(container.textContent).toBeTruthy();
   });
 
-  it("Home renders the dashboard grid with default widgets", () => {
-    const { container } = render(<Home />);
-    expect(container.textContent).toBeTruthy();
-  });
 });

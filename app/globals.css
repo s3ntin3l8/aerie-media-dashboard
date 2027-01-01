@@ -49,72 +49,11 @@ textarea.input {
    class hooks let the inline-styled components collapse on small
    screens (responsive-from-the-start requirement). */
 
-/* Command-layout home grid: main column + 360px right rail */
-.aerie-home-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 18px;
-  align-items: start;
-}
-@media (max-width: 1000px) {
-  .aerie-home-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Library stat strip: fills full width with however many boxes are present */
 .aerie-lib-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
-}
-
-/* Horizontal stat-tile row wraps on narrow screens */
-.aerie-stat-row {
-  display: flex;
-  gap: 12px;
-}
-@media (max-width: 640px) {
-  .aerie-stat-row {
-    flex-wrap: wrap;
-  }
-  .aerie-stat-row > * {
-    flex: 1 1 calc(50% - 6px);
-  }
-}
-
-/* Generic responsive horizontal padding for page bodies */
-.aerie-page-pad {
-  padding: 22px 32px 56px;
-}
-@media (max-width: 640px) {
-  .aerie-page-pad {
-    padding: 18px 16px 48px;
-  }
-}
-/* --wide fills the viewport up to an ultrawide ceiling then centers (data-dense
-   dashboards). Padding (incl. the ≤640px override above) stays on the base class,
-   so mobile is unaffected. */
-:root {
-  --aerie-w-wide: 1920px;
-}
-.aerie-page-pad--wide {
-  max-width: var(--aerie-w-wide);
-  margin-inline: auto;
-}
-
-/* Headers / toolbars wrap instead of overflowing */
-.aerie-header-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-@media (max-width: 640px) {
-  .aerie-header-row {
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
 }
 
 /* Wide admin tables scroll horizontally on small screens */

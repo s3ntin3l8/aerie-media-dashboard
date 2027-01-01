@@ -19,7 +19,6 @@ const dismissalsFor = vi.hoisted(() => vi.fn(async () => [{ key: "disk:/data" }]
 vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor }));
 vi.mock("@/lib/integrations/registry", () => ({
   getFavorites: vi.fn(async () => []),
-  getDashboards: vi.fn(async () => null),
 }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/data/scrub", () => ({ scrubForMember: (s: unknown) => s }));

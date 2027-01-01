@@ -1,6 +1,6 @@
 # Download clients — NZBGet & qBittorrent
 
-AERIE shows download-client activity (queue + transfer stats) in the Download Client widget. Both
+AERIE shows download-client activity (queue, speed and pause) on the Downloads page. Both
 clients authenticate with a **`username:password` credential pair** packed into the single secret
 field (split on the first `:`), matching the convention used elsewhere (e.g. Beszel's
 `email:password`). Enter it as `username:password` in **Admin → Services** — the field hints the
@@ -16,8 +16,8 @@ format.
 - Auth is **optional** — NZBGet can run with control access disabled. If so, leave the secret blank;
   AERIE still reads it (gated on the service being **active**, not on a stored secret). With auth on,
   store `username:password` (sent as HTTP Basic).
-- Status (`nzbgetStatus`) is read whenever NZBGet is configured so the widget can show client stats
-  even when it isn't the active queue source.
+- Status (`nzbgetStatus`) is read whenever NZBGet is configured, even when it isn't the active queue
+  source.
 
 ## qBittorrent
 
@@ -39,7 +39,7 @@ Radarr and Sonarr refresh theirs only about once a minute. Without the client's 
 ## Queue source
 
 Sonarr/Radarr/Listenarr ("arr"), NZBGet, and qBittorrent all surface queue progress, but only one
-fills the Download Queue panel at a time — chosen by the `queueSource` deployment setting (auto-falls
+fills the snapshot's download queue at a time — chosen by the `queueSource` deployment setting (auto-falls
 back to whichever is configured). The *arr companions are documented in
 [`arr-suite.md`](arr-suite.md).
 

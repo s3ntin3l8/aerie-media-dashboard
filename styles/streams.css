@@ -84,6 +84,8 @@
 .aerie-watch-earlier ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: 16px 24px; }
 .aerie-watch-earlier li { display: flex; gap: 14px; align-items: center; min-width: 0; font-size: 14px; color: var(--on-surface); }
 .aerie-watch-earlier li > div:last-child { min-width: 0; }
+.aerie-watch-pages { display: flex; align-items: center; justify-content: flex-end; gap: 12px; margin-top: 12px; font-size: 13px; color: var(--on-surface-variant); }
+.aerie-watch-loading { display: flex; justify-content: center; padding: 40px 16px; }
 .aerie-watch-note { font-size: 13.5px; color: var(--on-surface-variant); }
 
 .aerie-watch-stats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 64px; margin-top: 24px; }

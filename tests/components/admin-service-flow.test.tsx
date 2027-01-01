@@ -183,8 +183,6 @@ describe("a service's page — every setting reaches the server", () => {
     type("Address inside your network", "https://10.0.0.2:8989");
     type("Name", "Series");
     press("Streaming");
-    press("Show in the spotlight");
-    type("Spotlight label", "Watch");
     type("Version", "4.4");
     type("Loki query", '{app="tv"}');
     type("Container name", "tv");
@@ -200,7 +198,7 @@ describe("a service's page — every setting reaches the server", () => {
     await waitFor(() => expect(actions.mergeServiceForwardAuth).toHaveBeenCalled());
     expect(sent()).toMatchObject({
       name: "Series", cat: "stream", host: "tv.test", baseUrl: "http://tv.test", internalUrl: "https://10.0.0.2:8989",
-      central: true, centralLabel: "Watch", version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
+      central: false, centralLabel: null, version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
       containerName: "tv", portainerEndpointId: "2",
     });
     expect(actions.mergeServiceForwardAuth).toHaveBeenCalledWith("sonarr", {
@@ -552,10 +550,9 @@ describe("a service's page — header, sections and removal", () => {
     expect(screen.queryByRole("button", { name: "Stay open in the background" })).not.toBeInTheDocument();
   });
 
-  it("offers a spotlight label once the service is in the spotlight, and pins at once", () => {
+  it("offers no spotlight of the old widget page, and pins at once", () => {
     render(<ServiceView id="sonarr" />);
-    press("Show in the spotlight");
-    type("Spotlight label", "Series");
+    expect(screen.queryByRole("button", { name: "Show in the spotlight" })).not.toBeInTheDocument();
     press("Pin to rail");
     expect(toggleFavorite).toHaveBeenCalledWith("sonarr");
   });

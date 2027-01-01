@@ -2,7 +2,7 @@
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
 // Theme, "preview as member" (admins), "load pinned apps in advance" (not on
-// phones), Notifications, Series you follow, Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
+// phones), Notifications, Series you follow, Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
 import React, { useId } from "react";
@@ -12,7 +12,7 @@ import { useMenu } from "@/components/hooks/useMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
-import { canOpen, DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
+import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut } = usePortal();
@@ -76,12 +76,6 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
             <Link role="menuitem" href="/following" className="aerie-menu-item" onClick={close}>
               <Icon name="bookmark_added" size={18} />
               <span>Series you follow</span>
-            </Link>
-          )}
-          {role === "admin" && (
-            <Link role="menuitem" href={DASHBOARD_ITEM.href} className="aerie-menu-item" onClick={close}>
-              <Icon name={DASHBOARD_ITEM.icon} size={18} />
-              <span>{DASHBOARD_ITEM.label}</span>
             </Link>
           )}
           {phone && role === "admin" && (

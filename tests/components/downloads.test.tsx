@@ -1,4 +1,4 @@
-// The Downloads page, its polling hook, the number on the navigation and the dashboard's link.
+// The Downloads page, its polling hook and the number on the navigation.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import React from "react";
@@ -22,7 +22,6 @@ import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { useDownloads, DOWNLOADS_ACTIVE_MS, DOWNLOADS_IDLE_MS } from "@/components/downloads/useDownloads";
 import { reportStuck, useStuckCount, STUCK_POLL_MS } from "@/components/downloads/useStuckCount";
 import { headline, plainProblem, progressText, shortQuality, timeLeft } from "@/components/downloads/text";
-import { DownloadsLink } from "@/components/panels/DownloadsLink";
 import { useNavSections } from "@/components/portal/useShellNav";
 
 const item = (title: string, over: Partial<DownloadItem> = {}): DownloadItem => ({
@@ -367,17 +366,6 @@ describe("the number on the navigation", () => {
     state.levels = { ...NO_LEVELS, requests: "read" } satisfies SectionLevels;
     const without = renderHook(() => useNavSections());
     expect(without.result.current.map((s) => s.id)).toEqual(["home", "requests"]);
-  });
-});
-
-describe("the dashboard's link", () => {
-  it("leads to Downloads for who may read it", () => {
-    const view = render(<DownloadsLink />);
-    expect(screen.getByRole("link", { name: "Open Downloads" })).toHaveAttribute("href", "/downloads");
-    view.unmount();
-    state.levels = NO_LEVELS;
-    render(<DownloadsLink />);
-    expect(screen.queryByRole("link")).toBeNull();
   });
 });
 
