@@ -17,7 +17,7 @@ function tagOf(userId: string, body: string): string {
   return `"${createHash("sha256").update(JSON.stringify(userId)).update(body).digest("base64url")}"`;
 }
 
-/** A proxy that compresses may have marked the tag as weak. */
+/** A proxy that compresses may have marked the tag as weak. `*` names no answer, so it gets one in full. */
 const holds = (sent: string | null, tag: string) => (sent ?? "").split(",").some((t) => t.trim().replace(/^W\//, "") === tag);
 
 export async function GET(request: Request) {

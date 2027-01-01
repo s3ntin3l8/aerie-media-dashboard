@@ -45,6 +45,7 @@ export function useData(): ClientData {
 export function useSnapshot<T>(select: (s: ClientData) => T): T {
   const store = useStore("useSnapshot");
   const [selection] = useState(() => createSelection<T>());
+  // An inline `select` makes new readers with each draw. That is fine: they compare with what was drawn last.
   const now = useMemo(() => selection.reader(() => store.get().client, select), [selection, store, select]);
   const initially = useMemo(() => selection.reader(() => store.initial.client, select), [selection, store, select]);
   const value = useSyncExternalStore(store.subscribe, now, initially);
