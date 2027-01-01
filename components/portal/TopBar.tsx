@@ -12,6 +12,7 @@ import { AccountMenu } from "@/components/portal/AccountMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useData } from "@/components/portal/DataProvider";
 import { AppTools } from "@/components/portal/AppTools";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { useNavSections, useCurrentApp, useRailApps } from "@/components/portal/useShellNav";
@@ -38,6 +39,7 @@ export function TopBar({ onApps }: { onApps: () => void }) {
         {app && <AppTools s={app} />}
       </div>
       <nav aria-label="Primary" className="aerie-top-nav">
+        <SlideMark />
         {sections.map((item) => (
           <Link key={item.id} href={item.href} aria-current={item.isActive(pathname) ? "page" : undefined}>
             {item.label}

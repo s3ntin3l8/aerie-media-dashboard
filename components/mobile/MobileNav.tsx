@@ -3,6 +3,7 @@ import React from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { Icon } from "@/components/primitives";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { useNavSections } from "@/components/portal/useShellNav";
 
 export function MobileNav() {
@@ -11,6 +12,7 @@ export function MobileNav() {
 
   return (
     <nav aria-label="Primary" className="aerie-bottom-nav">
+      <SlideMark />
       {sections.map((item) => {
         const active = item.isActive(pathname);
         return (

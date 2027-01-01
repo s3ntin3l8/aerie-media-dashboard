@@ -7,6 +7,7 @@
 import React, { useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Heartbeat, Icon } from "@/components/primitives";
+import { Unfold } from "@/components/Unfold";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { ServiceDetails } from "@/components/views/system/ServiceDetails";
 import { CAT, CAT_ORDER } from "@/lib/categories";
@@ -158,7 +159,9 @@ export function ServicesSection({ services, problems, phone, subline }: {
                 </tr>
                 {selected === s.id && (
                   <tr className="aerie-system-detail-row">
-                    <td colSpan={5}><ServiceDetails s={s} /></td>
+                    <td colSpan={5}>
+                      <Unfold><ServiceDetails s={s} /></Unfold>
+                    </td>
                   </tr>
                 )}
               </React.Fragment>

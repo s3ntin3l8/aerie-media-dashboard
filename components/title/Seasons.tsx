@@ -7,6 +7,7 @@ import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/primitives";
 import { EpisodeSlot, SeasonSlot } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
+import { Unfold } from "@/components/Unfold";
 import { fmtBytes } from "@/lib/format";
 import { dateText, seasonState, seasonTitle } from "@/lib/media/titleText";
 import type { SeasonEpisodes, TitleEpisode } from "@/lib/media/episodeTypes";
@@ -87,7 +88,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
       </h3>
       <div id={panel} hidden={!open}>
         {open && (
-          <>
+          <Unfold>
             <SeasonSlot title={title} season={season} episodes={answer?.episodes} />
             {!answer ? (
               <p className="title-note" role="status">Loading episodes…</p>
@@ -102,7 +103,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
                 ))}
               </ul>
             )}
-          </>
+          </Unfold>
         )}
       </div>
     </li>

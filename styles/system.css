@@ -15,6 +15,7 @@
 .aerie-system-sub a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; }
 
 .aerie-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
+.aerie-problems:empty { display: none; }
 .aerie-problems li {
   --tone: var(--warning); display: flex; gap: 16px; padding: 22px 24px; border-radius: 18px;
   background: color-mix(in srgb, var(--tone) 11%, var(--surface));

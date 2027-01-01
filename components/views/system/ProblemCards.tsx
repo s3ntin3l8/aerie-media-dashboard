@@ -9,6 +9,7 @@ import Link from "next/link";
 import { restartServiceContainer } from "@/app/(portal)/admin/actions";
 import { Icon } from "@/components/primitives";
 import { useDismissProblem } from "@/components/hooks/useDismissProblem";
+import { useListMotion } from "@/components/hooks/useListMotion";
 import { LogsModal } from "@/components/modals/LogsModal";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
@@ -33,6 +34,7 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
 
   const { dismiss, restore } = useDismissProblem();
+  const listMotion = useListMotion();
   const closeButtons = useRef(new Map<string, HTMLButtonElement>());
   const toggle = useRef<HTMLButtonElement>(null);
   // The pressed button goes with its card or line: a dismissed one leaves the focus on "3 dismissed",
@@ -67,70 +69,69 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
           {result.text}
         </p>
       )}
-      {problems.length > 0 && (
-        <ul className="aerie-problems">
-          {problems.map((p) => {
-            const service = p.kind === "service" ? services.find((s) => s.id === p.serviceId) : undefined;
-            const canLogs = Boolean(service && lokiConfigured);
-            const canSpace = p.kind === "disk" && canFreeSpace;
-            return (
-              <li key={p.key} data-tone={p.tone}>
-                <span className="aerie-problem-mark" aria-hidden="true">
-                  <Icon name={p.tone === "bad" ? "error" : "warning"} size={22} />
-                </span>
-                <div>
-                  <h2>{p.title}</h2>
-                  <p>{p.text}</p>
-                  {(service?.canRestart || canLogs || canSpace || p.href || p.kind === "key") && (
-                    <div className="aerie-problem-actions">
-                      {service?.canRestart && (
-                        <button data-changes type="button" className="btn btn-primary" onClick={() => setRestartFor(service)}>
-                          Restart
-                        </button>
-                      )}
-                      {canLogs && (
-                        <button type="button" className="btn btn-secondary" data-offline-ok onClick={() => setLogsFor(service!)}>
-                          View logs
-                        </button>
-                      )}
-                      {p.kind === "key" && (
-                        <Link className="btn btn-primary" href={servicePagePath(p.serviceId!)}>
-                          Enter a new key
-                        </Link>
-                      )}
-                      {canSpace && (
-                        <Link className="btn btn-primary" href="/library/space">
-                          Free up space
-                        </Link>
-                      )}
-                      {p.href && (
-                        <a className="btn btn-secondary" href={p.href} target="_blank" rel="noopener noreferrer">
-                          How to fix it
-                        </a>
-                      )}
-                    </div>
-                  )}
-                </div>
-                <button
-                  ref={(el) => {
-                    if (!el) return;
-                    const buttons = closeButtons.current;
-                    buttons.set(p.key, el);
-                    return () => void buttons.delete(p.key);
-                  }}
-                  data-changes
-                  type="button"
-                  className="btn btn-ghost btn-icon aerie-problem-close"
-                  aria-label={`Dismiss: ${p.title}`}
-                  onClick={() => void move(p.key, false, dismiss(p))}
-                >
-                  <span aria-hidden="true"><Icon name="close" size={20} /></span>
-                </button>
-              </li>
-            );
-          })}
-        </ul>
-      )}
+      {/* Stays when empty (system.css), so that the last card can fade too. */}
+      <ul ref={listMotion} className="aerie-problems">
+        {problems.map((p) => {
+          const service = p.kind === "service" ? services.find((s) => s.id === p.serviceId) : undefined;
+          const canLogs = Boolean(service && lokiConfigured);
+          const canSpace = p.kind === "disk" && canFreeSpace;
+          return (
+            <li key={p.key} data-tone={p.tone}>
+              <span className="aerie-problem-mark" aria-hidden="true">
+                <Icon name={p.tone === "bad" ? "error" : "warning"} size={22} />
+              </span>
+              <div>
+                <h2>{p.title}</h2>
+                <p>{p.text}</p>
+                {(service?.canRestart || canLogs || canSpace || p.href || p.kind === "key") && (
+                  <div className="aerie-problem-actions">
+                    {service?.canRestart && (
+                      <button data-changes type="button" className="btn btn-primary" onClick={() => setRestartFor(service)}>
+                        Restart
+                      </button>
+                    )}
+                    {canLogs && (
+                      <button type="button" className="btn btn-secondary" data-offline-ok onClick={() => setLogsFor(service!)}>
+                        View logs
+                      </button>
+                    )}
+                    {p.kind === "key" && (
+                      <Link className="btn btn-primary" href={servicePagePath(p.serviceId!)}>
+                        Enter a new key
+                      </Link>
+                    )}
+                    {canSpace && (
+                      <Link className="btn btn-primary" href="/library/space">
+                        Free up space
+                      </Link>
+                    )}
+                    {p.href && (
+                      <a className="btn btn-secondary" href={p.href} target="_blank" rel="noopener noreferrer">
+                        How to fix it
+                      </a>
+                    )}
+                  </div>
+                )}
+              </div>
+              <button
+                ref={(el) => {
+                  if (!el) return;
+                  const buttons = closeButtons.current;
+                  buttons.set(p.key, el);
+                  return () => void buttons.delete(p.key);
+                }}
+                data-changes
+                type="button"
+                className="btn btn-ghost btn-icon aerie-problem-close"
+                aria-label={`Dismiss: ${p.title}`}
+                onClick={() => void move(p.key, false, dismiss(p))}
+              >
+                <span aria-hidden="true"><Icon name="close" size={20} /></span>
+              </button>
+            </li>
+          );
+        })}
+      </ul>
       <DismissedProblems
         dismissed={dismissed}
         toggleRef={toggle}

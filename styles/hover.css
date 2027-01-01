@@ -1,0 +1,54 @@
+/* ============================================================
+   AERIE — what answers the mouse: colours change in --dur-fast, a
+   poster grows a little. Loaded by app/(portal)/layout.tsx. The
+   pressed look is not here. Hover looks of .btn are in
+   components.css, some older ones beside their page's rules.
+   ============================================================ */
+
+/* Of no specificity, so that a rule with its own transition (.btn) keeps it. */
+:where(
+  button, a, summary, [role="button"],
+  .aerie-menu-item, .people-row, .sm-row, .sm-app, .opt-card, .report-kind,
+  .aerie-system-table tbody tr, .releases-table tbody tr, .opt-table tr
+) {
+  transition:
+    background-color var(--dur-fast), color var(--dur-fast), border-color var(--dur-fast),
+    box-shadow var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+
+@media (hover: hover) {
+  /* Chips, tabs and switches: those that are not chosen. */
+  :is(.aerie-lib-chips, .releases-chips, .ann-choices, .activity-chips, .aerie-dl-filters > div) > button:not([aria-pressed="true"]):hover,
+  :is(.space-tabs, .svc-tabs) > button:not([aria-selected="true"]):hover,
+  :is(.myreq-switch, .aerie-admin-parts) > a:not([aria-current="page"]):hover {
+    background-color: var(--surface-container-high); color: var(--on-surface);
+  }
+  .aerie-bottom-nav a:not([aria-current="page"]):hover { color: var(--on-surface); }
+  /* Menu items, and the rows and tiles that open something. */
+  .aerie-dl-rowmenu li button:hover:enabled,
+  .aerie-sheet-grid a:hover,
+  .aerie-system-list button:hover,
+  .title-season h3 button:hover,
+  .member-list button:hover,
+  button.people-row:hover,
+  .releases-table tbody tr:hover,
+  .opt-table tr[data-allowed="true"]:hover,
+  .report-kind:hover,
+  .reqd-season:hover {
+    background-color: color-mix(in srgb, var(--on-surface) 7%, transparent);
+  }
+  .opt-card:hover { border-color: var(--outline); }
+}
+
+/* ── Posters: the picture grows inside its frame ─────────── */
+@media (hover: hover) and (prefers-reduced-motion: no-preference) {
+  :is(.disc-cover, .aerie-lib-poster) img { transition: scale var(--dur-fast) var(--ease-out); }
+  /* A picture that fades in keeps that transition too (motion.css). */
+  :is(.disc-cover, .aerie-lib-poster) img[data-fade]:not([data-waiting]) {
+    transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+  }
+  :is(a, button):hover :is(.disc-cover, .aerie-lib-poster) img,
+  li:has(.title-link):hover .disc-cover img {
+    scale: 1.02;
+  }
+}

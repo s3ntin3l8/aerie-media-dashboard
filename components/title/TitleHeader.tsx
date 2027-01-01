@@ -27,7 +27,7 @@ export function DownloadBar({ title }: { title: TitleDetail }) {
   return (
     <div className="title-download">
       <div className="title-bar" role="progressbar" aria-label="Download progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <span style={{ width: `${pct}%` }} />
+        <span style={{ transform: `translateX(${pct - 100}%)` }} />
       </div>
       <p>
         <span>{pct}%</span>

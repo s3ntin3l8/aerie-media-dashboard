@@ -4,6 +4,7 @@
 // ============================================================
 import React, { useId, useState } from "react";
 import { Icon } from "@/components/primitives";
+import { Unfold } from "@/components/Unfold";
 import { dayOf, formatDay } from "@/lib/days";
 import type { Dismissal } from "@/lib/dismissals";
 import { DISK_CRITICAL_PCT } from "@/lib/systemProblems";
@@ -37,19 +38,21 @@ export function DismissedProblems({ dismissed, toggleRef, onRestore }: {
         {dismissed.length} dismissed
       </button>
       {open && (
-        <ul id={listId}>
-          {dismissed.map((d) => (
-            <li key={d.key}>
-              <div>
-                <strong>{d.title}</strong>
-                <span>{dismissalNote(d)}</span>
-              </div>
-              <button type="button" className="btn btn-secondary" aria-label={`Show again: ${d.title}`} onClick={() => onRestore(d)}>
-                Show again
-              </button>
-            </li>
-          ))}
-        </ul>
+        <Unfold>
+          <ul id={listId}>
+            {dismissed.map((d) => (
+              <li key={d.key}>
+                <div>
+                  <strong>{d.title}</strong>
+                  <span>{dismissalNote(d)}</span>
+                </div>
+                <button type="button" className="btn btn-secondary" aria-label={`Show again: ${d.title}`} onClick={() => onRestore(d)}>
+                  Show again
+                </button>
+              </li>
+            ))}
+          </ul>
+        </Unfold>
       )}
     </section>
   );

@@ -11,6 +11,7 @@ import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { atLeast } from "@/lib/auth/sections";
+import { useListMotion } from "@/components/hooks/useListMotion";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { useDownloads } from "@/components/downloads/useDownloads";
 import { useDownloadActions } from "@/components/downloads/useDownloadActions";
@@ -72,6 +73,7 @@ export function Downloads() {
     if (data) settle(data);
   }, [data, settle]);
   const phone = useIsMobile();
+  const listMotion = useListMotion();
   const [kind, setKind] = useState<Kind>("all");
   const [query, setQuery] = useState("");
 
@@ -143,7 +145,7 @@ export function Downloads() {
       {stuck.length > 0 && (
         <section aria-labelledby="dl-stuck">
           <h2 id="dl-stuck">Stuck</h2>
-          <ul className="aerie-dl-cards">
+          <ul ref={listMotion} className="aerie-dl-cards">
             {groupStuck(stuck).map((entry) => {
               const card = (i: DownloadItem) => (
                 <StuckCard key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && stuckSlots(i, actions))} />
@@ -181,7 +183,7 @@ export function Downloads() {
               <span>Progress</span>
             </div>
           )}
-          <ul className="aerie-dl-list">
+          <ul ref={listMotion} className="aerie-dl-list">
             {onWay.map((i) => (
               <DownloadRow key={i.key} item={i} phone={phone} busy={actions.busy.has(i.key)} {...(mayChange && rowSlots(i, actions, phone))} />
             ))}

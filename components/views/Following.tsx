@@ -4,6 +4,7 @@
 // ============================================================
 import React, { useState } from "react";
 import Link from "next/link";
+import { useListMotion } from "@/components/hooks/useListMotion";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { unfollowSeriesAction } from "@/app/(portal)/library/follow-actions";
 import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
@@ -20,6 +21,7 @@ export interface FollowedItem {
 /** `items` is null when the list itself can't be read. */
 export function Following({ items }: { items: FollowedItem[] | null }) {
   const phone = useIsMobile();
+  const listMotion = useListMotion();
   const [stopped, setStopped] = useState<ReadonlySet<number>>(new Set());
   const [busy, setBusy] = useState<number | null>(null);
   const [message, setMessage] = useState<{ text: string; bad?: boolean } | null>(null);
@@ -52,30 +54,32 @@ export function Following({ items }: { items: FollowedItem[] | null }) {
       </p>
       {items === null ? (
         <p role="alert">The list can’t be shown right now. Please try again later.</p>
-      ) : list.length === 0 ? (
-        <p>You don’t follow any series. Open a series and tap “Follow”.</p>
       ) : (
-        <ul>
-          {list.map((item) => {
-            const name = item.title ?? "A series whose name can’t be read right now";
-            return (
-              <li key={item.tvdbId}>
-                <Link
-                  href={titleHref({ kind: "series", tvdbId: item.tvdbId })!}
-                  onClick={(e) => {
-                    if (isPlainClick(e)) rememberTitle(titleHref({ kind: "series", tvdbId: item.tvdbId })!);
-                  }}
-                >
-                  <strong>{name}</strong>
-                  {item.year ? <span>{item.year}</span> : null}
-                </Link>
-                <BusyButton className="btn btn-tonal" busy={busy === item.tvdbId} busyText="Stopping" aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
-                  Stop
-                </BusyButton>
-              </li>
-            );
-          })}
-        </ul>
+        <>
+          {list.length === 0 && <p>You don’t follow any series. Open a series and tap “Follow”.</p>}
+          {/* Stays when empty, so that the last row can fade too. */}
+          <ul ref={listMotion}>
+            {list.map((item) => {
+              const name = item.title ?? "A series whose name can’t be read right now";
+              return (
+                <li key={item.tvdbId}>
+                  <Link
+                    href={titleHref({ kind: "series", tvdbId: item.tvdbId })!}
+                    onClick={(e) => {
+                      if (isPlainClick(e)) rememberTitle(titleHref({ kind: "series", tvdbId: item.tvdbId })!);
+                    }}
+                  >
+                    <strong>{name}</strong>
+                    {item.year ? <span>{item.year}</span> : null}
+                  </Link>
+                  <BusyButton className="btn btn-tonal" busy={busy === item.tvdbId} busyText="Stopping" aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
+                    Stop
+                  </BusyButton>
+                </li>
+              );
+            })}
+          </ul>
+        </>
       )}
     </div>
   );

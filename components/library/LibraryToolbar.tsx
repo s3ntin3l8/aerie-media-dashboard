@@ -2,6 +2,7 @@
 // The search field, the chips with their counts and the order of the list.
 import React from "react";
 import { Icon } from "@/components/primitives";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { MAX_SEARCH, type LibraryState, type LibraryView } from "@/components/library/libraryUrl";
 import type { LibraryKind, LibraryPage, LibrarySort } from "@/lib/media/libraryTypes";
 
@@ -43,6 +44,7 @@ export function LibraryChips({ view, counts, sources, write, onView }: { view: L
   ];
   return (
     <div className="aerie-lib-chips" role="group" aria-label="Show">
+      <SlideMark />
       {chips.map(([value, label, n]) => (
         <button key={value} type="button" aria-pressed={view === value} onClick={() => onView(value)}>
           {label}
