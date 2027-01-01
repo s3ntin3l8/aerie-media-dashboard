@@ -89,6 +89,16 @@ describe("the pressed look", () => {
     for (const { selector } of shrinking) expect(selector).toContain(':not(:disabled, [aria-disabled="true"], [aria-busy="true"]');
   });
 
+  it("shrinks no inline link, which could not move", () => {
+    expect(read("styles/admin-services.css")).toMatch(/\.admin-svc-link \{[^}]*display: inline-block/);
+  });
+
+  it("fades a table row's tint on its cells and leaves a dead row alone", () => {
+    const cells = rules(press).filter((r) => r.selector.endsWith("> td"));
+    expect(cells.map((r) => r.body.includes("var(--dur-fast)") || r.body.includes("transition: none"))).toEqual([true, true]);
+    expect(cells[1].selector).toContain('[aria-disabled="true"]');
+  });
+
   it("starts at once", () => {
     for (const { selector, body } of pressed.filter((r) => /scale\s*:\s*0\./.test(r.body))) {
       expect(body, selector).toContain("transition: none");

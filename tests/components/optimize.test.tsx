@@ -318,6 +318,16 @@ describe("Optimize files: choosing a release", () => {
     expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 1 });
   });
 
+  it("marks the rows as dead while a replacement starts, so they don't look pressable", async () => {
+    actions.startReplacement.mockReturnValue(new Promise(() => {}));
+    await open();
+    await find();
+    const row = () => screen.getByText("LOWTIDE").closest("tr");
+    expect(row()).not.toHaveAttribute("aria-disabled");
+    await click("Replace, save 38.0 GB");
+    expect(row()).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("doesn't let a release that isn't allowed be picked, and links to the title's page", async () => {
     await open();
     await find();

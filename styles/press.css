@@ -86,12 +86,17 @@
   box-shadow: inset 0 0 0 100vmax var(--press-tint);
   transition: none;
 }
-/* A table row paints on its cells. */
+/* A table row paints on its cells, so they fade too. */
 :where(
   .opt-table tr[data-allowed="true"],
   .aerie-system-table tbody tr:not(.aerie-system-detail-row)
-):active:not(:where(:has(:is(button, a, summary, select, label, [role="button"]):active))) > td {
+) > td { transition: box-shadow var(--dur-fast) var(--ease-out); }
+:where(
+  .opt-table tr[data-allowed="true"],
+  .aerie-system-table tbody tr:not(.aerie-system-detail-row)
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]):not(:where(:has(:is(button, a, summary, select, label, [role="button"]):active))) > td {
   box-shadow: inset 0 0 0 100vmax var(--press-tint);
+  transition: none;
 }
 /* A label whose box is off does nothing. */
 label:active:has(:disabled) { box-shadow: none; scale: none; }
