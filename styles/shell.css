@@ -155,7 +155,7 @@
 }
 .aerie-rail-app {
   position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 44px; height: 44px; border-radius: 12px; transition: background .2s;
+  width: 44px; height: 44px; border-radius: 12px; transition: background var(--dur-fast);
 }
 .aerie-rail-app:hover { background: color-mix(in srgb, var(--surface-container-high) 70%, transparent); }
 .aerie-rail-app[aria-current="page"] { background: color-mix(in srgb, var(--primary) 14%, transparent); }
@@ -210,7 +210,7 @@
 .aerie-apps-panel {
   width: min(560px, calc(100vw - 32px)); max-height: 80dvh; display: flex; flex-direction: column;
   background: var(--surface-container-lowest); border: 1px solid var(--outline-variant);
-  border-radius: 16px; box-shadow: var(--shadow-2xl); animation: modalIn .16s ease both;
+  border-radius: 16px; box-shadow: var(--shadow-2xl); animation: modalIn var(--dur-base) var(--ease-out) both;
 }
 .aerie-apps-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 4px 20px; }
 .aerie-apps-head h2 { margin: 0; font-family: var(--font-headline); font-size: 16px; color: var(--on-surface); }

@@ -266,6 +266,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,
   `fonts.css`), ported verbatim from the design. Components reuse these tokens/classes rather
   than ad-hoc styles — preserve dimensions/colors/tokens when porting from the design.
+- Motion: durations and curves are tokens (`--dur-*`, `--ease-*`), keyframes live only in `styles/motion.css`. While
+  something loads, put `Skeleton` shapes in a `Loading` (`components/Skeleton.tsx`); `usePresence()` keeps something
+  in the page while it leaves.
 
 ### Domain types
 
