@@ -7,8 +7,8 @@
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { replaceReportRelease } from "@/app/(portal)/requests/report-release-actions";
-import { useFlash } from "@/components/hooks/useFlash";
 import { ReleasePicker } from "@/components/modals/ReleasePicker";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { Icon } from "@/components/primitives";
 import { problemLabel, whereText } from "@/components/views/requests/ReportParts";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
@@ -24,7 +24,7 @@ export const ON_ITS_WAY = "The new release is on its way.";
 /** `choose` is missing for people without `approvals` write and `library` write. */
 export function useReportRelease(may: boolean, onChanged: () => void) {
   const [chosen, setChosen] = useState<{ report: InboxReport; target: MonitorTarget } | null>(null);
-  const [toast, flash] = useFlash();
+  const { show } = useMessage();
   const close = useCallback(() => setChosen(null), []);
   const choose = useCallback((report: InboxReport) => {
     const target = releaseTarget(report);
@@ -40,13 +40,13 @@ export function useReportRelease(may: boolean, onChanged: () => void) {
       grab={(input: GrabInput) => replaceReportRelease(chosen.report.id, input)}
       onGrabbed={() => {
         close();
-        flash(ON_ITS_WAY);
+        show({ text: ON_ITS_WAY, tone: "ok" });
         onChanged();
       }}
       onClose={close}
     />
   );
-  return { choose: may ? choose : undefined, dialog, toast };
+  return { choose: may ? choose : undefined, dialog };
 }
 
 function currentFileOf({ facts }: InboxReport): CurrentFile | undefined {

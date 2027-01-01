@@ -20,7 +20,6 @@ import { ImportAllDialog } from "@/components/downloads/ImportAllDialog";
 import { ImportAllStatus } from "@/components/downloads/ImportAllStatus";
 import { StuckGroup, groupStuck } from "@/components/downloads/StuckGroup";
 import { useImportLink } from "@/components/downloads/useImportLink";
-import { Toast } from "@/components/modals/Toast";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { fmtSpeed, headline, isMovie } from "@/components/downloads/text";
 import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes";
@@ -204,7 +203,6 @@ export function Downloads() {
       {mayChange && actions.bulk.opened && (
         <ImportAllDialog items={actions.bulk.opened} onClose={actions.bulk.close} onImport={(jobs) => void actions.bulk.start(jobs)} />
       )}
-      <Toast message={actions.toast?.message ?? null} failed={actions.toast?.ok === false} />
     </div>
   );
 }

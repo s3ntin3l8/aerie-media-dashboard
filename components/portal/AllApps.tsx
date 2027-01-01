@@ -5,6 +5,7 @@
 // ============================================================
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { tabToMessages } from "@/components/portal/MessageProvider";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -34,6 +35,7 @@ export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>,
       const stops = [...(panelRef.current?.querySelectorAll<HTMLElement>("a, button") ?? [])];
       const first = stops[0];
       const last = stops[stops.length - 1];
+      if (panelRef.current && tabToMessages(e, panelRef.current, stops)) return;
       const inside = panelRef.current?.contains(document.activeElement) && document.activeElement !== panelRef.current;
       if (!inside || (e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
         e.preventDefault();

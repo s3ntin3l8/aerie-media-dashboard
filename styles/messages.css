@@ -1,0 +1,40 @@
+/* ============================================================
+   AERIE — the messages (components/portal/MessageProvider.tsx)
+   Above dialogs. On a phone above the bottom bar; with a dialog
+   open, at the very bottom, and the dialog moves up.
+   ============================================================ */
+.aerie-messages {
+  position: fixed; left: 50%; transform: translateX(-50%); bottom: 24px; z-index: 450;
+  width: max-content; max-width: min(520px, calc(100vw - 24px)); max-height: 40dvh; overflow-y: auto;
+  display: flex; flex-direction: column; gap: 8px; margin: 0; padding: 0; list-style: none;
+}
+.aerie-message {
+  display: flex; align-items: center; gap: 10px; padding: 4px 4px 4px 16px; border-radius: 12px;
+  background: var(--surface-container-highest); border: 1px solid var(--outline-variant);
+  color: var(--on-surface); font-size: 13px; font-weight: 600; line-height: 1.4;
+}
+.aerie-message[data-tone="failed"] { border-color: var(--error); }
+.aerie-message-icon { display: inline-flex; flex-shrink: 0; color: var(--originator-own); }
+.aerie-message[data-tone="failed"] .aerie-message-icon { color: var(--error); }
+.aerie-message-text { flex: 1; min-width: 0; padding: 7px 0; overflow-wrap: anywhere; }
+.aerie-message-action, .aerie-message-close {
+  flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center;
+  min-width: var(--control-h); min-height: var(--control-h); border: none; border-radius: var(--radius-md);
+  background: transparent; cursor: pointer; font-family: var(--font-body); color: var(--on-surface-variant);
+}
+.aerie-message-action { padding: 0 10px; font-size: 13px; font-weight: 800; color: var(--primary); }
+.aerie-message-action:hover, .aerie-message-close:hover { background: var(--surface-container-high); }
+
+@media (max-width: 768px) {
+  .aerie-messages { width: calc(100vw - 24px); bottom: calc(env(safe-area-inset-bottom, 0px) + 66px); }
+  :root:has([aria-modal="true"]) .aerie-messages { bottom: calc(env(safe-area-inset-bottom, 0px) + 8px); }
+}
+
+/* Room below open dialogs, so that no message covers a dialog's buttons. */
+:root[data-messages] :is(.aerie-modal-scrim, .aerie-status-scrim, .aerie-apps-scrim) {
+  padding-bottom: calc(var(--messages-h) + env(safe-area-inset-bottom, 0px) + 32px) !important;
+}
+:root[data-messages] :is(.aerie-modal-card, .aerie-status-sheet, .aerie-apps-panel) {
+  max-height: calc(92dvh - var(--messages-h) - env(safe-area-inset-bottom, 0px) - 16px) !important;
+}
+:root[data-messages] .inbox-detail { padding-bottom: calc(var(--messages-h) + env(safe-area-inset-bottom, 0px) + 32px); }

@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { screen, fireEvent, act, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { InboxReport, InboxReports, Replacement } from "@/lib/issues/types";
@@ -97,7 +98,7 @@ describe("choosing another release from a report", () => {
     await act(async () => fireEvent.click(await within(dialog).findByRole("button", { name: /Grab/ })));
     expect(replace).toHaveBeenCalledWith(7, { searchId: "s1", index: 0 });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText(ON_ITS_WAY)).toBeInTheDocument();
+    expect(within(okRegion()).getByText(ON_ITS_WAY)).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([u]) => String(u).startsWith("/api/issues/inbox")).length).toBeGreaterThan(before);
   });
 

@@ -1,7 +1,7 @@
 "use client";
 // Everyone's decided requests, for people with `approvals` read, filtered by person and title.
 import React, { useEffect, useState } from "react";
-import { Toast } from "@/components/modals/Toast";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { EarlierList } from "@/components/views/requests/EarlierList";
@@ -32,20 +32,14 @@ export function EarlierView() {
   const { levels } = usePortal();
   const refresh = useRefresh();
   const [removing, setRemoving] = useState<EarlierRequest | null>(null);
-  // An object, so that the same words twice start the time again.
-  const [toast, setToast] = useState<{ message: string } | null>(null);
-  useEffect(() => {
-    if (!toast) return;
-    const timer = setTimeout(() => setToast(null), 4000);
-    return () => clearTimeout(timer);
-  }, [toast]);
+  const { show } = useMessage();
   const [emptied, setEmptied] = useState(false);
   const removed = (id: string, message: string) => {
     setRemoving(null);
     earlier.drop(id);
     refresh();
     setEmptied(true);
-    setToast({ message });
+    show({ text: message, tone: "ok" });
   };
   const remove = atLeast(levels, "library", "write")
     ? (r: EarlierRequest) =>
@@ -91,7 +85,6 @@ export function EarlierView() {
         </section>
       </div>
       {removing && <RemoveRequestDialog request={removing} onClose={() => setRemoving(null)} onRemoved={(message) => removed(removing.id, message)} />}
-      <Toast message={toast?.message ?? null} />
     </div>
   );
 }

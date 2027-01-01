@@ -1,6 +1,7 @@
 // The buttons, menu and dialog of the Downloads page, and what they ask the server to do.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes";
@@ -25,7 +26,7 @@ vi.mock("@/app/(portal)/downloads/actions", () => ({
 import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(portal)/downloads/actions";
 import { disableChanges } from "@/lib/offline/guard";
 import { Downloads } from "@/components/views/Downloads";
-import { TOAST_MS } from "@/components/downloads/useDownloadActions";
+import { OK_MS } from "@/components/portal/MessageProvider";
 
 const item = (title: string, over: Partial<DownloadItem> = {}): DownloadItem => ({
   key: title,
@@ -104,10 +105,10 @@ describe.each([["desktop", false], ["phone", true]])("on a %s", (_, phone) => {
       deleteFromClient: false,
     });
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent("Removed.");
+    expect(okRegion()).toHaveTextContent("Removed.");
     expect(state.refresh).toHaveBeenCalled();
-    await tick(TOAST_MS);
-    expect(screen.queryByRole("status")).toBeNull();
+    await tick(OK_MS);
+    expect(okRegion()).toBeEmptyDOMElement();
   });
 });
 
@@ -213,7 +214,7 @@ describe.each([["desktop", false], ["phone", true]])("pause and resume on a %s",
     fireEvent.click(control("Ember", "Pause")!);
     await tick();
     expect(pauseDownload).toHaveBeenCalledWith({ serviceId: "radarr", queueId: 7, shown: { title: "Ember", release: "Ember.REL" } });
-    expect(screen.getByText("Paused.")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Paused.")).toBeInTheDocument();
     fireEvent.click(control("Ferry", "Resume")!);
     await tick();
     expect(resumeDownload).toHaveBeenCalledTimes(1);

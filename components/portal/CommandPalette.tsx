@@ -3,6 +3,7 @@
 // AERIE — ⌘K command palette
 // ============================================================
 import React, { useEffect, useId, useRef, useState } from "react";
+import { tabToMessages } from "@/components/portal/MessageProvider";
 import { useRouter } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
 import { Icon, Kbd, Eyebrow, catColor } from "@/components/primitives";
@@ -103,9 +104,10 @@ export function CommandPalette() {
   useEffect(() => {
     if (!paletteOpen) return;
     const onTab = (e: KeyboardEvent) => {
-      if (e.key !== "Tab") return;
+      const input = inputRef.current;
+      if (e.key !== "Tab" || (input && tabToMessages(e, input, [input]))) return;
       e.preventDefault();
-      inputRef.current?.focus();
+      input?.focus();
     };
     window.addEventListener("keydown", onTab, true);
     return () => window.removeEventListener("keydown", onTab, true);

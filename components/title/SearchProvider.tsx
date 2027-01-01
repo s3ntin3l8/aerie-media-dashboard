@@ -7,8 +7,7 @@
 // ============================================================
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { startSearch } from "@/app/(portal)/library/actions";
-import { useFlash } from "@/components/hooks/useFlash";
-import { MonitoringToast } from "@/components/title/MonitoringToast";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { FINAL_STATUSES, type MonitorTarget, type SearchStatus } from "@/lib/media/monitorTypes";
 
 export const SEARCH_POLL_MS = 2_000;
@@ -94,7 +93,7 @@ async function follow(service: string, commandId: number, signal: AbortSignal): 
 
 export function SearchProvider({ refresh, children }: { refresh: () => void; children: React.ReactNode }) {
   const [runs, setRuns] = useState<Record<string, SearchRun>>({});
-  const [error, flash] = useFlash();
+  const { show } = useMessage();
   const running = useRef(new Set<string>());
   const closed = useRef<AbortController>(null);
 
@@ -116,7 +115,7 @@ export function SearchProvider({ refresh, children }: { refresh: () => void; chi
       if (signal.aborted) return;
       if (!begun.ok) {
         set({ busy: false });
-        flash(begun.message);
+        show({ text: begun.message, tone: "failed" });
         return;
       }
       const note = await follow(begun.service, begun.commandId, signal);
@@ -132,7 +131,6 @@ export function SearchProvider({ refresh, children }: { refresh: () => void; chi
   return (
     <SearchContext.Provider value={{ run: (t) => runs[keyOf(t)], start: (t) => void start(t) }}>
       {children}
-      <MonitoringToast message={error} />
     </SearchContext.Provider>
   );
 }

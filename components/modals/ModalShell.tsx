@@ -7,6 +7,7 @@ import React, { useEffect, useId, useRef } from "react";
 import type { Category } from "@/lib/types";
 import { Icon, Eyebrow } from "@/components/primitives";
 import { CAT, catColor } from "@/lib/categories";
+import { inMessages, tabToMessages } from "@/components/portal/MessageProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DashboardIconImg } from "@/components/DashboardIconImg";
 
@@ -73,7 +74,7 @@ export function ModalShell({
   const returnTo = useRef<HTMLElement | null>(null);
   useEffect(() => {
     const onFocusIn = (e: FocusEvent) => {
-      if (e.target instanceof HTMLElement && !dialogRef.current?.contains(e.target)) returnTo.current = e.target;
+      if (e.target instanceof HTMLElement && !dialogRef.current?.contains(e.target) && !inMessages(e.target)) returnTo.current = e.target;
     };
     document.addEventListener("focusin", onFocusIn);
     return () => document.removeEventListener("focusin", onFocusIn);
@@ -90,6 +91,7 @@ export function ModalShell({
       const nodes = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
+      if (tabToMessages(e, dialog, nodes)) return;
       const active = document.activeElement;
       if (!dialog.contains(active)) {
         e.preventDefault();
@@ -116,7 +118,7 @@ export function ModalShell({
   return (
     <div
       onMouseDown={onClose}
-      className={sheet ? "aerie-sheet-scrim" : undefined}
+      className={sheet ? "aerie-modal-scrim aerie-sheet-scrim" : "aerie-modal-scrim"}
       style={{
         position: "fixed",
         inset: 0,
@@ -132,7 +134,7 @@ export function ModalShell({
     >
       <div
         ref={dialogRef}
-        className={sheet ? "aerie-sheet-card" : undefined}
+        className={sheet ? "aerie-modal-card aerie-sheet-card" : "aerie-modal-card"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
