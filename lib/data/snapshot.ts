@@ -677,7 +677,7 @@ export async function getSnapshot(): Promise<Snapshot> {
     .slice(0, 30);
   // Attach Plex avatars to the "top viewers" leaderboard by account id, and drop the id.
   const topStats: TopStats | null = ttTop
-    ? { ...ttTop, users: ttTop.users.map(({ userId, ...u }) => ({ ...u, avatar: userId ? avatarByAccount.get(userId) : undefined })) }
+    ? { media: ttTop.media, users: ttTop.users.map(({ userId, ...u }) => ({ ...u, avatar: userId ? avatarByAccount.get(userId) : undefined })) }
     : null;
 
   // Series pages go by TVDB id, which neither Overseerr's feeds nor a media server's streams carry.

@@ -7,7 +7,7 @@ stored in **Admin → Services** (encrypted at rest); the server never calls an 
 | Service | Surfaces | Secret |
 |---|---|---|
 | **Plex** (via Tautulli) | now-playing, libraries, plays, history | Plex token (optional) |
-| **Tautulli** | Plex now-playing, library counts, 24h plays, stream history, top stats, users | API key |
+| **Tautulli** | Plex now-playing, library counts, 24h plays, stream history, top stats, users, "Watched here this week" on Discover (titles at least two people watched) | API key |
 | **Jellyfin / Emby** | now-playing, library counts, recently-added | API key |
 | **Audiobookshelf** | now-playing (listening sessions) | API token (Bearer) |
 

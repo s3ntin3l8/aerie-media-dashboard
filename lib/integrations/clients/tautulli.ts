@@ -485,6 +485,8 @@ interface TautulliHomeStatRow {
   user?: string;
   user_id?: number;
   total_plays?: number;
+  users_watched?: number | string;
+  year?: number | string;
   thumb?: string;
   grandparent_thumb?: string;
 }
@@ -493,16 +495,31 @@ interface TautulliHomeStat {
   rows?: TautulliHomeStatRow[];
 }
 
+/** A movie or series with the number of people who watched it; the number stays on the server. */
+export interface TautulliPopular {
+  title: string;
+  year?: number;
+  kind: "movie" | "series";
+  art?: string;
+  usersWatched: number;
+}
+
 /** The leaderboard with each viewer's Plex account id, which stays on the server. */
 export type TautulliHomeStats = Omit<TopStats, "users"> & {
   users: (TopStats["users"][number] & { userId?: string })[];
+  popular: TautulliPopular[];
+};
+
+const homeStatArt = (r: TautulliHomeStatRow) => {
+  const thumb = r.grandparent_thumb || r.thumb;
+  return thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined;
 };
 
 export async function tautulliHomeStats(): Promise<TautulliHomeStats> {
   return cached("tautulli:homestats", 10 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
     const data = await afetchJson<{ response: { data: TautulliHomeStat[] } }>(
-      `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_home_stats&time_range=7&stats_count=5`,
+      `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_home_stats&time_range=7&stats_count=25`,
       { service: "tautulli" },
     );
     const stats = data.response?.data ?? [];
@@ -515,12 +532,14 @@ export async function tautulliHomeStats(): Promise<TautulliHomeStats> {
       }))
       .slice(0, 5);
     const media = [...rowsOf("top_movies"), ...rowsOf("top_tv")]
-      .map((r) => {
-        const thumb = r.grandparent_thumb || r.thumb;
-        return { title: r.title || "Untitled", plays: n(r.total_plays), art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined };
-      })
+      .map((r) => ({ title: r.title || "Untitled", plays: n(r.total_plays), art: homeStatArt(r) }))
       .sort((a, b) => b.plays - a.plays)
       .slice(0, 5);
-    return { users, media };
+    const popular = ([["popular_movies", "movie"], ["popular_tv", "series"]] as const).flatMap(([id, kind]) =>
+      rowsOf(id).flatMap((r): TautulliPopular[] =>
+        r.title ? [{ title: r.title, year: n(r.year) || undefined, kind, art: homeStatArt(r), usersWatched: n(r.users_watched) }] : [],
+      ),
+    );
+    return { users, media, popular };
   });
 }

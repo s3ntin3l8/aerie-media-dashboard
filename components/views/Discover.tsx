@@ -19,6 +19,7 @@ import { YourRequests } from "@/components/views/discover/YourRequests";
 import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
+import { WatchedHere } from "@/components/views/discover/WatchedHere";
 import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
@@ -26,6 +27,7 @@ import { Surprise } from "@/components/views/discover/Surprise";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
+import type { WatchedItem } from "@/lib/data/watchedHere";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 export function Discover() {
@@ -36,6 +38,7 @@ export function Discover() {
   const write = atLeast(levels, "requests", "write");
   const library = atLeast(levels, "library", "read");
   const newHere = useFeed<NewHereItem>("/api/discover/new", library);
+  const watched = useFeed<WatchedItem>("/api/discover/week", library);
   const watchlist = useFeed<DiscoverItem>("/api/discover/watchlist", read);
   const mine = useMyRequests(read);
   const [dialog, setDialog] = useState<{ pick: DiscoverItem } | null>(null);
@@ -64,6 +67,7 @@ export function Discover() {
             {read && <YourRequests requests={mine.data?.items ?? []} />}
             {library && <NewHere items={newHere.items} />}
             {library && <ComingSoon upcoming={upcoming} />}
+            {library && <WatchedHere items={watched.items} />}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
             {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
             {library && <LeavingRow />}
