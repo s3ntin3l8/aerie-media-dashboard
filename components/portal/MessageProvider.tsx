@@ -155,8 +155,8 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
       <div role="status" aria-atomic="false" className="sr-only" data-messages-status>
         {shown.map((m) => m.tone === "ok" && <p key={m.id}>{m.text}</p>)}
       </div>
-      {/* A landmark of its own: it stands outside the page's. */}
-      <section aria-label="Messages">
+      {/* A landmark of its own, as it stands outside the page's; none while there is nothing in it. */}
+      <section aria-label={shown.length ? "Messages" : undefined}>
         <ul ref={stack} className={`${STACK} custom-scrollbar`}>
           {shown.map((m) => (
             <Item key={m.id} message={m} />

@@ -17,7 +17,7 @@ function Sender() {
 const ok = (text: string, action?: Message["action"]) => act(() => sender.show({ text, tone: "ok", action }));
 const fail = (text: string) => act(() => sender.show({ text, tone: "failed" }));
 const pass = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-const cards = () => within(screen.getByRole("region", { name: "Messages" })).queryAllByRole("listitem");
+const cards = () => [...document.querySelectorAll<HTMLElement>(".aerie-messages > li")];
 const texts = () => cards().map((c) => c.querySelector(".aerie-message-text")!.textContent);
 const card = (text: string) => cards().find((c) => c.textContent!.includes(text))!;
 
@@ -114,9 +114,11 @@ describe("several messages", () => {
     const region = okRegion();
     expect(region).toHaveAttribute("role", "status");
     expect(region).toBeEmptyDOMElement();
+    expect(screen.queryByRole("region", { name: "Messages" })).toBeNull();
     ok("Saved.");
     fail("Not saved.");
     expect(okRegion()).toBe(region);
+    expect(screen.getByRole("region", { name: "Messages" })).toBeInTheDocument();
     expect(region).toHaveTextContent(/^Saved\.$/);
     expect(screen.getByRole("alert")).toHaveTextContent(/^Not saved\.$/);
     expect(card("Saved.")).toHaveTextContent("check_circle");
