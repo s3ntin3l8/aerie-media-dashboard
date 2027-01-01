@@ -7,7 +7,7 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
-import type { AppUser, Role, DashboardStore } from "@/lib/types";
+import type { AppUser, Role } from "@/lib/types";
 import { atLeast, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { clearMessages } from "@/components/portal/MessageProvider";
@@ -42,9 +42,6 @@ interface PortalState {
   /** shows a change at once; `settleDismissal` ends that, and keeps the change when it was saved */
   holdDismissal: (change: DismissalChange) => void;
   settleDismissal: (change: DismissalChange, saved: boolean) => void;
-  /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
-   *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
-  initialDashboards: DashboardStore | null;
   /** pinned-favorite service ids (rail quick-launch) */
   favorites: string[];
   /** pin/unpin a service; persists to the DB optimistically */
@@ -76,7 +73,7 @@ export function usePortal(): PortalState {
   return v;
 }
 
-export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, dismissed: initialDismissed, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; dismissed?: readonly Dismissal[]; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], dismissed: initialDismissed, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; dismissed?: readonly Dismissal[]; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   // The person's own role and levels: from the server render, then from every snapshot poll.
@@ -272,7 +269,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, recentApps, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, favorites, toggleFavorite, reorderFavorites, lastOpened, recentApps, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );

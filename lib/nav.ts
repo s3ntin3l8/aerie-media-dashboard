@@ -109,12 +109,8 @@ export function destinationsFor(levels: Readonly<SectionLevels> | undefined, rol
   return role === "admin" ? [...sections, SETTINGS_ITEM] : sections;
 }
 
-/** The widget dashboard. Not a section: admins only, reached from the account menu. */
-export const DASHBOARD_ITEM = { href: "/dashboard", icon: "dashboard", label: "Dashboard" } as const;
-
-/** False when `pathname` belongs to a section this person may not open. With `role`, the dashboard too. */
-export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_LEVELS, role?: Role): boolean {
-  if (role && role !== "admin" && under(pathname, DASHBOARD_ITEM.href)) return false;
+/** False when `pathname` belongs to a section this person may not open. */
+export function canOpen(pathname: string, levels: Readonly<SectionLevels> = NO_LEVELS): boolean {
   // The plain status lies under /status, but reading it is enough.
   if (under(pathname, "/status/simple")) return atLeast(levels, "system", "read");
   // No section entry of its own: reached from System and the now-playing chip.

@@ -8,8 +8,6 @@ export type Category = "stream" | "request" | "automation" | "monitor" | "infra"
 export type ServiceStatus = "up" | "degraded" | "down" | "unknown";
 export type Role = "admin" | "user";
 export type MediaKind = "movie" | "series" | "track";
-/** Hint passed to onSelect handlers to deep-link a piece of media (Streams / Recently-added). */
-export type SelectMediaHint = { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string };
 export type RequestStatus = "available" | "approved" | "pending" | "declined" | "processing" | "failed";
 export type PlayMode = "direct" | "transcode";
 
@@ -695,34 +693,3 @@ export interface AppUser {
   /** Effective level per section (lib/auth/sectionLevels.ts). */
   levels: SectionLevels;
 }
-
-/** A widget placed on the modular homescreen grid (12-col, fixed row height). */
-export interface DashboardTile {
-  uid: string;
-  type: string;
-  x: number;
-  y: number;
-  w: number;
-  h: number;
-  /** Per-card user settings (item count, title override, filters). Absent = catalog defaults. */
-  settings?: Record<string, string | number | boolean>;
-}
-
-/**
- * Per-role mobile overlay over the shared tile set: a custom single-column order
- * plus a mobile-only hidden set. Absent ⇒ the stack falls back to grid position
- * order and nothing is hidden. Tiles stay shared with desktop — this only governs
- * how they're arranged/shown on the narrow stacked view.
- */
-export interface MobileOverlay {
-  /** uid order for the single-column mobile stack. */
-  order: string[];
-  /** uids present in the role layout but hidden on mobile only. */
-  hidden: string[];
-}
-
-/** Per-role saved homescreen arrangements, persisted to preferences.dashboards. */
-export type DashboardStore = Partial<Record<Role, DashboardTile[]>> & {
-  /** Per-role mobile overlay (custom stack order + mobile-only hidden set). */
-  mobile?: Partial<Record<Role, MobileOverlay>>;
-};

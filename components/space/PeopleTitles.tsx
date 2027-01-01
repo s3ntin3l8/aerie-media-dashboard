@@ -39,7 +39,7 @@ export function PeopleTitles({ person }: { person: string }) {
               <Cover art={t.poster} kind={t.kind} />
               <div className="people-title">
                 <h2>
-                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId}>{t.title}</TitleLink>
+                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId} art={t.poster}>{t.title}</TitleLink>
                 </h2>
                 <p>{kindText(t)}</p>
               </div>

@@ -155,7 +155,7 @@
 }
 .aerie-rail-app {
   position: relative; display: flex; align-items: center; justify-content: center; flex-shrink: 0;
-  width: 44px; height: 44px; border-radius: 12px; transition: background var(--dur-fast);
+  width: 44px; height: 44px; border-radius: 12px; transition: background var(--dur-fast), box-shadow var(--dur-fast) var(--ease-out);
 }
 .aerie-rail-app:hover { background: color-mix(in srgb, var(--surface-container-high) 70%, transparent); }
 .aerie-rail-app[aria-current="page"] { background: color-mix(in srgb, var(--primary) 14%, transparent); }

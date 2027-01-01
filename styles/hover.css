@@ -1,8 +1,9 @@
 /* ============================================================
    AERIE — what answers the mouse: colours change in --dur-fast, a
-   poster grows a little. Loaded by app/(portal)/layout.tsx. The
-   pressed look is not here. Hover looks of .btn are in
-   components.css, some older ones beside their page's rules.
+   poster grows a little. Loaded by app/(portal)/layout.tsx.
+   The pressed look is in press.css; its `scale` and `box-shadow` stay
+   in the transition below. Hover looks of .btn are in components.css,
+   some older ones beside their page's rules.
    ============================================================ */
 
 /* Of no specificity, so that a rule with its own transition (.btn) keeps it. */
@@ -42,13 +43,13 @@
 
 /* ── Posters: the picture grows inside its frame ─────────── */
 @media (hover: hover) and (prefers-reduced-motion: no-preference) {
-  :is(.disc-cover, .aerie-lib-poster) img { transition: scale var(--dur-fast) var(--ease-out); }
+  :is(.disc-cover, .aerie-lib-poster) img { transition: transform var(--dur-fast) var(--ease-out); }
   /* A picture that fades in keeps that transition too (motion.css). */
   :is(.disc-cover, .aerie-lib-poster) img[data-fade]:not([data-waiting]) {
-    transition: opacity var(--dur-base) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+    transition: opacity var(--dur-base) var(--ease-out), transform var(--dur-fast) var(--ease-out);
   }
   :is(a, button):hover :is(.disc-cover, .aerie-lib-poster) img,
   li:has(.title-link):hover .disc-cover img {
-    scale: 1.02;
+    transform: scale(1.02);
   }
 }

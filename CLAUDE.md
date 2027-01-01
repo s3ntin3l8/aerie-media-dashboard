@@ -222,13 +222,13 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Launcher, Requests, System, Admin, Login).
   Admin has one page and one view (`components/views/admin/*View.tsx`) per part; every page under
   `app/(portal)/admin/` calls `guardAdminPage()` itself.
   Each service has a page, `/admin/services/{id}` (and `new`): `components/views/admin/service/`, form values in
   `lib/admin/serviceForm.ts`, and the text about its connection only in `lib/admin/connection.ts`.
   Plex's page has a second tab, Maintenance (`AdminPlex.tsx`, `?tab=`), once it has a key.
-  Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
+  Real UI logic lives in the views, their folders under `components/` and `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
@@ -278,6 +278,11 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   in the page while it leaves. A dialog needs nothing: `ModalShell` and `useDialogFocus()` call `useOverlay()`, which gives the focus
   back and shows a picture of the dialog leaving (`styles/overlays.css`), also when its caller just stops rendering it.
   Tests run with reduced motion; `withMotion()` (`tests/motion.ts`) turns motion on.
+  Within a page: a bar whose choice slides holds a `SlideMark`; a list whose rows can leave takes the ref of `useListMotion()`;
+  a part that opens sits in `Unfold`; a progress fill moves with `transform`; hover and the page fade are in `styles/hover.css`
+  and `usePageFade()`.
+- The pressed look lives only in `styles/press.css`. A new `cursor: pointer` needs one there
+  (`tests/unit/press-rules.test.ts` fails otherwise); a button, link or summary has the tint already.
 
 ### Domain types
 
@@ -289,8 +294,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - **`import "server-only"`** sits at the top of every server-only module (`env`, `crypto`,
   `session`, the whole `lib/integrations` and `lib/db` layers, the data facade). Keep this when
   adding server modules; never import them into client components.
-- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Home`).
-- The locked design defaults (dark theme, command layout, spotlight central, stripe tiles,
+- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Discover`).
+- The locked design defaults (dark theme, command layout, stripe tiles,
   heartbeat status viz) are intentional — the design-time "Tweaks" panel was dropped.
   The `drizzle/` dir is eslint-ignored.
 - `react-hooks/set-state-in-effect` is intentionally a **warning**, not an error, for idiomatic

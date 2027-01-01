@@ -5,7 +5,7 @@ Per-service setup for every upstream AERIE integrates with. Common rules apply t
 - **Real-data-or-empty.** A service shows a graceful empty state until its secret is stored in
   **Admin → Services**; the server never calls an unconfigured upstream.
 - **Secrets** are encrypted at rest (AES-256-GCM, `ENCRYPTION_KEY`) and **never** reach the browser.
-- **Per-panel degradation.** A dead or misconfigured upstream only blanks its own widget.
+- **Per-panel degradation.** A dead or misconfigured upstream only blanks its own part of a page.
 - **Internal URLs.** Point server-side API calls at a LAN address via the service's **internal URL**
   so they bypass the public proxy — see [`../EMBEDDING.md`](../EMBEDDING.md).
 

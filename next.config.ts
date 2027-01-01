@@ -9,6 +9,8 @@ const nextConfig: NextConfig = {
   // main's render (#337). Each switch drops one block; the second also turns off Next's upgrade reminders.
   agentRules: false,
   experimental: { agentUpgrade: false },
+  // The old widget page is gone: bookmarks lead to Discover.
+  redirects: async () => [{ source: "/dashboard", destination: "/", permanent: true }],
   // The browser must see a new service worker at once.
   headers: async () => [{ source: "/sw.js", headers: [{ key: "Cache-Control", value: "no-cache, no-store, must-revalidate" }] }],
 };

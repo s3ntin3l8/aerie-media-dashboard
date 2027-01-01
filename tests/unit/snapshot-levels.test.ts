@@ -13,7 +13,6 @@ vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () =>
 vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),
-  getDashboards: vi.fn(async () => null),
 }));
 vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor: vi.fn(async () => undefined) }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));

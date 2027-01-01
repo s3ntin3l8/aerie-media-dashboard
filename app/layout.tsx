@@ -5,6 +5,7 @@ import { preload } from "react-dom";
 import { env } from "@/lib/env";
 import { SITE_TITLE, TITLE_TEMPLATE } from "@/lib/pageTitle";
 import { THEME_SCRIPT } from "@/lib/theme";
+import PressFeedback from "@/components/pwa/PressFeedback";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { APPLE_STARTUP_IMAGES } from "./_splash";
 import iconFont from "../styles/fonts/icons.woff2";
@@ -14,6 +15,7 @@ import "../styles/fonts.css";
 import "../styles/colors_and_type.css";
 import "../styles/components.css";
 import "../styles/motion.css";
+import "../styles/press.css";
 import "../styles/overlays.css";
 // App-shell base + --font-mono override (must load after colors_and_type.css).
 import "./globals.css";
@@ -76,6 +78,7 @@ export default async function RootLayout({
       </head>
       <body>
         <ServiceWorkerRegister />
+        <PressFeedback />
         {children}
       </body>
     </html>

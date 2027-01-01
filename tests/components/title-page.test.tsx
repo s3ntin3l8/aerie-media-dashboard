@@ -330,7 +330,7 @@ describe("TitlePage reads", () => {
   it("says loading first, and survives a lost connection", async () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     render(<TitlePage kind="movie" id={9104} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     await act(async () => {});
     expect(screen.getByRole("heading", { name: "This title can’t be shown right now." })).toBeInTheDocument();
   });

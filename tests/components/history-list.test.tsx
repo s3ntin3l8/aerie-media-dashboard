@@ -1,15 +1,6 @@
 import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
-import { levelsFor } from "../levels";
-
-// HistoryList pulls in @/components/panels, which imports a server action
-// (lib/db via "server-only"); stub the server-side deps for jsdom.
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn() }));
-vi.mock("@/components/portal/PortalProvider", () => ({
-  usePortal: () => ({ role: "admin", levels: levelsFor("admin"), user: { id: "u1" }, modalOpen: false, setModalOpen: vi.fn() }),
-}));
 
 import type { StreamHistoryItem } from "@/lib/types";
 import { HistoryList } from "@/components/streams/HistoryList";
@@ -59,14 +50,13 @@ describe("HistoryList — loading + empty + error states", () => {
 });
 
 describe("HistoryList — row rendering", () => {
-  it("renders a row per item with title, count, and formatted duration", async () => {
+  it("renders a row per item with title and formatted duration", async () => {
     mockHistory([movie(1), movie(2)]);
-    const { container } = render(<HistoryList isAdmin={false} />);
+    render(<HistoryList isAdmin={false} />);
 
     expect(await screen.findByText("Movie 1")).toBeInTheDocument();
     expect(screen.getByText("Movie 2")).toBeInTheDocument();
-    // The panel surfaces the total count (2) in its header chip.
-    expect(container.textContent).toContain("2");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     // 3h 12m duration is formatted from seconds.
     expect(screen.getAllByText(/3h 12m/).length).toBeGreaterThan(0);
   });
@@ -87,10 +77,18 @@ describe("HistoryList — row rendering", () => {
     expect(screen.getByText(/S01E04 · Pilot/)).toBeInTheDocument();
   });
 
-  it("renders a transcode badge when a decision is present", async () => {
+  it("says when a play was transcoded", async () => {
     mockHistory([movie(4, { transcodeDecision: "transcode" })]);
     render(<HistoryList isAdmin={false} />);
-    expect(await screen.findByText("TRANSCODE")).toBeInTheDocument();
+    expect(await screen.findByText(/^Transcode/)).toBeInTheDocument();
+  });
+});
+
+describe("HistoryList — how a play ran", () => {
+  it("says it in words, with the platform and how long", async () => {
+    mockHistory([movie(1, { transcodeDecision: "copy", platform: "Roku" })]);
+    render(<HistoryList isAdmin={false} />);
+    expect(await screen.findByText(/Direct stream · Roku · 3h 12m/)).toBeInTheDocument();
   });
 });
 
@@ -111,11 +109,9 @@ describe("HistoryList — admin vs user", () => {
 });
 
 describe("HistoryList — pagination (25 per page)", () => {
-  // The pager buttons are icon-only (no accessible name), so they can only be
-  // reached positionally. Re-query on every use: reusing a snapshot of the
-  // button list across clicks can click a node a re-render has replaced.
-  const nextBtn = () => screen.getAllByRole("button").at(-1)!;
-  const prevBtn = () => screen.getAllByRole("button").at(-2)!;
+  // Re-query on every use: a held node can be one a re-render has replaced.
+  const nextBtn = () => screen.getByRole("button", { name: "Older" });
+  const prevBtn = () => screen.getByRole("button", { name: "Newer" });
 
   it("renders only the first 25 of 30 rows, then pages to the rest", async () => {
     const items = Array.from({ length: 30 }, (_, i) => movie(i + 1));
@@ -157,7 +153,7 @@ describe("HistoryList — what it says about its source", () => {
   it("loads covers through a neutral artwork link", async () => {
     mockHistory([movie(1, { thumb: "/library/1/thumb" })]);
     const { container } = render(<HistoryList isAdmin={false} />);
-    await screen.findByText("Movie 1", { selector: "div" });
+    await screen.findByText("Movie 1", { selector: "p" });
     expect(container.querySelector("img")?.getAttribute("src")).toContain("/api/artwork?svc=s1&ref=");
   });
 

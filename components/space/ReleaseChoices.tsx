@@ -181,6 +181,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
                     key={c.release.index}
                     data-allowed={c.check.allowed}
                     data-picked={c === chosen || undefined}
+                    aria-disabled={busy || undefined}
                     onClick={c.check.allowed && !busy ? () => pick(c.release.index) : undefined}
                   >
                     <td>{radio(c)}</td>

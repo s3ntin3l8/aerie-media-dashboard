@@ -17,7 +17,7 @@ export function MobileNav() {
         const active = item.isActive(pathname);
         return (
           <Link key={item.id} href={item.href} aria-current={active ? "page" : undefined}>
-            <span style={{ position: "relative", display: "flex" }}>
+            <span className="aerie-nav-icon" style={{ position: "relative", display: "flex" }}>
               <Icon name={item.icon} size={23} fill={active} />
               {item.badge > 0 && (
                 <span className="aerie-badge aerie-badge--corner">

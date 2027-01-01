@@ -5,7 +5,7 @@ import { NO_LEVELS } from "@/lib/auth/sections";
 
 const data = vi.hoisted(() => ({ nowPlaying: [] as unknown[] }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshotTime: () => 0 }));
-vi.mock("@/components/panels", () => ({ useTick: () => 0 }));
+vi.mock("@/components/hooks/useTick", () => ({ useTick: () => 0 }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: { ...NO_LEVELS, library: "read" } }) }));
 
 import { YoureWatching } from "@/components/views/discover/YoureWatching";

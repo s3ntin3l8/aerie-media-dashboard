@@ -72,7 +72,8 @@ describe("Watched here this week", () => {
     fill();
     feeds["/api/discover/week"] = [...seen(2), { id: "series-2", title: "No Id", kind: "series" }];
     render(<Discover />);
-    const section = await screen.findByRole("region", { name: "Watched here this week" });
+    await screen.findByRole("link", { name: "Seen 0" });
+    const section = region("Watched here this week")!;
     expect(within(section).getByRole("link", { name: "Seen 0" })).toHaveAttribute("href", "/library/movie/100");
     expect(within(section).queryByRole("link", { name: "No Id" })).toBeNull();
     expect(within(section).getAllByText("Movie, 2024")).toHaveLength(2);
@@ -202,7 +203,6 @@ describe("hydration across timezones", () => {
 
   it.each([
     ["Coming soon on the start page", async () => React.createElement((await import("@/components/views/discover/ComingSoon")).ComingSoon, { upcoming: data.upcoming as never })],
-    ["the dashboard's Coming Soon panel", async () => React.createElement((await import("@/components/panels")).UpcomingPanel, {})],
   ])("renders %s on a UTC server and hydrates in Berlin without a mismatch", async (_name, make) => {
     // 23:30 UTC is already the next day in Berlin.
     const late = new Date(Date.now() + 3 * 86_400_000);

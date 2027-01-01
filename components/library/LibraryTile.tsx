@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Icon, PosterTile } from "@/components/primitives";
 import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { downloadState, libraryState } from "@/components/library/text";
+import { rememberKnown } from "@/components/title/known";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { LibraryEntry } from "@/lib/media/libraryTypes";
 import { titleHref } from "@/lib/media/titleHref";
@@ -53,7 +54,9 @@ export function LibraryTile({ entry, downloads = [], phone, select }: { entry: L
       prefetch={false}
       onClick={(e) => {
         const path = titleHref(entry);
-        if (path && isPlainClick(e)) rememberTitle(path);
+        if (!path || !isPlainClick(e)) return;
+        rememberTitle(path);
+        rememberKnown(path, { name: entry.title, poster: entry.poster });
       }}
     >
       {inside}
