@@ -39,7 +39,7 @@ export function RemoveDialog({
       title={`Remove ${item.title}?`}
       width={480}
       footer={
-        <div className="aerie-rm-foot">
+        <div className="aerie-rm-foot btn-foot">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Keep
           </button>

@@ -45,10 +45,10 @@ export function RemoveRequestDialog({
               {failed}
             </p>
           )}
-          <button type="button" data-changes className="btn reqd-main remove-go" disabled={busy} onClick={() => void remove()}>
+          <button type="button" data-changes className="btn btn-wide remove-go" disabled={busy} onClick={() => void remove()}>
             Remove request
           </button>
-          <button type="button" className="btn btn-secondary reqd-main" onClick={onClose}>
+          <button type="button" className="btn btn-secondary btn-wide" onClick={onClose}>
             Keep
           </button>
         </div>

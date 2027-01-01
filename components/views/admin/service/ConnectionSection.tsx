@@ -46,7 +46,7 @@ export function ConnectionSection({ form, set, savedId, adding, hasSecret, refus
               aria-describedby={refused ? "svc-key-refused" : undefined}
             />
           </label>
-          <button type="button" className="btn btn-secondary svc-reveal" onClick={() => setReveal((r) => !r)} aria-label={reveal ? "Hide what you typed" : "Show what you typed"}>
+          <button type="button" className="btn btn-secondary btn-icon" onClick={() => setReveal((r) => !r)} aria-label={reveal ? "Hide what you typed" : "Show what you typed"}>
             <Icon name={reveal ? "visibility_off" : "visibility"} size={18} />
           </button>
           <button type="button" data-changes className="btn btn-secondary" onClick={onTest} disabled={!canTest || test.state === "testing"} title="Save and test connection">

@@ -47,7 +47,6 @@
 .aerie-dl-bulk { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 20px; padding: 14px 18px; border-radius: 16px; background: var(--surface-container-low); font-size: 14px; color: var(--on-surface); }
 .aerie-dl-bulk[data-failed] { background: color-mix(in srgb, var(--warning) 11%, var(--surface-container-low)); }
 .aerie-dl-bulk p { flex: 1 1 260px; min-width: 0; overflow-wrap: anywhere; }
-.aerie-dl-bulk .btn { min-height: 44px; }
 
 .aerie-dl-section { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
 .aerie-dl-section > span { font-size: 14px; color: var(--on-surface-variant); }
@@ -59,7 +58,6 @@
 .aerie-dl-progress { min-width: 0; }
 .aerie-dl-progress p { display: flex; justify-content: space-between; gap: 8px; margin-top: 6px; font-size: 13px; color: var(--on-surface-variant); }
 .aerie-dl-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.aerie-dl-actions .btn { min-height: 44px; justify-content: center; }
 /* The header row and the rows are separate grids, so the buttons' column has one width. */
 .aerie-dl[data-write]:not([data-phone]) .aerie-dl-columns, .aerie-dl[data-write]:not([data-phone]) .aerie-dl-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 156px; }
 .aerie-dl-row .aerie-dl-actions { justify-content: flex-end; }
@@ -115,6 +113,6 @@
 .aerie-rm input { width: 22px; height: 22px; flex-shrink: 0; margin: 0; accent-color: var(--primary); }
 .aerie-rm-client { display: flex; align-items: center; gap: 12px; min-height: 44px; font-size: 14px; color: var(--on-surface); cursor: pointer; }
 .aerie-rm-foot { display: flex; gap: 10px; width: 100%; }
-.aerie-rm-foot .btn { flex: 1; min-height: 48px; justify-content: center; border-radius: 9999px; font-size: 15px; }
+.aerie-rm-foot .btn { flex: 1; }
 .aerie-rm-foot .aerie-rm-go { color: var(--error); }
 @media (max-width: 768px) { .aerie-rm-foot { padding-bottom: env(safe-area-inset-bottom); } }

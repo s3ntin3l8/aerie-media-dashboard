@@ -52,7 +52,7 @@ export function SeasonRelease({ title, season, episodes }: { title: TitleDetail;
   if (!manages || !title.tvdbId) return null;
   return (
     <Choose
-      className="btn-secondary monitor-action"
+      className="btn-secondary"
       choice={{
         target: { kind: "series", tvdbId: title.tvdbId, season: season.number },
         title: `${named(title)}, ${seasonTitle(season.number)}`,
@@ -67,7 +67,7 @@ export function EpisodeRelease({ title, episode }: { title: TitleDetail; episode
   if (!manages || !title.tvdbId) return null;
   return (
     <Choose
-      className="btn-secondary monitor-icon"
+      className="btn-secondary btn-icon"
       of={`episode ${episode.episode}`}
       choice={{
         target: { kind: "series", tvdbId: title.tvdbId, season: episode.season, episodes: [episode.episode] },

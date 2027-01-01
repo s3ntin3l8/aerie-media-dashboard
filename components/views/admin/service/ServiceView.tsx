@@ -236,7 +236,7 @@ export function ServiceView({ id, prefill }: {
                     Remove {service.name} from Aerie
                   </button>
                 )}
-                <div className="svc-footer-actions">
+                <div className="svc-footer-actions btn-foot">
                   <button type="button" className="btn btn-secondary" onClick={discard} disabled={!dirty || busy}>Discard</button>
                   <button type="button" data-changes className="btn btn-primary" onClick={save} disabled={!canSave}>Save</button>
                 </div>

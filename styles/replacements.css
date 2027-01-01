@@ -23,6 +23,6 @@
 .repl-dialog p { margin: 0; color: var(--on-surface-variant); }
 
 @media (max-width: 768px) {
-  .repl-confirm > .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
-  .repl-actions > .btn { flex: 1 1 100%; justify-content: center; min-height: 44px; }
+  .repl-confirm > .btn { flex: 1 1 100%; }
+  .repl-actions > .btn { flex: 1 1 100%; }
 }
