@@ -51,7 +51,7 @@ export function SeasonControls({ title, season, children }: { title: TitleDetail
   return (
     <div className="monitor-row monitor-season">
       <MonitoringSwitch target={target} checked={season.monitored} source={title} label={`${MONITOR_LABEL}, ${seasonTitle(season.number)}`} visible />
-      <SearchButton target={target} className="monitor-action" />
+      <SearchButton target={target} className="" />
       {children}
     </div>
   );

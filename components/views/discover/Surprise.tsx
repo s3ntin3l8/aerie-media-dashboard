@@ -82,7 +82,7 @@ export function Surprise() {
   let footer: React.ReactNode = null;
   if (kind) {
     footer = (
-      <div className="surp-foot">
+      <div className="surp-foot btn-foot">
         {found && <Watch title={found.title} />}
         <button
           ref={again}

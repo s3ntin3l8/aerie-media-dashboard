@@ -84,7 +84,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
               {/* On a phone it is the last thing on the page. */}
               {phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
             </div>
-            {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
+            {phone && <div className="title-footer btn-foot"><TitleActions title={title} part="main" /></div>}
           </div>
         </ReleaseProvider>
       </SearchProvider>

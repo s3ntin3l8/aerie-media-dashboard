@@ -145,23 +145,23 @@ export function RemoveUnwatched({ titles, onClose, onSent }: {
 
   let footer: React.ReactNode = null;
   if (done) {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>Done</button>;
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>Done</button>;
   } else if (running) {
     footer = (
-      <button type="button" className="btn btn-secondary reqd-main" data-offline-ok disabled={stopping} onClick={halt}>
+      <button type="button" className="btn btn-secondary btn-wide" data-offline-ok disabled={stopping} onClick={halt}>
         {stopping ? "Stopping after this one…" : "Stop after this one"}
       </button>
     );
   } else if (bins === "failed") {
     footer = (
-      <button type="button" className="btn btn-primary reqd-main" data-offline-ok onClick={() => {
+      <button type="button" className="btn btn-primary btn-wide" data-offline-ok onClick={() => {
         setBins(null);
         setAttempt((n) => n + 1);
       }}>Try again</button>
     );
   } else if (ready) {
     footer = (
-      <button type="button" className="btn reqd-main remove-go" data-changes onClick={send}>
+      <button type="button" className="btn btn-wide remove-go" data-changes onClick={send}>
         Delete {titlesText(titles.length)}, {spaceText(total)}
       </button>
     );

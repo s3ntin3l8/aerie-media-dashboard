@@ -1,7 +1,6 @@
 /* ============================================================
    AERIE — problem reports (components/issues/)
    ============================================================ */
-.report-button { min-height: 44px; justify-content: center; gap: 8px; }
 .disc-watching .report-button { align-self: flex-start; margin-top: 6px; }
 
 .report-where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }

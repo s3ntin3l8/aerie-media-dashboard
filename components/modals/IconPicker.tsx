@@ -76,7 +76,6 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
             type="button"
             onClick={() => onChange("")}
             className="btn btn-ghost btn-sm"
-            style={{ padding: "3px 8px", fontSize: 11, display: "inline-flex", alignItems: "center", gap: 4 }}
           >
             <Icon name="close" size={13} /> Clear
           </button>

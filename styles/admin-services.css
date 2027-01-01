@@ -1,7 +1,7 @@
 /* AERIE — Admin · Services: the list, the found addresses and the server figures */
 
 .admin-svc-link { color: var(--primary); text-decoration: underline; }
-.admin-svc-btn { min-height: 44px; flex-shrink: 0; text-decoration: none; color: var(--on-surface); }
+.admin-svc-btn { flex-shrink: 0; }
 .admin-svc-note { margin: 0; font-size: 13.5px; color: var(--on-surface-variant); }
 
 .admin-svc-search {
@@ -21,8 +21,6 @@
 .admin-svc-key-card h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 20px; overflow-wrap: anywhere; }
 .admin-svc-key-card p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; }
 .admin-svc-key-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.admin-svc-key-actions .btn { justify-content: center; }
-.admin-svc-key-actions .btn-primary { color: var(--on-primary); }
 
 .admin-svc-table { width: 100%; border-collapse: collapse; font-size: 13.5px; color: var(--on-surface); }
 .admin-svc-table th {

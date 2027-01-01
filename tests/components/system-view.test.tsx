@@ -22,6 +22,7 @@ const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 
 import { SystemView } from "@/components/views/system/SystemView";
+import { CHANGING } from "@/lib/offline/guard";
 
 const TB = 1_099_511_627_776;
 const up = new Array(30).fill(1);
@@ -165,6 +166,15 @@ describe("System on desktop", () => {
     await waitFor(() => expect(screen.getByRole("status")).toHaveTextContent("Restarting Radarr…"));
     expect(actions.restartServiceContainer).toHaveBeenCalledWith("radarr");
     expect(refresh).toHaveBeenCalled();
+  });
+
+  it("keeps Cancel and the logs usable without a connection, but not what changes something", () => {
+    render(<SystemView />);
+    expect(screen.getByRole("button", { name: "View logs" }).matches(CHANGING)).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: "Cancel" }).matches(CHANGING)).toBe(false);
+    expect(dialog.getByRole("button", { name: "Restart" }).matches(CHANGING)).toBe(true);
   });
 
   it("shows why a restart failed", async () => {

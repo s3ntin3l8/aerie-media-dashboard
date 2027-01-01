@@ -35,7 +35,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
       <Heading id={headingId} className="aerie-status-headline">{status.chip.tone === "planned" ? planned : status.headline}</Heading>
       <p className="aerie-status-detail">{status.detail}</p>
       {status.link && (
-        <Link href={status.link.href} className="aerie-status-link" onClick={onNavigate}>
+        <Link href={status.link.href} className="btn btn-primary btn-wide aerie-status-link" onClick={onNavigate}>
           <span aria-hidden="true"><Icon name="play_arrow" size={20} /></span>
           {status.link.label}
         </Link>

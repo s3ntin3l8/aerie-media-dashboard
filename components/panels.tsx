@@ -663,10 +663,10 @@ export function MyRequestsPanel({ onAll, onAct, fill, limit, view, dense, title 
               </div>
               {adminMode && canApprove && onAct ? (
                 <div style={{ display: "flex", gap: 5 }}>
-                  <button className="btn btn-tonal" style={{ color: "var(--originator-own)", background: "color-mix(in srgb, var(--originator-own) 12%, transparent)" }} onClick={() => onAct(r.id, "approve")}>
+                  <button className="btn btn-tonal btn-sm" style={{ color: "var(--originator-own)", background: "color-mix(in srgb, var(--originator-own) 12%, transparent)" }} onClick={() => onAct(r.id, "approve")}>
                     Approve
                   </button>
-                  <button className="btn btn-tonal" style={{ color: "var(--error)", background: "color-mix(in srgb, var(--error) 10%, transparent)" }} onClick={() => onAct(r.id, "decline")}>
+                  <button className="btn btn-tonal btn-sm" style={{ color: "var(--error)", background: "color-mix(in srgb, var(--error) 10%, transparent)" }} onClick={() => onAct(r.id, "decline")}>
                     Decline
                   </button>
                 </div>

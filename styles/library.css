@@ -21,7 +21,6 @@
 .aerie-lib-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 .aerie-lib-search > span { display: inline-flex; }
 .aerie-lib-search input { flex: 1; min-width: 0; min-height: 44px; border: none; background: none; outline: none; color: var(--on-surface); font: inherit; font-size: 16px; }
-.aerie-lib-search .btn { min-height: 44px; border-radius: 9999px; padding-inline: 24px; }
 
 .aerie-lib-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
 .aerie-lib-chips { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
@@ -36,8 +35,8 @@
 
 .aerie-lib-sort {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-  min-width: 44px; min-height: 44px; padding: 0 16px; border-radius: var(--radius-md);
-  background: var(--surface-container-high); color: var(--on-surface); font-size: 13px; font-weight: 700;
+  min-width: var(--control-h); min-height: var(--control-h); padding: 0 16px; border-radius: 9999px;
+  background: color-mix(in srgb, var(--on-surface) 10%, transparent); color: var(--on-surface); font-size: 13.5px; font-weight: 700;
 }
 .aerie-lib[data-phone] .aerie-lib-sort { padding: 0; background: none; }
 .aerie-lib-sort > span { display: inline-flex; }
@@ -69,7 +68,6 @@
 .aerie-lib-ghost::after { content: ""; display: block; height: 14px; width: 70%; margin-top: 10px; border-radius: 6px; background: var(--surface-container-high); }
 
 .aerie-lib-more { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.aerie-lib-more .btn, .aerie-lib-empty .btn { min-height: 44px; justify-content: center; }
 .aerie-lib-empty { display: flex; flex-direction: column; align-items: flex-start; gap: 12px; color: var(--on-surface-variant); font-size: 14.5px; }
 .aerie-lib-empty > div { display: flex; flex-wrap: wrap; gap: 10px; }
 .aerie-lib-empty > a, .aerie-lib-notice a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; text-decoration: underline; }
@@ -78,10 +76,9 @@
 
 /* ── Changing several titles ─────────────────────────────── */
 .aerie-lib-tools { display: flex; flex-shrink: 0; align-items: center; gap: 8px; }
-.aerie-lib-selectbtn { min-height: 44px; }
 /* On a phone an icon beside the sort, both at the end of the title's line. */
 .aerie-lib[data-phone] .aerie-lib-head h1 { margin-right: auto; }
-.aerie-lib[data-phone] .aerie-lib-spacelink { justify-content: center; min-width: 44px; margin-left: -20px; padding: 0; background: none; }
+.aerie-lib[data-phone] .aerie-lib-spacelink { margin-left: -20px; background: none; }
 .aerie-lib-selectkey:not(:focus-visible) { position: absolute; width: 1px; height: 1px; min-height: 0; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 /* A long press selects: no callout and no text selection under the finger. */
 .aerie-lib-grid[data-pressable] .aerie-lib-tile { -webkit-touch-callout: none; -webkit-user-select: none; user-select: none; }
@@ -104,13 +101,11 @@
 }
 .aerie-lib-actions { flex-wrap: wrap; }
 .aerie-lib-actions > p:first-child { margin-right: auto; font-size: 14px; }
-.aerie-lib-actions .btn { min-height: 44px; justify-content: center; font-size: 13px; }
-.aerie-lib-actions .btn-secondary { color: var(--on-surface); }
 .aerie-lib-hint { flex-basis: 100%; font-size: 13px; color: var(--on-surface-variant); }
 .aerie-lib[data-phone] .aerie-lib-select { margin-inline: -8px; }
-.aerie-lib[data-phone] .aerie-lib-actions { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 10px; }
-.aerie-lib[data-phone] .aerie-lib-actions > p { grid-column: 1 / -1; }
-.aerie-lib[data-phone] .aerie-lib-actions .btn { white-space: normal; line-height: 1.2; }
+.aerie-lib[data-phone] .aerie-lib-actions { padding: 10px; }
+.aerie-lib[data-phone] .aerie-lib-actions > p { flex-basis: 100%; }
+.aerie-lib[data-phone] .aerie-lib-actions .btn { flex: 1 1 auto; }
 .aerie-lib-result { justify-content: space-between; font-size: 14px; }
 .aerie-lib-result[data-failed] { border-color: var(--error); }
 .aerie-lib-dismiss { display: inline-flex; flex-shrink: 0; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 9999px; background: none; color: inherit; cursor: pointer; }
@@ -118,4 +113,3 @@
 .aerie-lib-ask > p, .aerie-lib-ask > label { flex-basis: 100%; }
 .aerie-lib-ask > label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
 .aerie-lib-ask select { min-height: 44px; padding: 0 12px; border-radius: var(--radius-md); border: 1px solid var(--outline-variant); background: var(--surface-container-high); color: var(--on-surface); font: inherit; font-size: 16px; }
-.aerie-lib-ask .btn { min-height: 44px; justify-content: center; }

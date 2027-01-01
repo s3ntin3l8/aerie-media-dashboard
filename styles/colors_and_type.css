@@ -100,7 +100,7 @@
   /* ── RADII ────────────────────────────────────────── */
   --radius-xs:  4px;   /* chips, kbd, status pills */
   --radius-sm:  6px;
-  --radius-md:  8px;   /* buttons */
+  --radius-md:  8px;   /* fields, small cards */
   --radius-lg:  12px;  /* cards (rounded-xl) */
   --radius-xl:  16px;  /* panels (rounded-2xl) */
   --radius-2xl: 24px;

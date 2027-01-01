@@ -225,7 +225,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
           ))}
         </div>
         {isMobile ? (
-          <button type="button" className="btn btn-secondary activity-filter" onClick={() => setSheet(true)}>
+          <button type="button" className="btn btn-secondary" onClick={() => setSheet(true)}>
             {picked ? `Filter (${picked})` : "Filter"}
           </button>
         ) : (
@@ -240,7 +240,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
           onClose={() => setSheet(false)}
           title="Filter"
           width={480}
-          footer={<button type="button" className="btn btn-primary activity-done" onClick={() => setSheet(false)}>Done</button>}
+          footer={<button type="button" className="btn btn-primary btn-wide" onClick={() => setSheet(false)}>Done</button>}
         >
           <div className="activity-sheet">{selects}</div>
         </ModalShell>

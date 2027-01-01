@@ -21,7 +21,6 @@
 .opt-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border-radius: var(--radius-lg); background: var(--surface-container); font-size: 14px; color: var(--on-surface); }
 .opt-bar p { flex: 1 1 160px; }
 .opt-bar progress { flex: 1 1 140px; height: 8px; accent-color: var(--primary); }
-.opt-bar .btn { min-height: 44px; }
 
 .opt-list, .opt-seasons, .opt-cards { list-style: none; margin: 0; padding: 0; }
 .opt-item { border-top: 1px solid var(--outline-variant); }
@@ -35,15 +34,13 @@
 .opt-title strong { font-family: var(--font-headline); font-size: 17px; color: var(--on-surface); }
 .opt-file strong { font-size: 17px; color: var(--on-surface); }
 .opt-action { align-items: flex-end; gap: 6px; text-align: right; }
-.opt-action .btn { min-height: 44px; }
 .opt-state { display: inline-flex; align-items: center; gap: 6px; font-weight: 700; color: var(--on-surface); }
 .opt-state[data-state="done"] { color: var(--primary); }
 .opt-state[data-state="failed"], .opt-state[data-state="attention"] { color: var(--warning); }
 .opt-action .repl-actions { justify-content: flex-end; }
 .opt-open { padding-bottom: 16px; }
-.opt-more { align-self: center; min-height: 44px; }
+.opt-more { align-self: center; }
 .opt-failed { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; font-size: 14px; color: var(--on-surface); }
-.opt-failed .btn { min-height: 44px; }
 
 /* ── The releases of a title ── */
 .opt-choices { display: flex; flex-direction: column; gap: 12px; padding: 16px; border-radius: var(--radius-lg); background: var(--surface-container); font-size: 14px; color: var(--on-surface); }
@@ -71,7 +68,7 @@
 .opt-foot { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; }
 .opt-foot p { flex: 1 1 320px; line-height: 1.5; color: var(--on-surface-variant); }
 .opt-foot p strong { color: var(--on-surface); }
-.opt-foot .btn { min-height: 44px; margin-inline-start: auto; }
+.opt-foot .btn { margin-inline-start: auto; }
 .opt-foot p ~ .btn, .opt-foot .btn ~ .btn { margin-inline-start: 0; }
 
 @media (max-width: 1100px) {
@@ -105,5 +102,5 @@
 .opt-card-top strong { font-family: var(--font-headline); font-weight: 800; font-size: 20px; }
 .opt-page .opt-foot { flex-direction: column; align-items: stretch; }
 .opt-page .opt-foot p { flex: none; }
-.opt-page .opt-foot .btn { margin: 0; justify-content: center; }
-.opt-page .opt-replace { position: sticky; bottom: 12px; box-shadow: 0 0 0 12px var(--surface); min-height: 52px; border-radius: 9999px; font-size: 16px; }
+.opt-page .opt-foot .btn { margin: 0; }
+.opt-page .opt-replace { position: sticky; bottom: 12px; box-shadow: 0 0 0 12px var(--surface); --control-h: 48px; }

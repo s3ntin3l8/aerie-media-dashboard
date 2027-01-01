@@ -26,7 +26,7 @@ export function SearchButton({
     <>
       <button
         type="button"
-        className={`btn ${primary ? "btn-primary" : "btn-secondary"} ${of ? "monitor-icon" : className}`}
+        className={`btn ${primary ? "btn-primary" : "btn-secondary"} ${of ? "btn-icon" : className}`}
         aria-busy={busy || undefined}
         aria-label={of ? `${busy ? "Searching" : "Search automatically"} for ${of}` : undefined}
         onClick={() => start(target)}

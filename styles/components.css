@@ -5,19 +5,25 @@
    ============================================================ */
 
 /* ── BUTTON SYSTEM ───────────────────────────────────── */
+/* Height, shape and size are set here and nowhere else (tests/unit/button-rules.test.ts): a page only
+   places a button. --control-h is 44px on phones and touch screens. */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-height: var(--control-h);
+  padding: 0 16px;
   font-family: var(--font-body);
+  font-size: 13.5px;
   font-weight: 700;
-  border-radius: var(--radius-md);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 9999px;
   cursor: pointer;
   border: none;
   transition: background-color 150ms, opacity 150ms, transform 100ms;
-  padding: 10px 20px;
-  font-size: 14px;
-  line-height: 1;
 }
 .btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
@@ -31,11 +37,11 @@
   background: color-mix(in srgb, var(--primary) 90%, transparent);
 }
 .btn-secondary {
-  background: var(--surface-container-high);
-  color: var(--on-surface-variant);
+  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
+  color: var(--on-surface);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-container-highest);
+  background: color-mix(in srgb, var(--on-surface) 16%, transparent);
 }
 .btn-ghost {
   background: transparent;
@@ -51,28 +57,24 @@
 }
 .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 14%, transparent); }
 
-.btn-sm { padding: 6px 16px; font-size: 12px; }
-.btn-xs {
-  padding: 4px 10px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-}
-
-/* Tonal text-button used in panel headers (e.g. "+ Add Cost") */
 .btn-tonal {
-  font-size: 10px;
-  font-weight: 700;
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
   color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  padding: 6px 12px;
-  border-radius: var(--radius-xs);
-  border: none;
-  cursor: pointer;
-  transition: background-color 150ms;
 }
-.btn-tonal:hover { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+.btn-tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+
+.btn-sm { min-height: var(--control-h-sm); font-size: 12px; }
+.btn-xs { min-height: var(--control-h-sm); padding: 0 10px; font-size: 12px; }
+
+/* Only an icon: as wide as it is tall. */
+.btn-icon { min-width: var(--control-h); padding: 0; }
+.btn-icon.btn-sm { min-width: var(--control-h-sm); }
+
+/* The main button of a dialog's foot or a phone's bottom bar, and a foot with several buttons. */
+.btn-wide { width: 100%; }
+@media (max-width: 768px) {
+  .btn-wide, .btn-foot { --control-h: 48px; }
+}
 
 /* ── CHIP ────────────────────────────────────────────── */
 .chip {

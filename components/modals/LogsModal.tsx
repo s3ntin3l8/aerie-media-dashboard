@@ -80,7 +80,7 @@ export function LogsModal({
         Auto
         <Toggle label="Auto-refresh logs" on={auto} onChange={setAuto} size="sm" color="var(--primary)" />
       </label>
-      <button onClick={() => void load()} className="btn btn-secondary btn-sm" style={{ padding: "5px 9px", gap: 5 }} title="Refresh logs">
+      <button onClick={() => void load()} className="btn btn-secondary btn-sm btn-icon" title="Refresh logs">
         <Icon name="refresh" size={15} />
       </button>
     </div>

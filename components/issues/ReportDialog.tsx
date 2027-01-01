@@ -92,11 +92,11 @@ export default function ReportDialog({ target, onClose, onSent }: { target: Repo
             </p>
           )}
           {form ? (
-            <button type="button" className="btn btn-primary reqd-main" disabled={busy || !type || !complete} onClick={() => void send()}>
+            <button type="button" className="btn btn-primary btn-wide" disabled={busy || !type || !complete} onClick={() => void send()}>
               {busy ? "Sending…" : "Send"}
             </button>
           ) : (
-            <button type="button" className="btn btn-secondary reqd-main" data-offline-ok onClick={onClose}>
+            <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={onClose}>
               {sent ? "Done" : "Close"}
             </button>
           )}

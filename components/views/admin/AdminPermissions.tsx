@@ -67,7 +67,7 @@ const withRule = (rules: VisibilityRow[], rule: VisibilityRow) => [
 type Apps = { services: Service[]; rules: VisibilityRow[]; onChoose: (group: string) => void };
 
 const ChooseButton = ({ group, onChoose }: { group: PermissionGroup; onChoose: Apps["onChoose"] }) => (
-  <button type="button" className="btn btn-secondary perm-target" aria-label={`Choose apps for ${titleOf(group)}`} onClick={() => onChoose(group.name)}>
+  <button type="button" className="btn btn-secondary" aria-label={`Choose apps for ${titleOf(group)}`} onClick={() => onChoose(group.name)}>
     Choose
   </button>
 );
@@ -140,7 +140,7 @@ function AddGroupDialog({ error, onAdd, onClose }: { error: string | null; onAdd
           </p>
         )}
         <input className="perm-field" autoFocus aria-label="New group name" placeholder="Group name" value={name} onChange={(e) => setName(e.target.value)} />
-        <button data-changes type="submit" className="btn btn-primary perm-target">
+        <button data-changes type="submit" className="btn btn-primary">
           <Icon name="add" size={15} /> Add group
         </button>
       </form>
@@ -247,15 +247,15 @@ function AddedGroup({ group, onRemove }: { group: PermissionGroup; onRemove: (na
       </span>
       {confirming ? (
         <span className="perm-confirm">
-          <button data-changes type="button" className="btn btn-danger perm-target" onClick={() => { setConfirming(false); onRemove(group.name); }}>
+          <button data-changes type="button" className="btn btn-danger" onClick={() => { setConfirming(false); onRemove(group.name); }}>
             Remove {group.name}
           </button>
-          <button type="button" className="btn btn-ghost perm-target" onClick={() => setConfirming(false)}>
+          <button type="button" className="btn btn-ghost" onClick={() => setConfirming(false)}>
             Keep
           </button>
         </span>
       ) : (
-        <button type="button" className="btn btn-secondary perm-target" aria-label={`Remove group ${group.name}`} onClick={() => setConfirming(true)}>
+        <button type="button" className="btn btn-secondary" aria-label={`Remove group ${group.name}`} onClick={() => setConfirming(true)}>
           Remove
         </button>
       )}
@@ -371,7 +371,7 @@ export function AdminPermissions({ isMobile, adding, onCloseAdd }: { isMobile: b
       {loadFailed && (
         <p role="alert" className="perm-error">
           Couldn’t load permissions.{" "}
-          <button type="button" className="btn btn-ghost btn-sm perm-target" onClick={() => void load()}>
+          <button type="button" className="btn btn-ghost btn-sm" onClick={() => void load()}>
             Try again
           </button>
         </p>

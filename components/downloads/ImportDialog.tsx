@@ -85,7 +85,7 @@ export function ImportDialog({
       sub={[item.title, item.subtitle].filter(Boolean).join(", ")}
       width={640}
       footer={
-        <div className="aerie-imp-foot">
+        <div className="aerie-imp-foot btn-foot">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
