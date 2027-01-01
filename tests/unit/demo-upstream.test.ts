@@ -184,6 +184,8 @@ describe("tautulli", () => {
     // Pictures are found by account, so every row has one.
     expect(top.users.every((u) => u.userId)).toBe(true);
     expect(top.media.length).toBeGreaterThan(0);
+    expect(top.popular.filter((p) => p.usersWatched >= 2)).toHaveLength(5);
+    expect(top.popular.filter((p) => p.usersWatched === 1)).toHaveLength(1);
   });
 
   it("serves artwork for refs and avatars, and 404s unknown paths", async () => {

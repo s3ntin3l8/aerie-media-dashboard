@@ -41,6 +41,7 @@ beforeEach(() => {
   data.discover = null;
   feeds["/api/discover/new"] = [];
   feeds["/api/discover/watchlist"] = [];
+  feeds["/api/discover/week"] = [];
   feeds["/api/requests/mine"] = mine([]);
   fetchMock.mockClear();
   refresh.mockClear();
@@ -63,6 +64,36 @@ function fill() {
   feeds["/api/discover/new"] = [{ id: "new-0", title: "Fresh Series", kind: "series", added: soon(-1), episodes: 2 }];
   feeds["/api/discover/watchlist"] = [title("9")];
 }
+
+describe("Watched here this week", () => {
+  const seen = (n: number) => Array.from({ length: n }, (_, i) => ({ id: `movie-${i}`, title: `Seen ${i}`, kind: "movie", year: 2024, tmdbId: 100 + i }));
+
+  it("sits above Popular right now and links each title that has an id", async () => {
+    fill();
+    feeds["/api/discover/week"] = [...seen(2), { id: "series-2", title: "No Id", kind: "series" }];
+    render(<Discover />);
+    const section = await screen.findByRole("region", { name: "Watched here this week" });
+    expect(within(section).getByRole("link", { name: "Seen 0" })).toHaveAttribute("href", "/library/movie/100");
+    expect(within(section).queryByRole("link", { name: "No Id" })).toBeNull();
+    expect(within(section).getAllByText("Movie, 2024")).toHaveLength(2);
+    expect(within(section).getByText("Series")).toBeInTheDocument();
+    expect(section.compareDocumentPosition(region("Popular right now")!) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  });
+
+  it("stays away below three titles", async () => {
+    feeds["/api/discover/week"] = seen(2);
+    render(<Discover />);
+    await act(async () => {});
+    expect(region("Watched here this week")).toBeNull();
+  });
+
+  it("is not asked for without `library` read", async () => {
+    viewer.levels = { ...NO_LEVELS, requests: "write" };
+    render(<Discover />);
+    await act(async () => {});
+    expect(fetchMock.mock.calls.map((c) => c[0])).not.toContain("/api/discover/week");
+  });
+});
 
 describe("Discover", () => {
   it("shows only the question and the search when there is nothing", async () => {
@@ -141,7 +172,7 @@ describe("Discover", () => {
     expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements").sort()).toEqual(["/api/discover/new", "/api/library/leaving"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements").sort()).toEqual(["/api/discover/new", "/api/discover/week", "/api/library/leaving"]);
   });
 
   it("leaves New here and Coming soon out without `library` read", async () => {

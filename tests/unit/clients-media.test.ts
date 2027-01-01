@@ -31,6 +31,22 @@ describe("tautulliHomeStats", () => {
   });
 });
 
+describe("tautulliHomeStats popular", () => {
+  it("returns the popular rows with their viewer counts, asking for enough of them", async () => {
+    mockJson.mockResolvedValue({ response: { data: [
+      { stat_id: "popular_movies", rows: [{ title: "Dune", year: 2021, users_watched: "3", thumb: "t1" }, { title: "Alone", year: 2020 }] },
+      { stat_id: "popular_tv", rows: [{ title: "Show", year: "", users_watched: 2, grandparent_thumb: "t2" }] },
+    ] } } as never);
+    const { popular } = await tautulliHomeStats();
+    expect(popular).toEqual([
+      { title: "Dune", year: 2021, kind: "movie", art: "/api/artwork?svc=tautulli&ref=t1", usersWatched: 3 },
+      { title: "Alone", year: 2020, kind: "movie", art: undefined, usersWatched: 0 },
+      { title: "Show", year: undefined, kind: "series", art: "/api/artwork?svc=tautulli&ref=t2", usersWatched: 2 },
+    ]);
+    expect(mockJson.mock.calls[0][0]).toContain("time_range=7&stats_count=25");
+  });
+});
+
 describe("overseerrTrending", () => {
   it("keeps only movie/tv discover results", async () => {
     mockJson.mockResolvedValue({ results: [
