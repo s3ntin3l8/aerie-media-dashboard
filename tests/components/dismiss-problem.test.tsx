@@ -76,7 +76,8 @@ describe("dismissing a problem", () => {
     fireEvent.click(close(PLEX)!);
     expect(close(PLEX)).toBeNull();
     expectState("One thing needs you.", "1 problem");
-    expect(okRegion()).toHaveTextContent("Dismissed");
+    // Not before it is saved: an Undo must not overtake it.
+    expect(okRegion()).toBeEmptyDOMElement();
     const toggle = screen.getByRole("button", { name: "1 dismissed" });
     expect(toggle).toHaveFocus();
     expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -87,6 +88,7 @@ describe("dismissing a problem", () => {
     sent = undefined;
     const before = poll.mock.calls.filter(([url]) => url === "/api/snapshot").length;
     await act(async () => saved());
+    expect(okRegion()).toHaveTextContent("Dismissed");
     await waitFor(() => expect(poll.mock.calls.filter(([url]) => url === "/api/snapshot").length).toBe(before + 1));
     await settle();
     expect(close(PLEX)).toBeNull();
@@ -95,8 +97,10 @@ describe("dismissing a problem", () => {
   it("gets it back with Undo", async () => {
     open();
     await settle();
+    sent = [{ key: "service:plex", tone: "bad", title: PLEX, at: "2026-10-15T10:00:00Z" }];
     fireEvent.click(close(PLEX)!);
     await settle();
+    expect(close(PLEX)).toBeNull();
     fireEvent.click(screen.getByRole("button", { name: "Undo" }));
     expect(close(PLEX)).not.toBeNull();
     expectState("Two things need you.", "2 problems");
@@ -108,12 +112,29 @@ describe("dismissing a problem", () => {
     actions.dismissProblem.mockRejectedValue(new Error("offline"));
     open();
     await settle();
+    close(PLEX)!.focus();
     fireEvent.click(close(PLEX)!);
+    expect(screen.getByRole("button", { name: "1 dismissed" })).toHaveFocus();
     await settle();
-    expect(close(PLEX)).not.toBeNull();
+    expect(close(PLEX)).toHaveFocus();
+    expect(screen.queryByRole("button", { name: "Undo" })).toBeNull();
     expectState("Two things need you.", "2 problems");
     expectFailed(`Couldn’t dismiss “${PLEX}”. Try again.`);
   });
+});
+
+it("forgets the list with the level, and shows the problems again when it comes back", async () => {
+  open([DISK]);
+  await settle();
+  const answer = async (levels: object, dismissed?: Dismissal[]) => {
+    poll.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ ...snapshot, viewer: { ...viewer(dismissed), levels } }) }));
+    await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
+  };
+  await answer(ADMIN_LEVELS);
+  expect(close(DISK.title)).toBeNull();
+  await answer({ ...ADMIN_LEVELS, system: "none" });
+  await answer(ADMIN_LEVELS);
+  expect(close(DISK.title)).not.toBeNull();
 });
 
 describe("the dismissed ones", () => {

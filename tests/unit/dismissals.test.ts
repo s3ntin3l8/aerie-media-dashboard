@@ -41,7 +41,8 @@ describe("what a dismissal hides", () => {
 
   it("has a short enough key for a very long message, different for another one", () => {
     const long = "x".repeat(MAX_KEY * 2);
-    const [a, b] = find({ arrHealth: [{ ...slow, message: long }, { ...slow, message: `${long}y` }] });
+    // The same start and the same length.
+    const [a, b] = find({ arrHealth: [{ ...slow, message: `${long}z` }, { ...slow, message: `${long}y` }] });
     expect(a.key).not.toBe(b.key);
     expect(checkDismissal({ key: a.key, tone: a.tone, title: a.line })).not.toBeNull();
   });

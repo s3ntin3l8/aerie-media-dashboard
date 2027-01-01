@@ -141,12 +141,19 @@ function diskProblems(disks: Disk[]): Unlined[] {
 
 export const isWarning = (h: HealthIssue) => h.type.toLowerCase() !== "ok";
 
-/** Some list every title they are about; the length tells two long ones apart. */
+/** Some list every title they are about. */
 const MESSAGE_IN_KEY = 1_000;
+
+/** FNV-1a: tells two long messages apart that start the same. */
+function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
+}
 
 /** What a warning says, not where it stands in the list, which changes all the time. */
 export function warningKey({ svc, source = "", message }: HealthIssue): string {
-  const said = message.length > MESSAGE_IN_KEY ? `${message.slice(0, MESSAGE_IN_KEY)}…${message.length}` : message;
+  const said = message.length > MESSAGE_IN_KEY ? `${message.slice(0, MESSAGE_IN_KEY)}…${shortHash(message)}` : message;
   return `warning:${svc}:${source}:${said}`;
 }
 

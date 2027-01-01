@@ -35,12 +35,17 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
   const closeButtons = useRef(new Map<string, HTMLButtonElement>());
   const toggle = useRef<HTMLButtonElement>(null);
   // The pressed button goes with its card or line: a dismissed one leaves the focus on "3 dismissed",
-  // one that is shown again on its card.
+  // one that is shown again on its card. The same when saving failed and it goes back.
   const [moved, setMoved] = useState<{ key: string; shown: boolean } | null>(null);
   useEffect(() => {
     if (!moved || document.activeElement !== document.body) return;
     ((moved.shown && closeButtons.current.get(moved.key)) || toggle.current)?.focus({ preventScroll: true });
   }, [moved]);
+
+  const move = async (key: string, shown: boolean, saving: Promise<boolean>) => {
+    setMoved({ key, shown });
+    if (!(await saving)) setMoved({ key, shown: !shown });
+  };
 
   const restart = (s: Service) =>
     startRestart(async () => {
@@ -116,10 +121,7 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
                   type="button"
                   className="btn btn-ghost btn-icon aerie-problem-close"
                   aria-label={`Dismiss: ${p.title}`}
-                  onClick={() => {
-                    dismiss(p);
-                    setMoved({ key: p.key, shown: false });
-                  }}
+                  onClick={() => void move(p.key, false, dismiss(p))}
                 >
                   <span aria-hidden="true"><Icon name="close" size={20} /></span>
                 </button>
@@ -131,10 +133,7 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
       <DismissedProblems
         dismissed={dismissed}
         toggleRef={toggle}
-        onRestore={(d) => {
-          void restore(d.key, d.title);
-          setMoved({ key: d.key, shown: true });
-        }}
+        onRestore={(d) => void move(d.key, true, restore(d.key, d.title))}
       />
       {restartFor && (
         <ConfirmRestart service={restartFor} phone={phone} pending={pending} onClose={() => setRestartFor(null)} onConfirm={() => restart(restartFor)} />

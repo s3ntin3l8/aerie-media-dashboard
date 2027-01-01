@@ -8,7 +8,7 @@ import React, { createContext, useCallback, useContext, useEffect, useMemo, useR
 import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
-import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { atLeast, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { applyTheme, type Theme } from "@/lib/theme";
 import { clearMessages } from "@/components/portal/MessageProvider";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
@@ -89,7 +89,8 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     (sent: ViewerAccess) =>
       setAccess((prev) => {
         // Without the list it couldn't be read: what was dismissed stays so until it can.
-        const next = { ...sent, dismissed: sent.dismissed ?? prev.dismissed };
+        const kept = atLeast(sent.levels, "system", "write") ? prev.dismissed : undefined;
+        const next = { ...sent, dismissed: sent.dismissed ?? kept };
         return sameAccess(prev, next) ? prev : next;
       }),
     [],
