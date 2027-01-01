@@ -366,6 +366,19 @@ describe("a message", () => {
     expect(cards()).toHaveLength(1);
   });
 
+  it("gives the focus back with reduced motion too", () => {
+    vi.unstubAllGlobals();
+    renderWithMessages(<Sender />);
+    fail("one");
+    const page = screen.getByRole("button", { name: "Page" });
+    act(() => page.focus());
+    const close = screen.getByRole("button", { name: "Close" });
+    act(() => close.focus());
+    fireEvent.click(close);
+    expect(cards()).toHaveLength(0);
+    expect(page).toHaveFocus();
+  });
+
   it("sent again while it leaves is seen once", () => {
     renderWithMessages(<Sender />);
     fail("one");

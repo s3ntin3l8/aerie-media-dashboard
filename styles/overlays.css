@@ -10,6 +10,7 @@
 .aerie-modal-card, .aerie-status-sheet, .aerie-apps-panel { animation: modalIn var(--dur-base) var(--ease-out) both; }
 [data-leaving-overlay] { pointer-events: none; animation: fadeOut var(--leave) var(--ease-in) forwards; }
 [data-leaving-card] { animation: modalOut var(--leave) var(--ease-in) forwards; }
+[data-leaving-overlay] * { transition: none !important; }
 /* What is around the picture only lends its styles. */
 [data-leaving-scope]::before, [data-leaving-scope]::after { content: none !important; }
 

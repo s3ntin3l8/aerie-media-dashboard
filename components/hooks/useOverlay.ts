@@ -98,12 +98,13 @@ function copyAnimations(from: Element, to: Element) {
 /** Called while the dialog is still in the page. */
 function leave(card: HTMLElement) {
   const scrim = card.parentElement;
-  if (!scrim || !scrim.isConnected || reducedMotion()) return;
+  const at = scrim ? [...scrim.children].indexOf(card) : -1;
+  if (!scrim?.isConnected || at < 0 || reducedMotion()) return;
   const name = nameOf(card);
   endPictureOf(name);
 
   const picture = scrim.cloneNode(true) as HTMLElement;
-  const copy = picture.children[[...scrim.children].indexOf(card)] as HTMLElement;
+  const copy = picture.children[at] as HTMLElement;
   // The page may look for these; only a drawing refers to its own ids.
   for (const el of [picture, ...picture.querySelectorAll("[id]")]) if (!el.closest("svg")) el.removeAttribute("id");
   // By its name a radio button's copy would take the choice from the real ones.

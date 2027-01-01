@@ -80,7 +80,7 @@ export function useMessage() {
 
 const STACK = "aerie-messages";
 
-export const inMessages = (el: Element) => el.closest(`.${STACK}`) !== null;
+const inMessages = (el: Element) => el.closest(`.${STACK}`) !== null;
 
 /**
  * For a dialog that keeps Tab inside: the messages' buttons belong to the round, after the
@@ -151,8 +151,14 @@ function Item({ message, onGone, giveFocusBack }: { message: Drawn; onGone: (id:
     return () => clearTimeout(timer);
   }, [id, leaving, onGone]);
 
+  // When it starts to leave. With reduced motion it is taken out at once: then just before that.
   useLayoutEffect(() => {
-    if (leaving && box.current?.contains(document.activeElement)) giveFocusBack();
+    const el = box.current;
+    const back = () => {
+      if (el?.contains(document.activeElement)) giveFocusBack();
+    };
+    if (leaving) back();
+    return back;
   }, [leaving, giveFocusBack]);
 
   return (
