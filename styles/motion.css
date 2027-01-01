@@ -55,7 +55,7 @@ img[data-waiting] { opacity: 0; transition: none; }
 @keyframes aerieShimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
 .aerie-skeleton {
   --band: color-mix(in srgb, var(--surface-container-lowest) 65%, transparent);
-  display: block; max-width: 100%; background-color: var(--surface-container-high);
+  display: block; max-width: 100%; border-radius: 6px; background-color: var(--surface-container-high);
   background-image: linear-gradient(100deg, transparent 38%, var(--band) 50%, transparent 62%);
   background-size: 200% 100%; background-repeat: no-repeat; background-position: 150% 0;
   animation: aerieShimmer 1.5s linear infinite;
