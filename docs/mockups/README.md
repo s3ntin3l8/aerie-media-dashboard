@@ -48,7 +48,7 @@ Titles, people and addresses are invented, and the posters are drawn placeholder
 
 ## Phone
 
-Rendered at 390 × 844 with double pixel density.
+Phone screens are rendered at 390 × 844 with double pixel density. The before and after picture shows two of them side by side, and the recording is scaled down to 300 pixels wide.
 
 | File | Shows |
 |---|---|
