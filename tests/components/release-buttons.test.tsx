@@ -18,7 +18,7 @@ vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, Epi
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [] }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("@/components/modals/ReleasePicker", () => ({
   ReleasePicker: (props: Record<string, unknown> & { onGrabbed: () => void; onClose: () => void }) => {

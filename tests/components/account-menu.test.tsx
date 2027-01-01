@@ -6,7 +6,7 @@ import { levelsFor } from "../levels";
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ role: "admin", realRole: "admin", levels: levelsFor("admin"), user: { id: "a", name: "Ada" }, theme: "dark", setModalOpen: vi.fn() }),
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ users: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ users: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ users: [] }) }));
 
 import { AccountMenu } from "@/components/portal/AccountMenu";
 

@@ -6,7 +6,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 // A plain function: a spy would keep its own hold of a promise that fails.
 const operations = vi.hoisted(() => ({ answer: null as null | (() => Promise<unknown>) }));
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: () => operations.answer!() }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ users: [], allServices: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ users: [], allServices: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ users: [], allServices: [] }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn(), modalOpen: false }) }));
 
 import { LogsModal } from "@/components/modals/LogsModal";

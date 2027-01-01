@@ -20,7 +20,10 @@ vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 
 const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [] };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useSnapshotTime: () => 0, useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()), useSnapshotTime: () => 0, useRefresh: () => vi.fn(), usePatchData: () => vi.fn() };
+});
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 
 import { useData } from "@/components/portal/DataProvider";

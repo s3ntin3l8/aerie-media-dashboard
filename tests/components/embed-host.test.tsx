@@ -10,7 +10,10 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
 }));
 
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()) };
+});
 // EmbedHost reads/writes the live keep-alive set via usePortal (lifted from local state).
 // Back it with a real useState so the lazy-mount + persist-across-navigation behaviour is intact
 // and we don't pull the real provider's next-auth imports into the browser test.

@@ -11,7 +11,7 @@ import { Icon } from "@/components/primitives";
 import { useDismissProblem } from "@/components/hooks/useDismissProblem";
 import { useListMotion } from "@/components/hooks/useListMotion";
 import { LogsModal } from "@/components/modals/LogsModal";
-import { useData, useRefresh } from "@/components/portal/DataProvider";
+import { useRefresh, useSnapshot } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DismissedProblems } from "@/components/views/system/DismissedProblems";
@@ -24,7 +24,7 @@ import { BusyButton } from "@/components/BusyButton";
 
 export function ProblemCards({ problems, dismissed, services, phone }: { problems: Problem[]; dismissed: Dismissal[]; services: Service[]; phone: boolean }) {
   // Only admins are sent `lokiConfigured`, and only they may read logs.
-  const { lokiConfigured = false } = useData();
+  const lokiConfigured = useSnapshot((s) => s.lokiConfigured) ?? false;
   const refresh = useRefresh();
   const { levels = NO_LEVELS } = usePortal();
   const canFreeSpace = atLeast(levels, "library", "write");

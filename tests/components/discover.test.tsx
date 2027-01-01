@@ -10,7 +10,7 @@ const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 const data = vi.hoisted(() => ({ nowPlaying: [] as unknown[], requests: [] as unknown[], upcoming: [] as unknown[], discover: null as unknown }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => refresh, useSnapshotTime: () => 0 }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data), useRefresh: () => refresh, useSnapshotTime: () => 0 }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: true } }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));

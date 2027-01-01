@@ -5,7 +5,7 @@
 // ============================================================
 import React from "react";
 import { Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
 import { Cover } from "@/components/views/discover/Cover";
 import { useOpenApp } from "@/components/portal/useOpenApp";
 import { TitleLink } from "@/components/title/TitleLink";
@@ -13,7 +13,7 @@ import { SearchPlaceholder } from "@/components/views/discover/SearchPlaceholder
 import type { Search } from "@/components/views/discover/useSearch";
 import { titleKey } from "@/lib/discoverView";
 import { searchAnswer } from "@/lib/searchView";
-import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { mediaLinks, type MediaLink } from "@/lib/media/links";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 const ICON = { library: "check", partial: "check", way: "download", waiting: "schedule", absent: null } as const;
@@ -51,8 +51,7 @@ export function SearchResults({
   /** absent without `requests` write: no Request buttons */
   onRequest?: (item: DiscoverItem) => void;
 }) {
-  const { services } = useData();
-  const links = linkCtxFromServices(services ?? []);
+  const links = useLinkCtx();
   const { items, loading, failed, answered } = search;
   // While the next search runs the titles found before stay, under a note that says so.
   const note =

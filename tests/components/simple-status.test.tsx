@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value) }));
 
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { SimpleStatusPage } from "@/components/views/SimpleStatusPage";

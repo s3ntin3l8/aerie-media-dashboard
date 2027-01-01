@@ -10,14 +10,13 @@ import Link from "next/link";
 import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
 import { useMenu } from "@/components/hooks/useMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
 import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut } = usePortal();
-  const { users } = useData();
-  const avatar = users.find((u) => u.id === user.id)?.avatar;
+  const avatar = useSnapshot((s) => s.users.find((u) => u.id === user.id)?.avatar);
   const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
   const preload = usePreloadApps();
   const preloadId = useId();

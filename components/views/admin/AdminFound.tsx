@@ -7,12 +7,13 @@
 import React, { useState, useTransition } from "react";
 import Link from "next/link";
 import { dismissTraefikHost, restoreTraefikHost } from "@/app/(portal)/admin/actions";
-import { useData, usePatchData } from "@/components/portal/DataProvider";
+import { usePatchData, useSnapshot } from "@/components/portal/DataProvider";
 import { Icon } from "@/components/primitives";
 import { foundServicePath } from "@/lib/admin/serviceForm";
 
 export function AdminFound() {
-  const { traefikDiscovered = [], traefikDismissed = [] } = useData();
+  const traefikDiscovered = useSnapshot((s) => s.traefikDiscovered) ?? [];
+  const traefikDismissed = useSnapshot((s) => s.traefikDismissed) ?? [];
   const patchData = usePatchData();
   const [, startTransition] = useTransition();
   const [showIgnored, setShowIgnored] = useState(false);

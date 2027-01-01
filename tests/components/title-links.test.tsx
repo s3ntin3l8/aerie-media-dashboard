@@ -12,7 +12,7 @@ vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/app/(portal)/requests/actions", () => ({}));
 vi.mock("@/app/(portal)/announcements/actions", () => ({}));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshotTime: () => 0 }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data), useSnapshotTime: () => 0 }));
 
 import { TitleLink } from "@/components/title/TitleLink";
 import { TitleRow } from "@/components/views/discover/TitleRow";

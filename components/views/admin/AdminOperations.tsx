@@ -7,7 +7,7 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar, Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { getOperations } from "@/app/(portal)/admin/operations-actions";
 import { actionObject, actionWords } from "@/lib/admin/actionWords";
@@ -49,7 +49,8 @@ function byDay(entries: OperationEntry[]): { day: number; entries: OperationEntr
 }
 
 export function AdminOperations({ isMobile }: { isMobile: boolean }) {
-  const { allServices, users } = useData();
+  const allServices = useSnapshot((s) => s.allServices);
+  const users = useSnapshot((s) => s.users);
   const [filters, setFilters] = useState<Filters>(NONE);
   const [page, setPage] = useState<OperationPage | null>(null);
   /** Which filters `page` answers; anything else is still being read. */

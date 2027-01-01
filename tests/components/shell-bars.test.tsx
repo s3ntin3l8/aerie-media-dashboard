@@ -11,7 +11,7 @@ vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value) }));
 
 import { TopBar } from "@/components/portal/TopBar";
 import { Rail } from "@/components/portal/Rail";

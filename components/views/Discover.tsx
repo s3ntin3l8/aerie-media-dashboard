@@ -7,7 +7,7 @@
 // out the data and refuses the actions itself.
 // ============================================================
 import React, { useState } from "react";
-import { useData, useRefresh } from "@/components/portal/DataProvider";
+import { useRefresh, useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
 import { LeavingRow } from "@/components/leaving/LeavingRow";
@@ -33,7 +33,8 @@ import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 export function Discover() {
   const { user, levels } = usePortal();
-  const { upcoming, discover } = useData();
+  const upcoming = useSnapshot((s) => s.upcoming);
+  const discover = useSnapshot((s) => s.discover);
   const refresh = useRefresh();
   const read = atLeast(levels, "requests", "read");
   const write = atLeast(levels, "requests", "write");

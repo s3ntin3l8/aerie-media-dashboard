@@ -8,7 +8,7 @@
 import React from "react";
 import Link from "next/link";
 import { Icon, ProgressBar, Sparkline } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot, useSnapshotTime } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DiskForecast } from "@/components/status/DiskForecast";
 import { fmtUptime, useSecondsAgo } from "@/components/status/metricsControls";
@@ -63,13 +63,21 @@ function Disks({ disks }: { disks: Disk[] }) {
   });
 }
 
+/** How old the reading is, not the figures: an idle server reports the same ones again. It ticks, so it stands alone. */
+function Age() {
+  return <> · {useSecondsAgo(useSnapshotTime())}</>;
+}
+
 export function ServerSection({ disks }: { disks: Disk[] }) {
-  const { services, metrics, metricsSource, prometheusConfigured, beszelConfigured } = useData();
+  const metrics = useSnapshot((s) => s.metrics);
+  const metricsSource = useSnapshot((s) => s.metricsSource);
+  const prometheusConfigured = useSnapshot((s) => s.prometheusConfigured);
+  const beszelConfigured = useSnapshot((s) => s.beszelConfigured);
+  const sourceShown = useSnapshot((s) => s.services.some((service) => service.id === metricsSource));
   const isAdmin = usePortal().role === "admin"; // choosing the source is an admin setting
   const settings = isAdmin && <Link href="/admin#server-figures" className="aerie-system-settings">Change in Settings</Link>;
-  const age = useSecondsAgo(metrics);
   const beszel = metricsSource === "beszel";
-  const named = isAdmin || services.some((s) => s.id === metricsSource);
+  const named = isAdmin || sourceShown;
   const source = !named ? "Server figures" : beszel ? "Beszel" : "Prometheus";
   // Only an admin can do something about the source.
   const empty = !isAdmin
@@ -93,7 +101,10 @@ export function ServerSection({ disks }: { disks: Disk[] }) {
         <h2 id="system-server">Server</h2>
       </div>
       <div className="aerie-system-source">
-        <span>{[source, metrics && named && (metrics.instance ?? "all nodes"), metrics && age].filter(Boolean).join(" · ")}</span>
+        <span>
+          {[source, metrics && named && (metrics.instance ?? "all nodes")].filter(Boolean).join(" · ")}
+          {metrics && <Age />}
+        </span>
         {settings}
       </div>
       {!metrics && (
@@ -133,7 +144,7 @@ export function ServerSection({ disks }: { disks: Disk[] }) {
 
 /** The phone's three figures: processor, memory and the fullest disk. */
 export function ServerGlance({ disks }: { disks: Disk[] }) {
-  const { metrics } = useData();
+  const metrics = useSnapshot((s) => s.metrics);
   const full = [...disks].sort((a, b) => diskPct(b) - diskPct(a))[0];
   const memory = metrics?.memUsedBytes != null && metrics.memTotalBytes ? fmtPercent(metrics.memUsedBytes, metrics.memTotalBytes) : null;
   const items = [

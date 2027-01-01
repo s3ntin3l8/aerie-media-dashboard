@@ -25,7 +25,7 @@ const snap = vi.hoisted(() => ({
   requests: [],
   nowPlaying: [],
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap, useSnapshot: (pick: (s: unknown) => unknown) => pick(snap) }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";

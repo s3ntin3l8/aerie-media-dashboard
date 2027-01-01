@@ -35,14 +35,18 @@ export async function prometheusQueryAll(query: string): Promise<{ metric: Recor
   return (data.data?.result ?? []).map((r) => ({ metric: r.metric, value: Number(r.value[1]) }));
 }
 
+/** A range ends on a multiple of this. Ending "now" would shift every point a little with each poll,
+ *  so an unchanged server would never give the same answer twice (app/api/snapshot). */
+const RANGE_GRID_SEC = 15;
+
 // ── Prometheus — range query (returns `points` floats) ─────
 export async function prometheusRange(query: string, points = 40, stepSec = 60): Promise<number[]> {
   try {
     const { baseUrl: base, apiKey, json: afetchJson } = await serviceClient("prometheus", { requireKey: false });
-    const now = Math.floor(Date.now() / 1000);
-    const start = now - points * stepSec;
+    const end = Math.floor(Date.now() / 1000 / RANGE_GRID_SEC) * RANGE_GRID_SEC;
+    const start = end - points * stepSec;
     const data = await afetchJson<{ data: { result: { values: [number, string][] }[] } }>(
-      `${base}/api/v1/query_range?query=${encodeURIComponent(query)}&start=${start}&end=${now}&step=${stepSec}`,
+      `${base}/api/v1/query_range?query=${encodeURIComponent(query)}&start=${start}&end=${end}&step=${stepSec}`,
       { headers: apiKey ? { Authorization: `Bearer ${apiKey}` } : {} },
     );
     const raw = (data.data?.result?.[0]?.values ?? []).map(([, v]) => Number(v));

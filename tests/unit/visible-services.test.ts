@@ -7,7 +7,10 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // filtered; only an admin previewing as a member is filtered here, with the real isVisible().
 // The hook has no useState/useEffect, so with the two context hooks stubbed it can be called
 // directly to exercise every mode × role branch without rendering.
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()) };
+});
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: vi.fn() }));
 
 import { useData } from "@/components/portal/DataProvider";

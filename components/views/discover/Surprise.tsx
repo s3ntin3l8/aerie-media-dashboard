@@ -10,9 +10,9 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
-import { useData } from "@/components/portal/DataProvider";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
 import { onSurpriseRequest } from "@/components/views/discover/surpriseRequest";
-import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
 import { BusyButton } from "@/components/BusyButton";
 import "@/styles/surprise.css";
@@ -191,10 +191,10 @@ function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boo
 }
 
 function Watch({ title }: { title: SurpriseTitle }) {
-  const { services } = useData();
+  const linkCtx = useLinkCtx();
   const link: MediaLink | undefined = mediaLinks(
     { kind: title.kind, state: "available", plexUrl: title.plexUrl, jellyfinItemId: title.jellyfinItemId },
-    linkCtxFromServices(services),
+    linkCtx,
   ).find((l) => l.role === "watch");
   if (!link) return null;
   const inner = (

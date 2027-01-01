@@ -58,6 +58,7 @@ function jsonRes(body: unknown, ok = true, status = 200): Response {
   return {
     ok,
     status,
+    headers: new Headers(),
     json: async () => body,
   } as unknown as Response;
 }

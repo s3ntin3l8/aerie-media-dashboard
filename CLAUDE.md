@@ -135,9 +135,12 @@ non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
    prerendered).
 3. `components/portal/DataProvider.tsx` — client; seeded with the server snapshot, then polls
    `/api/snapshot` adaptively — every 3s while a stream is active, 12s when idle (pauses when
-   tab hidden). `useData()` reads it; `useRefresh()`
+   tab hidden). Read it with `useSnapshot((s) => …)`, which redraws only when what it picks changed;
+   `useData()` is the whole of it and redraws on every difference. Parts are shared between answers
+   (`lib/data/share.ts`): never change one in place, and don't take a new answer for a new object. `useRefresh()`
    forces an immediate refetch after a mutation.
-4. `app/api/snapshot/route.ts` — re-runs `getSnapshot()` for the polling feed.
+4. `app/api/snapshot/route.ts` — re-runs `getSnapshot()` for the polling feed. Its `ETag` names the finished answer
+   for one person, so an unchanged one is a 304; a value that differs on every read (a timestamp) would defeat that.
 
 When adding a new data source: add a client in `lib/integrations/clients.ts`, wire it into
 `getSnapshot()` behind a `has(serviceId)` secret check (returning an empty result — never a mock —

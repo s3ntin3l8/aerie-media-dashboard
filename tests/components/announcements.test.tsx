@@ -13,7 +13,7 @@ vi.mock("@/app/(portal)/announcements/actions", () => actions);
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useSnapshot: (pick: (s: unknown) => unknown) => pick({}), useRefresh: () => vi.fn() }));
 
 import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanner";
 import { SystemAnnouncements } from "@/components/announcements/SystemAnnouncements";

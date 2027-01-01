@@ -2,7 +2,7 @@
 // Watch, Request and (with `library` write) Add, or Open in Radarr or Sonarr.
 import React, { useState } from "react";
 import { Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useOpenApp } from "@/components/portal/useOpenApp";
 import { RequestDialog } from "@/components/requests/RequestDialog";
@@ -12,12 +12,12 @@ import { MovieRelease } from "@/components/title/ReleaseButtons";
 import { ExtraActions } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
-import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { mediaLinks, type MediaLink, type MediaLinkCtx } from "@/lib/media/links";
 import { canAsk } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
 
 /** The links a person has for this title: to watch it, and into Radarr or Sonarr. */
-export function titleLinks(title: TitleDetail, links: ReturnType<typeof linkCtxFromServices>, manages: boolean): MediaLink[] {
+export function titleLinks(title: TitleDetail, links: MediaLinkCtx, manages: boolean): MediaLink[] {
   const here = !title.library || title.library.file != null || title.library.state === "available" || title.library.state === "partial";
   const all = mediaLinks(
     {
@@ -67,13 +67,13 @@ function canAdd(title: TitleDetail): boolean {
  * the bottom, the `rest` is in the page. Without `part`, all of them.
  */
 export function TitleActions({ title, part }: { title: TitleDetail; part?: "main" | "rest" }) {
-  const { services } = useData();
+  const linkCtx = useLinkCtx();
   const { levels } = usePortal();
   const { refresh } = useTitlePage();
   const [asking, setAsking] = useState(false);
   const [adding, setAdding] = useState(false);
   const manages = atLeast(levels, "library", "write");
-  const links = titleLinks(title, linkCtxFromServices(services ?? []), manages);
+  const links = titleLinks(title, linkCtx, manages);
   const watch = links.filter((l) => l.role === "watch");
   const ask = atLeast(levels, "requests", "write") && canAsk(title);
   const add = manages && canAdd(title);

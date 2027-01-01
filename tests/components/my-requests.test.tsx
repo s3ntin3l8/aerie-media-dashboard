@@ -17,7 +17,7 @@ vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: l
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
+  useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
   useRefresh: () => refresh,
 }));
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));

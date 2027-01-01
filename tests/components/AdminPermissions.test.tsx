@@ -8,7 +8,7 @@ const push = vi.hoisted(() => vi.fn());
 const phone = vi.hoisted(() => ({ is: false }));
 vi.mock("@/components/portal/DataProvider", () => ({
   useRefresh: () => refresh,
-  useData: () => ({ ...snap }),
+  useData: () => ({ ...snap }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ ...snap }),
   usePatchData: () => (patch: (s: typeof snap) => typeof snap) => {
     snap.visibility = patch(snap).visibility;
   },

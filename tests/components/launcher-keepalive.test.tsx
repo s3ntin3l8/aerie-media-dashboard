@@ -4,7 +4,10 @@ import { render } from "@testing-library/react";
 import React from "react";
 
 // Only mock the data layer — NOT @/components/views/Launcher (we test its real ServiceViewById).
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()) };
+});
 // The real PortalProvider imports @/app/(portal)/actions → next-auth → next/server, which doesn't
 // resolve under jsdom. ServiceViewById's tested paths don't use usePortal, so stub it out.
 vi.mock("@/components/portal/PortalProvider", () => ({

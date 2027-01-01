@@ -9,7 +9,7 @@ const patch = vi.hoisted(() => vi.fn());
 
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useRefresh: () => vi.fn(), usePatchData: () => patch }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value), useRefresh: () => vi.fn(), usePatchData: () => patch }));
 
 import { ServicesView } from "@/components/views/admin/ServicesView";
 

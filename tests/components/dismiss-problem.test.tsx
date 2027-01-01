@@ -57,7 +57,7 @@ beforeEach(() => {
   actions.dismissProblem.mockResolvedValue(undefined);
   actions.restoreProblem.mockResolvedValue(undefined);
   poll.mockImplementation(async (url: string) => ({
-    ok: true, status: 200, json: async () => (url === "/api/snapshot" ? { ...snapshot, viewer: viewer(sent) } : []),
+    ok: true, status: 200, headers: new Headers(), json: async () => (url === "/api/snapshot" ? { ...snapshot, viewer: viewer(sent) } : []),
   }));
   vi.stubGlobal("fetch", poll);
 });
@@ -127,7 +127,7 @@ it("forgets the list with the level, and shows the problems again when it comes 
   open([DISK]);
   await settle();
   const answer = async (levels: object, dismissed?: Dismissal[]) => {
-    poll.mockImplementation(async () => ({ ok: true, status: 200, json: async () => ({ ...snapshot, viewer: { ...viewer(dismissed), levels } }) }));
+    poll.mockImplementation(async () => ({ ok: true, status: 200, headers: new Headers(), json: async () => ({ ...snapshot, viewer: { ...viewer(dismissed), levels } }) }));
     await act(async () => { document.dispatchEvent(new Event("visibilitychange")); });
   };
   await answer(ADMIN_LEVELS);

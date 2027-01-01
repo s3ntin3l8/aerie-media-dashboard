@@ -10,7 +10,10 @@ const actions = vi.hoisted(() => ({
 }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()), useRefresh: () => refresh };
+});
 
 import { useData } from "@/components/portal/DataProvider";
 import { AdminMetrics } from "@/components/views/admin/AdminMetrics";

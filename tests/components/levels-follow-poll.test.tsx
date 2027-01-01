@@ -21,7 +21,7 @@ beforeEach(() => {
   vi.useFakeTimers();
   answer = undefined;
   services = [];
-  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, json: async () => ({ ...emptySnapshot(), services, viewer: answer }) })));
+  vi.stubGlobal("fetch", vi.fn(async () => ({ ok: true, status: 200, headers: new Headers(), json: async () => ({ ...emptySnapshot(), services, viewer: answer }) })));
 });
 afterEach(() => {
   vi.useRealTimers();
