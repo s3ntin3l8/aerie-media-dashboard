@@ -113,6 +113,9 @@ describe("Look for better versions", () => {
     fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(sw.getAttribute("aria-busy")).toBe("true");
+    expect(sw.getAttribute("aria-disabled")).toBe("true");
+    expect((sw as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByText("Saving").getAttribute("aria-live")).toBe("polite");
     expect(actions.setMonitored).toHaveBeenCalledOnce();
     expect(actions.setMonitored).toHaveBeenCalledWith({ kind: "movie", tmdbId: 9104 }, false);
     const before = fetchMock.mock.calls.length;

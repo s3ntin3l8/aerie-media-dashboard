@@ -206,7 +206,8 @@ describe("what goes wrong", () => {
     await click("Import 3 files");
     await tick(IMPORT_POLL_MS * (IMPORT_POLLS + 4));
     expect(screen.getByRole("status")).toHaveTextContent("1 of 3 imported. Not imported: Hollow S01E01 (It’s still stuck. The download says why). Still importing: Hollow S01E02.");
-    // The one still running is left out of the next go.
+    // The one still running is left out of the next go, and the button isn't busy with it.
+    expect(screen.getByRole("button", { name: "Import all" })).not.toHaveAttribute("aria-busy");
     await click("Import all");
     expect(dialog().queryByRole("checkbox", { name: "two.mkv" })).toBeNull();
   });

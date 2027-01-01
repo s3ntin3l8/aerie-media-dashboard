@@ -9,7 +9,7 @@ import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(p
 import type { DownloadItem, DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
 
 /** What a busy row is doing, so that the button that was pressed can show it. */
-export type Doing = "import" | "import-all" | "retry" | "remove" | "start" | "pause";
+export type Doing = "import" | "retry" | "remove" | "start" | "pause";
 
 const UNSENT: DownloadResult = { ok: false, message: "That couldn’t be sent. Please try again." };
 

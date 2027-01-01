@@ -255,6 +255,8 @@ describe("a decision that is being sent", () => {
     await act(async () => fireEvent.click(send));
     expect(reviewRequest).toHaveBeenCalledOnce();
     expect(send).toHaveAttribute("aria-busy", "true");
+    // The row's button behind the dialog is only off.
+    expect(screen.getByRole("button", { name: "Decline Tin Moon" })).not.toHaveAttribute("aria-busy");
     await act(async () => resolve({ ok: true, message: "Request declined" }));
   });
 });

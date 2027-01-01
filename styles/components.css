@@ -81,7 +81,7 @@
    icon's place, or stands before the text in room taken from the padding. Presses are ignored at once. */
 button[aria-busy="true"] { cursor: progress; }
 .btn[aria-busy="true"]:active { transform: none; }
-.busy-status { position: fixed; top: 0; left: 0; } /* never makes a list scroll further */
+.sr-only.busy-status { position: fixed; top: 0; left: 0; } /* never makes a list scroll further */
 
 button[aria-busy="true"] > .material-symbols-outlined:first-child,
 button[aria-busy="true"] > [aria-hidden]:first-child > .material-symbols-outlined {

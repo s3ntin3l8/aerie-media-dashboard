@@ -134,7 +134,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
                     <div className="plex-actions">
                       {button("Scan", () => act(keyOf("Scan", s.title), () => scanSectionAction(s.id)), s.title)}
                       {isMobile ? (
-                        <PlexLibraryMenu library={s.title} disabled={pending} actions={others} />
+                        <PlexLibraryMenu library={s.title} disabled={pending} busy={pending && others.some((o) => doing === keyOf(o.label, s.title))} actions={others} />
                       ) : (
                         others.map((o) => <React.Fragment key={o.label}>{button(o.label, o.run, s.title)}</React.Fragment>)
                       )}

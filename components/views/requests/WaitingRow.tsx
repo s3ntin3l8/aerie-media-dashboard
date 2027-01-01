@@ -11,7 +11,7 @@ export interface WaitingActions {
   /** `approvals` write; without it there are no buttons. */
   write: boolean;
   busy: string | null;
-  /** which button of the busy request was pressed */
+  /** which button of the busy request was pressed; declining shows in its dialog */
   doing?: "approve" | "decline" | null;
   onApprove: (r: WaitingRequest) => void;
   onDecline: (r: WaitingRequest) => void;
@@ -24,9 +24,9 @@ export function WaitingButtons({ request: r, write, busy, doing, onApprove, onDe
       <BusyButton className="btn btn-primary" aria-label={`Approve ${r.title}`} busy={busy === r.id && doing === "approve"} busyText="Approving" disabled={busy != null} onClick={() => onApprove(r)}>
         <Icon name="check" size={16} /> Approve
       </BusyButton>
-      <BusyButton className="btn btn-secondary" aria-label={`Decline ${r.title}`} busy={busy === r.id && doing === "decline"} busyText="Declining" disabled={busy != null} onClick={() => onDecline(r)}>
+      <button type="button" className="btn btn-secondary" aria-label={`Decline ${r.title}`} disabled={busy != null} onClick={() => onDecline(r)}>
         Decline
-      </BusyButton>
+      </button>
     </div>
   );
 }

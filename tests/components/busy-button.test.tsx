@@ -118,10 +118,16 @@ describe("a busy button", () => {
   // jsdom draws nothing, so the look is read from the sheet.
   it("shows its spinner late, without fading, and stands still with reduced motion", () => {
     const css = readFileSync("styles/components.css", "utf8");
-    expect(css).toContain("--busy");
-    expect(css).toMatch(/aerieSpin 0\.8s linear var\(--busy-delay\) infinite/);
-    expect(css).not.toMatch(/\[aria-busy="true"\][^{]*\{[^}]*opacity: 0\.\d/);
+    const busy = css.slice(css.indexOf("/* ── BUSY"), css.indexOf("/* ── CHIP"));
+    const animations = [...busy.matchAll(/animation:\s*([^;]+);/g)].flatMap((m) => m[1].split(","));
+    expect(animations.length).toBeGreaterThan(4);
+    for (const one of animations) expect(one).toContain("var(--busy-delay)");
+    expect(busy).not.toMatch(/opacity: 0\.\d/);
+    // Nothing here outranks the app-wide rule that stops movement.
+    expect(busy).not.toContain("!important");
+    expect(busy).toContain(".sr-only.busy-status { position: fixed");
     expect(readFileSync("styles/colors_and_type.css", "utf8")).toContain("--busy-delay: 150ms");
-    expect(css).toMatch(/prefers-reduced-motion: reduce[\s\S]*animation-iteration-count: 1 !important/);
+    const motion = readFileSync("styles/motion.css", "utf8");
+    for (const name of ["busyHide", "busyRoom", "busyPad", "busyPadXs"]) expect(motion).toContain(`@keyframes ${name} `);
   });
 });

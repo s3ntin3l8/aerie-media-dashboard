@@ -2,7 +2,7 @@
 // Importing several downloads, one after another. Leaving the page stops after the current one.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { importDownload } from "@/app/(portal)/downloads/actions";
-import { targetOf, type Doing } from "@/components/downloads/useDownloadActions";
+import { targetOf } from "@/components/downloads/useDownloadActions";
 import { follow, outcome } from "@/components/downloads/useImport";
 import type { DownloadItem, DownloadResult, Downloads } from "@/lib/media/downloadTypes";
 import type { ImportChoice, ImportResult } from "@/lib/media/importTypes";
@@ -21,8 +21,12 @@ export function summary(total: number, worked: number, failed: string[], running
   return { ok: failed.length === 0, message: parts.join(" ") };
 }
 
-export function useImportAll({ mark, changed }: { mark: (key: string, busy: boolean, what?: Doing) => void; changed: () => void }) {
+const NONE: ReadonlySet<string> = new Set();
+
+export function useImportAll({ mark, changed }: { mark: (key: string, busy: boolean) => void; changed: () => void }) {
   const [opened, setOpened] = useState<DownloadItem[] | null>(null);
+  /** The downloads of the run that is going. */
+  const [sent, setSent] = useState(NONE);
   const [progress, setProgress] = useState<{ at: number; total: number } | null>(null);
   const [result, setResult] = useState<DownloadResult | null>(null);
   const running = useRef(false);
@@ -41,8 +45,9 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
       if (running.current) return;
       running.current = true;
       setResult(null);
+      setSent(new Set(jobs.map((j) => j.item.key)));
       // All at once: none of them can be imported or removed by hand meanwhile.
-      for (const j of jobs) mark(j.item.key, true, "import-all");
+      for (const j of jobs) mark(j.item.key, true);
       let worked = 0;
       const failed: string[] = [];
       const unfinished: string[] = [];
@@ -67,6 +72,7 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
         changed();
       }
       running.current = false;
+      setSent(NONE);
       setProgress(null);
       setResult(summary(jobs.length, worked, failed, unfinished));
     },
@@ -88,7 +94,7 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
   );
   const close = useCallback(() => setOpened(null), []);
   const dismiss = useCallback(() => setResult(null), []);
-  return { opened, open: setOpened, close, start, progress, running: progress !== null, result, dismiss, settle };
+  return { opened, open: setOpened, close, start, progress, running: progress !== null, sent, result, dismiss, settle };
 }
 
 export type ImportAll = ReturnType<typeof useImportAll>;
