@@ -175,10 +175,13 @@ describe("a title page while it loads", () => {
     render(<TitleLink kind="movie" tmdbId={3} art="/api/artwork?ref=a">Night Tram</TitleLink>);
     fireEvent.click(screen.getByRole("link", { name: "Night Tram" }));
     cleanup();
+    // The server sends a title tag; the hook writes only over one.
+    document.head.innerHTML = "<title>AERIE</title>";
     const { container } = render(<TitlePage kind="movie" id={3} />);
     expect(screen.getByRole("heading", { level: 1, name: "Night Tram" })).toBeInTheDocument();
     const poster = container.querySelector(".title-ghost-picture img")!;
     expect(poster).toHaveAttribute("src", "/api/artwork?ref=a");
+    expect(document.title).toContain("Night Tram");
     fireEvent.error(poster);
     expect(container.querySelector("img")).toBeNull();
   });
@@ -201,6 +204,17 @@ describe("a title page while it loads", () => {
       await request(`season=${name.slice(-1)}`).reply({ ok: true, episodes: [] });
       expect(shapes(panel)).toBe(0);
     }
+  });
+});
+
+describe("a season with no episode count", () => {
+  it("still keeps one row's room", async () => {
+    render(<TitlePage kind="series" id={6} />);
+    const season = { ...series.library.seasons[0], totalEpisodeCount: 0 };
+    await request("/api/media/series/6").reply({ ...series, library: { ...series.library, seasons: [season] } });
+    const button = screen.getByRole("button", { name: /Season 1/ });
+    fireEvent.click(button);
+    expect(document.getElementById(button.getAttribute("aria-controls")!)!.querySelectorAll("li")).toHaveLength(1);
   });
 });
 

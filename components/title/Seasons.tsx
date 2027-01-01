@@ -60,12 +60,12 @@ function EpisodeRow({ title, episode, manages }: { title: TitleDetail; episode: 
 
 export const EPISODE_SHAPES = 8;
 
-/** As many rows as there are episodes, up to a screenful. */
+/** As many rows as there are episodes, up to a screenful; one when the count is not known. */
 function EpisodesPlaceholder({ count }: { count: number }) {
   return (
     <Loading hold label="Loading episodes">
       <ul>
-        {Array.from({ length: Math.min(count, EPISODE_SHAPES) }, (_, i) => (
+        {Array.from({ length: Math.max(1, Math.min(count, EPISODE_SHAPES)) }, (_, i) => (
           <li key={i} className="title-episode">
             <span className="title-episode-number" />
             <div>

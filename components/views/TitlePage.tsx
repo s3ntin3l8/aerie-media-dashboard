@@ -22,6 +22,7 @@ import { TitleHeader } from "@/components/title/TitleHeader";
 import { TitleInfo } from "@/components/title/TitleInfo";
 import { TitleMenu } from "@/components/title/RemoveTitle";
 import { TitlePlaceholder } from "@/components/title/TitlePlaceholder";
+import { knownTitle } from "@/components/title/known";
 import { useTitle } from "@/components/title/useTitle";
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -39,8 +40,9 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   const phone = useIsMobile();
   const manages = atLeast(levels, "library", "write");
   const { title, status } = data;
-  usePageTitle(title?.title);
   const path = `/library/${kind}/${id}`;
+  // The tab is named as soon as the heading is.
+  usePageTitle(title?.title ?? (status === "loading" ? knownTitle(path)?.name : undefined));
 
   if (!title && status === "loading") return <TitlePlaceholder kind={kind} path={path} />;
 

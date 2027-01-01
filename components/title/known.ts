@@ -9,6 +9,7 @@ export interface KnownTitle {
   poster?: string;
 }
 
+// At most one entry per title clicked since the page was loaded.
 const known = new Map<string, KnownTitle>();
 
 /** `href` is the title page's address. */

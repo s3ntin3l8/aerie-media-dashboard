@@ -44,7 +44,7 @@ export function YoureWatching({ userId }: { userId: string }) {
                 <div className="disc-watching-body">
                   <div className="disc-sub">You&apos;re watching</div>
                   <div className="disc-name">
-                    <TitleLink kind={s.kind} tmdbId={s.tmdbId} tvdbId={s.tvdbId}>{s.title}</TitleLink>
+                    <TitleLink kind={s.kind} tmdbId={s.tmdbId} tvdbId={s.tvdbId} art={s.art}>{s.title}</TitleLink>
                     {detail && <> <span>{detail}</span></>}
                   </div>
                   {where && <div className="disc-sub">{where}</div>}
