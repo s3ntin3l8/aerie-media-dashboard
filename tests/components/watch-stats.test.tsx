@@ -85,7 +85,7 @@ describe("WatchStats", () => {
     render(<WatchStats names />);
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
     expect(screen.getByText("sam")).toBeTruthy();
-    expect(screen.queryByText(/example\.com/)).toBeNull();
+    expect(screen.queryByText(/@|example/)).toBeNull();
     // No hourly figures: that part is left out.
     expect(screen.queryByRole("region", { name: "Last 24 hours" })).toBeNull();
   });
