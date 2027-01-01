@@ -112,6 +112,8 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     try {
       const t = localStorage.getItem("aerie.theme");
       if (t === "dark" || t === "light") setTheme(t as Theme);
+      // A page the browser rendered alone (a 404) never ran THEME_SCRIPT.
+      applyTheme(t === "light" ? "light" : "dark");
       const svc = localStorage.getItem("aerie.lastService");
       if (svc) setLastOpened(svc);
     } catch {

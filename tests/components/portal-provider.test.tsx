@@ -211,6 +211,14 @@ describe("PortalProvider levels", () => {
 });
 
 describe("PortalProvider — the browser's colour", () => {
+  it("sets it on mount where the script before the first paint never ran", () => {
+    document.head.innerHTML = "";
+    localStorage.setItem("aerie.theme", "light");
+    renderAs("admin");
+    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe("#f8fafb");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+  });
+
   it("follows every change of the theme", () => {
     const colour = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
     renderAs("admin");
