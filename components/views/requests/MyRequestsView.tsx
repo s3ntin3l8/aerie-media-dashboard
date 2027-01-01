@@ -13,7 +13,7 @@ import { ReportProblem } from "@/components/issues/ReportProblem";
 import { useMyReports } from "@/components/issues/useMyReports";
 import { YourReports } from "@/components/issues/YourReports";
 import { changeTarget, RequestDialog, type RequestTarget } from "@/components/requests/RequestDialog";
-import { Toast } from "@/components/modals/Toast";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { EarlierList } from "@/components/views/requests/EarlierList";
@@ -63,11 +63,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const reports = useMyReports(atLeast(levels, "requests", "read"));
   const [reporting, setReporting] = useState<MyRequest | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const flash = (message: string) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
-  };
+  const { show } = useMessage();
   const changed = () => {
     reload();
     refresh();
@@ -75,10 +71,10 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const cancel = (r: MyRequest) =>
     void deleteRequest(r.id)
       .then((res) => {
-        flash(res.message);
+        show({ text: res.message, tone: res.ok ? "ok" : "failed" });
         changed();
       })
-      .catch(() => flash("The request could not be cancelled. Please try again."));
+      .catch(() => show({ text: "The request could not be cancelled. Please try again.", tone: "failed" }));
 
   const leaving = useLeaving(atLeast(levels, "requests", "read") && atLeast(levels, "library", "read"), true);
   // A title that is here (or partly) and leaving is listed once, under "Leaving soon".
@@ -145,7 +141,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           target={dialog.mode === "change" ? changeTarget(dialog.request) : askAgainTarget(dialog.request)}
           onClose={() => setDialog(null)}
           onSent={(result) => {
-            flash(result.message);
+            show({ text: result.message, tone: result.ok ? "ok" : "failed" });
             if (result.ok) changed();
           }}
         />
@@ -157,7 +153,6 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           onSent={reports.reload}
         />
       )}
-      <Toast message={toast} />
     </div>
   );
 }

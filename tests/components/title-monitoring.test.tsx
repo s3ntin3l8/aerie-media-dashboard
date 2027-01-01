@@ -1,6 +1,7 @@
 // The switches and "Search automatically" on a title's page.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { screen, fireEvent, act } from "@testing-library/react";
+import { expectFailed, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -129,7 +130,7 @@ describe("Look for better versions", () => {
     fireEvent.click(switchNamed("Look for better versions"));
     await tick();
     expect(switchNamed("Look for better versions").getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toContain("That couldn't be changed.");
+    expectFailed("That couldn't be changed.");
   });
 
   it("moves back when the call itself is lost", async () => {

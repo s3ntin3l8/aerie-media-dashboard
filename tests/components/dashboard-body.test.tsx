@@ -95,7 +95,7 @@ function makeApi(over: Partial<DashboardApi> = {}): DashboardApi {
     setReqPick: vi.fn(),
     upcomingPick: null,
     setUpcomingPick: vi.fn(),
-    decisions: { decide: vi.fn(), declining: null, setDeclining: vi.fn(), busy: null, toast: null },
+    decisions: { decide: vi.fn(), declining: null, setDeclining: vi.fn(), busy: null },
     ...over,
   };
 }
@@ -162,10 +162,9 @@ describe("DashboardBody", () => {
     expect(api.setReqPick).toHaveBeenCalledWith(null);
   });
 
-  it("asks why when the panel declines, and says how it went", () => {
-    render(<DashboardBody api={makeApi({ decisions: { decide: vi.fn(), declining: { id: "os-1", title: "Dune" }, setDeclining: vi.fn(), busy: null, toast: "Request approved" } })} />);
+  it("asks why when the panel declines", () => {
+    render(<DashboardBody api={makeApi({ decisions: { decide: vi.fn(), declining: { id: "os-1", title: "Dune" }, setDeclining: vi.fn(), busy: null } })} />);
     expect(screen.getByTestId("decline")).toHaveTextContent("Dune");
-    expect(screen.getByText("Request approved")).toBeInTheDocument();
   });
 
   it("opens a service from the upcoming modal, with and without a timestamp", () => {

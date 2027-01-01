@@ -82,6 +82,29 @@
       "settle": "text=Winter Signal"
     },
     {
+      "name": "message-failed",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "viewports": ["desktop"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Pause Second Harvest 2025\"]" },
+        { "waitFor": "role=alert" }
+      ]
+    },
+    {
+      "name": "message-failed-phone",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "viewports": ["phone"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Second Harvest 2025\"]" },
+        { "click": "role=button[name=\"Pause\"]" },
+        { "waitFor": "role=alert" }
+      ]
+    },
+    {
       "name": "downloads-remove",
       "path": "/downloads",
       "tags": ["check", "audit"],

@@ -8,7 +8,6 @@ import Link from "next/link";
 import { AppLink } from "@/components/portal/AppLink";
 import { useData } from "@/components/portal/DataProvider";
 import { Icon } from "@/components/primitives";
-import { Toast } from "@/components/modals/Toast";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AddService, AdminServices } from "@/components/views/admin/AdminServices";
 import { AdminFound } from "@/components/views/admin/AdminFound";
@@ -17,7 +16,6 @@ import { AdminHeading } from "@/components/views/admin/AdminHeading";
 import { AdminMetrics } from "@/components/views/admin/AdminMetrics";
 import { AdminSlowdown } from "@/components/views/admin/AdminSlowdown";
 import { AdminParts } from "@/components/views/admin/AdminParts";
-import { useAnnouncement } from "@/lib/admin/announce";
 import { listNames, serviceHeading, type ServiceHeading } from "@/lib/admin/serviceList";
 import { servicePagePath } from "@/lib/admin/serviceForm";
 import { consequence } from "@/lib/systemProblems";
@@ -59,8 +57,6 @@ export function ServicesView() {
   const isMobile = useIsMobile();
   const { allServices } = useData();
   const [query, setQuery] = useState("");
-  // What happened on a service's page before coming back here.
-  const message = useAnnouncement();
   const heading = serviceHeading(allServices);
 
   return (
@@ -84,7 +80,6 @@ export function ServicesView() {
         <AdminMetrics />
         <AdminSlowdown />
       </div>
-      <Toast message={message} />
     </AdminFrame>
   );
 }

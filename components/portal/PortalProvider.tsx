@@ -9,6 +9,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { clearMessages } from "@/components/portal/MessageProvider";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
@@ -166,6 +167,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // A signed-out device gets no more notifications. Browsers without a service worker have none.
   // What the device keeps goes first, so neither waits for the other.
   const signOut = () => {
+    clearMessages();
     leaveDevice();
     if (!("serviceWorker" in navigator)) void endSession(signOutAction);
     else void stopPushOnThisDevice().finally(() => endSession(signOutAction));

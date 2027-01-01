@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { screen, fireEvent, act, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { EarlierList as List, EarlierRequest } from "@/lib/media/earlierTypes";
@@ -132,7 +133,7 @@ describe("removing from Earlier", () => {
     expect(remove).toHaveBeenCalledWith("Going");
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(screen.queryByRole("link", { name: "Going" })).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent("Request removed");
+    expect(okRegion()).toHaveTextContent("Request removed");
     expect(refresh).toHaveBeenCalled();
     // One fewer before the place to read on from.
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Show more" })));
@@ -149,7 +150,7 @@ describe("removing from Earlier", () => {
     await act(async () => fireEvent.click(within(screen.getByRole("dialog")).getByRole("button", { name: "Remove request" })));
     expect(screen.getByText("Nothing left here.")).toBeInTheDocument();
     await act(async () => vi.advanceTimersByTime(4000));
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(okRegion()).toBeEmptyDOMElement();
   });
 
   it("keeps the entry and shows why when it fails", async () => {

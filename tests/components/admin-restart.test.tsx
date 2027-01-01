@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { screen, fireEvent, waitFor } from "@testing-library/react";
+import { render } from "../messages";
 import React from "react";
 
 // Restarting a container (issue #41): a button in the service's header gated on `canRestart`, a
@@ -66,6 +67,6 @@ describe("restarting a service's container", () => {
     header();
     open();
     confirm();
-    await waitFor(() => expect(onMessage).toHaveBeenCalledWith("Portainer is not configured"));
+    await waitFor(() => expect(onMessage).toHaveBeenCalledWith("Portainer is not configured", "failed"));
   });
 });

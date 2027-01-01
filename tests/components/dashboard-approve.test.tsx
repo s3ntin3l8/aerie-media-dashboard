@@ -1,6 +1,7 @@
 // Deciding from the dashboard panel: approving is one tap, declining asks for the reason first.
 import { describe, it, expect, vi } from "vitest";
-import { render, screen, fireEvent, act, renderHook } from "@testing-library/react";
+import { screen, fireEvent, act, renderHook } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { levelsFor } from "../levels";
 
@@ -22,7 +23,7 @@ describe("the dashboard's approval panel", () => {
     const view = render(<>{result.current.renderWidget(result.current.layout[0])}</>);
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Approve" })));
     expect(reviewRequest).toHaveBeenCalledWith("os-1", "approve", undefined);
-    expect(result.current.decisions.toast).toBe("Request approved");
+    expect(okRegion()).toHaveTextContent("Request approved");
     act(() => fireEvent.click(screen.getByRole("button", { name: "Decline" })));
     expect(result.current.decisions.declining).toEqual({ id: "os-1", title: "Dune", requesterName: "Sam" });
     expect(reviewRequest).toHaveBeenCalledTimes(1);

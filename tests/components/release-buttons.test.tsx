@@ -1,6 +1,7 @@
 // Where a title's page offers "Choose a release", what it hands the dialog, and what follows a grab.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { screen, fireEvent, act, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -112,7 +113,7 @@ describe("Choose a release", () => {
     const before = reads();
     await act(async () => void fireEvent.click(screen.getByText("grabbed")));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText(GRABBED)).toBeInTheDocument();
+    expect(within(okRegion()).getByText(GRABBED)).toBeInTheDocument();
     await tick(LOOK_AGAIN_MS.at(-1)!);
     expect(reads()).toBe(before + LOOK_AGAIN_MS.length);
   });
