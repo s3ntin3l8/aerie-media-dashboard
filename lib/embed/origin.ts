@@ -71,7 +71,6 @@ export const forgetTitleOrigin = (path: string): void => put(TITLES, path, null)
 
 const PAGES: Record<string, string> = {
   "": "Discover",
-  dashboard: "Home",
   library: "Library",
   requests: "Requests",
   following: "Following",

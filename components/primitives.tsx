@@ -19,11 +19,6 @@ export { catColor };
 /** Single-line ellipsis truncation — the most-repeated inline style in the app. */
 export const TRUNCATE: CSS = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
 
-/** `borderTop` for list rows: a hairline between items, none above the first (index 0).
- *  `opacity` is the outline-variant mix percentage (45 for most lists, 50 for stream rows). */
-export const listDivider = (i: number, opacity = 45): string =>
-  i ? `1px solid color-mix(in srgb, var(--outline-variant) ${opacity}%, transparent)` : "none";
-
 /** Hover handlers that ring a bordered card with a tinted glow in color `c`, restored on leave.
  *  Spread onto the element: `<div {...hoverGlow(c)} />`. */
 export function hoverGlow(c: string): {

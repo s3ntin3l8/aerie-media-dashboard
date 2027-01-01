@@ -1,6 +1,6 @@
 """Makes the small icon font: only the Material Symbols that Aerie's code names (`npm run icons`).
 
-Every word in quotes in app/, components/ and lib/ that is an icon in the full font goes into
+Every word in quotes in app/, components/, lib/ and the demo's services (scripts/demo/config.mjs) that is an icon in the full font goes into
 styles/fonts/icons.woff2, and its name into lib/icons/names.json. `Icon` uses the full font for
 every other name (a service's own icon is free text), so a missed name still draws.
 """
@@ -17,6 +17,8 @@ FULL = ROOT / "styles/fonts/MaterialSymbolsOutlined.woff2"
 SMALL = ROOT / "styles/fonts/icons.woff2"
 NAMES = ROOT / "lib/icons/names.json"
 SOURCES = ("app", "components", "lib")
+# The demo runs offline too, where a service shows its own icon instead of a logo.
+EXTRA = ("scripts/demo/config.mjs",)
 WORD = re.compile(r"""(?<=["'`])[a-z0-9_]+(?=["'`])""")
 
 
@@ -42,6 +44,8 @@ def words():
         for path in (ROOT / folder).rglob("*"):
             if path.suffix in (".ts", ".tsx"):
                 found.update(WORD.findall(path.read_text(encoding="utf-8")))
+    for name in EXTRA:
+        found.update(WORD.findall((ROOT / name).read_text(encoding="utf-8")))
     return found
 
 

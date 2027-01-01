@@ -1,7 +1,7 @@
 import { describe, it, expect, beforeEach } from "vitest";
 import {
   getServiceConfigs, getServiceSecret, getAllServiceSecrets, getServiceCredentials, isConfigured,
-  getFavorites, setFavorites, getDashboards, setDashboards,
+  getFavorites, setFavorites,
   getDeploymentSetting, setDeploymentSetting,
   getGroups, getVisibility, getMembers,
   mirrorUser, getUserByEmail, localAdminExists, createLocalAdmin,
@@ -58,14 +58,10 @@ describe("registry — users & preferences", () => {
     expect(byEmail?.passwordHash).toBeNull();
   });
 
-  it("round-trips favorites and dashboards for a user", async () => {
+  it("round-trips favorites for a user", async () => {
     await setFavorites("u1", ["radarr", "sonarr"]);
     expect(await getFavorites("u1")).toEqual(["radarr", "sonarr"]);
     expect(await getFavorites("ghost")).toEqual([]);
-
-    await setDashboards("u1", { admin: [{ uid: "a", type: "status", x: 0, y: 0, w: 4, h: 4 }] });
-    expect((await getDashboards("u1"))?.admin?.[0].type).toBe("status");
-    expect(await getDashboards("ghost")).toBeNull();
   });
 
   it("creates a local admin with a verifiable password hash", async () => {

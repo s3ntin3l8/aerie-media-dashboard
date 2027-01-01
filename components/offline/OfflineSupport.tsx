@@ -72,7 +72,7 @@ const TEXT: Record<Exclude<Connection, "online">, string> = {
 };
 
 export function OfflineSupport() {
-  const { user, levels, role } = usePortal();
+  const { user, levels } = usePortal();
   const pathname = usePathname();
   const router = useRouter();
   const [connection, setConnection] = useState<Connection>("online");
@@ -105,12 +105,12 @@ export function OfflineSupport() {
       launched.current = true;
       if (pathname === "/" && new URLSearchParams(window.location.search).get("launch") === "home") {
         const back = lastPath(user.id);
-        router.replace(back && canOpen(back, levels, role) ? back : "/");
+        router.replace(back && canOpen(back, levels) ? back : "/");
         return;
       }
     }
     write(ticket(user.id), { path: { at: Date.now(), href: pathname } });
-  }, [pathname, signedIn, user.id, levels, role, router]);
+  }, [pathname, signedIn, user.id, levels, router]);
 
   useEffect(() => {
     if (!signedIn || connection !== "online") return;

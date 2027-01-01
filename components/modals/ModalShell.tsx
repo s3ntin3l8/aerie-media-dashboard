@@ -178,15 +178,6 @@ function OpenDialog({
   );
 }
 
-export function SectionLabel({ children, hint, style }: { children?: React.ReactNode; hint?: React.ReactNode; style?: CSS }) {
-  return (
-    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12, ...style }}>
-      <Eyebrow style={{ color: "var(--primary)" }}>{children}</Eyebrow>
-      {hint && <span style={{ fontSize: 11, color: "var(--on-surface-variant)" }}>{hint}</span>}
-    </div>
-  );
-}
-
 export function Field({ label, hint, children, full, style }: { label: string; hint?: React.ReactNode; children?: React.ReactNode; full?: boolean; style?: CSS }) {
   return (
     <label style={{ display: "flex", flexDirection: "column", gap: 6, gridColumn: full ? "1 / -1" : "auto", minWidth: 0, ...style }}>
@@ -225,20 +216,6 @@ export function Toggle({ on, onChange, label, color = "var(--originator-own)", s
     >
       <span style={{ position: "absolute", top: 2, left: on ? W - K - 2 : 2, width: K, height: K, borderRadius: 9999, background: on ? "var(--surface-container-lowest)" : "var(--on-surface-variant)", transition: "left var(--dur-fast) var(--ease-move)", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }} />
     </button>
-  );
-}
-
-export function ToggleRow({ on, onChange, title, desc, color, icon }: { on: boolean; onChange: (v: boolean) => void; title: string; desc?: string; color?: string; icon?: string }) {
-  const c = color || "var(--originator-own)";
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", borderRadius: 11, border: "1px solid var(--outline-variant)", background: on ? `color-mix(in srgb, ${c} 7%, transparent)` : "var(--surface-container-lowest)", transition: "background var(--dur-fast)" }}>
-      {icon && <Icon name={icon} size={18} color={on ? c : "var(--on-surface-variant)"} />}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--on-surface)" }}>{title}</div>
-        {desc && <div style={{ fontSize: 11, color: "var(--on-surface-variant)", marginTop: 1 }}>{desc}</div>}
-      </div>
-      <Toggle on={on} onChange={onChange} label={title} color={c} />
-    </div>
   );
 }
 

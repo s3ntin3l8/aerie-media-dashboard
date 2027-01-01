@@ -30,7 +30,6 @@ vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor: vi.fn(async () => undef
 vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),
-  getDashboards: vi.fn(async () => null),
 }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/lib/auth/sectionLevels", async () => ({ getSectionLevels: vi.fn(async () => (await import("../levels")).MEMBER_LEVELS) }));
