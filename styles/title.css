@@ -74,7 +74,19 @@
 .title-episode > div span { font-size: 13px; color: var(--on-surface-variant); }
 .title-episode-number { width: 24px; flex-shrink: 0; text-align: right; color: var(--on-surface-variant); }
 
+/* While it is read (TitlePlaceholder.tsx). The known poster stands aside, out of the text's way. */
+.title-hero-body > [aria-hidden] { width: 100%; }
+.title-ghost { display: flex; flex-direction: column; gap: 12px; }
+.title-ghost .title-state { display: flex; min-height: 25px; }
+.title-ghost .title-overview { width: 62ch; max-width: 100%; }
+.title-ghost-picture { position: absolute; right: 40px; bottom: 40px; width: min(220px, 24%); }
+.title-ghost-picture img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-md); }
+.title-ghost-rows > div { display: flex; justify-content: space-between; align-items: center; min-height: 60px; }
+
 @media (max-width: 768px) {
+  .title-ghost-picture { position: static; width: 100%; aspect-ratio: 16 / 10; display: flex; justify-content: center; }
+  .title-ghost-picture img { width: auto; height: 100%; }
+  .title-ghost-picture > div { width: 100%; height: 100%; }
   /* The phone's page area scrolls itself. */
   .title-page { min-height: 100%; overflow-y: visible; display: flex; flex-direction: column; }
   .title-page--empty { padding: 12px 18px; }

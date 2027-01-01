@@ -135,7 +135,7 @@ describe("Surprise me", () => {
     let answer!: (r: Response) => void;
     fetchMock.mockImplementationOnce(() => new Promise<Response>((r) => (answer = r)));
     start();
-    expect(screen.getByText("Looking for something…")).toBeTruthy();
+    expect(await screen.findByText("Looking for something…")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Surprise me" }));

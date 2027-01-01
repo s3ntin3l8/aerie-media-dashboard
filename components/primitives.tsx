@@ -9,6 +9,7 @@ import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
 import { catColor } from "@/lib/categories";
 import iconNames from "@/lib/icons/names.json";
+import { useFadeIn } from "@/components/hooks/useFadeIn";
 import { BusyButton } from "@/components/BusyButton";
 
 type CSS = React.CSSProperties;
@@ -404,6 +405,7 @@ export function PosterTile({
   const showImg = Boolean(art) && art !== failedArt;
   // A server-rendered image can fail before React listens for it: ask again so onError fires.
   const imgRef = useRef<HTMLImageElement>(null);
+  const onLoad = useFadeIn(imgRef, showImg ? art : undefined);
   useEffect(() => {
     const el = imgRef.current;
     if (el?.complete && !el.naturalWidth) el.setAttribute("src", el.getAttribute("src") ?? "");
@@ -447,6 +449,7 @@ export function PosterTile({
           src={art}
           alt={title || ""}
           loading="lazy"
+          onLoad={onLoad}
           onError={() => setFailedArt(art)}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
         />

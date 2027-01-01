@@ -9,6 +9,7 @@ import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
 import { useOpenApp } from "@/components/portal/useOpenApp";
 import { TitleLink } from "@/components/title/TitleLink";
+import { SearchPlaceholder } from "@/components/views/discover/SearchPlaceholder";
 import type { Search } from "@/components/views/discover/useSearch";
 import { titleKey } from "@/lib/discoverView";
 import { searchAnswer } from "@/lib/searchView";
@@ -70,6 +71,7 @@ export function SearchResults({
           <Icon name="refresh" size={18} /> Try again
         </button>
       )}
+      {loading && items.length === 0 && <SearchPlaceholder />}
       {items.length > 0 && (
         <ul className="disc-results">
           {items.map((item) => {
@@ -87,7 +89,7 @@ export function SearchResults({
                 <Cover art={item.art} kind={item.kind} />
                 <div className="disc-result-body">
                   <h2 className="disc-name">
-                    <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+                    <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId} art={item.art}>{item.title}</TitleLink>
                   </h2>
                   <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
                   <div className={`disc-state disc-state--${TONE[answer.kind]}`}>

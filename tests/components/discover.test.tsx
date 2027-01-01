@@ -72,7 +72,8 @@ describe("Watched here this week", () => {
     fill();
     feeds["/api/discover/week"] = [...seen(2), { id: "series-2", title: "No Id", kind: "series" }];
     render(<Discover />);
-    const section = await screen.findByRole("region", { name: "Watched here this week" });
+    await screen.findByRole("link", { name: "Seen 0" });
+    const section = region("Watched here this week")!;
     expect(within(section).getByRole("link", { name: "Seen 0" })).toHaveAttribute("href", "/library/movie/100");
     expect(within(section).queryByRole("link", { name: "No Id" })).toBeNull();
     expect(within(section).getAllByText("Movie, 2024")).toHaveLength(2);

@@ -5,6 +5,7 @@
 // ============================================================
 import React, { useEffect, useState } from "react";
 import { Icon } from "@/components/primitives";
+import { Loading, SkeletonLine } from "@/components/Skeleton";
 import { EpisodeSlot, SeasonSlot } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { fmtBytes } from "@/lib/format";
@@ -57,6 +58,31 @@ function EpisodeRow({ title, episode, manages }: { title: TitleDetail; episode: 
   );
 }
 
+export const EPISODE_SHAPES = 8;
+
+/** As many rows as there are episodes, up to a screenful; one when the count is not known. */
+function EpisodesPlaceholder({ count }: { count: number }) {
+  return (
+    <Loading hold label="Loading episodes">
+      <ul>
+        {Array.from({ length: Math.max(1, Math.min(count, EPISODE_SHAPES)) }, (_, i) => (
+          <li key={i} className="title-episode">
+            <span className="title-episode-number" />
+            <div>
+              <strong>
+                <SkeletonLine w="45%" />
+              </strong>
+              <span>
+                <SkeletonLine w="25%" />
+              </span>
+            </div>
+          </li>
+        ))}
+      </ul>
+    </Loading>
+  );
+}
+
 function Season({ title, season, manages }: { title: TitleDetail; season: TitleSeason; manages: boolean }) {
   const [open, setOpen] = useState(false);
   const { version } = useTitlePage();
@@ -90,7 +116,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
           <>
             <SeasonSlot title={title} season={season} episodes={answer?.episodes} />
             {!answer ? (
-              <p className="title-note" role="status">Loading episodes…</p>
+              <EpisodesPlaceholder count={season.totalEpisodeCount} />
             ) : !answer.ok ? (
               <p className="title-note" role="status">The episodes can’t be shown right now.</p>
             ) : answer.episodes.length === 0 ? (

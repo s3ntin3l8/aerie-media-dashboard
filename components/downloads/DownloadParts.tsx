@@ -24,7 +24,7 @@ const poster = (item: DownloadItem, w: number) => (
 );
 
 const name = (item: DownloadItem) => (
-  <TitleLink kind={isMovie(item.serviceId) ? "movie" : "series"} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>
+  <TitleLink kind={isMovie(item.serviceId) ? "movie" : "series"} tmdbId={item.tmdbId} tvdbId={item.tvdbId} art={item.art}>
     {item.title}
   </TitleLink>
 );
