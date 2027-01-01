@@ -15,6 +15,7 @@ import { fmtBytes } from "@/lib/format";
 import { languageTexts } from "@/lib/media/fileFacts";
 import type { ReplacementResult } from "@/lib/media/replacementTypes";
 import { RECYCLE_BIN_TEXT, recycleBinText } from "@/lib/media/recycleBinText";
+import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { titleHref } from "@/lib/media/titleHref";
 import type { ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { reloadIfStale } from "@/lib/reloadIfStale";
@@ -204,7 +205,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
       )}
       {href && (
         <p className="opt-byhand">
-          Any release can still be chosen by hand on the <Link href={href}>title’s page</Link>.
+          Any release can still be chosen by hand on the <Link href={href} onClick={(e) => { if (isPlainClick(e)) rememberTitle(href); }}>title’s page</Link>.
         </p>
       )}
       {problem && (

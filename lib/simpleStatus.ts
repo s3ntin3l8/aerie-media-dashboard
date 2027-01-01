@@ -23,7 +23,7 @@ export interface SimpleStatus {
   headline: string;
   detail: string;
   /** A way on when something else still works. */
-  link?: { label: string; href: string };
+  link?: { label: string; /** The id of the app it opens. */ app: string };
   answers: StatusAnswer[];
   /** Announcements showing now, hidden on Discover or not. */
   notices?: { id: number; text: string }[];

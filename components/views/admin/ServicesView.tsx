@@ -5,6 +5,7 @@
 // ============================================================
 import React, { useState } from "react";
 import Link from "next/link";
+import { AppLink } from "@/components/portal/AppLink";
 import { useData } from "@/components/portal/DataProvider";
 import { Icon } from "@/components/primitives";
 import { Toast } from "@/components/modals/Toast";
@@ -48,7 +49,7 @@ function KeyCards({ services }: { services: Service[] }) {
       </div>
       <div className="admin-svc-key-actions">
         <Link href={servicePagePath(s.id)} className="btn btn-primary admin-svc-btn">Enter a new key</Link>
-        <Link href={`/s/${s.id}`} className="btn btn-secondary admin-svc-btn">Open {s.name}</Link>
+        <AppLink app={s.id} className="btn btn-secondary admin-svc-btn">Open {s.name}</AppLink>
       </div>
     </section>
   ));
