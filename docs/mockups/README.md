@@ -31,10 +31,24 @@ Titles, people and addresses are invented, and the posters are drawn placeholder
 | [admin-people.png](admin-people.png) | Admin: people |
 | [admin-permissions.png](admin-permissions.png) | Admin: permissions |
 | [admin-activity.png](admin-activity.png) | Admin: activity |
+| [buttons.png](buttons.png) | Buttons, before and after |
+| [system-dismissed.png](system-dismissed.png) | System with dismissed problems |
+| [embedded-app-back.png](embedded-app-back.png) | An app opened from a title, with Back |
+| [search-menu.png](search-menu.png) | Search menu, empty |
+| [search-menu-results.png](search-menu-results.png) | Search menu, with results |
+| [search-menu-loading.png](search-menu-loading.png) | Search menu, while it searches |
+| [loading-discover.png](loading-discover.png) | Discover while it loads |
+| [loading-title.png](loading-title.png) | Title page while it loads |
+| [discover-watched-here.png](discover-watched-here.png) | Discover: watched here this week |
+| [library-counts.png](library-counts.png) | Library with counts |
+| [streams-activity.png](streams-activity.png) | Who's watching: the last day and week |
+| [motion-loading.gif](motion-loading.gif) | Motion: placeholders turn into titles |
+| [motion-dismiss.gif](motion-dismiss.gif) | Motion: dismiss a problem |
+| [motion-search-menu.gif](motion-search-menu.gif) | Motion: open and close the search menu |
 
 ## Phone
 
-Rendered at 390 × 844 with double pixel density.
+Phone screens are rendered at 390 × 844 with double pixel density. The before and after picture shows two of them side by side, and the recording is scaled down to 300 pixels wide.
 
 | File | Shows |
 |---|---|
@@ -64,3 +78,15 @@ Rendered at 390 × 844 with double pixel density.
 | [phone-admin-person.png](phone-admin-person.png) | Admin: one person |
 | [phone-admin-permissions.png](phone-admin-permissions.png) | Admin: permissions |
 | [phone-admin-activity.png](phone-admin-activity.png) | Admin: activity |
+| [phone-buttons.png](phone-buttons.png) | Buttons, before and after |
+| [phone-system-dismissed.png](phone-system-dismissed.png) | System with dismissed problems |
+| [phone-system-undo.png](phone-system-undo.png) | Undo after dismissing a problem |
+| [phone-embedded-app-back.png](phone-embedded-app-back.png) | An app opened from a title, with Back |
+| [phone-search-menu.png](phone-search-menu.png) | Search menu, empty |
+| [phone-search-menu-results.png](phone-search-menu-results.png) | Search menu, with results |
+| [phone-loading-discover.png](phone-loading-discover.png) | Discover while it loads |
+| [phone-loading-title.png](phone-loading-title.png) | Title page while it loads |
+| [phone-discover-watched-here.png](phone-discover-watched-here.png) | Discover: watched here this week |
+| [phone-library-counts.png](phone-library-counts.png) | Library with counts |
+| [phone-streams-activity.png](phone-streams-activity.png) | Who's watching: the last day and week |
+| [phone-motion-sheet.gif](phone-motion-sheet.gif) | Motion: a sheet opens and closes |
