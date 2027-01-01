@@ -90,7 +90,7 @@ describe("choosing another release from a report", () => {
   it("searches for the episode with the reason on top, and grabs through the report", async () => {
     await open();
     await act(async () => fireEvent.click(chooseButton("Midnight Ledger")!));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Cleo reported: Only Italian sound.")).toBeInTheDocument();
     expect(within(dialog).getByText("“Only in Italian.”")).toBeInTheDocument();
     expect(searched[0]).toBe("/api/media/releases?kind=series&id=1&season=2&episode=3");
@@ -109,7 +109,7 @@ describe("choosing another release from a report", () => {
     };
     await open();
     await act(async () => void fireEvent.click(chooseButton("Midnight Ledger")!));
-    expect(screen.getByText("Here now:").parentElement).toHaveTextContent("Here now: 1080p WEB-DL, Dolby Vision, DTS 5.1, English and German");
+    expect((await screen.findByText("Here now:")).parentElement).toHaveTextContent("Here now: 1080p WEB-DL, Dolby Vision, DTS 5.1, English and German");
     expect(screen.getByText("Here now:").parentElement).not.toHaveTextContent("Italian");
   });
 
