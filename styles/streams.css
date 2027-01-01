@@ -86,6 +86,23 @@
 .aerie-watch-earlier li > div:last-child { min-width: 0; }
 .aerie-watch-note { font-size: 13.5px; color: var(--on-surface-variant); }
 
+.aerie-watch-stats { display: flex; flex-wrap: wrap; align-items: flex-start; gap: 32px 64px; margin-top: 24px; }
+.aerie-watch-day { flex: 4 1 360px; min-width: 0; }
+.aerie-watch-week { flex: 3 1 320px; min-width: 0; }
+.aerie-watch-stats h2 { margin: 0 0 4px; font-family: var(--font-headline); font-weight: 800; font-size: 22px; color: var(--on-surface); }
+.aerie-watch .aerie-watch-sum { margin-bottom: 12px; font-size: 13.5px; color: var(--on-surface-variant); }
+.aerie-watch-bars { display: flex; gap: 4px; height: 96px; }
+.aerie-watch-bars > div { display: flex; flex: 1; min-width: 0; align-items: flex-end; }
+.aerie-watch-bars span { width: 100%; min-height: 3px; border-radius: 4px; background: var(--primary); opacity: 0.75; }
+.aerie-watch-bars > div:hover > span, .aerie-watch-bars > div[data-picked] > span { opacity: 1; }
+.aerie-watch-axis { display: flex; justify-content: space-between; gap: 8px; margin-top: 8px; font-size: 12px; color: var(--on-surface-variant); }
+.aerie-watch-week ul { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 10px; }
+.aerie-watch-week li { display: grid; grid-template-columns: 28px minmax(0, 9em) minmax(0, 1fr) 5em; align-items: center; gap: 12px; font-size: 14px; color: var(--on-surface); }
+.aerie-watch-week li strong { min-width: 0; overflow-wrap: anywhere; }
+.aerie-watch-share { height: 5px; overflow: hidden; border-radius: 9999px; background: var(--surface-container-highest); }
+.aerie-watch-share > span { display: block; height: 100%; background: var(--primary); }
+.aerie-watch-count { text-align: right; color: var(--on-surface-variant); white-space: nowrap; }
+
 @media (prefers-reduced-motion: reduce) {
   .aerie-watch-switch > span::after { transition: none; }
 }

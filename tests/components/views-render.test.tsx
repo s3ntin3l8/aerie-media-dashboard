@@ -21,7 +21,7 @@ vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 
 const portal = { get levels() { return levelsFor(this.role); }, role: "admin", realRole: "admin", user: { id: "u1", name: "Ada", email: "a@x" }, favorites: [], toggleFavorite: vi.fn(), modalOpen: false, setModalOpen: vi.fn(), setPaletteOpen: vi.fn(), theme: "dark", oidc: true, keptAliveIds: [], initialDashboards: null };
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useSnapshotTime: () => 0, useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 
 import { useData } from "@/components/portal/DataProvider";
@@ -45,7 +45,7 @@ const SNAP = {
   arrHealth: [{ svc: "sonarr", type: "warning", message: "Indexer slow" }],
   nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], issues: null,
   library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
-  upcoming: [], downloads: [], queue: [], storage: [], plays24h: [1, 2, 3], topStats: { users: [], media: [] },
+  upcoming: [], downloads: [], queue: [], storage: [], plays24h: Array.from({ length: 24 }, (_, i) => i % 4), topStats: { users: [], media: [] },
   discover: null, qbittorrent: null, nzbgetStatus: null, lazylibrarian: null, listenarr: null, wizarr: null, prowlarr: null,
   agregarr: null, bazarrWanted: null, nzbhydra: null, metricsBySource: { prometheus: null, beszel: null },
   queueSource: "arr", arrQueueConfigured: false, nzbgetConfigured: false, qbittorrentConfigured: false,
