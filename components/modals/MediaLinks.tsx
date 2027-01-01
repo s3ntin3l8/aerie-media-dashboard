@@ -3,7 +3,7 @@
 // AERIE — state-aware "open in" links row
 // Renders the targets resolved by lib/media/links.ts: embed targets navigate the
 // in-app service embed (/s/{svc}?at=path) via onOpenService; external targets are
-// plain new-tab anchors. Used inside MediaDetailBody's `links` slot.
+// plain new-tab anchors. They stand next to other buttons in a request's row.
 // ============================================================
 import React from "react";
 import type { MediaLink } from "@/lib/media/links";
@@ -14,11 +14,11 @@ export function MediaLinks({
   onOpenService,
 }: {
   links: MediaLink[];
-  /** Navigate the in-app embed; mirrors the (svc, at?) signature wired in Home.tsx. */
+  /** Navigate the in-app embed; the address is a path inside the app. */
   onOpenService: (svc: string, at?: string) => void;
 }) {
   if (links.length === 0) return null;
-  const cls = "btn btn-secondary btn-sm";
+  const cls = "btn btn-secondary";
   return (
     <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
       {links.map((l) =>

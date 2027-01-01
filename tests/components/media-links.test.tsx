@@ -25,6 +25,9 @@ describe("MediaLinks", () => {
     const a = screen.getByRole("link", { name: /Watch on Plex/i });
     expect(a).toHaveAttribute("href", "https://app.plex.tv/x");
     expect(a).toHaveAttribute("target", "_blank");
+    // As large as the buttons beside it in a request's row.
+    expect(a).toHaveClass("btn", "btn-secondary");
+    expect(a).not.toHaveClass("btn-sm");
   });
 
   it("stops propagation so it doesn't trigger a clickable parent card", () => {
