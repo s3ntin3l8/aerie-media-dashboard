@@ -14,6 +14,11 @@
 .slide-in-right { animation: slideRight var(--dur-base) var(--ease-out) both; }
 .drawer-slide-in { animation: drawerSlideIn var(--dur-base) var(--ease-out) both; }
 
+/* The search menu, coming and going (styles/search-menu.css). */
+@keyframes searchIn { from { transform: translateY(-8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes searchOut { to { transform: translateY(-8px) scale(0.98); opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
 /* ── Something runs ──────────────────────────────────────── */
 @keyframes aeriePulse {
   0% { transform: scale(1); opacity: 0.55; }

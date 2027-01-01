@@ -1,15 +1,20 @@
 "use client";
-// The library's titles that match what is typed in the command palette.
+// The library's titles that match what is typed in the search menu.
 import { useEffect, useState } from "react";
 import type { LibraryEntry } from "@/lib/media/libraryTypes";
 
 export const PALETTE_DELAY_MS = 250;
 const MOST = 5;
 
-export function usePaletteTitles(q: string, enabled: boolean): LibraryEntry[] {
+const NONE = { q: "", items: [] as LibraryEntry[] };
+
+/** `items` are the last answer's: they stay while a later search runs. `loading` is true until the first answer. */
+export function usePaletteTitles(q: string, enabled: boolean): { items: LibraryEntry[]; loading: boolean } {
   const text = q.trim().slice(0, 200);
   const wanted = enabled && text.length >= 2 ? text : "";
-  const [found, setFound] = useState<{ q: string; items: LibraryEntry[] }>({ q: "", items: [] });
+  const [found, setFound] = useState(NONE);
+  // Words too short to search forget the answer, so that it can't come back for other ones.
+  if (!wanted && found !== NONE) setFound(NONE);
 
   useEffect(() => {
     if (!wanted) return;
@@ -20,7 +25,8 @@ export function usePaletteTitles(q: string, enabled: boolean): LibraryEntry[] {
         const body = res.ok ? ((await res.json()) as { items?: LibraryEntry[] }) : null;
         if (!ctrl.signal.aborted) setFound({ q: wanted, items: body?.items ?? [] });
       } catch {
-        // The palette still offers pages and services.
+        // The menu still offers pages and apps.
+        if (!ctrl.signal.aborted) setFound({ q: wanted, items: [] });
       }
     }, PALETTE_DELAY_MS);
     return () => {
@@ -29,6 +35,5 @@ export function usePaletteTitles(q: string, enabled: boolean): LibraryEntry[] {
     };
   }, [wanted]);
 
-  // Only what was found for the words that are still there.
-  return wanted && found.q === wanted ? found.items : [];
+  return wanted ? { items: found.items, loading: found.q === "" } : { items: NONE.items, loading: false };
 }

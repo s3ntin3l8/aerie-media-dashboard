@@ -15,6 +15,7 @@ import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
+import { readRecentApps, rememberRecentApp } from "@/components/portal/recentApps";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 import { applyDismissal, useHeldDismissals, type DismissalChange } from "@/components/portal/heldDismissals";
 import type { Dismissal } from "@/lib/dismissals";
@@ -53,6 +54,8 @@ interface PortalState {
   reorderFavorites: (order: string[]) => Promise<boolean>;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
+  /** ids of the apps opened last, the newest first (the search menu) */
+  recentApps: string[];
   /** ids of the app iframes EmbedHost holds right now (a phone holds one) */
   keptAliveIds: string[];
   /** EmbedHost writes what it holds here so the rail, status list and apps sheet can read it */
@@ -120,6 +123,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // Null on the server + first client render (localStorage is client-only) so the Rail's jump-back
   // slot doesn't hydrate-mismatch; the stored value is adopted on mount (see effect below).
   const [lastOpened, setLastOpened] = useState<string | null>(null);
+  const [recentApps, setRecentApps] = useState<string[]>([]);
   const [keptAliveIds, setKeptAliveIds] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -140,6 +144,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
       applyTheme(t === "light" ? "light" : "dark");
       const svc = localStorage.getItem("aerie.lastService");
       if (svc) setLastOpened(svc);
+      setRecentApps(readRecentApps());
     } catch {
       /* ignore */
     }
@@ -170,6 +175,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     const id = pathname.slice(3).split("/")[0];
     if (!id) return;
     setLastOpened(id);
+    setRecentApps(rememberRecentApp(id));
     try {
       localStorage.setItem("aerie.lastService", id);
     } catch {
@@ -266,7 +272,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, recentApps, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );
