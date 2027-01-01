@@ -14,8 +14,8 @@ graceful empty state until the key is stored in **Admin → Services**.
 | **LazyLibrarian** | connection test and version only |
 
 Aerie shows no figures from the apps in the last three rows. They are launched from Aerie and their up/down status
-comes from Gatus, both without a key. With a key stored, Aerie asks for the version once an hour. That call
-also tells whether the key still works: a refused one shows as "Refuses its key" in **Admin → Services** within the
+comes from Gatus, both without a key. With a key stored, Aerie asks for the version once an hour. That
+check (for Agregarr and Wizarr a small extra read) also tells whether the key still works: a refused one shows as "Refuses its key" in **Admin → Services** within the
 hour. LazyLibrarian is the exception, as it answers a wrong key like a right one.
 
 ## Setup (common)
