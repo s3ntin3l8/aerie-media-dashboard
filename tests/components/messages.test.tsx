@@ -17,7 +17,7 @@ function Sender() {
 const ok = (text: string, action?: Message["action"]) => act(() => sender.show({ text, tone: "ok", action }));
 const fail = (text: string) => act(() => sender.show({ text, tone: "failed" }));
 const pass = (ms: number) => act(() => void vi.advanceTimersByTime(ms));
-const cards = () => within(screen.getByRole("list", { name: "Messages" })).queryAllByRole("listitem");
+const cards = () => within(screen.getByRole("region", { name: "Messages" })).queryAllByRole("listitem");
 const texts = () => cards().map((c) => c.querySelector(".aerie-message-text")!.textContent);
 const card = (text: string) => cards().find((c) => c.textContent!.includes(text))!;
 
