@@ -98,7 +98,7 @@ export function SearchResults({
                   </div>
                   {answer.kind === "way" && answer.progress != null && (
                     <div className="disc-progress" aria-hidden="true">
-                      <span style={{ width: `${answer.progress}%` }} />
+                      <span style={{ transform: `translateX(${answer.progress - 100}%)` }} />
                     </div>
                   )}
                   {watch && <Watch link={watch} title={item.title} />}

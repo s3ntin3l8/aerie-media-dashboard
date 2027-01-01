@@ -8,8 +8,17 @@ const nav = vi.hoisted(() => ({ path: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", realRole: "admin", levels: ADMIN_LEVELS }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [], requests: [] }) }));
+// The top bar's own neighbours of the sections are not looked at here.
+vi.mock("@/components/portal/AccountMenu", () => ({ AccountMenu: () => null }));
+vi.mock("@/components/status/SimpleStatusChip", () => ({ SimpleStatusChip: () => null }));
+vi.mock("@/components/portal/useShellNav", async (actual) => ({
+  ...(await actual<typeof import("@/components/portal/useShellNav")>()),
+  useCurrentApp: () => undefined,
+  useRailApps: () => ({ hasRail: true }),
+}));
 
 import { MobileNav } from "@/components/mobile/MobileNav";
+import { TopBar } from "@/components/portal/TopBar";
 import { LibraryChips } from "@/components/library/LibraryToolbar";
 import { SpaceTabList } from "@/components/space/SpaceTabs";
 import { SLIDE_MS } from "@/components/portal/SlideMark";
@@ -46,6 +55,14 @@ describe("SlideMark", () => {
     view.rerender(<MobileNav />);
     expect(mark(view.container).style.left).toBe("200px");
     expect(animate).toHaveBeenCalledWith([{ transform: "translateX(-200px) scaleX(1)" }, { transform: "none" }], expect.objectContaining({ duration: SLIDE_MS }));
+  });
+
+  it("follows the route in the top bar", () => {
+    const view = render(<TopBar onApps={vi.fn()} />);
+    nav.path = "/library";
+    view.rerender(<TopBar onApps={vi.fn()} />);
+    expect(mark(view.container).style.left).toBe("100px");
+    expect(animate).toHaveBeenCalledOnce();
   });
 
   it("does not move when the bar is only drawn again", () => {

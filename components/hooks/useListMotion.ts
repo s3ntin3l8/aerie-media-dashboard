@@ -54,7 +54,7 @@ function followList(list: HTMLElement | null) {
   // The rows' places are read relative to the list.
   list.style.position ||= "relative";
   let rows = measure(list);
-  // A picture that loads, or a part that opens in a row, moves the others without a change to the list.
+  // A new value, a picture that loads or a part that opens in a row moves the others without a change to the list.
   const resize = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(() => void (rows = measure(list)));
   const watch = () => {
     if (!resize) return;
@@ -82,7 +82,8 @@ function followList(list: HTMLElement | null) {
     rows = next;
     if (changed) watch();
   });
-  changes.observe(list, { childList: true, subtree: true, characterData: true });
+  // Only rows coming and going; what changes inside them is the resize observer's business.
+  changes.observe(list, { childList: true });
 
   return () => {
     changes.disconnect();
