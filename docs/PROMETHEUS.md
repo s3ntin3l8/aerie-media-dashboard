@@ -4,9 +4,8 @@ AERIE can connect to a Prometheus instance to embed it in the portal and query m
 Access is restricted to **admins** — Prometheus is hidden from all other visibility groups by default.
 
 > **Prometheus or Beszel?** Prometheus and [Beszel](services/monitoring.md) are interchangeable
-> sources for the server figures on the System page. Configure either, or both — when both are present a
-> **Prometheus ⇄ Beszel toggle** appears in the section header, and the active choice persists as
-> the `metricsSource` deployment setting. This page covers Prometheus; see
+> sources for the server figures on the System page. Configure either, or both — an admin chooses the active one under
+> **Settings → Server figures**, and the choice persists as the `metricsSource` deployment setting. This page covers Prometheus; see
 > [`services/monitoring.md`](services/monitoring.md) for Beszel.
 
 ## Prerequisites
