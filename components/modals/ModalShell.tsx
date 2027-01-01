@@ -151,7 +151,7 @@ export function ModalShell({
           borderRadius: 18,
           boxShadow: "var(--shadow-2xl)",
           overflow: "hidden",
-          animation: "modalIn .22s cubic-bezier(.2,.7,.2,1) both",
+          animation: "modalIn var(--dur-base) var(--ease-out) both",
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: 13, padding: "18px 20px", borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
@@ -228,10 +228,10 @@ export function Toggle({ on, onChange, label, color = "var(--originator-own)", s
         flexShrink: 0,
         padding: 0,
         background: on ? color : "color-mix(in srgb, var(--on-surface-variant) 24%, transparent)",
-        transition: "background .16s",
+        transition: "background var(--dur-fast)",
       }}
     >
-      <span style={{ position: "absolute", top: 2, left: on ? W - K - 2 : 2, width: K, height: K, borderRadius: 9999, background: on ? "var(--surface-container-lowest)" : "var(--on-surface-variant)", transition: "left .16s", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }} />
+      <span style={{ position: "absolute", top: 2, left: on ? W - K - 2 : 2, width: K, height: K, borderRadius: 9999, background: on ? "var(--surface-container-lowest)" : "var(--on-surface-variant)", transition: "left var(--dur-fast) var(--ease-move)", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }} />
     </button>
   );
 }
@@ -239,7 +239,7 @@ export function Toggle({ on, onChange, label, color = "var(--originator-own)", s
 export function ToggleRow({ on, onChange, title, desc, color, icon }: { on: boolean; onChange: (v: boolean) => void; title: string; desc?: string; color?: string; icon?: string }) {
   const c = color || "var(--originator-own)";
   return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", borderRadius: 11, border: "1px solid var(--outline-variant)", background: on ? `color-mix(in srgb, ${c} 7%, transparent)` : "var(--surface-container-lowest)", transition: "background .16s" }}>
+    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", borderRadius: 11, border: "1px solid var(--outline-variant)", background: on ? `color-mix(in srgb, ${c} 7%, transparent)` : "var(--surface-container-lowest)", transition: "background var(--dur-fast)" }}>
       {icon && <Icon name={icon} size={18} color={on ? c : "var(--on-surface-variant)"} />}
       <div style={{ flex: 1, minWidth: 0 }}>
         <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--on-surface)" }}>{title}</div>
@@ -275,7 +275,7 @@ export function CatPicker({ value, onChange }: { value: string; onChange: (v: st
               border: "1px solid " + (sel ? `color-mix(in srgb, ${c} 55%, transparent)` : "var(--outline-variant)"),
               background: sel ? `color-mix(in srgb, ${c} 14%, transparent)` : "transparent",
               color: sel ? c : "var(--on-surface-variant)",
-              transition: "all .14s",
+              transition: "all var(--dur-fast)",
             }}
           >
             <span style={{ width: 8, height: 8, borderRadius: 9999, background: c }} />

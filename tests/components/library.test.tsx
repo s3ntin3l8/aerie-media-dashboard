@@ -45,6 +45,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => state.services }));
 
+import { LOADING_DELAY_MS } from "@/components/Skeleton";
 import { Library, SEARCH_DELAY_MS } from "@/components/views/Library";
 import { libraryHref, resetLibraryMemory } from "@/components/library/memory";
 import { CommandPalette } from "@/components/portal/CommandPalette";
@@ -510,11 +511,13 @@ describe("read and write", () => {
 describe("when there is nothing to show", () => {
   const none = { items: [], total: 0 };
 
-  it("says it is loading, with room for the posters", () => {
+  it("says it is loading, with room for the posters, once it takes a moment", async () => {
     fetchMock.mockImplementation(() => new Promise(() => {}));
     const view = render(<Library />);
+    expect(view.container.querySelector(".aerie-skeleton")).toBeNull();
+    await tick(LOADING_DELAY_MS);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the library…");
-    expect(view.container.querySelectorAll(".aerie-lib-ghost")).toHaveLength(12);
+    expect(view.container.querySelectorAll(".aerie-lib-room > .aerie-skeleton")).toHaveLength(12);
   });
 
   it("offers to clear the filters and to search everywhere", async () => {
