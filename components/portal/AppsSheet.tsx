@@ -13,7 +13,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { serviceIdFromPath } from "@/lib/embed/keepAlive";
-import { forgetOrigin } from "@/lib/embed/origin";
+import { switchedTo } from "@/components/portal/useOpenApp";
 import type { Service } from "@/lib/types";
 
 export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; onOpen: (id: string) => void; onLeave: () => void }) {
@@ -39,7 +39,7 @@ export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; o
     onClick: (e: React.MouseEvent) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
-      forgetOrigin(s.id);
+      switchedTo(s.id);
       onOpen(s.id);
     },
   });

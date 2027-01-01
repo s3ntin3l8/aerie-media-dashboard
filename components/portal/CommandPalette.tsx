@@ -15,7 +15,8 @@ import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePaletteTitles } from "@/components/library/usePaletteTitles";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import { titleHref } from "@/lib/media/titleHref";
-import { forgetOrigin, forgetTitleOrigin } from "@/lib/embed/origin";
+import { switchedTo } from "@/components/portal/useOpenApp";
+import { forgetTitleOrigin } from "@/lib/embed/origin";
 
 function PaletteRow({
   id,
@@ -136,7 +137,7 @@ export function CommandPalette() {
   const go = (href: string) => {
     // From the search menu there is no page to go back to.
     const app = serviceIdFromPath(href);
-    if (app) forgetOrigin(app);
+    if (app) switchedTo(app);
     else forgetTitleOrigin(href);
     navigate(() => router.push(href));
     close();

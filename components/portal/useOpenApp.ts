@@ -6,6 +6,7 @@ import { useCallback, useMemo, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import {
   appHref,
+  forgetOrigin,
   originFor,
   pageName,
   rememberOrigin,
@@ -14,6 +15,7 @@ import {
   titleOriginFor,
   type Origin,
 } from "@/lib/embed/origin";
+import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 
 const here = (label?: string): Origin => {
   const { pathname, search } = window.location;
@@ -30,6 +32,11 @@ export const rememberApp = (id: string, label?: string): void => rememberOrigin(
 /** Remember the current address before leaving for a title's page. */
 export function rememberTitle(path: string): void {
   if (window.location.pathname !== path) rememberTitleOrigin(path, here());
+}
+
+/** Picking an app in the rail or a menu: no way back. Picking the one already open switches nothing. */
+export function switchedTo(id: string): void {
+  if (serviceIdFromPath(window.location.pathname) !== id) forgetOrigin(id);
 }
 
 export function useOpenApp(): (id: string, how?: { at?: string; label?: string }) => void {

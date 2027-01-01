@@ -56,7 +56,7 @@ describe("watching", () => {
     expect(row(status, "watching")).toMatchObject({ word: "Partly working", text: "Plex is down. Jellyfin is up." });
     expect(status.headline).toBe("Plex isn't working right now");
     expect(status.detail).toBe("Jellyfin still works, so you can keep watching there.");
-    expect(status.link).toEqual({ label: "Open Jellyfin", href: "/s/jellyfin" });
+    expect(status.link).toEqual({ label: "Open Jellyfin", app: "jellyfin" });
     expect(status.chip.text).toBe("Plex is partly down");
   });
 

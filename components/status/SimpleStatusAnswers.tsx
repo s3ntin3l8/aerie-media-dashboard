@@ -10,7 +10,6 @@ import { AppLink } from "@/components/portal/AppLink";
 import { StatusNotices } from "@/components/announcements/StatusNotices";
 import { usePlannedBreak } from "@/components/announcements/usePlannedBreak";
 import { WatchingLink } from "@/components/status/WatchingLink";
-import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 import type { QuestionKey, SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 
 export const TONE_ICON: Record<StatusTone, string> = { ok: "check", warn: "warning", bad: "error", unknown: "help", planned: "schedule" };
@@ -36,7 +35,7 @@ export function SimpleStatusAnswers({ status, heading: Heading = "h2", headingId
       <Heading id={headingId} className="aerie-status-headline">{status.chip.tone === "planned" ? planned : status.headline}</Heading>
       <p className="aerie-status-detail">{status.detail}</p>
       {status.link && (
-        <AppLink app={serviceIdFromPath(status.link.href) ?? ""} className="aerie-status-link" onClick={onNavigate}>
+        <AppLink app={status.link.app} className="aerie-status-link" onClick={onNavigate}>
           <span aria-hidden="true"><Icon name="play_arrow" size={20} /></span>
           {status.link.label}
         </AppLink>

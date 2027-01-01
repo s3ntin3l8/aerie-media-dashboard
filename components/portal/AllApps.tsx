@@ -9,8 +9,7 @@ import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
-import { isPlainClick } from "@/components/portal/useOpenApp";
-import { forgetOrigin } from "@/lib/embed/origin";
+import { isPlainClick, switchedTo } from "@/components/portal/useOpenApp";
 
 /** What makes the apps panel a modal dialog: focus moves in and stays in, Escape closes,
  *  and focus returns to what opened it. */
@@ -74,7 +73,7 @@ export function AllApps({ onClose }: { onClose: () => void }) {
                 <Link
                   href={`/s/${s.id}`}
                   onClick={(e) => {
-                    if (isPlainClick(e)) forgetOrigin(s.id);
+                    if (isPlainClick(e)) switchedTo(s.id);
                     onClose();
                   }}
                 >

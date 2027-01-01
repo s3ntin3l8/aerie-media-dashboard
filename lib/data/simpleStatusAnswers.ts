@@ -125,7 +125,7 @@ function summary(answers: StatusAnswer[], stream: Group): Summary {
       detail: other
         ? `${other.name} still works, so you can keep watching there.`
         : "The rest still works, so you can keep watching.",
-      link: other && { label: `Open ${other.name}`, href: `/s/${other.id}` },
+      link: other && { label: `Open ${other.name}`, app: other.id },
     };
   }
   if (wrong(by.requesting)) {
@@ -162,7 +162,7 @@ function planned(answers: StatusAnswer[], stream: Group): Summary & Pick<SimpleS
       watching?.tone === "ok" ? "You can watch as usual."
       : other ? `${other.name} still works, so you can keep watching there.`
       : "Please try again later.",
-    link: other && { label: `Open ${other.name}`, href: `/s/${other.id}` },
+    link: other && { label: `Open ${other.name}`, app: other.id },
     answers: answers.map((a) => (a.tone === "ok" ? a : answer(a.key, a.title, "planned", "Planned break", ""))),
   };
 }

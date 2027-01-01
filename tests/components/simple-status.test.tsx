@@ -19,7 +19,7 @@ const status: SimpleStatus = {
   chip: { tone: "warn", text: "Plex is partly down", short: "Partly" },
   headline: "Plex isn't working right now",
   detail: "Jellyfin still works, so you can keep watching there.",
-  link: { label: "Open Jellyfin", href: "/s/jellyfin" },
+  link: { label: "Open Jellyfin", app: "jellyfin" },
   answers: [
     { key: "watching", title: "Watching", tone: "warn", word: "Partly working", text: "Plex is down. Jellyfin is up." },
     { key: "speed", title: "Speed", tone: "ok", word: "Good", text: "The server isn't busy." },

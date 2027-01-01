@@ -101,6 +101,14 @@ describe("the way back from an app", () => {
     }
   });
 
+  it("stays when the app already open is picked again", () => {
+    rememberOrigin("sonarr", { href: "/requests", label: "Requests" });
+    at("/s/sonarr");
+    render(<Rail onApps={vi.fn()} />);
+    fireEvent.click(screen.getByRole("link", { name: /Sonarr/ }));
+    expect(originFor("sonarr")).not.toBeNull();
+  });
+
   it("asks a page with unsaved changes first", () => {
     rememberOrigin("sonarr", { href: "/system", label: "System" });
     const release = holdNavigation(() => {});
