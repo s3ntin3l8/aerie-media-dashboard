@@ -1,6 +1,8 @@
 "use client";
 // The menu of one download row. More entries go in `entries`.
 import React, { useEffect, useRef, useState } from "react";
+import { leavingProps, MENU_LEAVE_MS } from "@/components/hooks/useMenu";
+import { usePresence } from "@/components/hooks/usePresence";
 import { Icon } from "@/components/primitives";
 
 export interface MenuEntry {
@@ -13,6 +15,7 @@ export interface MenuEntry {
 
 export function RowMenu({ name, entries, disabled }: { name: string; entries: MenuEntry[]; disabled?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { mounted, leaving } = usePresence(open && !disabled, MENU_LEAVE_MS);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -41,8 +44,8 @@ export function RowMenu({ name, entries, disabled }: { name: string; entries: Me
       <button ref={button} type="button" aria-label={`Actions for ${name}`} aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}>
         <Icon name="more_vert" size={20} />
       </button>
-      {open && !disabled && (
-        <ul>
+      {mounted && (
+        <ul {...leavingProps(leaving)}>
           {entries.map((entry) => (
             <li key={entry.label}>
               <button

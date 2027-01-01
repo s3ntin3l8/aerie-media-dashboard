@@ -1,0 +1,152 @@
+"use client";
+// ============================================================
+// AERIE — how a dialog or sheet leaves, and where the focus goes
+// Most dialogs are taken out of the page by the component that opened
+// them, in one go. So what is seen leaving is a picture of the dialog:
+// a copy without behaviour, which takes no clicks and is hidden from
+// screen readers. The motion itself is in styles/overlays.css.
+// ============================================================
+import { useEffect, useLayoutEffect, useState } from "react";
+import { reducedMotion } from "@/components/hooks/usePresence";
+
+/** The longest way out, a phone's sheet (styles/overlays.css). */
+export const OVERLAY_LEAVE_MS = 220;
+
+const DIALOG = '[aria-modal="true"]';
+
+/** What had the focus when a dialog opened, and the dialog that was in, if any. */
+interface Opener {
+  el: HTMLElement | null;
+  within: Element | null;
+}
+const openers = new WeakMap<Element, Opener>();
+
+function currentOpener(): Opener {
+  const active = typeof document === "undefined" ? null : document.activeElement;
+  const el = active instanceof HTMLElement && active !== document.body ? active : null;
+  return { el, within: el?.closest(DIALOG) ?? null };
+}
+
+/** Opened from a dialog that is gone by now: what opened that one. */
+function focusOpener(opener: Opener | undefined) {
+  let at = opener;
+  while (at && !at.el?.isConnected) at = at.within ? openers.get(at.within) : undefined;
+  at?.el?.focus();
+}
+
+/** The pictures on their way out, and what ends each. */
+const leaving = new Map<HTMLElement, () => void>();
+
+const quoted = (id: string) => id.replace(/["\\]/g, "\\$&");
+
+/** One dialog, also when it is opened again. */
+function nameOf(card: Element): string {
+  const heading = card.getAttribute("aria-labelledby");
+  return card.getAttribute("aria-label") ?? (heading && card.querySelector(`[id="${quoted(heading)}"]`)?.textContent) ?? "";
+}
+
+function endPictureOf(name: string) {
+  for (const [picture, end] of leaving) if (picture.dataset.leavingOverlay === name) end();
+}
+
+/** An element around the dialog, only so that its styles still reach the picture. */
+function scopeOf(el: Element): HTMLElement {
+  const scope = document.createElement("div");
+  scope.className = el.className;
+  for (const { name, value } of el.attributes) if (name === "style" || (name.startsWith("data-") && name !== "data-testid")) scope.setAttribute(name, value);
+  scope.style.setProperty("display", "contents", "important");
+  scope.dataset.leavingScope = "";
+  return scope;
+}
+
+/** A copy has the values the page was made with, not the ones that were typed, nor where it was scrolled to. */
+function copyState(from: Element, to: Element) {
+  const copies = to.querySelectorAll("*");
+  from.querySelectorAll("*").forEach((el, i) => {
+    const copy = copies[i];
+    if (el instanceof HTMLInputElement && copy instanceof HTMLInputElement) {
+      if (el.type !== "file") copy.value = el.value;
+      copy.checked = el.checked;
+    } else if (el instanceof HTMLTextAreaElement || el instanceof HTMLSelectElement) {
+      (copy as HTMLTextAreaElement | HTMLSelectElement).value = el.value;
+    }
+    if (el.scrollTop) copy.scrollTop = el.scrollTop;
+    if (el.scrollLeft) copy.scrollLeft = el.scrollLeft;
+  });
+}
+
+/** Called while the dialog is still in the page. */
+function leave(card: HTMLElement) {
+  const scrim = card.parentElement;
+  if (!scrim || !scrim.isConnected || reducedMotion()) return;
+  const name = nameOf(card);
+  endPictureOf(name);
+
+  const picture = scrim.cloneNode(true) as HTMLElement;
+  const copy = picture.children[[...scrim.children].indexOf(card)] as HTMLElement;
+  // The page may look for these; only a drawing refers to its own ids.
+  for (const el of [picture, ...picture.querySelectorAll("[id]")]) if (!el.closest("svg")) el.removeAttribute("id");
+  // By its name a radio button's copy would take the choice from the real ones.
+  for (const el of picture.querySelectorAll("input")) el.removeAttribute("name");
+  for (const name of ["role", "aria-modal", "aria-labelledby", "tabindex"]) copy.removeAttribute(name);
+  picture.setAttribute("inert", "");
+  picture.setAttribute("aria-hidden", "true");
+  picture.dataset.leavingOverlay = name;
+  copy.dataset.leavingCard = "";
+
+  // Closed while it still opens: it leaves from where it is. Below a dialog that opens now.
+  const scrimNow = getComputedStyle(scrim);
+  const cardNow = getComputedStyle(card);
+  picture.style.opacity = scrimNow.opacity;
+  copy.style.opacity = cardNow.opacity;
+  copy.style.transform = cardNow.transform;
+  const z = Number.parseInt(scrimNow.zIndex, 10);
+  if (!Number.isNaN(z)) picture.style.zIndex = String(z - 1);
+
+  let outer = picture;
+  for (let el = scrim.parentElement; el && el !== document.body; el = el.parentElement) {
+    const scope = scopeOf(el);
+    scope.append(outer);
+    outer = scope;
+  }
+  document.body.append(outer);
+  copyState(scrim, picture);
+
+  const end = () => {
+    clearTimeout(timer);
+    leaving.delete(picture);
+    outer.remove();
+  };
+  const timer = setTimeout(end, OVERLAY_LEAVE_MS);
+  leaving.set(picture, end);
+}
+
+/**
+ * For a dialog's card, whose parent is its backdrop, in a component that is there only while the
+ * dialog is open. Taken out of the page, the dialog gives the focus back and is seen leaving.
+ */
+export function useOverlay(cardRef: React.RefObject<HTMLElement | null>) {
+  // Read before anything in the dialog takes the focus by `autoFocus`.
+  const [opener] = useState(currentOpener);
+
+  // A layout effect ends before its elements are taken out, and before a dialog that opens at the
+  // same time takes the focus.
+  useLayoutEffect(() => {
+    const card = cardRef.current;
+    if (!card) return;
+    openers.set(card, opener);
+    endPictureOf(nameOf(card));
+    return () => {
+      leave(card);
+      focusOpener(opener);
+    };
+  }, [cardRef, opener]);
+
+  // Once more for a button that was disabled until this very update.
+  useEffect(
+    () => () => {
+      if (document.activeElement === null || document.activeElement === document.body) focusOpener(opener);
+    },
+    [opener],
+  );
+}

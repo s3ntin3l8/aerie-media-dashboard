@@ -210,7 +210,7 @@
 .aerie-apps-panel {
   width: min(560px, calc(100vw - 32px)); max-height: 80dvh; display: flex; flex-direction: column;
   background: var(--surface-container-lowest); border: 1px solid var(--outline-variant);
-  border-radius: 16px; box-shadow: var(--shadow-2xl); animation: modalIn var(--dur-base) var(--ease-out) both;
+  border-radius: 16px; box-shadow: var(--shadow-2xl);
 }
 .aerie-apps-head { display: flex; align-items: center; justify-content: space-between; padding: 8px 10px 4px 20px; }
 .aerie-apps-head h2 { margin: 0; font-family: var(--font-headline); font-size: 16px; color: var(--on-surface); }
@@ -274,8 +274,4 @@
 .aerie-sheet-note[data-down] { color: var(--error); }
 @media (max-width: 768px) {
   .aerie-app-frame { border-top-left-radius: 0; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aerie-apps-panel { animation: none; }
 }

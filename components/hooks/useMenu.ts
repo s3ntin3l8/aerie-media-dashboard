@@ -3,19 +3,33 @@
 // arrow keys walk the items, Escape (back to the button), a click elsewhere and
 // tabbing out close it, and the portal shortcuts are off while it is open.
 import React, { useCallback, useEffect, useRef, useState } from "react";
+import { usePresence } from "@/components/hooks/usePresence";
 import { usePortal } from "@/components/portal/PortalProvider";
 
 /** `menuitem`, `menuitemcheckbox` and `menuitemradio`. */
 const ITEMS = '[role^="menuitem"]';
 
+/** How long a menu takes to leave (styles/overlays.css). */
+export const MENU_LEAVE_MS = 100;
+
+/** For the menu itself while it leaves: it takes no clicks and is not read out. */
+export const leavingProps = (leaving: boolean) =>
+  leaving ? ({ "data-leaving": "", inert: true, "aria-hidden": true } as const) : {};
+
 export function useMenu() {
   const { setModalOpen } = usePortal();
   const [open, setOpen] = useState(false);
+  const { mounted, leaving } = usePresence(open, MENU_LEAVE_MS);
   const wrapRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLButtonElement>(null);
 
   const toggle = useCallback(() => setOpen((v) => !v), []);
-  const close = useCallback(() => setOpen(false), []);
+  const close = useCallback(() => {
+    setOpen(false);
+    // The focus leaves the menu before the menu does.
+    const active = document.activeElement;
+    if (active !== triggerRef.current && wrapRef.current?.contains(active)) triggerRef.current?.focus();
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -28,7 +42,6 @@ export function useMenu() {
       if (e.key !== "Escape") return;
       e.stopPropagation();
       close();
-      triggerRef.current?.focus();
     };
     document.addEventListener("mousedown", onDown);
     document.addEventListener("keydown", onKey);
@@ -54,5 +67,6 @@ export function useMenu() {
     if (e.relatedTarget && !e.currentTarget.contains(e.relatedTarget as Node)) close();
   };
 
-  return { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur };
+  /** The menu is in the page while `mounted`, and takes `menuProps`. */
+  return { open, mounted, menuProps: leavingProps(leaving), toggle, close, wrapRef, triggerRef, onMenuKey, onBlur };
 }

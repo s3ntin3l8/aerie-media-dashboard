@@ -1,8 +1,12 @@
 import { act, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { withMotion } from "../motion";
 import { usePresence } from "@/components/hooks/usePresence";
 
-beforeEach(() => { vi.useFakeTimers(); });
+beforeEach(() => {
+  vi.useFakeTimers();
+  withMotion();
+});
 afterEach(() => {
   vi.useRealTimers();
   vi.unstubAllGlobals();

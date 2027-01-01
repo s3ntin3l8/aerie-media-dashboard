@@ -18,7 +18,7 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut } = usePortal();
   const { users } = useData();
   const avatar = users.find((u) => u.id === user.id)?.avatar;
-  const { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
+  const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
   const preload = usePreloadApps();
   const preloadId = useId();
 
@@ -35,8 +35,8 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
       >
         <Avatar name={user.name} src={avatar} size={32} you />
       </button>
-      {open && (
-        <div role="menu" aria-label="Account" className="aerie-menu" onKeyDown={onMenuKey}>
+      {mounted && (
+        <div role="menu" aria-label="Account" className="aerie-menu" onKeyDown={onMenuKey} {...menuProps}>
           <div role="presentation" className="aerie-menu-id">
             <div style={{ fontSize: 13, fontWeight: 600, ...TRUNCATE }}>{user.name}</div>
             {user.email && <div style={{ fontSize: 11, color: "var(--on-surface-variant)", ...TRUNCATE }}>{user.email}</div>}

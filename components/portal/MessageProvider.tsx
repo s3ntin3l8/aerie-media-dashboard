@@ -5,7 +5,9 @@
 // view that sent it is gone. An `ok` message leaves by itself, a
 // `failed` one stays until it is closed. Toast is how one looks.
 // ============================================================
-import React, { useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import React, { useCallback, useEffect, useLayoutEffect, useRef, useState, useSyncExternalStore } from "react";
+import { reducedMotion } from "@/components/hooks/usePresence";
+import { leavingProps } from "@/components/hooks/useMenu";
 import { Toast } from "@/components/modals/Toast";
 import "@/styles/messages.css";
 
@@ -22,6 +24,8 @@ type Shown = Message & { id: number; sent: number };
 
 export const OK_MS = 4_000;
 export const ACTION_MS = 8_000;
+/** How long one takes to leave (styles/messages.css). */
+export const MESSAGE_LEAVE_MS = 140;
 const MOST = 3;
 
 const NONE: Shown[] = [];
@@ -83,7 +87,7 @@ export const inMessages = (el: Element) => el.closest(`.${STACK}`) !== null;
  * dialog's own. True when it moved the focus.
  */
 export function tabToMessages(e: KeyboardEvent, dialog: HTMLElement, stops: HTMLElement[]): boolean {
-  const buttons = [...document.querySelectorAll<HTMLElement>(`.${STACK} button`)];
+  const buttons = [...document.querySelectorAll<HTMLElement>(`.${STACK} > li:not([data-leaving]) button`)];
   if (buttons.length === 0) return false;
   const active = document.activeElement as HTMLElement;
   const at = buttons.indexOf(active);
@@ -101,8 +105,27 @@ export function tabToMessages(e: KeyboardEvent, dialog: HTMLElement, stops: HTML
   return true;
 }
 
-function Item({ message }: { message: Shown }) {
-  const { id, sent, text, tone, action } = message;
+type Drawn = Shown & { leaving: boolean };
+
+/** The list, and what has just gone from it, in its old place. */
+function withLeaving(drawn: Drawn[], shown: Shown[]): Drawn[] {
+  const now = new Map(shown.map((m) => [m.id, m]));
+  const texts = new Set(shown.map((m) => m.text));
+  const keep = !reducedMotion();
+  const next: Drawn[] = [];
+  for (const old of drawn) {
+    const m = now.get(old.id);
+    if (m) next.push({ ...m, leaving: false });
+    // The same text sent again is not seen twice.
+    else if (keep && !texts.has(old.text)) next.push({ ...old, leaving: true });
+    now.delete(old.id);
+  }
+  return [...next, ...[...now.values()].map((m) => ({ ...m, leaving: false }))];
+}
+
+function Item({ message, onGone, giveFocusBack }: { message: Drawn; onGone: (id: number) => void; giveFocusBack: () => void }) {
+  const { id, sent, text, tone, action, leaving } = message;
+  const box = useRef<HTMLLIElement>(null);
   const [pointer, setPointer] = useState(false);
   const [focus, setFocus] = useState(false);
   const time = action ? ACTION_MS : OK_MS;
@@ -111,7 +134,7 @@ function Item({ message }: { message: Shown }) {
 
   // The time stands still while the pointer or the focus is on the message.
   useEffect(() => {
-    if (tone === "failed" || held) return;
+    if (leaving || tone === "failed" || held) return;
     // Sent again: its time starts over.
     if (left.current.sent !== sent) left.current = { sent, ms: time };
     const from = Date.now();
@@ -120,10 +143,22 @@ function Item({ message }: { message: Shown }) {
       clearTimeout(timer);
       left.current.ms -= Date.now() - from;
     };
-  }, [id, sent, tone, time, held]);
+  }, [id, sent, tone, time, held, leaving]);
+
+  useEffect(() => {
+    if (!leaving) return;
+    const timer = setTimeout(() => onGone(id), MESSAGE_LEAVE_MS);
+    return () => clearTimeout(timer);
+  }, [id, leaving, onGone]);
+
+  useLayoutEffect(() => {
+    if (leaving && box.current?.contains(document.activeElement)) giveFocusBack();
+  }, [leaving, giveFocusBack]);
 
   return (
     <li
+      ref={box}
+      {...leavingProps(leaving)}
       onPointerEnter={() => setPointer(true)}
       onPointerLeave={() => setPointer(false)}
       onFocus={() => setFocus(true)}
@@ -143,7 +178,13 @@ function Item({ message }: { message: Shown }) {
 
 export function MessageProvider({ children }: { children: React.ReactNode }) {
   const shown = useSyncExternalStore(subscribe, () => list, () => NONE);
+  const [{ of, drawn }, setDrawn] = useState<{ of: Shown[]; drawn: Drawn[] }>({ of: NONE, drawn: [] });
+  if (of !== shown) setDrawn({ of: shown, drawn: withLeaving(drawn, shown) });
+  const gone = useCallback((id: number) => setDrawn((d) => ({ ...d, drawn: d.drawn.filter((m) => m.id !== id || !m.leaving) })), []);
   const stack = useRef<HTMLUListElement>(null);
+  /** Where the focus was before it came to the messages. */
+  const cameFrom = useRef<HTMLElement | null>(null);
+  const giveFocusBack = useCallback(() => cameFrom.current?.focus(), []);
   // Leaving the portal, as signing out does, ends them.
   useEffect(() => clearMessages, []);
 
@@ -157,7 +198,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
       root.style.removeProperty("--messages-h");
       root.removeAttribute("data-messages");
     };
-  }, [shown]);
+  }, [shown, drawn]);
 
   return (
     <>
@@ -168,9 +209,15 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
       </div>
       {/* A landmark of its own, as it stands outside the page's; none while there is nothing in it. */}
       <section aria-label={shown.length ? "Messages" : undefined}>
-        <ul ref={stack} className={`${STACK} custom-scrollbar`}>
-          {shown.map((m) => (
-            <Item key={m.id} message={m} />
+        <ul
+          ref={stack}
+          className={`${STACK} custom-scrollbar`}
+          onFocus={(e) => {
+            if (e.relatedTarget instanceof HTMLElement && !inMessages(e.relatedTarget)) cameFrom.current = e.relatedTarget;
+          }}
+        >
+          {drawn.map((m) => (
+            <Item key={m.id} message={m} onGone={gone} giveFocusBack={giveFocusBack} />
           ))}
         </ul>
       </section>

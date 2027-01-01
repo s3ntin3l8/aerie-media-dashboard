@@ -1,6 +1,7 @@
 import "@testing-library/jest-dom/vitest";
 import { cleanup } from "@testing-library/react";
 import { afterEach, vi } from "vitest";
+import { mediaWith, REDUCED_MOTION } from "./motion";
 
 // Node 22+ ships a native experimental Web Storage `localStorage`/`sessionStorage` global that is
 // `undefined` without --localstorage-file. Under vitest's jsdom environment `window === globalThis`,
@@ -34,6 +35,12 @@ for (const key of ["localStorage", "sessionStorage"] as const) {
     configurable: true,
     writable: true,
   });
+}
+
+// Reduced motion is on, so what closes is gone at once; a test about
+// motion turns it on with `withMotion()` (tests/motion.ts).
+if (typeof window !== "undefined") {
+  window.matchMedia = mediaWith((query) => query === REDUCED_MOTION);
 }
 
 // Automatically cleanup after each test
