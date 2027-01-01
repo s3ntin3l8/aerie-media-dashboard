@@ -14,6 +14,7 @@ vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),
 }));
+vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor: vi.fn(async () => undefined) }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/components/portal/PortalProvider", () => ({ PortalProvider: () => null }));
 vi.mock("@/components/portal/DataProvider", () => ({ DataProvider: () => null }));

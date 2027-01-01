@@ -20,12 +20,20 @@
   background: color-mix(in srgb, var(--tone) 11%, var(--surface));
 }
 .aerie-problems li[data-tone="bad"] { --tone: var(--error); }
-.aerie-problems li > div { min-width: 0; }
+.aerie-problems li > div { flex: 1; min-width: 0; }
+.aerie-problems .aerie-problem-close { flex: none; align-self: flex-start; margin: -9px -12px -9px 0; }
 .aerie-problem-mark { display: inline-flex; color: var(--tone); }
 .aerie-problems h2 { margin: 0; font-family: var(--font-headline); font-weight: 800; font-size: 18px; color: var(--on-surface); overflow-wrap: anywhere; }
 .aerie-problems p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }
 .aerie-problem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .aerie-system[data-phone] .aerie-problems .btn-primary { flex: 1; }
+.aerie-dismissed { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: -8px; }
+.aerie-dismissed ul { list-style: none; width: 100%; margin: 0; padding: 8px 12px 8px 20px; border-radius: 16px; background: var(--surface-container-low); }
+.aerie-dismissed li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
+.aerie-dismissed li > div { display: flex; flex-direction: column; gap: 4px; min-width: 0; overflow-wrap: anywhere; }
+.aerie-dismissed strong { font-size: 14px; font-weight: 400; line-height: 1.3; color: var(--on-surface); }
+.aerie-dismissed li > div span { font-size: 12.5px; color: var(--on-surface-variant); }
+.aerie-dismissed li .btn { flex: none; }
 .aerie-system-result { margin: 0; font-size: 14px; font-weight: 700; color: var(--on-surface); }
 .aerie-system-result[data-tone="bad"] { color: var(--error); }
 

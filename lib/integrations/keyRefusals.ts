@@ -73,6 +73,11 @@ export function isKeyRefused(id: string): boolean {
   return state.accepted.size === 0 || [...state.refusing].some((a) => state.accepted.has(a));
 }
 
+/** The key worked since the service was last saved or Aerie started. "No" can also mean: not asked yet. */
+export function isKeyAccepted(id: string): boolean {
+  return (states.get(id)?.lastAccepted ?? 0) > 0 && !isKeyRefused(id);
+}
+
 export function forgetKeyRefusal(id: string): void {
   const generation = stateOf(id).generation + 1;
   states.delete(id);

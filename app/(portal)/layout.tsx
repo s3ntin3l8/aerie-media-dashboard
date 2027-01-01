@@ -9,6 +9,7 @@ import { getSessionUser } from "@/lib/session";
 import { getSectionLevels } from "@/lib/auth/permissions";
 import { getSnapshotFast } from "@/lib/data/snapshot";
 import { scrubForMember } from "@/lib/data/scrub";
+import { dismissalsFor } from "@/lib/data/dismissals";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getFavorites } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
@@ -33,7 +34,10 @@ export default async function PortalLayout({ children }: { children: React.React
   const [user, { snapshot, stale }] = await Promise.all([getSessionUser(), getSnapshotFast()]);
   const sees = await getServiceAccess(user);
   const seed = scrubForMember(snapshot, user, sees);
-  const pinned = await getFavorites(user.id);
+  const [pinned, dismissed] = await Promise.all([
+    getFavorites(user.id),
+    dismissalsFor(user, snapshot.services, sees),
+  ]);
   // A pin on a service the person can no longer see is left out (and kept in the DB).
   const hiddenIds = new Set(snapshot.services.filter((s) => !sees(s)).map((s) => s.id));
   const favorites = pinned.filter((id) => !hiddenIds.has(id));
@@ -44,7 +48,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
     <MessageProvider>
-      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites}>
+      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} dismissed={dismissed}>
         <DataProvider initial={seed} initialStale={stale}>
           <MobileProvider initialIsMobile={initialIsMobile}>
             <MobileShell>{children}</MobileShell>

@@ -166,15 +166,12 @@
 
 /* ── FOCUS ───────────────────────────────────────────── */
 /* One ring for every interactive element (audit #277). :where() keeps specificity at 0 so component
-   rules (.btn:focus-visible, the palette search row) can still refine it. --primary is >= 3:1 on every
+   rules (.btn:focus-visible, the search menu's field) can still refine it. --primary is >= 3:1 on every
    surface in both themes (tests/unit/theme-contrast.test.ts). */
 :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-/* The palette search input is borderless inside a bordered row: show focus on the row instead. */
-.aerie-palette-search input:focus-visible { outline: none; }
-.aerie-palette-search:focus-within { box-shadow: inset 0 -2px 0 var(--primary); }
 
 /* ── VISUALLY HIDDEN ─────────────────────────────────── */
 /* Present for assistive tech, invisible on screen (e.g. an h1 where the design has no visible title). */
