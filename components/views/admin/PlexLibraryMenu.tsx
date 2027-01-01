@@ -12,7 +12,7 @@ export interface MenuAction {
 }
 
 export function PlexLibraryMenu({ library, actions, disabled, busy }: { library: string; actions: MenuAction[]; disabled: boolean; /** one of its actions is running */ busy?: boolean }) {
-  const { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
+  const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
 
   return (
     <div ref={wrapRef} className="plex-menu" onBlur={onBlur}>
@@ -29,8 +29,8 @@ export function PlexLibraryMenu({ library, actions, disabled, busy }: { library:
       >
         <Icon name="expand_more" size={20} />
       </BusyButton>
-      {open && (
-        <div role="menu" aria-label={library} className="aerie-menu" onKeyDown={onMenuKey}>
+      {mounted && (
+        <div role="menu" aria-label={library} className="aerie-menu" onKeyDown={onMenuKey} {...menuProps}>
           {actions.map((a) => (
             <button
               key={a.label}
@@ -41,7 +41,6 @@ export function PlexLibraryMenu({ library, actions, disabled, busy }: { library:
               disabled={disabled}
               onClick={() => {
                 close();
-                triggerRef.current?.focus();
                 a.run();
               }}
             >

@@ -1,6 +1,8 @@
 "use client";
 // The menu of one download row. More entries go in `entries`.
 import React, { useEffect, useRef, useState } from "react";
+import { leavingProps, MENU_LEAVE_MS } from "@/components/hooks/useMenu";
+import { usePresence } from "@/components/hooks/usePresence";
 import { Icon } from "@/components/primitives";
 import { BusyButton } from "@/components/BusyButton";
 
@@ -14,6 +16,7 @@ export interface MenuEntry {
 
 export function RowMenu({ name, entries, disabled, busy }: { name: string; entries: MenuEntry[]; disabled?: boolean; /** an entry's action is running */ busy?: boolean }) {
   const [open, setOpen] = useState(false);
+  const { mounted, leaving } = usePresence(open && !disabled, MENU_LEAVE_MS);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
 
@@ -42,8 +45,8 @@ export function RowMenu({ name, entries, disabled, busy }: { name: string; entri
       <BusyButton ref={button} aria-label={`Actions for ${name}`} aria-expanded={open} busy={busy} disabled={disabled} onClick={() => setOpen((o) => !o)}>
         <Icon name="more_vert" size={20} />
       </BusyButton>
-      {open && !disabled && (
-        <ul>
+      {mounted && (
+        <ul {...leavingProps(leaving)}>
           {entries.map((entry) => (
             <li key={entry.label}>
               <button

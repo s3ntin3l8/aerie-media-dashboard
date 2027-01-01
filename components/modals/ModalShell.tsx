@@ -7,7 +7,8 @@ import React, { useEffect, useId, useRef } from "react";
 import type { Category } from "@/lib/types";
 import { Icon, Eyebrow } from "@/components/primitives";
 import { CAT, catColor } from "@/lib/categories";
-import { inMessages, tabToMessages } from "@/components/portal/MessageProvider";
+import { tabToMessages } from "@/components/portal/MessageProvider";
+import { useOverlay } from "@/components/hooks/useOverlay";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DashboardIconImg } from "@/components/DashboardIconImg";
 
@@ -15,24 +16,7 @@ type CSS = React.CSSProperties;
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-// Overlay + centered card. Mirrors CommandPalette's scrim.
-export function ModalShell({
-  open,
-  onClose,
-  icon,
-  logoUrl,
-  logoSlug,
-  lead,
-  accent = "var(--primary)",
-  title,
-  sub,
-  children,
-  footer,
-  width = 600,
-  headerActions,
-  sheet = false,
-}: {
-  open: boolean;
+interface ShellProps {
   onClose: () => void;
   icon?: string;
   logoUrl?: string;
@@ -48,15 +32,36 @@ export function ModalShell({
   headerActions?: React.ReactNode;
   /** a bottom sheet on a phone (styles/request-dialog.css) */
   sheet?: boolean;
-}) {
+}
+
+/** In the page only while it is open; useOverlay shows it leaving, whoever closes it and how. */
+export function ModalShell({ open, ...dialog }: ShellProps & { open: boolean }) {
+  return open ? <OpenDialog {...dialog} /> : null;
+}
+
+// Overlay + centered card. Mirrors CommandPalette's scrim.
+function OpenDialog({
+  onClose,
+  icon,
+  logoUrl,
+  logoSlug,
+  lead,
+  accent = "var(--primary)",
+  title,
+  sub,
+  children,
+  footer,
+  width = 600,
+  headerActions,
+  sheet = false,
+}: ShellProps) {
   const { setModalOpen } = usePortal();
   // Let the portal know a modal owns the keyboard while open.
   useEffect(() => {
-    setModalOpen(open);
+    setModalOpen(true);
     return () => setModalOpen(false);
-  }, [open, setModalOpen]);
+  }, [setModalOpen]);
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -65,25 +70,14 @@ export function ModalShell({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+  }, [onClose]);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  // The last element focused outside the dialog is where focus goes back to on close. Tracked via
-  // focusin rather than read when the effect runs, because a child's `autoFocus` has already moved
-  // focus by then.
-  const returnTo = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const onFocusIn = (e: FocusEvent) => {
-      if (e.target instanceof HTMLElement && !dialogRef.current?.contains(e.target) && !inMessages(e.target)) returnTo.current = e.target;
-    };
-    document.addEventListener("focusin", onFocusIn);
-    return () => document.removeEventListener("focusin", onFocusIn);
-  }, []);
+  useOverlay(dialogRef);
   // aria-modal says the page behind is inert, so Tab must not leave the dialog. A window-capture listener
   // (like Escape above) also catches Tab pressed while focus is outside it: pull focus back in; at the
   // ends, wrap.
   useEffect(() => {
-    if (!open) return;
     const onTab = (e: KeyboardEvent) => {
       const dialog = dialogRef.current;
       if (e.key !== "Tab" || !dialog) return;
@@ -106,15 +100,12 @@ export function ModalShell({
     };
     window.addEventListener("keydown", onTab, true);
     return () => window.removeEventListener("keydown", onTab, true);
-  }, [open]);
-  // Move focus into the dialog on open (unless a child, e.g. an autoFocus input, already took it) and
-  // hand it back on close, so keyboard and screen-reader users land in the modal and return after.
+  }, []);
+  // Move focus into the dialog on open, unless a child (e.g. an autoFocus input) already took it.
+  // useOverlay hands it back on close.
   useEffect(() => {
-    if (!open) return;
     if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
-    return () => returnTo.current?.focus();
-  }, [open]);
-  if (!open) return null;
+  }, []);
   return (
     <div
       onMouseDown={onClose}
@@ -153,7 +144,6 @@ export function ModalShell({
           borderRadius: 18,
           boxShadow: "var(--shadow-2xl)",
           overflow: "hidden",
-          animation: "modalIn var(--dur-base) var(--ease-out) both",
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: 13, padding: "18px 20px", borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>

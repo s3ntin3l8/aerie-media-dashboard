@@ -6,7 +6,7 @@
 // ============================================================
 import { useEffect, useState } from "react";
 
-const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
+export const reducedMotion = () => window.matchMedia?.("(prefers-reduced-motion: reduce)").matches ?? false;
 
 /** `ms` is how long leaving takes. With reduced motion it is gone at once. */
 export function usePresence(open: boolean, ms: number): { mounted: boolean; leaving: boolean } {

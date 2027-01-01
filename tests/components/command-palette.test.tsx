@@ -1,4 +1,5 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
+import { withMotion } from "../motion";
 import { act, render, screen, fireEvent, within } from "@testing-library/react";
 import React from "react";
 import type { Service } from "@/lib/types";
@@ -259,6 +260,7 @@ describe("CommandPalette", () => {
   });
 
   it("stays in the page while it leaves", () => {
+    withMotion();
     vi.useFakeTimers();
     try {
       const { container, rerender } = render(<CommandPalette />);
@@ -270,6 +272,7 @@ describe("CommandPalette", () => {
       expect(container).toBeEmptyDOMElement();
     } finally {
       vi.useRealTimers();
+      vi.unstubAllGlobals();
     }
   });
 

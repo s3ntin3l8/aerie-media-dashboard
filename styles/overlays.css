@@ -1,0 +1,31 @@
+/* ============================================================
+   AERIE — dialogs, sheets and menus open and close
+   Keyframes in motion.css. Leaving is quicker than arriving; what is
+   seen of a dialog then is a picture of it (components/hooks/useOverlay.ts),
+   kept OVERLAY_LEAVE_MS long. Menus: MENU_LEAVE_MS (useMenu.ts).
+   ============================================================ */
+
+/* ── Dialogs ─────────────────────────────────────────────── */
+.aerie-modal-scrim, .aerie-status-scrim, .aerie-apps-scrim { --leave: 140ms; animation: fadeIn var(--dur-base) var(--ease-out) both; }
+.aerie-modal-card, .aerie-status-sheet, .aerie-apps-panel { animation: modalIn var(--dur-base) var(--ease-out) both; }
+[data-leaving-overlay] { pointer-events: none; animation: fadeOut var(--leave) var(--ease-in) forwards; }
+[data-leaving-card] { animation: modalOut var(--leave) var(--ease-in) forwards; }
+[data-leaving-overlay] * { transition: none !important; }
+/* What is around the picture only lends its styles. */
+[data-leaving-scope]::before, [data-leaving-scope]::after { content: none !important; }
+
+/* ── Sheets on a phone ───────────────────────────────────── */
+/* A message below the sheet keeps it off the edge (messages.css). */
+:root[data-messages] { --sheet-gap: calc(var(--messages-h) + env(safe-area-inset-bottom, 0px)); }
+@media (max-width: 768px) {
+  .aerie-sheet-scrim, .aerie-status-scrim:not(.aerie-system-scrim), .aerie-apps-scrim { --leave: 220ms; }
+  .aerie-sheet-card, .aerie-status-sheet:not(.aerie-system-dialog), .aerie-apps-panel { animation: sheetIn var(--dur-slow) var(--ease-out) both; }
+  :is(.aerie-sheet-card, .aerie-status-sheet:not(.aerie-system-dialog), .aerie-apps-panel)[data-leaving-card] { animation: sheetOut var(--leave) var(--ease-in) forwards; }
+}
+
+/* ── Menus, and the status panel ─────────────────────────── */
+/* They grow out of the button they belong to. */
+.aerie-menu, .aerie-dl-rowmenu > ul, .aerie-status-panel { --arrive: 140ms; --leave: 100ms; transform-origin: 100% 0; animation: menuIn var(--arrive) var(--ease-out) both; }
+/* The panel is 24px from the window's edge (status.css), its button --from-right. */
+.aerie-status-panel { transform-origin: calc(100% + 24px - var(--from-right, 24px)) 0; }
+.aerie-menu[data-leaving], .aerie-dl-rowmenu > ul[data-leaving], .aerie-status-panel[data-leaving-card] { pointer-events: none; animation: menuOut var(--leave) var(--ease-in) forwards; }
