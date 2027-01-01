@@ -285,7 +285,7 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - **`import "server-only"`** sits at the top of every server-only module (`env`, `crypto`,
   `session`, the whole `lib/integrations` and `lib/db` layers, the data facade). Keep this when
   adding server modules; never import them into client components.
-- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Home`).
+- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Discover`).
 - The locked design defaults (dark theme, command layout, stripe tiles,
   heartbeat status viz) are intentional — the design-time "Tweaks" panel was dropped.
   The `drizzle/` dir is eslint-ignored.
