@@ -15,7 +15,7 @@ describe("Empty", () => {
   });
 
   it("stays plain for something to be set up", () => {
-    const { container } = render(<Empty icon="memory" line="Not connected" />);
+    const { container } = render(<Empty icon="history" line="Not connected" />);
     expect(screen.getByText("Not connected")).toBeInTheDocument();
     expect(ring(container)).toBe(false);
   });

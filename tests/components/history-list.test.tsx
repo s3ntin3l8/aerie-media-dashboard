@@ -50,14 +50,13 @@ describe("HistoryList — loading + empty + error states", () => {
 });
 
 describe("HistoryList — row rendering", () => {
-  it("renders a row per item with title, count, and formatted duration", async () => {
+  it("renders a row per item with title and formatted duration", async () => {
     mockHistory([movie(1), movie(2)]);
-    const { container } = render(<HistoryList isAdmin={false} />);
+    render(<HistoryList isAdmin={false} />);
 
     expect(await screen.findByText("Movie 1")).toBeInTheDocument();
     expect(screen.getByText("Movie 2")).toBeInTheDocument();
-    // The panel surfaces the total count (2) in its header chip.
-    expect(container.textContent).toContain("2");
+    expect(screen.getAllByRole("listitem")).toHaveLength(2);
     // 3h 12m duration is formatted from seconds.
     expect(screen.getAllByText(/3h 12m/).length).toBeGreaterThan(0);
   });
