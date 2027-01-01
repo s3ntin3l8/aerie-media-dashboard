@@ -94,7 +94,7 @@ describe("the pressed look", () => {
   });
 
   it("fades a table row's tint on its cells and leaves a dead row alone", () => {
-    const cells = rules(press).filter((r) => r.selector.endsWith("> td"));
+    const cells = rules(press).filter((r) => />\s*td(?![\w-])/.test(r.selector));
     expect(cells.map((r) => r.body.includes("var(--dur-fast)") || r.body.includes("transition: none"))).toEqual([true, true]);
     expect(cells[1].selector).toContain('[aria-disabled="true"]');
   });
