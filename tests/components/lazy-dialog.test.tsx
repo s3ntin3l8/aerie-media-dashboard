@@ -134,6 +134,20 @@ describe("lazyDialog", () => {
     expect(document.activeElement).toBe(button);
   });
 
+  it("leaves the next dialog its arrival when a frame made way for none", async () => {
+    vi.useFakeTimers();
+    const { loads, press } = setup();
+    press();
+    later();
+    // Replaced and closed in one update: no dialog takes the frame's place.
+    document.querySelector('[role="dialog"] span:not([class])')!.setAttribute("data-replaced", "");
+    close();
+    await act(async () => {});
+    await settle(loads[0].resolve);
+    press();
+    expect(screen.getByRole("dialog")).not.toHaveAttribute("data-arrived");
+  });
+
   it("says that a load failed, offers to reload, and the next press tries again", async () => {
     const { load, loads, press } = setup();
     press();

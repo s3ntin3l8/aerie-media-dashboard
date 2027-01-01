@@ -62,7 +62,11 @@ async function show(t: TitleDetail = movie) {
   await tick();
   return view;
 }
-const choose = (name: string | RegExp = /Choose a release$/) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+const choose = async (name: string | RegExp = /Choose a release$/) => {
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+  // The dialog's code is loaded on the first opening.
+  await act(async () => void (await vi.dynamicImportSettled()));
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
