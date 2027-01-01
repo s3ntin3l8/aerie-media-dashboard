@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { render } from "../messages";
 import React from "react";
 
 // Hoisted mock surface for @/app/(portal)/admin/plex-actions. `panel.value` is what
@@ -80,7 +81,7 @@ describe.each([["desktop", false], ["phone", true]])("Plex maintenance, %s", (_l
     renderPanel(phone);
     await clickReady("Scan: Movies");
     await waitFor(() => expect(h.scanSectionAction).toHaveBeenCalledWith("1"));
-    await waitFor(() => expect(flash).toHaveBeenCalledWith("Library scan started"));
+    await waitFor(() => expect(flash).toHaveBeenCalledWith("Library scan started", "ok"));
     await waitFor(() => expect(h.getPlexPanelData).toHaveBeenCalledTimes(2));
   });
 
@@ -129,7 +130,7 @@ describe.each([["desktop", false], ["phone", true]])("Plex maintenance, %s", (_l
       expect(h.setModalOpen).toHaveBeenLastCalledWith(true);
       fireEvent.click(within(dialog).getByRole("button", { name: label }));
       expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-      await waitFor(() => expect(flash).toHaveBeenCalledWith("Emptying trash"));
+      await waitFor(() => expect(flash).toHaveBeenCalledWith("Emptying trash", "ok"));
       expect(h.emptyTrashAction).toHaveBeenCalledTimes(1);
       expect(h.emptyTrashAction).toHaveBeenCalledWith(...args);
     });
@@ -197,7 +198,7 @@ describe("Plex maintenance, states", () => {
     h.cleanBundlesAction.mockRejectedValueOnce(new Error("offline"));
     renderPanel();
     await clickReady("Clean bundles");
-    await waitFor(() => expect(flash).toHaveBeenCalledWith("That didn’t reach Aerie. Try again."));
+    await waitFor(() => expect(flash).toHaveBeenCalledWith("That didn’t reach Aerie. Try again.", "failed"));
   });
 
   it("says so when it cannot read", async () => {

@@ -34,7 +34,7 @@ interface Asking {
   run: () => Promise<PlexActionResult>;
 }
 
-export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; isMobile: boolean }) {
+export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok" | "failed") => void; isMobile: boolean }) {
   const [data, setData] = useState<PlexPanelData | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
@@ -73,9 +73,10 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string) => void; i
   const act = (run: () => Promise<PlexActionResult>) =>
     start(async () => {
       try {
-        flash((await run()).message);
+        const result = await run();
+        flash(result.message, result.ok ? "ok" : "failed");
       } catch {
-        flash("That didn’t reach Aerie. Try again.");
+        flash("That didn’t reach Aerie. Try again.", "failed");
         return;
       }
       await read();

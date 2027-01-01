@@ -1,14 +1,14 @@
 "use client";
-// What the Downloads page does to a download: which rows are busy, the open dialog and the toast.
+// What the Downloads page does to a download: which rows are busy and the open dialog.
 import { useCallback, useRef, useState } from "react";
 import { useImport } from "@/components/downloads/useImport";
 import { useImportAll } from "@/components/downloads/useImportAll";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { grabNow, pauseDownload, removeDownload, resumeDownload } from "@/app/(portal)/downloads/actions";
 import type { DownloadItem, DownloadResult, DownloadTarget, RemoveMode } from "@/lib/media/downloadTypes";
 
 const UNSENT: DownloadResult = { ok: false, message: "That couldn’t be sent. Please try again." };
-export const TOAST_MS = 5_000;
 
 /** How the server is told which download is meant: what this row shows. */
 export const targetOf = (item: DownloadItem): DownloadTarget => ({
@@ -22,16 +22,14 @@ export function useDownloadActions(reload: () => void) {
   const refresh = useRefresh();
   const [removing, setRemoving] = useState<DownloadItem | null>(null);
   const [busy, setBusy] = useState<ReadonlySet<string>>(new Set());
-  const [toast, setToast] = useState<DownloadResult | null>(null);
+  const { show: message } = useMessage();
   // State arrives a render late: this stops a second tap at once.
   const sending = useRef(new Set<string>());
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
-  const show = useCallback((result: DownloadResult) => {
-    setToast(result);
-    clearTimeout(timer.current);
-    timer.current = setTimeout(() => setToast(null), TOAST_MS);
-  }, []);
+  const show = useCallback(
+    (result: DownloadResult) => message({ text: result.message, tone: result.ok ? "ok" : "failed" }),
+    [message],
+  );
   const mark = useCallback((key: string, on: boolean) => {
     if (on) sending.current.add(key);
     else sending.current.delete(key);
@@ -70,7 +68,7 @@ export function useDownloadActions(reload: () => void) {
     [run],
   );
 
-  return { busy, toast, removing, setRemoving, remove, start, setPaused, bulk, ...importing };
+  return { busy, removing, setRemoving, remove, start, setPaused, bulk, ...importing };
 }
 
 export type DownloadActions = ReturnType<typeof useDownloadActions>;

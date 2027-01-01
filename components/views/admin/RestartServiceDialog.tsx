@@ -9,7 +9,7 @@ import type { Service } from "@/lib/types";
 
 const CODE: React.CSSProperties = { fontFamily: "var(--font-mono)", color: "var(--on-surface)" };
 
-export function RestartServiceDialog({ service, onClose, onResult }: { service: Service; onClose: () => void; onResult: (message: string) => void }) {
+export function RestartServiceDialog({ service, onClose, onResult }: { service: Service; onClose: () => void; onResult: (message: string, tone: "ok" | "failed") => void }) {
   const refresh = useRefresh();
   const [restarting, startRestart] = useTransition();
   const restart = () => {
@@ -18,10 +18,10 @@ export function RestartServiceDialog({ service, onClose, onResult }: { service: 
         await restartServiceContainer(service.id);
         onClose();
         refresh();
-        onResult(`Restarting ${service.name}…`);
+        onResult(`Restarting ${service.name}…`, "ok");
       } catch (e) {
         onClose();
-        onResult(e instanceof Error ? e.message : `Failed to restart ${service.name}`);
+        onResult(e instanceof Error ? e.message : `Failed to restart ${service.name}`, "failed");
       }
     });
   };

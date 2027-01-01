@@ -46,9 +46,9 @@ import type { Snapshot } from "@/lib/data/snapshot";
 async function seedFor(role: "admin" | "user"): Promise<Snapshot> {
   session.user = { name: "Mia", email: "mia@x", role };
   const tree = (await PortalLayout({ children: React.createElement("div") })) as React.ReactElement<{
-    children: React.ReactElement<{ initial: Snapshot }>;
+    children: React.ReactElement<{ children: React.ReactElement<{ initial: Snapshot }> }>;
   }>;
-  const provider = tree.props.children;
+  const provider = tree.props.children.props.children;
   expect(provider.type).toBe(DataProvider);
   return provider.props.initial;
 }

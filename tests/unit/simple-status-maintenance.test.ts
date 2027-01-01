@@ -40,7 +40,7 @@ describe("planned maintenance", () => {
 
   it("still leads to what works", () => {
     const status = ask({ services: world({ Plex: DOWN }) });
-    expect(status.link).toEqual({ label: "Open Jellyfin", href: "/s/jellyfin" });
+    expect(status.link).toEqual({ label: "Open Jellyfin", app: "jellyfin" });
     expect(ask({ services: world({ Overseerr: DOWN }) }).detail).toBe("You can watch as usual.");
   });
 

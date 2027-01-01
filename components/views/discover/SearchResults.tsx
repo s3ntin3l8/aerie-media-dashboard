@@ -4,10 +4,10 @@
 // Each title gets one clear answer and at most one action.
 // ============================================================
 import React from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { Cover } from "@/components/views/discover/Cover";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import { TitleLink } from "@/components/title/TitleLink";
 import type { Search } from "@/components/views/discover/useSearch";
 import { titleKey } from "@/lib/discoverView";
@@ -19,7 +19,7 @@ const ICON = { library: "check", partial: "check", way: "download", waiting: "sc
 const TONE = { library: "ready", partial: "ready", way: "way", waiting: "waiting", absent: "off" } as const;
 
 function Watch({ link, title }: { link: MediaLink; title: string }) {
-  const router = useRouter();
+  const openApp = useOpenApp();
   const content = (
     <>
       <Icon name="play_arrow" size={18} /> Watch
@@ -32,9 +32,8 @@ function Watch({ link, title }: { link: MediaLink; title: string }) {
       </a>
     );
   }
-  const href = link.deepPath ? `/s/${link.svc}?at=${encodeURIComponent(link.deepPath)}` : `/s/${link.svc}`;
   return (
-    <button type="button" className="btn btn-primary disc-action" aria-label={`Watch ${title}`} onClick={() => router.push(href)}>
+    <button type="button" className="btn btn-primary disc-action" aria-label={`Watch ${title}`} onClick={() => openApp(link.svc, { at: link.deepPath })}>
       {content}
     </button>
   );

@@ -8,7 +8,6 @@
 // mobile) differs per caller.
 // ============================================================
 import React from "react";
-import { useRouter } from "next/navigation";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { GridDashboard } from "@/components/portal/GridDashboard";
 import { AddWidgetModal } from "@/components/modals/AddWidgetModal";
@@ -17,13 +16,13 @@ import { RequestModal } from "@/components/modals/RequestModal";
 import { UpcomingDetailModal } from "@/components/modals/UpcomingDetailModal";
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { DeclineDialog } from "@/components/requests/DeclineDialog";
-import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import type { DashboardApi } from "@/components/portal/useDashboard";
 
 export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceStacked?: boolean }) {
-  const router = useRouter();
+  const openApp = useOpenApp();
   const refresh = useRefresh();
   const { decisions } = api;
   const { levels } = usePortal();
@@ -65,14 +64,13 @@ export function DashboardBody({ api, forceStacked }: { api: DashboardApi; forceS
         <RequestModal item={api.reqPick} onClose={() => api.setReqPick(null)} />
       ))}
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
-      <Toast message={decisions.toast} />
       {api.upcomingPick && (
         <UpcomingDetailModal
           item={api.upcomingPick}
           onClose={() => api.setUpcomingPick(null)}
           onOpenService={(svc, at) => {
             api.setUpcomingPick(null);
-            router.push(at ? `/s/${svc}?at=${encodeURIComponent(at)}` : `/s/${svc}`);
+            openApp(svc, { at });
           }}
         />
       )}

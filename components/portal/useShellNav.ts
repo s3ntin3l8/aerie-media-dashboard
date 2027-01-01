@@ -23,7 +23,7 @@ export function useNavSections(): (NavItem & { badge: number; badgeLabel: string
 }
 
 /** The app open at `pathname`, if this person may see it. */
-export function useOpenApp(pathname: string): Service | null {
+export function useCurrentApp(pathname: string): Service | null {
   const id = serviceIdFromPath(pathname);
   return useVisibleServices("bare").find((s) => s.id === id) ?? null;
 }

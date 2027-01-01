@@ -14,6 +14,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useRailApps } from "@/components/portal/useShellNav";
 import { useReorder } from "@/components/portal/useReorder";
 import { useReadyApps } from "@/components/portal/readyApps";
+import { isPlainClick, switchedTo } from "@/components/portal/useOpenApp";
 import type { Service } from "@/lib/types";
 
 type LinkProps = Omit<React.ComponentProps<typeof Link>, "href">;
@@ -25,7 +26,11 @@ function RailApp({ s, active, recent = false, ready = false, ...link }: { s: Ser
   const note = down ? "Not responding" : ready ? "Ready, opens instantly" : recent ? "Recently opened" : undefined;
   return (
     <RailTooltip name={s.name} note={note}>
-      <Link href={`/s/${s.id}`} className="aerie-rail-app" aria-label={label} aria-current={active ? "page" : undefined} draggable={false} onDragStart={(e) => e.preventDefault()} {...link}>
+      <Link href={`/s/${s.id}`} className="aerie-rail-app" aria-label={label} aria-current={active ? "page" : undefined} draggable={false} onDragStart={(e) => e.preventDefault()} {...link} onClick={(e) => {
+        link.onClick?.(e);
+        // Switching apps: there is no page to go back to.
+        if (isPlainClick(e)) switchedTo(s.id);
+      }}>
         <ServiceLogo service={s} size={32} radius={9} />
         {down && <span className="aerie-rail-down" aria-hidden="true" />}
         {recent && (

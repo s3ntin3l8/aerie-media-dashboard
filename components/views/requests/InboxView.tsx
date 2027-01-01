@@ -6,7 +6,6 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
-import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DeclineDialog } from "@/components/requests/DeclineDialog";
 import { useDecisions } from "@/components/requests/useDecisions";
@@ -157,7 +156,6 @@ export function InboxView() {
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
       {dialog && !phone && <AnswerDialog report={dialog} actions={reportActions} onClose={() => setAnswering(null)} />}
       {release.dialog}
-      <Toast message={decisions.toast ?? reportActions.toast ?? release.toast} />
     </div>
   );
 }

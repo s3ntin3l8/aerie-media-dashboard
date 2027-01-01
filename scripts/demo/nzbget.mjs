@@ -1,9 +1,12 @@
 /**
  * The demo's NZBGet queue: one group per download of the demo's Radarr/Sonarr queue that NZBGet
  * fetches, marked with the same `drone` value, so the Downloads page can match them. `editqueue`
- * pauses and resumes groups for as long as the demo runs.
+ * pauses and resumes groups for as long as the demo runs. One download can't be paused, so that
+ * a refused action has a screen.
  */
 const MiB = 1024 ** 2;
+/** Second Harvest (./catalog.mjs). */
+const REFUSES_PAUSE = 9105;
 
 /** @param {object[]} rows queue rows of ./upstream.mjs and ./queue.mjs */
 export function createNzbget(rows) {
@@ -24,6 +27,7 @@ export function createNzbget(rows) {
         const [command, , ids] = params ?? [];
         const found = groups.filter((g) => ids?.includes(g.id));
         if (!found.length || (command !== "GroupPause" && command !== "GroupResume")) return false;
+        if (command === "GroupPause" && found.some((g) => g.row.tmdbId === REFUSES_PAUSE)) return false;
         for (const g of found) g.paused = command === "GroupPause";
         return true;
       }
