@@ -135,7 +135,7 @@ export function Library() {
         {searchField}
       </header>
       <div className="aerie-lib-bar">
-        <LibraryChips view={state.view} counts={counts} write={write} onView={(view) => go({ view })} />
+        <LibraryChips view={state.view} counts={counts} sources={data?.sources} write={write} onView={(view) => go({ view })} />
         {!phone && (
           <div className="aerie-lib-tools">
             {space}
