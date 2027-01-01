@@ -12,7 +12,8 @@ import "@/styles/placeholders.css";
 export function AppLoading({ service }: { service?: Service }) {
   return (
     <div className="app-loading" data-embed-loading="">
-      <span className="sr-only" role="status">{service ? `Loading ${service.name}…` : "Loading…"}</span>
+      {/* No live status: apps loading in advance, out of sight, would speak up too. */}
+      <span className="sr-only">{service ? `Loading ${service.name}…` : "Loading…"}</span>
       {service && (
         <span className="app-loading-logo" aria-hidden="true">
           <ServiceLogo service={service} size={72} radius={20} />
