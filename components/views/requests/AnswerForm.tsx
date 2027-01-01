@@ -4,6 +4,7 @@
 import React, { useId, useState } from "react";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
 import { MAX_ANSWER, type InboxReport } from "@/lib/issues/types";
+import { BusyButton } from "@/components/BusyButton";
 
 export function useAnswerForm(report: InboxReport, actions: ReportActions, onSent?: () => void) {
   const [text, setText] = useState("");
@@ -36,17 +37,17 @@ export function useAnswerForm(report: InboxReport, actions: ReportActions, onSen
   );
   const buttons = (
     <div className="inbox-actions">
-      <button type="button" className="btn btn-primary" disabled={busy || !written} onClick={() => void finish(actions.answer(report, written))}>
+      <BusyButton className="btn btn-primary" busy={busy && actions.doing === "answer"} busyText="Sending" disabled={busy || !written} onClick={() => void finish(actions.answer(report, written))}>
         Send answer
-      </button>
+      </BusyButton>
       {open ? (
-        <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void finish(actions.close(report, written || undefined))}>
+        <BusyButton className="btn btn-secondary" busy={busy && actions.doing === "close"} busyText="Closing" disabled={busy} onClick={() => void finish(actions.close(report, written || undefined))}>
           {written ? "Send and close" : "Close report"}
-        </button>
+        </BusyButton>
       ) : (
-        <button type="button" className="btn btn-secondary" disabled={busy} onClick={() => void finish(actions.reopen(report))}>
+        <BusyButton className="btn btn-secondary" busy={busy && actions.doing === "reopen"} busyText="Opening again" disabled={busy} onClick={() => void finish(actions.reopen(report))}>
           Open again
-        </button>
+        </BusyButton>
       )}
     </div>
   );

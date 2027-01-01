@@ -10,6 +10,7 @@ import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
 import { catColor } from "@/lib/categories";
 import iconNames from "@/lib/icons/names.json";
 import { useFadeIn } from "@/components/hooks/useFadeIn";
+import { BusyButton } from "@/components/BusyButton";
 
 type CSS = React.CSSProperties;
 
@@ -91,6 +92,8 @@ export function Btn({
   iconRight,
   onClick,
   disabled,
+  busy,
+  busyText,
   style,
   title,
   type = "button",
@@ -102,6 +105,9 @@ export function Btn({
   iconRight?: string;
   onClick?: () => void;
   disabled?: boolean;
+  /** its action is running (components/BusyButton.tsx) */
+  busy?: boolean;
+  busyText?: string;
   style?: CSS;
   title?: string;
   type?: "button" | "submit";
@@ -110,11 +116,11 @@ export function Btn({
     size === "sm" ? "btn-sm" : size === "xs" ? "btn-xs" : ""
   }`;
   return (
-    <button className={cls} onClick={onClick} disabled={disabled} style={style} title={title} type={type}>
+    <BusyButton className={cls} onClick={onClick} disabled={disabled} busy={busy} busyText={busyText} style={style} title={title} type={type}>
       {icon && <Icon name={icon} size={size === "md" ? 16 : 14} />}
       {children}
       {iconRight && <Icon name={iconRight} size={size === "md" ? 16 : 14} />}
-    </button>
+    </BusyButton>
   );
 }
 

@@ -2,6 +2,7 @@
 // The menu of one download row. More entries go in `entries`.
 import React, { useEffect, useRef, useState } from "react";
 import { Icon } from "@/components/primitives";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface MenuEntry {
   label: string;
@@ -11,7 +12,7 @@ export interface MenuEntry {
   changes?: boolean;
 }
 
-export function RowMenu({ name, entries, disabled }: { name: string; entries: MenuEntry[]; disabled?: boolean }) {
+export function RowMenu({ name, entries, disabled, busy }: { name: string; entries: MenuEntry[]; disabled?: boolean; /** an entry's action is running */ busy?: boolean }) {
   const [open, setOpen] = useState(false);
   const box = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
@@ -38,9 +39,9 @@ export function RowMenu({ name, entries, disabled }: { name: string; entries: Me
 
   return (
     <div className="aerie-dl-rowmenu" ref={box}>
-      <button ref={button} type="button" aria-label={`Actions for ${name}`} aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}>
+      <BusyButton ref={button} aria-label={`Actions for ${name}`} aria-expanded={open} busy={busy} disabled={disabled} onClick={() => setOpen((o) => !o)}>
         <Icon name="more_vert" size={20} />
-      </button>
+      </BusyButton>
       {open && !disabled && (
         <ul>
           {entries.map((entry) => (

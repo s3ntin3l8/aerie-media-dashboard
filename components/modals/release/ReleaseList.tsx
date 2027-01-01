@@ -5,6 +5,7 @@ import { Icon } from "@/components/primitives";
 import { fmtBytes } from "@/lib/format";
 import { ageText, plainRelease, scoreText, type Sort, type SortKey } from "@/lib/media/releaseText";
 import type { Release } from "@/lib/media/releaseTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface RowProps {
   /** The release that is asked about or being grabbed. */
@@ -45,9 +46,9 @@ function Action({ release, asking, grabbing, onGrab, onAsk, onConfirm }: RowProp
       <div className="releases-confirm" role="group" aria-label="Take a rejected release">
         <p>Take it although it was rejected?</p>
         <div>
-          <button type="button" className="btn btn-primary" data-changes disabled={busy} autoFocus onClick={() => onConfirm(release)}>
-            {grabbing === release.index ? "Sending…" : "Yes, take it"}
-          </button>
+          <BusyButton className="btn btn-primary" data-changes busy={grabbing === release.index} busyText="Sending" disabled={busy} autoFocus onClick={() => onConfirm(release)}>
+            Yes, take it
+          </BusyButton>
           <button type="button" className="btn btn-secondary" data-offline-ok disabled={busy} onClick={() => onAsk(null)}>
             Keep looking
           </button>
@@ -60,9 +61,9 @@ function Action({ release, asking, grabbing, onGrab, onAsk, onConfirm }: RowProp
       Take it anyway
     </button>
   ) : (
-    <button type="button" className="btn btn-tonal releases-grab" data-changes disabled={busy} aria-label={`Grab ${name}`} onClick={() => onGrab(release)}>
-      <Icon name="download" size={16} /> {grabbing === release.index ? "Sending…" : "Grab"}
-    </button>
+    <BusyButton className="btn btn-tonal releases-grab" data-changes busy={grabbing === release.index} busyText="Sending" disabled={busy} aria-label={`Grab ${name}`} onClick={() => onGrab(release)}>
+      <Icon name="download" size={16} /> Grab
+    </BusyButton>
   );
 }
 

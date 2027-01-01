@@ -14,6 +14,11 @@
 .slide-in-right { animation: slideRight var(--dur-base) var(--ease-out) both; }
 .drawer-slide-in { animation: drawerSlideIn var(--dur-base) var(--ease-out) both; }
 
+/* The search menu, coming and going (styles/search-menu.css). */
+@keyframes searchIn { from { transform: translateY(-8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes searchOut { to { transform: translateY(-8px) scale(0.98); opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
 /* ── Something runs ──────────────────────────────────────── */
 @keyframes aeriePulse {
   0% { transform: scale(1); opacity: 0.55; }
@@ -21,6 +26,11 @@
 }
 @keyframes aerieEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes aerieSpin { to { transform: rotate(360deg); } }
+/* A busy button (components.css): these start after its delay. The paddings give up what the spinner and gap take. */
+@keyframes busyHide { to { -webkit-text-fill-color: transparent; } }
+@keyframes busyRoom { to { width: 16px; margin-right: 0; border-width: 2px; } }
+@keyframes busyPad { to { padding-left: 5px; padding-right: 5px; } }
+@keyframes busyPadXs { to { padding-left: 0; padding-right: 0; } }
 
 /* Pictures fade in once loaded (components/hooks/useFadeIn.ts). */
 img[data-fade] { transition: opacity var(--dur-base) var(--ease-out); }

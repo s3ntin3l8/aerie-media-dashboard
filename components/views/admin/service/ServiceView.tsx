@@ -26,6 +26,7 @@ import { BackToServices, ServiceHeader } from "./ServiceHeader";
 import { ServiceSettings } from "./ServiceSettings";
 import { SERVICE_PANEL_ID, ServiceTabList, serviceTabId, type ServiceTab } from "./ServiceTabs";
 import { useUnsavedGuard } from "./useUnsavedGuard";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/admin-service.css";
 
 /** `edits` without the values that `gone` says are no longer a change. */
@@ -238,7 +239,7 @@ export function ServiceView({ id, prefill }: {
                 )}
                 <div className="svc-footer-actions btn-foot">
                   <button type="button" className="btn btn-secondary" onClick={discard} disabled={!dirty || busy}>Discard</button>
-                  <button type="button" data-changes className="btn btn-primary" onClick={save} disabled={!canSave}>Save</button>
+                  <BusyButton data-changes className="btn btn-primary" onClick={save} busy={busy && test.state !== "testing"} busyText="Saving" disabled={!canSave}>Save</BusyButton>
                 </div>
               </div>
             </>

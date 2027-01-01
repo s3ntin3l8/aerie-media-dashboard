@@ -11,8 +11,10 @@ import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { useData } from "@/components/portal/DataProvider";
+import { onSurpriseRequest } from "@/components/views/discover/surpriseRequest";
 import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/surprise.css";
 
 const KINDS: { kind: SurpriseKind; label: string; icon: string }[] = [
@@ -47,6 +49,7 @@ export function Surprise() {
   useEffect(() => {
     (kind ? again : first).current?.focus();
   }, [kind]);
+  useEffect(() => onSurpriseRequest(() => setOpen(true)), []);
 
   async function ask(of: SurpriseKind) {
     const question = ++asked.current;
@@ -78,27 +81,28 @@ export function Surprise() {
   }
 
   const found = !loading && answer?.status === "ok" ? answer : undefined;
-  const none = !loading && answer?.status === "none";
-  const label = loading ? "Looking…" : none ? "Choose again" : found ? "Another one" : "Try again";
+  // The buttons stay as they were while the next one is read.
+  const before = answer?.status === "ok" ? answer : undefined;
+  const none = answer?.status === "none";
+  const label = none ? "Choose again" : before ? "Another one" : "Try again";
   let footer: React.ReactNode = null;
   if (kind) {
     footer = (
       <div className="surp-foot btn-foot">
-        {found && <Watch title={found.title} />}
-        <button
+        {before && <Watch title={before.title} />}
+        <BusyButton
           ref={again}
-          type="button"
-          className={`btn ${found || none ? "btn-tonal" : "btn-primary"} surp-action`}
-          aria-disabled={loading}
+          className={`btn ${before || none ? "btn-tonal" : "btn-primary"} surp-action`}
+          busy={loading}
+          busyText="Looking"
           onClick={() => {
-            if (loading) return;
             if (!none) return void ask(kind);
             setKind(undefined);
             setAnswer(undefined);
           }}
         >
           {!none && <Glyph name="refresh" size={18} />} {label}
-        </button>
+        </BusyButton>
       </div>
     );
   }

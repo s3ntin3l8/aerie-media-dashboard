@@ -78,6 +78,8 @@
 /* Placeholders (Placeholders.tsx): one row, nothing to scroll. */
 .disc-waiting .disc-section-head { visibility: hidden; }
 .disc-sections ul.disc-row.disc-ghost { overflow: hidden; }
+/* These columns keep their children narrow; a shape needs the whole line. */
+.disc-row.disc-ghost li > div, .disc-ghost .disc-result-body > div { align-self: stretch; }
 @media (min-width: 769px) and (max-width: 1100px) {
   .disc-ghost li:nth-child(n+5) { display: none; }
 }

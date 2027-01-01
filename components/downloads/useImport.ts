@@ -2,7 +2,7 @@
 // Importing a stuck download: the open dialog, the send, and following the command to its end.
 import { useCallback, useEffect, useRef, useState } from "react";
 import { importDownload } from "@/app/(portal)/downloads/actions";
-import { targetOf } from "@/components/downloads/useDownloadActions";
+import { targetOf, type Doing } from "@/components/downloads/useDownloadActions";
 import { FINAL_STATUSES } from "@/lib/media/monitorTypes";
 import type { DownloadItem, DownloadResult } from "@/lib/media/downloadTypes";
 import type { ImportChoice, ImportResult, ImportStatus } from "@/lib/media/importTypes";
@@ -38,7 +38,7 @@ export function useImport({
   show,
   changed,
 }: {
-  mark: (key: string, busy: boolean) => void;
+  mark: (key: string, busy: boolean, what?: Doing) => void;
   show: (result: DownloadResult) => void;
   changed: () => void;
 }) {
@@ -54,7 +54,7 @@ export function useImport({
   /** A refusal is for the dialog, which stays open; once started, the row follows it. */
   const importFiles = useCallback(
     async (item: DownloadItem, choices: ImportChoice[]): Promise<ImportResult> => {
-      mark(item.key, true);
+      mark(item.key, true, "import");
       const result = await importDownload(targetOf(item), choices).catch(
         (): ImportResult => ({ ok: false, message: "That couldn’t be sent. Please try again." }),
       );

@@ -100,6 +100,7 @@ export function InboxView() {
   const actions: WaitingActions = {
     write: atLeast(levels, "approvals", "write"),
     busy: decisions.busy,
+    doing: decisions.doing,
     onApprove: (r) => void decisions.decide(r.id, "approve"),
     onDecline: (r) => decisions.setDeclining({ id: r.id, title: r.title, requesterName: r.requesterName }),
   };

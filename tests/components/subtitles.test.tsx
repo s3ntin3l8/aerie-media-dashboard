@@ -94,7 +94,7 @@ describe("a movie", () => {
     await tick();
     expect(action).toHaveBeenCalledWith({ kind: "movie", id: 9104, language: "de" });
     expect(screen.getByText("Looking for German subtitles…")).toBeTruthy();
-    expect((button() as HTMLButtonElement).disabled).toBe(true);
+    expect(button()).toHaveAttribute("aria-busy", "true");
     expect(refresh).not.toHaveBeenCalled();
     answer = data({ items: [{ has: ["English", "German"], missing: [] }], searches: [search("found")] });
     await tick(3_000);
@@ -118,7 +118,7 @@ describe("a movie", () => {
     answer = data({ searches: [search("searching")] });
     render(<MovieSubtitles title={movie} />);
     await tick();
-    expect((button() as HTMLButtonElement).disabled).toBe(true);
+    expect(button()).toHaveAttribute("aria-busy", "true");
     answer = 502;
     await tick(3_000);
     expect(screen.getByText("English")).toBeTruthy();

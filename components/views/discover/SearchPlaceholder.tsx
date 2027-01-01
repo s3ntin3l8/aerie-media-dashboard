@@ -6,7 +6,7 @@ import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
 export function SearchPlaceholder() {
   return (
     <Loading hold>
-      <ul className="disc-results">
+      <ul className="disc-results disc-ghost">
         {Array.from({ length: 4 }, (_, i) => (
           <li key={i}>
             <div className="disc-cover">

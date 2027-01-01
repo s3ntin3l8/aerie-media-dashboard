@@ -76,6 +76,39 @@
   .btn-wide, .btn-foot { --control-h: 48px; }
 }
 
+/* ── BUSY (components/BusyButton.tsx) ────────────────── */
+/* The action runs. The button keeps its colour, width and label; after 150ms a 16px spinner takes the
+   icon's place, or stands before the text in room taken from the padding. Presses are ignored at once. */
+button[aria-busy="true"] { cursor: progress; }
+.btn[aria-busy="true"]:active { transform: none; }
+.sr-only.busy-status { position: fixed; top: 0; left: 0; } /* never makes a list scroll further */
+
+button[aria-busy="true"] > .material-symbols-outlined:first-child,
+button[aria-busy="true"] > [aria-hidden]:first-child > .material-symbols-outlined {
+  position: relative; overflow: visible; animation: busyHide var(--busy-snap) linear var(--busy-delay) forwards;
+}
+button[aria-busy="true"] > .material-symbols-outlined:first-child::after,
+button[aria-busy="true"] > [aria-hidden]:first-child > .material-symbols-outlined::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0;
+  animation: fadeIn var(--busy-snap) linear var(--busy-delay) forwards, aerieSpin 0.8s linear var(--busy-delay) infinite;
+}
+
+.btn[aria-busy="true"]:not(:has(.material-symbols-outlined)) { animation: busyPad var(--busy-snap) linear var(--busy-delay) forwards; }
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined)) { animation-name: busyPadXs; }
+.btn[aria-busy="true"]:not(:has(.material-symbols-outlined))::before,
+.unw-link[aria-busy="true"]::before {
+  content: ""; width: 0; height: 16px; margin-right: -6px; flex-shrink: 0; box-sizing: border-box;
+  border: 0 solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation:
+    busyRoom var(--busy-snap) linear var(--busy-delay) forwards, aerieSpin 0.8s linear var(--busy-delay) infinite;
+}
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined)) { gap: 4px; }
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined))::before { margin-right: -4px; }
+/* A link in a line of text has no padding to give: the spinner hangs before it. */
+.unw-link[aria-busy="true"] { position: relative; }
+.unw-link[aria-busy="true"]::before { position: absolute; right: 100%; top: calc(50% - 8px); margin: 0; }
+
 /* ── CHIP ────────────────────────────────────────────── */
 .chip {
   display: inline-flex;
@@ -166,15 +199,12 @@
 
 /* ── FOCUS ───────────────────────────────────────────── */
 /* One ring for every interactive element (audit #277). :where() keeps specificity at 0 so component
-   rules (.btn:focus-visible, the palette search row) can still refine it. --primary is >= 3:1 on every
+   rules (.btn:focus-visible, the search menu's field) can still refine it. --primary is >= 3:1 on every
    surface in both themes (tests/unit/theme-contrast.test.ts). */
 :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-/* The palette search input is borderless inside a bordered row: show focus on the row instead. */
-.aerie-palette-search input:focus-visible { outline: none; }
-.aerie-palette-search:focus-within { box-shadow: inset 0 -2px 0 var(--primary); }
 
 /* ── VISUALLY HIDDEN ─────────────────────────────────── */
 /* Present for assistive tech, invisible on screen (e.g. an h1 where the design has no visible title). */

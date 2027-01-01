@@ -117,8 +117,10 @@ describe("RequestDialog", () => {
     const button = main(/^Ask for 3 seasons$/);
     fireEvent.click(button);
     fireEvent.click(button);
-    expect(button).toBeDisabled();
-    expect(button).toHaveTextContent("Sending…");
+    expect(button).toHaveAttribute("aria-busy", "true");
+    expect(button).toHaveAttribute("aria-disabled", "true");
+    expect(button).toBeEnabled();
+    expect(button).toHaveTextContent("Ask for 3 seasons");
     await act(async () => resolve({ ok: true, message: "" }));
     expect(actions.submitRequest).toHaveBeenCalledTimes(1);
   });
@@ -194,5 +196,27 @@ describe("RequestDialog", () => {
     await open({ ...MOVIE, requestId: "os-5" });
     expect(screen.getByText("There is nothing to change for a movie.")).toBeInTheDocument();
     expect(screen.queryByRole("button", { name: /Save/ })).toBeNull();
+  });
+});
+
+describe("while the request is sent", () => {
+  it("keeps the focus and the label, and can be tried again after a refusal", async () => {
+    let resolve!: (v: unknown) => void;
+    actions.submitRequest.mockReturnValue(new Promise((r) => (resolve = r)));
+    const { onClose } = await open();
+    const button = main(/^Ask for 3 seasons$/);
+    button.focus();
+    fireEvent.click(button);
+    expect(button).toHaveFocus();
+    expect(screen.getByText("Sending")).toBeInTheDocument();
+    // Closing follows the dialog's own rules.
+    fireEvent.click(screen.getByTitle("Close (esc)"));
+    expect(onClose).toHaveBeenCalledOnce();
+    await act(async () => resolve({ ok: false, message: "No room." }));
+    expect(screen.getByRole("alert")).toHaveTextContent("No room.");
+    expect(button).toHaveFocus();
+    expect(button).not.toHaveAttribute("aria-busy");
+    fireEvent.click(button);
+    expect(actions.submitRequest).toHaveBeenCalledTimes(2);
   });
 });
