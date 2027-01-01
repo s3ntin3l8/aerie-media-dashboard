@@ -1,9 +1,11 @@
 import type { Metadata, Viewport } from "next";
 import { headers } from "next/headers";
 import { JetBrains_Mono } from "next/font/google";
+import { preload } from "react-dom";
 import { env } from "@/lib/env";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { APPLE_STARTUP_IMAGES } from "./_splash";
+import iconFont from "../styles/fonts/icons.woff2";
 
 // Design-system foundations (ported verbatim from the AERIE design bundle).
 import "../styles/fonts.css";
@@ -66,6 +68,8 @@ export default async function RootLayout({
   // into dynamic rendering — safe, since every real page is already dynamic and the static metadata
   // routes (icon/manifest/opengraph) bypass this layout.
   const nonce = (await headers()).get("x-nonce") ?? undefined;
+  // The icons are on every page: ask for their font before the stylesheet names it.
+  preload(iconFont, { as: "font", type: "font/woff2", crossOrigin: "anonymous" });
   return (
     <html lang="en" className={`dark ${jetbrainsMono.variable}`} suppressHydrationWarning>
       <head>
