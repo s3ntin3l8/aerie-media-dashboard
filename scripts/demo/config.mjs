@@ -7,13 +7,13 @@
  * Written once per run into the scratch dir and read by Aerie's bootstrap.
  */
 
-/** @typedef {{ id: string, name: string, cat: "stream" | "request" | "automation" | "monitor" | "infra", icon: string, version: string, note: string, apiKey?: string, central?: boolean, centralLabel?: string, logoSlug?: string, embed?: "kept" | "fresh" }} DemoService */
+/** @typedef {{ id: string, name: string, cat: "stream" | "request" | "automation" | "monitor" | "infra", icon: string, version: string, note: string, apiKey?: string, logoSlug?: string, embed?: "kept" | "fresh" }} DemoService */
 
 /** @type {DemoService[]} */
 export const SERVICES = [
-  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", apiKey: "demo-plex-key", central: true, centralLabel: "Stream" }, // pragma: allowlist secret
-  { id: "audiobookshelf", name: "Audiobookshelf", cat: "stream", icon: "headphones", logoSlug: "audiobookshelf", version: "2.19.4", note: "External · launch only", central: true, centralLabel: "Audiobooks" },
-  { id: "overseerr", name: "Overseerr", cat: "request", icon: "playlist_add", logoSlug: "overseerr", version: "1.34.0", note: "Per-user requests", apiKey: "demo-overseerr-key", central: true, centralLabel: "Requests" }, // pragma: allowlist secret
+  { id: "plex", name: "Plex", cat: "stream", icon: "play_circle", logoSlug: "plex", version: "1.42.1", note: "External · launch only", apiKey: "demo-plex-key" }, // pragma: allowlist secret
+  { id: "audiobookshelf", name: "Audiobookshelf", cat: "stream", icon: "headphones", logoSlug: "audiobookshelf", version: "2.19.4", note: "External · launch only" },
+  { id: "overseerr", name: "Overseerr", cat: "request", icon: "playlist_add", logoSlug: "overseerr", version: "1.34.0", note: "Per-user requests", apiKey: "demo-overseerr-key" }, // pragma: allowlist secret
   { id: "sonarr", name: "Sonarr", cat: "automation", icon: "tv", logoSlug: "sonarr", version: "4.0.14", note: "TV automation", apiKey: "demo-sonarr-key", embed: "kept" }, // pragma: allowlist secret
   { id: "radarr", name: "Radarr", cat: "automation", icon: "movie", logoSlug: "radarr", version: "5.21.1", note: "Movie automation", apiKey: "demo-radarr-key", embed: "fresh" }, // pragma: allowlist secret
   { id: "prowlarr", name: "Prowlarr", cat: "automation", icon: "travel_explore", logoSlug: "prowlarr", version: "1.32.2", note: "Indexer manager" },
@@ -57,8 +57,6 @@ export function aerieYaml(upstreamUrl) {
       ...(s.embed ? [`    baseUrl: ${q(standIn(s.id))}`, `    keepAlive: ${s.embed === "kept"}`] : []),
       `    internalUrl: ${q(`${base}/${s.id}`)}`,
       `    embeddable: ${Boolean(s.embed)}`,
-      `    central: ${Boolean(s.central)}`,
-      ...(s.centralLabel ? [`    centralLabel: ${q(s.centralLabel)}`] : []),
       `    version: ${q(s.version)}`,
       `    note: ${q(s.note)}`,
       ...(s.apiKey ? [`    apiKey: ${q(s.apiKey)}`] : []),

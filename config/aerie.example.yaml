@@ -111,8 +111,8 @@ services:
     note: "Usenet downloader"
     # NZBGet has no API key — it authenticates with HTTP Basic auth, so pack
     # ControlUsername + ControlPassword as "username:password" (split on the
-    # first ":", same convention as Beszel). Feeds the Download Queue panel;
-    # when Sonarr/Radarr are also configured a source toggle appears there.
+    # first ":", same convention as Beszel). Gives the Downloads page
+    # speed, progress and pause for what Sonarr/Radarr fetch with it.
     apiKey: ${NZBGET_CREDENTIALS}   # e.g. nzbget:tegbzn6789
 
   # ── Monitoring ─────────────────────────────────────────────

@@ -15,8 +15,6 @@ function makeService(overrides: Partial<Service> = {}): Service {
     icon: "television_classic",
     logoSlug: null,
     embeddable: false,
-    central: false,
-    centralLabel: null,
     host: "sonarr.example.com",
     scheme: "https",
     version: "4.0.0",
@@ -56,11 +54,6 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     requests: [],
     requestsOk: true,
     users: [{ id: "u1", name: "Admin", email: "admin@x", role: "admin", groups: ["admins"] }],
-    library: [],
-    libraryAll: [],
-    recent: [],
-    recentAll: [],
-    queue: [{ id: "q1", title: "Movie", svc: "nzbget", pct: 50, eta: "1h", speed: "5 MB/s" }],
     plays24h: [1, 2, 3],
     bandwidth: null,
     diskForecasts: [],
@@ -68,36 +61,19 @@ function makeSnapshot(overrides: Partial<Snapshot> = {}): Snapshot {
     issues: null,
     arrHealth: [{ source: "sonarr", type: "warning", message: "test" }],
     upcoming: [],
-    downloads: [{ source: "sonarr", title: "Ep", date: "2024-01-01" }],
-    queueSource: "nzbget",
-    arrQueueConfigured: true,
-    nzbgetConfigured: true,
-    nzbgetStatus: { downloadRate: 5000, remainingMB: 100, paused: false, standby: false, downloadedMB: 500, postJobs: 0, freeDiskMB: 9999, uptimeSec: 3600 },
-    qbittorrentConfigured: true,
-    qbittorrent: { dlSpeed: 1000, upSpeed: 200, downloaded: 0, uploaded: 0, downloading: 1, seeding: 2, torrents: 3, connectionStatus: "connected" },
     topStats: null,
     groups: [{ name: "admins", label: "Admins" }],
     visibility: [{ serviceId: "sonarr", groupName: "admins", visible: true }],
     adminGroup: "admins",
     metrics: null,
-    metricsBySource: { prometheus: null, beszel: null },
     metricsSource: "prometheus",
     prometheusConfigured: true,
     beszelConfigured: false,
     beszelSystemId: null,
     discover: null,
-    wizarr: null,
-    prowlarr: null,
-    agregarr: null,
-    bazarrWanted: null,
-    nzbhydra: null,
-    lazylibrarian: null,
-    listenarr: null,
-    traefikConfigured: true,
     traefikDiscovered: [{ router: "test@docker", serviceId: "test", instanceId: null, rule: "Host(`test.example.com`)", middlewares: [], tls: false, cert: null }],
     traefikDismissed: ["old.host"],
     traefikInstances: [],
-    authentikConfigured: true,
     lokiConfigured: true,
     ...overrides,
   } as Snapshot;
@@ -124,25 +100,12 @@ describe("scrubForMember", () => {
     expect(scrubbed.traefikDiscovered).toEqual([]);
     expect(scrubbed.traefikDismissed).toEqual([]);
     expect(scrubbed.traefikInstances).toEqual([]);
-    expect(scrubbed.traefikConfigured).toBe(false);
-    expect(scrubbed.authentikConfigured).toBe(false);
     expect(scrubbed.arrHealth).toEqual([]);
-    expect(scrubbed.downloads).toEqual([]);
-    expect(scrubbed.queue).toEqual([]);
     expect(scrubbed.storage).toEqual([]);
-    expect(scrubbed.arrQueueConfigured).toBe(false);
-    expect(scrubbed.nzbgetConfigured).toBe(false);
-    expect(scrubbed.nzbgetStatus).toBeNull();
-    expect(scrubbed.qbittorrentConfigured).toBe(false);
-    expect(scrubbed.qbittorrent).toBeNull();
     expect(scrubbed.prometheusConfigured).toBe(false);
     expect(scrubbed.beszelConfigured).toBe(false);
     expect(scrubbed.lokiConfigured).toBe(false);
     expect(scrubbed.beszelSystemId).toBeNull();
-    expect(scrubbed.wizarr).toBeNull();
-    expect(scrubbed.prowlarr).toBeNull();
-    expect(scrubbed.agregarr).toBeNull();
-    expect(scrubbed.nzbhydra).toBeNull();
   });
 
   it("strips admin-only per-service fields", () => {
@@ -184,8 +147,6 @@ describe("scrubForMember", () => {
     expect(scrubbed.services).toHaveLength(1);
     expect(scrubbed.nowPlaying).toEqual([]);
     expect(scrubbed.requests).toEqual([]);
-    expect(scrubbed.library).toEqual([]);
-    expect(scrubbed.recent).toEqual([]);
     expect(scrubbed.plays24h).toEqual([]);
     expect(scrubbed.metricsSource).toBe("prometheus");
     expect(scrubbed.metrics).toBeNull();
@@ -193,7 +154,7 @@ describe("scrubForMember", () => {
 
   it("keeps discover", () => {
     const s = makeSnapshot({
-      discover: { trending: [], popularMovies: [], popularTv: [], upcomingMovies: [] },
+      discover: { trending: [], popularMovies: [], popularTv: [] },
     });
     const scrubbed = scrubForMember(s, member, all);
     expect(scrubbed.discover).toBeDefined();
@@ -259,13 +220,11 @@ describe("scrubForMember: disk mounts", () => {
   const disk = (mount: string) => ({ mount, usedBytes: 1, totalBytes: 2 });
   const host = (mounts: string[]) => ({ instance: "nas", cpuPct: 5, filesystems: mounts.map(disk) }) as NonNullable<Snapshot["metrics"]>;
   const withMounts = (...mounts: string[]) =>
-    makeSnapshot({ metrics: host(mounts), metricsBySource: { prometheus: host(mounts), beszel: host(mounts) } });
+    makeSnapshot({ metrics: host(mounts) });
 
   it("leaves out a mount that names a hidden service, though the metrics source is visible", () => {
     const scrubbed = scrubForMember(withMounts("/mnt/sonarr", "/mnt/data"), writer, noSonarr);
-    for (const m of [scrubbed.metrics, scrubbed.metricsBySource.prometheus, scrubbed.metricsBySource.beszel]) {
-      expect(m).toEqual(host(["/mnt/data"]));
-    }
+    expect(scrubbed.metrics).toEqual(host(["/mnt/data"]));
   });
 
   it("does so too when the metrics source is hidden, along with the instance", () => {
@@ -296,6 +255,5 @@ describe("scrubForMember: disk mounts", () => {
   it("keeps null metrics null", () => {
     const scrubbed = scrubForMember(makeSnapshot(), writer, noSonarr);
     expect(scrubbed.metrics).toBeNull();
-    expect(scrubbed.metricsBySource).toEqual({ prometheus: null, beszel: null });
   });
 });

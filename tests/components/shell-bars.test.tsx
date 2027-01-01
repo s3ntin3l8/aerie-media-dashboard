@@ -6,7 +6,7 @@ import { DEFAULT_SECTION_LEVELS } from "@/lib/db/defaults";
 
 const nav = vi.hoisted(() => ({ path: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: vi.fn() }) }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));

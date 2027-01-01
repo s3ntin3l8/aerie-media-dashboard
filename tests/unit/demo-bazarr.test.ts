@@ -18,7 +18,6 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { bazarrDownloadSubtitle, bazarrOpenJobs } from "@/lib/integrations/clients/bazarrSubtitles";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
-import { bazarrWanted } from "@/lib/integrations/clients/service-meta";
 import { readSubtitles } from "@/lib/media/subtitles";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { tvdbIdOf } from "../../scripts/demo/catalog.mjs";
@@ -42,7 +41,6 @@ describe("demo Bazarr", () => {
   it("has German missing for a movie and every second episode", async () => {
     expect(await missing("movie", 9104)).toEqual([["German"]]);
     expect((await missing("series", tvdbIdOf(9201), 3)).slice(0, 4)).toEqual([[], ["German"], [], ["German"]]);
-    expect(await bazarrWanted()).toEqual({ episodes: 14, movies: 3 });
     expect(await bazarrOpenJobs()).toEqual([]);
   });
 
@@ -51,7 +49,6 @@ describe("demo Bazarr", () => {
     await bazarrDownloadSubtitle({ seriesId: 9201, episodeId: 302 }, { code2: "de", forced: false, hi: false }, 5_000);
     expect(await missing("movie", 9104)).toEqual([[]]);
     clearTtlCache();
-    expect((await bazarrWanted()).movies).toBe(2);
     expect((await missing("series", tvdbIdOf(9201), 3))[1]).toEqual([]);
   });
 });

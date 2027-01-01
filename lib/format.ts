@@ -1,7 +1,7 @@
 // ============================================================
 // AERIE — shared value formatting (client-safe; NO "server-only")
 // Pairs with lib/time.ts (durations / relative dates). Keep number/byte
-// formatting here so panels, widgets and the integration clients all agree.
+// formatting here so the pages and the integration clients all agree.
 // ============================================================
 
 /** Human-readable byte size ("1.4 TB", "820 GB", "512 MB", "—" for null). */

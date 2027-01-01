@@ -11,7 +11,6 @@ import {
   gatusHealth,
   jellyfinNowPlaying,
   tautulliActivity,
-  tautulliShowTmdb,
   arrCalendar,
   overseerrSearch,
   overseerrRequests, overseerrFillDetails,
@@ -20,9 +19,6 @@ import {
   clearCache,
   tmdbFromGuids,
   sonarrSeasonQuality,
-  sonarrSeriesMeta,
-  radarrMovieMeta,
-  overseerrMediaByTmdb,
   overseerrWatchlist,
   type OverseerrUser,
 } from "@/lib/integrations/clients";
@@ -693,78 +689,6 @@ describe("sonarrSeasonQuality — per-season grouping", () => {
   });
 });
 
-describe("sonarrSeriesMeta — monitored / hasFile / metadata", () => {
-  beforeEach(() => {
-    clearCache();
-    mockGetCreds.mockResolvedValue({ baseUrl: "http://sonarr:8989", apiKey: "key", insecureTls: false });
-  });
-
-  it("derives hasFile from episodeFileCount and maps network → studio", async () => {
-    mockFetchJson.mockResolvedValue({ monitored: true, statistics: { episodeFileCount: 8 }, genres: ["Drama"], network: "HBO" });
-    expect(await sonarrSeriesMeta(1)).toEqual({ monitored: true, hasFile: true, genres: ["Drama"], studio: "HBO" });
-  });
-
-  it("hasFile is false when no episode files", async () => {
-    mockFetchJson.mockResolvedValue({ monitored: false, statistics: { episodeFileCount: 0 } });
-    expect(await sonarrSeriesMeta(2)).toMatchObject({ monitored: false, hasFile: false });
-  });
-});
-
-describe("radarrMovieMeta — by tmdbId via the movie index", () => {
-  beforeEach(() => {
-    clearCache();
-    mockGetCreds.mockResolvedValue({ baseUrl: "http://radarr:7878", apiKey: "key", insecureTls: false });
-  });
-
-  it("returns monitored/hasFile/genres/studio + fileInfo for an indexed movie", async () => {
-    mockFetchJson.mockResolvedValue([
-      {
-        tmdbId: 603,
-        monitored: true,
-        hasFile: true,
-        genres: ["Action"],
-        studio: "Warner Bros.",
-        qualityProfileId: 4,
-        movieFile: { size: 8_000_000_000, quality: { quality: { resolution: 2160, source: "bluray" } }, mediaInfo: { videoCodec: "x265" } },
-      },
-    ]);
-    const meta = await radarrMovieMeta(603);
-    expect(meta).toMatchObject({ monitored: true, hasFile: true, genres: ["Action"], studio: "Warner Bros." });
-    expect(meta.fileInfo?.label).toBe("2160p Blu-ray · X265");
-    expect(meta.fileInfo?.sizeBytes).toBe(8_000_000_000);
-  });
-
-  it("returns an empty object for a movie not in the library", async () => {
-    mockFetchJson.mockResolvedValue([{ tmdbId: 1, monitored: true, hasFile: false }]);
-    expect(await radarrMovieMeta(999)).toEqual({ fileInfo: undefined });
-  });
-});
-
-describe("overseerrMediaByTmdb — single-title DiscoverItem", () => {
-  beforeEach(() => {
-    clearCache();
-    mockGetCreds.mockResolvedValue({ baseUrl: "http://os", apiKey: "key", insecureTls: false });
-  });
-
-  it("maps a movie detail (mediaUrl → plexUrl, externalServiceId → arrId, status → state)", async () => {
-    mockFetchJson.mockResolvedValue({
-      title: "Dune",
-      releaseDate: "2021-10-22",
-      voteAverage: 8,
-      overview: "Spice.",
-      mediaInfo: { status: 5, mediaUrl: "https://app.plex.tv/x", serviceUrl: "http://radarr/movie/438631", externalServiceId: 12 },
-    });
-    const item = await overseerrMediaByTmdb(438631, "movie");
-    expect(item).toMatchObject({ id: "438631", kind: "movie", state: "available", plexUrl: "https://app.plex.tv/x", serviceUrl: "http://radarr/movie/438631", arrId: 12 });
-  });
-
-  it("maps a tv detail and carries numberOfSeasons", async () => {
-    mockFetchJson.mockResolvedValue({ name: "The Bear", firstAirDate: "2022-06-23", numberOfSeasons: 3, mediaInfo: { status: 2 } });
-    const item = await overseerrMediaByTmdb(136315, "series");
-    expect(item).toMatchObject({ id: "136315", kind: "series", title: "The Bear", state: "pending", seasons: 3 });
-  });
-});
-
 describe("overseerrWatchlist — resolves status for items that arrive without mediaInfo", () => {
   beforeEach(() => {
     clearCache();
@@ -843,27 +767,6 @@ describe("tautulliActivity — WAN geo enrichment path", () => {
     });
     const result = await tautulliActivity();
     expect(result.sessions[0].geo).toBeUndefined();
-  });
-});
-
-describe("tautulliShowTmdb", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("resolves a TMDB id from a Plex rating key via get_metadata guids", async () => {
-    mockGetCreds.mockResolvedValue({ baseUrl: "http://tautulli", apiKey: "key", insecureTls: false });
-    mockFetchJson.mockResolvedValue({
-      response: { data: { guids: ["imdb://tt1234567", "tmdb://438631"] } },
-    });
-    const tmdbId = await tautulliShowTmdb("12345");
-    expect(tmdbId).toBe(438631);
-  });
-
-  it("returns undefined when no tmdb guid is present", async () => {
-    mockGetCreds.mockResolvedValue({ baseUrl: "http://tautulli", apiKey: "key", insecureTls: false });
-    mockFetchJson.mockResolvedValue({ response: { data: { guids: ["imdb://tt9999999"] } } });
-    expect(await tautulliShowTmdb("99")).toBeUndefined();
   });
 });
 

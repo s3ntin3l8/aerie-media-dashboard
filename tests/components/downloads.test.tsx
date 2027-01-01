@@ -93,7 +93,7 @@ beforeEach(() => {
   state.phone = false;
   state.role = "admin";
   state.levels = ADMIN_LEVELS;
-  state.data = { services: [{ id: "radarr", name: "Radarr" }, { id: "sonarr", name: "Sonarr" }], visibility: [], requests: [], nzbgetStatus: null, qbittorrent: null };
+  state.data = { services: [{ id: "radarr", name: "Radarr" }, { id: "sonarr", name: "Sonarr" }], visibility: [], requests: [] };
 });
 afterEach(() => {
   vi.useRealTimers();

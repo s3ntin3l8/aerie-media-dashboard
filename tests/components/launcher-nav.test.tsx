@@ -11,7 +11,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
     toggleFavorite: vi.fn(), user: { name: "tester", email: "t@e" }, oidc: true,
   }),
 }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/hooks/useEmbedProbe", () => ({
   useEmbedProbe: () => ({
     embedState: "ok", badge: { label: "EMBED", color: "green" },

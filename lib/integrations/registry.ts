@@ -59,8 +59,6 @@ export interface ServiceConfig {
   icon: string;
   logoSlug: string | null;
   embeddable: boolean;
-  central: boolean;
-  centralLabel: string | null;
   host: string;
   baseUrl: string;
   /** optional internal/LAN URL for server-side API calls; null → use baseUrl */
@@ -96,8 +94,6 @@ export async function getServiceConfigs(): Promise<ServiceConfig[]> {
       icon: r.icon,
       logoSlug: r.logoSlug,
       embeddable: r.embeddable,
-      central: r.central,
-      centralLabel: r.centralLabel,
       host: r.host,
       baseUrl: r.baseUrl || `https://${r.host}`,
       internalUrl: r.internalUrl ?? null,

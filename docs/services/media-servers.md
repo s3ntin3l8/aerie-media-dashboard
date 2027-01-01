@@ -1,25 +1,25 @@
 # Media servers — Plex, Tautulli, Jellyfin/Emby, Audiobookshelf
 
-AERIE reads live data from your media servers to drive the now-playing, library, and
-recently-added panels. **Real-data-or-empty:** a service shows an empty state until its secret is
+AERIE reads live data from your media servers for who is
+watching, what is new and the library. **Real-data-or-empty:** a service shows an empty state until its secret is
 stored in **Admin → Services** (encrypted at rest); the server never calls an unconfigured upstream.
 
 | Service | Surfaces | Secret |
 |---|---|---|
-| **Plex** (via Tautulli) | now-playing, libraries, plays, history | Plex token (optional) |
-| **Tautulli** | Plex now-playing, library counts, 24h plays, stream history, top stats, users, "Watched here this week" on Discover (titles at least two people watched) | API key |
-| **Jellyfin / Emby** | now-playing, library counts, recently-added | API key |
+| **Plex** (via Tautulli) | now-playing, plays, history | Plex token (optional) |
+| **Tautulli** | Plex now-playing, "New here" on Discover, 24h plays, stream history, top viewers, users, "Watched here this week" on Discover (titles at least two people watched) | API key |
+| **Jellyfin / Emby** | now-playing, "New here" on Discover | API key |
 | **Audiobookshelf** | now-playing (listening sessions) | API token (Bearer) |
 
 ## Plex + Tautulli
 
-Plex's own API isn't used for panel data — **Tautulli** is the source for Plex now-playing, library
-counts, plays, and stream history. Add **both** services:
+Plex's own API isn't used for these — **Tautulli** is the source for Plex now-playing, additions,
+plays, and stream history. Add **both** services:
 
 - **Tautulli** — set **Host** to the Tautulli address and paste its **API key** (Tautulli →
   Settings → Web Interface → API key). For embedding behind forward-auth + a split internal API URL,
   see [`../EMBEDDING.md`](../EMBEDDING.md) (the worked example is Tautulli).
-- **Plex** — the token is **optional** (Plex panels come via Tautulli; the only direct call is the
+- **Plex** — the token is **optional** (Plex data comes via Tautulli; the only direct call is the
   unauthenticated `/identity` version probe). Add it as a service so it appears as a tile / gets a
   version badge. If you store a token it's used as `X-Plex-Token`. Plex is launch-only when on
   `plex.tv` (a different registrable domain — can't be embedded; see EMBEDDING.md).
@@ -27,7 +27,7 @@ counts, plays, and stream history. Add **both** services:
 ## Jellyfin / Emby
 
 Set **Host** and paste an **API key** (Jellyfin → Dashboard → API Keys). Emby is treated as
-Jellyfin-compatible. Surfaces now-playing sessions, library counts, and recently-added items.
+Jellyfin-compatible. Surfaces now-playing sessions and recently added titles.
 
 ## Audiobookshelf
 

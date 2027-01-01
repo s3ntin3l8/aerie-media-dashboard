@@ -5,7 +5,7 @@
 import "server-only";
 import { IntegrationError, type HttpOpts } from "../http";
 import { authedFetchJson, authedFetchRaw } from "../forwardAuth";
-import { getServiceCredentials } from "../registry";
+import { serviceClient, type ServiceClient } from "../serviceClient";
 import { splitQbitCreds } from "./download";
 import { splitBeszelCreds } from "./monitoring";
 
@@ -32,6 +32,16 @@ type ServiceKind =
   | "authentik" // /api/v3/admin/version/ (Bearer) → version_current; admin-namespaced ⇒ superuser check
   | "portainer" // /api/system/version (X-API-Key) → ServerVersion; auth-gated ⇒ doubles as the connection test
   | "plex"; // /identity (no auth needed) → MediaContainer.version
+
+/** Kinds whose version call succeeds whatever the key is, so that says nothing about it. For the
+ *  others a success means the key is accepted (../keyRefusals.ts); for some it is the only regular call. */
+const KEYLESS: ReadonlySet<ServiceKind> = new Set(["overseerr", "agregarr", "wizarr", "plex", "lazylibrarian", "unraid"]);
+
+/** Nothing else asks these two with the key, so a saved key is checked with one more, small read. */
+const KEY_CHECK: Partial<Record<ServiceKind, { path: string; header: string }>> = {
+  agregarr: { path: "/api/v1/collections/sync/status", header: "X-Api-Key" },
+  wizarr: { path: "/api/status", header: "X-API-Key" },
+};
 
 function serviceKind(id: string): ServiceKind | null {
   const l = id.toLowerCase();
@@ -71,15 +81,19 @@ function normalizeVersion(v: string | undefined | null): string | null {
   return (dev ? dev[1] : s) || null;
 }
 
-async function fetchServiceVersion(serviceId: string, base: string, apiKey: string, kind: ServiceKind, insecureTls = false): Promise<string | null> {
+/** `saved` is the stored service's client; without one the address and key are only being tried. */
+async function fetchServiceVersion(saved: ServiceClient | null, base: string, apiKey: string, kind: ServiceKind, insecureTls = false): Promise<string | null> {
   const b = base.replace(/\/$/, "");
   // Inject the service's TLS preference (and any authentik forward-auth) into every probe below
   // without touching each call site: these local bindings shadow the module afetch* for the rest
   // of this function only. A self-signed LAN host (e.g. Unraid) is reachable when its "allow
-  // self-signed TLS" toggle is on, and a forward-auth'd service's stored outpost credential is
-  // applied when serviceId names a saved service (a blank id / add-mode probe is a passthrough).
-  const afetchJson = <T,>(url: string, opts: HttpOpts): Promise<T> => authedFetchJson<T>(serviceId, url, { ...opts, insecureTls });
-  const afetchRaw = (url: string, opts: HttpOpts): Promise<Response> => authedFetchRaw(serviceId, url, { ...opts, insecureTls });
+  // self-signed TLS" toggle is on. A saved service's client also applies its forward-auth and
+  // hears whether the key was accepted; an add-mode probe has neither.
+  const keyless = KEYLESS.has(kind);
+  const afetchJson = <T,>(url: string, opts: HttpOpts): Promise<T> =>
+    saved ? saved.json<T>(url, { ...opts, keyless }) : authedFetchJson<T>("", url, { ...opts, insecureTls });
+  const afetchRaw = (url: string, opts: HttpOpts): Promise<Response> =>
+    saved ? saved.raw(url, { ...opts, keyless, signIn: kind === "qbittorrent" }) : authedFetchRaw("", url, { ...opts, insecureTls });
   if (kind === "jellyfin") {
     const d = await afetchJson<{ Version?: string }>(`${b}/System/Info`, {
       service: "version-detect",
@@ -153,7 +167,9 @@ async function fetchServiceVersion(serviceId: string, base: string, apiKey: stri
     // The local afetchJson override (injecting insecureTls) doesn't work for the raw login
     // fetch, so we pass insecureTls explicitly via HttpOpts.
     const { username, password } = splitQbitCreds(apiKey);
-    const loginRes = await afetchRaw(`${b}/api/v2/auth/login`, {
+    const loginUrl = `${b}/api/v2/auth/login`;
+    const startedAt = performance.now();
+    const loginRes = await afetchRaw(loginUrl, {
       service: "version-detect",
       method: "POST",
       headers: { "Content-Type": "application/x-www-form-urlencoded", Referer: b, Origin: b },
@@ -164,6 +180,8 @@ async function fetchServiceVersion(serviceId: string, base: string, apiKey: stri
     const setCookie = loginRes.headers.get("set-cookie") ?? "";
     // <5.x: "SID=…"; ≥5.x: "QBT_SID_<port>=…" — capture the full name=value pair.
     const cookieMatch = setCookie.match(/((?:QBT_SID_\w+|SID)=([^;]+))/);
+    // A wrong password is a 401, or up to 5.1 a 200 without a cookie.
+    if (cookieMatch || loginRes.status === 401 || loginRes.status === 200) saved?.signedIn(loginUrl, Boolean(cookieMatch), startedAt);
     if (!cookieMatch) throw new IntegrationError("version-detect", "invalid qBittorrent credentials");
     const cookie = cookieMatch[1];
     const verRes = await afetchRaw(`${b}/api/v2/app/version`, {
@@ -305,9 +323,10 @@ export async function detectVersion(serviceId: string): Promise<string | null> {
   try {
     const kind = serviceKind(serviceId);
     if (!kind) return null;
-    const c = await getServiceCredentials(serviceId);
-    if (!c) return null;
-    return await fetchServiceVersion(serviceId, c.baseUrl, c.apiKey ?? "", kind, c.insecureTls);
+    const c = await serviceClient(serviceId, { requireKey: false });
+    const check = KEY_CHECK[kind];
+    if (check && c.apiKey) await c.json(check.path, { headers: { [check.header]: c.apiKey } }).catch(() => {});
+    return await fetchServiceVersion(c, c.baseUrl, c.apiKey ?? "", kind, c.insecureTls);
   } catch {
     return null;
   }
@@ -319,8 +338,8 @@ export async function probeVersion(baseUrl: string, apiKey: string, idHint: stri
     const kind = serviceKind(idHint);
     if (!kind) return null;
     // Transient (add-mode) probe: the service isn't saved, so there's no stored forward-auth to
-    // apply — pass an empty id, which authedFetch* treats as a passthrough.
-    return await fetchServiceVersion("", baseUrl, apiKey, kind, insecureTls);
+    // apply and no key to remember an answer for.
+    return await fetchServiceVersion(null, baseUrl, apiKey, kind, insecureTls);
   } catch {
     return null;
   }

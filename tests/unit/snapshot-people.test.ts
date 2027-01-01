@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 const svc = (id: string) => ({
-  id, name: id, cat: "stream", icon: "dns", logoSlug: null, embeddable: false, central: false, centralLabel: null,
+  id, name: id, cat: "stream", icon: "dns", logoSlug: null, embeddable: false,
   host: `${id}.test`, baseUrl: `https://${id}.test`, internalUrl: null, version: null, note: null,
   sortOrder: 0, monitoringKey: null, insecureTls: false, active: true, keepAlive: false,
 });

@@ -16,7 +16,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
     user: { name: "tester", email: "t@e" }, oidc: true,
   }),
 }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 // ServiceView reads now-playing for the header chip; stub the snapshot context.
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
 
