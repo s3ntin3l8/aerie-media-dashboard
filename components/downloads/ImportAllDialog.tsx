@@ -12,6 +12,7 @@ import { choiceOf, complete, episodeKeys, firstPick, pickText, sharedKeys, type 
 import type { ImportJob } from "@/components/downloads/useImportAll";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { ImportCandidate } from "@/lib/media/importTypes";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 interface Line {
   id: string;
@@ -118,7 +119,7 @@ export function ImportAllDialog({
       }
     >
       <div className="aerie-imp">
-        {!loaded && <p role="status">Looking at the files…</p>}
+        {!loaded && <RowPlaceholders label="Looking at the files…" rows={Math.min(items.length, 6)} art={{ w: 22, h: 22, radius: 6 }} lines={3} />}
         {clash && <p className="aerie-imp-error" role="alert">Two ticked files are for the same episode. Leave one out.</p>}
         {loaded && loaded.unread.length > 0 && (
           <>

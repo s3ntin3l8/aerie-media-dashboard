@@ -8,7 +8,7 @@ import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Icon, Avatar } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { APPROVAL_KINDS, ApprovalChoice, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
+import { APPROVAL_KINDS, ApprovalChoice, ApprovalsLoading, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
 import { LimitFields, LimitSaveError, limitLines, useLimits, type Limits } from "@/components/views/admin/MemberLimits";
 import type { User } from "@/lib/types";
 import "@/styles/request-dialog.css";
@@ -188,6 +188,7 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
           </button>
         </p>
       )}
+      <ApprovalsLoading approvals={approvals} />
       <List users={ordered} approvals={approvals} limits={limits} openId={openId} open={setOpenId} groupsOf={groupsOf} />
       <p className="member-note">
         <Icon name="info" size={15} />

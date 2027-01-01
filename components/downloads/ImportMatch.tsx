@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import type { Pick } from "@/components/downloads/importPick";
 import type { ImportEpisode, ImportTitle } from "@/lib/media/importTypes";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 const SEARCH_WAIT_MS = 250;
 
@@ -39,6 +40,7 @@ function TitleSearch({ serviceId, movie, onPick }: { serviceId: string; movie: b
   return (
     <div className="aerie-imp-search">
       <input type="search" aria-label={`Search for the ${what}`} placeholder={`Search your ${movie ? "movies" : "series"}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+      {q && titles === undefined && <RowPlaceholders label="Searching…" rows={3} lines={1} />}
       {q && titles === null && <p role="alert">The search didn’t work. Please try again.</p>}
       {q && titles?.length === 0 && <p role="status">No {what} with that title is in the library.</p>}
       {q && titles && titles.length > 0 && (
@@ -73,7 +75,7 @@ function Episodes({ pick, seasons, onChange }: { pick: Pick; seasons: number[]; 
           ))}
         </select>
       </label>
-      {url && episodes === undefined && <p role="status">Looking for episodes…</p>}
+      {url && episodes === undefined && <RowPlaceholders label="Looking for episodes…" rows={3} art={{ w: 22, h: 22, radius: 6 }} lines={1} />}
       {url && episodes === null && <p role="alert">The episodes couldn’t be read.</p>}
       {episodes && (
         <fieldset className="aerie-imp-episodes">

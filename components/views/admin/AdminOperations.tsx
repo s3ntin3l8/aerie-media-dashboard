@@ -16,6 +16,7 @@ import type { OperationEntry, OperationPage } from "@/lib/admin/operations";
 import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/activity.css";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 interface Filters {
   failed: boolean;
@@ -191,7 +192,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
 
   const body = () => {
     if (failed) return <p className="activity-note" role="alert">Couldn’t load the activity.</p>;
-    if (!page || shown !== filters) return <p className="activity-note">Loading activity…</p>;
+    if (!page || shown !== filters) return <RowPlaceholders label="Loading activity…" rows={6} art={{ w: 32, h: 32, radius: 999 }} />;
     if (page.entries.length === 0) {
       return <p className="activity-note">{!filters.failed && !picked ? "Nothing has been changed from Aerie yet." : "Nothing matches these filters."}</p>;
     }

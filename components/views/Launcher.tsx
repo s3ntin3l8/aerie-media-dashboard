@@ -6,7 +6,7 @@
 // It draws no bar: the app's name and tools are in the shell's top bar.
 // ============================================================
 import { useEffect, useSyncExternalStore } from "react";
-import { catColor } from "@/lib/categories";
+import { AppLoading } from "@/components/AppLoading";
 import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
@@ -53,7 +53,6 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
 }) {
   const { paletteOpen, modalOpen, theme } = usePortal();
   const inBrowser = useInBrowser();
-  const c = catColor(s.cat);
   const url = `${s.scheme}://${s.host}`;
   // The iframe src: base origin, or a deep path when one is supplied. A plain re-render
   // with no deepPath leaves a kept frame untouched.
@@ -91,10 +90,7 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
       {s.embeddable ? (
         <div className="aerie-app-frame">
           {!loaded && !embedFailed && (
-            <div data-embed-loading="" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
-              <Icon name="sync" size={28} color={c} style={{ animation: "aerieSpin 1s linear infinite" }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading {s.name}…</span>
-            </div>
+            <AppLoading service={s} />
           )}
           {/* The iframe never loaded in time. Most often the upstream SSO session expired and
               the frame got redirected to a login page that refuses framing (e.g. Google OAuth).

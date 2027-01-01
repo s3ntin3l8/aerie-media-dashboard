@@ -10,6 +10,7 @@ import { kindText, spaceText, watchedText, type SpaceTitle } from "@/lib/media/s
 import "@/styles/discover.css"; // the cover
 
 const FIRST = 3;
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 const MORE = 100;
 
 function targetOf(t: SpaceTitle): FindTarget | null {
@@ -24,7 +25,7 @@ export function PeopleTitles({ person }: { person: string }) {
   const [now] = useState(() => Date.now());
 
   if (failed) return <p className="people-note">These titles can’t be read right now.</p>;
-  if (!data?.titles) return <p className="people-note">Reading…</p>;
+  if (!data?.titles) return <RowPlaceholders label="Reading their titles…" rows={FIRST} art={{ w: 44, h: 66, radius: 6 }} tail={PILL} />;
   if (data.titles.length === 0) return <p className="people-note">No titles.</p>;
 
   const left = data.titles.length - shown;

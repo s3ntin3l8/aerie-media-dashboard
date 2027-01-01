@@ -25,6 +25,7 @@ import { atLeast } from "@/lib/auth/sections";
 import { UNLINKED_ACCOUNT } from "@/lib/display";
 import { requestGroup, type MyRequest, type MyRequests, type RequestGroup } from "@/lib/media/requestStatusTypes";
 import { periodText } from "@/lib/requests/dialog";
+import { COVER, RowPlaceholders } from "@/components/Placeholders";
 
 const GROUPS: [RequestGroup, string][] = [["ready", "Ready"], ["way", "On their way"], ["off", "Needs another look"]];
 const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -76,7 +77,11 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
       })
       .catch(() => show({ text: "The request could not be cancelled. Please try again.", tone: "failed" }));
 
-  const leaving = useLeaving(atLeast(levels, "requests", "read") && atLeast(levels, "library", "read"), true);
+  const leavingOn = atLeast(levels, "requests", "read") && atLeast(levels, "library", "read");
+  const leaving = useLeaving(leavingOn, true);
+  // Something on the page is still on its way.
+  const waiting =
+    atLeast(levels, "requests", "read") && (!data || !reports.data || !earlier.data || (leavingOn && !leaving.data && !leaving.failed));
   // A title that is here (or partly) and leaving is listed once, under "Leaving soon".
   const going = leaving.data?.items ?? [];
   const items = (data?.items ?? []).filter(
@@ -92,7 +97,8 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
     <div className="myreq custom-scrollbar">
       <div className="myreq-page">
         <header className="myreq-head">
-          <h1>{headline(data && { ...data, items }, past)}</h1>
+          {/* "Nothing asked for" only once the earlier ones have answered too. */}
+          <h1>{headline(data && (items.length > 0 || earlier.data) ? { ...data, items } : null, past)}</h1>
           {allowance && <p>{allowance}</p>}
           {switcher}
           {write && (
@@ -102,7 +108,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           )}
         </header>
         {data && !data.linked && <p className="myreq-note">{UNLINKED_ACCOUNT}</p>}
-        {data && data.ok && data.linked && items.length === 0 && past === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
+        {data && data.ok && data.linked && earlier.data && items.length === 0 && past === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
         {GROUPS.map(([group, title]) => {
           const rows = items.filter((r) => requestGroup(r.state) === group);
           if (rows.length === 0) return null;
@@ -126,6 +132,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
             </section>
           );
         })}
+        {waiting && <RowPlaceholders label="Loading your requests…" rows={data ? 2 : 4} art={COVER} lines={3} />}
         <YourReports data={reports.data} />
         <LeavingRequests data={leaving.data} onKept={leaving.reload} />
         {/* Nothing settled yet: no heading for it. */}

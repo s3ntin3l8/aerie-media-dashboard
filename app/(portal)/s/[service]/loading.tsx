@@ -1,10 +1,14 @@
+"use client";
+import { useParams } from "next/navigation";
+import { AppLoading } from "@/components/AppLoading";
+import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+
 export default function ServiceLoading() {
+  const id = useParams<{ service: string }>()?.service;
+  const service = useVisibleServices("bare").find((s) => s.id === id);
   return (
-    <section style={{ flex: 1, display: "flex", flexDirection: "column", overflow: "hidden", background: "var(--surface)" }}>
-      <div style={{ height: 56, flexShrink: 0, borderBottom: "1px solid var(--outline-variant)", background: "var(--surface-container-lowest)" }} />
-      <div style={{ flex: 1, display: "flex", alignItems: "center", justifyContent: "center" }}>
-        <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading…</span>
-      </div>
+    <section style={{ flex: 1, position: "relative", overflow: "hidden", background: "var(--surface)" }}>
+      <AppLoading service={service} />
     </section>
   );
 }

@@ -19,6 +19,7 @@ import {
 } from "@/app/(portal)/notifications/actions";
 import { KIND_INFO, type NotificationKind } from "@/lib/notifications/kinds";
 import { BusyButton } from "@/components/BusyButton";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
 /** What this browser allows. `ready` covers "not asked yet" and "allowed". */
 type Browser = "checking" | "ready" | "install" | "unsupported" | "denied";
@@ -185,6 +186,10 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
             </BusyButton>
           </div>
         </Card>
+      )}
+
+      {!state && !unreadable && (browser === "ready" || browser === "checking") && (
+        <RowPlaceholders label="Loading your notification settings…" rows={2} art={{ w: 48, h: 48, radius: 12 }} tail={PILL} />
       )}
 
       {/* Blocked or unsupported since it was turned on: the device can still be taken off the list. */}

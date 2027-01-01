@@ -15,6 +15,7 @@ import { isVisible } from "@/lib/visibility";
 import type { Service } from "@/lib/types";
 import type { VisibilityRow } from "@/lib/integrations/registry";
 import "@/styles/permissions.css";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 const titleOf = (g: { name: string; label: string | null }) => g.label || g.name;
 
@@ -377,7 +378,7 @@ export function AdminPermissions({ isMobile, adding, onCloseAdd }: { isMobile: b
         </p>
       )}
       {!data ? (
-        !loadFailed && <p className="perm-muted">Loading…</p>
+        !loadFailed && <RowPlaceholders label="Loading permissions…" rows={5} tail={{ w: isMobile ? 120 : 320, h: 38, radius: 12 }} />
       ) : (
         <>
           {isMobile ? <PhoneList data={data} onLevel={onLevel} apps={apps} /> : <Matrix data={data} onLevel={onLevel} apps={apps} />}

@@ -40,6 +40,9 @@
 @keyframes busyPad { to { padding-left: 5px; padding-right: 5px; } }
 @keyframes busyPadXs { to { padding-left: 0; padding-right: 0; } }
 
+/* The logo of an app on its way (styles/placeholders.css). */
+@keyframes aerieBreathe { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: 0.55; transform: scale(0.96); } }
+
 /* ── Placeholders (components/Skeleton.tsx) ──────────────── */
 /* The picture is twice as wide as the shape, with the slanted band in its middle: at 150% the band waits left
    of the shape, at -50% it has left on the right. Only the background moves, never a box. */

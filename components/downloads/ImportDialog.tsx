@@ -14,6 +14,7 @@ import { isMovie } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { ImportCandidate, ImportChoice, ImportResult } from "@/lib/media/importTypes";
 import { BusyButton } from "@/components/BusyButton";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 interface Loaded {
   files: ImportCandidate[];
@@ -98,7 +99,7 @@ export function ImportDialog({
     >
       <div className="aerie-imp">
         {refused && <p className="aerie-imp-error" role="alert">{refused}</p>}
-        {!loaded && !failed && <p role="status">Looking at the files…</p>}
+        {!loaded && !failed && <RowPlaceholders label="Looking at the files…" rows={movie ? 1 : 2} art={{ w: 22, h: 22, radius: 6 }} lines={3} />}
         {failed && (
           <>
             <p className="aerie-imp-error" role="alert">{failed}</p>

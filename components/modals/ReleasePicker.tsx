@@ -15,6 +15,7 @@ import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { fileSound, inGroup, matches, qualityText, scoreText, sortReleases, spokenText, type CurrentFile, type Shown, type Sort, type SortKey } from "@/lib/media/releaseText";
 import { MAX_RELEASES, type GrabInput, type GrabResult, type Release } from "@/lib/media/releaseTypes";
 import "@/styles/releases.css";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
 const PHONE_SORTS: { value: string; label: string; sort: Sort | null }[] = [
   { value: "best", label: "Best first", sort: null },
@@ -133,6 +134,9 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
             <p className="releases-elapsed" aria-label={`${seconds} seconds so far`}>{clock(seconds)}</p>
           </div>
         )}
+
+        {/* Said by the words above. */}
+        {state.status === "searching" && <RowPlaceholders rows={4} tail={PILL} />}
 
         {state.status === "failed" && (
           <div className="releases-state">

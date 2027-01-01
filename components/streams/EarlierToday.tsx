@@ -7,6 +7,7 @@ import { PosterTile } from "@/components/primitives";
 import { HistoryList } from "@/components/streams/HistoryList";
 import { neutralArtworkUrl } from "@/lib/sourceAlias";
 import type { StreamHistoryItem } from "@/lib/types";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 const SHOWN = 6;
 const two = (n: number) => String(n).padStart(2, "0");
@@ -69,7 +70,9 @@ export function EarlierToday({ names }: { names: boolean }) {
         <HistoryList isAdmin names={names} />
       ) : failed ? (
         <p className="aerie-watch-note">Couldn&apos;t load what was watched.</p>
-      ) : items === null ? null : rows.length === 0 ? (
+      ) : items === null ? (
+        <RowPlaceholders label="Loading what was watched today…" rows={3} art={{ w: 44, h: 66, radius: 6 }} lines={3} />
+      ) : rows.length === 0 ? (
         <p className="aerie-watch-note">Nothing has finished today.</p>
       ) : (
         <ul>

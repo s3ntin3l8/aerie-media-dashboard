@@ -2,7 +2,8 @@
 // ============================================================
 // AERIE — placeholders while something loads (styles/motion.css)
 // `Skeleton` is one grey shape; `Loading` wraps a group of them and
-// says once what is loading.
+// says once what is loading. Without a `label` it says nothing:
+// for one of many shapes, where something else says it.
 // ============================================================
 import React, { useEffect, useState } from "react";
 
@@ -17,7 +18,7 @@ export function Skeleton({ w, h, radius }: { w?: Size; h?: Size; radius?: Size }
 }
 
 /** Only shapes belong inside: all of it is hidden from screen readers, so no heading, link or button. */
-export function Loading({ label, children }: { label: string; children?: React.ReactNode }) {
+export function Loading({ label, children }: { label?: string; children?: React.ReactNode }) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
     const timer = setTimeout(() => setShown(true), LOADING_DELAY_MS);
@@ -26,7 +27,7 @@ export function Loading({ label, children }: { label: string; children?: React.R
   // The status is there from the start, still empty: screen readers announce what changes in it.
   return (
     <>
-      <span className="sr-only" role="status">{shown && label}</span>
+      {label && <span className="sr-only" role="status">{shown && label}</span>}
       {shown && <div aria-hidden="true">{children}</div>}
     </>
   );

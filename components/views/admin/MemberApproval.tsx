@@ -7,6 +7,7 @@ import { getApprovalChoices, setAutoApprove } from "@/app/(portal)/admin/actions
 import type { ApprovalChoices, ApprovalKind, ApprovalState } from "@/lib/admin/autoApprove";
 import { Icon } from "@/components/primitives";
 import "@/styles/permissions.css";
+import { Loading, Skeleton } from "@/components/Skeleton";
 
 export const APPROVAL_KINDS: { kind: ApprovalKind; label: string }[] = [
   { kind: "movies", label: "Movies" },
@@ -82,7 +83,11 @@ const NO_ACCOUNT = "No Overseerr account";
 
 /** What to show instead of the two choices, or `null` when the person has them. */
 export function approvalNote(approvals: Approvals, userId: string): React.ReactNode {
-  if (!approvals.people) return <span className="perm-muted">{approvals.loadError ? "Not available right now." : "Loading…"}</span>;
+  if (!approvals.people) {
+    if (approvals.loadError) return <span className="perm-muted">Not available right now.</span>;
+    // One of many: `ApprovalsLoading` says it once.
+    return <Loading><Skeleton w={160} h={36} radius={12} /></Loading>;
+  }
   const state = approvals.people[userId];
   // Someone who appeared after the choices were read.
   if (!state) return <span className="perm-muted">Reload to see their choices.</span>;
@@ -101,9 +106,14 @@ export function approvalNote(approvals: Approvals, userId: string): React.ReactN
   return <span className="perm-muted">Their Overseerr account couldn&apos;t be read. Reload to try again.</span>;
 }
 
+/** Says once that the choices are on their way. */
+export function ApprovalsLoading({ approvals }: { approvals: Approvals }) {
+  return !approvals.people && !approvals.loadError ? <Loading label="Loading the approval choices…" /> : null;
+}
+
 /** The same in one line, for the phone's list. */
-export function approvalSummary(approvals: Approvals, userId: string): string {
-  if (!approvals.people) return approvals.loadError ? "Not available right now." : "Loading…";
+export function approvalSummary(approvals: Approvals, userId: string): React.ReactNode {
+  if (!approvals.people) return approvals.loadError ? "Not available right now." : <Loading><Skeleton w={180} h={12} radius={6} /></Loading>;
   const state = approvals.people[userId];
   if (!state) return "Reload to see their choices.";
   if (state.status === "always") return "Always approved";
