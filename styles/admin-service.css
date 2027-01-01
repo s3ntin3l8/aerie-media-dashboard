@@ -18,7 +18,6 @@
 .svc-connection[data-tone="warn"] > :first-child { color: var(--warning); }
 .svc-connection[data-tone="good"] > :first-child { color: var(--originator-own); }
 .svc-head-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.svc-head-actions .btn, .svc-footer .btn, .svc-key .btn { min-height: 46px; justify-content: center; text-decoration: none; }
 
 .svc-section {
   display: grid; grid-template-columns: minmax(0, 340px) minmax(0, 720px); gap: 16px 36px;
@@ -36,6 +35,8 @@
 .svc-field .input[aria-invalid="true"] { border-color: var(--error); }
 .svc-key { display: flex; align-items: flex-end; gap: 8px; }
 .svc-key label { flex: 1; }
+/* Centred on the 46px field. */
+.svc-key .btn { margin-bottom: calc((46px - var(--control-h)) / 2); }
 .svc-help { margin: 0; font-size: 13px; line-height: 1.5; color: var(--on-surface-variant); }
 .svc-help:empty { display: none; }
 .svc-help[data-tone="bad"] { color: var(--error); }

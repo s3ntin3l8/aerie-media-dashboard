@@ -12,10 +12,8 @@
 .activity-chips button[aria-pressed="true"] { background: var(--surface-container-high); color: var(--on-surface); }
 .activity-selects { display: flex; flex-wrap: wrap; gap: 12px; }
 .activity-selects .input { width: 200px; min-height: 44px; }
-.activity-filter { min-height: 44px; border-radius: var(--radius-md); }
 .activity-sheet { display: flex; flex-direction: column; gap: 12px; padding: 18px 20px; }
 .activity-sheet .input { min-height: 44px; font-size: 16px; }
-.activity-done { flex: 1; justify-content: center; min-height: 44px; }
 
 .activity-table { width: 100%; border-collapse: collapse; table-layout: fixed; }
 .activity-table th, .activity-table td {
@@ -43,7 +41,6 @@
 
 .activity-note { padding: 32px 0; text-align: center; color: var(--on-surface-variant); }
 .activity-older { display: flex; flex-direction: column; align-items: center; gap: 8px; }
-.activity-older .btn { min-height: 44px; }
 
 @media (max-width: 768px) {
   .activity { gap: 16px; }

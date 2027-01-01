@@ -23,7 +23,6 @@
 .disc-search:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 .disc-search input { flex: 1; min-width: 0; min-height: 44px; border: none; outline: none; background: transparent; color: var(--on-surface); font-family: var(--font-body); font-size: 17px; }
 .disc-search input::placeholder { color: var(--on-surface-variant); }
-.disc-search .btn { min-height: 44px; border-radius: 9999px; padding-inline: 24px; }
 .disc-hero-hint { margin: 14px 0 0; font-size: 14px; color: var(--on-surface); }
 
 .disc-sections { max-width: 1440px; margin: 0 auto; padding: 8px 40px 56px; display: flex; flex-direction: column; gap: 40px; }
@@ -44,7 +43,7 @@
 .disc-state--waiting { color: color-mix(in srgb, var(--amber) 55%, var(--on-surface)); }
 .disc-row .disc-name { margin-top: 10px; }
 .disc-row .disc-state { min-height: 44px; margin-top: 4px; }
-.disc-request { min-height: 44px; margin-top: 4px; font-size: 13px; }
+.disc-request { margin-top: 4px; }
 
 .disc-sections ul.disc-row { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 24px 20px; }
 .disc-row li { min-width: 0; display: flex; flex-direction: column; align-items: flex-start; }
@@ -92,7 +91,6 @@
     background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--surface) 90%, transparent) 64px, var(--surface) 100%);
   }
   .disc-search { margin-top: 20px; gap: 10px; padding: 6px 6px 6px 16px; }
-  .disc-search .btn { padding-inline: 16px; }
   .disc-sections { padding: 8px 18px 32px; gap: 28px; }
   .disc-section h2 { font-size: 21px; }
   /* Posters scroll sideways and show the start of the next one. */

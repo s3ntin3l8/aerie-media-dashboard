@@ -1,13 +1,12 @@
 /* ============================================================
    AERIE — stopping a stream (components/streams/StopStream.tsx)
    ============================================================ */
-.stop-stream-button { min-height: 44px; justify-content: center; gap: 8px; border-radius: 9999px; }
 .aerie-watch-list .stop-stream-button { margin-top: 12px; }
 /* The phone's page: at the foot of the screen, within reach of the thumb. There the page
    around it scrolls, so it must not be a scroll container itself or nothing would stick. */
 .aerie-watch[data-phone]:has(> .stop-stream-button) { overflow: visible; min-height: 100%; box-sizing: border-box; }
 .aerie-watch[data-phone] > .stop-stream-button {
-  position: sticky; bottom: 12px; margin-top: auto; min-height: 48px;
+  position: sticky; bottom: 12px; margin-top: auto; --control-h: 48px;
   background: var(--surface-container-high); box-shadow: var(--shadow-lg);
 }
 .stop-stream-what { margin: 0; font-size: 15px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }

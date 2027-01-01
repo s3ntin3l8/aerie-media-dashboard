@@ -272,14 +272,8 @@
 }
 .aerie-sheet-note { font-size: 10.5px; font-weight: 500; color: var(--on-surface-variant); }
 .aerie-sheet-note[data-down] { color: var(--error); }
-.aerie-sheet-btn {
-  display: flex; align-items: center; justify-content: center; gap: 8px; flex-shrink: 0; min-height: 48px; width: 100%;
-  border: none; border-radius: 9999px; background: var(--surface-container-high);
-  color: var(--on-surface); font: inherit; font-size: 14px; font-weight: 700; cursor: pointer;
-}
 @media (max-width: 768px) {
   .aerie-app-frame { border-top-left-radius: 0; }
-  .aerie-app-frame .btn { min-height: 44px; }
 }
 
 @media (prefers-reduced-motion: reduce) {

@@ -173,7 +173,7 @@ export function ModalShell({
             {sub && <div style={{ fontSize: 12.5, color: "var(--on-surface-variant)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>}
           </div>
           {headerActions}
-          <button onClick={onClose} className="btn btn-ghost btn-sm" style={{ padding: 7, marginTop: -2, marginRight: -4 }} title="Close (esc)">
+          <button onClick={onClose} className="btn btn-ghost btn-sm btn-icon" style={{ marginTop: -2, marginRight: -4 }} title="Close (esc)">
             <Icon name="close" size={18} />
           </button>
         </div>

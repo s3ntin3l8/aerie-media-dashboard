@@ -119,9 +119,9 @@ export function RequestDialog({ target, onClose, onSent }: {
 
   let footer: React.ReactNode = null;
   if (sent) {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>Done</button>;
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>Done</button>;
   } else if (options?.status === "failed") {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={() => {
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={() => {
       setOptions(null);
       setAttempt((n) => n + 1);
     }}>Try again</button>;
@@ -130,7 +130,7 @@ export function RequestDialog({ target, onClose, onSent }: {
       <>
         {over && <p className="reqd-over" id="reqd-over">{over}</p>}
         {result && <p className="reqd-over" role="alert">{result.message}</p>}
-        <button type="button" className="btn btn-primary reqd-main" aria-describedby={over ? "reqd-over" : undefined} disabled={sending || !!over || incomplete} onClick={send}>
+        <button type="button" className="btn btn-primary btn-wide" aria-describedby={over ? "reqd-over" : undefined} disabled={sending || !!over || incomplete} onClick={send}>
           {sending ? "Sending…" : requestId ? "Save changes" : askLabel(kind, chosen)}
         </button>
       </>

@@ -169,7 +169,7 @@ export function LaunchScreen({ s }: { s: Service }) {
             ? "Plex is hosted on plex.tv and can’t be framed, so it launches externally — you stay signed in via your Plex account."
             : "This service is externally hosted and can’t be embedded, so it launches in a new tab."}
         </p>
-        <a href={`https://${s.host}`} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ marginTop: 22, padding: "12px 22px" }}>
+        <a href={`https://${s.host}`} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ marginTop: 22 }}>
           <Icon name="open_in_new" size={18} /> Launch {s.name}
         </a>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 18, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>

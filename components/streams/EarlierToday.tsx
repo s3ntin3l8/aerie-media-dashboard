@@ -61,7 +61,7 @@ export function EarlierToday({ names }: { names: boolean }) {
     <section className="aerie-watch-earlier" aria-label="Earlier today">
       <div className="aerie-watch-earlier-head">
         <h2>Earlier today</h2>
-        <button type="button" className="aerie-system-btn" aria-expanded={all} onClick={() => setAll(!all)}>
+        <button type="button" className="btn btn-secondary" data-offline-ok aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show less" : "Show all"}
         </button>
       </div>

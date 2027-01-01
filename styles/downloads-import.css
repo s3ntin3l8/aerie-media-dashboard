@@ -11,7 +11,7 @@
 .aerie-imp-match { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
 .aerie-imp-match > p { min-width: 0; font-weight: 700; overflow-wrap: anywhere; }
 .aerie-imp-match > p[data-missing] { color: var(--on-surface-variant); font-weight: 600; }
-.aerie-imp .btn { min-height: 44px; justify-content: center; flex-shrink: 0; }
+.aerie-imp .btn { flex-shrink: 0; }
 .aerie-imp-warnings { gap: 4px !important; }
 .aerie-imp-warnings li { padding: 6px 10px; border-radius: 8px; background: color-mix(in srgb, var(--warning) 14%, transparent); font-size: 13px; overflow-wrap: anywhere; }
 .aerie-imp-mark { padding: 6px 10px; border-radius: 8px; border: 1px solid var(--warning); font-size: 13px; font-weight: 700; }
@@ -35,7 +35,7 @@
 .aerie-imp-episodes small { display: inline-block; margin-left: 6px; color: var(--on-surface-variant); }
 
 .aerie-imp-foot { display: flex; justify-content: flex-end; gap: 10px; width: 100%; }
-.aerie-imp-foot .btn { min-width: 120px; min-height: 48px; justify-content: center; border-radius: 9999px; font-size: 15px; }
+.aerie-imp-foot .btn { min-width: 120px; }
 
 /* A phone: the whole screen, "Import" at the bottom. */
 @media (max-width: 768px) {

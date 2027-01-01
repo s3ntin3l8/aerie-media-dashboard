@@ -64,15 +64,15 @@ export function StopStreamDialog({ target: { s, person }, onClose }: { target: S
             </p>
           )}
           {result?.ok ? (
-            <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>
+            <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>
               Done
             </button>
           ) : (
             <>
-              <button type="button" className="btn btn-danger reqd-main" disabled={busy} onClick={() => void stop()}>
+              <button type="button" className="btn btn-danger btn-wide" disabled={busy} onClick={() => void stop()}>
                 {busy ? "Stopping…" : "Stop the stream"}
               </button>
-              <button type="button" className="btn btn-ghost reqd-main" onClick={onClose}>
+              <button type="button" className="btn btn-ghost btn-wide" onClick={onClose}>
                 Keep playing
               </button>
             </>
