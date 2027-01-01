@@ -12,7 +12,7 @@ import { allDismissals, forgetDismissals } from "@/lib/data/dismissals";
 import { findHealth } from "@/lib/data/gatusMatch";
 import { arrHealth } from "@/lib/integrations/clients/arr";
 import { gatusChecks } from "@/lib/integrations/clients/gatus";
-import { listenarrHealth } from "@/lib/integrations/clients/service-meta";
+import { listenarrHealth } from "@/lib/integrations/clients/listenarr";
 import { traefikRoutes } from "@/lib/integrations/clients/traefik";
 import { isKeyAccepted } from "@/lib/integrations/keyRefusals";
 import { getServiceConfigs, type ServiceConfig } from "@/lib/integrations/registry";

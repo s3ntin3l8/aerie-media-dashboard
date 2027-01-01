@@ -1,8 +1,7 @@
 // ============================================================
 // AERIE — everything added to the library since a date (server-only)
-// The "New here" row needs a month of additions, far more than the
-// six the dashboard panel reads. Read in pages, newest first, until
-// one reaches back past the date.
+// The "New here" row needs a month of additions. Read in pages, newest
+// first, until one reaches back past the date.
 // ============================================================
 import "server-only";
 import { serviceClient } from "../serviceClient";

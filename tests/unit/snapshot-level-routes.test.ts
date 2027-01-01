@@ -1,6 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 
-// The level checks of /api/history, /api/discover and the read action.
+// The level checks of /api/history and /api/discover.
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 vi.mock("@/auth", () => ({ auth: vi.fn(async () => ({ user: { email: "mia@x" } })) }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
@@ -15,14 +15,12 @@ vi.mock("@/lib/integrations/clients", () => ({
   tautulliStreamHistory: vi.fn(),
   tautulliUsers: vi.fn(async () => []),
   overseerrSearch: vi.fn(),
-  overseerrMediaByTmdb: vi.fn(),
 }));
 
 import { getSessionUser } from "@/lib/session";
-import { tautulliStreamHistory, overseerrSearch, overseerrMediaByTmdb } from "@/lib/integrations/clients";
+import { tautulliStreamHistory, overseerrSearch } from "@/lib/integrations/clients";
 import { GET as historyGET } from "@/app/api/history/route";
 import { GET as discoverGET } from "@/app/api/discover/route";
-import { resolveDiscoverItem } from "@/app/(portal)/requests/actions";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
 function as(levels: Partial<SectionLevels>, role: "admin" | "user" = "user") {
@@ -38,7 +36,6 @@ beforeEach(() => {
   vi.clearAllMocks();
   vi.mocked(tautulliStreamHistory).mockResolvedValue([entry("Sam Other"), entry("Mia")] as never);
   vi.mocked(overseerrSearch).mockResolvedValue([item] as never);
-  vi.mocked(overseerrMediaByTmdb).mockResolvedValue(item as never);
 });
 
 const history = async () => (await (await historyGET()).json()).history as Record<string, unknown>[];
@@ -93,17 +90,3 @@ describe("GET /api/discover", () => {
   });
 });
 
-describe("resolveDiscoverItem", () => {
-  it("needs `library` read", async () => {
-    as({ requests: "write" });
-    expect(await resolveDiscoverItem({ kind: "movie", tmdbId: 603 })).toBeNull();
-    expect(overseerrMediaByTmdb).not.toHaveBeenCalled();
-  });
-
-  it("strips the Radarr/Sonarr address for a non-admin only", async () => {
-    as({ library: "read" });
-    expect(await resolveDiscoverItem({ kind: "movie", tmdbId: 603 })).toEqual({ id: "603", title: "Dune" });
-    as({}, "admin");
-    expect(await resolveDiscoverItem({ kind: "movie", tmdbId: 603 })).toEqual(item);
-  });
-});

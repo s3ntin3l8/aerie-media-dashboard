@@ -7,7 +7,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { fetchJson, fetchRaw } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
-import { clearCache, arrQueue, arrHistory, arrHealth, arrDiskSpace, arrCalendar, gatusHealth } from "@/lib/integrations/clients";
+import { clearCache, arrHistory, arrHealth, arrDiskSpace, arrCalendar, gatusHealth } from "@/lib/integrations/clients";
 
 const mockJson = vi.mocked(fetchJson);
 const mockRaw = vi.mocked(fetchRaw);
@@ -20,12 +20,6 @@ beforeEach(() => {
 });
 
 describe("*arr clients", () => {
-  it("arrQueue computes percent from size/sizeleft", async () => {
-    mockJson.mockResolvedValue({ records: [{ title: "Rel", size: 100, sizeleft: 25, timeleft: "1h" }] } as never);
-    const q = await arrQueue("radarr");
-    expect(q[0]).toMatchObject({ title: "Rel", svc: "radarr", pct: 75, eta: "1h" });
-  });
-
   it("arrHistory keeps grabbed/imported events and labels them", async () => {
     mockJson.mockResolvedValue({ records: [
       { id: 1, eventType: "grabbed", sourceTitle: "Src", date: "2020" },

@@ -141,7 +141,8 @@ non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
 
 When adding a new data source: add a client in `lib/integrations/clients.ts`, wire it into
 `getSnapshot()` behind a `has(serviceId)` secret check (returning an empty result — never a mock —
-when unconfigured), and surface it on the `Snapshot` type.
+when unconfigured), and surface it on the `Snapshot` type. Only data that a page reads belongs there: every open
+tab polls it, so what one page needs gets a route of its own.
 
 ### Integrations layer (`lib/integrations/`)
 
@@ -151,13 +152,13 @@ when unconfigured), and surface it on the `Snapshot` type.
 - `clients.ts` — one normalizing function per upstream (Gatus, Tautulli, Plex (library/butler
   maintenance actions), Jellyfin, Audiobookshelf,
   Overseerr, Sonarr/Radarr (the *arr data client — `arrGet` is typed to these two; Lidarr/Readarr/
-  Whisparr ship as launcher presets in `servicePresets.ts` but have no live-data client), Prowlarr, Bazarr,
-  NZBHydra2, Listenarr, LazyLibrarian, NZBGet, qBittorrent, Wizarr, Agregarr, Prometheus, Beszel,
-  Loki, plus the read-only **Traefik** and **Authentik** insight clients).
-  They **throw** on missing config/errors; the facade catches.
+  Whisparr ship as launcher presets in `servicePresets.ts` but have no live-data client), Bazarr,
+  Listenarr, NZBGet, qBittorrent, Prometheus, Beszel, Loki, plus the read-only **Traefik** and **Authentik** insight clients).
+  They **throw** on missing config/errors; the facade catches. Prowlarr, NZBHydra2, LazyLibrarian, Wizarr and
+  Agregarr have only the connection test and hourly version check (`clients/version.ts`), which also hears a refused key.
   **Read-only service insight (Traefik/Authentik).** `traefikRoutes()` and `authentikApps()` don't
   drive a panel — they correlate to existing services **by host** and ride on each `Service` as
-  `route` / `authentik` (with `traefikConfigured`/`authentikConfigured`/`traefikDiscovered` on the
+  `route` / `authentik` (with `traefikDiscovered` on the
   `Snapshot`), surfaced read-only in System/Admin. Per-service setup for **every**
   integration is documented under `docs/services/` (see its `README.md` index).
   **Traefik has two interchangeable sources for `traefikRoutes()`** (like the metrics source below):

@@ -4,15 +4,10 @@ import type { Snapshot } from "@/lib/data/snapshot";
 export function emptySnapshot(over: Partial<Snapshot> = {}): Snapshot {
   return {
     services: [], nowPlaying: [], activeStreams: 0, requests: [], requestsOk: true, users: [],
-    library: [], libraryAll: [], recent: [], recentAll: [], queue: [], plays24h: [], bandwidth: null,
-    storage: [], diskForecasts: [], issues: null, arrHealth: [], upcoming: [], downloads: [], queueSource: "arr",
-    arrQueueConfigured: false, nzbgetConfigured: false, nzbgetStatus: null, qbittorrentConfigured: false,
-    qbittorrent: null, topStats: null, groups: [], visibility: [], adminGroup: "admins", metrics: null,
-    metricsBySource: { prometheus: null, beszel: null }, metricsSource: "prometheus",
+    plays24h: [], bandwidth: null, storage: [], diskForecasts: [], issues: null, arrHealth: [], upcoming: [],
+    topStats: null, groups: [], visibility: [], adminGroup: "admins", metrics: null, metricsSource: "prometheus",
     prometheusConfigured: false, beszelConfigured: false, beszelSystemId: null, discover: null,
-    wizarr: null, prowlarr: null, agregarr: null, bazarrWanted: null, nzbhydra: null,
-    lazylibrarian: null, listenarr: null, traefikConfigured: false, traefikDiscovered: [],
-    traefikDismissed: [], traefikInstances: [], authentikConfigured: false, lokiConfigured: false,
+    traefikDiscovered: [], traefikDismissed: [], traefikInstances: [], lokiConfigured: false,
     portainerConfigured: false,
     ...over,
   };

@@ -20,7 +20,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   }),
 }));
 // Launcher → panels imports a server action (server-only); stub it.
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 // The probe runs timers/fetch; pin it to a stable "checking" state.
 vi.mock("@/components/hooks/useEmbedProbe", () => ({
   useEmbedProbe: () => ({ embedState: "checking", badge: { label: "checking", color: "#888" }, onLoad: vi.fn(), onError: vi.fn(), reload: vi.fn(), reloadKey: 0 }),

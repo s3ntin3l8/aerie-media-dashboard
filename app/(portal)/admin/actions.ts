@@ -224,8 +224,6 @@ export interface ServiceInput {
   baseUrl?: string;
   internalUrl?: string | null;
   embeddable?: boolean;
-  central?: boolean;
-  centralLabel?: string | null;
   version?: string | null;
   note?: string | null;
   monitoringKey?: string | null;
@@ -251,8 +249,6 @@ export async function upsertService(input: ServiceInput) {
     baseUrl: input.baseUrl || `https://${input.host}`,
     internalUrl: input.internalUrl?.trim() || null,
     embeddable: input.embeddable ?? false,
-    central: input.central ?? false,
-    centralLabel: input.centralLabel ?? null,
     version: input.version ?? null,
     note: input.note ?? null,
     monitoringKey: input.monitoringKey ?? null,
@@ -485,14 +481,6 @@ export async function setSlowdown(on: boolean, nzbgetKbps: number): Promise<{ re
   revalidatePath("/admin");
   if (on) return { removed: true };
   return { removed: await removeLimits((op, work) => runOperation(op, work)) };
-}
-
-/** Select which source fills the Download Queue panel. */
-export async function setQueueSource(source: "arr" | "nzbget" | "qbittorrent"): Promise<void> {
-  await requireAdmin();
-  if (source !== "arr" && source !== "nzbget" && source !== "qbittorrent") throw new Error(`Unknown queue source: ${source}`);
-  await setDeploymentSetting("queueSource", source);
-  revalidatePath("/");
 }
 
 /**

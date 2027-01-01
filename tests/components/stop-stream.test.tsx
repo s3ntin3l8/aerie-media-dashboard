@@ -14,7 +14,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => mocks.refresh, useSnapshotTime: () => Date.now() }));
 vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: mocks.stopStream }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 import { Streams } from "@/components/views/Streams";
 import { setStreamDetails } from "@/components/streams/useDetailsSwitch";

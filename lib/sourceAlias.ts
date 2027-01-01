@@ -3,7 +3,7 @@
 // Data carries the id of the service it came from: in artwork
 // links, in `source` / `svc` tags and in item ids. Someone who
 // may not see the service gets one of these instead; the
-// artwork route and the widgets' source filters map it back.
+// artwork route and the pages that ask for a source map it back.
 // ============================================================
 
 const ALIASES: Record<string, string> = {

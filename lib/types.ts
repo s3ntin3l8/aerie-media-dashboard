@@ -28,8 +28,6 @@ export interface Service {
   /** true → keep this embeddable service's iframe mounted (hidden) after first open, so switching
    *  away and back preserves its in-app state instead of reloading. No-op for non-embeddable services. */
   keepAlive: boolean;
-  central?: boolean;
-  centralLabel?: string;
   host: string;
   scheme: "http" | "https";
   /** optional internal/LAN URL the server uses for API calls (admin-only; never used for the iframe) */
@@ -430,22 +428,6 @@ export interface SeasonQuality {
   sizeBytes?: number;
 }
 
-/** Live Sonarr/Radarr detail for a media item, merged with Overseerr state in the modal. */
-export interface MediaArrDetail {
-  /** the *arr is tracking it for downloads */
-  monitored?: boolean;
-  /** at least one file is downloaded */
-  hasFile?: boolean;
-  /** movie file quality */
-  fileInfo?: FileInfo;
-  /** per-season downloaded quality (series) */
-  seasons?: SeasonQuality[];
-  /** genres (Radarr/Sonarr metadata) */
-  genres?: string[];
-  /** Radarr studio / Sonarr network */
-  studio?: string;
-}
-
 export interface OverseerrQuota {
   /** null = unlimited (Overseerr stores 0) */
   limit: number | null;
@@ -471,16 +453,6 @@ export interface User {
   watching: string | null;
 }
 
-export interface LibraryStat {
-  id: string;
-  label: string;
-  count: string;
-  icon: string;
-  delta: string;
-  /** Provider that produced this card (tautulli | jellyfin | lazylibrarian | listenarr), for per-widget source selection. */
-  source?: string;
-}
-
 export interface RecentItem {
   id: string;
   title: string;
@@ -495,64 +467,10 @@ export interface RecentItem {
   ratingKey?: string;
   /** Plex rating key of the show (series), for resolving the show's TMDB id. */
   grandparentRatingKey?: string;
-  /** Provider that produced this item (tautulli | jellyfin), for per-widget source selection. */
-  source?: string;
   /** ISO timestamp the item was added to the library. */
   added?: string;
   /** What one series entry is: a single episode, or a whole season/show (number of episodes unknown). */
   grain?: "episode" | "season" | "show";
-}
-
-export interface QueueItem {
-  id: string;
-  title: string;
-  svc: string;
-  pct: number;
-  eta: string;
-  speed: string;
-}
-
-/** NZBGet global download status (the rate is server-wide, not per-item). */
-export interface NzbgetStatus {
-  /** bytes/sec */
-  downloadRate: number;
-  /** total MB left across the queue */
-  remainingMB: number;
-  /** download paused by the user */
-  paused: boolean;
-  /** idle — nothing downloading */
-  standby: boolean;
-  /** MB downloaded this session */
-  downloadedMB: number;
-  /** items waiting in the post-processing queue */
-  postJobs: number;
-  /** free space on the destination disk, MB */
-  freeDiskMB: number;
-  /** server uptime, seconds */
-  uptimeSec: number;
-}
-
-/** Which download client feeds the shared Download Queue panel. */
-export type QueueSource = "arr" | "nzbget" | "qbittorrent";
-
-/** qBittorrent global transfer stats + torrent counts. */
-export interface QbittorrentStats {
-  /** bytes/sec download speed */
-  dlSpeed: number;
-  /** bytes/sec upload speed */
-  upSpeed: number;
-  /** bytes downloaded this session */
-  downloaded: number;
-  /** bytes uploaded this session */
-  uploaded: number;
-  /** active downloading torrents (downloading/queued/stalled) */
-  downloading: number;
-  /** active seeding/uploading torrents */
-  seeding: number;
-  /** total torrent count */
-  torrents: number;
-  /** connection status from qBittorrent ("connected" | "firewalled" | "disconnected") */
-  connectionStatus: string;
 }
 
 /** A title's state in Overseerr's catalogue. `partial`: a series with only some episodes here. */
@@ -680,7 +598,6 @@ export interface DownloadEvent {
 /** Weekly leaderboard from Tautulli home stats. */
 export interface TopStats {
   users: { name: string; plays: number; avatar?: string }[];
-  media: { title: string; plays: number; art?: string }[];
 }
 
 /** The signed-in portal user (from the auth session, or a dev-mode mock). */

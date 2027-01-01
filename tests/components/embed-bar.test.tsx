@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
 }));
 const actions = vi.hoisted(() => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn() }));
 vi.mock("@/app/(portal)/actions", () => actions);
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value, useSnapshotTime: () => Date.now() }));
 

@@ -6,7 +6,7 @@ vi.mock("@/lib/integrations/serviceClient", () => ({
   serviceClient: vi.fn(async (id: string) => ({ baseUrl: `http://${id}`, apiKey: "key", json })),
 }));
 
-import { clearCache, overseerrWatchlist, tautulliAddedSince, jellyfinAddedSince, sonarrEpisodeCounts, overseerrMediaByTmdb } from "@/lib/integrations/clients";
+import { clearCache, overseerrWatchlist, tautulliAddedSince, jellyfinAddedSince, sonarrEpisodeCounts, overseerrSearch } from "@/lib/integrations/clients";
 
 beforeEach(() => {
   clearCache();
@@ -44,9 +44,9 @@ describe("overseerrWatchlist", () => {
 
 describe("discover results", () => {
   it("marks only a series with status 4 as partial", async () => {
-    json.mockResolvedValue({ name: "Kin", backdropPath: "/w.jpg", mediaInfo: { status: 4 } });
-    expect((await overseerrMediaByTmdb(1, "series"))?.state).toBe("partial");
-    expect((await overseerrMediaByTmdb(1, "movie"))?.state).toBe("available");
+    const found = { id: 1, backdropPath: "/w.jpg", mediaInfo: { status: 4 } };
+    json.mockResolvedValue({ results: [{ ...found, mediaType: "tv", name: "Kin" }, { ...found, mediaType: "movie", title: "Kin" }] });
+    expect((await overseerrSearch("kin")).map((i) => [i.kind, i.state])).toEqual([["series", "partial"], ["movie", "available"]]);
   });
 });
 

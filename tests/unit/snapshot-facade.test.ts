@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // their results flow through the assembly (safe() isolates the throwers → null).
 
 const svc = (id: string, cat: string, extra: Record<string, unknown> = {}) => ({
-  id, name: id, cat, icon: "dns", logoSlug: null, embeddable: false, central: false, centralLabel: null,
+  id, name: id, cat, icon: "dns", logoSlug: null, embeddable: false,
   host: `${id}.test`, baseUrl: `https://${id}.test`, internalUrl: null, version: null, note: null,
   sortOrder: 0, monitoringKey: null, insecureTls: false, active: true, keepAlive: false, ...extra,
 });
@@ -182,21 +182,18 @@ describe("getSnapshot — facade aggregation", () => {
     }
   });
 
-  it("returns well-formed (empty) collections and resolves the metrics/queue sources", async () => {
+  it("returns well-formed (empty) collections and resolves the metrics source", async () => {
     const snap = await getSnapshot();
-    for (const key of ["library", "libraryAll", "recent", "recentAll", "queue", "upcoming", "downloads", "nowPlaying", "requests"] as const) {
+    for (const key of ["upcoming", "nowPlaying", "requests"] as const) {
       expect(Array.isArray(snap[key])).toBe(true);
     }
     expect(snap.activeStreams).toBe(snap.nowPlaying.length);
     expect(snap.metricsSource).toBe("prometheus"); // promOn, no beszel
-    expect(snap.metricsBySource).toHaveProperty("prometheus");
-    expect(snap.queueSource).toBe("arr"); // sonarr/radarr active
     expect(snap.adminGroup).toBe("admins");
   });
 
-  it("correlates a Traefik route to a service by host and flags traefikConfigured", async () => {
+  it("correlates a Traefik route to a service by host", async () => {
     const snap = await getSnapshot();
-    expect(snap.traefikConfigured).toBe(true);
     const sonarr = snap.services.find((s) => s.id === "sonarr");
     expect(sonarr?.route).toMatchObject({ serviceId: "sonarr", router: "sonarr@docker", forwardAuth: true, serverStatus: "up", tls: true });
     // a service with no matching router carries no route
@@ -225,9 +222,8 @@ describe("getSnapshot — facade aggregation", () => {
     }
   });
 
-  it("correlates an Authentik app to a service by launch-URL host and flags authentikConfigured", async () => {
+  it("correlates an Authentik app to a service by launch-URL host", async () => {
     const snap = await getSnapshot();
-    expect(snap.authentikConfigured).toBe(true);
     expect(snap.services.find((s) => s.id === "sonarr")?.authentik).toMatchObject({
       serviceId: "sonarr", appSlug: "sonarr", everyone: false, groups: ["media"], providerType: "Proxy Provider",
     });

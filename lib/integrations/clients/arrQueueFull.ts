@@ -1,7 +1,6 @@
 // ============================================================
 // AERIE — the complete Sonarr/Radarr download queue (server-only)
-// Every page, with the movie or series of each record. arrQueue() in
-// ./arr.ts is the short list behind the dashboard panel.
+// Every page, with the movie or series of each record.
 // ============================================================
 import "server-only";
 import { arrGet } from "./arr";

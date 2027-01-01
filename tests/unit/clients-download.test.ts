@@ -7,129 +7,63 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { fetchJson, fetchRaw } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
-import { nzbgetStatus, nzbgetQueue, qbittorrentStats, qbittorrentQueue } from "@/lib/integrations/clients";
+import { nzbgetItems, qbittorrentItems } from "@/lib/integrations/clients/download";
 
 const mockJson = vi.mocked(fetchJson);
 const mockRaw = vi.mocked(fetchRaw);
-const mockCreds = vi.mocked(getServiceCredentials);
+let host = 0;
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockCreds.mockImplementation(async (id: string) =>
-    id === "qbittorrent"
-      ? ({ baseUrl: "http://qb:8080", apiKey: "user:pass", insecureTls: false } as never)
-      : ({ baseUrl: "http://nzb:6789", apiKey: "user:pass", insecureTls: false } as never),
-  );
+  // A new address each time: a qBittorrent session is kept for the whole process.
+  const baseUrl = `http://client-${++host}`;
+  vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl, apiKey: "user:pass", insecureTls: false } as never);
 });
 
-describe("nzbgetStatus", () => {
-  it("normalizes the status RPC including the enriched fields", async () => {
-    mockJson.mockResolvedValue({
-      result: {
-        DownloadRate: 5_000_000, RemainingSizeMB: 1024, DownloadPaused: false, ServerStandBy: false,
-        DownloadedSizeMB: 2048, PostJobCount: 3, FreeDiskSpaceMB: 99_999, UpTimeSec: 3600,
-      },
-    } as never);
-    const s = await nzbgetStatus();
-    expect(s).toEqual({
-      downloadRate: 5_000_000, remainingMB: 1024, paused: false, standby: false,
-      downloadedMB: 2048, postJobs: 3, freeDiskMB: 99_999, uptimeSec: 3600,
+describe("nzbgetItems", () => {
+  const answer = (groups: unknown[], status: unknown) =>
+    mockJson.mockImplementation((async (_url: string, o: { body?: unknown }) => ({ result: JSON.stringify(o.body).includes("listgroups") ? groups : status })) as never);
+
+  it("reads the groups with the server's rate and pause", async () => {
+    answer([{ NZBID: 4, FileSizeMB: 100, RemainingSizeMB: 25, Status: "DOWNLOADING", ActiveDownloads: 2, Parameters: [{ Name: "drone", Value: "abc" }] }], { DownloadRate: 5_000_000, DownloadPaused: true });
+    expect(await nzbgetItems()).toEqual({
+      items: [{ id: 4, drone: "abc", status: "DOWNLOADING", activeDownloads: 2, sizeMB: 100, leftMB: 25 }],
+      rate: 5_000_000,
+      held: true,
     });
-  });
-
-  it("defaults missing fields (standby true, zeros)", async () => {
-    mockJson.mockResolvedValue({ result: {} } as never);
-    const s = await nzbgetStatus();
-    expect(s).toMatchObject({ downloadRate: 0, remainingMB: 0, paused: false, standby: true, downloadedMB: 0, postJobs: 0, freeDiskMB: 0, uptimeSec: 0 });
-  });
-});
-
-describe("nzbgetQueue", () => {
-  it("maps groups to queue items with a computed percent", async () => {
-    mockJson.mockResolvedValue({ result: [{ NZBName: "Some.Release", FileSizeMB: 100, RemainingSizeMB: 25, Status: "DOWNLOADING" }] } as never);
-    const q = await nzbgetQueue();
-    expect(q).toHaveLength(1);
-    expect(q[0]).toMatchObject({ title: "Some.Release", svc: "nzbget", pct: 75 });
   });
 
   it("leaves out the repair files NZBGet holds back, except in a paused group", async () => {
     const group = { FileSizeMB: 100, RemainingSizeMB: 20, PausedSizeMB: 20 };
-    mockJson.mockResolvedValue({ result: [{ ...group, Status: "DOWNLOADING" }, { ...group, Status: "PAUSED" }] } as never);
-    expect((await nzbgetQueue()).map((i) => i.pct)).toEqual([100, 80]);
-  });
-
-  it("is empty-safe and names unnamed groups", async () => {
-    mockJson.mockResolvedValue({ result: [{ FileSizeMB: 0 }] } as never);
-    const q = await nzbgetQueue();
-    expect(q[0]).toMatchObject({ title: "(unnamed)", pct: 0 });
+    answer([{ ...group, NZBID: 1, Status: "DOWNLOADING" }, { ...group, NZBID: 2, Status: "PAUSED" }], {});
+    const { items, rate, held } = await nzbgetItems();
+    expect(items.map((i) => i.leftMB)).toEqual([0, 20]);
+    expect([rate, held]).toEqual([0, false]);
   });
 });
 
-describe("qbittorrentStats", () => {
-  it("counts downloading vs seeding torrents from their states", async () => {
-    mockRaw.mockResolvedValue({ status: 200, headers: { get: (k: string) => (k === "set-cookie" ? "SID=abc" : null) } } as never);
-    // qbitGet uses fetchJson (imported as `fetchJsonRaw` alias), so drive it through mockJson.
-    mockJson.mockImplementation(async (url: string) => {
-      // torrents/info: 2 downloading, 1 seeding, 1 paused → downloading=2, seeding=1, total=4
-      if (url.includes("torrents/info")) return [{ state: "downloading" }, { state: "stalledDL" }, { state: "uploading" }, { state: "pausedDL" }] as never;
-      return { dl_info_speed: 1_000_000, up_info_speed: 200_000, dl_info_data: 5e9, up_info_data: 1e9, connection_status: "connected" } as never;
-    });
-    const s = await qbittorrentStats();
-    expect(s).toMatchObject({ dlSpeed: 1_000_000, upSpeed: 200_000, downloading: 2, seeding: 1, torrents: 4, connectionStatus: "connected" });
-  });
-});
+describe("qbittorrentItems", () => {
+  const hash = "A".repeat(40);
+  const signIn = (sid: string) =>
+    mockRaw.mockResolvedValue({ status: 200, headers: { get: (k: string) => (k === "set-cookie" ? `SID=${sid}` : null) } } as never);
 
-describe("qbittorrentQueue", () => {
-  it("maps torrent list to queue items with percent and speed", async () => {
-    // Use a distinct baseUrl so qbitSidCache doesn't bleed from qbittorrentStats test
-    mockCreds.mockImplementation(async (id: string) =>
-      id === "qbittorrent"
-        ? ({ baseUrl: "http://qb-queue:8080", apiKey: "user:pass", insecureTls: false } as never)
-        : ({ baseUrl: "http://nzb:6789", apiKey: "user:pass", insecureTls: false } as never),
-    );
-    mockRaw.mockResolvedValue({ status: 200, headers: { get: (k: string) => (k === "set-cookie" ? "SID=q1" : null) } } as never);
+  it("maps the torrents, without a time left when qBittorrent doesn't know it", async () => {
+    signIn("one");
     mockJson.mockResolvedValue([
-      { hash: "abc", name: "My.Show.S01E01", progress: 0.75, eta: 120, dlspeed: 2_097_152, state: "downloading" },
-      { hash: "def", name: "Another.Movie", progress: 1.0, eta: 8_640_000, dlspeed: 0, state: "seeding" },
+      { hash, progress: 0.75, eta: 120, dlspeed: 2_097_152, state: "downloading" },
+      { hash: "b".repeat(40), progress: 1, eta: 8_640_000, state: "stalledUP" },
+      { hash: "all" },
     ] as never);
-    const q = await qbittorrentQueue();
-    expect(q).toHaveLength(2);
-    expect(q[0]).toMatchObject({ title: "My.Show.S01E01", svc: "qbittorrent", pct: 75 });
-    expect(q[0].speed).toContain("MB/s");
-    // stalled ETA sentinel → dash
-    expect(q[1].eta).toBe("—");
+    expect(await qbittorrentItems()).toEqual([
+      { hash: hash.toLowerCase(), state: "downloading", speed: 2_097_152, progress: 0.75, etaSec: 120 },
+      { hash: "b".repeat(40), state: "stalledUP", speed: 0, progress: 1, etaSec: undefined },
+    ]);
   });
 
-  it("returns empty array for an empty torrent list", async () => {
-    mockCreds.mockImplementation(async (id: string) =>
-      id === "qbittorrent"
-        ? ({ baseUrl: "http://qb-queue2:8080", apiKey: "user:pass", insecureTls: false } as never)
-        : ({ baseUrl: "http://nzb:6789", apiKey: "user:pass", insecureTls: false } as never),
-    );
-    mockRaw.mockResolvedValue({ status: 200, headers: { get: (k: string) => (k === "set-cookie" ? "SID=q2" : null) } } as never);
-    mockJson.mockResolvedValue([] as never);
-    expect(await qbittorrentQueue()).toHaveLength(0);
-  });
-});
-
-describe("qbitGet — 401 re-auth retry", () => {
-  it("re-authenticates and retries when the first request returns 401", async () => {
-    // Unique baseUrl so the qbitSidCache hasn't seen this host before
-    mockCreds.mockImplementation(async (id: string) =>
-      id === "qbittorrent"
-        ? ({ baseUrl: "http://qb-retry:8080", apiKey: "user:pass", insecureTls: false } as never)
-        : ({ baseUrl: "http://nzb:6789", apiKey: "user:pass", insecureTls: false } as never),
-    );
-    // Login: SID on both initial auth and force-refresh
-    mockRaw.mockResolvedValue({ status: 200, headers: { get: (k: string) => (k === "set-cookie" ? "SID=fresh" : null) } } as never);
-    // First json call → 401; second → success
-    mockJson
-      .mockRejectedValueOnce(new MockIntegrationError("qbittorrent", "HTTP 401", 401) as never)
-      .mockResolvedValueOnce([{ hash: "x", name: "Retry.Torrent", progress: 0.5, eta: 60, dlspeed: 0, state: "downloading" }] as never);
-    const q = await qbittorrentQueue();
-    expect(q).toHaveLength(1);
-    expect(q[0].title).toBe("Retry.Torrent");
-    // mockRaw called twice: initial auth + force-refresh auth
+  it("signs in again and retries when the session is refused", async () => {
+    signIn("fresh");
+    mockJson.mockRejectedValueOnce(new MockIntegrationError("qbittorrent", "HTTP 401", 401) as never).mockResolvedValueOnce([{ hash, state: "downloading" }] as never);
+    expect(await qbittorrentItems()).toHaveLength(1);
     expect(mockRaw).toHaveBeenCalledTimes(2);
   });
 });

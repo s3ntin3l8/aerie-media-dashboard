@@ -12,7 +12,7 @@ const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => refresh, useSnapshotTime: () => 0 }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: true } }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));
 // The dialog has its own tests: here it only shows what it was opened with and reports a result.
 vi.mock("@/components/requests/RequestDialog", () => ({

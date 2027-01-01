@@ -23,8 +23,6 @@ export interface ServiceForm {
   embeddable: boolean;
   keepAlive: boolean;
   active: boolean;
-  central: boolean;
-  centralLabel: string;
   note: string;
   /** Never filled from the server: empty keeps the stored key. */
   apiKey: string;
@@ -56,8 +54,6 @@ export const BLANK_SERVICE: ServiceForm = {
   embeddable: true,
   keepAlive: false,
   active: true,
-  central: false,
-  centralLabel: "",
   note: "",
   apiKey: "",
   monitoringKey: "",
@@ -110,8 +106,6 @@ export function formFromService(s: Service): ServiceForm {
     embeddable: s.embeddable,
     keepAlive: s.keepAlive,
     active: s.active,
-    central: Boolean(s.central),
-    centralLabel: s.centralLabel || "",
     note: s.note || "",
     monitoringKey: s.monitoringKey ?? "",
     lokiQuery: s.lokiQuery ?? "",
@@ -145,8 +139,6 @@ export function serviceInput(id: string, form: ServiceForm) {
     embeddable: form.embeddable,
     keepAlive: form.keepAlive,
     active: form.active,
-    central: form.central,
-    centralLabel: form.central ? form.centralLabel || null : null,
     version: form.version || null,
     note: form.note || null,
     monitoringKey: form.monitoringKey || null,
@@ -199,8 +191,6 @@ export function savedService(id: string, form: ServiceForm, prior: Service | nul
     embeddable: input.embeddable,
     keepAlive: input.keepAlive,
     active: input.active,
-    central: input.central,
-    centralLabel: input.centralLabel ?? undefined,
     version: form.version || prior?.version || "",
     note: form.note || "",
     monitoringKey: input.monitoringKey ?? undefined,

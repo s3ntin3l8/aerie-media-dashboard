@@ -155,6 +155,13 @@
       "when": 1798796310482,
       "tag": "0021_bored_masked_marvel",
       "breakpoints": true
+    },
+    {
+      "idx": 22,
+      "version": "6",
+      "when": 1798801075047,
+      "tag": "0022_thankful_loners",
+      "breakpoints": true
     }
   ]
 }

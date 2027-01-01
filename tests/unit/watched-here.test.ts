@@ -23,7 +23,7 @@ function as(levels: Partial<SectionLevels> = { library: "read" }, role: "admin" 
 const row = (title: string, usersWatched: number, over: Partial<WatchedCount> = {}): WatchedCount => ({
   title, usersWatched, kind: "movie", year: 2024, art: "/api/artwork?svc=tautulli&ref=%2Fx", ...over,
 });
-const popular = (rows: WatchedCount[]) => vi.mocked(tautulliHomeStats).mockResolvedValue({ users: [{ name: "Sam Secret", plays: 9 }], media: [], popular: rows });
+const popular = (rows: WatchedCount[]) => vi.mocked(tautulliHomeStats).mockResolvedValue({ users: [{ name: "Sam Secret", plays: 9 }], popular: rows });
 const has = (...titles: { title: string; year?: number; tmdbId?: number; tvdbId?: number; originalTitle?: string }[]) => ({ titles, ok: true });
 
 beforeEach(() => {

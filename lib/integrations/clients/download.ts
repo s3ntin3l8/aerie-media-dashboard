@@ -8,9 +8,6 @@ import { IntegrationError } from "../http";
 import { keyGeneration } from "../keyRefusals";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { createAuthCache } from "../tokenCache";
-import { fmtPercent } from "@/lib/format";
-import { fmtEtaSeconds } from "./ui-helpers";
-import type { QueueItem, NzbgetStatus, QbittorrentStats } from "@/lib/types";
 
 // ── NZBGet — JSON-RPC download client ──────────────────────
 // NZBGet has no API key: it authenticates with HTTP Basic auth
@@ -48,40 +45,9 @@ function nzbgetLeftMB(g: NzbgetGroup): number | undefined {
   return Math.max(0, g.RemainingSizeMB - held);
 }
 
-export async function nzbgetQueue(): Promise<QueueItem[]> {
-  const groups = await nzbgetRpc<NzbgetGroup[]>("listgroups");
-  return (groups ?? []).map((g, i) => {
-    // Per-item rate/ETA aren't exposed (DownloadRate is global — see nzbgetStatus),
-    // so rows carry progress only; the panel header shows the server-wide rate.
-    const left = nzbgetLeftMB(g);
-    const pct = g.FileSizeMB && left != null ? fmtPercent(g.FileSizeMB - left, g.FileSizeMB) : 0;
-    return { id: `nzbget-${i}`, title: g.NZBName || "(unnamed)", svc: "nzbget", pct, eta: "—", speed: "" };
-  });
-}
-
 interface NzbgetStatusResponse {
   DownloadRate?: number; // bytes/sec
-  RemainingSizeMB?: number;
   DownloadPaused?: boolean;
-  ServerStandBy?: boolean;
-  DownloadedSizeMB?: number;
-  PostJobCount?: number;
-  FreeDiskSpaceMB?: number;
-  UpTimeSec?: number;
-}
-
-export async function nzbgetStatus(): Promise<NzbgetStatus> {
-  const s = await nzbgetRpc<NzbgetStatusResponse>("status");
-  return {
-    downloadRate: s.DownloadRate ?? 0,
-    remainingMB: s.RemainingSizeMB ?? 0,
-    paused: s.DownloadPaused ?? false,
-    standby: s.ServerStandBy ?? true,
-    downloadedMB: s.DownloadedSizeMB ?? 0,
-    postJobs: s.PostJobCount ?? 0,
-    freeDiskMB: s.FreeDiskSpaceMB ?? 0,
-    uptimeSec: s.UpTimeSec ?? 0,
-  };
 }
 
 /** A group as pause/resume and the Downloads page need it. */
@@ -313,54 +279,8 @@ interface QbitTorrentRecord {
   state?: string;      // "downloading" | "stalledDL" | "metaDL" | "uploading" | "stalledUP" | …
 }
 
-interface QbitTransferInfo {
-  dl_info_speed?: number;   // bytes/sec
-  up_info_speed?: number;   // bytes/sec
-  dl_info_data?: number;    // bytes this session
-  up_info_data?: number;    // bytes this session
-  connection_status?: string; // "connected" | "firewalled" | "disconnected"
-}
-
-const QBIT_DOWNLOADING_STATES = new Set(["downloading", "stalledDL", "metaDL", "forcedDL", "queuedDL"]);
-const QBIT_SEEDING_STATES = new Set(["uploading", "stalledUP", "forcedUP", "queuedUP"]);
 /** ETA sentinel (qBittorrent uses 8640000 = 100 days for "no ETA / stalled"). */
 const QBIT_ETA_SENTINEL = 8_640_000;
-
-export async function qbittorrentQueue(): Promise<QueueItem[]> {
-  const svc = await serviceClient("qbittorrent");
-  const torrents = await qbitGet<QbitTorrentRecord[]>(svc, "/api/v2/torrents/info");
-  return (torrents ?? []).map((t) => {
-    const pct = fmtPercent(t.progress ?? 0, 1);
-    const etaSec = t.eta ?? 0;
-    return {
-      id: `qbittorrent-${t.hash ?? Math.random()}`,
-      title: t.name || "(unnamed)",
-      svc: "qbittorrent",
-      pct,
-      eta: etaSec > 0 && etaSec < QBIT_ETA_SENTINEL ? fmtEtaSeconds(etaSec) : "—",
-      speed: (t.dlspeed ?? 0) > 0 ? `${((t.dlspeed ?? 0) / 1_048_576).toFixed(1)} MB/s` : "",
-    };
-  });
-}
-
-export async function qbittorrentStats(): Promise<QbittorrentStats> {
-  const svc = await serviceClient("qbittorrent");
-  const [info, torrents] = await Promise.all([
-    qbitGet<QbitTransferInfo>(svc, "/api/v2/transfer/info"),
-    qbitGet<QbitTorrentRecord[]>(svc, "/api/v2/torrents/info"),
-  ]);
-  const list = torrents ?? [];
-  return {
-    dlSpeed: info.dl_info_speed ?? 0,
-    upSpeed: info.up_info_speed ?? 0,
-    downloaded: info.dl_info_data ?? 0,
-    uploaded: info.up_info_data ?? 0,
-    downloading: list.filter((t) => QBIT_DOWNLOADING_STATES.has(t.state ?? "")).length,
-    seeding: list.filter((t) => QBIT_SEEDING_STATES.has(t.state ?? "")).length,
-    torrents: list.length,
-    connectionStatus: info.connection_status ?? "unknown",
-  };
-}
 
 /** A torrent as pause/resume and the Downloads page need it. */
 export interface QbitItem {

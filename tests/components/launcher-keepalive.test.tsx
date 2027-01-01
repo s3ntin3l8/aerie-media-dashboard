@@ -12,7 +12,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 // Launcher → panels imports a server action; the real actions module pulls in lib/db/client
 // (`import "server-only"`), unresolvable under jsdom. Stub it.
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 import { useData } from "@/components/portal/DataProvider";
 import { ServiceViewById } from "@/components/views/Launcher";

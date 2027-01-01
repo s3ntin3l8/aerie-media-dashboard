@@ -10,11 +10,10 @@ vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn(), replace: 
 vi.mock("@/app/(portal)/admin/actions", () => Object.fromEntries(
   ["setVisibility", "setUserOverseerrQuota", "setServiceSecret", "upsertService",
     "serviceExists", "deleteService", "detectServiceVersion", "probeServiceVersion",
-    "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setQueueSource", "setBeszelSystem",
+    "testStoredConnection", "setPrometheusInstance", "setMetricsSource", "setBeszelSystem",
   ].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/requests/actions", () => Object.fromEntries(
   ["getQualityProfiles", "submitRequest", "reviewRequest", "deleteRequest", "editRequest",
-    "getSeasonQuality", "getMediaDetail", "resolveDiscoverItem",
   ].map((n) => [n, vi.fn(async () => [])])));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn() }));
 vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
@@ -44,7 +43,7 @@ const SNAP = {
   arrHealth: [{ svc: "sonarr", type: "warning", message: "Indexer slow" }],
   nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], issues: null,
   library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
-  upcoming: [], downloads: [], queue: [], storage: [], plays24h: Array.from({ length: 24 }, (_, i) => i % 4), topStats: { users: [], media: [] },
+  upcoming: [], downloads: [], queue: [], storage: [], plays24h: Array.from({ length: 24 }, (_, i) => i % 4), topStats: { users: [] },
   discover: null, qbittorrent: null, nzbgetStatus: null, lazylibrarian: null, listenarr: null, wizarr: null, prowlarr: null,
   agregarr: null, bazarrWanted: null, nzbhydra: null, metricsBySource: { prometheus: null, beszel: null },
   queueSource: "arr", arrQueueConfigured: false, nzbgetConfigured: false, qbittorrentConfigured: false,

@@ -4,7 +4,7 @@ import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from "vite
 const reads = vi.hoisted(() => ({ gatusChecks: vi.fn(), arrDiskSpace: vi.fn(), arrHealth: vi.fn(), listenarrHealth: vi.fn(), prometheusDisks: vi.fn(), traefikRoutes: vi.fn() }));
 vi.mock("@/lib/integrations/clients/gatus", () => ({ gatusChecks: reads.gatusChecks }));
 vi.mock("@/lib/integrations/clients/arr", () => ({ arrDiskSpace: reads.arrDiskSpace, arrHealth: reads.arrHealth }));
-vi.mock("@/lib/integrations/clients/service-meta", () => ({ listenarrHealth: reads.listenarrHealth }));
+vi.mock("@/lib/integrations/clients/listenarr", () => ({ listenarrHealth: reads.listenarrHealth }));
 vi.mock("@/lib/integrations/clients/traefik", () => ({ traefikRoutes: reads.traefikRoutes }));
 vi.mock("@/lib/integrations/clients/monitoring", () => ({ beszelMetrics: vi.fn(), prometheusDisks: reads.prometheusDisks }));
 const registry = vi.hoisted(() => ({ getServiceConfigs: vi.fn(), getAllServiceSecrets: vi.fn(), getDeploymentSetting: vi.fn() }));

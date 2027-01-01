@@ -16,7 +16,7 @@ const people = (n: number) => Array.from({ length: n }, (_, i) => ({ name: `Pers
 beforeEach(() => {
   state.levels = { ...NO_LEVELS, streams: "read" };
   state.now = new Date(2026, 9, 15, 14, 20).getTime();
-  state.data = { plays24h: hours({ 5: 6, 22: 3, 23: 1 }), topStats: { users: people(3), media: [] } };
+  state.data = { plays24h: hours({ 5: 6, 22: 3, 23: 1 }), topStats: { users: people(3) } };
 });
 
 const bars = (c: HTMLElement) => [...c.querySelectorAll(".aerie-watch-bars > div")] as HTMLElement[];
@@ -65,7 +65,7 @@ describe("WatchStats", () => {
   });
 
   it("says zero plays", () => {
-    state.data = { plays24h: hours(), topStats: { users: [], media: [] } };
+    state.data = { plays24h: hours(), topStats: { users: [] } };
     const { container } = render(<WatchStats names />);
     expect(sum(container)).toBe("0 plays");
     expect(screen.getByText("No plays in the last 24 hours.")).toBeTruthy();
@@ -81,7 +81,7 @@ describe("WatchStats", () => {
   });
 
   it("lists no more than five, without e-mail domains", () => {
-    state.data = { plays24h: [], topStats: { users: [{ name: "sam@example.com", plays: 50 }, ...people(6)], media: [] } };
+    state.data = { plays24h: [], topStats: { users: [{ name: "sam@example.com", plays: 50 }, ...people(6)] } };
     render(<WatchStats names />);
     expect(screen.getAllByRole("listitem")).toHaveLength(5);
     expect(screen.getByText("sam")).toBeTruthy();

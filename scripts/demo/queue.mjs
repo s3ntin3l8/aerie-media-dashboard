@@ -1,7 +1,6 @@
 /**
  * Downloads of the demo that don't move: one stalled, one paused. Titles nobody asked
- * for (./catalog.mjs), so no request changes its state. Only the full queue read has
- * them, like MORE_QUEUE in ./upstream.mjs.
+ * for (./catalog.mjs), so no request changes its state. They join QUEUE in ./upstream.mjs.
  */
 const GiB = 1024 ** 3;
 const torrent = { protocol: "torrent", client: "qBittorrent" };

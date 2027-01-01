@@ -86,7 +86,7 @@ describe("a service's page — saving", () => {
     expect(sent()).toEqual({
       id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", logoSlug: null, host: "sonarr.test",
       baseUrl: "https://sonarr.test", internalUrl: "http://sonarr:8989", embeddable: true, keepAlive: false,
-      active: true, central: false, centralLabel: null, version: "4.0", note: "Series", monitoringKey: null,
+      active: true, version: "4.0", note: "Series", monitoringKey: null,
       lokiQuery: null, containerName: null, portainerEndpointId: null, insecureTls: false,
     });
     expect(actions.setServiceSecret).not.toHaveBeenCalled();
@@ -198,7 +198,7 @@ describe("a service's page — every setting reaches the server", () => {
     await waitFor(() => expect(actions.mergeServiceForwardAuth).toHaveBeenCalled());
     expect(sent()).toMatchObject({
       name: "Series", cat: "stream", host: "tv.test", baseUrl: "http://tv.test", internalUrl: "https://10.0.0.2:8989",
-      central: false, centralLabel: null, version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
+      version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
       containerName: "tv", portainerEndpointId: "2",
     });
     expect(actions.mergeServiceForwardAuth).toHaveBeenCalledWith("sonarr", {

@@ -16,7 +16,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
     oidc: true,
   }),
 }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 // Controllable probe: tests set `probe.embedState` and assert on `probe.reload`.
 const probe = {

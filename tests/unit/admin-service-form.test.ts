@@ -20,9 +20,9 @@ describe("a service's form", () => {
     });
   });
 
-  it("sends an empty internal address as null and drops the label of a hidden spotlight", () => {
-    const input = serviceInput("x", { ...BLANK_SERVICE, name: " X ", host: " x.test ", icon: "Not an icon", centralLabel: "Go" });
-    expect(input).toMatchObject({ name: "X", host: "x.test", baseUrl: "https://x.test", internalUrl: null, icon: "dns", centralLabel: null });
+  it("sends an empty internal address as null", () => {
+    const input = serviceInput("x", { ...BLANK_SERVICE, name: " X ", host: " x.test ", icon: "Not an icon" });
+    expect(input).toMatchObject({ name: "X", host: "x.test", baseUrl: "https://x.test", internalUrl: null, icon: "dns" });
   });
 
   it("reads after saving as it will on the server", () => {

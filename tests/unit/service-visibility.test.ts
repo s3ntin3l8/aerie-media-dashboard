@@ -69,7 +69,6 @@ function snapshot(): Snapshot {
     services: CONFIG.map(([id, cat]) => ({
       id, cat, name: id[0].toUpperCase() + id.slice(1), host: hostOf(id), active: true, status: "up", beats: [], msHistory: [], version: "1",
       note: id === "overseerr" ? "Sends films on to Radarr" : "",
-      centralLabel: id === "audiobookshelf" ? `Mirror of ${hostOf("plex")}` : undefined,
       route: {
         serviceId: id, router: "sonarr@docker", via: "traefik-sonarr", instance: "node", rule: `Host(\`${hostOf(id)}\`) || Host(\`${hostOf("sonarr")}\`)`,
         hosts: [hostOf(id), hostOf("sonarr")], middlewares: ["radarr-auth", "sso"], middlewareDetail: [{ name: "tautulli-auth", type: "forwardauth" }],
@@ -83,30 +82,14 @@ function snapshot(): Snapshot {
       ...(src === "audiobookshelf" ? { product: "Listening app" } : {}),
     })) as never,
     requests: [{ ...item("overseerr"), id: "os-1", user: "1", requesterAvatar: art("tautulli") }] as never,
-    discover: { trending: [item("overseerr")] as never, popularMovies: [], popularTv: [], upcomingMovies: [] },
-    library: [{ id: "listenarr-audiobooks", source: "listenarr", label: "Audiobooks", delta: "in Listenarr" }] as never,
-    libraryAll: [{ id: "movies", source: "tautulli", label: "Movies", delta: "" }, { id: "ll-ebooks", source: "lazylibrarian", label: "eBooks", delta: "" }] as never,
-    recent: [{ id: "ra-0", source: "tautulli", art: art("tautulli") }] as never,
-    recentAll: [{ id: "jf-1", source: "jellyfin", art: art("jellyfin") }] as never,
+    discover: { trending: [item("overseerr")] as never, popularMovies: [], popularTv: [] },
     upcoming: [{ id: "sonarr-1", svc: "sonarr", deepPath: "/series/a", art: art("sonarr", "/sonarr/MediaCover/1/poster.jpg?lastWrite=2") }] as never,
-    queue: ["sonarr", "radarr", "listenarr", "nzbget", "qbittorrent"].map((svc) => ({ id: `${svc}-1`, svc, title: "Film" })) as never,
-    downloads: [{ id: "radarr-h1", svc: "radarr", title: "Film" }] as never,
-    queueSource: "qbittorrent",
-    arrQueueConfigured: true,
-    nzbgetConfigured: true,
-    nzbgetStatus: { paused: false } as never,
-    qbittorrentConfigured: true,
-    qbittorrent: { dlSpeed: 1 } as never,
-    topStats: { users: [{ name: "Sam", plays: 1, avatar: art("tautulli") }], media: [{ title: "Film", plays: 1, art: art("tautulli") }] },
+    topStats: { users: [{ name: "Sam", plays: 1, avatar: art("tautulli") }] },
     metrics: { instance: hostOf("beszel") } as never,
-    metricsBySource: { prometheus: null, beszel: { instance: hostOf("beszel") } as never },
     metricsSource: "beszel",
     beszelConfigured: true,
     storage: [{ path: "/data/radarr", label: "a" }, { path: "/data/media", label: "media" }] as never,
     arrHealth: [{ svc: "sonarr", message: "broken", wikiUrl: "https://wiki.servarr.com/sonarr" }] as never,
-    bazarrWanted: { movies: 1 } as never,
-    lazylibrarian: { books: 1 } as never,
-    listenarr: { books: 1 } as never,
     portainerConfigured: true,
   });
 }
@@ -141,14 +124,10 @@ describe("GET /api/snapshot with hidden services", () => {
 
   it("keeps the items, with neutral artwork links", async () => {
     const data = await send();
-    expect(data.queue).toHaveLength(5);
-    expect(data.recent).toHaveLength(1);
     expect(data.upcoming[0].art).toBe(`/api/artwork?svc=s5&ref=${encodeURIComponent("/MediaCover/1/poster.jpg?lastWrite=2")}`);
     expect(data.upcoming[0]).not.toHaveProperty("deepPath");
     expect(data.nowPlaying.map((p) => p.src)).toEqual(["s7", "s2", "audiobookshelf"]);
     expect(data.nowPlaying.map((p) => p.product)).toEqual([undefined, undefined, "Listening app"]);
-    expect(data.queueSource).toBe("arr");
-    expect([data.nzbgetStatus, data.qbittorrent, data.bazarrWanted, data.lazylibrarian, data.listenarr]).toEqual([null, null, null, null, null]);
     expect(data.storage.map((m) => m.path)).toEqual(["/data/media"]);
     expect(data.metrics).toEqual({ instance: null });
     expect(data.metricsSource).toBeNull(); // not "prometheus", which would be wrong

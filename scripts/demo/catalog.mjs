@@ -73,8 +73,8 @@ export const userById = (id) => ACCOUNTS.find((u) => u.id === Number(id));
 /** Library sizes (Tautulli `get_libraries`). */
 export const LIBRARIES = {
   movies: { name: "Movies", count: 1284 },
-  shows: { name: "TV Shows", count: 312, episodes: 9840 },
-  music: { name: "Music", artists: 214, albums: 1630, tracks: 18420 },
+  shows: { name: "TV Shows", count: 312 },
+  music: { name: "Music", artists: 214 },
 };
 
 /**

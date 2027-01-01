@@ -10,7 +10,7 @@ import { withEpisodeCounts } from "@/lib/data/episodes";
 import { findHealth } from "@/lib/data/gatusMatch";
 import { withStreamOwners } from "@/lib/data/streamOwners";
 import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
-import type { LibraryStat, MediaRequest, NowPlaying, QueueItem, NzbgetStatus, QbittorrentStats, QueueSource, RecentItem, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, DiskForecastLine, IssueItem, HealthIssue, UpcomingItem, DownloadEvent, TopStats, DiscoverItem } from "@/lib/types";
+import type { MediaRequest, NowPlaying, Service, TraefikRoute, TraefikInstance, AuthentikAccess, User, StorageMount, DiskForecastLine, IssueItem, HealthIssue, UpcomingItem, TopStats, DiscoverItem } from "@/lib/types";
 import { getServiceConfigs, getAllServiceSecrets, getGroups, getVisibility, getMembers, getDeploymentSetting, updateServiceVersion, configMatchesLogo, type GroupRow, type VisibilityRow } from "@/lib/integrations/registry";
 import { isTraefikSource } from "@/lib/servicePresets";
 import { parseForwardAuthConfig } from "@/lib/integrations/forwardAuth";
@@ -23,8 +23,6 @@ import {
   tautulliUsers,
   jellyfinNowPlaying,
   audiobookshelfNowPlaying,
-  jellyfinLibraries,
-  jellyfinRecentlyAdded,
   overseerrRequests,
   overseerrUsers,
   overseerrUserQuota,
@@ -32,48 +30,20 @@ import {
   overseerrTrending,
   overseerrPopularMovies,
   overseerrPopularTv,
-  overseerrUpcomingMovies,
   matchOverseerrUserId,
-  arrQueue,
-  nzbgetQueue,
-  nzbgetStatus,
   arrDiskSpace,
   arrHealth,
   arrCalendar,
-  arrHistory,
   overseerrIssues,
-  tautulliLibraries,
-  tautulliRecentlyAdded,
   tautulliPlays24h,
   tautulliHomeStats,
   prometheusMetrics,
   beszelMetrics,
-  wizarrStats,
-  prowlarrStats,
-  agregarrStatus,
-  bazarrWanted,
-  nzbhydra2Stats,
-  lazylibrarianStats,
-  lazylibrarianLibraryStats,
-  type LazyLibrarianStats,
-  listenarrQueue,
-  listenarrHistory,
   listenarrHealth,
-  listenarrStats,
-  listenarrLibraryStats,
-  type ListenarrStats,
-  qbittorrentQueue,
-  qbittorrentStats,
   detectVersion,
   type NodeMetrics,
-  type WizarrStats,
-  type ProwlarrStats,
-  type AgregarrStatus,
-  type BazarrWanted,
-  type Nzbhydra2Stats,
 } from "@/lib/integrations/clients";
 import { env } from "@/lib/env";
-import { buildLibrary, buildRecent, buildMetricsBySource } from "@/lib/data/assemble";
 import { diskForecasts } from "@/lib/data/diskForecast";
 import { systemDisks } from "@/lib/systemProblems";
 import { isKeyRefused } from "@/lib/integrations/keyRefusals";
@@ -87,15 +57,6 @@ export interface Snapshot {
   /** false when the request read failed, so an empty `requests` says nothing about the real list */
   requestsOk: boolean;
   users: User[];
-  /** Auto-resolved library cards (Tautulli/Plex wins for media; books appended). */
-  library: LibraryStat[];
-  /** Every configured source's library cards, tagged with `source` (for per-widget source picking). */
-  libraryAll: LibraryStat[];
-  /** Auto-resolved recently-added (Tautulli/Plex wins, else Jellyfin). */
-  recent: RecentItem[];
-  /** Every configured source's recently-added items, tagged with `source`. */
-  recentAll: RecentItem[];
-  queue: QueueItem[];
   plays24h: number[];
   /** aggregate live streaming bandwidth (Mbps), or null when Tautulli is unconfigured */
   bandwidth: { totalMbps: number; wanMbps: number } | null;
@@ -109,20 +70,6 @@ export interface Snapshot {
   arrHealth: HealthIssue[];
   /** upcoming releases from *arr calendars (next 7 days, sorted by date) */
   upcoming: UpcomingItem[];
-  /** recently grabbed/imported downloads from *arr history */
-  downloads: DownloadEvent[];
-  /** which source fills `queue` */
-  queueSource: QueueSource;
-  /** Sonarr or Radarr has a stored secret (drives the queue source toggle's visibility) */
-  arrQueueConfigured: boolean;
-  /** NZBGet has a stored secret */
-  nzbgetConfigured: boolean;
-  /** NZBGet global rate/remaining/paused — null unless NZBGet is the active queue source */
-  nzbgetStatus: NzbgetStatus | null;
-  /** qBittorrent has a stored secret */
-  qbittorrentConfigured: boolean;
-  /** qBittorrent global transfer stats — null when unconfigured */
-  qbittorrent: QbittorrentStats | null;
   /** weekly Tautulli leaderboard, or null when unconfigured */
   topStats: TopStats | null;
   groups: GroupRow[];
@@ -130,8 +77,6 @@ export interface Snapshot {
   /** the group name that maps to the admin role (locked "always" in visibility) */
   adminGroup: string;
   metrics: NodeMetrics | null;
-  /** host metrics per source (Auto = the active metricsSource), for a per-tile Host Stats source pick */
-  metricsBySource: { prometheus: NodeMetrics | null; beszel: NodeMetrics | null };
   /** which source fills `metrics` (the active source; toggle when both are configured); null when it is hidden from the person */
   metricsSource: "prometheus" | "beszel" | null;
   /** Prometheus service exists in config (drives the source toggle's visibility) */
@@ -141,24 +86,7 @@ export interface Snapshot {
   /** persisted Beszel system id (null → the picker defaults to the first system) */
   beszelSystemId: string | null;
   /** Overseerr discover feeds — null when Overseerr not configured */
-  discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[]; upcomingMovies: DiscoverItem[] } | null;
-  /** Wizarr invite/user stats — null when unconfigured */
-  wizarr: WizarrStats | null;
-  /** Prowlarr indexer health + grab/query stats — null when unconfigured */
-  prowlarr: ProwlarrStats | null;
-  /** Agregarr collections sync status — null when unconfigured */
-  agregarr: AgregarrStatus | null;
-  /** Bazarr wanted (missing) subtitle counts — null when unconfigured */
-  bazarrWanted: BazarrWanted | null;
-  /** NZBHydra2 indexer health — null when unconfigured */
-  nzbhydra: Nzbhydra2Stats | null;
-  /** LazyLibrarian book/audiobook stats — null when unconfigured */
-  lazylibrarian: LazyLibrarianStats | null;
-  /** Listenarr audiobook library stats — null when unconfigured */
-  listenarr: ListenarrStats | null;
-  /** Traefik service exists + active in config (drives the route indicators' visibility). Per-service
-   *  route detail rides on each `Service.route`; this just gates whether the UI renders that column. */
-  traefikConfigured: boolean;
+  discover: { trending: DiscoverItem[]; popularMovies: DiscoverItem[]; popularTv: DiscoverItem[] } | null;
   /** Traefik routers whose host matches no configured AERIE service — suggestions for one-click add in
    *  Admin (deduped by host, https preferred). Self-clearing: once added, the host matches and drops out.
    *  Excludes hosts in `traefikDismissed`. */
@@ -170,9 +98,6 @@ export interface Snapshot {
    *  configured AERIE service (unrelated infra nodes are excluded). Empty unless an aggregator source
    *  is active. Each node's `serves` lists the configured service ids it routes. */
   traefikInstances: TraefikInstance[];
-  /** Authentik service has a stored token + is active (drives the access-badge visibility). Per-service
-   *  access detail rides on each `Service.authentik`. */
-  authentikConfigured: boolean;
   /** An active Loki source exists (by logo "loki") — drives whether Admin shows the per-service
    *  "Logs" button. The logs themselves are fetched on-demand (admin-only), never on the snapshot. */
   lokiConfigured: boolean;
@@ -320,7 +245,7 @@ export async function getSnapshot(): Promise<Snapshot> {
   const portainerOn = configs.some((c) => c.active && configMatchesLogo(c, "portainer") && apiKeySecrets.has(c.id));
   // Beszel can't run no-auth (PocketBase needs a token), so gate it on a stored
   // secret rather than config existence — an unconfigured row never goes live.
-  const [ttOn, jfOn, absOn, osOn, sonarrOn, radarrOn, beszelOn, wizarrOn, prowlarrOn, agregarrOn, bazarrOn, nzbhydraOn, llOn, nzbgetOn, listenarrOn, qbitOn] = [
+  const [ttOn, jfOn, absOn, osOn, sonarrOn, radarrOn, beszelOn, listenarrOn] = [
     has("tautulli"),
     has("jellyfin"),
     has("audiobookshelf"),
@@ -328,23 +253,14 @@ export async function getSnapshot(): Promise<Snapshot> {
     has("sonarr"),
     has("radarr"),
     has("beszel"),
-    has("wizarr"),
-    has("prowlarr"),
-    has("agregarr"),
-    has("bazarr"),
-    has("nzbhydra"),
-    has("lazylibrarian"),
-    isActive("nzbget"), // NZBGet can run without credentials (auth disabled)
     has("listenarr"),
-    has("qbittorrent"),
   ];
 
   // Active metrics source: honour the stored preference when its source is live,
   // otherwise fall back to whichever of Prometheus / Beszel is configured.
-  const [metricsSourceSetting, beszelSystemSetting, queueSourceSetting, traefikDismissedSetting] = await Promise.all([
+  const [metricsSourceSetting, beszelSystemSetting, traefikDismissedSetting] = await Promise.all([
     getDeploymentSetting("metricsSource"),
     getDeploymentSetting("beszelSystem"),
-    getDeploymentSetting("queueSource"),
     getDeploymentSetting("traefikDismissed"),
   ]);
   // Hosts the admin has dismissed from the discovered-routers panel (JSON array of lowercased
@@ -366,44 +282,20 @@ export async function getSnapshot(): Promise<Snapshot> {
     : "prometheus";
   const beszelSystemId = beszelSystemSetting && beszelSystemSetting.trim() ? beszelSystemSetting.trim() : null;
 
-  // Active queue source: the *arr clients, NZBGet, and qBittorrent all surface download
-  // progress, so only one feeds the Download Queue panel at a time.
-  // Same resolution shape as metricsSource above.
-  const arrQueueOn = sonarrOn || radarrOn || listenarrOn;
-  const queueSource: QueueSource =
-    queueSourceSetting === "nzbget" && nzbgetOn ? "nzbget"
-    : queueSourceSetting === "qbittorrent" && qbitOn ? "qbittorrent"
-    : arrQueueOn ? "arr"
-    : nzbgetOn ? "nzbget"
-    : qbitOn ? "qbittorrent"
-    : "arr";
-
   if (PERF) console.log(`[perf] pre-wave (DB config/secret/settings): ${Date.now() - tStart}ms`);
   const tWave = Date.now();
   const [
-    health, ttAct, jfNow, osReq, osUsers, sonarrQ, radarrQ, nzbgetQ, nzbgetStat, ttLibs, ttRecent, ttPlays, members, metricsResult,
-    sonarrDisk, radarrDisk, sonarrHealth, radarrHealth, osIssues, sonarrCal, radarrCal, sonarrHist, radarrHist, ttTop,
-    jfLibs, jfRecent, osVersion,
-    osTrending, osPopularMovies, osPopularTv, osUpcomingMovies,
-    wizarrData, prowlarrData, agregarrData, bazarrData, nzbhydraData,
-    ttUsers, absNow, llStats,
-    listenarrQ, listenarrHist, listenarrHealthIssues, listenarrData,
-    qbitQ, qbStats, altMetricsResult, traefikRoutesData, traefikInstancesData, authentikData,
+    health, ttAct, jfNow, osReq, osUsers, ttPlays, members, metricsResult,
+    sonarrDisk, radarrDisk, sonarrHealth, radarrHealth, osIssues, sonarrCal, radarrCal, ttTop,
+    osVersion, osTrending, osPopularMovies, osPopularTv,
+    ttUsers, absNow, listenarrHealthIssues,
+    traefikRoutesData, traefikInstancesData, authentikData,
   ] = await Promise.all([
     gatusOn ? perf("live:gatusHealth", safe(gatusHealth)) : Promise.resolve(null),
     ttOn ? perf("live:tautulliActivity", safe(tautulliActivity)) : Promise.resolve(null),
     jfOn ? perf("live:jellyfinNowPlaying", safe(jellyfinNowPlaying)) : Promise.resolve(null),
     osOn ? perf("live:overseerrRequests", safe(overseerrRequests)) : Promise.resolve(null),
     osOn ? safe(overseerrUsers) : Promise.resolve(null),
-    // Only the active queue source makes live queue calls (see resolution above).
-    queueSource === "arr" && sonarrOn ? perf("live:arrQueue(sonarr)", safe(() => arrQueue("sonarr"))) : Promise.resolve(null),
-    queueSource === "arr" && radarrOn ? perf("live:arrQueue(radarr)", safe(() => arrQueue("radarr"))) : Promise.resolve(null),
-    queueSource === "nzbget" ? perf("live:nzbgetQueue", safe(nzbgetQueue)) : Promise.resolve(null),
-    // Status fires whenever NZBGet is configured (not just when it's the active queue source) so the
-    // Download Client widget can show NZBGet stats regardless of the queue source — like qbittorrentStats.
-    nzbgetOn ? perf("live:nzbgetStatus", safe(nzbgetStatus)) : Promise.resolve(null),
-    ttOn ? safe(tautulliLibraries) : Promise.resolve(null),
-    ttOn ? safe(tautulliRecentlyAdded) : Promise.resolve(null),
     ttOn ? safe(tautulliPlays24h) : Promise.resolve(null),
     getMembers(),
     // Only the active source makes a live call — Beszel implies beszelOn (see resolution above).
@@ -416,37 +308,15 @@ export async function getSnapshot(): Promise<Snapshot> {
     osOn ? safe(overseerrIssues) : Promise.resolve(null),
     sonarrOn ? safe(() => arrCalendar("sonarr")) : Promise.resolve(null),
     radarrOn ? safe(() => arrCalendar("radarr")) : Promise.resolve(null),
-    sonarrOn ? safe(() => arrHistory("sonarr")) : Promise.resolve(null),
-    radarrOn ? safe(() => arrHistory("radarr")) : Promise.resolve(null),
     ttOn ? safe(tautulliHomeStats) : Promise.resolve(null),
-    jfOn ? safe(jellyfinLibraries) : Promise.resolve(null),
-    jfOn ? safe(jellyfinRecentlyAdded) : Promise.resolve(null),
     osOn ? safe(overseerrVersion) : Promise.resolve(null),
     // Discover feeds (Overseerr → TMDB) — cached 1h inside the functions
     osOn ? safe(overseerrTrending) : Promise.resolve(null),
     osOn ? safe(overseerrPopularMovies) : Promise.resolve(null),
     osOn ? safe(overseerrPopularTv) : Promise.resolve(null),
-    osOn ? safe(overseerrUpcomingMovies) : Promise.resolve(null),
-    wizarrOn ? safe(wizarrStats) : Promise.resolve(null),
-    prowlarrOn ? safe(prowlarrStats) : Promise.resolve(null),
-    agregarrOn ? safe(agregarrStatus) : Promise.resolve(null),
-    bazarrOn ? safe(bazarrWanted) : Promise.resolve(null),
-    nzbhydraOn ? safe(nzbhydra2Stats) : Promise.resolve(null),
     ttOn ? safe(tautulliUsers) : Promise.resolve(null),
     absOn ? perf("live:absNowPlaying", safe(audiobookshelfNowPlaying)) : Promise.resolve(null),
-    llOn ? safe(lazylibrarianStats) : Promise.resolve(null),
-    queueSource === "arr" && listenarrOn ? perf("live:listenarrQueue", safe(listenarrQueue)) : Promise.resolve(null),
-    listenarrOn ? safe(listenarrHistory) : Promise.resolve(null),
     listenarrOn ? safe(listenarrHealth) : Promise.resolve(null),
-    listenarrOn ? safe(listenarrStats) : Promise.resolve(null),
-    // qBittorrent: only the active queue source fires the torrent list; stats always fire when configured.
-    queueSource === "qbittorrent" ? perf("live:qbittorrentQueue", safe(qbittorrentQueue)) : Promise.resolve(null),
-    qbitOn ? perf("live:qbittorrentStats", safe(qbittorrentStats)) : Promise.resolve(null),
-    // Per-widget Host Stats source pick: fetch the OTHER configured metrics source too (the
-    // active one comes via metricsResult). Bounded to one extra call, only when both are set up.
-    (metricsSource === "beszel" ? promOn : beszelOn)
-      ? perf("live:metrics(alt)", safe(metricsSource === "beszel" ? prometheusMetrics : beszelMetrics))
-      : Promise.resolve(null),
     traefikOn ? perf("live:traefikRoutes", safe(traefikRoutes)) : Promise.resolve(null),
     // Node-health runs for any active Traefik source; it returns [] for genuinely-raw sources
     // (only those that probe as an aggregator contribute nodes).
@@ -538,8 +408,6 @@ export async function getSnapshot(): Promise<Snapshot> {
     embeddable: c.embeddable,
     active: c.active,
     keepAlive: c.keepAlive,
-    central: c.central,
-    centralLabel: c.centralLabel ?? undefined,
     host: c.host,
     scheme: c.baseUrl?.startsWith("http:") ? "http" : "https",
     internalUrl: c.internalUrl ?? undefined,
@@ -578,8 +446,6 @@ export async function getSnapshot(): Promise<Snapshot> {
     members,
     ttUsers ?? [],
   );
-  // Only the active queue source fetched (the others resolved null), so this stays single-source.
-  const queue: QueueItem[] = [...(sonarrQ ?? []), ...(radarrQ ?? []), ...(listenarrQ ?? []), ...(nzbgetQ ?? []), ...(qbitQ ?? [])];
   const bandwidth = ttAct ? { totalMbps: ttAct.totalKbps / 1000, wanMbps: ttAct.wanKbps / 1000 } : null;
 
   // ── Overseerr identity join: attribute each request to the portal account that
@@ -639,20 +505,6 @@ export async function getSnapshot(): Promise<Snapshot> {
   );
   if (PERF) console.log(`[perf] quota-wave (${members.length} members): ${Date.now() - tQuota}ms | getSnapshot TOTAL: ${Date.now() - tStart}ms`);
 
-  // ── library / recent: collect every configured source (tagged with `source` so a
-  // widget can pick one); `library`/`recent` are the Auto-resolved views (Tautulli/Plex
-  // wins for media, books/audiobooks always appended). See buildLibrary/buildRecent. ──
-  const { libraryAll, library } = buildLibrary({
-    tautulli: ttLibs,
-    jellyfin: jfLibs,
-    lazylibrarian: llStats ? lazylibrarianLibraryStats(llStats) : null,
-    listenarr: listenarrData ? listenarrLibraryStats(listenarrData) : null,
-    playsCard: ttLibs && ttLibs.length > 0
-      ? { id: "plays", label: "Plays 24h", count: (ttPlays?.total ?? 0).toLocaleString("en-US"), icon: "play_arrow", delta: `${nowPlaying.length} active now` }
-      : null,
-  });
-  const { recentAll, recent } = buildRecent(ttRecent, jfRecent);
-
   // Rolling 24h play activity, bucketed hourly by Tautulli history (empty until configured).
   const plays24h: number[] = ttPlays?.hourly ?? [];
 
@@ -672,18 +524,15 @@ export async function getSnapshot(): Promise<Snapshot> {
   const upcoming: UpcomingItem[] = [...(sonarrCal ?? []), ...(radarrCal ?? [])].sort(
     (a, b) => Date.parse(a.when) - Date.parse(b.when),
   );
-  const downloads: DownloadEvent[] = [...(sonarrHist ?? []), ...(radarrHist ?? []), ...(listenarrHist ?? [])]
-    .sort((a, b) => Date.parse(b.when) - Date.parse(a.when))
-    .slice(0, 30);
   // Attach Plex avatars to the "top viewers" leaderboard by account id, and drop the id.
   const topStats: TopStats | null = ttTop
-    ? { media: ttTop.media, users: ttTop.users.map(({ userId, ...u }) => ({ ...u, avatar: userId ? avatarByAccount.get(userId) : undefined })) }
+    ? { users: ttTop.users.map(({ userId, ...u }) => ({ ...u, avatar: userId ? avatarByAccount.get(userId) : undefined })) }
     : null;
 
   // Series pages go by TVDB id, which neither Overseerr's feeds nor a media server's streams carry.
   const linked = (items: DiscoverItem[]) => withSeriesIds(items, discoverSeries, SERIES_ID_WAIT_MS);
   const [discover, playing] = await Promise.all([
-    osOn && (osTrending || osPopularMovies || osPopularTv || osUpcomingMovies)
+    osOn && (osTrending || osPopularMovies || osPopularTv)
       ? Promise.all([
           Promise.resolve(counted(osTrending ?? [])).then(linked),
           Promise.resolve(counted(osPopularTv ?? [])).then(linked),
@@ -691,35 +540,20 @@ export async function getSnapshot(): Promise<Snapshot> {
           trending,
           popularMovies: osPopularMovies ?? [],
           popularTv,
-          upcomingMovies: osUpcomingMovies ?? [],
         }))
       : null,
     withSeriesIds(nowPlaying, namedSeries, SERIES_ID_WAIT_MS),
   ]);
 
-  // Host metrics per source, so a Host Stats tile can pick Prometheus or Beszel
-  // (Auto = the active metricsSource). The active source is metricsResult; the
-  // other configured source (if any) is altMetricsResult.
-  const metricsBySource = buildMetricsBySource(metricsSource, metricsResult ?? null, altMetricsResult ?? null);
-
   const snapshot: Snapshot = {
-    services, nowPlaying: playing, activeStreams: playing.length, requests, requestsOk, users, library, libraryAll, recent, recentAll, queue, plays24h, bandwidth,
-    storage, diskForecasts: forecasts, issues, arrHealth: arrHealthIssues, upcoming, downloads, topStats,
-    groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null, metricsBySource,
+    services, nowPlaying: playing, activeStreams: playing.length, requests, requestsOk, users, plays24h, bandwidth,
+    storage, diskForecasts: forecasts, issues, arrHealth: arrHealthIssues, upcoming, topStats,
+    groups, visibility, adminGroup: env.adminGroup, metrics: metricsResult ?? null,
     metricsSource, prometheusConfigured: promOn, beszelConfigured: beszelOn, beszelSystemId,
-    queueSource, arrQueueConfigured: arrQueueOn, nzbgetConfigured: nzbgetOn, nzbgetStatus: nzbgetStat ?? null,
-    qbittorrentConfigured: qbitOn, qbittorrent: qbStats ?? null,
     discover,
-    wizarr: wizarrData ?? null, prowlarr: prowlarrData ?? null,
-    agregarr: agregarrData ?? null, bazarrWanted: bazarrData ?? null,
-    nzbhydra: nzbhydraData ?? null,
-    lazylibrarian: llStats ?? null,
-    listenarr: listenarrData ?? null,
-    traefikConfigured: traefikOn,
     traefikDiscovered,
     traefikDismissed: [...traefikDismissed],
     traefikInstances: traefikInstancesScoped,
-    authentikConfigured: authentikOn,
     lokiConfigured: lokiOn,
     portainerConfigured: portainerOn,
   };
