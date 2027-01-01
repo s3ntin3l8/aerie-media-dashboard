@@ -278,6 +278,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   in the page while it leaves. A dialog needs nothing: `ModalShell` and `useDialogFocus()` call `useOverlay()`, which gives the focus
   back and shows a picture of the dialog leaving (`styles/overlays.css`), also when its caller just stops rendering it.
   Tests run with reduced motion; `withMotion()` (`tests/motion.ts`) turns motion on.
+  Within a page: a bar whose choice slides holds a `SlideMark`; a list whose rows can leave takes the ref of `useListMotion()`;
+  a part that opens sits in `Unfold`; a progress fill moves with `transform`; hover and the page fade are in `styles/hover.css`
+  and `usePageFade()`.
 - The pressed look lives only in `styles/press.css`. A new `cursor: pointer` needs one there
   (`tests/unit/press-rules.test.ts` fails otherwise); a button, link or summary has the tint already.
 

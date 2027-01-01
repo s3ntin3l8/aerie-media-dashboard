@@ -1,0 +1,33 @@
+/* ============================================================
+   AERIE — motion within a page: the sliding mark, progress bars,
+   parts that open. Loaded by app/(portal)/layout.tsx; keyframes in
+   motion.css, reduced motion is the app-wide rule in components.css.
+   ============================================================ */
+
+/* ── The mark that slides (components/portal/SlideMark.tsx) ── */
+.aerie-top-nav, .aerie-bottom-nav, .aerie-lib-chips, .space-tabs { position: relative; }
+.aerie-top-nav > a, .aerie-bottom-nav > a, .aerie-lib-chips > button, .space-tabs > button { position: relative; z-index: 1; }
+.slide-mark { position: absolute; left: 0; top: 0; border-radius: 9999px; pointer-events: none; transform-origin: 0 50%; }
+.slide-mark[hidden] { display: none; }
+
+.aerie-top-nav > .slide-mark { background: var(--primary); }
+.aerie-top-nav[data-marked] a[aria-current="page"] { background: transparent; }
+.aerie-lib-chips > .slide-mark { background: var(--surface-container-highest); }
+.aerie-lib-chips[data-marked] button[aria-pressed="true"] { background: transparent; }
+.space-tabs > .slide-mark { background: var(--surface-container-high); }
+.space-tabs[data-marked] button[aria-selected="true"] { background: transparent; }
+/* The phone's bar marks with a line on its top edge: the entry keeps its colour and filled icon. */
+.aerie-bottom-nav > .slide-mark { border-radius: 0; }
+.aerie-bottom-nav > .slide-mark::after {
+  content: ""; position: absolute; left: 50%; top: -4px; width: 32px; height: 3px; margin-left: -16px;
+  border-radius: 0 0 9999px 9999px; background: var(--primary);
+}
+
+/* ── Progress bars move to their new value (with `transform`, so that no row is laid out anew) ── */
+.title-bar span, .disc-progress span { width: 100%; transition: transform var(--dur-slow) linear; }
+
+/* ── A part that opens (components/Unfold.tsx) ───────────── */
+.unfold { display: grid; grid-template-columns: minmax(0, 1fr); grid-template-rows: 1fr; animation: unfold var(--dur-base) var(--ease-out); }
+.unfold > div { min-width: 0; min-height: 0; }
+.unfold:not([data-grown]) > div { overflow: clip; }
+.aerie-dismissed > .unfold { width: 100%; }

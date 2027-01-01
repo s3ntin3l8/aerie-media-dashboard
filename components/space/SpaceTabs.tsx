@@ -4,6 +4,7 @@
 import React from "react";
 import { useTabList } from "@/components/hooks/useTabList";
 import { Icon } from "@/components/primitives";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { atLeast, type Requirement, type SectionLevels } from "@/lib/auth/sections";
 
 export interface SpaceTab {
@@ -26,6 +27,7 @@ export function SpaceTabList({ tabs, open }: { tabs: readonly SpaceTab[]; open: 
   const { ref, onKeyDown, show } = useTabList(tabs.map((t) => t.id), open);
   return (
     <div ref={ref} role="tablist" aria-label="Ways to free up space" className="space-tabs" onKeyDown={onKeyDown}>
+      <SlideMark />
       {tabs.map((t) => (
         <button
           key={t.id}

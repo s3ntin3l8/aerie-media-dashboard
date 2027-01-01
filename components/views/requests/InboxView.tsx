@@ -5,6 +5,7 @@
 // page; ?request=<id> and ?report=<n> keep the back button working.
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
+import { useListMotion } from "@/components/hooks/useListMotion";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DeclineDialog } from "@/components/requests/DeclineDialog";
@@ -31,6 +32,7 @@ const numberOf = (value: string | null) => (value && /^[1-9]\d*$/.test(value) ? 
 export function InboxView() {
   const { levels } = usePortal();
   const phone = useIsMobile();
+  const listMotion = useListMotion();
   const { data, reload } = useWaiting();
   const decisions = useDecisions(reload);
   const [open, setOpen] = useState<string | null>(null);
@@ -110,7 +112,7 @@ export function InboxView() {
   const reportSection = listed.length > 0 && (
     <section key="reports" className="myreq-group inbox-group" aria-labelledby="inbox-wrong">
       <h2 id="inbox-wrong">Something’s wrong with</h2>
-      <ul>
+      <ul ref={listMotion}>
         {listed.map((r) => (
           <ReportRow
             key={r.id}
@@ -128,7 +130,7 @@ export function InboxView() {
   const waitingSection = items.length > 0 && (
     <section key="waiting" className="myreq-group inbox-group" aria-labelledby="inbox-watch">
       <h2 id="inbox-watch">Would like to watch</h2>
-      <ul>
+      <ul ref={listMotion}>
         {items.map((r) => (
           <WaitingRow key={r.id} request={r} space={askerText(space, r.askerKey)} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
         ))}

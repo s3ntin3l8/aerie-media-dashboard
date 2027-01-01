@@ -8,6 +8,7 @@ import { Icon } from "@/components/primitives";
 import { Loading, SkeletonLine } from "@/components/Skeleton";
 import { EpisodeSlot, SeasonSlot } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
+import { Unfold } from "@/components/Unfold";
 import { fmtBytes } from "@/lib/format";
 import { dateText, seasonState, seasonTitle } from "@/lib/media/titleText";
 import type { SeasonEpisodes, TitleEpisode } from "@/lib/media/episodeTypes";
@@ -113,7 +114,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
       </h3>
       <div id={panel} hidden={!open}>
         {open && (
-          <>
+          <Unfold>
             <SeasonSlot title={title} season={season} episodes={answer?.episodes} />
             {!answer ? (
               <EpisodesPlaceholder count={season.totalEpisodeCount} />
@@ -128,7 +129,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
                 ))}
               </ul>
             )}
-          </>
+          </Unfold>
         )}
       </div>
     </li>

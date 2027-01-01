@@ -355,11 +355,13 @@ export function ProgressBar({
     <div style={{ height: h, borderRadius: 9999, background: track, overflow: "hidden" }}>
       <div
         style={{
-          width: `${Math.min(100, Math.max(0, pct))}%`,
+          // The whole track, pushed left: a new value moves it without laying anything out.
+          width: "100%",
           height: "100%",
           borderRadius: 9999,
           background: color,
-          transition: "width var(--dur-slow) linear",
+          transform: `translateX(${Math.min(100, Math.max(0, pct)) - 100}%)`,
+          transition: "transform var(--dur-slow) linear",
         }}
       />
     </div>

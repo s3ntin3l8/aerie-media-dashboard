@@ -4,6 +4,7 @@
 // ============================================================
 import React, { useEffect, useState } from "react";
 import { PosterTile } from "@/components/primitives";
+import { Unfold } from "@/components/Unfold";
 import { HistoryList } from "@/components/streams/HistoryList";
 import { neutralArtworkUrl } from "@/lib/sourceAlias";
 import type { StreamHistoryItem } from "@/lib/types";
@@ -66,7 +67,9 @@ export function EarlierToday({ names }: { names: boolean }) {
         </button>
       </div>
       {all ? (
-        <HistoryList isAdmin names={names} />
+        <Unfold>
+          <HistoryList isAdmin names={names} />
+        </Unfold>
       ) : failed ? (
         <p className="aerie-watch-note">Couldn&apos;t load what was watched.</p>
       ) : items === null ? null : rows.length === 0 ? (
