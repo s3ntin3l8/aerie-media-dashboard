@@ -2,7 +2,7 @@
    AERIE — motion
    Every shared keyframe, and the placeholders. Durations and curves
    are tokens (colors_and_type.css); only what runs without end has
-   its own time. Reduced motion is one rule, in components.css.
+   its own time. Reduced motion is the app-wide rule in components.css.
    ============================================================ */
 
 /* ── Something arrives ───────────────────────────────────── */

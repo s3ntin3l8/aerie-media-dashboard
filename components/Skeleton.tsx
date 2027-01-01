@@ -16,6 +16,7 @@ export function Skeleton({ w, h, radius }: { w?: Size; h?: Size; radius?: Size }
   return <span className="aerie-skeleton" aria-hidden="true" style={{ width: w, height: h, borderRadius: radius }} />;
 }
 
+/** Only shapes belong inside: all of it is hidden from screen readers, so no heading, link or button. */
 export function Loading({ label, children }: { label: string; children?: React.ReactNode }) {
   const [shown, setShown] = useState(false);
   useEffect(() => {
