@@ -47,7 +47,15 @@
   font-family: 'Material Symbols Outlined';
   font-style: normal;
   font-weight: 100 700;
-  font-display: swap;
+  font-display: block; /* Empty space while it loads, not the icon's name. */
+  src: url(fonts/icons.woff2) format('woff2'); /* Only the icons the code names: npm run icons. */
+}
+/* Every icon, for a name the small font lacks (a service's own icon): loaded only when used. */
+@font-face {
+  font-family: 'Material Symbols Full';
+  font-style: normal;
+  font-weight: 100 700;
+  font-display: block;
   src: url(fonts/MaterialSymbolsOutlined.woff2) format('woff2');
 }
 
@@ -72,4 +80,5 @@
   -webkit-font-smoothing: antialiased;
   font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
 }
+.material-symbols-outlined.icon-full { font-family: 'Material Symbols Full'; }
 .material-symbols-outlined.fill { font-variation-settings: 'FILL' 1, 'wght' 400, 'GRAD' 0, 'opsz' 24; }

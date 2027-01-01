@@ -8,6 +8,7 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
 import { catColor } from "@/lib/categories";
+import iconNames from "@/lib/icons/names.json";
 
 type CSS = React.CSSProperties;
 
@@ -40,6 +41,9 @@ export function hoverGlow(c: string): {
 }
 
 // ── Material Symbol icon ───────────────────────────────────
+/** The icons in the small font (`npm run icons`); any other name needs the full one. */
+const SUBSET = new Set<string>(iconNames);
+
 export function Icon({
   name,
   size = 20,
@@ -59,7 +63,7 @@ export function Icon({
 }) {
   return (
     <span
-      className={`material-symbols-outlined ${className}`}
+      className={`material-symbols-outlined ${SUBSET.has(name) ? "" : "icon-full "}${className}`}
       style={{
         fontSize: size,
         width: size,
