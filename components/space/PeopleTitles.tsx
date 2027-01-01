@@ -7,10 +7,10 @@ import { TitleLink } from "@/components/title/TitleLink";
 import { findHref, type FindTarget } from "@/components/space/findLink";
 import { usePeopleSpace } from "@/components/space/usePeopleSpace";
 import { kindText, spaceText, watchedText, type SpaceTitle } from "@/lib/media/spaceTypes";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 import "@/styles/discover.css"; // the cover
 
 const FIRST = 3;
-import { PILL, RowPlaceholders } from "@/components/Placeholders";
 const MORE = 100;
 
 function targetOf(t: SpaceTitle): FindTarget | null {
@@ -40,7 +40,7 @@ export function PeopleTitles({ person }: { person: string }) {
               <Cover art={t.poster} kind={t.kind} />
               <div className="people-title">
                 <h2>
-                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId}>{t.title}</TitleLink>
+                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId} art={t.poster}>{t.title}</TitleLink>
                 </h2>
                 <p>{kindText(t)}</p>
               </div>

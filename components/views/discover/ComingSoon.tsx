@@ -26,7 +26,7 @@ export function ComingSoon({ upcoming }: { upcoming: UpcomingItem[] }) {
             <Cover art={item.art} kind={item.kind} />
             <div>
               <div className="disc-name">
-                <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+                <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId} art={item.art}>{item.title}</TitleLink>
               </div>
               {item.episode && <div className="disc-sub">{item.episode}</div>}
               <div className="disc-sub">{item.when}</div>
