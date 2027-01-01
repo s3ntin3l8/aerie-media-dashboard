@@ -8,6 +8,8 @@
 /* ── Dialogs ─────────────────────────────────────────────── */
 .aerie-modal-scrim, .aerie-status-scrim, .aerie-apps-scrim { --leave: 140ms; animation: fadeIn var(--dur-base) var(--ease-out) both; }
 .aerie-modal-card, .aerie-status-sheet, .aerie-apps-panel { animation: modalIn var(--dur-base) var(--ease-out) both; }
+/* In the place of its loading frame, which has arrived already (components/modals/lazyDialog.tsx). */
+[data-arrived]:not([data-leaving-overlay], [data-leaving-card]) { animation: none; }
 [data-leaving-overlay] { pointer-events: none; animation: fadeOut var(--leave) var(--ease-in) forwards; }
 [data-leaving-card] { animation: modalOut var(--leave) var(--ease-in) forwards; }
 [data-leaving-overlay] * { transition: none !important; }

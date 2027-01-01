@@ -37,6 +37,9 @@ function focusOpener(opener: Opener | undefined) {
 /** The pictures on their way out, and what ends each. */
 const leaving = new Map<HTMLElement, () => void>();
 
+/** A loading frame has just made way for its dialog (components/modals/lazyDialog.tsx). */
+let madeWay = false;
+
 const quoted = (id: string) => id.replace(/["\\]/g, "\\$&");
 
 /** One dialog, also when it is opened again. */
@@ -97,6 +100,10 @@ function copyAnimations(from: Element, to: Element) {
 
 /** Called while the dialog is still in the page. */
 function leave(card: HTMLElement) {
+  if (card.querySelector("[data-replaced]")) {
+    madeWay = true;
+    return;
+  }
   const scrim = card.parentElement;
   const at = scrim ? [...scrim.children].indexOf(card) : -1;
   if (!scrim?.isConnected || at < 0 || reducedMotion()) return;
@@ -158,6 +165,12 @@ export function useOverlay(cardRef: React.RefObject<HTMLElement | null>) {
     if (!card) return;
     openers.set(card, opener);
     endPictureOf(nameOf(card));
+    // In the frame's place, which has arrived already.
+    if (madeWay) {
+      madeWay = false;
+      card.dataset.arrived = "";
+      if (card.parentElement) card.parentElement.dataset.arrived = "";
+    }
     return () => {
       leave(card);
       focusOpener(opener);

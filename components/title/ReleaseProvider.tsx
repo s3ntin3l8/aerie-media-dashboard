@@ -6,7 +6,8 @@
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { grabRelease } from "@/app/(portal)/library/actions";
-import { ReleasePicker, type ReleasePickerProps } from "@/components/modals/ReleasePicker";
+import { LazyReleasePicker } from "@/components/modals/LazyReleasePicker";
+import type { ReleasePickerProps } from "@/components/modals/ReleasePicker";
 import { useMessage } from "@/components/portal/MessageProvider";
 
 export type ReleaseChoice = Pick<ReleasePickerProps, "target" | "title" | "current">;
@@ -40,7 +41,7 @@ export function ReleaseProvider({ refresh, children }: { refresh: () => void; ch
     <ReleaseContext.Provider value={setChoice}>
       {children}
       {/* Outside the page's layout: the hero and the season rows stack on their own. */}
-      {choice && createPortal(<ReleasePicker {...choice} grab={grabRelease} onGrabbed={grabbed} onClose={() => setChoice(null)} />, document.body)}
+      {choice && createPortal(<LazyReleasePicker {...choice} grab={grabRelease} onGrabbed={grabbed} onClose={() => setChoice(null)} />, document.body)}
     </ReleaseContext.Provider>
   );
 }

@@ -7,7 +7,7 @@
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { replaceReportRelease } from "@/app/(portal)/requests/report-release-actions";
-import { ReleasePicker } from "@/components/modals/ReleasePicker";
+import { LazyReleasePicker } from "@/components/modals/LazyReleasePicker";
 import { useMessage } from "@/components/portal/MessageProvider";
 import { Icon } from "@/components/primitives";
 import { problemLabel, whereText } from "@/components/views/requests/ReportParts";
@@ -33,7 +33,7 @@ export function useReportRelease(may: boolean, onChanged: () => void) {
   }, []);
 
   const dialog = chosen && (
-    <ReleasePicker
+    <LazyReleasePicker
       target={chosen.target}
       title={[chosen.report.title, whereText(chosen.report) || chosen.report.year].filter(Boolean).join(", ")}
       current={currentFileOf(chosen.report)}
@@ -71,7 +71,7 @@ export function ChooseRelease({ report: r, choose }: { report: InboxReport; choo
   if (!choose || r.state !== "open" || !releaseTarget(r)) return null;
   const wrongFile = r.type === "sound" || r.type === "picture";
   return (
-    <button type="button" className={`btn ${wrongFile ? "btn-primary" : "btn-secondary"} report-release-choose`} data-changes aria-label={`Choose another release of ${r.title}`} onClick={() => choose(r)}>
+    <button type="button" className={`btn ${wrongFile ? "btn-primary" : "btn-secondary"} report-release-choose`} data-changes {...LazyReleasePicker.preloadOn} aria-label={`Choose another release of ${r.title}`} onClick={() => choose(r)}>
       <Icon name="list" size={16} /> Choose another release
     </button>
   );
