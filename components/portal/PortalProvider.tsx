@@ -9,6 +9,7 @@ import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
 import type { AppUser, Role, DashboardStore } from "@/lib/types";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { applyTheme, type Theme } from "@/lib/theme";
 import { clearMessages } from "@/components/portal/MessageProvider";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
@@ -16,8 +17,6 @@ import { applyOrder } from "@/lib/favorites";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
-
-type Theme = "dark" | "light";
 
 interface PortalState {
   theme: Theme;
@@ -120,7 +119,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     }
   }, []);
 
-  // Keep <html class="dark"> + storage in sync with theme. Skip the first run: the inline script
+  // Keep <html class="dark">, the browser's colour + storage in sync with theme. Skip the first run: the inline script
   // owns the initial class and the persisted theme is adopted above, so syncing on mount would
   // flash the default "dark" before adoption. Sync only on subsequent user toggles.
   const themeApplied = useRef(false);
@@ -129,7 +128,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
       themeApplied.current = true;
       return;
     }
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    applyTheme(theme);
     try {
       localStorage.setItem("aerie.theme", theme);
     } catch {

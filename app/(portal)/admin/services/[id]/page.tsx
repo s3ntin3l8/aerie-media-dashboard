@@ -1,7 +1,10 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
 import { getServiceConfigs } from "@/lib/integrations/registry";
 import { guardAdminPage } from "../../guard";
+
+export const metadata: Metadata = { title: "Settings: Services" };
 
 // Session is request-scoped; never prerender the admin shell.
 export const dynamic = "force-dynamic";

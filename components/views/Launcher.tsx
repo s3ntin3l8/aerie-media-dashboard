@@ -10,6 +10,7 @@ import { catColor } from "@/lib/categories";
 import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { usePageTitle } from "@/components/hooks/usePageTitle";
 import { PortalNotFound } from "@/components/views/NotFound";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon } from "@/components/primitives";
@@ -25,6 +26,7 @@ import { useDeepLink } from "@/components/portal/useDeepLink";
 // frame-ancestors + forward-auth for the host — see docs/EMBEDDING.md.)
 export function ServiceViewById({ serviceId }: { serviceId: string }) {
   const s = useVisibleServices("bare").find((x) => x.id === serviceId);
+  usePageTitle(s?.name);
   // The server answers 404 first; this covers a service that disappears while open.
   if (!s) return <PortalNotFound />;
   // Embeds are owned by the persistent EmbedHost (mounted in the shell); the page renders

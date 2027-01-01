@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { Login } from "@/components/views/Login";
 import { SignedOutCleanup } from "@/components/offline/SignedOutCleanup";
 import { signIn } from "@/auth";
@@ -5,6 +6,8 @@ import { authConfigured, env } from "@/lib/env";
 import { localAdminExists } from "@/lib/integrations/registry";
 import { DEMO_ACCOUNTS, demoPreviewLogin } from "@/lib/auth/demoPreview";
 import { signInWithPassword, createInitialAdmin, signInToDemo } from "./actions";
+
+export const metadata: Metadata = { title: "Sign in" };
 
 // Auth config is runtime-only; never prerender this page with build-time env baked in.
 export const dynamic = "force-dynamic";

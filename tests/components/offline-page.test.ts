@@ -63,6 +63,17 @@ describe("public/offline.html", () => {
     expect(text()).toContain("The Paper Harbour (2024)On its way");
   });
 
+  it("names its tab like the other pages, and takes the light theme's browser colour", () => {
+    expect(page.title).toBe("No connection · AERIE");
+    document.head.innerHTML = page.head.innerHTML;
+    localStorage.setItem("aerie.theme", "light");
+    open();
+    expect(document.title).toBe("No connection · AERIE");
+    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe("#f8fafb");
+    document.head.innerHTML = "";
+    document.documentElement.className = "";
+  });
+
   it("deletes what is older than 7 days instead of showing it", () => {
     keep(MAX_AGE_MS + 1000);
     open();

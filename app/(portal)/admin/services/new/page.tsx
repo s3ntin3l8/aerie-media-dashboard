@@ -1,6 +1,9 @@
+import type { Metadata } from "next";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
 import { prefillFromQuery } from "@/lib/admin/serviceForm";
 import { guardAdminPage } from "../../guard";
+
+export const metadata: Metadata = { title: "Settings: Add a service" };
 
 // Session is request-scoped; never prerender the admin shell.
 export const dynamic = "force-dynamic";

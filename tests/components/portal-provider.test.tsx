@@ -209,3 +209,15 @@ describe("PortalProvider levels", () => {
     expect(shown()).toBe("none/none/none");
   });
 });
+
+describe("PortalProvider — the browser's colour", () => {
+  it("follows every change of the theme", () => {
+    const colour = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
+    renderAs("admin");
+    fireEvent.click(screen.getByText("tt"));
+    expect(colour()).toBe("#f8fafb");
+    fireEvent.click(screen.getByText("tt"));
+    expect(colour()).toBe("#0b1326");
+    expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1);
+  });
+});

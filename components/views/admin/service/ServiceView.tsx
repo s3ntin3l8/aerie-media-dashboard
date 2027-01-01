@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
+import { usePageTitle } from "@/components/hooks/usePageTitle";
 import { deleteService, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
 import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -49,6 +50,7 @@ export function ServiceView({ id, prefill }: {
   const [added, setAdded] = useState<Service | null>(null);
   const savedId = id ?? added?.id ?? null;
   const service = savedId === null ? null : (allServices.find((s) => s.id === savedId) ?? added);
+  usePageTitle(service?.name);
 
   const [edits, setEdits] = useState<Partial<ServiceForm>>({});
   const [visEdits, setVisEdits] = useState<Record<string, boolean>>({});
