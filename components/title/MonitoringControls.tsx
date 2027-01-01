@@ -30,7 +30,7 @@ export function canSearch(title: TitleDetail, manages: boolean): boolean {
 export function TitleSearch({ title, primary }: { title: TitleDetail; primary?: boolean }) {
   const manages = useManages();
   const target = titleTarget(title);
-  return target && canSearch(title, manages) ? <SearchButton target={target} primary={primary} /> : null;
+  return target && canSearch(title, manages) ? <SearchButton target={target} className="title-action" primary={primary} /> : null;
 }
 
 export function TitleMonitoring({ title }: { title: TitleDetail }) {
@@ -51,7 +51,7 @@ export function SeasonControls({ title, season, children }: { title: TitleDetail
   return (
     <div className="monitor-row monitor-season">
       <MonitoringSwitch target={target} checked={season.monitored} source={title} label={`${MONITOR_LABEL}, ${seasonTitle(season.number)}`} visible />
-      <SearchButton target={target} className="" />
+      <SearchButton target={target} />
       {children}
     </div>
   );

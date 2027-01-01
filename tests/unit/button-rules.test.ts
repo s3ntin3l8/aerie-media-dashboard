@@ -65,6 +65,11 @@ describe("the shape of a button", () => {
     expect(reshaping(readFileSync(file, "utf8"), classes).filter((s) => !(s in ALLOWED))).toEqual([]);
   });
 
+  it("has no other rule in the shared sheet that sets it", () => {
+    const own = [".btn", ".btn-sm", ".btn-xs"];
+    expect(reshaping(readFileSync("styles/components.css", "utf8"), classes).filter((s) => !own.includes(s))).toEqual([]);
+  });
+
   it("is a pill as tall as the control tokens say", () => {
     const shared = rules(readFileSync("styles/components.css", "utf8"));
     const body = (selector: string) => shared.find((r) => r.selector === selector)?.body ?? "";

@@ -8,7 +8,7 @@ import "@/styles/monitoring.css";
 
 export function SearchButton({
   target,
-  className = "title-action",
+  className,
   of,
   primary = false,
 }: {
@@ -26,7 +26,7 @@ export function SearchButton({
     <>
       <button
         type="button"
-        className={`btn ${primary ? "btn-primary" : "btn-secondary"} ${of ? "btn-icon" : className}`}
+        className={["btn", primary ? "btn-primary" : "btn-secondary", of ? "btn-icon" : className].filter(Boolean).join(" ")}
         aria-busy={busy || undefined}
         aria-label={of ? `${busy ? "Searching" : "Search automatically"} for ${of}` : undefined}
         onClick={() => start(target)}
