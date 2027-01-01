@@ -230,6 +230,25 @@ describe("the apps sheet", () => {
     expect(nav.path).toBe("/");
   });
 
+  it("with motion, closes on one back and is then seen leaving", async () => {
+    const { go } = shell();
+    // The shell's own answer, except for reduced motion.
+    const media = window.matchMedia;
+    window.matchMedia = ((query: string) => (query.includes("reduced-motion") ? { matches: false } : media(query))) as typeof media;
+    go("/requests");
+    openSheet();
+    await back();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(nav.path).toBe("/requests");
+    const picture = document.querySelector("[data-leaving-overlay]")!;
+    expect(picture).toHaveAttribute("inert");
+    expect(picture.querySelector(".aerie-apps-panel")).not.toBeNull();
+    await waitFor(() => expect(picture).not.toBeInTheDocument());
+    // Nothing is left of the sheet in the history: the next back leaves the page.
+    await back();
+    expect(nav.path).toBe("/");
+  });
+
   it("ignores a second close while the first is under way", async () => {
     const { go } = shell();
     go("/s/sonarr");

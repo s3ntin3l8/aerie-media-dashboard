@@ -275,7 +275,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   with another label: it keeps focus and label, and `styles/components.css` draws the spinner.
 - Motion: durations and curves are tokens (`--dur-*`, `--ease-*`), keyframes live only in `styles/motion.css`. While
   something loads, put `Skeleton` shapes in a `Loading` (`components/Skeleton.tsx`); `usePresence()` keeps something
-  in the page while it leaves.
+  in the page while it leaves. A dialog needs nothing: `ModalShell` and `useDialogFocus()` call `useOverlay()`, which gives the focus
+  back and shows a picture of the dialog leaving (`styles/overlays.css`), also when its caller just stops rendering it.
+  Tests run with reduced motion; `withMotion()` (`tests/motion.ts`) turns motion on.
 
 ### Domain types
 

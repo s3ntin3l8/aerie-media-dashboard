@@ -24,7 +24,7 @@
 .aerie-status-scrim--clear { background: transparent; backdrop-filter: none; }
 .aerie-status-panel, .aerie-status-sheet {
   overflow-y: auto; background: var(--surface-container); border: 1px solid var(--outline-variant);
-  box-shadow: var(--shadow-2xl); animation: modalIn var(--dur-base) var(--ease-out) both;
+  box-shadow: var(--shadow-2xl);
 }
 .aerie-status-panel {
   position: absolute; right: 24px; top: calc(70px + env(safe-area-inset-top, 0px));
@@ -73,8 +73,4 @@
 .aerie-status-back {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: 8px;
   color: var(--primary); font-weight: 700; font-size: 14px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .aerie-status-panel, .aerie-status-sheet { animation: none; }
 }

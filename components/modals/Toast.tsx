@@ -19,7 +19,7 @@ export function Toast({
 }) {
   const failed = tone === "failed";
   return (
-    <div className="aerie-message slide-in-right" data-tone={tone}>
+    <div className="aerie-message" data-tone={tone}>
       <span aria-hidden="true" className="aerie-message-icon">
         <Icon name={failed ? "error" : "check_circle"} size={18} />
       </span>
