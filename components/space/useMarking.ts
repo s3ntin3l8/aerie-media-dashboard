@@ -12,15 +12,17 @@ import { reloadIfStale } from "@/lib/reloadIfStale";
 type Named = { kind: LibraryKind; externalId: number; title: string };
 
 export function useMarking(onDone: (marked: ReadonlySet<string>) => void) {
-  const [busy, setBusy] = useState(false);
+  // "mark", or the title being taken off.
+  const [doing, setDoing] = useState<string | null>(null);
+  const busy = doing !== null;
   const [notes, setNotes] = useState<string[]>([]);
   // State arrives a render late: this stops a second tap at once.
   const running = useRef(false);
 
-  const run = async (work: () => Promise<void>) => {
+  const run = async (what: string, work: () => Promise<void>) => {
     if (running.current) return;
     running.current = true;
-    setBusy(true);
+    setDoing(what);
     setNotes([]);
     try {
       await work();
@@ -29,11 +31,11 @@ export function useMarking(onDone: (marked: ReadonlySet<string>) => void) {
       setNotes((n) => [...n, "No answer came back. Check the list before trying again."]);
     }
     running.current = false;
-    setBusy(false);
+    setDoing(null);
   };
 
   const mark = (titles: Named[]) =>
-    run(async () => {
+    run("mark", async () => {
       const marked = new Set<string>();
       try {
         for (const [i, t] of titles.entries()) {
@@ -55,11 +57,11 @@ export function useMarking(onDone: (marked: ReadonlySet<string>) => void) {
     });
 
   const unmark = (t: Named) =>
-    run(async () => {
+    run(titleKey(t), async () => {
       const r = await unmarkLeaving({ kind: t.kind, externalId: t.externalId });
       setNotes([r.ok ? `${t.title} is no longer marked.` : r.message]);
       onDone(new Set());
     });
 
-  return { mark, unmark, busy, notes };
+  return { mark, unmark, busy, doing, notes };
 }

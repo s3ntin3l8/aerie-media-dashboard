@@ -13,6 +13,7 @@ import { getOperations } from "@/app/(portal)/admin/operations-actions";
 import { actionObject, actionWords } from "@/lib/admin/actionWords";
 import { DAY_MS, dayOf, formatDay, localToday } from "@/lib/days";
 import type { OperationEntry, OperationPage } from "@/lib/admin/operations";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/activity.css";
 
@@ -205,9 +206,9 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
         {page.more && (
           <div className="activity-older">
             {older === "failed" && <p role="alert">Couldn’t load older entries.</p>}
-            <button type="button" className="btn btn-secondary" disabled={older === "loading"} onClick={loadOlder}>
-              {older === "loading" ? "Loading…" : "Show older"}
-            </button>
+            <BusyButton className="btn btn-secondary" busy={older === "loading"} busyText="Loading" onClick={loadOlder}>
+              Show older
+            </BusyButton>
           </div>
         )}
       </>

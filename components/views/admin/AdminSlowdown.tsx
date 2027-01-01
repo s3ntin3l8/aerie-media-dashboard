@@ -6,6 +6,7 @@
 // ============================================================
 import React, { useEffect, useState, useTransition } from "react";
 import { getSlowdown, setSlowdown } from "@/app/(portal)/admin/actions";
+import { BusyButton } from "@/components/BusyButton";
 
 type Loaded = Awaited<ReturnType<typeof getSlowdown>>;
 
@@ -14,6 +15,8 @@ export function AdminSlowdown() {
   const [limit, setLimit] = useState("");
   const [note, setNote] = useState("");
   const [pending, startTransition] = useTransition();
+  // Whether it is the limit being saved, whose button then shows it.
+  const [limitSent, setLimitSent] = useState(false);
 
   useEffect(() => {
     let gone = false;
@@ -53,7 +56,10 @@ export function AdminSlowdown() {
         {setting.clients.qbittorrent && " qBittorrent uses the alternative speed limits set in its own options."}
       </p>
       <label className="admin-svc-check">
-        <input data-changes type="checkbox" checked={setting.on} disabled={pending} onChange={(e) => save(e.target.checked, setting.nzbgetKbps)} />
+        <input data-changes type="checkbox" checked={setting.on} disabled={pending} onChange={(e) => {
+            setLimitSent(false);
+            save(e.target.checked, setting.nzbgetKbps);
+          }} />
         Slow down downloads while someone watches from outside
       </label>
       {setting.clients.nzbget && (
@@ -61,6 +67,7 @@ export function AdminSlowdown() {
           className="admin-svc-choices"
           onSubmit={(e) => {
             e.preventDefault();
+            setLimitSent(true);
             save(setting.on, Number(limit));
           }}
         >
@@ -68,9 +75,9 @@ export function AdminSlowdown() {
             Limit for NZBGet, in KB per second
             <input data-changes className="input admin-svc-select" type="number" min={1} max={2000000} step={1} required value={limit} onChange={(e) => setLimit(e.target.value)} />
           </label>
-          <button data-changes type="submit" className="btn btn-secondary admin-svc-btn" disabled={pending}>
+          <BusyButton data-changes type="submit" className="btn btn-secondary admin-svc-btn" busy={pending && limitSent} busyText="Saving" disabled={pending}>
             Save limit
-          </button>
+          </BusyButton>
         </form>
       )}
       <p role="status">{note}</p>

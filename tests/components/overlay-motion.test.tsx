@@ -116,6 +116,36 @@ describe("a dialog that closes", () => {
     expect(screen.getByLabelText("On the page")).toBeChecked();
   });
 
+  it("goes on with what moves in it, and starts nothing over", () => {
+    // jsdom has no animations: a spinner that runs, and an entrance that has ended.
+    const made: { on: string; name: string; currentTime: number; cancel: () => void }[] = [];
+    const animate = (root: Element, selector: string, animationName: string, currentTime: number) => {
+      const target = root.querySelector(selector)!;
+      const animation = { effect: { target, pseudoElement: null }, animationName, currentTime, cancel: vi.fn() };
+      if (root.hasAttribute("data-leaving-overlay")) made.push(Object.assign(animation, { on: selector, name: animationName }));
+      return animation;
+    };
+    const proto = Element.prototype as unknown as { getAnimations?: (this: Element) => unknown[] };
+    proto.getAnimations = function () {
+      return this.hasAttribute("data-leaving-overlay")
+        ? [animate(this, "[data-leaving-card]", "modalOut", 0), animate(this, "i", "aerieSpin", 0), animate(this, "b", "fadeIn", 0)]
+        : [animate(this, ".aerie-modal-card", "modalIn", 200), animate(this, "i", "aerieSpin", 730)];
+    };
+    try {
+      render(<Page><i /><b /></Page>);
+      press("Open");
+      fireEvent.click(screen.getByText("Save"));
+      const [card, spinner, entrance] = made;
+      expect(card.currentTime).toBe(0);
+      expect(card.cancel).not.toHaveBeenCalled();
+      expect(spinner.currentTime).toBe(730);
+      expect(spinner.cancel).not.toHaveBeenCalled();
+      expect(entrance.cancel).toHaveBeenCalled();
+    } finally {
+      delete proto.getAnimations;
+    }
+  });
+
   it("is shown once when it is opened again at once, and stays open", () => {
     render(<Page />);
     press("Open");

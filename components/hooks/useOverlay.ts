@@ -75,6 +75,26 @@ function copyState(from: Element, to: Element) {
   });
 }
 
+/** What moves in the dialog, e.g. a busy button, goes on in the picture from where it is. What has ended stays ended. */
+function copyAnimations(from: Element, to: Element) {
+  const running = (root: Element) => {
+    const at = new Map([...root.querySelectorAll("*")].map((el, i) => [el, i]));
+    return (root.getAnimations?.({ subtree: true }) ?? []).flatMap((animation) => {
+      const { target, pseudoElement } = (animation.effect ?? {}) as Partial<KeyframeEffect>;
+      const index = target && at.get(target);
+      if (index === undefined) return [];
+      return [{ animation, key: `${index}${pseudoElement ?? ""} ${(animation as Partial<CSSAnimation>).animationName ?? ""}` }];
+    });
+  };
+  const times = new Map(running(from).map(({ animation, key }) => [key, animation.currentTime]));
+  const card = to.querySelector("[data-leaving-card]");
+  for (const { animation, key } of running(to)) {
+    if ((animation.effect as KeyframeEffect).target === card) continue;
+    if (times.has(key)) animation.currentTime = times.get(key)!;
+    else animation.cancel();
+  }
+}
+
 /** Called while the dialog is still in the page. */
 function leave(card: HTMLElement) {
   const scrim = card.parentElement;
@@ -111,6 +131,7 @@ function leave(card: HTMLElement) {
   }
   document.body.append(outer);
   copyState(scrim, picture);
+  copyAnimations(scrim, picture);
 
   const end = () => {
     clearTimeout(timer);

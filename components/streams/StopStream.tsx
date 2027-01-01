@@ -13,6 +13,7 @@ import { useRefresh } from "@/components/portal/DataProvider";
 import { kindText } from "@/components/streams/StreamItem";
 import { MAX_STOP_MESSAGE, shownOf, STOP_MESSAGE, type StopResult } from "@/lib/streams/stop";
 import type { NowPlaying } from "@/lib/types";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/stop-stream.css";
 
@@ -69,9 +70,9 @@ export function StopStreamDialog({ target: { s, person }, onClose }: { target: S
             </button>
           ) : (
             <>
-              <button type="button" className="btn btn-danger btn-wide" disabled={busy} onClick={() => void stop()}>
-                {busy ? "Stopping…" : "Stop the stream"}
-              </button>
+              <BusyButton className="btn btn-danger btn-wide" busy={busy} busyText="Stopping" onClick={() => void stop()}>
+                Stop the stream
+              </BusyButton>
               <button type="button" className="btn btn-ghost btn-wide" onClick={onClose}>
                 Keep playing
               </button>

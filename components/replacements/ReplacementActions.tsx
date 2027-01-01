@@ -12,6 +12,7 @@ import { ModalShell } from "@/components/modals/ModalShell";
 import { fmtBytes } from "@/lib/format";
 import { reloadIfStale } from "@/lib/reloadIfStale";
 import type { ReplacementResult, ReplacementView } from "@/lib/media/replacementTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/replacements.css";
 
@@ -97,19 +98,19 @@ export function ReplacementActions({ item, onChanged }: { item: ReplacementView;
   return (
     <div className="repl-actions">
       {retryImport && (
-        <button type="button" data-changes className="btn btn-primary" disabled={busyWith !== null} onClick={() => void run("retry")}>
-          {busyWith === "retry" ? "Importing…" : "Try the import again"}
-        </button>
+        <BusyButton data-changes className="btn btn-primary" busy={busyWith === "retry"} busyText="Importing" disabled={busyWith !== null} onClick={() => void run("retry")}>
+          Try the import again
+        </BusyButton>
       )}
       {restore && (
-        <button type="button" data-changes className="btn btn-secondary" disabled={busyWith !== null} aria-haspopup="dialog" onClick={() => setAsking(true)}>
-          {busyWith === "restore" ? "Bringing it back…" : "Bring back the old version"}
-        </button>
+        <BusyButton data-changes className="btn btn-secondary" busy={busyWith === "restore"} busyText="Bringing it back" disabled={busyWith !== null} aria-haspopup="dialog" onClick={() => setAsking(true)}>
+          Bring back the old version
+        </BusyButton>
       )}
       {allowUpgrades && (
-        <button type="button" data-changes className="btn btn-secondary" disabled={busyWith !== null} onClick={() => void run("allow")}>
-          {busyWith === "allow" ? "Changing…" : "Allow upgrades again"}
-        </button>
+        <BusyButton data-changes className="btn btn-secondary" busy={busyWith === "allow"} busyText="Changing" disabled={busyWith !== null} onClick={() => void run("allow")}>
+          Allow upgrades again
+        </BusyButton>
       )}
       <p className="repl-result" role="status" data-tone={result && !result.ok ? "bad" : undefined}>
         {result?.message}

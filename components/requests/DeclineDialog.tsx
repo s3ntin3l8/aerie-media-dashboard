@@ -4,6 +4,7 @@ import React, { useId, useState } from "react";
 import { ModalShell } from "@/components/modals/ModalShell";
 import type { DecisionTarget, Decisions } from "@/components/requests/useDecisions";
 import { MAX_REASON, REASON_SUGGESTIONS } from "@/lib/requests/waitingTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 
 export function DeclineDialog({ target, decisions }: { target: DecisionTarget; decisions: Decisions }) {
@@ -33,9 +34,9 @@ export function DeclineDialog({ target, decisions }: { target: DecisionTarget; d
               {error}
             </p>
           )}
-          <button type="button" className="btn btn-primary btn-wide" disabled={busy || !reason.trim()} onClick={() => void send()}>
+          <BusyButton className="btn btn-primary btn-wide" busy={busy} busyText="Declining" disabled={!reason.trim()} onClick={() => void send()}>
             Decline
-          </button>
+          </BusyButton>
         </div>
       }
     >

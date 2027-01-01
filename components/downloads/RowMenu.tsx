@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { leavingProps, MENU_LEAVE_MS } from "@/components/hooks/useMenu";
 import { usePresence } from "@/components/hooks/usePresence";
 import { Icon } from "@/components/primitives";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface MenuEntry {
   label: string;
@@ -13,7 +14,7 @@ export interface MenuEntry {
   changes?: boolean;
 }
 
-export function RowMenu({ name, entries, disabled }: { name: string; entries: MenuEntry[]; disabled?: boolean }) {
+export function RowMenu({ name, entries, disabled, busy }: { name: string; entries: MenuEntry[]; disabled?: boolean; /** an entry's action is running */ busy?: boolean }) {
   const [open, setOpen] = useState(false);
   const { mounted, leaving } = usePresence(open && !disabled, MENU_LEAVE_MS);
   const box = useRef<HTMLDivElement>(null);
@@ -41,9 +42,9 @@ export function RowMenu({ name, entries, disabled }: { name: string; entries: Me
 
   return (
     <div className="aerie-dl-rowmenu" ref={box}>
-      <button ref={button} type="button" aria-label={`Actions for ${name}`} aria-expanded={open} disabled={disabled} onClick={() => setOpen((o) => !o)}>
+      <BusyButton ref={button} aria-label={`Actions for ${name}`} aria-expanded={open} busy={busy} disabled={disabled} onClick={() => setOpen((o) => !o)}>
         <Icon name="more_vert" size={20} />
-      </button>
+      </BusyButton>
       {mounted && (
         <ul {...leavingProps(leaving)}>
           {entries.map((entry) => (

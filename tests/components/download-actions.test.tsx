@@ -134,7 +134,9 @@ describe("while an action runs", () => {
     expect(removeDownload).toHaveBeenCalledOnce();
     expect(removeDownload).toHaveBeenCalledWith(expect.objectContaining({ downloadId: "abc", mode: "block-and-search", deleteFromClient: true }));
     expect(row("Winter")).toHaveAttribute("aria-busy", "true");
-    expect(button("Try another release")).toBeDisabled();
+    // The pressed one shows it and keeps the focus; the rest is off.
+    expect(button("Try another release")).toHaveAttribute("aria-busy", "true");
+    expect(button("Try another release")).toBeEnabled();
     expect(button("Remove Winter 2019")).toBeDisabled();
     expect(button("Remove Hollow")).toBeEnabled();
     await act(async () => finish({ ok: false, message: "No search." }));

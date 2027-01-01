@@ -13,7 +13,7 @@ import "@/styles/leaving.css";
 export function TitleLeaving({ title }: { title: TitleDetail }) {
   const id = title.kind === "movie" ? title.tmdbId : title.tvdbId;
   const { data, reload } = useLeaving(Boolean(title.library));
-  const { keep, result, sending } = useKeep(reload);
+  const { keep, result, sending, keeping } = useKeep(reload);
   const item = data?.items.find((i) => i.kind === title.kind && i.externalId === id);
   if (!item && !result) return null;
   const left = data?.keepLeft;
@@ -22,7 +22,7 @@ export function TitleLeaving({ title }: { title: TitleDetail }) {
       {item && <p className="leaving-when">Leaving soon. {couldLeaveText(item.until)}.</p>}
       {item && left !== undefined && (
         <>
-          <KeepButton label="Please keep this" name={item.title} disabled={sending || left === 0} onClick={() => keep(item.kind, item.externalId)} />
+          <KeepButton label="Please keep this" name={item.title} busy={keeping === `${item.kind}:${item.externalId}`} disabled={sending || left === 0} onClick={() => keep(item.kind, item.externalId)} />
           <p className="leaving-left">{keepLeftText(left)}</p>
         </>
       )}

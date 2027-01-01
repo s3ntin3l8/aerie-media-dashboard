@@ -20,6 +20,7 @@ import {
 import { ModalShell } from "@/components/modals/ModalShell";
 import { howOften, lastScan, libraryKind } from "@/lib/admin/plexText";
 import { PlexLibraryMenu } from "./PlexLibraryMenu";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/admin-plex.css";
 
 /** Plex sends no word when a scan ends, so ask again while one runs. */
@@ -31,6 +32,8 @@ const UNREADABLE = "Couldn’t ask Plex. Reload the page to try again.";
 interface Asking {
   title: string;
   label: string;
+  /** the button that asked */
+  key: string;
   run: () => Promise<PlexActionResult>;
 }
 
@@ -38,6 +41,8 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
   const [data, setData] = useState<PlexPanelData | null>(null);
   const [failed, setFailed] = useState(false);
   const [pending, start] = useTransition();
+  // The button that was pressed.
+  const [doing, setDoing] = useState<string | null>(null);
   const [asking, setAsking] = useState<Asking | null>(null);
   const stopAsking = useCallback(() => setAsking(null), []);
 
@@ -70,7 +75,8 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
     return () => clearInterval(timer);
   }, [scanning, read]);
 
-  const act = (run: () => Promise<PlexActionResult>) =>
+  const act = (key: string, run: () => Promise<PlexActionResult>) => {
+    setDoing(key);
     start(async () => {
       try {
         const result = await run();
@@ -81,14 +87,16 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
       }
       await read();
     });
+  };
 
   if (data === null) return <p className="plex-note">{failed ? UNREADABLE : "Asking Plex…"}</p>;
   if (!data.hasToken) return <p className="plex-note">Plex is turned off or has no key. Check its settings.</p>;
 
+  const keyOf = (label: string, name?: string) => (name ? `${label}: ${name}` : label);
   const button = (label: string, run: () => void, name?: string) => (
-    <button type="button" data-changes className="btn btn-secondary" aria-label={name && `${label}: ${name}`} disabled={pending} onClick={run}>
+    <BusyButton data-changes className="btn btn-secondary" aria-label={name && keyOf(label, name)} busy={pending && doing === keyOf(label, name)} disabled={pending} onClick={run}>
       {label}
-    </button>
+    </BusyButton>
   );
 
   return (
@@ -111,9 +119,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
               {data.sections.map((s) => {
                 const scanned = s.refreshing ? "Scanning now" : lastScan(s.scannedAt, now);
                 const others = [
-                  { label: "Refresh details", run: () => act(() => scanSectionAction(s.id, true)) },
-                  { label: "Analyze", run: () => act(() => analyzeSectionAction(s.id)) },
-                  { label: "Empty trash", run: () => setAsking({ title: `Empty the trash of ${s.title}?`, label: "Empty trash", run: () => emptyTrashAction(s.id) }) },
+                  { label: "Refresh details", run: () => act(keyOf("Refresh details", s.title), () => scanSectionAction(s.id, true)) },
+                  { label: "Analyze", run: () => act(keyOf("Analyze", s.title), () => analyzeSectionAction(s.id)) },
+                  { label: "Empty trash", run: () => setAsking({ title: `Empty the trash of ${s.title}?`, label: "Empty trash", key: keyOf("Empty trash", s.title), run: () => emptyTrashAction(s.id) }) },
                 ];
                 return (
                   <li key={s.id} className="plex-library">
@@ -124,9 +132,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
                     </div>
                     {!isMobile && <span className="plex-scanned" data-scanning={s.refreshing || undefined}>{scanned}</span>}
                     <div className="plex-actions">
-                      {button("Scan", () => act(() => scanSectionAction(s.id)), s.title)}
+                      {button("Scan", () => act(keyOf("Scan", s.title), () => scanSectionAction(s.id)), s.title)}
                       {isMobile ? (
-                        <PlexLibraryMenu library={s.title} disabled={pending} actions={others} />
+                        <PlexLibraryMenu library={s.title} disabled={pending} busy={pending && others.some((o) => doing === keyOf(o.label, s.title))} actions={others} />
                       ) : (
                         others.map((o) => <React.Fragment key={o.label}>{button(o.label, o.run, s.title)}</React.Fragment>)
                       )}
@@ -143,9 +151,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
         <h2>Clean up</h2>
         <p className="plex-sub">These run in the background and can take a while.</p>
         <div className="plex-actions plex-clean">
-          {button("Clean bundles", () => act(cleanBundlesAction))}
-          {button(isMobile ? "Optimize" : "Optimize the database", () => act(optimizeDbAction))}
-          {button("Empty all trash", () => setAsking({ title: "Empty the trash of every library?", label: "Empty all trash", run: () => emptyTrashAction() }))}
+          {button("Clean bundles", () => act("Clean bundles", cleanBundlesAction))}
+          {button(isMobile ? "Optimize" : "Optimize the database", () => act(isMobile ? "Optimize" : "Optimize the database", optimizeDbAction))}
+          {button("Empty all trash", () => setAsking({ title: "Empty the trash of every library?", label: "Empty all trash", key: "Empty all trash", run: () => emptyTrashAction() }))}
         </div>
       </section>
 
@@ -170,7 +178,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
                     {isMobile && <span>{howOften(t.interval, t.enabled)}</span>}
                   </div>
                   {!isMobile && <span className="plex-often" data-off={!t.enabled || undefined}>{howOften(t.interval, t.enabled)}</span>}
-                  <div className="plex-actions">{button("Run now", () => act(() => runButlerTaskAction(t.name)), t.title)}</div>
+                  <div className="plex-actions">{button("Run now", () => act(keyOf("Run now", t.title), () => runButlerTaskAction(t.name)), t.title)}</div>
                 </li>
               ))}
             </ul>
@@ -194,7 +202,7 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
               data-changes
               className="btn btn-danger btn-sm"
               onClick={() => {
-                if (asking) act(asking.run);
+                if (asking) act(asking.key, asking.run);
                 stopAsking();
               }}
             >

@@ -8,6 +8,7 @@ import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { unfollowSeriesAction } from "@/app/(portal)/library/follow-actions";
 import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { titleHref } from "@/lib/media/titleHref";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface FollowedItem {
   tvdbId: number;
@@ -68,9 +69,9 @@ export function Following({ items }: { items: FollowedItem[] | null }) {
                   <strong>{name}</strong>
                   {item.year ? <span>{item.year}</span> : null}
                 </Link>
-                <button type="button" className="btn btn-tonal" aria-busy={busy === item.tvdbId} aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
+                <BusyButton className="btn btn-tonal" busy={busy === item.tvdbId} busyText="Stopping" aria-label={`Stop following ${name}`} onClick={() => void stop(item)}>
                   Stop
-                </button>
+                </BusyButton>
               </li>
             );
           })}

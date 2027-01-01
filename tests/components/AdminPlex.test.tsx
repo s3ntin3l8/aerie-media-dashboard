@@ -147,6 +147,19 @@ describe.each([["desktop", false], ["phone", true]])("Plex maintenance, %s", (_l
 });
 
 describe("a library's menu on a phone", () => {
+  it("shows on its button that one of its actions is running", async () => {
+    let finish!: (r: { ok: boolean; message: string }) => void;
+    h.analyzeSectionAction.mockReturnValue(new Promise((r) => (finish = r)));
+    renderPanel(true);
+    await clickReady("More for Movies");
+    await clickReady("Analyze", "menuitem");
+    const more = screen.getByRole("button", { name: "More for Movies" });
+    await waitFor(() => expect(more).toHaveAttribute("aria-busy", "true"));
+    expect(more).toHaveFocus();
+    await act(async () => finish({ ok: true, message: "Analyzing." }));
+    await waitFor(() => expect(more).not.toHaveAttribute("aria-busy"));
+  });
+
   const open = async () => {
     renderPanel(true);
     await clickReady("More for Movies");

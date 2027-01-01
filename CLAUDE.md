@@ -271,6 +271,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,
   `fonts.css`), ported verbatim from the design. Components reuse these tokens/classes rather
   than ad-hoc styles — preserve dimensions/colors/tokens when porting from the design.
+- A button whose action is running is a `BusyButton` (`components/BusyButton.tsx`, or `Btn busy`), not `disabled`
+  with another label: it keeps focus and label, and `styles/components.css` draws the spinner.
 - Motion: durations and curves are tokens (`--dur-*`, `--ease-*`), keyframes live only in `styles/motion.css`. While
   something loads, put `Skeleton` shapes in a `Loading` (`components/Skeleton.tsx`); `usePresence()` keeps something
   in the page while it leaves. A dialog needs nothing: `ModalShell` and `useDialogFocus()` call `useOverlay()`, which gives the focus

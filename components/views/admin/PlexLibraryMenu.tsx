@@ -4,18 +4,20 @@
 import React from "react";
 import { useMenu } from "@/components/hooks/useMenu";
 import { Icon } from "@/components/primitives";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface MenuAction {
   label: string;
   run: () => void;
 }
 
-export function PlexLibraryMenu({ library, actions, disabled }: { library: string; actions: MenuAction[]; disabled: boolean }) {
+export function PlexLibraryMenu({ library, actions, disabled, busy }: { library: string; actions: MenuAction[]; disabled: boolean; /** one of its actions is running */ busy?: boolean }) {
   const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
 
   return (
     <div ref={wrapRef} className="plex-menu" onBlur={onBlur}>
-      <button
+      <BusyButton
+        busy={busy}
         ref={triggerRef}
         type="button"
         className="btn btn-secondary btn-icon"
@@ -26,7 +28,7 @@ export function PlexLibraryMenu({ library, actions, disabled }: { library: strin
         onClick={toggle}
       >
         <Icon name="expand_more" size={20} />
-      </button>
+      </BusyButton>
       {mounted && (
         <div role="menu" aria-label={library} className="aerie-menu" onKeyDown={onMenuKey} {...menuProps}>
           {actions.map((a) => (
