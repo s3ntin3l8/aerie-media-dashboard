@@ -24,6 +24,7 @@ import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
 import { Surprise } from "@/components/views/discover/Surprise";
+import { PosterRowPlaceholder, RequestsPlaceholder } from "@/components/views/discover/Placeholders";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
@@ -64,12 +65,17 @@ export function Discover() {
           {library && <Surprise />}
           <div className="disc-sections">
             <YoureWatching userId={user.id} />
-            {read && <YourRequests requests={mine.data?.items ?? []} />}
-            {library && <NewHere items={newHere.items} />}
+            {read && (mine.loading ? <RequestsPlaceholder /> : <YourRequests requests={mine.data?.items ?? []} />)}
+            {library && (newHere.loading ? <PosterRowPlaceholder id="new" title="New here" /> : <NewHere items={newHere.items} />)}
             {library && <ComingSoon upcoming={upcoming} />}
-            {library && <WatchedHere items={watched.items} />}
+            {library && (watched.loading ? <PosterRowPlaceholder id="watched" title="Watched here this week" /> : <WatchedHere items={watched.items} />)}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
-            {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
+            {read &&
+              (watchlist.loading ? (
+                <PosterRowPlaceholder id="watchlist" title="Your watchlist" answer />
+              ) : (
+                <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />
+              ))}
             {library && <LeavingRow />}
           </div>
         </>

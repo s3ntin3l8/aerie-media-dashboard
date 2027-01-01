@@ -18,7 +18,7 @@ export function WatchedHere({ items }: { items: WatchedItem[] }) {
           <li key={item.id}>
             <Cover art={item.art} kind={item.kind} />
             <div className="disc-name">
-              <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+              <TitleLink kind={item.kind} tmdbId={item.tmdbId} tvdbId={item.tvdbId} art={item.art}>{item.title}</TitleLink>
             </div>
             <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
           </li>

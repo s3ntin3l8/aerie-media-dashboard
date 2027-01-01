@@ -9,6 +9,7 @@ import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
+import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { useData } from "@/components/portal/DataProvider";
 import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
@@ -120,7 +121,7 @@ export function Surprise() {
                 ))}
               </div>
             ) : loading ? (
-              <p className="surp-note" role="status">Looking for something…</p>
+              <Picking />
             ) : found ? (
               <Suggestion key={found.title.id} title={found.title} unwatched={found.unwatched} />
             ) : (
@@ -132,6 +133,29 @@ export function Surprise() {
         </ModalShell>
       )}
     </div>
+  );
+}
+
+/** The shape of a suggestion, while one is picked. */
+function Picking() {
+  return (
+    <Loading hold label="Looking for something…">
+      <div className="surp-picture">
+        <Skeleton w="100%" h="100%" radius={0} />
+      </div>
+      <div className="surp-body">
+        <h3>
+          <SkeletonLine w="60%" />
+        </h3>
+        <p className="surp-facts">
+          <SkeletonLine w="30%" />
+        </p>
+        <p>
+          <SkeletonLine w="100%" />
+          <SkeletonLine w="80%" />
+        </p>
+      </div>
+    </Loading>
   );
 }
 
@@ -152,7 +176,7 @@ function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boo
       </div>
       <div className="surp-body">
         <h3>
-          <TitleLink kind={title.kind} tmdbId={title.tmdbId} tvdbId={title.tvdbId}>{title.title}</TitleLink>
+          <TitleLink kind={title.kind} tmdbId={title.tmdbId} tvdbId={title.tvdbId} art={title.art}>{title.title}</TitleLink>
         </h3>
         {facts && <p className="surp-facts">{facts}</p>}
         {unwatched && <p className="surp-new">You haven’t watched this yet.</p>}

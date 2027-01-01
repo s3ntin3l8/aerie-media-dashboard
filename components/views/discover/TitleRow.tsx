@@ -33,7 +33,7 @@ export function TitleRow({
             <li key={titleKey(item)}>
               <Cover art={item.art} kind={item.kind} />
               <div className="disc-name">
-                <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+                <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId} art={item.art}>{item.title}</TitleLink>
               </div>
               <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
               {state.kind === "requestable" ? (

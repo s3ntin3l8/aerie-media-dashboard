@@ -21,6 +21,7 @@ import { TitleContext } from "@/components/title/TitleContext";
 import { TitleHeader } from "@/components/title/TitleHeader";
 import { TitleInfo } from "@/components/title/TitleInfo";
 import { TitleMenu } from "@/components/title/RemoveTitle";
+import { TitlePlaceholder } from "@/components/title/TitlePlaceholder";
 import { useTitle } from "@/components/title/useTitle";
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -41,13 +42,13 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   usePageTitle(title?.title);
   const path = `/library/${kind}/${id}`;
 
+  if (!title && status === "loading") return <TitlePlaceholder kind={kind} path={path} />;
+
   if (!title) {
     return (
       <div className="title-page title-page--empty">
         <TitleBack path={path} />
-        {status === "loading" ? (
-          <p role="status">Loading…</p>
-        ) : status === "gone" ? (
+        {status === "gone" ? (
           <h1>We can’t find that title.</h1>
         ) : (
           <>

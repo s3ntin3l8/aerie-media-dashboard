@@ -22,6 +22,10 @@
 @keyframes aerieEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes aerieSpin { to { transform: rotate(360deg); } }
 
+/* Pictures fade in once loaded (components/hooks/useFadeIn.ts). */
+img[data-fade] { transition: opacity var(--dur-base) var(--ease-out); }
+img[data-waiting] { opacity: 0; transition: none; }
+
 /* ── Placeholders (components/Skeleton.tsx) ──────────────── */
 /* The picture is twice as wide as the shape, with the slanted band in its middle: at 150% the band waits left
    of the shape, at -50% it has left on the right. Only the background moves, never a box. */
@@ -34,3 +38,4 @@
   animation: aerieShimmer 1.5s linear infinite;
 }
 .dark .aerie-skeleton { --band: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.aerie-line { display: block; width: 100%; padding: 0.15lh 0; }

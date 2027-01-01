@@ -11,16 +11,32 @@ import React from "react";
 import Link from "next/link";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
+import { rememberKnown } from "@/components/title/known";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import { titleHref } from "@/lib/media/titleHref";
 import type { MediaKind } from "@/lib/types";
 
-export function TitleLink({ kind, tmdbId, tvdbId, children }: { kind: MediaKind; tmdbId?: number; tvdbId?: number; children: React.ReactNode }) {
+export function TitleLink({
+  kind,
+  tmdbId,
+  tvdbId,
+  art,
+  children,
+}: {
+  kind: MediaKind;
+  tmdbId?: number;
+  tvdbId?: number;
+  /** the list's poster, shown on the title page until that is read */
+  art?: string;
+  children: React.ReactNode;
+}) {
   const { levels = NO_LEVELS } = usePortal();
   const href = atLeast(levels, "library", "read") ? titleHref({ kind, tmdbId, tvdbId }) : undefined;
   return href ? (
     <Link href={href} className="title-link" prefetch={false} onClick={(e) => {
-      if (isPlainClick(e)) rememberTitle(href);
+      if (!isPlainClick(e)) return;
+      rememberTitle(href);
+      rememberKnown(href, { name: typeof children === "string" ? children : undefined, poster: art });
     }}>
       {children}
     </Link>

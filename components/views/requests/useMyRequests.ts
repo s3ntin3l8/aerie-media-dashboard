@@ -7,7 +7,7 @@ export const MY_REQUESTS_POLL_MS = 15_000;
 const UNREAD: MyRequests = { items: [], ok: false, linked: true };
 
 /** null until the first answer. A later failure keeps the last list. */
-export function useMyRequests(enabled: boolean): { data: MyRequests | null; reload: () => void } {
+export function useMyRequests(enabled: boolean): { data: MyRequests | null; loading: boolean; reload: () => void } {
   const [data, setData] = useState<MyRequests | null>(null);
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -33,5 +33,5 @@ export function useMyRequests(enabled: boolean): { data: MyRequests | null; relo
     };
   }, [enabled, version]);
   const reload = useCallback(() => setVersion((v) => v + 1), []);
-  return { data: enabled ? data : null, reload };
+  return { data: enabled ? data : null, loading: enabled && data === null, reload };
 }
