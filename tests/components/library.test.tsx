@@ -520,6 +520,7 @@ describe("read and write", () => {
       });
     await draw();
     expect(names()).toEqual(expected);
+    expect(searchbox()).toHaveAttribute("placeholder", "Search the library");
   });
 
   it("shows zero as 0", async () => {

@@ -102,9 +102,10 @@ export function Library() {
 
   const { data } = list;
   const counts = data?.counts;
-  const total = counts ? counts.movie.all + counts.series.all : undefined;
   const unconfigured = data !== null && data.sources.length === 0;
   const down = data !== null && data.sources.some((s) => !s.ok);
+  // Like the chips: no total when a part of it can't be read.
+  const total = counts && !down ? counts.movie.all + counts.series.all : undefined;
   const narrowed = state.view !== "all" || state.q !== "";
   const clear = () => {
     setText("");
