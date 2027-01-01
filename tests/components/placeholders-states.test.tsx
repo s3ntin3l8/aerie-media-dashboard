@@ -64,6 +64,17 @@ describe("the logo search", () => {
     expect(document.querySelectorAll(".aerie-skeleton")).toHaveLength(0);
   });
 
+  it("says so when a later search fails, above the icons already there", async () => {
+    answers([{ slug: "plex", name: "Plex" }]);
+    draw();
+    type("plex");
+    expect(await screen.findByRole("button", { name: /plex/ })).toBeInTheDocument();
+    answers({}, false);
+    type("plexx");
+    expect(await screen.findByText("The icons couldn’t be searched.")).toBeInTheDocument();
+    expect(screen.getByRole("button", { name: /plex/ })).toBeInTheDocument();
+  });
+
   it("says when the search failed", async () => {
     answers({}, false);
     draw();

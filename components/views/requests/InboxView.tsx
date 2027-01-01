@@ -154,7 +154,7 @@ export function InboxView() {
           {reports.data && !reports.data.ok && listed.length === 0 && <p className="myreq-note">The problem reports can’t be read right now.</p>}
           {/* Requests first on a phone, within reach of the thumb. */}
           {phone ? [waitingSection, reportSection] : [reportSection, waitingSection]}
-          {(!data || !reports.data) && <RowPlaceholders label="Loading what is waiting…" art={COVER} lines={3} tail={PILL} />}
+          {(!data || !reports.data) && <RowPlaceholders label={data ? "Loading the problem reports…" : "Loading what is waiting…"} art={COVER} lines={3} tail={PILL} />}
         </div>
       )}
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}

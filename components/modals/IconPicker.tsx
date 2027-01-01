@@ -125,8 +125,9 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
           </div>
         </Loading>
       )}
-      {results.length === 0 && !pending && (
-        <p role="status" style={{ fontSize: 13, color: "var(--on-surface-variant)", margin: 0 }}>
+      {/* A failure is said above the icons of an earlier search too. */}
+      {!pending && (failed || results.length === 0) && (
+        <p role="status" style={{ fontSize: 13, color: "var(--on-surface-variant)", margin: "0 0 7px" }}>
           {failed ? "The icons couldn’t be searched." : "No icon found."}
         </p>
       )}
@@ -136,7 +137,7 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(52px, 1fr))",
             gap: 7,
-            maxHeight: 220,
+            maxHeight: failed ? 190 : 220,
             overflowY: "auto",
             padding: 2,
           }}
