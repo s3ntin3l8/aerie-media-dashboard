@@ -17,6 +17,7 @@ import type { InboxReport } from "@/lib/issues/types";
 import type { CurrentFile } from "@/lib/media/releaseText";
 import type { GrabInput } from "@/lib/media/releaseTypes";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/report-release.css";
 
 export const ON_ITS_WAY = "The new release is on its way.";
@@ -104,9 +105,9 @@ export function ReleaseStatus({ report: r, choose, write, actions }: StatusProps
         {state === "refused" && "The download wasn’t imported: it isn’t rated higher than the file that is here."}
       </p>
       {state === "replaced" && write && (
-        <button type="button" className="btn btn-primary" disabled={actions.busy === r.id} aria-label={`Yes, close the report about ${r.title}`} onClick={() => void actions.close(r)}>
+        <BusyButton className="btn btn-primary" busy={actions.busy === r.id && actions.doing === "close"} busyText="Closing" disabled={actions.busy === r.id} aria-label={`Yes, close the report about ${r.title}`} onClick={() => void actions.close(r)}>
           Close report
-        </button>
+        </BusyButton>
       )}
       {state === "refused" &&
         (importHref ? (

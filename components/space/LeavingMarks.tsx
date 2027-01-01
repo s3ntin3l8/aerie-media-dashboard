@@ -2,19 +2,20 @@
 import React from "react";
 import { TitleLink } from "@/components/title/TitleLink";
 import { dayText } from "@/lib/media/leavingTypes";
-import type { MarkedElsewhere, Marking } from "@/lib/media/unwatchedTypes";
+import { titleKey, type MarkedElsewhere, type Marking } from "@/lib/media/unwatchedTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export const markingText = (m: Marking) => (m.expired ? "Nobody asked to keep it" : `Leaving soon, until ${dayText(m.until)}`);
 
-export function TakeOff({ name, disabled, onClick }: { name: string; disabled: boolean; onClick: () => void }) {
+export function TakeOff({ name, busy, disabled, onClick }: { name: string; busy?: boolean; disabled: boolean; onClick: () => void }) {
   return (
-    <button type="button" data-changes className="unw-link unw-off" disabled={disabled} aria-label={`Take off “Leaving soon”: ${name}`} onClick={onClick}>
+    <BusyButton data-changes className="unw-link unw-off" busy={busy} busyText="Taking off" disabled={disabled} aria-label={`Take off “Leaving soon”: ${name}`} onClick={onClick}>
       Take off
-    </button>
+    </BusyButton>
   );
 }
 
-export function LeavingMarks({ items, busy, onTakeOff }: { items: MarkedElsewhere[]; busy: boolean; onTakeOff: (item: MarkedElsewhere) => void }) {
+export function LeavingMarks({ items, busy, doing, onTakeOff }: { items: MarkedElsewhere[]; busy: boolean; doing?: string | null; onTakeOff: (item: MarkedElsewhere) => void }) {
   if (items.length === 0) return null;
   return (
     <section aria-labelledby="unw-marked">
@@ -26,7 +27,7 @@ export function LeavingMarks({ items, busy, onTakeOff }: { items: MarkedElsewher
               <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.kind === "series" ? t.externalId : undefined}>{t.title}</TitleLink>
             </span>
             <span className="unw-mark">{markingText(t)}</span>
-            <TakeOff name={t.title} disabled={busy} onClick={() => onTakeOff(t)} />
+            <TakeOff name={t.title} busy={doing === titleKey(t)} disabled={busy} onClick={() => onTakeOff(t)} />
           </li>
         ))}
       </ul>

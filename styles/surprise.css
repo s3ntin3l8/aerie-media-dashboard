@@ -22,7 +22,6 @@
 
 .surp-foot { display: flex; gap: 10px; width: 100%; }
 .surp-action { flex: 1; }
-.surp-action[aria-disabled="true"] { opacity: 0.6; cursor: default; }
 
 @media (max-width: 768px) {
   .surp-entry { padding: 8px 18px 0; }

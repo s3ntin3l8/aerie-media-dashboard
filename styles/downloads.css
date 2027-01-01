@@ -61,7 +61,8 @@
 /* The header row and the rows are separate grids, so the buttons' column has one width. */
 .aerie-dl[data-write]:not([data-phone]) .aerie-dl-columns, .aerie-dl[data-write]:not([data-phone]) .aerie-dl-row { grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 1fr) 156px; }
 .aerie-dl-row .aerie-dl-actions { justify-content: flex-end; }
-.aerie-dl [aria-busy="true"] { opacity: 0.55; }
+/* A row dims while something happens to it, unless a button in it shows that. */
+.aerie-dl li[aria-busy="true"]:not(:has(button[aria-busy="true"])) { opacity: 0.55; }
 .aerie-dl-stuck .aerie-dl-actions { margin-top: 12px; }
 .aerie-dl-menu { position: absolute; top: 6px; right: 0; }
 .aerie-dl-pause { display: inline-flex; align-items: center; justify-content: center; width: 44px; height: 44px; border: none; border-radius: 9999px; background: none; color: var(--on-surface-variant); cursor: pointer; }

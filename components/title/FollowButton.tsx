@@ -12,6 +12,7 @@ import { currentSubscription, isInstalled, isIos, pushSupported } from "@/compon
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail } from "@/lib/media/titleTypes";
 import type { FollowState } from "@/app/(portal)/library/follow-actions";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/follows.css";
 
 // Loaded when used, so the page's code doesn't carry the server side.
@@ -56,7 +57,7 @@ export function FollowButton({ title }: { title: TitleDetail }) {
   const { following } = state;
 
   async function toggle(id: number) {
-    // Not `disabled`: that would drop keyboard focus. A second tap waits.
+    // The button ignores a second tap; this covers one that arrives before it is drawn.
     if (busy) return;
     setBusy(true);
     setNote(null);
@@ -82,15 +83,15 @@ export function FollowButton({ title }: { title: TitleDetail }) {
 
   return (
     <>
-      <button
-        type="button"
+      <BusyButton
         className="btn btn-secondary title-action follow-button"
         aria-pressed={following}
-        aria-busy={busy}
+        busy={busy}
+        busyText={following ? "Unfollowing" : "Following"}
         onClick={() => void toggle(tvdbId)}
       >
         <Icon name={following ? "bookmark_added" : "bookmark_add"} size={18} fill={following} /> {following ? "Following" : "Follow"}
-      </button>
+      </BusyButton>
       <p className="follow-note" role="status" data-tone={note?.bad ? "bad" : undefined}>
         {note && (
           <>

@@ -13,6 +13,7 @@ import { choiceOf, complete, firstPick, firstSelected, type Pick } from "@/compo
 import { isMovie } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { ImportCandidate, ImportChoice, ImportResult } from "@/lib/media/importTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 interface Loaded {
   files: ImportCandidate[];
@@ -89,9 +90,9 @@ export function ImportDialog({
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" disabled={!ready || sending} onClick={() => void send()}>
-            {sending ? "Importing…" : "Import"}
-          </button>
+          <BusyButton className="btn btn-primary" busy={sending} busyText="Importing" disabled={!ready} onClick={() => void send()}>
+            Import
+          </BusyButton>
         </div>
       }
     >

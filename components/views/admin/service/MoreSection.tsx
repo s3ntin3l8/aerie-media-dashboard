@@ -10,6 +10,7 @@ import { serviceSlug, type ServiceForm } from "@/lib/admin/serviceForm";
 import type { Category, Service } from "@/lib/types";
 import { Fold, Glyph, Input, Section, Switch } from "./fields";
 import { NameInput } from "./ConnectionSection";
+import { BusyButton } from "@/components/BusyButton";
 
 interface GatusEndpoint { key: string; name: string; group?: string }
 
@@ -174,9 +175,9 @@ export function MoreSection({ form, set, service, savedId, adding, lokiConfigure
               <span>Version</span>
               <input className="input svc-mono" value={form.version} onChange={(e) => set({ version: e.target.value })} placeholder="1.0.0" />
             </label>
-            <button type="button" data-changes className="btn btn-secondary" onClick={onDetect} disabled={!canDetect || detecting} title="Auto-detect version from service API">
-              <Glyph name="auto_awesome" size={16} /> {detecting ? "Asking…" : "Detect"}
-            </button>
+            <BusyButton data-changes className="btn btn-secondary" onClick={onDetect} busy={detecting} busyText="Asking" disabled={!canDetect} title="Auto-detect version from service API">
+              <Glyph name="auto_awesome" size={16} /> Detect
+            </BusyButton>
           </div>
         </div>
         <Input label="Note" help="Shown to admins only.">

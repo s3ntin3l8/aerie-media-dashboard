@@ -6,6 +6,7 @@ import { useRefresh } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { Icon } from "@/components/primitives";
 import type { Service } from "@/lib/types";
+import { BusyButton } from "@/components/BusyButton";
 
 const CODE: React.CSSProperties = { fontFamily: "var(--font-mono)", color: "var(--on-surface)" };
 
@@ -38,9 +39,9 @@ export function RestartServiceDialog({ service, onClose, onResult }: { service: 
       footer={(
         <>
           <button onClick={onClose} className="btn btn-secondary btn-sm" style={{ marginLeft: "auto" }}>Cancel</button>
-          <button data-changes onClick={restart} disabled={restarting} className="btn btn-danger btn-sm">
-            <Icon name="restart_alt" size={15} /> {restarting ? "Restarting…" : "Restart"}
-          </button>
+          <BusyButton data-changes onClick={restart} busy={restarting} busyText="Restarting" className="btn btn-danger btn-sm">
+            <Icon name="restart_alt" size={15} /> Restart
+          </BusyButton>
         </>
       )}
     >

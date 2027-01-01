@@ -6,6 +6,7 @@ import { TitleLink } from "@/components/title/TitleLink";
 import type { Earlier } from "@/components/views/requests/useEarlier";
 import { askedOn, EARLIER_STATE_TEXT, type EarlierRequest } from "@/lib/media/earlierTypes";
 import { requestKindText } from "@/lib/media/requestStatusTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface EarlierListProps {
   earlier: Earlier;
@@ -52,9 +53,9 @@ export function EarlierList({ earlier, action }: EarlierListProps) {
       )}
       {failed && <p className="myreq-note">No more could be read. Please try again.</p>}
       {data.next !== undefined && (
-        <button type="button" className="btn btn-secondary earlier-more" disabled={busy} onClick={more}>
+        <BusyButton className="btn btn-secondary earlier-more" busy={busy} busyText="Reading" onClick={more}>
           Show more
-        </button>
+        </BusyButton>
       )}
     </>
   );

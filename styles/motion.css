@@ -26,6 +26,11 @@
 }
 @keyframes aerieEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
 @keyframes aerieSpin { to { transform: rotate(360deg); } }
+/* A busy button (components.css): these start after its delay. The paddings give up what the spinner and gap take. */
+@keyframes busyHide { to { -webkit-text-fill-color: transparent; } }
+@keyframes busyRoom { to { width: 16px; margin-right: 0; border-width: 2px; } }
+@keyframes busyPad { to { padding-left: 5px; padding-right: 5px; } }
+@keyframes busyPadXs { to { padding-left: 0; padding-right: 0; } }
 
 /* ── Placeholders (components/Skeleton.tsx) ──────────────── */
 /* The picture is twice as wide as the shape, with the slanted band in its middle: at 150% the band waits left

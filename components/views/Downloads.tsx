@@ -158,6 +158,8 @@ export function Downloads() {
                   {...(mayChange && {
                     onImportAll: () => actions.bulk.open(entry.items.filter((i) => !actions.busy.has(i.key))),
                     disabled: actions.bulk.running || entry.items.every((i) => actions.busy.has(i.key)),
+                    // Only this run: one still importing after an earlier one stays busy, its button doesn't.
+                    importing: entry.items.some((i) => actions.bulk.sent.has(i.key)),
                   })}
                 />
               );

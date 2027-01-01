@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { setMonitored } from "@/app/(portal)/library/actions";
 import { useMessage } from "@/components/portal/MessageProvider";
+import { BusyButton } from "@/components/BusyButton";
 import { useTitlePage } from "@/components/title/TitleContext";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import "@/styles/monitoring.css";
@@ -59,7 +60,7 @@ export function MonitoringSwitch({
 
   const hint = typeof visible === "object" ? visible.hint : value ? "Monitored" : "Not monitored";
   return (
-    <button type="button" role="switch" aria-checked={value} aria-busy={sending || undefined} aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
+    <BusyButton role="switch" aria-checked={value} busy={sending} busyText="Saving" aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
       <span className="monitor-track" aria-hidden="true">
         <span />
       </span>
@@ -69,6 +70,6 @@ export function MonitoringSwitch({
           <span>{hint}</span>
         </span>
       )}
-    </button>
+    </BusyButton>
   );
 }

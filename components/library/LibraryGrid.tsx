@@ -7,6 +7,7 @@ import { entryKey } from "@/components/library/useLibrary";
 import type { Selection } from "@/components/library/useSelection";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { LibraryEntry } from "@/lib/media/libraryTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export function LibraryGrid({ items, downloads, phone, selection, canSelect }: { items: LibraryEntry[]; downloads: Map<string, DownloadItem[]>; phone: boolean; selection: Selection; canSelect: boolean }) {
   const press = useLongPress(phone && canSelect, (key) => {
@@ -47,10 +48,9 @@ export function LoadMore({ shown, loading, failed, onMore }: { shown: number; lo
   return (
     <div className="aerie-lib-more">
       {failed && <p role="alert">The next titles couldn’t be read.</p>}
-      {/* aria-disabled keeps the focus on it while loading. */}
-      <button ref={button} type="button" className="btn btn-tonal" aria-disabled={loading || undefined} onClick={() => !loading && onMore()}>
-        {loading ? "Loading…" : "Load more"}
-      </button>
+      <BusyButton ref={button} className="btn btn-tonal" busy={loading} busyText="Loading" onClick={onMore}>
+        Load more
+      </BusyButton>
     </div>
   );
 }

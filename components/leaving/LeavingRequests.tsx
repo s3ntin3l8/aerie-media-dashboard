@@ -11,7 +11,7 @@ import { couldLeaveText, keepLeftText, type LeavingList } from "@/lib/media/leav
 import "@/styles/leaving.css";
 
 export function LeavingRequests({ data, onKept }: { data: LeavingList | null; onKept: () => void }) {
-  const { keep, result, sending } = useKeep(onKept);
+  const { keep, result, sending, keeping } = useKeep(onKept);
   const items = data?.items ?? [];
   if (items.length === 0 && !result) return null;
   const left = data?.keepLeft;
@@ -36,7 +36,7 @@ export function LeavingRequests({ data, onKept }: { data: LeavingList | null; on
               </p>
             </div>
             {left !== undefined && (
-              <KeepButton label="Please keep it" name={item.title} disabled={sending || left === 0} onClick={() => keep(item.kind, item.externalId)} />
+              <KeepButton label="Please keep it" name={item.title} busy={keeping === `${item.kind}:${item.externalId}`} disabled={sending || left === 0} onClick={() => keep(item.kind, item.externalId)} />
             )}
           </li>
         ))}

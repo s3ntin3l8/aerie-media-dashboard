@@ -5,6 +5,7 @@ import { Icon, PosterTile } from "@/components/primitives";
 import { TitleLink } from "@/components/title/TitleLink";
 import { isMovie } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface Group {
   key: string;
@@ -34,12 +35,15 @@ export function StuckGroup({
   items,
   busy,
   disabled,
+  importing,
   onImportAll,
   card,
 }: {
   items: DownloadItem[];
   busy?: boolean;
   disabled?: boolean;
+  /** "Import all" of this group is running. */
+  importing?: boolean;
   /** Only with `downloads` write. */
   onImportAll?: () => void;
   card: (item: DownloadItem) => React.ReactNode;
@@ -60,9 +64,9 @@ export function StuckGroup({
           <p>They’re downloaded, but they haven’t been added yet.</p>
           <div className="aerie-dl-actions">
             {onImportAll && (
-              <button type="button" className="btn btn-primary" disabled={disabled} onClick={onImportAll}>
+              <BusyButton className="btn btn-primary" busy={importing} busyText="Importing" disabled={disabled} onClick={onImportAll}>
                 Import all
-              </button>
+              </BusyButton>
             )}
             <button type="button" className="btn btn-secondary" aria-expanded={apart} onClick={() => setApart(!apart)}>
               {apart ? "Show as one" : "Show one by one"}

@@ -19,6 +19,7 @@ import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { titleHref } from "@/lib/media/titleHref";
 import type { ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { reloadIfStale } from "@/lib/reloadIfStale";
+import { BusyButton } from "@/components/BusyButton";
 
 const SHOWN_ALLOWED = 8;
 const SHOWN_REFUSED = 5;
@@ -238,10 +239,10 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
           </button>
         )}
         {chosen && (
-          <button type="button" data-changes className="btn btn-primary opt-replace" disabled={busy} onClick={() => void start()}>
+          <BusyButton data-changes className="btn btn-primary opt-replace" busy={busy} busyText="Starting" onClick={() => void start()}>
             <Glyph name="compress" size={18} />
-            {busy ? "Starting…" : ask ? "Replace anyway" : `Replace, save ${fmtBytes(chosen.check.savedBytes)}`}
-          </button>
+            {ask ? "Replace anyway" : `Replace, save ${fmtBytes(chosen.check.savedBytes)}`}
+          </BusyButton>
         )}
       </div>
     </div>

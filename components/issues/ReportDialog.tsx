@@ -10,6 +10,7 @@ import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { ReportEntry } from "@/components/issues/ReportEntry";
 import { MAX_NOTE, NO_REPORT_ACCOUNT, PROBLEMS, type ProblemType, type ReportOptions, type ReportResult, type ReportSubject } from "@/lib/issues/types";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/reports.css";
 
@@ -92,9 +93,9 @@ export default function ReportDialog({ target, onClose, onSent }: { target: Repo
             </p>
           )}
           {form ? (
-            <button type="button" className="btn btn-primary btn-wide" disabled={busy || !type || !complete} onClick={() => void send()}>
-              {busy ? "Sending…" : "Send"}
-            </button>
+            <BusyButton className="btn btn-primary btn-wide" busy={busy} busyText="Sending" disabled={!type || !complete} onClick={() => void send()}>
+              Send
+            </BusyButton>
           ) : (
             <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={onClose}>
               {sent ? "Done" : "Close"}

@@ -24,7 +24,6 @@
 .monitor-episode .search-note:not(:empty) { order: -1; }
 
 /* Keyframes and reduced motion are app-wide (motion.css, components.css). */
-.monitor-spin { animation: aerieSpin 1s linear infinite; }
 @media (max-width: 768px) {
   .monitor-season { padding-left: 0; }
   .title-episode { flex-wrap: wrap; row-gap: 2px; }

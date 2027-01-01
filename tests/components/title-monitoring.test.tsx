@@ -113,6 +113,9 @@ describe("Look for better versions", () => {
     fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(sw.getAttribute("aria-busy")).toBe("true");
+    expect(sw.getAttribute("aria-disabled")).toBe("true");
+    expect((sw as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByText("Saving").getAttribute("aria-live")).toBe("polite");
     expect(actions.setMonitored).toHaveBeenCalledOnce();
     expect(actions.setMonitored).toHaveBeenCalledWith({ kind: "movie", tmdbId: 9104 }, false);
     const before = fetchMock.mock.calls.length;
@@ -161,7 +164,8 @@ describe("Search automatically", () => {
     fireEvent.click(searchButton());
     fireEvent.click(searchButton());
     await tick();
-    expect(searchButton().textContent).toContain("Searching…");
+    expect(searchButton()).toHaveAttribute("aria-busy", "true");
+    expect(searchButton().textContent).toContain("Search automatically");
     expect(actions.startSearch).toHaveBeenCalledOnce();
   };
 
@@ -252,8 +256,8 @@ describe("Search automatically", () => {
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     await tick();
-    expect(screen.getByRole("button", { name: "Searching for episode 3" })).toBeTruthy();
-    expect(screen.queryByText("Searching…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search automatically for episode 3" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByText("Searching")).toHaveLength(1);
     expect(actions.startSearch).toHaveBeenCalledWith({ kind: "series", tvdbId: 79201, season: 2, episodes: [3] });
   });
 });
