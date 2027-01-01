@@ -7,6 +7,7 @@ import { ChooseRelease, NoSeasonNote, ReleaseStatus } from "@/components/views/r
 import { Answers, Complaint, Reporter, whereText } from "@/components/views/requests/ReportParts";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
 import { factsText, type InboxReport } from "@/lib/issues/types";
+import { BusyButton } from "@/components/BusyButton";
 
 interface Props {
   report: InboxReport;
@@ -51,13 +52,13 @@ export function ReportRow({ report: r, write, actions, onAnswer, onOpen, choose 
           </button>
           {!onOpen &&
             (r.state === "open" ? (
-              <button type="button" className="btn btn-secondary" aria-label={`Close the report about ${r.title}`} disabled={busy} onClick={() => void actions.close(r)}>
+              <BusyButton className="btn btn-secondary" aria-label={`Close the report about ${r.title}`} busy={busy && actions.doing === "close"} busyText="Closing" disabled={busy} onClick={() => void actions.close(r)}>
                 Close
-              </button>
+              </BusyButton>
             ) : (
-              <button type="button" className="btn btn-secondary" aria-label={`Open again: ${r.title}`} disabled={busy} onClick={() => void actions.reopen(r)}>
+              <BusyButton className="btn btn-secondary" aria-label={`Open again: ${r.title}`} busy={busy && actions.doing === "reopen"} busyText="Opening again" disabled={busy} onClick={() => void actions.reopen(r)}>
                 Open again
-              </button>
+              </BusyButton>
             ))}
         </div>
       )}

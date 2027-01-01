@@ -133,7 +133,7 @@ describe.each([["desktop", false], ["phone", true]])("on a %s", (_, phone) => {
     commands[1] = { status: "started" };
     await click("Import 3 files");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Import all" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Import all" })).toHaveAttribute("aria-busy", "true");
     await tick(IMPORT_POLL_MS * 2);
     // The second waits for the first to end.
     expect(importDownload).toHaveBeenCalledTimes(1);

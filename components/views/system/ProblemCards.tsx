@@ -15,6 +15,7 @@ import { servicePagePath } from "@/lib/admin/serviceForm";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { Problem } from "@/lib/systemProblems";
 import type { Service } from "@/lib/types";
+import { BusyButton } from "@/components/BusyButton";
 
 export function ProblemCards({ problems, services, phone }: { problems: Problem[]; services: Service[]; phone: boolean }) {
   // Only admins are sent `lokiConfigured`, and only they may read logs.
@@ -130,9 +131,9 @@ function ConfirmRestart({ service, phone, pending, onClose, onConfirm }: {
         <p className="aerie-status-detail">It is unavailable for a moment while it starts again.</p>
         <div className="aerie-system-confirm btn-foot">
           <button type="button" className="btn btn-secondary" data-offline-ok onClick={onClose}>Cancel</button>
-          <button data-changes type="button" className="btn btn-primary" disabled={pending} onClick={onConfirm}>
-            {pending ? "Restarting…" : "Restart"}
-          </button>
+          <BusyButton data-changes className="btn btn-primary" busy={pending} busyText="Restarting" onClick={onConfirm}>
+            Restart
+          </BusyButton>
         </div>
       </div>
     </div>,

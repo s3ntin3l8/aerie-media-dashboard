@@ -222,3 +222,39 @@ describe("InboxView on a phone", () => {
     expect(screen.queryByRole("region", { name: "Tin Moon" })).toBeNull();
   });
 });
+
+describe("a decision that is being sent", () => {
+  it("shows on the pressed button only, which keeps the focus and sends once", async () => {
+    let resolve!: (v: unknown) => void;
+    reviewRequest.mockReturnValue(new Promise((r) => (resolve = r)));
+    await open();
+    const approve = screen.getByRole("button", { name: "Approve Tin Moon" });
+    approve.focus();
+    fireEvent.click(approve);
+    fireEvent.click(approve);
+    expect(reviewRequest).toHaveBeenCalledOnce();
+    expect(approve).toHaveFocus();
+    expect(approve).toHaveAttribute("aria-busy", "true");
+    expect(approve).toBeEnabled();
+    expect(approve).toHaveTextContent("Approve");
+    expect(screen.getByRole("button", { name: "Decline Tin Moon" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeDisabled();
+    await act(async () => resolve({ ok: false, message: "Overseerr said no." }));
+    expect(approve).toHaveFocus();
+    expect(approve).not.toHaveAttribute("aria-busy");
+  });
+
+  it("shows in the decline dialog", async () => {
+    let resolve!: (v: unknown) => void;
+    reviewRequest.mockReturnValue(new Promise((r) => (resolve = r)));
+    await open();
+    await click("Decline Tin Moon");
+    fireEvent.change(dialog().getByRole("textbox"), { target: { value: "No room" } });
+    const send = dialog().getByRole("button", { name: "Decline" });
+    await act(async () => fireEvent.click(send));
+    await act(async () => fireEvent.click(send));
+    expect(reviewRequest).toHaveBeenCalledOnce();
+    expect(send).toHaveAttribute("aria-busy", "true");
+    await act(async () => resolve({ ok: true, message: "Request declined" }));
+  });
+});

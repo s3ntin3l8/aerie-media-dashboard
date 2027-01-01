@@ -13,6 +13,7 @@ import { atLeast } from "@/lib/auth/sections";
 import type { TitleEpisode } from "@/lib/media/episodeTypes";
 import { searchText, type SubtitleData, type SubtitleItem, type SubtitleRequest } from "@/lib/media/subtitleTypes";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/subtitles.css";
 
 type Target = Omit<SubtitleRequest, "language">;
@@ -70,16 +71,16 @@ function Languages({ target, item, data, of }: { target: Target; item: SubtitleI
               <li key={m.key}>
                 <span>{m.name} is missing</span>
                 {canGet && (
-                  <button
-                    type="button"
+                  <BusyButton
                     className="btn btn-tonal"
-                    disabled={busy}
+                    busy={busy}
+                    busyText="Looking"
                     // The name starts with the visible words, for voice control.
-                    aria-label={busy ? undefined : `Get subtitles in ${m.name}${of ? ` for ${of}` : ""}`}
+                    aria-label={`Get subtitles in ${m.name}${of ? ` for ${of}` : ""}`}
                     onClick={() => void get(m.key)}
                   >
-                    <Icon name="download" size={18} /> {busy ? "Looking…" : "Get subtitles"}
-                  </button>
+                    <Icon name="download" size={18} /> Get subtitles
+                  </BusyButton>
                 )}
               </li>
             );

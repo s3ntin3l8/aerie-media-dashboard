@@ -11,6 +11,7 @@ import { Icon, Eyebrow } from "@/components/primitives";
 import { getGreeting } from "@/lib/greeting";
 import type { LoginState } from "@/app/login/actions";
 import type { DemoAccount } from "@/lib/auth/demoPreview";
+import { BusyButton } from "@/components/BusyButton";
 
 type Mode = "oidc" | "credentials" | "setup";
 
@@ -137,6 +138,7 @@ function DemoSignIn({
   signInToDemo: (prev: LoginState, fd: FormData) => Promise<LoginState>;
 }) {
   const [state, action, pending] = useActionState(signInToDemo, {});
+  const [picked, setPicked] = useState<DemoAccount | null>(null);
   return (
     <form
       action={action}
@@ -151,17 +153,20 @@ function DemoSignIn({
     >
       <ErrorNote error={state.error} />
       {accounts.map((account) => (
-        <button
+        <BusyButton
           key={account}
           type="submit"
           name="account"
           value={account}
+          busy={pending && picked === account}
+          busyText="Signing in"
           disabled={pending}
+          onClick={() => setPicked(account)}
           className="btn btn-secondary btn-wide"
         >
           <Icon name={account === "admin" ? "shield_person" : "group"} size={18} />
           Continue as {account}
-        </button>
+        </BusyButton>
       ))}
     </form>
   );
@@ -316,9 +321,10 @@ export function Login({
           {mode === "oidc" && (
             <>
               <form action={oidcSignIn} style={{ width: "100%" }} onSubmit={() => setPhase("redirecting")}>
-                <button
+                <BusyButton
                   type="submit"
-                  disabled={phase === "redirecting"}
+                  busy={phase === "redirecting"}
+                  busyText="Redirecting"
                   style={{
                     display: "flex",
                     alignItems: "center",
@@ -332,24 +338,13 @@ export function Login({
                     color: "var(--on-primary)",
                     fontSize: 15,
                     fontWeight: 700,
-                    cursor: phase === "redirecting" ? "default" : "pointer",
-                    opacity: phase === "redirecting" ? 0.75 : 1,
-                    transition: "opacity var(--dur-fast)",
+                    cursor: phase === "redirecting" ? "progress" : "pointer",
                     boxSizing: "border-box",
                   }}
                 >
-                  {phase === "redirecting" ? (
-                    <>
-                      <Icon name="sync" size={18} color="var(--on-primary)" style={{ animation: "aerieSpin 1s linear infinite" }} />
-                      Redirecting…
-                    </>
-                  ) : (
-                    <>
-                      <Icon name={providerIcon} size={19} color="var(--on-primary)" fill />
-                      Continue with {providerName}
-                    </>
-                  )}
-                </button>
+                  <Icon name={providerIcon} size={19} color="var(--on-primary)" fill />
+                  Continue with {providerName}
+                </BusyButton>
               </form>
               <p
                 style={{
@@ -375,18 +370,16 @@ export function Login({
               <ErrorNote error={credState.error} />
               <Field label="Email" name="email" type="email" autoComplete="username" required />
               <Field label="Password" name="password" type="password" autoComplete="current-password" required />
-              <button
+              <BusyButton
                 type="submit"
-                disabled={credPending}
+                busy={credPending}
+                busyText="Signing in"
                 className="btn btn-primary btn-wide"
-                style={{
-                  marginTop: 4,
-                  opacity: credPending ? 0.7 : 1,
-                }}
+                style={{ marginTop: 4 }}
               >
-                <Icon name={credPending ? "sync" : "login"} size={18} style={credPending ? { animation: "aerieSpin 1s linear infinite" } : undefined} />
+                <Icon name="login" size={18} />
                 Sign in
-              </button>
+              </BusyButton>
             </form>
           )}
 
@@ -398,18 +391,16 @@ export function Login({
               <Field label="Email" name="email" type="email" autoComplete="username" required />
               <Field label="Password" name="password" type="password" autoComplete="new-password" minLength={8} required />
               <Field label="Confirm password" name="confirm" type="password" autoComplete="new-password" minLength={8} required />
-              <button
+              <BusyButton
                 type="submit"
-                disabled={setupPending}
+                busy={setupPending}
+                busyText="Creating the account"
                 className="btn btn-primary btn-wide"
-                style={{
-                  marginTop: 4,
-                  opacity: setupPending ? 0.7 : 1,
-                }}
+                style={{ marginTop: 4 }}
               >
-                <Icon name={setupPending ? "sync" : "person_add"} size={18} style={setupPending ? { animation: "aerieSpin 1s linear infinite" } : undefined} />
+                <Icon name="person_add" size={18} />
                 Create admin account
-              </button>
+              </BusyButton>
             </form>
           )}
         </div>

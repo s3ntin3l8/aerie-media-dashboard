@@ -161,7 +161,8 @@ describe("Search automatically", () => {
     fireEvent.click(searchButton());
     fireEvent.click(searchButton());
     await tick();
-    expect(searchButton().textContent).toContain("Searching…");
+    expect(searchButton()).toHaveAttribute("aria-busy", "true");
+    expect(searchButton().textContent).toContain("Search automatically");
     expect(actions.startSearch).toHaveBeenCalledOnce();
   };
 
@@ -252,8 +253,8 @@ describe("Search automatically", () => {
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     await tick();
-    expect(screen.getByRole("button", { name: "Searching for episode 3" })).toBeTruthy();
-    expect(screen.queryByText("Searching…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search automatically for episode 3" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByText("Searching")).toHaveLength(1);
     expect(actions.startSearch).toHaveBeenCalledWith({ kind: "series", tvdbId: 79201, season: 2, episodes: [3] });
   });
 });

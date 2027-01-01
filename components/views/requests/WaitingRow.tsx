@@ -5,25 +5,28 @@ import { Cover } from "@/components/views/discover/Cover";
 import { TitleLink } from "@/components/title/TitleLink";
 import { requestKindText } from "@/lib/media/requestStatusTypes";
 import { aboutSize, askedAgo, freeText, quotaText, sizeBasis, type WaitingRequest } from "@/lib/requests/waitingTypes";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface WaitingActions {
   /** `approvals` write; without it there are no buttons. */
   write: boolean;
   busy: string | null;
+  /** which button of the busy request was pressed */
+  doing?: "approve" | "decline" | null;
   onApprove: (r: WaitingRequest) => void;
   onDecline: (r: WaitingRequest) => void;
 }
 
-export function WaitingButtons({ request: r, write, busy, onApprove, onDecline }: WaitingActions & { request: WaitingRequest }) {
+export function WaitingButtons({ request: r, write, busy, doing, onApprove, onDecline }: WaitingActions & { request: WaitingRequest }) {
   if (!write) return null;
   return (
     <div className="inbox-actions">
-      <button type="button" className="btn btn-primary" aria-label={`Approve ${r.title}`} disabled={busy != null} onClick={() => onApprove(r)}>
+      <BusyButton className="btn btn-primary" aria-label={`Approve ${r.title}`} busy={busy === r.id && doing === "approve"} busyText="Approving" disabled={busy != null} onClick={() => onApprove(r)}>
         <Icon name="check" size={16} /> Approve
-      </button>
-      <button type="button" className="btn btn-secondary" aria-label={`Decline ${r.title}`} disabled={busy != null} onClick={() => onDecline(r)}>
+      </BusyButton>
+      <BusyButton className="btn btn-secondary" aria-label={`Decline ${r.title}`} busy={busy === r.id && doing === "decline"} busyText="Declining" disabled={busy != null} onClick={() => onDecline(r)}>
         Decline
-      </button>
+      </BusyButton>
     </div>
   );
 }
