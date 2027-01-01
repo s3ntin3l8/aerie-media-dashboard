@@ -14,6 +14,9 @@ vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () => () => true) }));
 
 import { auth } from "@/auth";
+import { getServiceAccess } from "@/lib/auth/serviceAccess";
+import { ensureDb } from "@/lib/db/bootstrap";
+import { db, schema } from "@/lib/db/client";
 import { getSnapshot } from "@/lib/data/snapshot";
 import { GET } from "@/app/api/snapshot/route";
 import { getSessionUser } from "@/lib/session";
@@ -48,7 +51,7 @@ describe("GET /api/snapshot", () => {
     vi.mocked(getSnapshot).mockResolvedValue(snap as never);
 
     const res = await GET();
-    expect(await res.json()).toEqual({ ...snap, viewer: { role: "admin", levels: levelsFor("admin") } });
+    expect(await res.json()).toEqual({ ...snap, viewer: { role: "admin", levels: levelsFor("admin"), dismissed: [] } });
   });
 
   it("sends a member only their own requests and nobody else's name or email", async () => {
@@ -71,6 +74,23 @@ describe("GET /api/snapshot", () => {
     vi.mocked(getSessionUser).mockResolvedValue({ id: "mia@x", name: "Mia", email: "mia@x", role: "user", groups: ["guests"], levels });
 
     expect((await (await GET()).json()).viewer).toEqual({ role: "user", levels });
+  });
+
+  it("sends what someone with `system` write dismissed, without what is hidden from them by now", async () => {
+    const mine = { key: "disk:/data", tone: "warn", title: "/data is 93% full", at: "2026-10-12T10:00:00.000Z" };
+    const hidden = { ...mine, key: "service:radarr", title: "Radarr isn’t responding" };
+    await ensureDb();
+    await db.insert(schema.users).values({ id: "mia@x", name: "Mia", email: "mia@x", createdAt: new Date() });
+    await db.insert(schema.preferences).values({ userId: "mia@x", dismissedProblems: JSON.stringify([mine, hidden]) });
+    vi.mocked(auth).mockResolvedValue(member as never);
+    vi.mocked(getSnapshot).mockResolvedValue({ ...emptySnapshot(), services: [{ id: "radarr", name: "Radarr", cat: "automation", host: "radarr.test", beats: [] }] } as never);
+    vi.mocked(getServiceAccess).mockResolvedValueOnce(() => false);
+    const user = { id: "mia@x", name: "Mia", email: "mia@x", role: "user" as const, groups: [] };
+    vi.mocked(getSessionUser).mockResolvedValueOnce({ ...user, levels: { ...levelsFor("user"), system: "write" } });
+    expect((await (await GET()).json()).viewer.dismissed).toEqual([mine]);
+
+    vi.mocked(getSessionUser).mockResolvedValueOnce({ ...user, levels: { ...levelsFor("user"), system: "read" } });
+    expect((await (await GET()).json()).viewer).not.toHaveProperty("dismissed");
   });
 
   it("sends two members each their own stream, without account ids or the other's portal id", async () => {

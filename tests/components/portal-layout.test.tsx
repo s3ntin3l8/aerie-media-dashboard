@@ -15,6 +15,8 @@ vi.mock("@/lib/auth/permissions", () => ({ getSectionLevels }));
 vi.mock("@/lib/data/snapshot", () => ({
   getSnapshotFast: vi.fn(async () => ({ snapshot: { services: [] }, stale: false })),
 }));
+const dismissalsFor = vi.hoisted(() => vi.fn(async () => [{ key: "disk:/data" }]));
+vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor }));
 vi.mock("@/lib/integrations/registry", () => ({
   getFavorites: vi.fn(async () => []),
   getDashboards: vi.fn(async () => null),
@@ -73,6 +75,12 @@ describe("PortalLayout — mobile seed from User-Agent", () => {
   it("seeds MobileProvider false when no User-Agent header is present", async () => {
     expect(await seedFor(null)).toBe(false);
   });
+});
+
+it("seeds what the person dismissed", async () => {
+  const tree = await PortalLayout({ children: React.createElement("div") });
+  expect((findElement(tree, PortalProvider)!.props as { dismissed?: unknown }).dismissed).toEqual([{ key: "disk:/data" }]);
+  expect(dismissalsFor).toHaveBeenCalledWith(expect.objectContaining({ id: "u1" }), [], expect.any(Function));
 });
 
 describe("PortalLayout — preview levels", () => {

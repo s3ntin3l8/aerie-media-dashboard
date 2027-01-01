@@ -15,6 +15,8 @@ import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
+import { applyDismissal, useHeldDismissals, type DismissalChange } from "@/components/portal/heldDismissals";
+import type { Dismissal } from "@/lib/dismissals";
 import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
 
 type Theme = "dark" | "light";
@@ -35,6 +37,11 @@ interface PortalState {
   /** effective section levels: the user's own, or a friend's while an admin previews as member.
    *  Display only — the server checks every route and action itself. */
   levels: Readonly<SectionLevels>;
+  /** the problems on System this person put away, with what is still being saved */
+  dismissed: readonly Dismissal[];
+  /** shows a change at once; `settleDismissal` ends that, and keeps the change when it was saved */
+  holdDismissal: (change: DismissalChange) => void;
+  settleDismissal: (change: DismissalChange, saved: boolean) => void;
   /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
    *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
   initialDashboards: DashboardStore | null;
@@ -67,19 +74,35 @@ export function usePortal(): PortalState {
   return v;
 }
 
-export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, dismissed: initialDismissed, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; dismissed?: readonly Dismissal[]; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   // The person's own role and levels: from the server render, then from every snapshot poll.
-  const [access, setAccess] = useState<ViewerAccess>(user);
+  const [access, setAccess] = useState<ViewerAccess>({ role: user.role, levels: user.levels, dismissed: initialDismissed });
   const [renderedUser, setRenderedUser] = useState(user);
   if (renderedUser !== user) {
     // The server rendered the layout again, so its answer is the newest.
     setRenderedUser(user);
-    setAccess(user);
+    setAccess((prev) => ({ role: user.role, levels: user.levels, dismissed: initialDismissed ?? prev.dismissed }));
   }
   // An unchanged answer keeps the old object, so a poll doesn't re-render the whole shell.
-  const reportAccess = useCallback((next: ViewerAccess) => setAccess((prev) => (sameAccess(prev, next) ? prev : next)), []);
+  const reportAccess = useCallback(
+    (sent: ViewerAccess) =>
+      setAccess((prev) => {
+        // Without the list it couldn't be read: what was dismissed stays so until it can.
+        const next = { ...sent, dismissed: sent.dismissed ?? prev.dismissed };
+        return sameAccess(prev, next) ? prev : next;
+      }),
+    [],
+  );
+  const { dismissed, hold: holdDismissal, letGo } = useHeldDismissals(access.dismissed);
+  const settleDismissal = useCallback(
+    (change: DismissalChange, saved: boolean) => {
+      if (saved) setAccess((prev) => ({ ...prev, dismissed: applyDismissal(prev.dismissed ?? [], change) }));
+      letGo(change);
+    },
+    [letGo],
+  );
   const realRole = access.role;
   // One answer for every reader: `user.role` must never lag behind `realRole`.
   const currentUser = useMemo<AppUser>(() => ({ ...user, role: access.role, levels: access.levels }), [user, access]);
@@ -241,7 +264,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );

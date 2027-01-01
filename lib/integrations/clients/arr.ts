@@ -76,7 +76,8 @@ interface ArrHealthRecord {
   wikiUrl?: string;
 }
 
-export async function arrHealth(serviceId: "sonarr" | "radarr"): Promise<HealthIssue[]> {
+/** `stale: false` throws when the service can't be read, instead of answering with what it said before. */
+export async function arrHealth(serviceId: "sonarr" | "radarr", { stale = true } = {}): Promise<HealthIssue[]> {
   return cached(`health:${serviceId}`, 3 * 60 * 1000, async () => {
     const data = await arrGet<ArrHealthRecord[]>(serviceId, `/api/v3/health`);
     return (data ?? []).map((h) => ({
@@ -86,7 +87,7 @@ export async function arrHealth(serviceId: "sonarr" | "radarr"): Promise<HealthI
       source: h.source,
       wikiUrl: h.wikiUrl,
     }));
-  });
+  }, { stale });
 }
 
 // ── *arr — upcoming calendar (cached) ──────────────────────

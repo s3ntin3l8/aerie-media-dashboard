@@ -87,7 +87,7 @@ afterEach(() => vi.useRealTimers());
 afterAll(() => rmSync(databaseUrl.replace("file:", ""), { force: true }));
 
 it("registers the jobs", () => {
-  expect(JOBS.map((j) => j.name)).toEqual(["services", "disks", "announcements", "requests", "replacements", "leaving", "slowdown"]);
+  expect(JOBS.map((j) => j.name)).toEqual(["services", "disks", "announcements", "requests", "replacements", "leaving", "slowdown", "dismissals"]);
 });
 
 describe("services", () => {

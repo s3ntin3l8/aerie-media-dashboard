@@ -358,7 +358,8 @@ describe("sonarr and radarr", () => {
       expect(new Set(hist.map((h) => h.event))).toEqual(new Set(["grabbed", "imported"]));
     }
     expect((await arrHealth("sonarr")).length).toBe(1);
-    expect(await arrHealth("radarr")).toEqual([]);
+    // The one its admin has dismissed (scripts/demo/dismissed.mjs).
+    expect(await arrHealth("radarr")).toMatchObject([{ source: "UpdateCheck" }]);
   });
 });
 

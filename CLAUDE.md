@@ -255,6 +255,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   sends through its `once()` (record first, then send). Request messages:
   `requests.ts` with `requestNews/` (compare, recipients, texts, new episodes). Followed series: `lib/follows/`
   (the button is `components/title/FollowButton.tsx`, the list `/following`).
+- Dismissed problems (`lib/dismissals.ts`): per person, in `preferences.dismissedProblems`, remembered by `Problem.key`, so a
+  key must stay the same while the problem lasts. `useSystemProblems()` leaves them out of `problems` (`all` is the real
+  state); the job `dismissals` forgets one that is over. Change the list only through `lib/data/dismissals.ts`.
 - Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
   levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
   opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.

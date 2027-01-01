@@ -1,22 +1,26 @@
 "use client";
 // ============================================================
-// AERIE — one card per problem, with what to do about it
+// AERIE — one card per problem, with what to do about it, and the
+// dismissed ones under them
 // ============================================================
-import React, { useId, useRef, useState, useTransition } from "react";
+import React, { useEffect, useId, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { restartServiceContainer } from "@/app/(portal)/admin/actions";
 import { Icon } from "@/components/primitives";
+import { useDismissProblem } from "@/components/hooks/useDismissProblem";
 import { LogsModal } from "@/components/modals/LogsModal";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { DismissedProblems } from "@/components/views/system/DismissedProblems";
 import { servicePagePath } from "@/lib/admin/serviceForm";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
+import type { Dismissal } from "@/lib/dismissals";
 import type { Problem } from "@/lib/systemProblems";
 import type { Service } from "@/lib/types";
 
-export function ProblemCards({ problems, services, phone }: { problems: Problem[]; services: Service[]; phone: boolean }) {
+export function ProblemCards({ problems, dismissed, services, phone }: { problems: Problem[]; dismissed: Dismissal[]; services: Service[]; phone: boolean }) {
   // Only admins are sent `lokiConfigured`, and only they may read logs.
   const { lokiConfigured = false } = useData();
   const refresh = useRefresh();
@@ -26,6 +30,17 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
   const [logsFor, setLogsFor] = useState<Service | null>(null);
   const [pending, startRestart] = useTransition();
   const [result, setResult] = useState<{ ok: boolean; text: string } | null>(null);
+
+  const { dismiss, restore } = useDismissProblem();
+  const closeButtons = useRef(new Map<string, HTMLButtonElement>());
+  const toggle = useRef<HTMLButtonElement>(null);
+  // The pressed button goes with its card or line: a dismissed one leaves the focus on "3 dismissed",
+  // one that is shown again on its card.
+  const [moved, setMoved] = useState<{ key: string; shown: boolean } | null>(null);
+  useEffect(() => {
+    if (!moved || document.activeElement !== document.body) return;
+    ((moved.shown && closeButtons.current.get(moved.key)) || toggle.current)?.focus({ preventScroll: true });
+  }, [moved]);
 
   const restart = (s: Service) =>
     startRestart(async () => {
@@ -90,11 +105,37 @@ export function ProblemCards({ problems, services, phone }: { problems: Problem[
                     </div>
                   )}
                 </div>
+                <button
+                  ref={(el) => {
+                    if (!el) return;
+                    const buttons = closeButtons.current;
+                    buttons.set(p.key, el);
+                    return () => void buttons.delete(p.key);
+                  }}
+                  data-changes
+                  type="button"
+                  className="btn btn-ghost btn-icon aerie-problem-close"
+                  aria-label={`Dismiss: ${p.title}`}
+                  onClick={() => {
+                    dismiss(p);
+                    setMoved({ key: p.key, shown: false });
+                  }}
+                >
+                  <span aria-hidden="true"><Icon name="close" size={20} /></span>
+                </button>
               </li>
             );
           })}
         </ul>
       )}
+      <DismissedProblems
+        dismissed={dismissed}
+        toggleRef={toggle}
+        onRestore={(d) => {
+          void restore(d.key, d.title);
+          setMoved({ key: d.key, shown: true });
+        }}
+      />
       {restartFor && (
         <ConfirmRestart service={restartFor} phone={phone} pending={pending} onClose={() => setRestartFor(null)} onConfirm={() => restart(restartFor)} />
       )}

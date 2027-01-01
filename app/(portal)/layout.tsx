@@ -9,6 +9,7 @@ import { getSessionUser } from "@/lib/session";
 import { getSectionLevels } from "@/lib/auth/permissions";
 import { getSnapshotFast } from "@/lib/data/snapshot";
 import { scrubForMember } from "@/lib/data/scrub";
+import { dismissalsFor } from "@/lib/data/dismissals";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { getFavorites, getDashboards } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
@@ -33,10 +34,11 @@ export default async function PortalLayout({ children }: { children: React.React
   const [user, { snapshot, stale }] = await Promise.all([getSessionUser(), getSnapshotFast()]);
   const sees = await getServiceAccess(user);
   const seed = scrubForMember(snapshot, user, sees);
-  // Both prefs are per-user; the dashboards seed drives desktop Home *and* the mobile
+  // These prefs are per-user; the dashboards seed drives desktop Home *and* the mobile
   // dashboard from one source (the mobile shell never renders the page that fetched it).
-  const [pinned, dashboards] = await Promise.all([
+  const [pinned, dismissed, dashboards] = await Promise.all([
     getFavorites(user.id),
+    dismissalsFor(user, snapshot.services, sees),
     // Only admins have the dashboard; nobody else is sent a saved layout.
     user.id !== "anon" && user.role === "admin" ? getDashboards(user.id) : Promise.resolve(null),
   ]);
@@ -50,7 +52,7 @@ export default async function PortalLayout({ children }: { children: React.React
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
     <MessageProvider>
-      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
+      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards} dismissed={dismissed}>
         <DataProvider initial={seed} initialStale={stale}>
           <MobileProvider initialIsMobile={initialIsMobile}>
             <MobileShell>{children}</MobileShell>

@@ -120,6 +120,7 @@ export const preferences = sqliteTable("preferences", {
   favorites: text("favorites"), // JSON array of service ids
   dashboards: text("dashboards"), // JSON { admin: Tile[], user: Tile[] } — modular homescreen layout per role
   hiddenAnnouncements: text("hidden_announcements"), // JSON array of announcement ids hidden on Discover
+  dismissedProblems: text("dismissed_problems"), // JSON Dismissal[] (lib/dismissals.ts): System's problems this person put away
 });
 
 // Deployment-wide key-value settings (not per-user).

@@ -310,6 +310,16 @@
       "settle": "text=NZBGet"
     },
     {
+      "name": "system-dismissed",
+      "path": "/system",
+      "tags": ["check", "audit"],
+      "settle": "text=NZBGet",
+      "steps": [
+        { "click": "role=button[name=\"1 dismissed\"]" },
+        { "waitFor": "text=Dismissed on 12 October" }
+      ]
+    },
+    {
       "name": "announcement",
       "path": "/system",
       "tags": ["check", "audit"],

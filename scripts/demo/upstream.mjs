@@ -18,6 +18,7 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { radarrHealth } from "./dismissed.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
 import { createReplace } from "./replace.mjs";
@@ -632,7 +633,7 @@ function arrLists(svc, path, q, ctx) {
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]
-        : [];
+        : radarrHealth();
     case "api/v3/calendar":
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
     case "api/v3/episode": {

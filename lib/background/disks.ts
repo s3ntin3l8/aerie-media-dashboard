@@ -59,7 +59,7 @@ const attempt = async <T>(read: () => Promise<T>): Promise<T | null> => {
 };
 
 /** Each source that answered, and the disks of all of them as System lists them. */
-async function readDisks(configs: ServiceConfig[]): Promise<{ sources: Source[]; disks: Disk[] }> {
+export async function readDisks(configs: ServiceConfig[]): Promise<{ sources: Source[]; disks: Disk[] }> {
   const [secrets, setting] = await Promise.all([getAllServiceSecrets("apiKey"), getDeploymentSetting("metricsSource")]);
   const on = (id: string) => configs.some((c) => c.id === id);
   const has = (id: string) => on(id) && secrets.has(id);
