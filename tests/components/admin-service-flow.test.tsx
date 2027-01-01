@@ -634,3 +634,14 @@ describe("a service that refuses its key", () => {
     expect(screen.getByText(text)).toBeTruthy();
   });
 });
+
+describe("a service's page — the tab's title", () => {
+  it("names the service, and keeps the server's word for one that is gone", () => {
+    document.head.innerHTML = "<title>Settings: Services · AERIE</title>";
+    const gone = render(<ServiceView id="nope" />);
+    expect(document.title).toBe("Settings: Services · AERIE");
+    gone.unmount();
+    render(<ServiceView id="sonarr" />);
+    expect(document.title).toBe("Sonarr · AERIE");
+  });
+});

@@ -6,6 +6,7 @@
 // are in the page. The server already leaves out what a person may not read.
 // ============================================================
 import React from "react";
+import { usePageTitle } from "@/components/hooks/usePageTitle";
 import { Icon } from "@/components/primitives";
 import { TitleLeaving } from "@/components/leaving/TitleLeaving";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -37,6 +38,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   const phone = useIsMobile();
   const manages = atLeast(levels, "library", "write");
   const { title, status } = data;
+  usePageTitle(title?.title);
   const path = `/library/${kind}/${id}`;
 
   if (!title) {

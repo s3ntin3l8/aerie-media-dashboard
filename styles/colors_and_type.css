@@ -14,6 +14,7 @@
    ============================================================ */
 
 :root {
+  color-scheme: light; /* scroll bars and the browser's own fields */
   /* ── SURFACES (light) ─────────────────────────────── */
   --surface-container-lowest: #ffffff;
   --surface:                  #f8fafb;
@@ -149,6 +150,7 @@
    Surfaces drop to deep navy; primary flips to bright cyan.
    ════════════════════════════════════════════════════════ */
 .dark {
+  color-scheme: dark;
   --surface-container-lowest: #060e20;
   --surface-lowest:           #060e20;
   --surface-low:              #131b2e;

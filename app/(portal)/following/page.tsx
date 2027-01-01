@@ -1,12 +1,15 @@
 // The series a person follows — one view for desktop and phone.
 export const dynamic = "force-dynamic";
 
+import type { Metadata } from "next";
 import { Following, type FollowedItem } from "@/components/views/Following";
 import { guardPage } from "@/lib/auth/pageGuard";
 import { librarySeries } from "@/lib/follows/library";
 import { followsOf } from "@/lib/follows/store";
 import { logText } from "@/lib/logText";
 import "@/styles/follows.css";
+
+export const metadata: Metadata = { title: "Series you follow" };
 
 export default async function FollowingPage() {
   const user = await guardPage("library", "read");

@@ -1,5 +1,8 @@
+import type { Metadata } from "next";
 import { redirect } from "next/navigation";
 import { guardAdminPage } from "../guard";
+
+export const metadata: Metadata = { title: "Settings: Services" };
 
 export const dynamic = "force-dynamic";
 

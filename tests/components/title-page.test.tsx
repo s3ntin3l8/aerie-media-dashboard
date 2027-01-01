@@ -371,3 +371,22 @@ describe("TitlePage reads", () => {
     vi.restoreAllMocks();
   });
 });
+
+describe("TitlePage — the tab's title", () => {
+  beforeEach(() => {
+    document.head.innerHTML = "<title>Library · AERIE</title>";
+  });
+
+  it("names the title once it has loaded, and is gone on the next page", async () => {
+    const view = await show_();
+    expect(document.title).toBe("Night Tram · AERIE");
+    view.unmount();
+    expect(document.title).toBe("Library · AERIE");
+  });
+
+  it("keeps the plain word for a title that can't be shown", async () => {
+    answer = 404;
+    await show_();
+    expect(document.title).toBe("Library · AERIE");
+  });
+});
