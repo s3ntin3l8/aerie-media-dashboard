@@ -17,10 +17,11 @@ const reply = (items: WatchedItem[]) => NextResponse.json(items, { headers: { "C
 async function week(): Promise<WatchedItem[]> {
   const configs = await getServiceConfigs();
   if (!configs.some((c) => c.id === "tautulli" && c.active) || (await getServiceSecret("tautulli")) == null) return [];
-  const rows = sharedTitles((await tautulliHomeStats()).popular);
-  const kinds = [...new Set(rows.map((r) => r.kind))];
+  const { popular } = await tautulliHomeStats();
+  // Only a kind with something to show has its library read.
+  const kinds = [...new Set(sharedTitles(popular).map((r) => r.kind))];
   const library = await Promise.all(kinds.map(async (kind) => [kind, await libraryTitles(kind).catch(() => ({ titles: [], ok: false }))] as const));
-  return watchedItems(rows, Object.fromEntries(library));
+  return watchedItems(popular, Object.fromEntries(library));
 }
 
 /** What at least two people watched in the last 7 days (`library` read). */

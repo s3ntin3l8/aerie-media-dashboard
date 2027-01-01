@@ -274,8 +274,9 @@ async function series(): Promise<{ entries: Indexed[]; ok: boolean }> {
 export async function libraryTitles(kind: LibraryKind): Promise<{ titles: Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId">[]; ok: boolean }> {
   const services = await configured(await getServiceConfigs());
   if (!services.some((s) => s.kind === kind)) return { titles: [], ok: false };
-  const { entries, ok } = await (kind === "movie" ? movies() : series());
-  return { titles: entries, ok };
+  // The series index alone: a failing cutoff list says nothing about which series are here.
+  const { value, ok } = await (kind === "movie" ? keep(`${libraryKey("radarr")}index`, movieIndex) : keep(`${libraryKey("sonarr")}index`, seriesIndex));
+  return { titles: value ?? [], ok };
 }
 
 // ── Series resolution ───────────────────────────────────────

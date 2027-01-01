@@ -29,6 +29,14 @@ describe("libraryTitles", () => {
     expect((await libraryTitles("series")).titles).toMatchObject([{ title: "Show", tvdbId: 9 }]);
   });
 
+  it("trusts the series list when only the cutoff list fails", async () => {
+    vi.mocked(fetchJson).mockImplementation((async (url: string) => {
+      if (url.includes("/wanted/cutoff")) throw new Error("down");
+      return url.includes("/api/v3/series") ? [{ id: 2, tvdbId: 9, title: "Show" }] : [];
+    }) as never);
+    expect(await libraryTitles("series")).toMatchObject({ ok: true, titles: [{ title: "Show" }] });
+  });
+
   it("is not trusted when the service is off or fails", async () => {
     vi.mocked(getServiceConfigs).mockResolvedValueOnce([]);
     expect(await libraryTitles("movie")).toEqual({ titles: [], ok: false });

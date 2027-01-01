@@ -31,6 +31,13 @@
       "target": "role=region[name=\"You're watching\"]"
     },
     {
+      "name": "watched-here",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Watched here this week",
+      "target": "role=region[name=\"Watched here this week\"]"
+    },
+    {
       "name": "surprise",
       "path": "/",
       "tags": ["check", "audit"],
