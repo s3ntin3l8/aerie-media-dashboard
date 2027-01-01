@@ -1,0 +1,256 @@
+/* ============================================================
+   AERIE — the pressed look: what can be pressed answers at once
+   Every kind is here and nowhere else (tests/unit/press-rules.test.ts). The look starts without a
+   transition and fades in --dur-fast after letting go. It uses `scale` and an inset shadow, so a
+   page's own transform, background and hover colour stay as they are. `disabled`, `aria-disabled`
+   and busy things don't react. The kinds share one specificity: a later rule wins.
+   ============================================================ */
+
+:root {
+  --press-tint: color-mix(in srgb, var(--on-surface) 10%, transparent);
+  --press-tint-strong: color-mix(in srgb, var(--on-surface) 12%, transparent);
+}
+
+/* The browser's grey box goes only where a look of our own stands in for it. */
+:where(
+  button,
+  a,
+  summary,
+  select,
+  [role="button"],
+  .aerie-menu-item,
+  .people-row,
+  .perm-app,
+  .inbox-open,
+  .aerie-rm-client,
+  .admin-svc-select,
+  .sm-row,
+  .sm-app,
+  .opt-card,
+  .report-kind,
+  .reqd-season,
+  .add-check,
+  .perm-row,
+  .perm-opt,
+  .ann-check,
+  .aerie-imp-file,
+  .aerie-imp-episodes label,
+  .aerie-rm label,
+  .admin-svc-check,
+  .aerie-notify label,
+  .opt-check,
+  .unw-pick,
+  label:has(input[type="checkbox"], input[type="radio"], input[type="file"]),
+  .aerie-lib-sort,
+  .aerie-watch-bars > div,
+  .opt-table tr[data-allowed="true"],
+  .aerie-system-table tbody tr:not(.aerie-system-detail-row)
+) {
+  -webkit-tap-highlight-color: transparent;
+  transition: box-shadow var(--dur-fast) var(--ease-out), scale var(--dur-fast) var(--ease-out);
+}
+
+/* ── Rows, menu items, the rail and the top bar: a tint ── */
+:where(
+  button,
+  a,
+  summary,
+  select,
+  [role="button"],
+  .aerie-menu-item,
+  .people-row,
+  .perm-app,
+  .inbox-open,
+  .aerie-rm-client,
+  .admin-svc-select,
+  .sm-row,
+  .sm-app,
+  .opt-card,
+  .report-kind,
+  .reqd-season,
+  .add-check,
+  .perm-row,
+  .perm-opt,
+  .ann-check,
+  .aerie-imp-file,
+  .aerie-imp-episodes label,
+  .aerie-rm label,
+  .admin-svc-check,
+  .aerie-notify label,
+  .opt-check,
+  .unw-pick,
+  label:has(input[type="checkbox"], input[type="radio"], input[type="file"]),
+  .aerie-lib-sort,
+  .aerie-watch-bars > div
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]):not(:where(:has(:is(button, a, summary, select, label, [role="button"]):active))) {
+  box-shadow: inset 0 0 0 100vmax var(--press-tint);
+  transition: none;
+}
+/* A table row paints on its cells, so they fade too. */
+:where(
+  .opt-table tr[data-allowed="true"],
+  .aerie-system-table tbody tr:not(.aerie-system-detail-row)
+) > td { transition: box-shadow var(--dur-fast) var(--ease-out); }
+:where(
+  .opt-table tr[data-allowed="true"],
+  .aerie-system-table tbody tr:not(.aerie-system-detail-row)
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]):not(:where(:has(:is(button, a, summary, select, label, [role="button"]):active))) > td {
+  box-shadow: inset 0 0 0 100vmax var(--press-tint);
+  transition: none;
+}
+/* A label whose box is off does nothing. */
+label:active:has(:disabled) { box-shadow: none; scale: none; }
+
+/* ── Buttons and chips ── */
+:where(
+  .btn,
+  .aerie-app-back,
+  .aerie-lib-chips button,
+  .releases-chips button,
+  .ann-choices button,
+  .activity-chips button,
+  .aerie-dl-filters button,
+  .myreq-switch a,
+  .space-tabs button,
+  .svc-tabs button,
+  .aerie-admin-parts a,
+  .aerie-status-chip,
+  .perm-opt,
+  .aerie-lib-sort,
+  .monitor-switch,
+  .aerie-watch-switch,
+  .aerie-message-action,
+  .disc-more,
+  .reqd-all,
+  .unw-link,
+  .opt-link,
+  .people-more,
+  .admin-svc-more,
+  .admin-svc-link,
+  .svc-remove,
+  .svc-back,
+  .space-back,
+  .title-back,
+  .aerie-watch-back,
+  .aerie-status-back,
+  .inbox-back,
+  .opt-back,
+  .people-back
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) {
+  box-shadow: none;
+  scale: 0.97;
+  transition: none;
+}
+
+/* ── Round buttons with only an icon ── */
+:where(
+  .btn-icon,
+  .aerie-shell-btn,
+  .aerie-dl-pause,
+  .aerie-dl-rowmenu > button,
+  .aerie-lib-dismiss,
+  .aerie-message-close,
+  .ann-banner button
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) {
+  box-shadow: inset 0 0 0 100vmax var(--press-tint-strong);
+  scale: 0.92;
+  transition: none;
+}
+
+/* ── Cards that lead somewhere ── */
+:where(
+  .sm-app,
+  .aerie-apps-grid a,
+  .aerie-sheet-grid a
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) {
+  box-shadow: none;
+  scale: 0.98;
+  transition: none;
+}
+
+/* ── Posters: only the picture moves, the text beside it stays ── */
+.aerie-lib-poster, .disc-cover { transition: scale var(--dur-fast) var(--ease-out), filter var(--dur-fast) var(--ease-out); }
+:where(.aerie-lib-tile, .aerie-lib-pick):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) { box-shadow: none; }
+.aerie-lib-tile:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) .aerie-lib-poster,
+.disc-row li:has(.title-link:active) .disc-cover {
+  scale: 0.98;
+  transition: none;
+}
+
+/* ── A title's name that covers its row (styles/title-link.css): the row answers ── */
+li:has(> * .title-link, > .title-link) { transition: box-shadow var(--dur-fast) var(--ease-out); }
+li .title-link:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) { box-shadow: none; }
+li:has(.title-link:active):not(:where(:has(li .title-link:active))) {
+  box-shadow: inset 0 0 0 100vmax var(--press-tint);
+  transition: none;
+}
+.disc-row li:has(.title-link:active):not(:where(:has(li .title-link:active))) { box-shadow: none; }
+
+/* ── The phone's bottom bar: the icon shrinks, a pill behind it is tinted ── */
+.aerie-nav-icon { isolation: isolate; }
+.aerie-nav-icon::before {
+  content: ""; position: absolute; z-index: -1; inset: -3px -16px; border-radius: 9999px;
+  transition: background-color var(--dur-fast) var(--ease-out);
+}
+.aerie-nav-icon > .material-symbols-outlined { transition: scale var(--dur-fast) var(--ease-out); }
+.aerie-bottom-nav a:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) { box-shadow: none; }
+.aerie-bottom-nav a:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) .aerie-nav-icon::before { background-color: var(--press-tint); transition: none; }
+.aerie-bottom-nav a:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) .material-symbols-outlined { scale: 0.9; transition: none; }
+
+/* Nothing moves: what would shrink is tinted instead, a poster is dimmed. */
+@media (prefers-reduced-motion: reduce) {
+  :where(
+  .btn,
+  .aerie-app-back,
+  .aerie-lib-chips button,
+  .releases-chips button,
+  .ann-choices button,
+  .activity-chips button,
+  .aerie-dl-filters button,
+  .myreq-switch a,
+  .space-tabs button,
+  .svc-tabs button,
+  .aerie-admin-parts a,
+  .aerie-status-chip,
+  .perm-opt,
+  .aerie-lib-sort,
+  .monitor-switch,
+  .aerie-watch-switch,
+  .aerie-message-action,
+  .disc-more,
+  .reqd-all,
+  .unw-link,
+  .opt-link,
+  .people-more,
+  .admin-svc-more,
+  .admin-svc-link,
+  .svc-remove,
+  .svc-back,
+  .space-back,
+  .title-back,
+  .aerie-watch-back,
+  .aerie-status-back,
+  .inbox-back,
+  .opt-back,
+  .people-back,
+  .btn-icon,
+  .aerie-shell-btn,
+  .aerie-dl-pause,
+  .aerie-dl-rowmenu > button,
+  .aerie-lib-dismiss,
+  .aerie-message-close,
+  .ann-banner button,
+  .sm-app,
+  .aerie-apps-grid a,
+  .aerie-sheet-grid a
+):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) {
+    box-shadow: inset 0 0 0 100vmax var(--press-tint);
+    scale: none;
+  }
+  .aerie-lib-tile:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) .aerie-lib-poster,
+  .disc-row li:has(.title-link:active) .disc-cover {
+    filter: brightness(0.85);
+    scale: none;
+  }
+  .aerie-bottom-nav a:active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) .material-symbols-outlined { scale: none; }
+}

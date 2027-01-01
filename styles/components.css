@@ -23,11 +23,10 @@
   border-radius: 9999px;
   cursor: pointer;
   border: none;
-  transition: background-color var(--dur-fast), opacity var(--dur-fast), transform var(--dur-fast);
+  transition: background-color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .btn-primary {
   background: var(--primary);
@@ -80,7 +79,6 @@
 /* The action runs. The button keeps its colour, width and label; after 150ms a 16px spinner takes the
    icon's place, or stands before the text in room taken from the padding. Presses are ignored at once. */
 button[aria-busy="true"] { cursor: progress; }
-.btn[aria-busy="true"]:active { transform: none; }
 .sr-only.busy-status { position: fixed; top: 0; left: 0; } /* never makes a list scroll further */
 
 button[aria-busy="true"] > .material-symbols-outlined:first-child,

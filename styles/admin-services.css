@@ -1,6 +1,6 @@
 /* AERIE — Admin · Services: the list, the found addresses and the server figures */
 
-.admin-svc-link { color: var(--primary); text-decoration: underline; }
+.admin-svc-link { display: inline-block; color: var(--primary); text-decoration: underline; } /* inline boxes cannot shrink (press.css) */
 .admin-svc-btn { flex-shrink: 0; }
 .admin-svc-note { margin: 0; font-size: 13.5px; color: var(--on-surface-variant); }
 
