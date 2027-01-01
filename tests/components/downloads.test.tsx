@@ -11,6 +11,7 @@ const state = vi.hoisted(() => ({
   levels: {} as object,
   data: {} as Record<string, unknown>,
 }));
+import { LOADING_DELAY_MS } from "@/components/Skeleton";
 vi.mock("next/navigation", () => ({ usePathname: () => "/downloads" }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: state.role, user: { role: state.role } }) }));
@@ -255,10 +256,14 @@ describe("a service that didn't answer", () => {
 });
 
 describe("empty states", () => {
-  it("is loading until the first answer", () => {
-    answer = queue([]);
+  it("is loading until the first answer", async () => {
+    // Held back: the answer never comes.
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<Downloads />);
+    await tick(LOADING_DELAY_MS);
     expect(screen.getByRole("status")).toHaveTextContent("Looking for downloads…");
+    expect(document.querySelectorAll(".aerie-skeleton").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/shows up here/)).toBeNull();
   });
 
   it("says so when the first read fails", async () => {

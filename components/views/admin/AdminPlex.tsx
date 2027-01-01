@@ -22,6 +22,7 @@ import { howOften, lastScan, libraryKind } from "@/lib/admin/plexText";
 import { PlexLibraryMenu } from "./PlexLibraryMenu";
 import { BusyButton } from "@/components/BusyButton";
 import "@/styles/admin-plex.css";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
 /** Plex sends no word when a scan ends, so ask again while one runs. */
 export const SCAN_POLL_MS = 10_000;
@@ -89,7 +90,9 @@ export function AdminPlex({ flash, isMobile }: { flash: (msg: string, tone: "ok"
     });
   };
 
-  if (data === null) return <p className="plex-note">{failed ? UNREADABLE : "Asking Plex…"}</p>;
+  if (data === null) {
+    return failed ? <p className="plex-note">{UNREADABLE}</p> : <RowPlaceholders label="Asking Plex…" tail={PILL} />;
+  }
   if (!data.hasToken) return <p className="plex-note">Plex is turned off or has no key. Check its settings.</p>;
 
   const keyOf = (label: string, name?: string) => (name ? `${label}: ${name}` : label);

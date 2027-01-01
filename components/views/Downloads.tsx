@@ -25,6 +25,7 @@ import { useImportLink } from "@/components/downloads/useImportLink";
 import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { fmtSpeed, headline, isMovie } from "@/components/downloads/text";
 import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes";
+import { PILL, RowPlaceholders, SMALL_COVER } from "@/components/Placeholders";
 
 type Kind = "all" | "movies" | "series";
 const KINDS: [Kind, string][] = [["all", "All"], ["movies", "Movies"], ["series", "Series"]];
@@ -111,7 +112,8 @@ export function Downloads() {
         {data?.slowed && <p className="aerie-dl-slowed" role="status">Slower, because someone is watching</p>}
       </header>
 
-      {!data && <p className="aerie-dl-empty" role="status">{failed ? "Trying again in a moment." : "Looking for downloads…"}</p>}
+      {!data && failed && <p className="aerie-dl-empty" role="status">Trying again in a moment.</p>}
+      {!data && !failed && <RowPlaceholders label="Looking for downloads…" art={SMALL_COVER} tail={PILL} />}
       {unconfigured &&
         (role === "admin" ? (
           <p className="aerie-dl-empty">

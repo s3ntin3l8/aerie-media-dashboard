@@ -15,6 +15,8 @@ import type { AddOptions } from "@/lib/media/addTypes";
 import { MAX_BULK, SEARCH_CONFIRM_ABOVE, type BulkChange } from "@/lib/media/bulkTypes";
 import type { LibraryEntry, LibraryKind } from "@/lib/media/libraryTypes";
 import { BusyButton } from "@/components/BusyButton";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 const idOf = (e: LibraryEntry) => (e.kind === "movie" ? e.tmdbId! : e.tvdbId!);
 const MIXED = "Change the quality of movies or series, not both at once.";
@@ -207,7 +209,15 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
       >
         <div className="aerie-lib-ask">
           {profiles?.failed && <p role="alert">The quality profiles can’t be read right now.</p>}
-          {profiles && !profiles.failed && !profiles.choices && <p role="status">Loading…</p>}
+          {profiles && !profiles.failed && !profiles.choices && (
+            <Loading label="Loading the quality profiles…">
+              {/* The height of the named list to come, so the dialog keeps its own. */}
+              <div className="ph-field">
+                <Skeleton w={100} h={14} radius={6} />
+                <Skeleton w="100%" h={44} radius={10} />
+              </div>
+            </Loading>
+          )}
           {profiles?.choices && (
             <label>
               Quality profile

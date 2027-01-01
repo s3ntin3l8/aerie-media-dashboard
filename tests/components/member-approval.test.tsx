@@ -105,7 +105,9 @@ describe("People — desktop", () => {
   it("says when choices are loading or someone is new", async () => {
     read.mockReturnValueOnce(new Promise(() => {}));
     const first = render(<AdminMembers isMobile={false} />);
-    expect(screen.getAllByText("Loading…")).toHaveLength(USERS.length);
+    // Said once; each person's place holds a shape.
+    expect(await screen.findByText("Loading the approval choices…")).toHaveAttribute("role", "status");
+    expect(first.container.querySelectorAll("tbody .aerie-skeleton")).toHaveLength(USERS.length);
     first.unmount();
     snapshot([member("new", "New")]);
     render(<AdminMembers isMobile={false} />);

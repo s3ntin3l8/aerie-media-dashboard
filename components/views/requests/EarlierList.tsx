@@ -7,6 +7,7 @@ import type { Earlier } from "@/components/views/requests/useEarlier";
 import { askedOn, EARLIER_STATE_TEXT, type EarlierRequest } from "@/lib/media/earlierTypes";
 import { requestKindText } from "@/lib/media/requestStatusTypes";
 import { BusyButton } from "@/components/BusyButton";
+import { COVER, RowPlaceholders } from "@/components/Placeholders";
 
 export interface EarlierListProps {
   earlier: Earlier;
@@ -40,7 +41,7 @@ function EarlierRow({ request: r, action }: { request: EarlierRequest; action?: 
 
 export function EarlierList({ earlier, action }: EarlierListProps) {
   const { data, busy, failed, more } = earlier;
-  if (!data) return <p className="myreq-note">Reading…</p>;
+  if (!data) return <RowPlaceholders label="Reading the earlier requests…" art={COVER} lines={3} />;
   return (
     <>
       {!data.ok && <p className="myreq-note">The earlier requests can’t be read right now.</p>}

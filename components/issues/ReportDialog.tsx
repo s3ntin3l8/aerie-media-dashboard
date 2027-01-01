@@ -13,6 +13,8 @@ import { MAX_NOTE, NO_REPORT_ACCOUNT, PROBLEMS, type ProblemType, type ReportOpt
 import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/reports.css";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 export interface ReportTarget extends ReportSubject {
   title: string;
@@ -24,6 +26,35 @@ export interface ReportTarget extends ReportSubject {
 const UNREADABLE = "That couldn’t be checked right now. Please try again.";
 
 const whole = (value: string) => (value ? Number(value) : undefined);
+
+/** The form to come, shape for shape, so the dialog keeps its height. */
+function FormPlaceholder({ series }: { series: boolean }) {
+  const field = (w: number, h: number) => (
+    <div className="ph-field">
+      <Skeleton w={w} h={14} radius={6} />
+      <Skeleton w="100%" h={h} radius={10} />
+    </div>
+  );
+  return (
+    <Loading label="Loading…">
+      <div className="reqd-shapes">
+        {series && <div className="report-where">{field(60, 44)}{field(60, 44)}</div>}
+        <div className="report-kinds">
+          {PROBLEMS.map((p) => (
+            <div key={p.type} className="report-kind">
+              <Skeleton w={22} h={22} radius={6} />
+              <span className="report-kind-text">
+                <Skeleton w="40%" h={15} radius={6} />
+                <Skeleton w="65%" h={12} radius={6} />
+              </span>
+            </div>
+          ))}
+        </div>
+        {field(160, 80)}
+      </div>
+    </Loading>
+  );
+}
 
 export default function ReportDialog({ target, onClose, onSent }: { target: ReportTarget; onClose: () => void; onSent?: () => void }) {
   const [options, setOptions] = useState<ReportOptions | null>(null);
@@ -105,7 +136,7 @@ export default function ReportDialog({ target, onClose, onSent }: { target: Repo
       }
     >
       <div className="reqd">
-        {!options && <p className="reqd-note" role="status">Loading…</p>}
+        {!options && <FormPlaceholder series={series} />}
         {options?.status === "no-account" && <p className="reqd-note" role="status">{NO_REPORT_ACCOUNT}</p>}
         {options?.status === "failed" && <p className="reqd-note" role="alert">{options.message}</p>}
         {sent && <p className="reqd-note" role="status">{result.message}</p>}

@@ -11,22 +11,34 @@ import type { Category, Service } from "@/lib/types";
 import { Fold, Glyph, Input, Section, Switch } from "./fields";
 import { NameInput } from "./ConnectionSection";
 import { BusyButton } from "@/components/BusyButton";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 interface GatusEndpoint { key: string; name: string; group?: string }
 
 function GatusEndpointPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [endpoints, setEndpoints] = useState<GatusEndpoint[] | null>(null);
+  const [endpoints, setEndpoints] = useState<GatusEndpoint[] | "failed" | null>(null);
 
   useEffect(() => {
     let ignore = false;
     fetch("/api/gatus-endpoints")
-      .then((r) => (r.ok ? r.json() : []))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: GatusEndpoint[]) => { if (!ignore) setEndpoints(data); })
-      .catch(() => { if (!ignore) setEndpoints([]); });
+      .catch(() => { if (!ignore) setEndpoints("failed"); });
     return () => { ignore = true; };
   }, []);
 
-  if (!endpoints) return <p className="svc-help">Loading Gatus endpoints…</p>;
+  if (!endpoints) {
+    return (
+      <Loading label="Loading Gatus endpoints…">
+        <div className="ph-field">
+          <Skeleton w={110} h={14} radius={6} />
+          <Skeleton w="100%" h={42} radius={10} />
+        </div>
+      </Loading>
+    );
+  }
+  if (endpoints === "failed") return <p className="svc-help" role="alert">The Gatus endpoints couldn’t be read.</p>;
   if (endpoints.length === 0) return <p className="svc-help">No Gatus endpoints found — configure Gatus first.</p>;
   const orphan = value && !endpoints.some((e) => e.key === value) ? value : null;
   return (

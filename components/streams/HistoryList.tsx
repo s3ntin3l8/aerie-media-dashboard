@@ -3,6 +3,7 @@ import React, { useEffect, useState } from "react";
 import type { StreamHistoryItem } from "@/lib/types";
 import { Icon, PosterTile } from "@/components/primitives";
 import { Empty } from "@/components/Empty";
+import { RowPlaceholders } from "@/components/Placeholders";
 import { timeAgo } from "@/lib/timeAgo";
 import { neutralArtworkUrl } from "@/lib/sourceAlias";
 import { usePagination } from "@/components/hooks/usePagination";
@@ -72,32 +73,24 @@ function HistoryRow({ item, isAdmin }: { item: StreamHistoryItem; isAdmin: boole
 
 /** `names` → the empty states may name the service behind the list (admins). */
 export function HistoryList({ isAdmin, names = false }: { isAdmin: boolean; names?: boolean }) {
-  const [items, setItems] = useState<StreamHistoryItem[]>([]);
-  const [loading, setLoading] = useState(true);
+  // null until the first answer
+  const [items, setItems] = useState<StreamHistoryItem[] | null>(null);
   const [error, setError] = useState(false);
-  const { page, totalPages, slice, setPage } = usePagination(items, 25);
+  const { page, totalPages, slice, setPage } = usePagination(items ?? [], 25);
 
   useEffect(() => {
     let cancelled = false;
-    setLoading(true);
-    setError(false);
     fetch("/api/history")
-      .then((r) => r.json())
-      .then(({ history }: { history: StreamHistoryItem[] }) => {
-        if (!cancelled) { setItems(history ?? []); setLoading(false); }
-      })
-      .catch(() => { if (!cancelled) { setError(true); setLoading(false); } });
+      .then((r) => (r.ok === false ? Promise.reject(new Error(String(r.status))) : r.json()))
+      .then(({ history }: { history?: StreamHistoryItem[] }) => { if (!cancelled) setItems(history ?? []); })
+      .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
   }, []);
 
-  if (loading) {
-    return (
-      <div className="aerie-watch-loading">
-        <Icon name="progress_activity" size={24} color="var(--on-surface-variant)" />
-      </div>
-    );
-  }
   if (error) return <Empty icon="error_outline" line="Couldn't load history" sub={names ? "Check that Tautulli is configured and connected." : "Please try again later."} />;
+  if (items === null) {
+    return <RowPlaceholders label="Loading the history…" art={{ w: 44, h: 66, radius: 6 }} lines={3} />;
+  }
   if (items.length === 0) {
     return <Empty art icon="history" line="No streams in the last 7 days" sub={names ? "Completed streams from Tautulli will appear here." : "Finished streams will appear here."} />;
   }

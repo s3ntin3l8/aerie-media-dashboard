@@ -5,6 +5,8 @@ import { Icon } from "@/components/primitives";
 import { fieldInput } from "@/components/modals/ModalShell";
 import { DashboardIconImg } from "@/components/DashboardIconImg";
 import type { IconResult } from "@/app/api/icons/route";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 interface IconPickerProps {
   value: string;
@@ -15,27 +17,31 @@ interface IconPickerProps {
 export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
   const [q, setQ] = useState("");
   const [results, setResults] = useState<IconResult[]>([]);
-  const [loading, setLoading] = useState(false);
+  // The last query that got an answer: until it is the one typed, one is on its way.
+  const [answered, setAnswered] = useState<{ q: string; failed: boolean }>();
+  const pending = q.trim() !== "" && answered?.q !== q;
+  const failed = !pending && answered?.failed === true;
   const inputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     if (!q.trim()) {
       setResults([]);
+      setAnswered(undefined);
       return;
     }
     const ctrl = new AbortController();
     const t = setTimeout(async () => {
-      setLoading(true);
       try {
         const res = await fetch(`/api/icons?q=${encodeURIComponent(q)}`, {
           signal: ctrl.signal,
           cache: "no-store",
         });
-        if (res.ok) setResults((await res.json()) as IconResult[]);
+        if (!res.ok) throw new Error(String(res.status));
+        setResults((await res.json()) as IconResult[]);
+        setAnswered({ q, failed: false });
       } catch {
-        // aborted or network error — keep last results
-      } finally {
-        setLoading(false);
+        // A failed search keeps the last results.
+        if (!ctrl.signal.aborted) setAnswered({ q, failed: true });
       }
     }, 250);
     return () => {
@@ -89,7 +95,7 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
           color="var(--on-surface-variant)"
           style={{ position: "absolute", left: 10, top: "50%", transform: "translateY(-50%)", pointerEvents: "none" }}
         />
-        {loading && (
+        {pending && (
           <Icon
             name="sync"
             size={14}
@@ -107,13 +113,31 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
         />
       </div>
 
+      {/* As tall with placeholders, results or neither, so a dialog around it keeps its height. */}
+      {q.trim() !== "" && (
+      <div style={{ height: 220 }}>
+      {results.length === 0 && pending && (
+        <Loading label="Searching the icons…">
+          <div className="ph-icons">
+            {Array.from({ length: 12 }, (_, i) => (
+              <Skeleton key={i} w="100%" h={56} radius={9} />
+            ))}
+          </div>
+        </Loading>
+      )}
+      {/* A failure is said above the icons of an earlier search too. */}
+      {!pending && (failed || results.length === 0) && (
+        <p role="status" style={{ fontSize: 13, color: "var(--on-surface-variant)", margin: "0 0 7px" }}>
+          {failed ? "The icons couldn’t be searched." : "No icon found."}
+        </p>
+      )}
       {results.length > 0 && (
         <div
           style={{
             display: "grid",
             gridTemplateColumns: "repeat(auto-fill, minmax(52px, 1fr))",
             gap: 7,
-            maxHeight: 220,
+            maxHeight: failed ? 190 : 220,
             overflowY: "auto",
             padding: 2,
           }}
@@ -173,6 +197,8 @@ export function IconPicker({ value, onChange, catColor }: IconPickerProps) {
             );
           })}
         </div>
+      )}
+      </div>
       )}
 
       <p style={{ fontSize: 10, color: "var(--on-surface-variant)", margin: 0 }}>

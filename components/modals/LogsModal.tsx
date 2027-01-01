@@ -8,8 +8,20 @@ import React, { useCallback, useEffect, useRef, useState } from "react";
 import type { LokiLine } from "@/lib/types";
 import { Icon } from "@/components/primitives";
 import { ModalShell, Toggle } from "@/components/modals/ModalShell";
+import { Loading, Skeleton } from "@/components/Skeleton";
 
 const AUTO_REFRESH_MS = 5000;
+
+// The lines, what waits for them and what says there are none are all this tall, so the dialog keeps its height.
+const LOG_HEIGHT = "62vh";
+const LOG_BOX: React.CSSProperties = {
+  height: LOG_HEIGHT,
+  borderRadius: 10,
+  border: "1px solid var(--outline-variant)",
+  background: "var(--surface-container-lowest)",
+};
+const LOG_NOTE: React.CSSProperties = { minHeight: LOG_HEIGHT, display: "flex", alignItems: "center", justifyContent: "center", gap: 8, fontFamily: "var(--font-mono)", fontSize: 12 };
+const LINE_WIDTHS = ["82%", "64%", "91%", "48%", "73%", "57%"];
 
 const levelColor = (level?: LokiLine["level"]): string =>
   level === "error" ? "var(--error)"
@@ -98,19 +110,23 @@ export function LogsModal({
       headerActions={headerActions}
       width={860}
     >
-      <div style={{ padding: "14px 16px" }}>
+      <div style={{ padding: "14px 16px", minHeight: LOG_HEIGHT }}>
         {state === "loading" && (lines === null) && (
-          <div style={{ padding: "28px 0", textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>
-            Loading logs…
-          </div>
+          <Loading label="Loading logs…">
+            <div style={{ ...LOG_BOX, overflow: "hidden", display: "flex", flexDirection: "column", gap: 10, padding: "12px 14px" }}>
+              {Array.from({ length: 16 }, (_, i) => (
+                <Skeleton key={i} w={LINE_WIDTHS[i % LINE_WIDTHS.length]} h={10} radius={4} />
+              ))}
+            </div>
+          </Loading>
         )}
         {state === "error" && (
-          <div style={{ display: "flex", alignItems: "center", justifyContent: "center", gap: 8, padding: "28px 0", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--warning)" }}>
+          <div style={{ ...LOG_NOTE, minHeight: lines?.length ? 44 : LOG_HEIGHT, color: "var(--warning)" }}>
             <Icon name="error" size={15} /> Could not load logs — check the Loki source and this service&apos;s query.
           </div>
         )}
         {state !== "error" && lines !== null && lines.length === 0 && (
-          <div style={{ padding: "28px 0", textAlign: "center", fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>
+          <div style={{ ...LOG_NOTE, color: "var(--on-surface-variant)" }}>
             No log lines in the recent window.
           </div>
         )}
@@ -121,11 +137,8 @@ export function LogsModal({
               fontFamily: "var(--font-mono)",
               fontSize: 11.5,
               lineHeight: 1.55,
-              maxHeight: "62vh",
+              ...LOG_BOX,
               overflowY: "auto",
-              borderRadius: 10,
-              border: "1px solid var(--outline-variant)",
-              background: "var(--surface-container-lowest)",
               padding: "8px 0",
             }}
           >

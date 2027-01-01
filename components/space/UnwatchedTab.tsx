@@ -27,6 +27,7 @@ import { QUIET_MONTHS } from "@/lib/media/watchTypes";
 import { BusyButton } from "@/components/BusyButton";
 import "@/styles/discover.css"; // the cover
 import "@/styles/space-unwatched.css";
+import { RowPlaceholders, SMALL_COVER } from "@/components/Placeholders";
 
 function emptyText(since: string): string {
   const limit = new Date();
@@ -73,7 +74,7 @@ export function UnwatchedTab() {
         <button type="button" className="unw-link" data-offline-ok onClick={reload}>Try again</button>
       </p>
     ) : (
-      <p className="unw-note" role="status">Looking…</p>
+      <RowPlaceholders label="Looking for what nobody watches…" art={SMALL_COVER} tail={{ w: 72, h: 18, radius: 6 }} />
     );
   } else {
     const left = data.total - items.length;

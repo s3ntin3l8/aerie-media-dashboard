@@ -118,8 +118,8 @@ describe("motion and focus rules in components.css", () => {
       }
     };
     walk("components");
-    for (const n of ["aeriePulse", "aerieEq", "aerieSpin"]) expect(used.has(n), `${n} not found in components`).toBe(true);
-    expect(used.size).toBeGreaterThanOrEqual(3); // the scan must actually find the inline animations
+    for (const n of ["aeriePulse", "aerieEq"]) expect(used.has(n), `${n} not found in components`).toBe(true);
+    expect(used.size).toBeGreaterThanOrEqual(2); // the scan must actually find the inline animations
     for (const n of used) expect(defined.has(n), `unknown @keyframes ${n}`).toBe(true);
   });
 
