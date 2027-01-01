@@ -316,7 +316,8 @@
       "settle": "text=NZBGet",
       "steps": [
         { "click": "role=button[name=\"1 dismissed\"]" },
-        { "waitFor": "text=Dismissed on 12 October" }
+        { "waitFor": "text=Dismissed on 12 October" },
+        { "hover": "role=button[name=/^Show again/]" }
       ]
     },
     {
