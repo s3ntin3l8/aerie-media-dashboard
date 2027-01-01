@@ -17,7 +17,8 @@ export interface Message {
   action?: { label: string; run: () => void };
 }
 
-type Shown = Message & { id: number };
+/** `sent` is new each time the text is sent; `id` stays. */
+type Shown = Message & { id: number; sent: number };
 
 export const OK_MS = 4_000;
 export const ACTION_MS = 8_000;
@@ -38,14 +39,21 @@ function subscribe(listener: () => void) {
   return () => void listeners.delete(listener);
 }
 
-/** The same text again renews its message. A fourth one removes the oldest `ok` one first. */
+/**
+ * The same text again renews its message where it is, so that the focus stays on it. A fourth
+ * one removes the oldest `ok` one first.
+ */
 function show(message: Message): void {
-  const kept = list.filter((m) => m.text !== message.text);
+  const sent = ++lastId;
+  const same = list.find((m) => m.text === message.text);
+  if (same) return set(list.map((m) => (m === same ? { ...message, id: m.id, sent } : m)));
+  const kept = [...list];
   if (kept.length >= MOST) {
-    const ok = kept.findIndex((m) => m.tone === "ok");
-    kept.splice(Math.max(ok, 0), 1);
+    const ok = kept.filter((m) => m.tone === "ok");
+    const oldest = (ok.length ? ok : kept).reduce((a, b) => (a.sent < b.sent ? a : b));
+    kept.splice(kept.indexOf(oldest), 1);
   }
-  set([...kept, { ...message, id: ++lastId }]);
+  set([...kept, { ...message, id: sent, sent }]);
 }
 
 /** False: it was gone already. */
@@ -94,22 +102,25 @@ export function tabToMessages(e: KeyboardEvent, dialog: HTMLElement, stops: HTML
 }
 
 function Item({ message }: { message: Shown }) {
-  const { id, text, tone, action } = message;
+  const { id, sent, text, tone, action } = message;
   const [pointer, setPointer] = useState(false);
   const [focus, setFocus] = useState(false);
-  const left = useRef(action ? ACTION_MS : OK_MS);
+  const time = action ? ACTION_MS : OK_MS;
+  const left = useRef({ sent, ms: time });
   const held = pointer || focus;
 
   // The time stands still while the pointer or the focus is on the message.
   useEffect(() => {
     if (tone === "failed" || held) return;
+    // Sent again: its time starts over.
+    if (left.current.sent !== sent) left.current = { sent, ms: time };
     const from = Date.now();
-    const timer = setTimeout(() => dismiss(id), left.current);
+    const timer = setTimeout(() => dismiss(id), left.current.ms);
     return () => {
       clearTimeout(timer);
-      left.current -= Date.now() - from;
+      left.current.ms -= Date.now() - from;
     };
-  }, [id, tone, held]);
+  }, [id, sent, tone, time, held]);
 
   return (
     <li
@@ -153,7 +164,7 @@ export function MessageProvider({ children }: { children: React.ReactNode }) {
       {children}
       {/* Always in the page, so that what is put into it is read out. */}
       <div role="status" aria-atomic="false" className="sr-only" data-messages-status>
-        {shown.map((m) => m.tone === "ok" && <p key={m.id}>{m.text}</p>)}
+        {shown.map((m) => m.tone === "ok" && <p key={m.sent}>{m.text}</p>)}
       </div>
       {/* A landmark of its own, as it stands outside the page's; none while there is nothing in it. */}
       <section aria-label={shown.length ? "Messages" : undefined}>

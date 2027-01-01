@@ -100,14 +100,35 @@ describe("several messages", () => {
     expect(texts()).toEqual(["four", "five", "six"]);
   });
 
-  it("renews the same text instead of adding it", () => {
+  it("renews the same text where it is, with its time started over", () => {
     ok("Saved.");
     ok("Removed.");
     pass(OK_MS - 100);
     ok("Saved.");
-    expect(texts()).toEqual(["Removed.", "Saved."]);
+    expect(texts()).toEqual(["Saved.", "Removed."]);
     pass(100);
     expect(texts()).toEqual(["Saved."]);
+    pass(OK_MS - 101);
+    expect(texts()).toEqual(["Saved."]);
+    pass(1);
+    expect(texts()).toEqual([]);
+  });
+
+  it("keeps the focus on a renewed message, and counts it as new", () => {
+    ok("one");
+    ok("two");
+    ok("three");
+    const close = within(card("one")).getByRole("button", { name: "Close" });
+    act(() => close.focus());
+    ok("one");
+    expect(close).toHaveFocus();
+    pass(OK_MS * 2);
+    expect(texts()).toEqual(["one"]);
+    ok("two");
+    ok("three");
+    ok("one");
+    ok("four");
+    expect(texts()).toEqual(["one", "three", "four"]);
   });
 
   it("reads `ok` out through the region that is always there, `failed` as an alert", () => {
