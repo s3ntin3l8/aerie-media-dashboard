@@ -53,7 +53,8 @@ def main():
 
     glyphs = set(font.getGlyphOrder())
     keep = {icons[name] for name in names}
-    # The filled drawing of an icon is a glyph of its own, swapped in on the FILL axis.
+    # The filled drawing of an icon is a glyph of its own: at FILL 1 the font swaps it in (`rclt`,
+    # through FeatureVariations, so no lookup list in the feature itself names it).
     keep |= {f"{glyph}.fill" for glyph in keep} & glyphs
 
     options = subset.Options()
