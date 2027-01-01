@@ -26,6 +26,7 @@ vi.mock("@/lib/data/snapshot", async () => {
   })),
   };
 });
+vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor: vi.fn(async () => undefined) }));
 vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),

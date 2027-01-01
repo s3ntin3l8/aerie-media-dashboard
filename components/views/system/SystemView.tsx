@@ -23,7 +23,7 @@ export function SystemView() {
   const phone = useIsMobile();
   const { levels = NO_LEVELS } = usePortal();
   const { nowPlaying = [], bandwidth } = useData();
-  const { services, disks, problems, summary } = useSystemProblems();
+  const { services, disks, all, problems, dismissed, summary } = useSystemProblems();
 
   const monitored = services.filter(isMonitored);
   const running = monitored.filter((s) => !isDown(s.beats)).length;
@@ -49,7 +49,7 @@ export function SystemView() {
         <SystemAnnouncements phone={phone} />
       </header>
 
-      <ProblemCards problems={problems} services={services} phone={phone} />
+      <ProblemCards problems={problems} dismissed={dismissed} services={services} phone={phone} />
 
       {phone ? (
         <>
@@ -65,11 +65,11 @@ export function SystemView() {
             <summary>All server figures</summary>
             <ServerSection disks={disks} />
           </details>
-          <ServicesSection services={services} problems={problems} phone subline={runningText} />
+          <ServicesSection services={services} problems={all} phone subline={runningText} />
         </>
       ) : (
         <div className="aerie-system-columns">
-          <ServicesSection services={services} problems={problems} phone={false} />
+          <ServicesSection services={services} problems={all} phone={false} />
           <ServerSection disks={disks} />
         </div>
       )}

@@ -335,7 +335,8 @@ interface ListenarrHealthResponse {
   externalApis?: { apis?: { name?: string; status?: string; enabled?: boolean }[] };
 }
 
-export async function listenarrHealth(): Promise<HealthIssue[]> {
+/** `stale` as in arrHealth(). */
+export async function listenarrHealth({ stale = true } = {}): Promise<HealthIssue[]> {
   return cached("health:listenarr", 3 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("listenarr");
     const d = await afetchJson<ListenarrHealthResponse>(`${baseUrl}/api/v1/system/health`, {
@@ -355,7 +356,7 @@ export async function listenarrHealth(): Promise<HealthIssue[]> {
     if (out.length === 0 && d.status && d.status.toLowerCase() !== "healthy")
       out.push({ svc: "listenarr", type: "warning", message: `Listenarr reports status "${d.status}"` });
     return out;
-  });
+  }, { stale });
 }
 
 interface ListenarrLibraryRecord {

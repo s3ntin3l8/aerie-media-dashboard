@@ -125,7 +125,7 @@ describe("the headline", () => {
 describe("a service that refuses its key", () => {
   it("is a problem that leads to its page and says what is missing", () => {
     expect(find({ services: [svc("sonarr", { name: "Sonarr", keyRefused: true })] })).toEqual([
-      { key: "key:sonarr", kind: "key", tone: "bad", serviceId: "sonarr", title: "Sonarr refuses its key", text: "Series and their downloads are missing until it has a new one." },
+      { key: "key:sonarr", kind: "key", tone: "bad", serviceId: "sonarr", title: "Sonarr refuses its key", line: "Sonarr refuses its key", text: "Series and their downloads are missing until it has a new one." },
     ]);
   });
 

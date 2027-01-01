@@ -43,6 +43,20 @@ describe("*arr clients", () => {
     expect(issues[0]).toEqual({ svc: "radarr", type: "error", message: "broken", source: "Indexer", wikiUrl: "u" });
   });
 
+  it("arrHealth answers with what it said before, unless asked not to", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      mockJson.mockResolvedValue([{ type: "warning", message: "slow" }] as never);
+      await arrHealth("sonarr");
+      vi.setSystemTime(Date.now() + 10 * 60_000);
+      mockJson.mockRejectedValue(new Error("down"));
+      expect(await arrHealth("sonarr")).toHaveLength(1);
+      await expect(arrHealth("sonarr", { stale: false })).rejects.toThrow("down");
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it("arrDiskSpace drops zero-total mounts and normalizes bytes", async () => {
     mockJson.mockResolvedValue([
       { path: "/data", label: "Data", freeSpace: 50, totalSpace: 100 },

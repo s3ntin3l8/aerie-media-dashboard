@@ -6,7 +6,7 @@
 // may not see.
 // ============================================================
 import { fmtBytes } from "@/lib/format";
-import type { HealthIssue, Service, StorageMount } from "@/lib/types";
+import type { HealthIssue, Service, StorageMount, TraefikRoute } from "@/lib/types";
 
 /** A disk counts from here; from `DISK_CRITICAL_PCT` it is critical. */
 export const DISK_FULL_PCT = 90;
@@ -64,16 +64,21 @@ export function systemDisks(metrics: HostDisks | null, storage: StorageMount[]):
 export type ProblemTone = "bad" | "warn";
 
 export interface Problem {
+  /** Stays the same for as long as the problem lasts: dismissals are remembered by it (lib/dismissals.ts). */
   key: string;
   kind: "service" | "key" | "disk" | "warning" | "cert";
   tone: ProblemTone;
   title: string;
   text: string;
+  /** All of it in one line, for the list of dismissed ones. */
+  line: string;
   /** The service it is about, if any. */
   serviceId?: string;
   /** Where to read how to fix it. */
   href?: string;
 }
+
+type Unlined = Omit<Problem, "line"> & { line?: string };
 
 /** Fetches new titles: Radarr, Sonarr or a download client. */
 const FETCHERS = ["radarr", "sonarr", "nzbget", "qbittorrent", "sabnzbd", "transmission", "deluge"];
@@ -95,7 +100,7 @@ export function consequence(s: Service, why: "down" | "key"): string {
 const nameOfService = (id: string, services: Service[]) =>
   services.find((s) => s.id === id)?.name ?? id.charAt(0).toUpperCase() + id.slice(1);
 
-function serviceProblems(services: Service[]): Problem[] {
+function serviceProblems(services: Service[]): Unlined[] {
   return services
     .filter((s) => isDown(s.beats))
     .map((s) => ({
@@ -108,7 +113,7 @@ function serviceProblems(services: Service[]): Problem[] {
     }));
 }
 
-function keyProblems(services: Service[]): Problem[] {
+function keyProblems(services: Service[]): Unlined[] {
   return services
     // A service that is down has its card already: one per service, and the key's follows once it answers.
     .filter((s) => s.keyRefused && !isDown(s.beats))
@@ -122,7 +127,7 @@ function keyProblems(services: Service[]): Problem[] {
     }));
 }
 
-function diskProblems(disks: Disk[]): Problem[] {
+function diskProblems(disks: Disk[]): Unlined[] {
   return disks
     .filter((d) => diskPct(d) >= DISK_FULL_PCT)
     .map((d) => ({
@@ -134,30 +139,55 @@ function diskProblems(disks: Disk[]): Problem[] {
     }));
 }
 
-function warningProblems(issues: HealthIssue[], services: Service[]): Problem[] {
-  return issues
-    .filter((h) => h.type.toLowerCase() !== "ok")
-    .map((h, i) => {
-      const error = h.type.toLowerCase() === "error";
-      return {
-        key: `warning:${h.svc}:${i}`,
-        kind: "warning",
-        tone: error ? "bad" : "warn",
-        title: `${nameOfService(h.svc, services)} reports ${error ? "an error" : "a warning"}`,
-        text: h.message,
-        serviceId: h.svc,
-        href: h.wikiUrl,
-      };
-    });
+export const isWarning = (h: HealthIssue) => h.type.toLowerCase() !== "ok";
+
+/** Some list every title they are about. */
+const MESSAGE_IN_KEY = 1_000;
+
+/** FNV-1a: tells two long messages apart that start the same. */
+function shortHash(text: string): string {
+  let h = 0x811c9dc5;
+  for (let i = 0; i < text.length; i++) h = Math.imul(h ^ text.charCodeAt(i), 0x01000193);
+  return (h >>> 0).toString(36);
 }
 
+/** What a warning says, not where it stands in the list, which changes all the time. */
+export function warningKey({ svc, source = "", message }: HealthIssue): string {
+  const said = message.length > MESSAGE_IN_KEY ? `${message.slice(0, MESSAGE_IN_KEY)}…${shortHash(message)}` : message;
+  return `warning:${svc}:${source}:${said}`;
+}
+
+/** Two that say the same are one; the worse of them counts. */
+function warningProblems(issues: HealthIssue[], services: Service[]): Unlined[] {
+  const byKey = new Map<string, Unlined>();
+  for (const h of issues.filter(isWarning)) {
+    const key = warningKey(h);
+    const error = h.type.toLowerCase() === "error";
+    if (byKey.has(key) && !error) continue;
+    const name = nameOfService(h.svc, services);
+    byKey.set(key, {
+      key,
+      kind: "warning",
+      tone: error ? "bad" : "warn",
+      title: `${name} reports ${error ? "an error" : "a warning"}`,
+      text: h.message,
+      line: h.message ? `${name}: ${h.message}` : undefined,
+      serviceId: h.svc,
+      href: h.wikiUrl,
+    });
+  }
+  return [...byKey.values()];
+}
+
+export const certKey = (cert: NonNullable<TraefikRoute["cert"]>) => `cert:${cert.domains.join(",")}|${cert.notAfter}`;
+
 /** One card per certificate: a wildcard serves many services. */
-function certProblems(services: Service[]): Problem[] {
+function certProblems(services: Service[]): Unlined[] {
   const byCert = new Map<string, { days: number; services: Service[] }>();
   for (const s of services) {
     const cert = s.route?.cert;
     if (!cert || cert.daysRemaining >= CERT_DAYS) continue;
-    const key = `${cert.domains.join(",")}|${cert.notAfter}`;
+    const key = certKey(cert);
     const entry = byCert.get(key) ?? { days: cert.daysRemaining, services: [] };
     entry.services.push(s);
     byCert.set(key, entry);
@@ -166,7 +196,7 @@ function certProblems(services: Service[]): Problem[] {
     const who = served.length === 1 ? served[0].name : `${served[0].name} and ${served.length - 1} more`;
     const when = days < 0 ? "has expired" : days === 0 ? "expires today" : `expires in ${days} ${days === 1 ? "day" : "days"}`;
     return {
-      key: `cert:${key}`,
+      key,
       kind: "cert",
       tone: days < CERT_CRITICAL_DAYS ? "bad" : "warn",
       title: `The certificate for ${who} ${when}`,
@@ -185,7 +215,7 @@ export interface SystemInput {
 /** The most urgent first; otherwise services, keys, disks, warnings, certificates. */
 export function systemProblems({ services, disks, arrHealth }: SystemInput): Problem[] {
   const all = [...serviceProblems(services), ...keyProblems(services), ...diskProblems(disks), ...warningProblems(arrHealth, services), ...certProblems(services)];
-  return all.sort((a, b) => Number(a.tone !== "bad") - Number(b.tone !== "bad"));
+  return all.map((p) => ({ ...p, line: p.line ?? p.title })).sort((a, b) => Number(a.tone !== "bad") - Number(b.tone !== "bad"));
 }
 
 /** True when monitoring has at least one real check result. */

@@ -207,7 +207,7 @@ function aggServiceStatus(s?: string): TraefikRoute["serverStatus"] {
 
 /** Fetch + cache the aggregator's merged snapshot. Routes and node health both derive from this,
  *  so the concurrent snapshot-wave reads share one 30s-cached fetch (cached() coalesces inflight). */
-async function aggregatorSnapshot(serviceId: string): Promise<AggSnapshot> {
+async function aggregatorSnapshot(serviceId: string, stale = true): Promise<AggSnapshot> {
   const svc = await serviceClient(serviceId, { requireKey: false });
   return cached(`traefik:agg:${serviceId}`, 30_000, () => {
     const headers: Record<string, string> = {};
@@ -216,7 +216,7 @@ async function aggregatorSnapshot(serviceId: string): Promise<AggSnapshot> {
     // credential on top (its Authorization wins over this Basic).
     if (svc.apiKey && svc.apiKey.includes(":")) headers.Authorization = `Basic ${Buffer.from(svc.apiKey).toString("base64")}`;
     return svc.json<AggSnapshot>(`${svc.baseUrl}/api/snapshot`, { service: "traefik", headers });
-  });
+  }, { stale });
 }
 
 /** Map an aggregator snapshot's httpRouters[]+certificates[]+middlewares[] → TraefikRoute[], enriched
@@ -295,8 +295,8 @@ function aggInstances(snap: AggSnapshot): TraefikInstance[] {
 }
 
 /** Routes from one aggregator instance (its /api/snapshot), tagged with its source service id. */
-export async function traefikRoutesFromAggregator(serviceId: string): Promise<TraefikRoute[]> {
-  const routes = aggRoutes(await aggregatorSnapshot(serviceId));
+export async function traefikRoutesFromAggregator(serviceId: string, stale = true): Promise<TraefikRoute[]> {
+  const routes = aggRoutes(await aggregatorSnapshot(serviceId, stale));
   return routes.map((r) => ({ ...r, via: serviceId }));
 }
 
@@ -341,10 +341,10 @@ export async function traefikInstances(): Promise<TraefikInstance[]> {
 }
 
 /** Routes from a single Traefik instance, tagged with its source service id. */
-export async function traefikRoutesFor(serviceId: string): Promise<TraefikRoute[]> {
+export async function traefikRoutesFor(serviceId: string, stale = true): Promise<TraefikRoute[]> {
   const svc = await serviceClient(serviceId, { requireKey: false });
   // Routers/certs change slowly; this feeds the 12s snapshot poll → cache to spare Traefik.
-  const routes = await cached(`traefik:routes:${serviceId}`, 30_000, () => traefikRoutesUncached(svc));
+  const routes = await cached(`traefik:routes:${serviceId}`, 30_000, () => traefikRoutesUncached(svc), { stale });
   return routes.map((r) => ({ ...r, via: serviceId }));
 }
 
@@ -352,17 +352,18 @@ export async function traefikRoutesFor(serviceId: string): Promise<TraefikRoute[
  *  Each source is classified by probing /api/snapshot: an aggregator (one call already merges all
  *  nodes) reads via traefikRoutesFromAggregator, a raw Traefik via traefikRoutesFor. A single source
  *  failing only drops its own routes; only when EVERY source fails does this throw (so the facade
- *  degrades the panel). */
-export async function traefikRoutes(): Promise<TraefikRoute[]> {
+ *  degrades the panel). With `complete`, one failing source is enough to throw, and nothing older
+ *  than the cache time is returned: for a reader that draws a conclusion from what is missing. */
+export async function traefikRoutes({ complete = false } = {}): Promise<TraefikRoute[]> {
   const sources = await activeTraefikConfigs();
   if (!sources.length) throw new IntegrationError("traefik", "not configured");
   const settled = await Promise.allSettled(
     sources.map(async (c) =>
-      (await traefikIsAggregator(c.id)) ? traefikRoutesFromAggregator(c.id) : traefikRoutesFor(c.id),
+      (await traefikIsAggregator(c.id)) ? traefikRoutesFromAggregator(c.id, !complete) : traefikRoutesFor(c.id, !complete),
     ),
   );
   const ok = settled.filter((r): r is PromiseFulfilledResult<TraefikRoute[]> => r.status === "fulfilled");
-  if (!ok.length) {
+  if (!ok.length || (complete && ok.length < settled.length)) {
     const firstErr = settled.find((r) => r.status === "rejected") as PromiseRejectedResult | undefined;
     throw firstErr?.reason ?? new IntegrationError("traefik", "no routes");
   }
