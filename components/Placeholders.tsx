@@ -41,7 +41,7 @@ export function RowPlaceholders({ label, rows = 4, art, lines = 2, tail }: {
                 <Skeleton key={w} w={w} h={i === 0 ? 16 : 12} radius={6} />
               ))}
             </span>
-            {tail && <span className="ph-box"><Skeleton {...tail} /></span>}
+            {tail && <span className="ph-box ph-tail"><Skeleton {...tail} /></span>}
           </div>
         ))}
       </div>

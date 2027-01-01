@@ -7,7 +7,7 @@
 .ph-box { flex-shrink: 0; }
 .ph-text { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 /* A phone has less room beside the words. */
-@media (max-width: 768px) { .ph-row { gap: 12px; } }
+@media (max-width: 768px) { .ph-row { gap: 12px; } .ph-tail { max-width: 64px; } }
 
 /* A field with its name above it. */
 .ph-field { display: flex; flex-direction: column; gap: 6px; }
