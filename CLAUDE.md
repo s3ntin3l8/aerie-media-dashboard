@@ -154,8 +154,8 @@ tab polls it, so what one page needs gets a route of its own.
   Overseerr, Sonarr/Radarr (the *arr data client — `arrGet` is typed to these two; Lidarr/Readarr/
   Whisparr ship as launcher presets in `servicePresets.ts` but have no live-data client), Bazarr,
   Listenarr, NZBGet, qBittorrent, Prometheus, Beszel, Loki, plus the read-only **Traefik** and **Authentik** insight clients).
-  They **throw** on missing config/errors; the facade catches. Prowlarr, NZBHydra2, LazyLibrarian, Wizarr and
-  Agregarr have only the connection test and hourly version check (`clients/version.ts`), which also hears a refused key.
+  They **throw** on missing config/errors; the facade catches. Lidarr, Readarr, Whisparr, Prowlarr,
+  NZBHydra2, LazyLibrarian, Wizarr and Agregarr have only the connection test and hourly version check (`clients/version.ts`), which also hears a refused key.
   **Read-only service insight (Traefik/Authentik).** `traefikRoutes()` and `authentikApps()` don't
   drive a panel — they correlate to existing services **by host** and ride on each `Service` as
   `route` / `authentik` (with `traefikDiscovered` on the

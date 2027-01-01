@@ -33,11 +33,11 @@ type ServiceKind =
   | "portainer" // /api/system/version (X-API-Key) → ServerVersion; auth-gated ⇒ doubles as the connection test
   | "plex"; // /identity (no auth needed) → MediaContainer.version
 
-/** Kinds whose version call only works with the key. For some of them it is the only regular call,
- *  so its answer says whether the key is still accepted (../keyRefusals.ts). */
-const KEYED: ReadonlySet<ServiceKind> = new Set(["arr-v1", "bazarr", "nzbhydra", "nzbget"]);
+/** Kinds whose version call succeeds whatever the key is, so that says nothing about it. For the
+ *  others a success means the key is accepted (../keyRefusals.ts); for some it is the only regular call. */
+const KEYLESS: ReadonlySet<ServiceKind> = new Set(["overseerr", "agregarr", "wizarr", "plex", "lazylibrarian", "unraid"]);
 
-/** Their version answers without a key, so a saved key is checked with one more, small read. */
+/** Nothing else asks these two with the key, so a saved key is checked with one more, small read. */
 const KEY_CHECK: Partial<Record<ServiceKind, { path: string; header: string }>> = {
   agregarr: { path: "/api/v1/collections/sync/status", header: "X-Api-Key" },
   wizarr: { path: "/api/status", header: "X-API-Key" },
@@ -89,7 +89,7 @@ async function fetchServiceVersion(saved: ServiceClient | null, base: string, ap
   // of this function only. A self-signed LAN host (e.g. Unraid) is reachable when its "allow
   // self-signed TLS" toggle is on. A saved service's client also applies its forward-auth and
   // hears whether the key was accepted; an add-mode probe has neither.
-  const keyless = !KEYED.has(kind);
+  const keyless = KEYLESS.has(kind);
   const afetchJson = <T,>(url: string, opts: HttpOpts): Promise<T> =>
     saved ? saved.json<T>(url, { ...opts, keyless }) : authedFetchJson<T>("", url, { ...opts, insecureTls });
   const afetchRaw = (url: string, opts: HttpOpts): Promise<Response> =>

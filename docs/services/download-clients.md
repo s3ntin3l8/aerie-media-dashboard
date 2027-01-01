@@ -17,6 +17,8 @@ format.
   AERIE still reads it (gated on the service being **active**, not on a stored secret). With auth on,
   store `username:password` (sent as HTTP Basic).
 - It is asked while someone has the Downloads page or a downloading title open, and by the speed limit below.
+- With a stored password, the hourly version check also tells whether it still works; a refused one shows as
+  "Refuses its key" in **Admin → Services**.
 
 ## qBittorrent
 

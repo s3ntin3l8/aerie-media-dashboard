@@ -14,7 +14,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: "user", user: { role: "user" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [], visibility: [], nzbgetStatus: null, qbittorrent: null }),
+  useData: () => ({ services: [], visibility: [] }),
   useRefresh: () => state.refresh,
 }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({ importDownload: vi.fn() }));

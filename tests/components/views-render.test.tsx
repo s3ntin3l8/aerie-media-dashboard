@@ -42,11 +42,7 @@ const SNAP = {
   metrics, metricsSource: "prometheus", prometheusConfigured: true, beszelConfigured: false, beszelSystemId: null,
   arrHealth: [{ svc: "sonarr", type: "warning", message: "Indexer slow" }],
   nowPlaying: [], bandwidth: { totalMbps: 0, wanMbps: 0 }, requests: [], issues: null,
-  library: [{ id: "movies", label: "Movies", count: "100", icon: "movie", delta: "" }], libraryAll: [], recent: [], recentAll: [],
-  upcoming: [], downloads: [], queue: [], storage: [], plays24h: Array.from({ length: 24 }, (_, i) => i % 4), topStats: { users: [] },
-  discover: null, qbittorrent: null, nzbgetStatus: null, lazylibrarian: null, listenarr: null, wizarr: null, prowlarr: null,
-  agregarr: null, bazarrWanted: null, nzbhydra: null, metricsBySource: { prometheus: null, beszel: null },
-  queueSource: "arr", arrQueueConfigured: false, nzbgetConfigured: false, qbittorrentConfigured: false,
+  upcoming: [], storage: [], plays24h: Array.from({ length: 24 }, (_, i) => i % 4), topStats: { users: [] }, discover: null,
 };
 
 beforeEach(() => {
