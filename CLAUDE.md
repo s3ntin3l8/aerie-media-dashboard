@@ -34,6 +34,8 @@ npm run db:seed     # tsx scripts/seed.ts
 
 `make demo` boots an isolated, seeded instance (fake upstream, throwaway admin; `DEMO_NOW` fixes its clock); `make screenshots`, `make screenshots-landing OUT=<dir>`, `make screenshots-audit AUDIT=<slug>` and `make visual-check ROUTES=<routes>` render it through [visual-kit](https://github.com/s3ntin3l8/visual-kit) (Docker; scenes in `visual/scenes.json`). **Look at every UI change before calling it done**: run `make visual-check ROUTES=<the routes you touched>`, read the changed shots and the deltas (axe, console errors, overflow), and give the PR a **Visual check** section; after changing the demo or a scene, `make visual-check REPEAT=2` must report no determinism failure. Every PR or issue that can change code carries a `<!-- visual-expect: scene-a, scene-b -->` marker (`check`-tagged scene names from `visual/scenes.json`), or `<!-- visual-expect: none -->` when no screen should move: CI then renders only those scenes plus the smoke set. Without a marker the PR renders everything. This applies only to PRs touching the `paths:` of `.github/workflows/visual.yml`; others don't run the check. Details: CONTRIBUTING.md "Screenshots".
 
+After using a new icon, run `npm run icons` and commit the small icon font (`styles/fonts/icons.woff2`, `lib/icons/names.json`).
+
 The quality gates are `lint`, `typecheck`, `test:coverage`, and `build`. Match those before considering work done. CI runs `test:coverage` (which generates `coverage/coverage-summary.json` for Codecov upload and threshold enforcement); pre-push runs plain `test` (faster, no instrumentation).
 
 **Test coverage is a PR gate, not optional.** Codecov enforces both `project` (overall must

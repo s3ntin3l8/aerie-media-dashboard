@@ -46,7 +46,8 @@ def words():
 
 
 def main():
-    font = TTFont(FULL)
+    # Without this, each run stamps the time and changes the committed file.
+    font = TTFont(FULL, recalcTimestamp=False)
     icons = ligatures(font)
     names = sorted(words() & icons.keys())
 
