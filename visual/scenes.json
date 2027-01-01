@@ -86,6 +86,7 @@
       "name": "message-failed",
       "path": "/downloads",
       "tags": ["check", "audit"],
+      "serial": true,
       "viewports": ["desktop"],
       "settle": "text=Winter Signal",
       "steps": [
@@ -97,6 +98,7 @@
       "name": "message-failed-phone",
       "path": "/downloads",
       "tags": ["check", "audit"],
+      "serial": true,
       "viewports": ["phone"],
       "settle": "text=Winter Signal",
       "steps": [
