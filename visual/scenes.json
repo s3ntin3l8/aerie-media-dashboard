@@ -376,7 +376,7 @@
       "name": "embed-sonarr-back",
       "path": "/library/series/79204",
       "tags": ["check", "audit"],
-      "steps": [{ "click": "role=button[name=\"Open in Sonarr\"]" }, { "waitFor": "role=button[name=\"Back to Saltwater Kin\"]" }]
+      "steps": [{ "click": "role=button[name=/Open in Sonarr/]" }, { "waitFor": "role=button[name=\"Back to Saltwater Kin\"]" }]
     },
     {
       "name": "apps-sheet",

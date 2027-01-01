@@ -23,7 +23,7 @@ export function AppBack({ appId, phone = false }: { appId: string; phone?: boole
       forgetOrigin(appId);
     });
   return (
-    <button type="button" className={phone ? "aerie-shell-btn" : "aerie-app-back"} aria-label={name} title={name} data-offline-ok onClick={back}>
+    <button type="button" className={phone ? "aerie-shell-btn aerie-app-back-arrow" : "aerie-app-back"} aria-label={name} title={name} data-offline-ok onClick={back}>
       <Icon name="chevron_left" size={phone ? 26 : 20} />
       {!phone && <span>Back</span>}
     </button>
