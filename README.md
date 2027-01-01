@@ -65,12 +65,11 @@ uptime, filesystems). Two interchangeable sources can fill them:
 - **Beszel** — its hub is PocketBase, so it needs credentials. Set the `beszel` service's **API key to
   `email:password`** (packed; split on the first `:`) for a Beszel **superuser** — that reads every
   monitored system without per-system sharing, matching the Homepage widget convention. Create one with
-  `docker exec beszel /beszel superuser upsert you@example.com 'your-password'`. A system picker chooses
-  which host to display.
+  `docker exec beszel /beszel superuser upsert you@example.com 'your-password'`. **Settings → Server figures**
+  chooses which host to display.
 
-When **both** are configured, a **Prometheus ⇄ Beszel toggle** appears in the section header (default
-Prometheus). The active source and selected system/instance persist as deployment settings
-(`metricsSource`, `beszelSystem`, `prometheusInstance`).
+An admin chooses the source (default Prometheus) and the system/instance under **Settings → Server
+figures**; they persist as deployment settings (`metricsSource`, `beszelSystem`, `prometheusInstance`).
 
 ## Develop
 
