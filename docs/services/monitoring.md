@@ -18,10 +18,9 @@ heartbeat. Disabling the Gatus row stops **all** heartbeats portal-wide (intende
 
 ## Prometheus & Beszel — host metrics
 
-Prometheus and Beszel are **interchangeable** sources for the System page's server figures. When both are
-configured a **Prometheus ⇄ Beszel toggle** appears (default Prometheus); the active source +
-selected node/system persist as deployment settings (`metricsSource`, `prometheusInstance`,
-`beszelSystem`).
+Prometheus and Beszel are **interchangeable** sources for the System page's server figures. An admin chooses the
+active source (default Prometheus) and the node/system under **Settings → Server figures**; they
+persist as deployment settings (`metricsSource`, `prometheusInstance`, `beszelSystem`).
 
 - **Prometheus** — see the dedicated guide: [`../PROMETHEUS.md`](../PROMETHEUS.md). API key optional
   (bearer only); a node/instance picker scopes the query.

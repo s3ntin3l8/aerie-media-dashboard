@@ -4,7 +4,7 @@
 // Which source (Prometheus / Beszel) fills the server's figures on
 // System, and which server. The figures themselves are on System.
 // ============================================================
-import React, { useTransition } from "react";
+import React, { useEffect, useRef, useTransition } from "react";
 import { setMetricsSource } from "@/app/(portal)/admin/actions";
 import { useData, useRefresh } from "@/components/portal/DataProvider";
 import { BeszelSystemSelect, InstanceSelect } from "@/components/status/metricsControls";
@@ -42,9 +42,14 @@ export function AdminMetrics() {
   const configured = { prometheus: prometheusConfigured, beszel: beszelConfigured };
   const sources = (Object.keys(NAMES) as Source[]).filter((s) => configured[s]);
   const active: Source = metricsSource === "beszel" ? "beszel" : "prometheus";
+  const part = useRef<HTMLElement>(null);
+  // System links here ("Change in Settings"); the part is far down the page.
+  useEffect(() => {
+    if (window.location.hash === "#server-figures") part.current?.scrollIntoView?.();
+  }, []);
 
   return (
-    <section className="admin-svc-part" aria-labelledby="admin-svc-figures">
+    <section ref={part} id="server-figures" className="admin-svc-part" aria-labelledby="admin-svc-figures">
       <h2 id="admin-svc-figures">Server figures</h2>
       {sources.length === 0 ? (
         <p>Where System reads processor, memory and disks. Add Prometheus or Beszel as a service to choose it here.</p>
