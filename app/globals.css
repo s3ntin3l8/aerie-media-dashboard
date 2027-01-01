@@ -1,8 +1,8 @@
 /* ============================================================
    AERIE — global base
    Design tokens live in styles/colors_and_type.css + components.css
-   (imported from layout.tsx). This file holds the app-shell reset
-   and the keyframes ported from the prototype index.html.
+   (imported from layout.tsx), the keyframes in styles/motion.css.
+   This file holds the app-shell reset.
    ============================================================ */
 
 html,
@@ -30,44 +30,6 @@ a {
   --font-mono: var(--font-jetbrains), ui-monospace, "SF Mono", Menlo, monospace;
 }
 
-@keyframes aeriePulse {
-  0% {
-    transform: scale(1);
-    opacity: 0.55;
-  }
-  70% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-  100% {
-    transform: scale(2.6);
-    opacity: 0;
-  }
-}
-@keyframes aerieEq {
-  0%,
-  100% {
-    transform: scaleY(0.35);
-  }
-  50% {
-    transform: scaleY(1);
-  }
-}
-@keyframes aerieSpin {
-  to {
-    transform: rotate(360deg);
-  }
-}
-
-/* ── Modals ──────────────────────────────────────────────── */
-@keyframes modalIn {
-  from {
-    transform: translateY(10px) scale(0.985);
-  }
-  to {
-    transform: none;
-  }
-}
 .req-result:not(:disabled):hover {
   background: color-mix(in srgb, var(--originator-court) 9%, transparent) !important;
 }
@@ -87,72 +49,11 @@ textarea.input {
    class hooks let the inline-styled components collapse on small
    screens (responsive-from-the-start requirement). */
 
-/* Command-layout home grid: main column + 360px right rail */
-.aerie-home-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) 360px;
-  gap: 18px;
-  align-items: start;
-}
-@media (max-width: 1000px) {
-  .aerie-home-grid {
-    grid-template-columns: 1fr;
-  }
-}
-
 /* Library stat strip: fills full width with however many boxes are present */
 .aerie-lib-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 12px;
-}
-
-/* Horizontal stat-tile row wraps on narrow screens */
-.aerie-stat-row {
-  display: flex;
-  gap: 12px;
-}
-@media (max-width: 640px) {
-  .aerie-stat-row {
-    flex-wrap: wrap;
-  }
-  .aerie-stat-row > * {
-    flex: 1 1 calc(50% - 6px);
-  }
-}
-
-/* Generic responsive horizontal padding for page bodies */
-.aerie-page-pad {
-  padding: 22px 32px 56px;
-}
-@media (max-width: 640px) {
-  .aerie-page-pad {
-    padding: 18px 16px 48px;
-  }
-}
-/* --wide fills the viewport up to an ultrawide ceiling then centers (data-dense
-   dashboards). Padding (incl. the ≤640px override above) stays on the base class,
-   so mobile is unaffected. */
-:root {
-  --aerie-w-wide: 1920px;
-}
-.aerie-page-pad--wide {
-  max-width: var(--aerie-w-wide);
-  margin-inline: auto;
-}
-
-/* Headers / toolbars wrap instead of overflowing */
-.aerie-header-row {
-  display: flex;
-  align-items: flex-end;
-  justify-content: space-between;
-  gap: 16px;
-}
-@media (max-width: 640px) {
-  .aerie-header-row {
-    flex-wrap: wrap;
-    align-items: flex-start;
-  }
 }
 
 /* Wide admin tables scroll horizontally on small screens */

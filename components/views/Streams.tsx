@@ -17,6 +17,7 @@ import { personOf, StreamItem } from "@/components/streams/StreamItem";
 import { StreamColumns, StreamPage } from "@/components/streams/StreamDetails";
 import { StopButton, StopStreamDialog, type StopTarget } from "@/components/streams/StopStream";
 import { setStreamDetails, useDetailsSwitch } from "@/components/streams/useDetailsSwitch";
+import { WatchStats } from "@/components/streams/WatchStats";
 import { fmtMbps } from "@/lib/streams/details";
 import { sourceFromAlias } from "@/lib/sourceAlias";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
@@ -119,6 +120,7 @@ export function Streams() {
       )}
 
       <EarlierToday names={role === "admin"} />
+      <WatchStats names={role === "admin"} />
       {dialog}
     </div>
   );

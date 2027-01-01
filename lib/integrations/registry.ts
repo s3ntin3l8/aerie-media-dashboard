@@ -10,7 +10,7 @@ import { ensureDb } from "@/lib/db/bootstrap";
 import { decrypt } from "@/lib/crypto";
 import { hashPassword } from "@/lib/auth/password";
 import { matchPreset } from "@/lib/servicePresets";
-import type { Category, DashboardStore } from "@/lib/types";
+import type { Category } from "@/lib/types";
 
 // In-process cache for the two most-frequent DB reads (service configs + secrets).
 // Cuts 20-40 redundant queries per snapshot poll. invalidateRegistryCache() is called
@@ -59,8 +59,6 @@ export interface ServiceConfig {
   icon: string;
   logoSlug: string | null;
   embeddable: boolean;
-  central: boolean;
-  centralLabel: string | null;
   host: string;
   baseUrl: string;
   /** optional internal/LAN URL for server-side API calls; null → use baseUrl */
@@ -96,8 +94,6 @@ export async function getServiceConfigs(): Promise<ServiceConfig[]> {
       icon: r.icon,
       logoSlug: r.logoSlug,
       embeddable: r.embeddable,
-      central: r.central,
-      centralLabel: r.centralLabel,
       host: r.host,
       baseUrl: r.baseUrl || `https://${r.host}`,
       internalUrl: r.internalUrl ?? null,
@@ -222,29 +218,6 @@ export async function setFavorites(userId: string, ids: string[]): Promise<void>
     .insert(schema.preferences)
     .values({ userId, favorites })
     .onConflictDoUpdate({ target: schema.preferences.userId, set: { favorites } });
-}
-
-/** Per-user modular-homescreen layouts (`{ admin?, user? }`). Returns null on no row / parse error / DB unavailable. */
-export async function getDashboards(userId: string): Promise<DashboardStore | null> {
-  try {
-    await ensureDb();
-    const rows = await db.select({ dashboards: schema.preferences.dashboards }).from(schema.preferences).where(eq(schema.preferences.userId, userId)).limit(1);
-    if (rows.length === 0 || !rows[0].dashboards) return null;
-    const parsed = JSON.parse(rows[0].dashboards);
-    return parsed && typeof parsed === "object" ? (parsed as DashboardStore) : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Persist a user's per-role layouts. Targeted upsert so `theme` (NOT NULL) is never clobbered. */
-export async function setDashboards(userId: string, store: DashboardStore): Promise<void> {
-  await ensureDb();
-  const dashboards = JSON.stringify(store);
-  await db
-    .insert(schema.preferences)
-    .values({ userId, dashboards })
-    .onConflictDoUpdate({ target: schema.preferences.userId, set: { dashboards } });
 }
 
 /** Read a deployment-wide setting. Returns null if the key has no row (not the same as ""). */

@@ -18,6 +18,8 @@ import {
   type NotificationState,
 } from "@/app/(portal)/notifications/actions";
 import { KIND_INFO, type NotificationKind } from "@/lib/notifications/kinds";
+import { BusyButton } from "@/components/BusyButton";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
 /** What this browser allows. `ready` covers "not asked yet" and "allowed". */
 type Browser = "checking" | "ready" | "install" | "unsupported" | "denied";
@@ -64,7 +66,9 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
   const browser = useSyncExternalStore<Browser>(noSubscription, () => (off ? "ready" : detect()), () => "checking");
   const [state, setState] = useState<NotificationState | null>(null);
   const [unreadable, setUnreadable] = useState(false);
-  const [busy, setBusy] = useState(false);
+  // The button or box whose change is being saved.
+  const [doing, setDoing] = useState<string | null>(null);
+  const busy = doing !== null;
   const [result, setResult] = useState<ActionResult | null>(null);
 
   const show = useCallback((next: NotificationState | null) => {
@@ -81,8 +85,8 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
   // A subscription the person has since blocked in the browser no longer delivers.
   const on = Boolean(current) && browser === "ready";
 
-  async function act(fn: () => Promise<ActionResult>) {
-    setBusy(true);
+  async function act(what: string, fn: () => Promise<ActionResult>) {
+    setDoing(what);
     setResult(null);
     try {
       setResult(await fn());
@@ -90,11 +94,11 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
       setResult(failed);
     }
     show(await read(off));
-    setBusy(false);
+    setDoing(null);
   }
 
   const turnOn = () =>
-    act(async () => {
+    act("on", async () => {
       if (off) return { ok: false, message: "This is a demo: it sends no notifications." };
       // First, while the tap still counts.
       const permission = await Notification.requestPermission();
@@ -110,7 +114,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
     });
 
   const turnOff = () =>
-    act(async () => {
+    act("off", async () => {
       await stopPushOnThisDevice();
       return { ok: true, message: "Notifications are off for this device." };
     });
@@ -120,7 +124,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
     if (busy) return;
     const next = checked ? [...current!.kinds, kind] : current!.kinds.filter((k) => k !== kind);
     setState((s) => s && { ...s, devices: s.devices.map((d) => (d.current ? { ...d, kinds: next } : d)) });
-    void act(() => setKindsAction(current!.id, next));
+    void act("kinds", () => setKindsAction(current!.id, next));
   };
 
   return (
@@ -157,9 +161,9 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
       {browser === "ready" && !on && state && (
         <Card icon="notifications" title="Turn them on for this device">
           <p>Your browser will ask you to allow notifications.</p>
-          <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={turnOn}>
+          <BusyButton className="btn btn-primary" busy={doing === "on"} busyText="Turning on" disabled={busy} onClick={turnOn}>
             Turn on notifications
-          </button>
+          </BusyButton>
         </Card>
       )}
       {on && current && (
@@ -174,23 +178,27 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
             ))}
           </fieldset>
           <div className="aerie-notify-actions">
-            <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={() => act(() => sendTestAction(current.id))}>
+            <BusyButton className="btn btn-primary" busy={doing === "test"} busyText="Sending" disabled={busy} onClick={() => act("test", () => sendTestAction(current.id))}>
               Send a test
-            </button>
-            <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+            </BusyButton>
+            <BusyButton className="btn btn-secondary" busy={doing === "off"} busyText="Turning off" disabled={busy} onClick={turnOff}>
               Turn off
-            </button>
+            </BusyButton>
           </div>
         </Card>
+      )}
+
+      {!state && !unreadable && (browser === "ready" || browser === "checking") && (
+        <RowPlaceholders label="Loading your notification settings…" rows={2} art={{ w: 48, h: 48, radius: 12 }} tail={PILL} />
       )}
 
       {/* Blocked or unsupported since it was turned on: the device can still be taken off the list. */}
       {current && !on && browser !== "checking" && (
         <Card icon="notifications_paused" title="This device is still on your list">
           <p>Nothing can arrive here at the moment.</p>
-          <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+          <BusyButton className="btn btn-secondary" busy={doing === "off"} busyText="Turning off" disabled={busy} onClick={turnOff}>
             Turn off
-          </button>
+          </BusyButton>
         </Card>
       )}
 
@@ -209,9 +217,9 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
                   <strong>{d.name}</strong>
                   <span>Added {date(d.createdAt)}</span>
                 </div>
-                <button type="button" className="aerie-notify-btn" disabled={busy} aria-label={`Remove ${d.name}, added ${date(d.createdAt)}`} onClick={() => act(() => removeDeviceAction(d.id))}>
+                <BusyButton className="btn btn-secondary" busy={doing === `remove ${d.id}`} busyText="Removing" disabled={busy} aria-label={`Remove ${d.name}, added ${date(d.createdAt)}`} onClick={() => act(`remove ${d.id}`, () => removeDeviceAction(d.id))}>
                   Remove
-                </button>
+                </BusyButton>
               </li>
             ))}
           </ul>

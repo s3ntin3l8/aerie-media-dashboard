@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
-import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
+import { screen, fireEvent, act, waitFor, within } from "@testing-library/react";
+import { expectFailed, okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
@@ -9,7 +10,7 @@ const reviewRequest = vi.hoisted(() => vi.fn());
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [] }), useRefresh: () => refresh }));
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest, deleteRequest: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-answer-actions", () => ({ answerReport: vi.fn(), closeReport: vi.fn(), reopenReport: vi.fn() }));
@@ -117,7 +118,7 @@ describe("InboxView", () => {
     await open();
     await click("Approve Tin Moon");
     expect(reviewRequest).toHaveBeenCalledWith("os-1", "approve", undefined);
-    expect(screen.getByText("Request approved")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Request approved")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -148,9 +149,16 @@ describe("InboxView", () => {
     reviewRequest.mockResolvedValue({ ok: false, decided: true, message: "Someone else has already decided this request." });
     await open();
     await click("Approve Tin Moon");
-    expect(screen.getByText("Someone else has already decided this request.")).toBeInTheDocument();
+    expectFailed("Someone else has already decided this request.");
     expect(refresh).toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a refused approval as a failure", async () => {
+    reviewRequest.mockResolvedValue({ ok: false, message: "Overseerr refused it." });
+    await open();
+    await click("Approve Tin Moon");
+    expectFailed("Overseerr refused it.");
   });
 
   it("says when nobody waits, keeps the last list when a read fails, and admits it can't read", async () => {
@@ -212,5 +220,43 @@ describe("InboxView on a phone", () => {
     await screen.findByText("1.6 TB is free.");
     await click(/1 waiting/);
     expect(screen.queryByRole("region", { name: "Tin Moon" })).toBeNull();
+  });
+});
+
+describe("a decision that is being sent", () => {
+  it("shows on the pressed button only, which keeps the focus and sends once", async () => {
+    let resolve!: (v: unknown) => void;
+    reviewRequest.mockReturnValue(new Promise((r) => (resolve = r)));
+    await open();
+    const approve = screen.getByRole("button", { name: "Approve Tin Moon" });
+    approve.focus();
+    fireEvent.click(approve);
+    fireEvent.click(approve);
+    expect(reviewRequest).toHaveBeenCalledOnce();
+    expect(approve).toHaveFocus();
+    expect(approve).toHaveAttribute("aria-busy", "true");
+    expect(approve).toBeEnabled();
+    expect(approve).toHaveTextContent("Approve");
+    expect(screen.getByRole("button", { name: "Decline Tin Moon" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Approve Paper Cranes" })).toBeDisabled();
+    await act(async () => resolve({ ok: false, message: "Overseerr said no." }));
+    expect(approve).toHaveFocus();
+    expect(approve).not.toHaveAttribute("aria-busy");
+  });
+
+  it("shows in the decline dialog", async () => {
+    let resolve!: (v: unknown) => void;
+    reviewRequest.mockReturnValue(new Promise((r) => (resolve = r)));
+    await open();
+    await click("Decline Tin Moon");
+    fireEvent.change(dialog().getByRole("textbox"), { target: { value: "No room" } });
+    const send = dialog().getByRole("button", { name: "Decline" });
+    await act(async () => fireEvent.click(send));
+    await act(async () => fireEvent.click(send));
+    expect(reviewRequest).toHaveBeenCalledOnce();
+    expect(send).toHaveAttribute("aria-busy", "true");
+    // The row's button behind the dialog is only off.
+    expect(screen.getByRole("button", { name: "Decline Tin Moon" })).not.toHaveAttribute("aria-busy");
+    await act(async () => resolve({ ok: true, message: "Request declined" }));
   });
 });

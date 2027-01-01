@@ -69,7 +69,7 @@ describe.each([
 
 describe("motion and focus rules in components.css", () => {
   const components = readFileSync("styles/components.css", "utf8");
-  const globals = readFileSync("app/globals.css", "utf8");
+  const motion = readFileSync("styles/motion.css", "utf8");
 
   it("has a prefers-reduced-motion block that stops animations and transitions", () => {
     const m = components.match(/@media \(prefers-reduced-motion: reduce\) \{([\s\S]*?)\n\}/);
@@ -79,16 +79,30 @@ describe("motion and focus rules in components.css", () => {
     expect(m![1]).toMatch(/transition-duration:[^;]*!important/);
   });
 
-  it("defines @keyframes only in stylesheets the global reduced-motion block reaches", () => {
-    // The block uses the universal selector, so it covers every animation, but only where the sheet
-    // is loaded app-wide. A keyframe added to any other stylesheet fails here until that is checked.
+  it("defines @keyframes only in motion.css, which is loaded app-wide like the reduced-motion block", () => {
     const sheets = [...readdirSync("styles").filter((f) => f.endsWith(".css")).map((f) => `styles/${f}`), "app/globals.css"];
     const withKeyframes = sheets.filter((f) => /@keyframes\s/.test(readFileSync(f, "utf8")));
-    expect(withKeyframes.sort()).toEqual(["app/globals.css", "styles/components.css"]);
+    expect(withKeyframes.sort()).toEqual(["styles/motion.css"]);
+    expect(readFileSync("app/layout.tsx", "utf8")).toContain('import "../styles/motion.css";');
+  });
+
+  it("writes no duration or curve out: they are tokens, except for what runs without end", () => {
+    const files = ["app", "components", "styles"].flatMap((dir) =>
+      readdirSync(dir, { recursive: true, encoding: "utf8" }).filter((f) => /\.(tsx|css)$/.test(f)).map((f) => `${dir}/${f}`));
+    const written = files.flatMap((f) =>
+      readFileSync(f, "utf8").split("\n")
+        .filter((line) => /(transition|animation):/.test(line) && !line.includes("infinite") && /[\d.]m?s\b|cubic-bezier/.test(line.slice(line.search(/(transition|animation):/))))
+        .map((line) => `${f}: ${line.trim()}`));
+    expect(written).toEqual([]);
+  });
+
+  it("the placeholders' shimmer moves only the background", () => {
+    const shimmer = motion.match(/@keyframes aerieShimmer \{(.*)\}/)![1];
+    expect([...shimmer.matchAll(/([\w-]+):/g)].map((m) => m[1])).toEqual(["background-position", "background-position"]);
   });
 
   it("every animation name used inline in components is a defined @keyframes", () => {
-    const defined = new Set([...(components + globals).matchAll(/@keyframes\s+(\w+)/g)].map((x) => x[1]));
+    const defined = new Set([...motion.matchAll(/@keyframes\s+(\w+)/g)].map((x) => x[1]));
     const used = new Set<string>();
     const walk = (dir: string) => {
       for (const e of readdirSync(dir, { withFileTypes: true })) {
@@ -104,8 +118,8 @@ describe("motion and focus rules in components.css", () => {
       }
     };
     walk("components");
-    for (const n of ["aeriePulse", "aerieEq", "aerieSpin", "modalIn"]) expect(used.has(n), `${n} not found in components`).toBe(true);
-    expect(used.size).toBeGreaterThanOrEqual(4); // the scan must actually find the inline animations
+    for (const n of ["aeriePulse", "aerieEq"]) expect(used.has(n), `${n} not found in components`).toBe(true);
+    expect(used.size).toBeGreaterThanOrEqual(2); // the scan must actually find the inline animations
     for (const n of used) expect(defined.has(n), `unknown @keyframes ${n}`).toBe(true);
   });
 

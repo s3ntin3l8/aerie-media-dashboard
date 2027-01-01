@@ -7,6 +7,8 @@ import React, { useEffect, useId, useRef } from "react";
 import type { Category } from "@/lib/types";
 import { Icon, Eyebrow } from "@/components/primitives";
 import { CAT, catColor } from "@/lib/categories";
+import { tabToMessages } from "@/components/portal/MessageProvider";
+import { useOverlay } from "@/components/hooks/useOverlay";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DashboardIconImg } from "@/components/DashboardIconImg";
 
@@ -14,24 +16,7 @@ type CSS = React.CSSProperties;
 
 const FOCUSABLE = 'a[href],button:not([disabled]),input:not([disabled]),select:not([disabled]),textarea:not([disabled]),[tabindex]:not([tabindex="-1"])';
 
-// Overlay + centered card. Mirrors CommandPalette's scrim.
-export function ModalShell({
-  open,
-  onClose,
-  icon,
-  logoUrl,
-  logoSlug,
-  lead,
-  accent = "var(--primary)",
-  title,
-  sub,
-  children,
-  footer,
-  width = 600,
-  headerActions,
-  sheet = false,
-}: {
-  open: boolean;
+interface ShellProps {
   onClose: () => void;
   icon?: string;
   logoUrl?: string;
@@ -47,15 +32,36 @@ export function ModalShell({
   headerActions?: React.ReactNode;
   /** a bottom sheet on a phone (styles/request-dialog.css) */
   sheet?: boolean;
-}) {
+}
+
+/** In the page only while it is open; useOverlay shows it leaving, whoever closes it and how. */
+export function ModalShell({ open, ...dialog }: ShellProps & { open: boolean }) {
+  return open ? <OpenDialog {...dialog} /> : null;
+}
+
+// Overlay + centered card. Mirrors CommandPalette's scrim.
+function OpenDialog({
+  onClose,
+  icon,
+  logoUrl,
+  logoSlug,
+  lead,
+  accent = "var(--primary)",
+  title,
+  sub,
+  children,
+  footer,
+  width = 600,
+  headerActions,
+  sheet = false,
+}: ShellProps) {
   const { setModalOpen } = usePortal();
   // Let the portal know a modal owns the keyboard while open.
   useEffect(() => {
-    setModalOpen(open);
+    setModalOpen(true);
     return () => setModalOpen(false);
-  }, [open, setModalOpen]);
+  }, [setModalOpen]);
   useEffect(() => {
-    if (!open) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.stopPropagation();
@@ -64,25 +70,14 @@ export function ModalShell({
     };
     window.addEventListener("keydown", onKey, true);
     return () => window.removeEventListener("keydown", onKey, true);
-  }, [open, onClose]);
+  }, [onClose]);
   const titleId = useId();
   const dialogRef = useRef<HTMLDivElement>(null);
-  // The last element focused outside the dialog is where focus goes back to on close. Tracked via
-  // focusin rather than read when the effect runs, because a child's `autoFocus` has already moved
-  // focus by then.
-  const returnTo = useRef<HTMLElement | null>(null);
-  useEffect(() => {
-    const onFocusIn = (e: FocusEvent) => {
-      if (e.target instanceof HTMLElement && !dialogRef.current?.contains(e.target)) returnTo.current = e.target;
-    };
-    document.addEventListener("focusin", onFocusIn);
-    return () => document.removeEventListener("focusin", onFocusIn);
-  }, []);
+  useOverlay(dialogRef);
   // aria-modal says the page behind is inert, so Tab must not leave the dialog. A window-capture listener
   // (like Escape above) also catches Tab pressed while focus is outside it: pull focus back in; at the
   // ends, wrap.
   useEffect(() => {
-    if (!open) return;
     const onTab = (e: KeyboardEvent) => {
       const dialog = dialogRef.current;
       if (e.key !== "Tab" || !dialog) return;
@@ -90,6 +85,7 @@ export function ModalShell({
       const nodes = Array.from(dialog.querySelectorAll<HTMLElement>(FOCUSABLE));
       const first = nodes[0];
       const last = nodes[nodes.length - 1];
+      if (tabToMessages(e, dialog, nodes)) return;
       const active = document.activeElement;
       if (!dialog.contains(active)) {
         e.preventDefault();
@@ -104,19 +100,16 @@ export function ModalShell({
     };
     window.addEventListener("keydown", onTab, true);
     return () => window.removeEventListener("keydown", onTab, true);
-  }, [open]);
-  // Move focus into the dialog on open (unless a child, e.g. an autoFocus input, already took it) and
-  // hand it back on close, so keyboard and screen-reader users land in the modal and return after.
+  }, []);
+  // Move focus into the dialog on open, unless a child (e.g. an autoFocus input) already took it.
+  // useOverlay hands it back on close.
   useEffect(() => {
-    if (!open) return;
     if (!dialogRef.current?.contains(document.activeElement)) dialogRef.current?.focus();
-    return () => returnTo.current?.focus();
-  }, [open]);
-  if (!open) return null;
+  }, []);
   return (
     <div
       onMouseDown={onClose}
-      className={sheet ? "aerie-sheet-scrim" : undefined}
+      className={sheet ? "aerie-modal-scrim aerie-sheet-scrim" : "aerie-modal-scrim"}
       style={{
         position: "fixed",
         inset: 0,
@@ -132,7 +125,7 @@ export function ModalShell({
     >
       <div
         ref={dialogRef}
-        className={sheet ? "aerie-sheet-card" : undefined}
+        className={sheet ? "aerie-modal-card aerie-sheet-card" : "aerie-modal-card"}
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
@@ -151,7 +144,6 @@ export function ModalShell({
           borderRadius: 18,
           boxShadow: "var(--shadow-2xl)",
           overflow: "hidden",
-          animation: "modalIn .22s cubic-bezier(.2,.7,.2,1) both",
         }}
       >
         <div style={{ display: "flex", alignItems: "flex-start", gap: 13, padding: "18px 20px", borderBottom: "1px solid var(--outline-variant)", flexShrink: 0 }}>
@@ -171,7 +163,7 @@ export function ModalShell({
             {sub && <div style={{ fontSize: 12.5, color: "var(--on-surface-variant)", marginTop: 3, lineHeight: 1.45 }}>{sub}</div>}
           </div>
           {headerActions}
-          <button onClick={onClose} className="btn btn-ghost btn-sm" style={{ padding: 7, marginTop: -2, marginRight: -4 }} title="Close (esc)">
+          <button onClick={onClose} className="btn btn-ghost btn-sm btn-icon" style={{ marginTop: -2, marginRight: -4 }} title="Close (esc)">
             <Icon name="close" size={18} />
           </button>
         </div>
@@ -182,15 +174,6 @@ export function ModalShell({
           </div>
         )}
       </div>
-    </div>
-  );
-}
-
-export function SectionLabel({ children, hint, style }: { children?: React.ReactNode; hint?: React.ReactNode; style?: CSS }) {
-  return (
-    <div style={{ display: "flex", alignItems: "baseline", justifyContent: "space-between", gap: 10, marginBottom: 12, ...style }}>
-      <Eyebrow style={{ color: "var(--primary)" }}>{children}</Eyebrow>
-      {hint && <span style={{ fontSize: 11, color: "var(--on-surface-variant)" }}>{hint}</span>}
     </div>
   );
 }
@@ -228,25 +211,11 @@ export function Toggle({ on, onChange, label, color = "var(--originator-own)", s
         flexShrink: 0,
         padding: 0,
         background: on ? color : "color-mix(in srgb, var(--on-surface-variant) 24%, transparent)",
-        transition: "background .16s",
+        transition: "background var(--dur-fast)",
       }}
     >
-      <span style={{ position: "absolute", top: 2, left: on ? W - K - 2 : 2, width: K, height: K, borderRadius: 9999, background: on ? "var(--surface-container-lowest)" : "var(--on-surface-variant)", transition: "left .16s", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }} />
+      <span style={{ position: "absolute", top: 2, left: on ? W - K - 2 : 2, width: K, height: K, borderRadius: 9999, background: on ? "var(--surface-container-lowest)" : "var(--on-surface-variant)", transition: "left var(--dur-fast) var(--ease-move)", boxShadow: "0 1px 2px rgba(0,0,0,0.3)" }} />
     </button>
-  );
-}
-
-export function ToggleRow({ on, onChange, title, desc, color, icon }: { on: boolean; onChange: (v: boolean) => void; title: string; desc?: string; color?: string; icon?: string }) {
-  const c = color || "var(--originator-own)";
-  return (
-    <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "11px 14px", borderRadius: 11, border: "1px solid var(--outline-variant)", background: on ? `color-mix(in srgb, ${c} 7%, transparent)` : "var(--surface-container-lowest)", transition: "background .16s" }}>
-      {icon && <Icon name={icon} size={18} color={on ? c : "var(--on-surface-variant)"} />}
-      <div style={{ flex: 1, minWidth: 0 }}>
-        <div style={{ fontSize: 12.5, fontWeight: 600, color: "var(--on-surface)" }}>{title}</div>
-        {desc && <div style={{ fontSize: 11, color: "var(--on-surface-variant)", marginTop: 1 }}>{desc}</div>}
-      </div>
-      <Toggle on={on} onChange={onChange} label={title} color={c} />
-    </div>
   );
 }
 
@@ -275,7 +244,7 @@ export function CatPicker({ value, onChange }: { value: string; onChange: (v: st
               border: "1px solid " + (sel ? `color-mix(in srgb, ${c} 55%, transparent)` : "var(--outline-variant)"),
               background: sel ? `color-mix(in srgb, ${c} 14%, transparent)` : "transparent",
               color: sel ? c : "var(--on-surface-variant)",
-              transition: "all .14s",
+              transition: "all var(--dur-fast)",
             }}
           >
             <span style={{ width: 8, height: 8, borderRadius: 9999, background: c }} />

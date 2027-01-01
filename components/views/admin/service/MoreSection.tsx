@@ -10,22 +10,35 @@ import { serviceSlug, type ServiceForm } from "@/lib/admin/serviceForm";
 import type { Category, Service } from "@/lib/types";
 import { Fold, Glyph, Input, Section, Switch } from "./fields";
 import { NameInput } from "./ConnectionSection";
+import { BusyButton } from "@/components/BusyButton";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 interface GatusEndpoint { key: string; name: string; group?: string }
 
 function GatusEndpointPicker({ value, onChange }: { value: string; onChange: (v: string) => void }) {
-  const [endpoints, setEndpoints] = useState<GatusEndpoint[] | null>(null);
+  const [endpoints, setEndpoints] = useState<GatusEndpoint[] | "failed" | null>(null);
 
   useEffect(() => {
     let ignore = false;
     fetch("/api/gatus-endpoints")
-      .then((r) => (r.ok ? r.json() : []))
+      .then((r) => (r.ok ? r.json() : Promise.reject(new Error(String(r.status)))))
       .then((data: GatusEndpoint[]) => { if (!ignore) setEndpoints(data); })
-      .catch(() => { if (!ignore) setEndpoints([]); });
+      .catch(() => { if (!ignore) setEndpoints("failed"); });
     return () => { ignore = true; };
   }, []);
 
-  if (!endpoints) return <p className="svc-help">Loading Gatus endpoints…</p>;
+  if (!endpoints) {
+    return (
+      <Loading label="Loading Gatus endpoints…">
+        <div className="ph-field">
+          <Skeleton w={110} h={14} radius={6} />
+          <Skeleton w="100%" h={42} radius={10} />
+        </div>
+      </Loading>
+    );
+  }
+  if (endpoints === "failed") return <p className="svc-help" role="alert">The Gatus endpoints couldn’t be read.</p>;
   if (endpoints.length === 0) return <p className="svc-help">No Gatus endpoints found — configure Gatus first.</p>;
   const orphan = value && !endpoints.some((e) => e.key === value) ? value : null;
   return (
@@ -155,17 +168,11 @@ export function MoreSection({ form, set, service, savedId, adding, lokiConfigure
         )}
       </Fold>
 
-      <Fold title="Dashboard" summary={form.central ? "Shown in the spotlight" : "Not shown in the spotlight"}>
-        <Switch title="Show in the spotlight" desc="The quick-launch row at the top of the dashboard" on={form.central} onChange={(central) => set({ central })} />
-        {form.central && (
-          <Input label="Spotlight label" help="A short verb, for example Stream or Requests.">
-            <input className="input" maxLength={16} value={form.centralLabel} onChange={(e) => set({ centralLabel: e.target.value })} placeholder="Stream" />
-          </Input>
-        )}
-        {savedId !== null && (
+      {savedId !== null && (
+        <Fold title="Rail" summary={favorites.includes(savedId) ? "Pinned" : "Not pinned"}>
           <Switch title="Pin to rail" desc="Only for you, saved at once" on={favorites.includes(savedId)} onChange={() => toggleFavorite(savedId)} saves />
-        )}
-      </Fold>
+        </Fold>
+      )}
 
       <Fold title="Version and note" summary={[form.version, form.note && `“${form.note}”`].filter(Boolean).join(", ") || "Not set"}>
         <div className="svc-field">
@@ -174,9 +181,9 @@ export function MoreSection({ form, set, service, savedId, adding, lokiConfigure
               <span>Version</span>
               <input className="input svc-mono" value={form.version} onChange={(e) => set({ version: e.target.value })} placeholder="1.0.0" />
             </label>
-            <button type="button" data-changes className="btn btn-secondary" onClick={onDetect} disabled={!canDetect || detecting} title="Auto-detect version from service API">
-              <Glyph name="auto_awesome" size={16} /> {detecting ? "Asking…" : "Detect"}
-            </button>
+            <BusyButton data-changes className="btn btn-secondary" onClick={onDetect} busy={detecting} busyText="Asking" disabled={!canDetect} title="Auto-detect version from service API">
+              <Glyph name="auto_awesome" size={16} /> Detect
+            </BusyButton>
           </div>
         </div>
         <Input label="Note" help="Shown to admins only.">

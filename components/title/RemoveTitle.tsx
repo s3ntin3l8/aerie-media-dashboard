@@ -20,6 +20,7 @@ import { recycleBinText } from "@/lib/media/recycleBinText";
 import { reloadIfStale } from "@/lib/reloadIfStale";
 import type { RemoveInfo, RemoveResult } from "@/lib/media/removeTypes";
 import type { TitleDetail } from "@/lib/media/titleTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/downloads.css";
 import "@/styles/request-dialog.css";
 import "@/styles/add-title.css";
@@ -116,10 +117,10 @@ export function RemoveDialog({ title, onClose, onSent }: {
 
   let footer: React.ReactNode = null;
   if (result?.ok || info === "gone") {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>Done</button>;
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>Done</button>;
   } else if (info === "failed") {
     footer = (
-      <button type="button" className="btn btn-primary reqd-main" data-offline-ok onClick={() => {
+      <button type="button" className="btn btn-primary btn-wide" data-offline-ok onClick={() => {
         setInfo(null);
         setAttempt((n) => n + 1);
       }}>Try again</button>
@@ -128,9 +129,9 @@ export function RemoveDialog({ title, onClose, onSent }: {
     footer = (
       <>
         {result && <p className="reqd-over" role="alert">{result.message}</p>}
-        <button type="button" data-changes className="btn reqd-main remove-go" disabled={sending || unconfirmed} onClick={send}>
-          {sending ? "Removing…" : deleteFiles ? `Delete ${size} of files` : "Remove from library"}
-        </button>
+        <BusyButton data-changes className="btn btn-wide remove-go" busy={sending} busyText="Removing" disabled={unconfirmed} onClick={send}>
+          {deleteFiles ? `Delete ${size} of files` : "Remove from library"}
+        </BusyButton>
       </>
     );
   }

@@ -1,9 +1,10 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
+import { render, screen, fireEvent, waitFor, cleanup } from "@testing-library/react";
 import React from "react";
 
 const push = vi.fn();
-vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => "/" }));
+const path = vi.hoisted(() => ({ value: "/" }));
+vi.mock("next/navigation", () => ({ useRouter: () => ({ push }), usePathname: () => path.value }));
 const signOutAction = vi.fn();
 const setFavoritesAction = vi.fn();
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: () => signOutAction(), setFavoritesAction: (a: unknown) => setFavoritesAction(a) }));
@@ -38,7 +39,7 @@ const renderAs = (role: "admin" | "user") =>
     </PortalProvider>,
   );
 
-beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); });
+beforeEach(() => { vi.clearAllMocks(); localStorage.clear(); path.value = "/"; });
 
 describe("PortalProvider", () => {
   it("initializes to SSR-safe defaults, then adopts persisted prefs from localStorage on mount", () => {
@@ -207,5 +208,57 @@ describe("PortalProvider levels", () => {
     renderWith("admin", ADMIN_LEVELS);
     fireEvent.click(screen.getByText("preview"));
     expect(shown()).toBe("none/none/none");
+  });
+});
+
+describe("PortalProvider — the browser's colour", () => {
+  it("sets it on mount where the script before the first paint never ran", () => {
+    document.head.innerHTML = "";
+    localStorage.setItem("aerie.theme", "light");
+    renderAs("admin");
+    expect(document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')!.content).toBe("#f8fafb");
+    expect(document.documentElement.classList.contains("dark")).toBe(false);
+  });
+
+  it("follows every change of the theme", () => {
+    const colour = () => document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')?.content;
+    renderAs("admin");
+    fireEvent.click(screen.getByText("tt"));
+    expect(colour()).toBe("#f8fafb");
+    fireEvent.click(screen.getByText("tt"));
+    expect(colour()).toBe("#0b1326");
+    expect(document.querySelectorAll('meta[name="theme-color"]')).toHaveLength(1);
+  });
+});
+
+describe("the recent apps", () => {
+  function Recent() {
+    return <span data-testid="recent">{usePortal().recentApps.join(",")}</span>;
+  }
+  const draw = () =>
+    render(
+      <PortalProvider user={{ id: "u1", name: "Ada", email: "a@x", role: "admin", levels: ADMIN_LEVELS } as never}>
+        <Recent />
+      </PortalProvider>,
+    );
+
+  it("puts the app on screen first and keeps four", () => {
+    localStorage.setItem("aerie.recentServices", JSON.stringify(["a", "b", "plex", "c"]));
+    path.value = "/s/plex";
+    draw();
+    expect(screen.getByTestId("recent").textContent).toBe("plex,a,b,c");
+    expect(JSON.parse(localStorage.getItem("aerie.recentServices")!)).toEqual(["plex", "a", "b", "c"]);
+  });
+
+  it("drops the oldest, and reads nothing from what isn't a list", () => {
+    localStorage.setItem("aerie.recentServices", JSON.stringify(["a", "b", "c", "d"]));
+    path.value = "/s/e";
+    draw();
+    expect(screen.getByTestId("recent").textContent).toBe("e,a,b,c");
+    cleanup();
+    localStorage.setItem("aerie.recentServices", "{oops");
+    path.value = "/";
+    draw();
+    expect(screen.getByTestId("recent").textContent).toBe("");
   });
 });

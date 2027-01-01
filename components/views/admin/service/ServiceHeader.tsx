@@ -3,6 +3,7 @@
 // be done with it right now. A part of its own, so a page with tabs can keep it above them.
 import React, { useState } from "react";
 import Link from "next/link";
+import { AppLink } from "@/components/portal/AppLink";
 import { Glyph } from "./fields";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { LogsModal } from "@/components/modals/LogsModal";
@@ -26,7 +27,7 @@ export function ServiceHeader({ service, logo, lokiConfigured, onMessage }: {
   /** The looks of a service that doesn't exist yet. */
   logo: Pick<Service, "icon" | "cat" | "logoSlug">;
   lokiConfigured: boolean;
-  onMessage: (message: string) => void;
+  onMessage: (message: string, tone: "ok" | "failed") => void;
 }) {
   const [logs, setLogs] = useState(false);
   const [restarting, setRestarting] = useState(false);
@@ -51,7 +52,7 @@ export function ServiceHeader({ service, logo, lokiConfigured, onMessage }: {
         </div>
         {service && (
           <div className="svc-head-actions">
-            <Link href={`/s/${service.id}`} className="btn btn-secondary">Open</Link>
+            <AppLink app={service.id} from={`${service.name} settings`} className="btn btn-secondary">Open</AppLink>
             {lokiConfigured && (
               <button type="button" className="btn btn-secondary" onClick={() => setLogs(true)}>View logs</button>
             )}

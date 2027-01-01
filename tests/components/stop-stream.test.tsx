@@ -12,9 +12,9 @@ vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.pho
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: "user", user: { id: "me" }, setModalOpen: vi.fn() }),
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => mocks.refresh, useSnapshotTime: () => Date.now() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(state.data), useRefresh: () => mocks.refresh, useSnapshotTime: () => Date.now() }));
 vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: mocks.stopStream }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 import { Streams } from "@/components/views/Streams";
 import { setStreamDetails } from "@/components/streams/useDetailsSwitch";

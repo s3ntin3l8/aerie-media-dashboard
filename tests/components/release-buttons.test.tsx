@@ -1,6 +1,7 @@
 // Where a title's page offers "Choose a release", what it hands the dialog, and what follows a grab.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { screen, fireEvent, act, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -17,7 +18,7 @@ vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, Epi
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [] }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("@/components/modals/ReleasePicker", () => ({
   ReleasePicker: (props: Record<string, unknown> & { onGrabbed: () => void; onClose: () => void }) => {
@@ -61,7 +62,11 @@ async function show(t: TitleDetail = movie) {
   await tick();
   return view;
 }
-const choose = (name: string | RegExp = /Choose a release$/) => act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+const choose = async (name: string | RegExp = /Choose a release$/) => {
+  await act(async () => void fireEvent.click(screen.getByRole("button", { name })));
+  // The dialog's code is loaded on the first opening.
+  await act(async () => void (await vi.dynamicImportSettled()));
+};
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -112,7 +117,7 @@ describe("Choose a release", () => {
     const before = reads();
     await act(async () => void fireEvent.click(screen.getByText("grabbed")));
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByText(GRABBED)).toBeInTheDocument();
+    expect(within(okRegion()).getByText(GRABBED)).toBeInTheDocument();
     await tick(LOOK_AGAIN_MS.at(-1)!);
     expect(reads()).toBe(before + LOOK_AGAIN_MS.length);
   });

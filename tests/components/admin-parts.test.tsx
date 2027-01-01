@@ -5,7 +5,7 @@ import React from "react";
 // Each Admin address has its own view: a row of links between the parts, a large heading and
 // the part's content (stubbed here, each has its own tests).
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ allServices: [{ id: "plex", hasSecret: true }], groups: [], visibility: [], adminGroup: "admins" }),
+  useData: () => ({ allServices: [{ id: "plex", hasSecret: true }], groups: [], visibility: [], adminGroup: "admins" }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ allServices: [{ id: "plex", hasSecret: true }], groups: [], visibility: [], adminGroup: "admins" }),
   useRefresh: () => vi.fn(),
   usePatchData: () => vi.fn(),
 }));

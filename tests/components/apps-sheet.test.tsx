@@ -12,11 +12,11 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn().mockResolvedValue(undefined) }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value }));
-vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(snap.value) }));
 
+import { originFor, rememberOrigin } from "@/lib/embed/origin";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
 import { PortalProvider } from "@/components/portal/PortalProvider";
@@ -229,6 +229,25 @@ describe("the apps sheet", () => {
     expect(nav.path).toBe("/");
   });
 
+  it("with motion, closes on one back and is then seen leaving", async () => {
+    const { go } = shell();
+    // The shell's own answer, except for reduced motion.
+    const media = window.matchMedia;
+    window.matchMedia = ((query: string) => (query.includes("reduced-motion") ? { matches: false } : media(query))) as typeof media;
+    go("/requests");
+    openSheet();
+    await back();
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(nav.path).toBe("/requests");
+    const picture = document.querySelector("[data-leaving-overlay]")!;
+    expect(picture).toHaveAttribute("inert");
+    expect(picture.querySelector(".aerie-apps-panel")).not.toBeNull();
+    await waitFor(() => expect(picture).not.toBeInTheDocument());
+    // Nothing is left of the sheet in the history: the next back leaves the page.
+    await back();
+    expect(nav.path).toBe("/");
+  });
+
   it("ignores a second close while the first is under way", async () => {
     const { go } = shell();
     go("/s/sonarr");
@@ -321,5 +340,16 @@ describe("the apps sheet", () => {
     resize(false);
     await closed();
     expect(nav.path).toBe("/s/sonarr");
+  });
+});
+
+describe("the apps sheet and the way back", () => {
+  it("switches apps without one", async () => {
+    rememberOrigin("radarr", { href: "/requests", label: "Requests" });
+    shell();
+    openSheet();
+    fireEvent.click(tile(/Radarr/));
+    await closed();
+    expect(originFor("radarr")).toBeNull();
   });
 });

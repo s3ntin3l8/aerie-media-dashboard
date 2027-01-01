@@ -270,6 +270,15 @@ async function series(): Promise<{ entries: Indexed[]; ok: boolean }> {
   return { entries, ok: index.ok && cutoff.ok };
 }
 
+/** What another list needs to find its titles here. `ok` false: the list can't be trusted to be complete. */
+export async function libraryTitles(kind: LibraryKind): Promise<{ titles: Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId">[]; ok: boolean }> {
+  const services = await configured(await getServiceConfigs());
+  if (!services.some((s) => s.kind === kind)) return { titles: [], ok: false };
+  // The series index alone: a failing cutoff list says nothing about which series are here.
+  const { value, ok } = await (kind === "movie" ? keep(`${libraryKey("radarr")}index`, movieIndex) : keep(`${libraryKey("sonarr")}index`, seriesIndex));
+  return { titles: value ?? [], ok };
+}
+
 // ── Series resolution ───────────────────────────────────────
 
 /**

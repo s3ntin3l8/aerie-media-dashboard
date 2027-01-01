@@ -17,17 +17,29 @@ beforeEach(() => {
 });
 
 describe("tautulliHomeStats", () => {
-  it("extracts top users and merged top media", async () => {
+  it("extracts top users", async () => {
     mockJson.mockResolvedValue({ response: { data: [
       { stat_id: "top_users", rows: [{ friendly_name: "Ada", user_id: 7, total_plays: 5 }, { friendly_name: "Local", user_id: 0, total_plays: 1 }] },
-      { stat_id: "top_movies", rows: [{ title: "Dune", total_plays: 3, thumb: "t1" }] },
-      { stat_id: "top_tv", rows: [{ title: "Show", total_plays: 9 }] },
     ] } } as never);
     const s = await tautulliHomeStats();
     expect(s.users[0]).toEqual({ name: "Ada", plays: 5, userId: "7" });
     expect(s.users[1].userId).toBeUndefined(); // 0 is the anonymous user
-    expect(s.media[0].title).toBe("Show"); // highest plays first
-    expect(s.media.find((m) => m.title === "Dune")?.art).toContain("/api/artwork");
+  });
+});
+
+describe("tautulliHomeStats popular", () => {
+  it("returns the popular rows with their viewer counts, asking for enough of them", async () => {
+    mockJson.mockResolvedValue({ response: { data: [
+      { stat_id: "popular_movies", rows: [{ title: "Dune", year: 2021, users_watched: "3", thumb: "t1" }, { title: "Alone", year: 2020 }] },
+      { stat_id: "popular_tv", rows: [{ title: "Show", year: "", users_watched: 2, grandparent_thumb: "t2" }] },
+    ] } } as never);
+    const { popular } = await tautulliHomeStats();
+    expect(popular).toEqual([
+      { title: "Dune", year: 2021, kind: "movie", art: "/api/artwork?svc=tautulli&ref=t1", usersWatched: 3 },
+      { title: "Alone", year: 2020, kind: "movie", art: undefined, usersWatched: 0 },
+      { title: "Show", year: undefined, kind: "series", art: "/api/artwork?svc=tautulli&ref=t2", usersWatched: 2 },
+    ]);
+    expect(mockJson.mock.calls[0][0]).toContain("time_range=7&stats_count=25");
   });
 });
 

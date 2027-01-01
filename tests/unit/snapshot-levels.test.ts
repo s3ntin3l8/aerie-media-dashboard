@@ -13,8 +13,8 @@ vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn(async () =>
 vi.mock("@/lib/integrations/registry", () => ({
   mirrorUser: vi.fn(async () => {}),
   getFavorites: vi.fn(async () => []),
-  getDashboards: vi.fn(async () => null),
 }));
+vi.mock("@/lib/data/dismissals", () => ({ dismissalsFor: vi.fn(async () => undefined) }));
 vi.mock("@/lib/env", () => ({ authConfigured: false }));
 vi.mock("@/components/portal/PortalProvider", () => ({ PortalProvider: () => null }));
 vi.mock("@/components/portal/DataProvider", () => ({ DataProvider: () => null }));
@@ -49,27 +49,11 @@ const full = emptySnapshot({
     { id: "nobody", user: "3", requesterName: "ghost@x", requesterEmail: "ghost@x" },
   ] as never,
   issues: { open: 1, items: [] },
-  library: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
-  libraryAll: [{ id: "movies", label: "Movies" }, { id: "plays", label: "Plays 24h" }] as never,
-  recent: [{ id: "recent" }] as never,
-  recentAll: [{ id: "recent" }] as never,
   upcoming: [{ id: "up" }] as never,
-  bazarrWanted: { movies: 1 } as never,
-  lazylibrarian: { books: 1 } as never,
-  listenarr: { books: 1 } as never,
-  queue: [{ id: "q" }] as never,
-  downloads: [{ id: "d" }] as never,
-  queueSource: "qbittorrent",
-  arrQueueConfigured: true,
-  nzbgetConfigured: true,
-  nzbgetStatus: { paused: false } as never,
-  qbittorrentConfigured: true,
-  qbittorrent: { dlSpeed: 1 } as never,
   plays24h: [1, 2],
   bandwidth: { totalMbps: 20, wanMbps: 20 },
-  topStats: { users: [{ name: "Sam Other", plays: 1 }], media: [] },
+  topStats: { users: [{ name: "Sam Other", plays: 1 }] },
   metrics: { instance: "node-secret" } as never,
-  metricsBySource: { prometheus: { instance: "node-secret" } as never, beszel: null },
   metricsSource: "beszel",
   prometheusConfigured: true,
   beszelConfigured: true,
@@ -78,20 +62,20 @@ const full = emptySnapshot({
   arrHealth: [{ svc: "sonarr", message: "health-secret" }] as never,
   portainerConfigured: true,
   discover: {
-    trending: [title("t")] as never, popularMovies: [], popularTv: [], upcomingMovies: [],
+    trending: [title("t")] as never, popularMovies: [], popularTv: [],
   },
   users: [{ id: "u", name: "Sam Other", email: "sam@x" }] as never,
 });
 
 async function fromRoute(): Promise<Snapshot> {
-  return (await GET()).json();
+  return (await GET(new Request("http://x/api/snapshot"))).json();
 }
 async function fromLayout(): Promise<Snapshot> {
   const tree = (await PortalLayout({ children: React.createElement("div") })) as React.ReactElement<{
-    children: React.ReactElement<{ initial: Snapshot }>;
+    children: React.ReactElement<{ children: React.ReactElement<{ initial: Snapshot }> }>;
   }>;
   // What React serializes into the page.
-  return JSON.parse(JSON.stringify(tree.props.children.props.initial));
+  return JSON.parse(JSON.stringify(tree.props.children.props.children.props.initial));
 }
 
 beforeEach(() => {
@@ -111,18 +95,13 @@ const ROWS: Row[] = [
   ["other people's requests, counts and issues", "approvals", "read",
     (s) => { expect(s.requests.map((r) => r.id)).toEqual(["mine", "theirs", "nobody"]); expect(s.issues).not.toBeNull(); },
     (s) => { expect(s.requests).toEqual([]); expect(s.issues).toBeNull(); }],
-  ["library, recent and upcoming", "library", "read",
-    (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toHaveLength(1); expect(s.bazarrWanted && s.lazylibrarian && s.listenarr).toBeTruthy(); },
-    (s) => { for (const list of [s.library, s.libraryAll, s.recent, s.recentAll, s.upcoming]) expect(list).toEqual([]); expect([s.bazarrWanted, s.lazylibrarian, s.listenarr]).toEqual([null, null, null]); }],
-  ["queue and downloads", "downloads", "read",
-    (s) => { expect(s.queue).toHaveLength(1); expect(s.downloads).toHaveLength(1); expect(s.qbittorrent && s.nzbgetStatus).toBeTruthy(); expect(s.queueSource).toBe("qbittorrent"); },
-    (s) => { expect([s.queue, s.downloads]).toEqual([[], []]); expect([s.qbittorrent, s.nzbgetStatus]).toEqual([null, null]); expect([s.arrQueueConfigured, s.nzbgetConfigured, s.qbittorrentConfigured]).toEqual([false, false, false]); }],
+  ["upcoming", "library", "read", (s) => expect(s.upcoming).toHaveLength(1), (s) => expect(s.upcoming).toEqual([])],
   ["other people's streams, bandwidth and top stats", "streams", "read",
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s1", "s2"]); expect(s.activeStreams).toBe(2); expect(s.bandwidth && s.topStats).toBeTruthy(); expect(s.plays24h).toEqual([1, 2]); },
     (s) => { expect(s.nowPlaying.map((p) => p.id)).toEqual(["s2"]); expect(s.activeStreams).toBe(1); expect([s.bandwidth, s.topStats]).toEqual([null, null]); expect(s.plays24h).toEqual([]); }],
   ["metrics, storage, warnings and service figures", "system", "write",
-    (s) => { expect(s.metrics && s.metricsBySource.prometheus).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.diskForecasts).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(false); },
-    (s) => { expect(s.metrics).toBeNull(); expect(s.metricsBySource).toEqual({ prometheus: null, beszel: null }); expect(s.metricsSource).toBe("prometheus"); expect([s.storage, s.arrHealth, s.diskForecasts]).toEqual([[], [], []]); expect(s.services[0]).toMatchObject({ uptime: 0, ms: 0, version: "", host: "sonarr.test" }); expect(s.services[0].beats.every((b) => b === -1)).toBe(true); for (const k of ["uptime24h", "lastIncidentAt", "route", "canRestart"] as const) expect(s.services[0][k]).toBeUndefined(); expect([s.prometheusConfigured, s.beszelConfigured, s.portainerConfigured]).toEqual([false, false, false]); }],
+    (s) => { expect(s.metrics).toBeTruthy(); expect(s.storage).toHaveLength(1); expect(s.diskForecasts).toHaveLength(1); expect(s.arrHealth).toHaveLength(1); expect(s.services[0]).toMatchObject({ uptime: 99.9, uptime24h: 98, ms: 12, beats: [1, 1], version: "4.0.1", canRestart: true }); expect(s.services[0].route).toBeDefined(); expect(s.portainerConfigured).toBe(false); },
+    (s) => { expect(s.metrics).toBeNull(); expect(s.metricsSource).toBe("prometheus"); expect([s.storage, s.arrHealth, s.diskForecasts]).toEqual([[], [], []]); expect(s.services[0]).toMatchObject({ uptime: 0, ms: 0, version: "", host: "sonarr.test" }); expect(s.services[0].beats.every((b) => b === -1)).toBe(true); for (const k of ["uptime24h", "lastIncidentAt", "route", "canRestart"] as const) expect(s.services[0][k]).toBeUndefined(); expect([s.prometheusConfigured, s.beszelConfigured, s.portainerConfigured]).toEqual([false, false, false]); }],
   ["service up/down", "system", "read", (s) => expect(s.services[0].status).toBe("up"), (s) => expect(s.services[0].status).toBe("unknown")],
 ];
 

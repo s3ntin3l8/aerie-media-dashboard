@@ -8,7 +8,7 @@ import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { SystemAnnouncements } from "@/components/announcements/SystemAnnouncements";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { useSystemProblems } from "@/components/hooks/useSystemProblems";
@@ -22,14 +22,15 @@ import { isDown, isMonitored } from "@/lib/systemProblems";
 export function SystemView() {
   const phone = useIsMobile();
   const { levels = NO_LEVELS } = usePortal();
-  const { nowPlaying = [], bandwidth } = useData();
-  const { services, disks, problems, summary } = useSystemProblems();
+  const people = useSnapshot((s) => new Set((s.nowPlaying ?? []).map((np) => np.portalUser ?? np.user)).size);
+  const mbps = useSnapshot((s) => (s.bandwidth ? Math.round(s.bandwidth.totalMbps) : null));
+  const { services, disks, all, problems, dismissed, summary } = useSystemProblems();
 
   const monitored = services.filter(isMonitored);
   const running = monitored.filter((s) => !isDown(s.beats)).length;
   const runningText = monitored.length > 0 ? `${running} of ${monitored.length} services running` : "No services are monitored";
   // Without `streams` read the snapshot only holds one's own stream: nothing to count.
-  const watching = atLeast(levels, "streams", "read") ? new Set(nowPlaying.map((np) => np.portalUser ?? np.user)).size : null;
+  const watching = atLeast(levels, "streams", "read") ? people : null;
   const watchingText = watching === null ? null : watching === 0 ? "Nobody is watching" : `${watching} ${watching === 1 ? "person" : "people"} watching`;
 
   return (
@@ -49,7 +50,7 @@ export function SystemView() {
         <SystemAnnouncements phone={phone} />
       </header>
 
-      <ProblemCards problems={problems} services={services} phone={phone} />
+      <ProblemCards problems={problems} dismissed={dismissed} services={services} phone={phone} />
 
       {phone ? (
         <>
@@ -57,7 +58,7 @@ export function SystemView() {
             <Link href="/streams" className="aerie-system-watching">
               <span aria-hidden="true"><Icon name="play_circle" size={20} color="var(--primary)" /></span>
               <strong>{watchingText}</strong>
-              {bandwidth && watching ? <span>{Math.round(bandwidth.totalMbps)} Mbps</span> : null}
+              {mbps !== null && watching ? <span>{mbps} Mbps</span> : null}
             </Link>
           )}
           <ServerGlance disks={disks} />
@@ -65,11 +66,11 @@ export function SystemView() {
             <summary>All server figures</summary>
             <ServerSection disks={disks} />
           </details>
-          <ServicesSection services={services} problems={problems} phone subline={runningText} />
+          <ServicesSection services={services} problems={all} phone subline={runningText} />
         </>
       ) : (
         <div className="aerie-system-columns">
-          <ServicesSection services={services} problems={problems} phone={false} />
+          <ServicesSection services={services} problems={all} phone={false} />
           <ServerSection disks={disks} />
         </div>
       )}

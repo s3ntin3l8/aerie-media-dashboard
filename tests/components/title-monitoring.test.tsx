@@ -1,6 +1,7 @@
 // The switches and "Search automatically" on a title's page.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act } from "@testing-library/react";
+import { screen, fireEvent, act } from "@testing-library/react";
+import { expectFailed, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { TitleDetail } from "@/lib/media/titleTypes";
@@ -15,7 +16,7 @@ vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, Epi
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [] }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 
 import { TitlePage } from "@/components/views/TitlePage";
@@ -112,6 +113,9 @@ describe("Look for better versions", () => {
     fireEvent.click(sw);
     expect(sw.getAttribute("aria-checked")).toBe("false");
     expect(sw.getAttribute("aria-busy")).toBe("true");
+    expect(sw.getAttribute("aria-disabled")).toBe("true");
+    expect((sw as HTMLButtonElement).disabled).toBe(false);
+    expect(screen.getByText("Saving").getAttribute("aria-live")).toBe("polite");
     expect(actions.setMonitored).toHaveBeenCalledOnce();
     expect(actions.setMonitored).toHaveBeenCalledWith({ kind: "movie", tmdbId: 9104 }, false);
     const before = fetchMock.mock.calls.length;
@@ -129,7 +133,7 @@ describe("Look for better versions", () => {
     fireEvent.click(switchNamed("Look for better versions"));
     await tick();
     expect(switchNamed("Look for better versions").getAttribute("aria-checked")).toBe("true");
-    expect(screen.getByRole("alert").textContent).toContain("That couldn't be changed.");
+    expectFailed("That couldn't be changed.");
   });
 
   it("moves back when the call itself is lost", async () => {
@@ -160,7 +164,8 @@ describe("Search automatically", () => {
     fireEvent.click(searchButton());
     fireEvent.click(searchButton());
     await tick();
-    expect(searchButton().textContent).toContain("Searching…");
+    expect(searchButton()).toHaveAttribute("aria-busy", "true");
+    expect(searchButton().textContent).toContain("Search automatically");
     expect(actions.startSearch).toHaveBeenCalledOnce();
   };
 
@@ -251,8 +256,8 @@ describe("Search automatically", () => {
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     fireEvent.click(screen.getByRole("button", { name: /Season 2/ }));
     await tick();
-    expect(screen.getByRole("button", { name: "Searching for episode 3" })).toBeTruthy();
-    expect(screen.queryByText("Searching…")).toBeNull();
+    expect(screen.getByRole("button", { name: "Search automatically for episode 3" })).toHaveAttribute("aria-busy", "true");
+    expect(screen.getAllByText("Searching")).toHaveLength(1);
     expect(actions.startSearch).toHaveBeenCalledWith({ kind: "series", tvdbId: 79201, season: 2, episodes: [3] });
   });
 });

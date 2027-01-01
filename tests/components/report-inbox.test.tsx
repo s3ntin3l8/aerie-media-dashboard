@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
-import { render, screen, fireEvent, act, within, renderHook, waitFor } from "@testing-library/react";
+import { screen, fireEvent, act, within, renderHook, waitFor } from "@testing-library/react";
+import { expectFailed, okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { InboxReport, InboxReports } from "@/lib/issues/types";
@@ -9,7 +10,7 @@ const actions = vi.hoisted(() => ({ answerReport: vi.fn(), closeReport: vi.fn(),
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => viewer.data, useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => viewer.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(viewer.data), useRefresh: () => refresh }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest: vi.fn(), deleteRequest: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-answer-actions", () => actions);
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));
@@ -110,7 +111,7 @@ describe("the reports in the inbox", () => {
     const reads = asked.length;
     await click("Close the report about Midnight Ledger");
     expect(actions.closeReport).toHaveBeenCalledWith(7, undefined);
-    expect(screen.getByText("Report closed")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Report closed")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
     expect(asked.length).toBeGreaterThan(reads);
     await click("Open again: Copper Hollow");
@@ -129,18 +130,27 @@ describe("the reports in the inbox", () => {
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 
+  it("shows a refused answer as a failure", async () => {
+    actions.answerReport.mockResolvedValue({ ok: false, message: "The answer was refused." });
+    await open();
+    await click("Answer about Midnight Ledger");
+    write("On it.");
+    await click("Send answer");
+    expectFailed("The answer was refused.");
+  });
+
   it("keeps a failed answer, and drops one that was sent although closing failed", async () => {
     await open();
     await click("Answer about Midnight Ledger");
     write("Done.");
     actions.closeReport.mockRejectedValueOnce(new Error("offline"));
     await click("Send and close");
-    expect(screen.getByRole("alert")).toHaveTextContent("That couldn’t be sent. Please try again.");
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("That couldn’t be sent. Please try again.");
     expect(screen.getByRole("textbox")).toHaveValue("Done.");
     actions.closeReport.mockResolvedValueOnce({ ok: false, answered: true, changed: true, message: "Sent, not closed." });
     await click("Send and close");
     expect(screen.getByRole("textbox")).toHaveValue("");
-    expect(screen.getByRole("alert")).toHaveTextContent("Sent, not closed.");
+    expect(within(screen.getByRole("dialog")).getByRole("alert")).toHaveTextContent("Sent, not closed.");
   });
 
   it("opens a closed one again from the dialog", async () => {

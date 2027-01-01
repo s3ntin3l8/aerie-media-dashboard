@@ -31,6 +31,13 @@
       "target": "role=region[name=\"You're watching\"]"
     },
     {
+      "name": "watched-here",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Watched here this week",
+      "target": "role=region[name=\"Watched here this week\"]"
+    },
+    {
       "name": "surprise",
       "path": "/",
       "tags": ["check", "audit"],
@@ -70,16 +77,35 @@
       ]
     },
     {
-      "name": "dashboard",
-      "path": "/dashboard",
-      "tags": ["check", "audit"],
-      "settle": "text=Under the Tin Moon"
-    },
-    {
       "name": "downloads",
       "path": "/downloads",
       "tags": ["check", "audit"],
       "settle": "text=Winter Signal"
+    },
+    {
+      "name": "message-failed",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "serial": true,
+      "viewports": ["desktop"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Pause Second Harvest 2025\"]" },
+        { "waitFor": "role=alert" }
+      ]
+    },
+    {
+      "name": "message-failed-phone",
+      "path": "/downloads",
+      "tags": ["check", "audit"],
+      "serial": true,
+      "viewports": ["phone"],
+      "settle": "text=Winter Signal",
+      "steps": [
+        { "click": "role=button[name=\"Actions for Second Harvest 2025\"]" },
+        { "click": "role=button[name=\"Pause\"]" },
+        { "waitFor": "role=alert" }
+      ]
     },
     {
       "name": "downloads-remove",
@@ -287,6 +313,17 @@
       "settle": "text=NZBGet"
     },
     {
+      "name": "system-dismissed",
+      "path": "/system",
+      "tags": ["check", "audit"],
+      "settle": "text=NZBGet",
+      "steps": [
+        { "click": "role=button[name=\"1 dismissed\"]" },
+        { "waitFor": "text=Dismissed on 12 October" },
+        { "hover": "role=button[name=/^Show again/]" }
+      ]
+    },
+    {
       "name": "announcement",
       "path": "/system",
       "tags": ["check", "audit"],
@@ -373,6 +410,12 @@
       "tags": ["check", "audit"]
     },
     {
+      "name": "embed-sonarr-back",
+      "path": "/library/series/79204",
+      "tags": ["check", "audit"],
+      "steps": [{ "click": "role=button[name=/Open in Sonarr/]" }, { "waitFor": "role=button[name=\"Back to Saltwater Kin\"]" }]
+    },
+    {
       "name": "apps-sheet",
       "path": "/s/sonarr",
       "tags": ["check", "audit"],
@@ -387,9 +430,21 @@
     {
       "name": "palette",
       "path": "/",
-      "tags": ["audit"],
+      "tags": ["check", "audit"],
       "settle": "text=Your watchlist",
       "steps": [{ "press": "Control+k" }, { "wait": 600 }]
+    },
+    {
+      "name": "palette-search",
+      "path": "/",
+      "tags": ["check", "audit"],
+      "settle": "text=Your watchlist",
+      "steps": [
+        { "press": "Control+k" },
+        { "fill": "role=combobox", "value": "harb" },
+        { "waitFor": "role=option[name=/Harbour Lights/]" },
+        { "wait": 600 }
+      ]
     }
   ]
 }

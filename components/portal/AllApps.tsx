@@ -5,15 +5,19 @@
 // ============================================================
 import React, { useEffect, useRef } from "react";
 import Link from "next/link";
+import { tabToMessages } from "@/components/portal/MessageProvider";
+import { useOverlay } from "@/components/hooks/useOverlay";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { isPlainClick, switchedTo } from "@/components/portal/useOpenApp";
 
 /** What makes the apps panel a modal dialog: focus moves in and stays in, Escape closes,
- *  and focus returns to what opened it. */
+ *  focus returns to what opened it, and the panel is seen leaving (useOverlay). */
 export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>, onClose: () => void) {
   const { setModalOpen } = usePortal();
+  useOverlay(panelRef);
   const closeRef = useRef(onClose);
   useEffect(() => {
     closeRef.current = onClose;
@@ -21,7 +25,6 @@ export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>,
 
   useEffect(() => {
     setModalOpen(true);
-    const opener = document.activeElement as HTMLElement | null;
     panelRef.current?.focus();
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
@@ -34,6 +37,7 @@ export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>,
       const stops = [...(panelRef.current?.querySelectorAll<HTMLElement>("a, button") ?? [])];
       const first = stops[0];
       const last = stops[stops.length - 1];
+      if (panelRef.current && tabToMessages(e, panelRef.current, stops)) return;
       const inside = panelRef.current?.contains(document.activeElement) && document.activeElement !== panelRef.current;
       if (!inside || (e.shiftKey && document.activeElement === first) || (!e.shiftKey && document.activeElement === last)) {
         e.preventDefault();
@@ -44,7 +48,6 @@ export function useDialogFocus(panelRef: React.RefObject<HTMLDivElement | null>,
     return () => {
       document.removeEventListener("keydown", onKey);
       setModalOpen(false);
-      opener?.focus?.();
     };
   }, [setModalOpen, panelRef]);
 }
@@ -69,7 +72,13 @@ export function AllApps({ onClose }: { onClose: () => void }) {
           <ul className="aerie-apps-grid">
             {apps.map((s) => (
               <li key={s.id}>
-                <Link href={`/s/${s.id}`} onClick={onClose}>
+                <Link
+                  href={`/s/${s.id}`}
+                  onClick={(e) => {
+                    if (isPlainClick(e)) switchedTo(s.id);
+                    onClose();
+                  }}
+                >
                   <ServiceLogo service={s} size={44} radius={12} />
                   <span>{s.name}</span>
                 </Link>

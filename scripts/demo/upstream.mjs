@@ -18,6 +18,7 @@ import { createRequesting } from "./requesting.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
+import { radarrHealth } from "./dismissed.mjs";
 import { createHeld } from "./held.mjs";
 import { createReleases } from "./releases.mjs";
 import { createReplace } from "./replace.mjs";
@@ -255,8 +256,8 @@ function tautulli(cmd, q, ctx) {
     case "get_libraries":
       return [
         { section_id: "1", section_type: "movie", section_name: LIBRARIES.movies.name, count: String(LIBRARIES.movies.count) },
-        { section_id: "2", section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count), child_count: String(LIBRARIES.shows.episodes) },
-        { section_id: "3", section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists), parent_count: String(LIBRARIES.music.albums), child_count: String(LIBRARIES.music.tracks) },
+        { section_id: "2", section_type: "show", section_name: LIBRARIES.shows.name, count: String(LIBRARIES.shows.count) },
+        { section_id: "3", section_type: "artist", section_name: LIBRARIES.music.name, count: String(LIBRARIES.music.artists) },
       ];
     case "get_history": {
       const afterMs = q.get("after") ? Date.parse(q.get("after")) : 0;
@@ -269,17 +270,15 @@ function tautulli(cmd, q, ctx) {
       return { recently_added: items };
     }
     case "get_home_stats": {
-      const movies = CATALOG.filter((t) => t.type === "movie").slice(0, 5);
-      const shows = CATALOG.filter((t) => t.type === "tv").slice(0, 5);
+      // Series by how many watched them, and one movie that only one person did.
+      const popular = [9201, 9202, 9206, 9204, 9205].map((id, i) => ({ t: titleById(id), users: 6 - i }));
+      const popularRow = (t, users) => ({ title: t.title, year: t.year, users_watched: users, ...(t.type === "tv" ? { grandparent_thumb: thumbOf(t.tmdbId) } : { thumb: thumbOf(t.tmdbId) }) });
       return [
-        { stat_id: "top_movies", rows: movies.map((t, i) => ({ title: t.title, total_plays: 14 - i * 2, thumb: thumbOf(t.tmdbId) })) },
-        { stat_id: "top_tv", rows: shows.map((t, i) => ({ title: t.title, total_plays: 31 - i * 4, grandparent_thumb: thumbOf(t.tmdbId) })) },
+        { stat_id: "popular_movies", rows: [popularRow(titleById(9102), 1)] },
+        { stat_id: "popular_tv", rows: popular.map(({ t, users }) => popularRow(t, users)) },
         { stat_id: "top_users", rows: USERS.slice(0, 5).map((u, i) => ({ user_id: u.id, friendly_name: u.name, user: u.username, total_plays: 42 - i * 6 })) },
       ];
     }
-    case "get_metadata":
-      // A key that is no catalogue title (see ./surprise.mjs for those).
-      return { guids: [`tmdb://${q.get("rating_key")}`] };
     case "get_geoip_lookup":
       return q.get("ip_address") === "198.51.100.7"
         ? { city: "Ghent", region: "Flanders", country: "Belgium", code: "BE", latitude: 51.05, longitude: 3.72 }
@@ -359,20 +358,6 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
       ...kept.map((r) => overseerrRequest(r, ctx.now)),
     ] };
   }
-  if (path === "request/count") {
-    const kept = requesting.listed(REQUESTS);
-    const count = (fn) => kept.filter(fn).length;
-    return {
-      total: kept.length,
-      movie: count((r) => titleById(r.tmdbId).type === "movie"),
-      tv: count((r) => titleById(r.tmdbId).type === "tv"),
-      pending: count((r) => r.status === 1),
-      approved: count((r) => r.status === 2),
-      declined: count((r) => r.status === 3),
-      processing: count((r) => r.mediaStatus === 3),
-      available: count((r) => r.mediaStatus === 5),
-    };
-  }
   if (path === "status") return { version: "1.34.0" };
   if (path === "user") {
     const known = ACCOUNTS.filter((u) => !NO_ACCOUNT.has(u.username));
@@ -420,8 +405,6 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
       return feed(movies.filter((t) => t.tmdbId !== 9110));
     case "discover/tv":
       return feed(shows);
-    case "discover/movies/upcoming":
-      return feed(movies.filter((t) => t.tmdbId === 9110 || t.tmdbId === 9107));
     case "discover/watchlist":
       // As Overseerr does it: the person named by X-API-User, else the first administrator.
       return feed((WATCHLISTS[asUser ?? ADMIN.id] ?? []).map(titleById));
@@ -470,24 +453,14 @@ async function userQuota(req, path, quotas) {
 // ── Sonarr / Radarr ─────────────────────────────────────────────────────────
 
 /**
- * Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds).
- * `QUEUE` is all the short read (the dashboard panel) gets; a read that asks for the movies
- * or series also gets `MORE_QUEUE`, with a season pack and the states a download can be in.
+ * Download queue entries; progress loops with the clock (period ≈ 100 / rate seconds),
+ * with a season pack and the states a download can be in.
  */
 const QUEUE = {
   sonarr: [
     { title: "Paper.Cranes.S01E04.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9203, season: 1, episode: 4, size: 1.9 * GiB, base: 22, rate: 0.55 },
     { title: "Saltwater.Kin.S01E07.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9204, season: 1, episode: 7, size: 6.4 * GiB, base: 58, rate: 0.35 },
     { title: "Little.Orbit.S02E09.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9205, season: 2, episode: 9, size: 0.8 * GiB, base: 81, rate: 0.7 },
-  ],
-  radarr: [
-    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", tmdbId: 9107, size: 18.2 * GiB, base: 37, rate: 0.25 },
-    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", tmdbId: 9105, size: 9.6 * GiB, base: 66, rate: 0.4 },
-  ],
-};
-
-const MORE_QUEUE = {
-  sonarr: [
     // A season pack: one record per episode, each with the size of the whole pack.
     ...Array.from({ length: 8 }, (_, i) => ({ title: "Midnight.Ledger.S02.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9206, season: 2, episode: i + 1, pack: "ledger-s02", size: 21.6 * GiB, base: 44, rate: 0.2 })),
     { title: "Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.1.H.264-DEMO", tmdbId: 9209, season: 1, episode: 5, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Unable to identify the episode from the file name" },
@@ -495,12 +468,15 @@ const MORE_QUEUE = {
     ...[1, 2, 3, 4, 6, 7, 8].map((episode) => ({ title: `Copper.Hollow.S01E0${episode}.1080p.WEB-DL.DDP5.1.H.264-DEMO`, tmdbId: 9209, season: 1, episode, pack: `9209-e${episode}`, size: 2.4 * GiB, done: 1, state: "importBlocked", message: "Matched to series by ID, manual import required" })),
     { title: "The.Understudies.S01E07.1080p.WEB-DL.AAC2.0.H.264-DEMO", tmdbId: 9210, season: 1, episode: 7, size: 1.7 * GiB, done: 0, status: "queued" },
   ],
-  radarr: [{ title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 }],
+  radarr: [
+    { title: "Ember.and.Static.2025.2160p.WEB-DL.DDP5.1.Atmos.HEVC-DEMO", tmdbId: 9107, size: 18.2 * GiB, base: 37, rate: 0.25 },
+    { title: "Second.Harvest.2025.1080p.BluRay.x264-DEMO", tmdbId: 9105, size: 9.6 * GiB, base: 66, rate: 0.4 },
+    { title: "Night.Tram.to.Veldt.2025.2160p.WEB-DL.DDP5.1.HEVC-DEMO", tmdbId: 9104, size: 14.8 * GiB, base: 52, rate: 0.3 },
+  ],
 };
 
 function arrQueue(svc, q, ctx) {
-  const full = q.get(svc === "sonarr" ? "includeSeries" : "includeMovie") === "true";
-  const rows = full ? [...QUEUE[svc], ...MORE_QUEUE[svc], ...HALTED_QUEUE[svc]] : QUEUE[svc];
+  const rows = [...QUEUE[svc], ...HALTED_QUEUE[svc]];
   return {
     page: 1,
     pageSize: Number(q.get("pageSize")) || 10,
@@ -526,7 +502,6 @@ function arrQueue(svc, q, ctx) {
         indexer: "Northgate (demo)",
         quality: { quality: { name: r.title.includes("2160p") ? "WEBDL-2160p" : r.title.includes("BluRay") ? "Bluray-1080p" : "WEBDL-1080p" } },
       };
-      if (!full) return record;
       const t = titleById(r.tmdbId);
       if (svc === "radarr") return { ...record, movieId: t.tmdbId, movie: { title: t.title, year: t.year, tmdbId: t.tmdbId, images: cover(t.tmdbId) } };
       return {
@@ -632,7 +607,7 @@ function arrLists(svc, path, q, ctx) {
     case "api/v3/health":
       return svc === "sonarr"
         ? [{ source: "IndexerStatusCheck", type: "warning", message: "Indexers unavailable due to failures: Northgate (demo)", wikiUrl: "https://wiki.servarr.com/sonarr/system#indexers-are-unavailable-due-to-failures" }]
-        : [];
+        : radarrHealth();
     case "api/v3/calendar":
       return svc === "sonarr" ? sonarrCalendar(ctx.now) : radarrCalendar(ctx.now);
     case "api/v3/episode": {
@@ -659,13 +634,7 @@ function nzbget(method, ctx) {
     case "status":
       return {
         DownloadRate: Math.round((9 + 5 * wobble(t, 3)) * 1_048_576),
-        RemainingSizeMB: 11200 - Math.round(ctx.elapsedSec * 1.2),
         DownloadPaused: false,
-        ServerStandBy: false,
-        DownloadedSizeMB: 482_113,
-        PostJobCount: 0,
-        FreeDiskSpaceMB: Math.round(2.1 * TiB / 1_048_576),
-        UpTimeSec: 38 * 86_400 + Math.round(ctx.elapsedSec),
       };
     default:
       return undefined;
@@ -797,7 +766,7 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
   const replacing = createReplace();
   const releases = createReleases((svc, title, searched) => replacing.grabbed(svc, title, searched, clock()));
   const queueControl = createQueueControl();
-  const nzbgetQueue = createNzbget([QUEUE, MORE_QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
+  const nzbgetQueue = createNzbget([QUEUE, HALTED_QUEUE].flatMap((q) => [...q.sonarr, ...q.radarr]));
   const requesting = createRequesting({ adminId: ADMIN.id, requests: REQUESTS, older: [...LONG_AGO, ...leavingRequests()] });
   const issues = createIssues();
   const bazarr = createBazarr();

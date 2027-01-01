@@ -33,7 +33,7 @@ Built with **Next.js (App Router, TypeScript)**.
 | Auth | Auth.js v5; any OIDC provider or local credentials; role from `groups` claim or `AERIE_ADMIN_EMAILS`; route protection |
 | Persistence | SQLite + Drizzle (services, secrets, groups, visibility, users, links, prefs); migrations + seed |
 | Secrets | AES-256-GCM at rest (`ENCRYPTION_KEY`) |
-| Integrations | Gatus, Tautulli, Jellyfin, Audiobookshelf, Overseerr, Sonarr/Radarr, Prowlarr, Bazarr, NZBHydra2, Listenarr, NZBGet, qBittorrent, Wizarr, Agregarr, Prometheus, Beszel clients; real-data-or-empty per panel |
+| Integrations | Gatus, Tautulli, Jellyfin, Audiobookshelf, Overseerr, Sonarr/Radarr, Bazarr, Listenarr, NZBGet, qBittorrent, Prometheus, Beszel clients; real-data-or-empty per panel. Lidarr, Readarr, Whisparr, Prowlarr, NZBHydra2, LazyLibrarian, Wizarr and Agregarr: launcher, status and version |
 | Service insight | Read-only **Traefik** (route health, "behind SSO", TLS-cert expiry + discovered-router add) and **Authentik** (per-app group access) correlated by host — see `docs/services/` |
 | Live data | `/api/snapshot` polled by the client; now-playing/status stay fresh, incl. a live now-playing chip in the top bar while an app is open |
 | Cover art | Tautulli/Jellyfin/ABS proxy (`/api/artwork`) with placeholder fallback |
@@ -65,12 +65,11 @@ uptime, filesystems). Two interchangeable sources can fill them:
 - **Beszel** — its hub is PocketBase, so it needs credentials. Set the `beszel` service's **API key to
   `email:password`** (packed; split on the first `:`) for a Beszel **superuser** — that reads every
   monitored system without per-system sharing, matching the Homepage widget convention. Create one with
-  `docker exec beszel /beszel superuser upsert you@example.com 'your-password'`. A system picker chooses
-  which host to display.
+  `docker exec beszel /beszel superuser upsert you@example.com 'your-password'`. **Settings → Server figures**
+  chooses which host to display.
 
-When **both** are configured, a **Prometheus ⇄ Beszel toggle** appears in the section header (default
-Prometheus). The active source and selected system/instance persist as deployment settings
-(`metricsSource`, `beszelSystem`, `prometheusInstance`).
+An admin chooses the source (default Prometheus) and the system/instance under **Settings → Server
+figures**; they persist as deployment settings (`metricsSource`, `beszelSystem`, `prometheusInstance`).
 
 ## Develop
 
@@ -152,20 +151,19 @@ directory or off loopback.
 ```
 app/
   (portal)/            authenticated shell (rail + ⌘K palette)
-    page.tsx           Discover, the start page (dashboard/ holds the admins' widget dashboard)
+    page.tsx           Discover, the start page
     system/            what needs attention, services and server
     s/[service]/       embed / launch service view
     requests/  status/  admin/     (status/ holds the simple status)
   login/               OIDC handoff or local-admin sign-in
 components/
   primitives.tsx       Icon, Btn, Pill, Heartbeat, Sparkline, PosterTile, …
-  panels.tsx           NowPlaying, ServiceTiles, CentralServices, Status, …
   portal/              PortalProvider (theme/role/palette), Rail, CommandPalette
-  views/               Discover, Home (the dashboard), Launcher, Requests, System, Admin, Login, shared
+  views/               Discover, Launcher, Requests, System, Admin, Login, shared
 lib/
   types.ts             domain types
   categories.ts        static service category taxonomy
-styles/                colors_and_type.css · components.css · fonts.css + fonts
+styles/                colors_and_type.css · components.css · motion.css · fonts.css + fonts
 ```
 
 ## Contributing / quality gates

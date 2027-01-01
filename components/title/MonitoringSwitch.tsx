@@ -5,8 +5,8 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { setMonitored } from "@/app/(portal)/library/actions";
-import { useFlash } from "@/components/hooks/useFlash";
-import { MonitoringToast } from "@/components/title/MonitoringToast";
+import { useMessage } from "@/components/portal/MessageProvider";
+import { BusyButton } from "@/components/BusyButton";
 import { useTitlePage } from "@/components/title/TitleContext";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import "@/styles/monitoring.css";
@@ -30,7 +30,7 @@ export function MonitoringSwitch({
   visible?: { hint: string } | boolean;
 }) {
   const { refresh } = useTitlePage();
-  const [error, flash] = useFlash();
+  const { show } = useMessage();
   const [asked, setAsked] = useState<{ value: boolean; settled: object | null } | null>(null);
   const latest = useRef(source);
   const busy = useRef(false);
@@ -53,26 +53,23 @@ export function MonitoringSwitch({
       setAsked({ value: next, settled: latest.current });
     } else {
       setAsked(null);
-      flash(result.message);
+      show({ text: result.message, tone: "failed" });
     }
     refresh();
   };
 
   const hint = typeof visible === "object" ? visible.hint : value ? "Monitored" : "Not monitored";
   return (
-    <>
-      <button type="button" role="switch" aria-checked={value} aria-busy={sending || undefined} aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
-        <span className="monitor-track" aria-hidden="true">
-          <span />
+    <BusyButton role="switch" aria-checked={value} busy={sending} busyText="Saving" aria-label={label} className="monitor-switch" data-changes onClick={() => void toggle()}>
+      <span className="monitor-track" aria-hidden="true">
+        <span />
+      </span>
+      {visible && (
+        <span className="monitor-words" aria-hidden="true">
+          <strong>{MONITOR_LABEL}</strong>
+          <span>{hint}</span>
         </span>
-        {visible && (
-          <span className="monitor-words" aria-hidden="true">
-            <strong>{MONITOR_LABEL}</strong>
-            <span>{hint}</span>
-          </span>
-        )}
-      </button>
-      <MonitoringToast message={error} />
-    </>
+      )}
+    </BusyButton>
   );
 }

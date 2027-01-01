@@ -16,8 +16,7 @@
   line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
 }
 .aerie-admin-head p { margin: 10px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }
-.aerie-admin-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.aerie-admin-actions .btn { min-height: 44px; }
+.aerie-admin-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
 
 @media (max-width: 768px) {
   .aerie-admin-body { gap: 16px; padding: 18px 16px 48px; }

@@ -10,7 +10,7 @@ describe("dialog backdrop", () => {
     for (const [, ...rgb] of values) for (const channel of rgb) expect(Number(channel)).toBeLessThan(32);
   });
 
-  it.each(["styles/shell.css", "components/portal/CommandPalette.tsx", "components/modals/ModalShell.tsx"])("%s uses it", (file) => {
+  it.each(["styles/shell.css", "styles/search-menu.css", "components/modals/ModalShell.tsx"])("%s uses it", (file) => {
     expect(read(file)).toContain("var(--scrim)");
     // --inverse-surface is light in the dark theme, which made the backdrop grey.
     expect(read(file)).not.toContain("--inverse-surface");

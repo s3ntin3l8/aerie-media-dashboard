@@ -6,10 +6,11 @@
 // It draws no bar: the app's name and tools are in the shell's top bar.
 // ============================================================
 import { useEffect, useSyncExternalStore } from "react";
-import { catColor } from "@/lib/categories";
+import { AppLoading } from "@/components/AppLoading";
 import type { Service } from "@/lib/types";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { usePageTitle } from "@/components/hooks/usePageTitle";
 import { PortalNotFound } from "@/components/views/NotFound";
 import { useEmbedProbe } from "@/components/hooks/useEmbedProbe";
 import { Icon } from "@/components/primitives";
@@ -25,6 +26,7 @@ import { useDeepLink } from "@/components/portal/useDeepLink";
 // frame-ancestors + forward-auth for the host — see docs/EMBEDDING.md.)
 export function ServiceViewById({ serviceId }: { serviceId: string }) {
   const s = useVisibleServices("bare").find((x) => x.id === serviceId);
+  usePageTitle(s?.name);
   // The server answers 404 first; this covers a service that disappears while open.
   if (!s) return <PortalNotFound />;
   // Embeds are owned by the persistent EmbedHost (mounted in the shell); the page renders
@@ -51,7 +53,6 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
 }) {
   const { paletteOpen, modalOpen, theme } = usePortal();
   const inBrowser = useInBrowser();
-  const c = catColor(s.cat);
   const url = `${s.scheme}://${s.host}`;
   // The iframe src: base origin, or a deep path when one is supplied. A plain re-render
   // with no deepPath leaves a kept frame untouched.
@@ -89,10 +90,7 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
       {s.embeddable ? (
         <div className="aerie-app-frame">
           {!loaded && !embedFailed && (
-            <div data-embed-loading="" style={{ position: "absolute", inset: 0, display: "flex", flexDirection: "column", alignItems: "center", justifyContent: "center", gap: 14, zIndex: 1 }}>
-              <Icon name="sync" size={28} color={c} style={{ animation: "aerieSpin 1s linear infinite" }} />
-              <span style={{ fontFamily: "var(--font-mono)", fontSize: 12, color: "var(--on-surface-variant)" }}>Loading {s.name}…</span>
-            </div>
+            <AppLoading service={s} />
           )}
           {/* The iframe never loaded in time. Most often the upstream SSO session expired and
               the frame got redirected to a login page that refuses framing (e.g. Google OAuth).
@@ -138,7 +136,7 @@ export function ServiceView({ s, deepPath, background = false, onLoaded }: {
               // does, resolve immediately instead of waiting out the timeout.
               onError={onError}
               // colorScheme: what an app that follows the device reads as prefers-color-scheme.
-              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", colorScheme: theme, opacity: loaded ? 1 : 0, transition: "opacity .2s" }}
+              style={{ position: "absolute", inset: 0, width: "100%", height: "100%", border: "none", colorScheme: theme, opacity: loaded ? 1 : 0, transition: "opacity var(--dur-base)" }}
             />
           )}
           {/* Iframes paint in their own compositing layer and ignore z-index from the
@@ -169,7 +167,7 @@ export function LaunchScreen({ s }: { s: Service }) {
             ? "Plex is hosted on plex.tv and can’t be framed, so it launches externally — you stay signed in via your Plex account."
             : "This service is externally hosted and can’t be embedded, so it launches in a new tab."}
         </p>
-        <a href={`https://${s.host}`} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ marginTop: 22, padding: "12px 22px" }}>
+        <a href={`https://${s.host}`} target="_blank" rel="noreferrer" className="btn btn-primary" style={{ marginTop: 22 }}>
           <Icon name="open_in_new" size={18} /> Launch {s.name}
         </a>
         <div style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 18, fontFamily: "var(--font-mono)", fontSize: 11, color: "var(--on-surface-variant)" }}>

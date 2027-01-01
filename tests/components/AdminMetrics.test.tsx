@@ -1,4 +1,4 @@
-import { describe, it, expect, vi, beforeEach } from "vitest";
+import { describe, it, expect, vi, beforeEach, onTestFinished } from "vitest";
 import { render, screen, fireEvent, waitFor } from "@testing-library/react";
 import React from "react";
 
@@ -10,7 +10,10 @@ const actions = vi.hoisted(() => ({
 }));
 const refresh = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => actions);
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()), useRefresh: () => refresh };
+});
 
 import { useData } from "@/components/portal/DataProvider";
 import { AdminMetrics } from "@/components/views/admin/AdminMetrics";
@@ -67,5 +70,30 @@ describe("AdminMetrics", () => {
     seed({ prometheusConfigured: false, beszelConfigured: true });
     render(<AdminMetrics />);
     expect(screen.getByText("Prometheus isn’t set up.")).toBeInTheDocument();
+  });
+
+  const watchScroll = () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    onTestFinished(() => {
+      window.location.hash = "";
+      delete (Element.prototype as Partial<Element>).scrollIntoView;
+    });
+    return scroll;
+  };
+
+  it("is scrolled into view when System links to it", () => {
+    const scroll = watchScroll();
+    seed();
+    window.location.hash = "#server-figures";
+    const { container } = render(<AdminMetrics />);
+    expect(scroll.mock.contexts).toEqual([container.querySelector("#server-figures")]);
+  });
+
+  it("stays where it is on a plain visit", () => {
+    const scroll = watchScroll();
+    seed();
+    render(<AdminMetrics />);
+    expect(scroll).not.toHaveBeenCalled();
   });
 });

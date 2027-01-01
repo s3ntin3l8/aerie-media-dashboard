@@ -22,6 +22,7 @@ vi.mock("@/lib/follows/store", () => ({ followsOf: server.followsOf }));
 vi.mock("@/lib/follows/library", () => ({ librarySeries: server.librarySeries }));
 vi.mock("@/lib/auth/pageGuard", () => ({ guardPage: server.guardPage }));
 
+import { titleOriginFor } from "@/lib/embed/origin";
 import FollowingPage from "@/app/(portal)/following/page";
 import { FollowButton } from "@/components/title/FollowButton";
 import { Following } from "@/components/views/Following";
@@ -128,6 +129,8 @@ describe("Following", () => {
     render(<Following items={items} />);
     expect(screen.getByRole("link", { name: /Harbour Lights/ })).toHaveAttribute("href", "/library/series/700");
     expect(screen.getByRole("link", { name: /can’t be read/ })).toHaveAttribute("href", "/library/series/800");
+    fireEvent.click(screen.getByRole("link", { name: /Harbour Lights/ }));
+    expect(titleOriginFor("/library/series/700")).not.toBeNull();
     await click("Stop following Harbour Lights");
     expect(actions.unfollowSeriesAction).toHaveBeenCalledWith(700);
     expect(screen.queryByRole("link", { name: /Harbour Lights/ })).toBeNull();

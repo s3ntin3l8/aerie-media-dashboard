@@ -6,10 +6,9 @@
 // are in the page. The server already leaves out what a person may not read.
 // ============================================================
 import React from "react";
-import Link from "next/link";
+import { usePageTitle } from "@/components/hooks/usePageTitle";
 import { Icon } from "@/components/primitives";
 import { TitleLeaving } from "@/components/leaving/TitleLeaving";
-import { libraryHref } from "@/components/library/memory";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { ReleaseProvider } from "@/components/title/ReleaseProvider";
@@ -17,10 +16,13 @@ import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
 import { ExtraSections } from "@/components/title/slots";
 import { TitleActions } from "@/components/title/TitleActions";
+import { TitleBack } from "@/components/title/TitleBack";
 import { TitleContext } from "@/components/title/TitleContext";
 import { TitleHeader } from "@/components/title/TitleHeader";
 import { TitleInfo } from "@/components/title/TitleInfo";
 import { TitleMenu } from "@/components/title/RemoveTitle";
+import { TitlePlaceholder } from "@/components/title/TitlePlaceholder";
+import { knownTitle } from "@/components/title/known";
 import { useTitle } from "@/components/title/useTitle";
 import { atLeast } from "@/lib/auth/sections";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
@@ -38,16 +40,17 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
   const phone = useIsMobile();
   const manages = atLeast(levels, "library", "write");
   const { title, status } = data;
+  const path = `/library/${kind}/${id}`;
+  // The tab is named as soon as the heading is.
+  usePageTitle(title?.title ?? (status === "loading" ? knownTitle(path)?.name : undefined));
+
+  if (!title && status === "loading") return <TitlePlaceholder kind={kind} path={path} />;
 
   if (!title) {
     return (
       <div className="title-page title-page--empty">
-        <Link href={libraryHref()} className="title-back" scroll={false}>
-          <Icon name="chevron_left" size={20} /> Back
-        </Link>
-        {status === "loading" ? (
-          <p role="status">Loading…</p>
-        ) : status === "gone" ? (
+        <TitleBack path={path} />
+        {status === "gone" ? (
           <h1>We can’t find that title.</h1>
         ) : (
           <>
@@ -68,7 +71,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
         <ReleaseProvider refresh={data.refresh}>
           <div className="title-page custom-scrollbar" data-phone={phone || undefined}>
             <TitleMenu key={`${kind}:${id}`} title={title} />
-            <TitleHeader title={title}>
+            <TitleHeader title={title} path={path}>
               <TitleActions title={title} part={phone ? "rest" : undefined} />
               {!phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
             </TitleHeader>
@@ -84,7 +87,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
               {/* On a phone it is the last thing on the page. */}
               {phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
             </div>
-            {phone && <div className="title-footer"><TitleActions title={title} part="main" /></div>}
+            {phone && <div className="title-footer btn-foot"><TitleActions title={title} part="main" /></div>}
           </div>
         </ReleaseProvider>
       </SearchProvider>

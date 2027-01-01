@@ -16,6 +16,11 @@ describe("next.config", () => {
     expect(config(PHASE_DEVELOPMENT_SERVER).env).toBeUndefined();
   });
 
+  it("sends the removed widget page to the start page, for good", async () => {
+    const rules = await config(PHASE_PRODUCTION_BUILD).redirects!();
+    expect(rules).toEqual([{ source: "/dashboard", destination: "/", permanent: true }]);
+  });
+
   it("keeps the service worker out of the HTTP cache", async () => {
     const rules = await config(PHASE_PRODUCTION_BUILD).headers!();
     expect(rules).toEqual([{ source: "/sw.js", headers: [{ key: "Cache-Control", value: expect.stringContaining("no-store") }] }]);

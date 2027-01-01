@@ -7,8 +7,8 @@
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
 import { replaceReportRelease } from "@/app/(portal)/requests/report-release-actions";
-import { useFlash } from "@/components/hooks/useFlash";
-import { ReleasePicker } from "@/components/modals/ReleasePicker";
+import { LazyReleasePicker } from "@/components/modals/LazyReleasePicker";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { Icon } from "@/components/primitives";
 import { problemLabel, whereText } from "@/components/views/requests/ReportParts";
 import type { ReportActions } from "@/components/views/requests/useReportActions";
@@ -17,6 +17,7 @@ import type { InboxReport } from "@/lib/issues/types";
 import type { CurrentFile } from "@/lib/media/releaseText";
 import type { GrabInput } from "@/lib/media/releaseTypes";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/report-release.css";
 
 export const ON_ITS_WAY = "The new release is on its way.";
@@ -24,7 +25,7 @@ export const ON_ITS_WAY = "The new release is on its way.";
 /** `choose` is missing for people without `approvals` write and `library` write. */
 export function useReportRelease(may: boolean, onChanged: () => void) {
   const [chosen, setChosen] = useState<{ report: InboxReport; target: MonitorTarget } | null>(null);
-  const [toast, flash] = useFlash();
+  const { show } = useMessage();
   const close = useCallback(() => setChosen(null), []);
   const choose = useCallback((report: InboxReport) => {
     const target = releaseTarget(report);
@@ -32,7 +33,7 @@ export function useReportRelease(may: boolean, onChanged: () => void) {
   }, []);
 
   const dialog = chosen && (
-    <ReleasePicker
+    <LazyReleasePicker
       target={chosen.target}
       title={[chosen.report.title, whereText(chosen.report) || chosen.report.year].filter(Boolean).join(", ")}
       current={currentFileOf(chosen.report)}
@@ -40,13 +41,13 @@ export function useReportRelease(may: boolean, onChanged: () => void) {
       grab={(input: GrabInput) => replaceReportRelease(chosen.report.id, input)}
       onGrabbed={() => {
         close();
-        flash(ON_ITS_WAY);
+        show({ text: ON_ITS_WAY, tone: "ok" });
         onChanged();
       }}
       onClose={close}
     />
   );
-  return { choose: may ? choose : undefined, dialog, toast };
+  return { choose: may ? choose : undefined, dialog };
 }
 
 function currentFileOf({ facts }: InboxReport): CurrentFile | undefined {
@@ -70,7 +71,7 @@ export function ChooseRelease({ report: r, choose }: { report: InboxReport; choo
   if (!choose || r.state !== "open" || !releaseTarget(r)) return null;
   const wrongFile = r.type === "sound" || r.type === "picture";
   return (
-    <button type="button" className={`btn ${wrongFile ? "btn-primary" : "btn-secondary"} report-release-choose`} data-changes aria-label={`Choose another release of ${r.title}`} onClick={() => choose(r)}>
+    <button type="button" className={`btn ${wrongFile ? "btn-primary" : "btn-secondary"} report-release-choose`} data-changes {...LazyReleasePicker.preloadOn} aria-label={`Choose another release of ${r.title}`} onClick={() => choose(r)}>
       <Icon name="list" size={16} /> Choose another release
     </button>
   );
@@ -104,9 +105,9 @@ export function ReleaseStatus({ report: r, choose, write, actions }: StatusProps
         {state === "refused" && "The download wasn’t imported: it isn’t rated higher than the file that is here."}
       </p>
       {state === "replaced" && write && (
-        <button type="button" className="btn btn-primary" disabled={actions.busy === r.id} aria-label={`Yes, close the report about ${r.title}`} onClick={() => void actions.close(r)}>
+        <BusyButton className="btn btn-primary" busy={actions.busy === r.id && actions.doing === "close"} busyText="Closing" disabled={actions.busy === r.id} aria-label={`Yes, close the report about ${r.title}`} onClick={() => void actions.close(r)}>
           Close report
-        </button>
+        </BusyButton>
       )}
       {state === "refused" &&
         (importHref ? (

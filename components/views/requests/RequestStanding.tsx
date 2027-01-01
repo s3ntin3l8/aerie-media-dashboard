@@ -27,7 +27,7 @@ export function RequestStanding({ request }: { request: MyRequest }) {
       </div>
       {request.state === "downloading" && request.pct != null && (
         <div className="disc-progress" role="progressbar" aria-label={`${request.title}: ${text}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={request.pct}>
-          <span style={{ width: `${request.pct}%` }} />
+          <span style={{ transform: `translateX(${request.pct - 100}%)` }} />
         </div>
       )}
     </>

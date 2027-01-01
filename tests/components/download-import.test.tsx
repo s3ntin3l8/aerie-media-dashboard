@@ -1,6 +1,7 @@
 // Choosing what a stuck download is: the button, the dialog, the match picker and what follows.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, screen, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import type { DownloadItem, Downloads as Queue } from "@/lib/media/downloadTypes";
@@ -13,7 +14,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: "user", user: { role: "user" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [], visibility: [], nzbgetStatus: null, qbittorrent: null }),
+  useData: () => ({ services: [], visibility: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [], visibility: [] }),
   useRefresh: () => state.refresh,
 }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({ importDownload: vi.fn() }));
@@ -152,12 +153,12 @@ describe("a series", () => {
       [{ index: 0, path: "hollow.mkv", match: { kind: "series", tvdbId: 79, season: 2, episodes: [3, 4] } }],
     );
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("status")).toHaveTextContent("Importing…");
+    expect(okRegion()).toHaveTextContent("Importing…");
     expect(screen.getByRole("heading", { level: 3, name: /Hollow/ }).closest("li")).toHaveAttribute("aria-busy", "true");
 
     await tick(IMPORT_POLL_MS);
     expect(asked).toContain("/api/downloads/command?service=sonarr&id=4");
-    expect(screen.getByRole("status")).toHaveTextContent("Imported.");
+    expect(okRegion()).toHaveTextContent("Imported.");
     expect(state.refresh).toHaveBeenCalled();
   });
 
@@ -243,7 +244,7 @@ describe("a movie", () => {
     answers["/api/downloads/command"] = { status: 404, body: {} };
     await act(async () => { fireEvent.click(importButton()); });
     await tick(IMPORT_POLL_MS);
-    expect(screen.getByRole("status")).toHaveTextContent("Still importing.");
+    expect(okRegion()).toHaveTextContent("Still importing.");
   });
 
   it("stops asking after a while", async () => {
@@ -253,7 +254,7 @@ describe("a movie", () => {
     await act(async () => { fireEvent.click(importButton()); });
     await tick(IMPORT_POLL_MS * IMPORT_POLLS);
     expect(asked.filter((u) => u.startsWith("/api/downloads/command"))).toHaveLength(IMPORT_POLLS);
-    expect(screen.getByRole("status")).toHaveTextContent("Still importing.");
+    expect(okRegion()).toHaveTextContent("Still importing.");
   });
 });
 

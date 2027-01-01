@@ -83,11 +83,14 @@ function fresh(data: OfflineData, now = Date.now()): OfflineData {
 
 /** Deletes everything personal this app keeps in the browser. Never throws. */
 export function forget(): void {
-  try {
-    const keys = Array.from({ length: localStorage.length }, (_, i) => localStorage.key(i) ?? "");
-    for (const key of keys) if (key.startsWith("aerie.") && !KEEP.has(key)) localStorage.removeItem(key);
-  } catch {
-    // Storage that can't be read holds nothing of ours.
+  for (const store of ["localStorage", "sessionStorage"] as const) {
+    try {
+      const at = window[store];
+      const keys = Array.from({ length: at.length }, (_, i) => at.key(i) ?? "");
+      for (const key of keys) if (key.startsWith("aerie.") && !KEEP.has(key)) at.removeItem(key);
+    } catch {
+      // Storage that can't be read holds nothing of ours.
+    }
   }
 }
 

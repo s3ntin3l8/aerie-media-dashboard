@@ -9,7 +9,6 @@
 .myreq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 24px; }
 .myreq-head h1 { margin: 0 auto 0 0; font-family: var(--font-headline); font-size: clamp(30px, 4.4vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); }
 .myreq-head p { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
-.myreq .btn, .myreq-actions a.btn { min-height: 44px; }
 .myreq-note { margin: 0; font-size: 15px; color: var(--on-surface-variant); }
 .myreq-group h2 { margin: 0; padding-bottom: 14px; border-bottom: 1px solid var(--outline-variant); font-family: var(--font-headline); font-size: 24px; font-weight: 800; color: var(--on-surface); }
 .myreq-row { display: flex; align-items: center; gap: 24px; padding: 20px 0; border-bottom: 1px solid var(--outline-variant); }
@@ -31,7 +30,7 @@
   .myreq-head { flex-direction: column; align-items: flex-start; gap: 8px; }
   .myreq-head h1 { margin: 0; }
   /* The main action stays within thumb reach. */
-  .myreq .myreq-ask { position: fixed; right: 18px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; border-radius: 9999px; box-shadow: var(--shadow-lg); }
+  .myreq .myreq-ask { position: fixed; right: 18px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; box-shadow: var(--shadow-lg); }
   .myreq-page { padding-bottom: 80px; }
   /* The list runs through without headings; screen readers keep them. */
   .myreq-group h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
@@ -55,7 +54,6 @@
 .inbox-asker { font-size: 14px; color: var(--on-surface-variant); display: flex; align-items: center; flex-wrap: wrap; gap: 4px 10px; }
 .inbox-open { min-height: 44px; padding: 0; border: none; background: none; font: inherit; color: inherit; text-align: left; cursor: pointer; }
 .inbox-actions { display: flex; flex-wrap: wrap; gap: 8px; }
-.inbox-actions .btn { justify-content: center; }
 
 .inbox-detail { position: fixed; inset: 0; z-index: 250; display: flex; flex-direction: column; gap: 24px; padding: 12px 20px calc(20px + env(safe-area-inset-bottom)); overflow-y: auto; background: var(--surface); }
 .inbox-back { align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0; border: none; background: none; cursor: pointer; font-family: var(--font-body); font-size: 15px; font-weight: 700; color: var(--primary); }
@@ -68,7 +66,7 @@
 .inbox-facts p { margin: 4px 0 0; font-size: 14px; }
 .inbox-detail-foot { margin-top: auto; position: sticky; bottom: 0; background: var(--surface); }
 .inbox-detail-foot .inbox-actions { flex-wrap: nowrap; flex-direction: row-reverse; }
-.inbox-detail-foot .btn { flex: 1; min-height: 56px; border-radius: 9999px; font-size: 16px; }
+.inbox-detail-foot .btn { flex: 1; }
 
 @media (max-width: 768px) {
   .inbox-group h2 { position: static; width: auto; height: auto; overflow: visible; clip-path: none; white-space: normal; }

@@ -57,6 +57,8 @@ function PlainChip({ phone }: { phone: boolean }) {
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);
+  /** How far the chip's right edge is from the window's: the panel grows out of there. */
+  const [fromRight, setFromRight] = useState(0);
   const planned = usePlannedBreak(status?.plannedUntil);
   // The marker lets a screenshot wait for the chip (visual/hooks.mjs).
   if (!status) return <span hidden data-status-loading="" />;
@@ -71,16 +73,19 @@ function PlainChip({ phone }: { phone: boolean }) {
         data-tone={status.chip.tone}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpenOn(open ? null : pathname)}
+        onClick={(e) => {
+          setFromRight(document.documentElement.clientWidth - e.currentTarget.getBoundingClientRect().right);
+          setOpenOn(open ? null : pathname);
+        }}
       >
         <ChipBody tone={status.chip.tone} text={said.text} short={said.short} phone={phone} />
       </button>
-      {open && <StatusDialog status={status} phone={phone} onClose={() => setOpenOn(null)} />}
+      {open && <StatusDialog status={status} phone={phone} fromRight={fromRight} onClose={() => setOpenOn(null)} />}
     </div>
   );
 }
 
-function StatusDialog({ status, phone, onClose }: { status: SimpleStatus; phone: boolean; onClose: () => void }) {
+function StatusDialog({ status, phone, fromRight, onClose }: { status: SimpleStatus; phone: boolean; fromRight: number; onClose: () => void }) {
   const panelRef = useRef<HTMLDivElement>(null);
   const headingId = useId();
   useDialogFocus(panelRef, onClose);
@@ -93,6 +98,7 @@ function StatusDialog({ status, phone, onClose }: { status: SimpleStatus; phone:
         aria-labelledby={headingId}
         tabIndex={-1}
         className={phone ? "aerie-status-sheet" : "aerie-status-panel"}
+        style={{ "--from-right": `${fromRight}px` } as React.CSSProperties}
         onClick={(e) => e.stopPropagation()}
       >
         <button type="button" className="aerie-shell-btn aerie-status-close" aria-label="Close" onClick={onClose}>

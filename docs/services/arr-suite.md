@@ -4,17 +4,19 @@ The "automation" category covers the *arr media managers and their companions. T
 shape: an **API key** (most send it as the `X-Api-Key` header), data in AERIE that is read-only unless noted below, and a
 graceful empty state until the key is stored in **Admin → Services**.
 
-| Service | Surfaces | Secret |
-|---|---|---|
-| **Sonarr / Radarr** | download queue, upcoming calendar, recent history, disk space, health warnings | API key |
-| **Lidarr / Readarr / Whisparr** | *arr-family (queue/calendar/history via the shared *arr API) | API key |
-| **Listenarr** | audiobook library stats, queue, history, health (its own `/api/v1`) | API key |
-| **LazyLibrarian** | book/audiobook totals (books, authors, wanted, snatched) | API key |
-| **Prowlarr** | indexer health + grab/query stats | API key |
-| **NZBHydra2** | indexer health (enabled/total/errored) | API key |
-| **Bazarr** | wanted (missing) subtitle counts (episodes, movies); a title's subtitles, and searching for a missing one | API key |
-| **Agregarr** | collection sync status (active/running/progress/last sync) | API key |
-| **Wizarr** | invite/user stats (users, invites, pending, expired) | API key |
+| Service | What the stored key is used for |
+|---|---|
+| **Sonarr / Radarr** | the Downloads page (queue and imports), upcoming titles, the library and title pages, disk space, health warnings |
+| **Bazarr** | a title's subtitles, and searching for a missing one; version |
+| **Listenarr** | health warnings on System; version |
+| **Prowlarr, NZBHydra2, Lidarr, Readarr, Whisparr** | connection test and version only |
+| **Agregarr, Wizarr** | connection check only; their version is read without the key |
+| **LazyLibrarian** | connection test and version only |
+
+Aerie shows no figures from the apps in the last three rows. They are launched from Aerie and their up/down status
+comes from Gatus, both without a key. With a key stored, Aerie asks for the version once an hour. That
+check (for Agregarr and Wizarr a small extra read) also tells whether the key still works: a refused one shows as "Refuses its key" in **Admin → Services** within the
+hour. LazyLibrarian is the exception, as it answers a wrong key like a right one.
 
 ## Setup (common)
 
@@ -25,16 +27,10 @@ graceful empty state until the key is stored in **Admin → Services**.
 
 ## Per-app notes
 
-- **Sonarr / Radarr** are the richest: they feed the Download Queue (when "arr" is the active queue
-  source), the upcoming calendar, recent grabs/imports, storage mounts, and health warnings.
-- **Lidarr / Readarr / Whisparr** use the same *arr API family; they surface queue/calendar/history
-  where applicable.
-- **Listenarr** has its **own** `/api/v1` (not the shared *arr API). Use `/history/type/{X}` rather
-  than `/history/recent`; timestamps are suffix-less UTC.
-- **Download Queue source** — Sonarr/Radarr/Listenarr, NZBGet, and qBittorrent all expose queue
-  progress; only one feeds the panel at a time (the `queueSource` deployment setting). See
+- **Listenarr** has its **own** `/api/v1` (not the shared *arr API).
+- **Download progress** and pause come from NZBGet and qBittorrent, matched to Sonarr's and Radarr's queue. See
   [`download-clients.md`](download-clients.md).
-- The data degrades per-panel: a dead or unconfigured app only blanks its own widget.
+- A dead or unconfigured app only blanks its own part of a page.
 - **Bazarr is also written to.** A title's page lists its subtitles (people with `library` read), and
   people with `library` write can use "Get subtitles", which asks Bazarr to search for one missing
   language (`PATCH /api/{movies,episodes}/subtitles`, recorded in the action log). Radarr or Sonarr

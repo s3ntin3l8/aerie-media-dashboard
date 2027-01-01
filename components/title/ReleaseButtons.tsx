@@ -6,6 +6,7 @@
 import React from "react";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { LazyReleasePicker } from "@/components/modals/LazyReleasePicker";
 import { useChooseRelease, type ReleaseChoice } from "@/components/title/ReleaseProvider";
 import { atLeast } from "@/lib/auth/sections";
 import { currentOf, seasonFile } from "@/lib/media/releaseText";
@@ -24,7 +25,7 @@ function useManages(title: TitleDetail): boolean {
 function Choose({ choice, className, of }: { choice: ReleaseChoice; className: string; of?: string }) {
   const open = useChooseRelease();
   return (
-    <button type="button" className={`btn ${className}`} aria-label={of ? `${LABEL} for ${of}` : undefined} title={of ? LABEL : undefined} onClick={() => open(choice)}>
+    <button type="button" className={`btn ${className}`} aria-label={of ? `${LABEL} for ${of}` : undefined} title={of ? LABEL : undefined} onClick={() => open(choice)} {...LazyReleasePicker.preloadOn}>
       <Icon name="list" size={18} />
       {!of && ` ${LABEL}`}
     </button>
@@ -52,7 +53,7 @@ export function SeasonRelease({ title, season, episodes }: { title: TitleDetail;
   if (!manages || !title.tvdbId) return null;
   return (
     <Choose
-      className="btn-secondary monitor-action"
+      className="btn-secondary"
       choice={{
         target: { kind: "series", tvdbId: title.tvdbId, season: season.number },
         title: `${named(title)}, ${seasonTitle(season.number)}`,
@@ -67,7 +68,7 @@ export function EpisodeRelease({ title, episode }: { title: TitleDetail; episode
   if (!manages || !title.tvdbId) return null;
   return (
     <Choose
-      className="btn-secondary monitor-icon"
+      className="btn-secondary btn-icon"
       of={`episode ${episode.episode}`}
       choice={{
         target: { kind: "series", tvdbId: title.tvdbId, season: episode.season, episodes: [episode.episode] },

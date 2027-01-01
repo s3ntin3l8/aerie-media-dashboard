@@ -4,22 +4,23 @@
 // Each title gets one clear answer and at most one action.
 // ============================================================
 import React from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
 import { Cover } from "@/components/views/discover/Cover";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import { TitleLink } from "@/components/title/TitleLink";
+import { SearchPlaceholder } from "@/components/views/discover/SearchPlaceholder";
 import type { Search } from "@/components/views/discover/useSearch";
 import { titleKey } from "@/lib/discoverView";
 import { searchAnswer } from "@/lib/searchView";
-import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { mediaLinks, type MediaLink } from "@/lib/media/links";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 const ICON = { library: "check", partial: "check", way: "download", waiting: "schedule", absent: null } as const;
 const TONE = { library: "ready", partial: "ready", way: "way", waiting: "waiting", absent: "off" } as const;
 
 function Watch({ link, title }: { link: MediaLink; title: string }) {
-  const router = useRouter();
+  const openApp = useOpenApp();
   const content = (
     <>
       <Icon name="play_arrow" size={18} /> Watch
@@ -32,9 +33,8 @@ function Watch({ link, title }: { link: MediaLink; title: string }) {
       </a>
     );
   }
-  const href = link.deepPath ? `/s/${link.svc}?at=${encodeURIComponent(link.deepPath)}` : `/s/${link.svc}`;
   return (
-    <button type="button" className="btn btn-primary disc-action" aria-label={`Watch ${title}`} onClick={() => router.push(href)}>
+    <button type="button" className="btn btn-primary disc-action" aria-label={`Watch ${title}`} onClick={() => openApp(link.svc, { at: link.deepPath })}>
       {content}
     </button>
   );
@@ -51,8 +51,7 @@ export function SearchResults({
   /** absent without `requests` write: no Request buttons */
   onRequest?: (item: DiscoverItem) => void;
 }) {
-  const { services } = useData();
-  const links = linkCtxFromServices(services ?? []);
+  const links = useLinkCtx();
   const { items, loading, failed, answered } = search;
   // While the next search runs the titles found before stay, under a note that says so.
   const note =
@@ -71,6 +70,7 @@ export function SearchResults({
           <Icon name="refresh" size={18} /> Try again
         </button>
       )}
+      {loading && items.length === 0 && <SearchPlaceholder />}
       {items.length > 0 && (
         <ul className="disc-results">
           {items.map((item) => {
@@ -88,7 +88,7 @@ export function SearchResults({
                 <Cover art={item.art} kind={item.kind} />
                 <div className="disc-result-body">
                   <h2 className="disc-name">
-                    <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId}>{item.title}</TitleLink>
+                    <TitleLink kind={item.kind} tmdbId={Number(item.id)} tvdbId={item.tvdbId} art={item.art}>{item.title}</TitleLink>
                   </h2>
                   <div className="disc-sub">{`${item.kind === "series" ? "Series" : "Movie"}${item.year ? `, ${item.year}` : ""}`}</div>
                   <div className={`disc-state disc-state--${TONE[answer.kind]}`}>
@@ -97,7 +97,7 @@ export function SearchResults({
                   </div>
                   {answer.kind === "way" && answer.progress != null && (
                     <div className="disc-progress" aria-hidden="true">
-                      <span style={{ width: `${answer.progress}%` }} />
+                      <span style={{ transform: `translateX(${answer.progress - 100}%)` }} />
                     </div>
                   )}
                   {watch && <Watch link={watch} title={item.title} />}

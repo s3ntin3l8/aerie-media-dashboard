@@ -1,12 +1,16 @@
 /* ============================================================
    AERIE — problem reports (components/issues/)
    ============================================================ */
-.report-button { min-height: 44px; justify-content: center; gap: 8px; }
 .disc-watching .report-button { align-self: flex-start; margin-top: 6px; }
 
 .report-where { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
 .report-where label { display: flex; flex-direction: column; gap: 6px; font-size: 13px; font-weight: 700; color: var(--on-surface); }
 .report-where select { width: 100%; min-height: 44px; box-sizing: border-box; font-size: 16px; }
+
+/* The form before its choices are read. */
+.reqd-shapes { display: flex; flex-direction: column; gap: 16px; }
+.reqd-shapes .report-kind { cursor: default; }
+.reqd-shapes .report-kind-text { gap: 6px; }
 
 .report-kinds { margin: 0; padding: 0; border: none; min-width: 0; display: flex; flex-direction: column; gap: 8px; }
 .report-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

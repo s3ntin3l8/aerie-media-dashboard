@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(),
 }));
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn() }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const snap = vi.hoisted(() => ({
   services: [
     {
@@ -25,8 +25,7 @@ const snap = vi.hoisted(() => ({
   requests: [],
   nowPlaying: [],
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap }));
-vi.mock("@/components/mobile/screens/MobileDashboard", () => ({ MobileDashboard: () => <div data-testid="m-home" /> }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap, useSnapshot: (pick: (s: unknown) => unknown) => pick(snap) }));
 
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -75,29 +74,24 @@ describe("shell", () => {
     expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-top-nav");
   });
 
-  it("shows the bottom bar and the phone's dashboard screen on a phone", () => {
-    nav.path = "/dashboard";
-    shell({ phone: true });
-    expect(screen.getByTestId("m-home")).toBeInTheDocument();
-    expect(screen.queryByTestId("page")).toBeNull();
-    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-bottom-nav");
-  });
-
   it.each([true, false])("shows the start page itself at / (phone: %s)", (phone) => {
     shell({ phone });
     expect(screen.getByTestId("page")).toBeInTheDocument();
-    expect(screen.queryByTestId("m-home")).toBeNull();
+  });
+
+  it("shows the bottom bar on a phone", () => {
+    shell({ phone: true });
+    expect(screen.getByRole("navigation", { name: "Primary" })).toHaveClass("aerie-bottom-nav");
   });
 
   // For someone the server refused, `children` is its not-found answer. Anything else in its place
   // would turn the 404 into a 200.
   it.each([
-    [true, "/dashboard", "m-home"], [false, "/dashboard", "m-home"], [true, "/streams", "m-home"], [false, "/streams", "m-home"],
-  ])("leaves the answer to the server when a friend may not open a page (phone: %s, %s)", (phone, path, screenId) => {
+    [true, "/system"], [false, "/system"], [true, "/streams"], [false, "/streams"],
+  ])("leaves the answer to the server when a friend may not open a page (phone: %s, %s)", (phone, path) => {
     nav.path = path;
     shell({ phone, levels: DEFAULT_SECTION_LEVELS.friends, role: "user" });
     expect(screen.getByTestId("page")).toBeInTheDocument();
-    expect(screen.queryByTestId(screenId)).toBeNull();
   });
 
   it("has a skip link to the content", () => {
@@ -113,7 +107,7 @@ describe("shell", () => {
   });
 
   it.each([true, false])("hides a page from an admin previewing as a member (phone: %s)", (phone) => {
-    nav.path = "/dashboard";
+    nav.path = "/system";
     shell({ phone });
     fireEvent.click(screen.getByRole("button", { name: /^Account/ }));
     fireEvent.click(screen.getByRole("menuitemcheckbox", { name: /Preview as member/ }));

@@ -1,13 +1,12 @@
 // ============================================================
 // AERIE — *arr (Sonarr/Radarr) upstream client (server-only)
-// Download queue, disk space, health, calendar, history, movie/series metadata.
+// Disk space, health, calendar, history, movie/series metadata.
 // ============================================================
 import "server-only";
 import { IntegrationError, type HttpOpts } from "../http";
 import { serviceClient, type ServiceClient } from "../serviceClient";
 import { cached, bustCache } from "./cache";
-import { fmtPercent } from "@/lib/format";
-import type { QueueItem, StorageMount, HealthIssue, UpcomingItem, DownloadEvent, FileInfo, SeasonQuality, EpisodeCount } from "@/lib/types";
+import type { StorageMount, HealthIssue, UpcomingItem, DownloadEvent, FileInfo, SeasonQuality, EpisodeCount } from "@/lib/types";
 
 /** GET a Sonarr/Radarr v3 endpoint with the service's X-Api-Key. The shape shared by every *arr
  *  reader — serviceClient + afetchJson, labelled by serviceId for error attribution. */
@@ -31,23 +30,6 @@ export async function arrSend<T = unknown>(serviceId: "sonarr" | "radarr", metho
     headers: { "X-Api-Key": apiKey },
     body,
     timeoutMs,
-  });
-}
-
-// ── *arr (Sonarr / Radarr) — download queue ────────────────
-interface ArrQueueRecord {
-  title: string;
-  size?: number;
-  sizeleft?: number;
-  timeleft?: string;
-  status?: string;
-}
-
-export async function arrQueue(serviceId: "sonarr" | "radarr"): Promise<QueueItem[]> {
-  const data = await arrGet<{ records: ArrQueueRecord[] }>(serviceId, `/api/v3/queue?pageSize=20`);
-  return (data.records ?? []).map((r, i) => {
-    const pct = r.size && r.sizeleft != null ? fmtPercent(r.size - r.sizeleft, r.size) : 0;
-    return { id: `${serviceId}-${i}`, title: r.title, svc: serviceId, pct, eta: r.timeleft || "—", speed: "" };
   });
 }
 
@@ -76,7 +58,8 @@ interface ArrHealthRecord {
   wikiUrl?: string;
 }
 
-export async function arrHealth(serviceId: "sonarr" | "radarr"): Promise<HealthIssue[]> {
+/** `stale: false` throws when the service can't be read, instead of answering with what it said before. */
+export async function arrHealth(serviceId: "sonarr" | "radarr", { stale = true } = {}): Promise<HealthIssue[]> {
   return cached(`health:${serviceId}`, 3 * 60 * 1000, async () => {
     const data = await arrGet<ArrHealthRecord[]>(serviceId, `/api/v3/health`);
     return (data ?? []).map((h) => ({
@@ -86,7 +69,7 @@ export async function arrHealth(serviceId: "sonarr" | "radarr"): Promise<HealthI
       source: h.source,
       wikiUrl: h.wikiUrl,
     }));
-  });
+  }, { stale });
 }
 
 // ── *arr — upcoming calendar (cached) ──────────────────────
@@ -227,19 +210,13 @@ export async function arrHistory(serviceId: "sonarr" | "radarr", pageSize = 30):
 
 // ── Radarr movie metadata (cached index) ────────────────────
 const MOVIE_FILE_INDEX_TTL = 30 * 60 * 1000;
-/** Radarr download/monitor state for a movie (by tmdbId). */
-interface MovieMeta { monitored?: boolean; hasFile?: boolean; genres?: string[]; studio?: string }
-interface MovieIndexes { fileIndex: Map<number, FileInfo>; profileIndex: Map<number, number>; metaIndex: Map<number, MovieMeta> }
+interface MovieIndexes { fileIndex: Map<number, FileInfo>; profileIndex: Map<number, number> }
 
 export async function arrMovieIndexes(): Promise<MovieIndexes> {
   return cached("radarr:movieindexes", MOVIE_FILE_INDEX_TTL, async () => {
     type RMovie = {
       tmdbId: number;
       qualityProfileId?: number;
-      monitored?: boolean;
-      hasFile?: boolean;
-      genres?: string[];
-      studio?: string;
       movieFile?: {
         size?: number;
         quality?: { quality?: { resolution?: number; source?: string } };
@@ -250,11 +227,9 @@ export async function arrMovieIndexes(): Promise<MovieIndexes> {
     const SOURCE: Record<string, string> = { bluray: "Blu-ray", webrip: "WEBRip", webdl: "WEB-DL", hdtv: "HDTV", dvd: "DVD", cam: "CAM" };
     const fileIndex = new Map<number, FileInfo>();
     const profileIndex = new Map<number, number>();
-    const metaIndex = new Map<number, MovieMeta>();
     for (const m of movies) {
       if (!m.tmdbId) continue;
       if (m.qualityProfileId != null) profileIndex.set(m.tmdbId, m.qualityProfileId);
-      metaIndex.set(m.tmdbId, { monitored: m.monitored, hasFile: m.hasFile, genres: m.genres?.length ? m.genres : undefined, studio: m.studio || undefined });
       if (!m.movieFile) continue;
       const q = m.movieFile.quality?.quality;
       const res = q?.resolution ? `${q.resolution}p` : undefined;
@@ -263,27 +238,7 @@ export async function arrMovieIndexes(): Promise<MovieIndexes> {
       const parts = [res, src, codec ? `· ${codec}` : undefined].filter(Boolean);
       fileIndex.set(m.tmdbId, { label: parts.join(" ") || "Unknown", sizeBytes: m.movieFile.size });
     }
-    return { fileIndex, profileIndex, metaIndex };
-  });
-}
-
-/** Radarr monitor/download state + metadata for a single movie by tmdbId (uses the cached index). */
-export async function radarrMovieMeta(tmdbId: number): Promise<{ monitored?: boolean; hasFile?: boolean; fileInfo?: FileInfo; genres?: string[]; studio?: string }> {
-  const { fileIndex, metaIndex } = await arrMovieIndexes();
-  return { ...(metaIndex.get(tmdbId) ?? {}), fileInfo: fileIndex.get(tmdbId) };
-}
-
-/** Sonarr series monitor/download state + metadata by series id. */
-export async function sonarrSeriesMeta(seriesId: number): Promise<{ monitored?: boolean; hasFile?: boolean; genres?: string[]; studio?: string }> {
-  return cached(`sonarr:seriesmeta:${seriesId}`, 60_000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("sonarr");
-    type S = { monitored?: boolean; statistics?: { episodeFileCount?: number }; genres?: string[]; network?: string };
-    const s = await afetchJson<S>(`${baseUrl}/api/v3/series/${seriesId}`, {
-      service: "sonarr",
-      headers: { "X-Api-Key": apiKey },
-      timeoutMs: 8000,
-    });
-    return { monitored: s.monitored, hasFile: (s.statistics?.episodeFileCount ?? 0) > 0, genres: s.genres?.length ? s.genres : undefined, studio: s.network || undefined };
+    return { fileIndex, profileIndex };
   });
 }
 

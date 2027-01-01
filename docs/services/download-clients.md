@@ -1,6 +1,6 @@
 # Download clients — NZBGet & qBittorrent
 
-AERIE shows download-client activity (queue + transfer stats) in the Download Client widget. Both
+AERIE shows download-client activity (queue, speed and pause) on the Downloads page. Both
 clients authenticate with a **`username:password` credential pair** packed into the single secret
 field (split on the first `:`), matching the convention used elsewhere (e.g. Beszel's
 `email:password`). Enter it as `username:password` in **Admin → Services** — the field hints the
@@ -8,23 +8,24 @@ format.
 
 | Service | Surfaces | Secret |
 |---|---|---|
-| **NZBGet** | global rate / remaining / paused; queue (Usenet) | `username:password` — **optional** (auth can be disabled) |
-| **qBittorrent** | global transfer stats (dl/up speed, counts); torrent list | `username:password` — **required** |
+| **NZBGet** | speed, progress and pause of a download (Usenet); its speed limit | `username:password` — **optional** (auth can be disabled) |
+| **qBittorrent** | speed, progress, time left and pause of a torrent; its alternative speed limits | `username:password` — **required** |
 
 ## NZBGet
 
 - Auth is **optional** — NZBGet can run with control access disabled. If so, leave the secret blank;
   AERIE still reads it (gated on the service being **active**, not on a stored secret). With auth on,
   store `username:password` (sent as HTTP Basic).
-- Status (`nzbgetStatus`) is read whenever NZBGet is configured so the widget can show client stats
-  even when it isn't the active queue source.
+- It is asked while someone has the Downloads page or a downloading title open, and by the speed limit below.
+- With a stored password, the hourly version check also tells whether it still works; a refused one shows as
+  "Refuses its key" in **Admin → Services**.
 
 ## qBittorrent
 
 - Store `controluser:controlpass` (qBittorrent → Options → Web UI). **Required** — AERIE logs in
-  (`/api/v2/auth/login`) to get a session cookie, then reads transfer info and the torrent list.
-- The torrent list only fires when qBittorrent is the active **queue source**; global stats fire
-  whenever it's configured.
+  (`/api/v2/auth/login`) to get a session cookie, then reads the torrent list.
+- It is asked at the same times as NZBGet, and once an hour for its version. A refused sign-in shows as
+  "Refuses its key" in **Admin → Services**.
 
 ## Pause and resume
 
@@ -35,13 +36,6 @@ answer within 2 seconds is left alone for 30, and the queue stays complete witho
 
 A matched download's progress and time left also come from the client, here and on the title page:
 Radarr and Sonarr refresh theirs only about once a minute. Without the client's answer, theirs show.
-
-## Queue source
-
-Sonarr/Radarr/Listenarr ("arr"), NZBGet, and qBittorrent all surface queue progress, but only one
-fills the Download Queue panel at a time — chosen by the `queueSource` deployment setting (auto-falls
-back to whichever is configured). The *arr companions are documented in
-[`arr-suite.md`](arr-suite.md).
 
 ## Notes
 

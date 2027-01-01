@@ -1,9 +1,8 @@
 "use client";
 // The wide picture, the title, what it is, its state in words and the overview.
 import React, { useState } from "react";
-import Link from "next/link";
 import { Icon } from "@/components/primitives";
-import { libraryHref } from "@/components/library/memory";
+import { TitleBack } from "@/components/title/TitleBack";
 import { duration, seasonCount, timeLeft, titleState } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
 
@@ -28,7 +27,7 @@ export function DownloadBar({ title }: { title: TitleDetail }) {
   return (
     <div className="title-download">
       <div className="title-bar" role="progressbar" aria-label="Download progress" aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}>
-        <span style={{ width: `${pct}%` }} />
+        <span style={{ transform: `translateX(${pct - 100}%)` }} />
       </div>
       <p>
         <span>{pct}%</span>
@@ -38,7 +37,7 @@ export function DownloadBar({ title }: { title: TitleDetail }) {
   );
 }
 
-export function TitleHeader({ title, children }: { title: TitleDetail; children?: React.ReactNode }) {
+export function TitleHeader({ title, path, children }: { title: TitleDetail; path: string; children?: React.ReactNode }) {
   const [failed, setFailed] = useState<string>();
   const state = titleState(title);
   // A series with some episodes is not downloading, so it gets no download arrow.
@@ -54,9 +53,7 @@ export function TitleHeader({ title, children }: { title: TitleDetail; children?
         </>
       )}
       <div className="title-hero-body">
-        <Link href={libraryHref()} className="title-back" scroll={false}>
-          <Icon name="chevron_left" size={20} /> Back
-        </Link>
+        <TitleBack path={path} />
         <h1>{title.title ?? "This title"}</h1>
         <p className="title-facts">{facts(title)}</p>
         <p className={`title-state title-state--${state.tone}`}>

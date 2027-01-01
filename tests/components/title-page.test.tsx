@@ -16,7 +16,7 @@ vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: n
 vi.mock("@/app/(portal)/library/actions", () => ({ setMonitored: vi.fn(), startSearch: vi.fn() }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 // Covered in subtitles.test.tsx; they read from their own route.
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
@@ -31,6 +31,7 @@ vi.mock("@/components/requests/RequestDialog", () => ({
   ),
 }));
 
+import { originFor } from "@/lib/embed/origin";
 import { TitlePage } from "@/components/views/TitlePage";
 import { useTitlePage } from "@/components/title/TitleContext";
 
@@ -192,6 +193,8 @@ describe("TitlePage with `library` write", () => {
     expect(within(screen.getByRole("region", { name: "What happened" })).getByText("Added to the library")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: /Open in Radarr/ }));
     expect(push).toHaveBeenCalledWith("/s/radarr?at=%2Fmovie%2Fnight-tram");
+    // Radarr's "Back" will name the title.
+    expect(originFor("radarr")?.label).toBe(movie().title);
   });
 
   it("names the service that didn't answer", async () => {
@@ -327,7 +330,7 @@ describe("TitlePage reads", () => {
   it("says loading first, and survives a lost connection", async () => {
     fetchMock.mockRejectedValueOnce(new Error("offline"));
     render(<TitlePage kind="movie" id={9104} />);
-    expect(screen.getByRole("status")).toHaveTextContent("Loading…");
+    expect(screen.getByRole("status")).toBeEmptyDOMElement();
     await act(async () => {});
     expect(screen.getByRole("heading", { name: "This title can’t be shown right now." })).toBeInTheDocument();
   });
@@ -366,5 +369,24 @@ describe("TitlePage reads", () => {
     vi.spyOn(console, "error").mockImplementation(() => {});
     expect(() => render(<Outside />)).toThrow("within a title page");
     vi.restoreAllMocks();
+  });
+});
+
+describe("TitlePage — the tab's title", () => {
+  beforeEach(() => {
+    document.head.innerHTML = "<title>Library · AERIE</title>";
+  });
+
+  it("names the title once it has loaded, and is gone on the next page", async () => {
+    const view = await show_();
+    expect(document.title).toBe("Night Tram · AERIE");
+    view.unmount();
+    expect(document.title).toBe("Library · AERIE");
+  });
+
+  it("keeps the plain word for a title that can't be shown", async () => {
+    answer = 404;
+    await show_();
+    expect(document.title).toBe("Library · AERIE");
   });
 });

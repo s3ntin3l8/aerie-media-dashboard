@@ -28,7 +28,7 @@ import * as C from "@/lib/integrations/clients";
 import { isKeyRefused, keyGeneration, noteKeyAnswer } from "@/lib/integrations/keyRefusals";
 import {
   upsertService, setVisibility, setServiceSecret, setServiceForwardAuth, mergeServiceForwardAuth, clearServiceForwardAuth,
-  serviceExists, deleteService, detectServiceVersion, setMetricsSource, setQueueSource,
+  serviceExists, deleteService, detectServiceVersion, setMetricsSource,
   setBeszelSystem, setPrometheusInstance, setUserOverseerrQuota,
   dismissTraefikHost, restoreTraefikHost, restartServiceContainer,
 } from "@/app/(portal)/admin/actions";
@@ -45,6 +45,13 @@ beforeEach(() => vi.clearAllMocks());
 
 describe("service CRUD + secrets", () => {
   beforeEach(async () => { asAdmin(); await upsertService({ id: "radarr", name: "Radarr", cat: "automation", icon: "dns", host: "radarr.test", embeddable: false, keepAlive: false }); });
+
+  it("leaves the spotlight a config file stored as it is", async () => {
+    await db.update(schema.services).set({ central: true, centralLabel: "Films" }).where(eq(schema.services.id, "radarr"));
+    await upsertService({ id: "radarr", name: "Radarr 4K", cat: "automation", icon: "dns", host: "radarr.test", embeddable: false, keepAlive: false });
+    const [row] = await db.select().from(schema.services).where(eq(schema.services.id, "radarr"));
+    expect(row).toMatchObject({ name: "Radarr 4K", central: true, centralLabel: "Films" });
+  });
 
   it("serviceExists reflects presence", async () => {
     expect(await serviceExists("radarr")).toBe(true);
@@ -148,12 +155,6 @@ describe("deployment-setting actions", () => {
     await setMetricsSource("beszel");
     expect(await getDeploymentSetting("metricsSource")).toBe("beszel");
     await expect(setMetricsSource("nonsense" as never)).rejects.toThrow(/Unknown metrics source/);
-  });
-
-  it("setQueueSource validates the source", async () => {
-    await setQueueSource("nzbget");
-    expect(await getDeploymentSetting("queueSource")).toBe("nzbget");
-    await expect(setQueueSource("bad" as never)).rejects.toThrow(/Unknown queue source/);
   });
 
   it("setBeszelSystem rejects an unknown system id", async () => {

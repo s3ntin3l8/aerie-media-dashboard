@@ -1,12 +1,12 @@
 // ============================================================
 // AERIE — Tautulli upstream client (server-only)
-// Plex now-playing + library counts, users, stream history, recently added, leaderboard.
+// Plex now-playing, users, stream history, recently added, leaderboard.
 // ============================================================
 import "server-only";
 import { serviceClient } from "../serviceClient";
 import { cached } from "./cache";
-import { tmdbFromGuids, n, fmt, cleanLayout } from "./ui-helpers";
-import type { MediaKind, NowPlaying, StreamGeo, StreamHistoryItem, LibraryStat, RecentItem, TopStats } from "@/lib/types";
+import { tmdbFromGuids, n, cleanLayout } from "./ui-helpers";
+import type { MediaKind, NowPlaying, StreamGeo, StreamHistoryItem, RecentItem, TopStats } from "@/lib/types";
 
 // ── Tautulli — per-service health + heartbeat ─────────────────
 
@@ -278,43 +278,15 @@ export async function tautulliUsers(): Promise<PlexUserAvatar[]> {
   });
 }
 
-// ── Tautulli — library counts ──────────────────────────────
-interface TautulliLibrary {
-  section_type: string; // movie | show | artist
-  section_name: string;
-  count?: string | number;
-  parent_count?: string | number;
-  child_count?: string | number;
-}
-
-export async function tautulliLibraries(): Promise<LibraryStat[]> {
-  // Library counts change rarely → cache to avoid a fetch on every 3–12s poll.
-  return cached("tautulli:libraries", 10 * 60 * 1000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
-    const data = await afetchJson<{ response: { data: TautulliLibrary[] } }>(`${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_libraries`, { service: "tautulli" });
-    const libs = data.response?.data ?? [];
-    const out: LibraryStat[] = [];
-    const movie = libs.find((l) => l.section_type === "movie");
-    const show = libs.find((l) => l.section_type === "show");
-    const artist = libs.find((l) => l.section_type === "artist");
-    if (movie) out.push({ id: "movies", label: "Movies", count: fmt(n(movie.count)), icon: "movie", delta: `${fmt(n(movie.count))} titles` });
-    if (show) out.push({ id: "shows", label: "TV Shows", count: fmt(n(show.count)), icon: "live_tv", delta: `${fmt(n(show.child_count))} episodes` });
-    if (artist) out.push({ id: "music", label: "Music", count: fmt(n(artist.child_count)), icon: "library_music", delta: `${fmt(n(artist.parent_count))} albums` });
-    return out;
-  });
-}
-
+// ── Tautulli — plays of the last day ───────────────────────
 export interface TautulliPlays {
-  /** total plays in the last 24h (Tautulli history `recordsFiltered`) */
-  total: number;
   /** 24 hourly buckets (oldest→newest, ending at the current hour) for a rolling sparkline */
   hourly: number[];
 }
 
 /**
- * Plays in the rolling last 24h — a single `get_history` fetch serves both the
- * total count and an hourly-bucketed sparkline. `after` is a date (so it covers
- * a little over 24h); we bucket precisely from each record's start timestamp.
+ * Plays in the rolling last 24h, by hour. `after` is a date (so it covers a little
+ * over 24h); we bucket precisely from each record's start timestamp.
  */
 export async function tautulliPlays24h(): Promise<TautulliPlays> {
   // Cached: this pulls up to 1000 history rows, and an hourly-bucketed 24h
@@ -324,12 +296,11 @@ export async function tautulliPlays24h(): Promise<TautulliPlays> {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
     const sinceMs = Date.now() - 24 * 3600 * 1000;
     const afterDate = new Date(sinceMs).toISOString().slice(0, 10);
-    const data = await afetchJson<{ response: { data: { recordsFiltered?: number; data?: { date?: number; started?: number }[] } } }>(
+    const data = await afetchJson<{ response: { data: { data?: { date?: number; started?: number }[] } } }>(
       `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_history&after=${afterDate}&length=1000`,
       { service: "tautulli" },
     );
-    const d = data.response?.data;
-    const records = d?.data ?? [];
+    const records = data.response?.data?.data ?? [];
     const hourly = new Array<number>(24).fill(0);
     const sinceSec = Math.floor(sinceMs / 1000);
     const nowSec = Math.floor(Date.now() / 1000);
@@ -339,7 +310,7 @@ export async function tautulliPlays24h(): Promise<TautulliPlays> {
       const hoursAgo = Math.min(23, Math.floor((nowSec - t) / 3600));
       hourly[23 - hoursAgo] += 1;
     }
-    return { total: d?.recordsFiltered ?? records.length, hourly };
+    return { hourly };
   });
 }
 
@@ -455,29 +426,6 @@ export function tautulliRecentItem(it: TautulliRecent, i: number): RecentItem {
   };
 }
 
-export async function tautulliRecentlyAdded(count = 6): Promise<RecentItem[]> {
-  // Recently-added changes only when new media lands → short cache, not every poll.
-  return cached(`tautulli:recent:${count}`, 3 * 60 * 1000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
-    const data = await afetchJson<{ response: { data: { recently_added: TautulliRecent[] } } }>(
-      `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_recently_added&count=${count}`,
-      { service: "tautulli" },
-    );
-    const items = data.response?.data?.recently_added ?? [];
-    return items.map(tautulliRecentItem);
-  });
-}
-
-/** Resolve a show/movie TMDB id from a Plex rating key (via Tautulli get_metadata guids). */
-export async function tautulliShowTmdb(ratingKey: number | string): Promise<number | undefined> {
-  const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
-  const data = await afetchJson<{ response?: { data?: { guids?: string[] } } }>(
-    `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_metadata&rating_key=${ratingKey}`,
-    { service: "tautulli", timeoutMs: 8000 },
-  );
-  return tmdbFromGuids(data.response?.data?.guids);
-}
-
 // ── Tautulli — weekly leaderboard (cached) ─────────────────
 interface TautulliHomeStatRow {
   title?: string;
@@ -485,6 +433,8 @@ interface TautulliHomeStatRow {
   user?: string;
   user_id?: number;
   total_plays?: number;
+  users_watched?: number | string;
+  year?: number | string;
   thumb?: string;
   grandparent_thumb?: string;
 }
@@ -493,16 +443,31 @@ interface TautulliHomeStat {
   rows?: TautulliHomeStatRow[];
 }
 
+/** A movie or series with the number of people who watched it; the number stays on the server. */
+export interface TautulliPopular {
+  title: string;
+  year?: number;
+  kind: "movie" | "series";
+  art?: string;
+  usersWatched: number;
+}
+
 /** The leaderboard with each viewer's Plex account id, which stays on the server. */
 export type TautulliHomeStats = Omit<TopStats, "users"> & {
   users: (TopStats["users"][number] & { userId?: string })[];
+  popular: TautulliPopular[];
+};
+
+const homeStatArt = (r: TautulliHomeStatRow) => {
+  const thumb = r.grandparent_thumb || r.thumb;
+  return thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined;
 };
 
 export async function tautulliHomeStats(): Promise<TautulliHomeStats> {
   return cached("tautulli:homestats", 10 * 60 * 1000, async () => {
     const { baseUrl, apiKey, json: afetchJson } = await serviceClient("tautulli");
     const data = await afetchJson<{ response: { data: TautulliHomeStat[] } }>(
-      `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_home_stats&time_range=7&stats_count=5`,
+      `${baseUrl}/api/v2?apikey=${apiKey}&cmd=get_home_stats&time_range=7&stats_count=25`,
       { service: "tautulli" },
     );
     const stats = data.response?.data ?? [];
@@ -514,13 +479,11 @@ export async function tautulliHomeStats(): Promise<TautulliHomeStats> {
         userId: r.user_id ? String(r.user_id) : undefined,
       }))
       .slice(0, 5);
-    const media = [...rowsOf("top_movies"), ...rowsOf("top_tv")]
-      .map((r) => {
-        const thumb = r.grandparent_thumb || r.thumb;
-        return { title: r.title || "Untitled", plays: n(r.total_plays), art: thumb ? `/api/artwork?svc=tautulli&ref=${encodeURIComponent(thumb)}` : undefined };
-      })
-      .sort((a, b) => b.plays - a.plays)
-      .slice(0, 5);
-    return { users, media };
+    const popular = ([["popular_movies", "movie"], ["popular_tv", "series"]] as const).flatMap(([id, kind]) =>
+      rowsOf(id).flatMap((r): TautulliPopular[] =>
+        r.title ? [{ title: r.title, year: n(r.year) || undefined, kind, art: homeStatArt(r), usersWatched: n(r.users_watched) }] : [],
+      ),
+    );
+    return { users, popular };
   });
 }

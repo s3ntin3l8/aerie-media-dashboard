@@ -2,7 +2,7 @@
 import { describe, it, expect, vi } from "vitest";
 
 const svc = (id: string) => ({
-  id, name: id, cat: "stream", icon: "dns", logoSlug: null, embeddable: false, central: false, centralLabel: null,
+  id, name: id, cat: "stream", icon: "dns", logoSlug: null, embeddable: false,
   host: `${id}.test`, baseUrl: `https://${id}.test`, internalUrl: null, version: null, note: null,
   sortOrder: 0, monitoringKey: null, insecureTls: false, active: true, keepAlive: false,
 });
@@ -75,5 +75,7 @@ describe("getSnapshot — two accounts with one name", () => {
     expect(snap.topStats?.users.map((u) => u.avatar)).toEqual([picture(11), picture(22), undefined]);
     for (const u of snap.topStats!.users) expect(u).not.toHaveProperty("userId");
     expect(JSON.stringify(snap.topStats)).not.toContain("userId");
+    // How many watched a title goes nowhere near the browser.
+    expect(snap.topStats).not.toHaveProperty("popular");
   });
 });

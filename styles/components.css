@@ -5,23 +5,28 @@
    ============================================================ */
 
 /* ── BUTTON SYSTEM ───────────────────────────────────── */
+/* Height, shape and size are set here and nowhere else (tests/unit/button-rules.test.ts): a page only
+   places a button. --control-h is 44px on phones and touch screens. */
 .btn {
   display: inline-flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
+  min-height: var(--control-h);
+  padding: 0 16px;
   font-family: var(--font-body);
+  font-size: 13.5px;
   font-weight: 700;
-  border-radius: var(--radius-md);
+  line-height: 1;
+  white-space: nowrap;
+  text-decoration: none;
+  border-radius: 9999px;
   cursor: pointer;
   border: none;
-  transition: background-color 150ms, opacity 150ms, transform 100ms;
-  padding: 10px 20px;
-  font-size: 14px;
-  line-height: 1;
+  transition: background-color var(--dur-fast), opacity var(--dur-fast), scale var(--dur-fast) var(--ease-out), box-shadow var(--dur-fast) var(--ease-out);
 }
-.btn:active { transform: scale(0.97); }
 .btn:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-.btn:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+.btn:disabled { opacity: 0.4; cursor: not-allowed; }
 
 .btn-primary {
   background: var(--primary);
@@ -31,11 +36,11 @@
   background: color-mix(in srgb, var(--primary) 90%, transparent);
 }
 .btn-secondary {
-  background: var(--surface-container-high);
-  color: var(--on-surface-variant);
+  background: color-mix(in srgb, var(--on-surface) 10%, transparent);
+  color: var(--on-surface);
 }
 .btn-secondary:hover:not(:disabled) {
-  background: var(--surface-container-highest);
+  background: color-mix(in srgb, var(--on-surface) 16%, transparent);
 }
 .btn-ghost {
   background: transparent;
@@ -51,28 +56,56 @@
 }
 .btn-danger:hover:not(:disabled) { background: color-mix(in srgb, var(--error) 14%, transparent); }
 
-.btn-sm { padding: 6px 16px; font-size: 12px; }
-.btn-xs {
-  padding: 4px 10px;
-  font-size: 10px;
-  font-weight: 900;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
+.btn-tonal {
+  background: color-mix(in srgb, var(--primary) 13%, transparent);
+  color: var(--primary);
+}
+.btn-tonal:hover:not(:disabled) { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+
+.btn-sm { min-height: var(--control-h-sm); font-size: 12px; }
+.btn-xs { min-height: var(--control-h-sm); padding: 0 10px; font-size: 12px; }
+
+/* Only an icon: as wide as it is tall. */
+.btn-icon { min-width: var(--control-h); padding: 0; }
+.btn-icon.btn-sm { min-width: var(--control-h-sm); }
+
+/* The main button of a dialog's foot or a phone's bottom bar, and a foot with several buttons. */
+.btn-wide { width: 100%; }
+@media (max-width: 768px) {
+  .btn-wide, .btn-foot { --control-h: 48px; }
 }
 
-/* Tonal text-button used in panel headers (e.g. "+ Add Cost") */
-.btn-tonal {
-  font-size: 10px;
-  font-weight: 700;
-  color: var(--primary);
-  background: color-mix(in srgb, var(--primary) 10%, transparent);
-  padding: 6px 12px;
-  border-radius: var(--radius-xs);
-  border: none;
-  cursor: pointer;
-  transition: background-color 150ms;
+/* ── BUSY (components/BusyButton.tsx) ────────────────── */
+/* The action runs. The button keeps its colour, width and label; after 150ms a 16px spinner takes the
+   icon's place, or stands before the text in room taken from the padding. Presses are ignored at once. */
+button[aria-busy="true"] { cursor: progress; }
+.sr-only.busy-status { position: fixed; top: 0; left: 0; } /* never makes a list scroll further */
+
+button[aria-busy="true"] > .material-symbols-outlined:first-child,
+button[aria-busy="true"] > [aria-hidden]:first-child > .material-symbols-outlined {
+  position: relative; overflow: visible; animation: busyHide var(--busy-snap) linear var(--busy-delay) forwards;
 }
-.btn-tonal:hover { background: color-mix(in srgb, var(--primary) 20%, transparent); }
+button[aria-busy="true"] > .material-symbols-outlined:first-child::after,
+button[aria-busy="true"] > [aria-hidden]:first-child > .material-symbols-outlined::after {
+  content: ""; position: absolute; left: 50%; top: 50%; width: 16px; height: 16px; margin: -8px 0 0 -8px; box-sizing: border-box;
+  border: 2px solid currentColor; border-right-color: transparent; border-radius: 50%; opacity: 0;
+  animation: fadeIn var(--busy-snap) linear var(--busy-delay) forwards, aerieSpin 0.8s linear var(--busy-delay) infinite;
+}
+
+.btn[aria-busy="true"]:not(:has(.material-symbols-outlined)) { animation: busyPad var(--busy-snap) linear var(--busy-delay) forwards; }
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined)) { animation-name: busyPadXs; }
+.btn[aria-busy="true"]:not(:has(.material-symbols-outlined))::before,
+.unw-link[aria-busy="true"]::before {
+  content: ""; width: 0; height: 16px; margin-right: -6px; flex-shrink: 0; box-sizing: border-box;
+  border: 0 solid currentColor; border-right-color: transparent; border-radius: 50%;
+  animation:
+    busyRoom var(--busy-snap) linear var(--busy-delay) forwards, aerieSpin 0.8s linear var(--busy-delay) infinite;
+}
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined)) { gap: 4px; }
+.btn-xs[aria-busy="true"]:not(:has(.material-symbols-outlined))::before { margin-right: -4px; }
+/* A link in a line of text has no padding to give: the spinner hangs before it. */
+.unw-link[aria-busy="true"] { position: relative; }
+.unw-link[aria-busy="true"]::before { position: absolute; right: 100%; top: calc(50% - 8px); margin: 0; }
 
 /* ── CHIP ────────────────────────────────────────────── */
 .chip {
@@ -162,25 +195,14 @@
 .rail-scroll { scrollbar-width: none; }
 .rail-scroll::-webkit-scrollbar { width: 0; height: 0; }
 
-/* ── ANIMATIONS ──────────────────────────────────────── */
-@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
-@keyframes slideRight { from { transform: translateX(16px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
-@keyframes drawerSlideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
-.fade-in { animation: fadeIn .16s ease both; }
-.slide-in-right { animation: slideRight .24s cubic-bezier(.2,.7,.2,1) both; }
-.drawer-slide-in { animation: drawerSlideIn .22s cubic-bezier(.2,.7,.2,1) both; }
-
 /* ── FOCUS ───────────────────────────────────────────── */
 /* One ring for every interactive element (audit #277). :where() keeps specificity at 0 so component
-   rules (.btn:focus-visible, the palette search row) can still refine it. --primary is >= 3:1 on every
+   rules (.btn:focus-visible, the search menu's field) can still refine it. --primary is >= 3:1 on every
    surface in both themes (tests/unit/theme-contrast.test.ts). */
 :where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"]), [role="button"], [role="tab"], [role="switch"], [role="option"]):focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
-/* The palette search input is borderless inside a bordered row: show focus on the row instead. */
-.aerie-palette-search input:focus-visible { outline: none; }
-.aerie-palette-search:focus-within { box-shadow: inset 0 -2px 0 var(--primary); }
 
 /* ── VISUALLY HIDDEN ─────────────────────────────────── */
 /* Present for assistive tech, invisible on screen (e.g. an h1 where the design has no visible title). */

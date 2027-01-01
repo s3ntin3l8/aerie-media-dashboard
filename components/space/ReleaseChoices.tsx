@@ -15,9 +15,11 @@ import { fmtBytes } from "@/lib/format";
 import { languageTexts } from "@/lib/media/fileFacts";
 import type { ReplacementResult } from "@/lib/media/replacementTypes";
 import { RECYCLE_BIN_TEXT, recycleBinText } from "@/lib/media/recycleBinText";
+import { isPlainClick, rememberTitle } from "@/components/portal/useOpenApp";
 import { titleHref } from "@/lib/media/titleHref";
 import type { ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import { reloadIfStale } from "@/lib/reloadIfStale";
+import { BusyButton } from "@/components/BusyButton";
 
 const SHOWN_ALLOWED = 8;
 const SHOWN_REFUSED = 5;
@@ -179,6 +181,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
                     key={c.release.index}
                     data-allowed={c.check.allowed}
                     data-picked={c === chosen || undefined}
+                    aria-disabled={busy || undefined}
                     onClick={c.check.allowed && !busy ? () => pick(c.release.index) : undefined}
                   >
                     <td>{radio(c)}</td>
@@ -204,7 +207,7 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
       )}
       {href && (
         <p className="opt-byhand">
-          Any release can still be chosen by hand on the <Link href={href}>title’s page</Link>.
+          Any release can still be chosen by hand on the <Link href={href} onClick={(e) => { if (isPlainClick(e)) rememberTitle(href); }}>title’s page</Link>.
         </p>
       )}
       {problem && (
@@ -237,10 +240,10 @@ export function ReleaseChoices({ search, phone, onCancel, onStarted, onExpired }
           </button>
         )}
         {chosen && (
-          <button type="button" data-changes className="btn btn-primary opt-replace" disabled={busy} onClick={() => void start()}>
+          <BusyButton data-changes className="btn btn-primary opt-replace" busy={busy} busyText="Starting" onClick={() => void start()}>
             <Glyph name="compress" size={18} />
-            {busy ? "Starting…" : ask ? "Replace anyway" : `Replace, save ${fmtBytes(chosen.check.savedBytes)}`}
-          </button>
+            {ask ? "Replace anyway" : `Replace, save ${fmtBytes(chosen.check.savedBytes)}`}
+          </BusyButton>
         )}
       </div>
     </div>

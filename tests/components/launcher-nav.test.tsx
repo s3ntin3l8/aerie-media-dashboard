@@ -11,14 +11,14 @@ vi.mock("@/components/portal/PortalProvider", () => ({
     toggleFavorite: vi.fn(), user: { name: "tester", email: "t@e" }, oidc: true,
   }),
 }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/hooks/useEmbedProbe", () => ({
   useEmbedProbe: () => ({
     embedState: "ok", badge: { label: "EMBED", color: "green" },
     onLoad: vi.fn(), onError: vi.fn(), reload: vi.fn(), reloadKey: 0,
   }),
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ nowPlaying: [] }) }));
 
 import { ServiceView } from "@/components/views/Launcher";
 

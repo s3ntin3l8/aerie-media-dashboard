@@ -237,7 +237,7 @@ describe("Not watched for long", () => {
     expect(leaving.defaultPrevented).toBe(true);
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.getByRole("dialog")).toBeInTheDocument();
-    expect(screen.getByRole("button", { name: "Stopping after this one…" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Stop after this one" })).toHaveAttribute("aria-busy", "true");
     await act(async () => answer(done(A)));
     expect(removeUnwatched).toHaveBeenCalledTimes(1);
     expect(screen.getByText("Not sent")).toBeInTheDocument();

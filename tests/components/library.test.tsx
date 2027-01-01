@@ -39,12 +39,14 @@ vi.mock("next/link", () => ({
 }));
 vi.mock("@/app/(portal)/library/actions", () => ({ bulkUpdate: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/useShellNav", () => ({ useNavSections: () => [] }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: state.role, user: { id: "u1" }, paletteOpen: true, setPaletteOpen: vi.fn() }),
 }));
 vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => state.services }));
 
+import { LOADING_DELAY_MS } from "@/components/Skeleton";
 import { Library, SEARCH_DELAY_MS } from "@/components/views/Library";
 import { libraryHref, resetLibraryMemory } from "@/components/library/memory";
 import { CommandPalette } from "@/components/portal/CommandPalette";
@@ -138,11 +140,11 @@ describe("chips, order and search", () => {
 
   it("puts a chip and the order into the request and the address", async () => {
     await draw();
-    fireEvent.click(chip("Movies"));
+    fireEvent.click(chip("Movies 1,200"));
     await tick();
     expect(lastAsked().get("kind")).toBe("movie");
     expect(window.location.search).toBe("?kind=movie");
-    expect(chip("Movies")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("Movies 1,200")).toHaveAttribute("aria-pressed", "true");
 
     fireEvent.click(chip("Missing 37"));
     await tick();
@@ -162,7 +164,7 @@ describe("chips, order and search", () => {
     replaceState(null, "", "/library?kind=series&q=tide&sort=title");
     await draw();
     expect(searchbox()).toHaveValue("tide");
-    expect(chip("Series")).toHaveAttribute("aria-pressed", "true");
+    expect(chip("Series 84")).toHaveAttribute("aria-pressed", "true");
     expect(screen.getByRole("combobox", { name: "Sort by" })).toHaveValue("title");
     expect(Object.fromEntries(lastAsked())).toMatchObject({ kind: "series", q: "tide", sort: "title" });
   });
@@ -262,7 +264,7 @@ describe("the remembered order", () => {
     localStorage.setItem(SORT_KEY, "title");
     await reopen("/library?sort=year");
     expect(sorts()).toEqual(["year"]);
-    fireEvent.click(chip("Movies"));
+    fireEvent.click(chip("Movies 1,200"));
     await tick();
     expect(window.location.search).toBe("?kind=movie&sort=year");
     await reopen();
@@ -272,7 +274,7 @@ describe("the remembered order", () => {
   it("keeps the default order from a link, through a chip", async () => {
     localStorage.setItem(SORT_KEY, "title");
     await reopen("/library?sort=added");
-    fireEvent.click(chip("Movies"));
+    fireEvent.click(chip("Movies 1,200"));
     await tick();
     expect(order()).toHaveValue("added");
     expect(window.location.search).toBe("?kind=movie&sort=added");
@@ -294,7 +296,7 @@ describe("the remembered order", () => {
     expect(order()).toHaveValue("added");
     expect(sorts()).toEqual(["added"]);
     expect(window.location.search).toBe("");
-    fireEvent.click(chip("Movies"));
+    fireEvent.click(chip("Movies 1,200"));
     await tick();
     expect(window.location.search).toBe("?kind=movie");
   });
@@ -479,6 +481,55 @@ describe("what a tile says", () => {
 });
 
 describe("read and write", () => {
+  const names = () => within(screen.getByRole("group", { name: "Show" })).getAllByRole("button").map((b) => b.textContent);
+  const levelsOf = (library: "read" | "write") => {
+    state.role = "user";
+    state.levels = { ...NO_LEVELS, library } satisfies SectionLevels;
+  };
+  const plain = ["Everything", "Movies", "Series"];
+
+  it.each([
+    ["read", ["Everything 1,284", "Movies 1,200", "Series 84"]],
+    ["write", ["Everything 1,284", "Movies 1,200", "Series 84", "Missing 37", "Below cutoff 112"]],
+  ] as const)("numbers the chips with library %s", async (library, expected) => {
+    levelsOf(library);
+    await draw();
+    expect(names()).toEqual(expected);
+  });
+
+  it.each([
+    ["read", plain],
+    ["write", [...plain, "Missing", "Below cutoff"]],
+  ] as const)("has no numbers before the counts are there, with library %s", async (library, expected) => {
+    levelsOf(library);
+    fetchMock.mockImplementation(() => new Promise(() => {}));
+    await draw();
+    expect(names()).toEqual(expected);
+  });
+
+  it.each([
+    ["read", ["Everything", "Movies 1,200", "Series"]],
+    ["write", ["Everything", "Movies 1,200", "Series", "Missing", "Below cutoff"]],
+  ] as const)("leaves out the numbers of a source that can't be read, with library %s", async (library, expected) => {
+    levelsOf(library);
+    answer = () =>
+      page([movie(1)], {
+        sources: [
+          { id: "radarr", kind: "movie", name: "Radarr", ok: true },
+          { id: "sonarr", kind: "series", name: "Sonarr", ok: false },
+        ],
+      });
+    await draw();
+    expect(names()).toEqual(expected);
+    expect(searchbox()).toHaveAttribute("placeholder", "Search the library");
+  });
+
+  it("shows zero as 0", async () => {
+    answer = () => page([], { counts: { movie: { all: 0, missing: 0, cutoff: 0 }, series: { all: 0, missing: 0, cutoff: 0 } } });
+    await draw();
+    expect(names()).toEqual(["Everything 0", "Movies 0", "Series 0", "Missing 0", "Below cutoff 0"]);
+  });
+
   it("offers a reader neither the write chips, the size order nor the queue", async () => {
     state.role = "user";
     state.levels = { ...NO_LEVELS, library: "read" } satisfies SectionLevels;
@@ -510,11 +561,13 @@ describe("read and write", () => {
 describe("when there is nothing to show", () => {
   const none = { items: [], total: 0 };
 
-  it("says it is loading, with room for the posters", () => {
+  it("says it is loading, with room for the posters, once it takes a moment", async () => {
     fetchMock.mockImplementation(() => new Promise(() => {}));
     const view = render(<Library />);
+    expect(view.container.querySelector(".aerie-skeleton")).toBeNull();
+    await tick(LOADING_DELAY_MS);
     expect(screen.getByRole("status")).toHaveTextContent("Loading the library…");
-    expect(view.container.querySelectorAll(".aerie-lib-ghost")).toHaveLength(12);
+    expect(view.container.querySelectorAll(".aerie-lib-room > .aerie-skeleton")).toHaveLength(12);
   });
 
   it("offers to clear the filters and to search everywhere", async () => {
@@ -590,7 +643,7 @@ describe("when there is nothing to show", () => {
   });
 });
 
-describe("the command palette", () => {
+describe("the search menu", () => {
   const box = () => screen.getByRole("combobox");
 
   it("offers matching titles from the library route", async () => {
@@ -600,11 +653,11 @@ describe("the command palette", () => {
     await tick(PALETTE_DELAY_MS);
     expect(lastAsked().get("q")).toBe("movie");
     expect(lastAsked().get("pageSize")).toBe("5");
-    const group = screen.getByRole("group", { name: "Library" });
+    const group = screen.getByRole("group", { name: "Titles" });
     expect(within(group).getAllByRole("option")).toHaveLength(2);
-    // Nothing of an earlier search stays for new words.
-    fireEvent.change(box(), { target: { value: "other" } });
-    expect(screen.queryByRole("group", { name: "Library" })).not.toBeInTheDocument();
+    // Nothing of an earlier search stays for words too short to search.
+    fireEvent.change(box(), { target: { value: "o" } });
+    expect(screen.queryByRole("group", { name: "Titles" })).not.toBeInTheDocument();
   });
 
   it("asks nothing without library read", async () => {

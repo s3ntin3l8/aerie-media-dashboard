@@ -22,13 +22,13 @@ beforeEach(() => vi.clearAllMocks());
 describe("API route auth gates", () => {
   it("/api/snapshot rejects anonymous", async () => {
     asAnon();
-    const res = await snapshotGET();
+    const res = await snapshotGET(new Request("http://x/api/snapshot"));
     expect(res.status).toBe(401);
   });
 
   it("/api/snapshot allows authenticated user", async () => {
     asUser();
-    const res = await snapshotGET();
+    const res = await snapshotGET(new Request("http://x/api/snapshot"));
     expect(res.status).toBe(200);
   });
 

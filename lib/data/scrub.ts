@@ -13,7 +13,7 @@ import { atLeast, type Level, type Section } from "@/lib/auth/sections";
 import type { ServiceCheck } from "@/lib/auth/serviceAccess";
 import { playbackOf } from "@/lib/streams/playback";
 import { hiddenServices, idFor, neutralArtwork, redactRoute, tagFor, withoutHiddenLinks, type Hidden } from "@/lib/data/redact";
-import type { AppUser, DiscoverItem, LibraryStat, MediaRequest, NowPlaying, RecentItem, Service, StreamHistoryItem } from "@/lib/types";
+import type { AppUser, DiscoverItem, MediaRequest, NowPlaying, Service, StreamHistoryItem } from "@/lib/types";
 
 /** Must come from the server-side session, never from the request. */
 export type Viewer = Pick<AppUser, "id" | "role" | "levels">;
@@ -63,45 +63,19 @@ const RULES: Rules = {
       trending: clean(s.discover.trending),
       popularMovies: clean(s.discover.popularMovies),
       popularTv: clean(s.discover.popularTv),
-      upcomingMovies: clean(s.discover.upcomingMovies),
     };
   },
 
   // ── library ──
-  library: (s, who, hidden) => libraryCards(s.library, who, hidden),
-  libraryAll: (s, who, hidden) => libraryCards(s.libraryAll, who, hidden),
-  recent: (s, who, hidden) => (may(who, "library") ? s.recent.map((r) => redactRecent(r, hidden)) : []),
-  recentAll: (s, who, hidden) => (may(who, "library") ? s.recentAll.map((r) => redactRecent(r, hidden)) : []),
   upcoming: (s, who, hidden) =>
     may(who, "library")
       ? // No path into Radarr/Sonarr for anyone but admins.
         s.upcoming.map(({ deepPath: _deepPath, ...u }) => ({ ...u, id: idFor(u.id, hidden), svc: tagFor(u.svc, hidden) }))
       : [],
-  bazarrWanted: (s, who, hidden) => (may(who, "library") && !hidden.has("bazarr") ? s.bazarrWanted : null),
-  lazylibrarian: (s, who, hidden) => (may(who, "library") && !hidden.has("lazylibrarian") ? s.lazylibrarian : null),
-  listenarr: (s, who, hidden) => (may(who, "library") && !hidden.has("listenarr") ? s.listenarr : null),
-
-  // ── downloads ──
-  queue: (s, who, hidden) =>
-    may(who, "downloads") ? s.queue.map((q) => ({ ...q, id: idFor(q.id, hidden), svc: tagFor(q.svc, hidden) })) : [],
-  downloads: (s, who, hidden) =>
-    may(who, "downloads") ? s.downloads.map((d) => ({ ...d, id: idFor(d.id, hidden), svc: tagFor(d.svc, hidden) })) : [],
-  queueSource: (s, who, hidden) => (may(who, "downloads") && !hidden.has(s.queueSource) ? s.queueSource : "arr"),
-  arrQueueConfigured: (s, who, hidden) =>
-    may(who, "downloads") && s.arrQueueConfigured && s.services.some((x) => ARR_QUEUE.includes(x.id) && !hidden.has(x.id)),
-  nzbgetConfigured: (s, who, hidden) => may(who, "downloads") && !hidden.has("nzbget") && s.nzbgetConfigured,
-  nzbgetStatus: (s, who, hidden) => (may(who, "downloads") && !hidden.has("nzbget") ? s.nzbgetStatus : null),
-  qbittorrentConfigured: (s, who, hidden) => may(who, "downloads") && !hidden.has("qbittorrent") && s.qbittorrentConfigured,
-  qbittorrent: (s, who, hidden) => (may(who, "downloads") && !hidden.has("qbittorrent") ? s.qbittorrent : null),
 
   // ── system ──
   // The figures stay; which hidden tool measured them does not.
   metrics: (s, who, hidden) => (may(who, "system", "write") ? hostFigures(s.metrics, s.metricsSource, hidden) : null),
-  metricsBySource: (s, who, hidden) => {
-    const read = (source: "prometheus" | "beszel") =>
-      may(who, "system", "write") && !hidden.has(source) ? visibleMounts(s.metricsBySource[source], hidden) : null;
-    return { prometheus: read("prometheus"), beszel: read("beszel") };
-  },
   // null: a source they may not see. Without the figures it is a constant that says nothing.
   metricsSource: (s, who, hidden) => {
     if (!may(who, "system", "write")) return "prometheus";
@@ -130,13 +104,7 @@ const RULES: Rules = {
   traefikDiscovered: adminOnly([]),
   traefikDismissed: adminOnly([]),
   traefikInstances: adminOnly([]),
-  traefikConfigured: adminOnly(false),
-  authentikConfigured: adminOnly(false),
   lokiConfigured: adminOnly(false),
-  wizarr: adminOnly(null),
-  prowlarr: adminOnly(null),
-  agregarr: adminOnly(null),
-  nzbhydra: adminOnly(null),
 };
 
 /** Every Snapshot field that has a rule (tests compare this with a real snapshot). */
@@ -214,7 +182,7 @@ function basicStream(np: NowPlaying): NowPlaying {
     user: np.user.split("@")[0], // never someone's e-mail address
     portalUser: np.portalUser, // cut to the person's own by ownerOnly()
     userAvatar: np.userAvatar,
-    // Which media server: already part of the artwork address, and widgets filter on it.
+    // Which media server: already part of the artwork address, and the views read it.
     src: np.src,
     device: np.device,
     location: home ? "lan" : away ? "wan" : undefined,
@@ -232,18 +200,11 @@ function basicStream(np: NowPlaying): NowPlaying {
   };
 }
 
-/** Services whose queues feed the *arr source. */
-const ARR_QUEUE = ["sonarr", "radarr", "listenarr"];
-
 function redactStream(np: NowPlaying, hidden: Hidden): NowPlaying {
   if (!hidden.has(np.src)) return np;
   // The client app's name ("Plex Web") names the server too.
   const { product: _product, productVersion: _productVersion, ...rest } = np;
   return { ...rest, id: idFor(np.id, hidden), src: tagFor(np.src, hidden) };
-}
-
-function redactRecent(r: RecentItem, hidden: Hidden): RecentItem {
-  return { ...r, id: idFor(r.id, hidden), source: r.source && tagFor(r.source, hidden) };
 }
 
 function hostFigures(metrics: Snapshot["metrics"], source: Snapshot["metricsSource"], hidden: Hidden): Snapshot["metrics"] {
@@ -267,17 +228,6 @@ function scrubRequest({ requesterEmail: _email, serviceUrl: _serviceUrl, ...r }:
   return { ...r, portalUser, requesterName: nameOnly(r.requesterName) };
 }
 
-/** The "Plays 24h" card counts streams, so it follows `streams`, not `library`. */
-function libraryCards(cards: LibraryStat[], who: Viewer, hidden: Hidden): LibraryStat[] {
-  if (!may(who, "library")) return [];
-  return (may(who, "streams") ? cards : cards.filter((c) => c.id !== "plays")).map((c) => ({
-    ...c,
-    id: idFor(c.id, hidden),
-    source: c.source && tagFor(c.source, hidden),
-    delta: hidden.mentions(c.delta) ? "" : c.delta,
-  }));
-}
-
 function scrubService(s: Service, who: Viewer, hidden: Hidden): Service {
   const health = may(who, "system");
   const figures = may(who, "system", "write");
@@ -291,8 +241,6 @@ function scrubService(s: Service, who: Viewer, hidden: Hidden): Service {
     embeddable: s.embeddable,
     keepAlive: s.keepAlive,
     active: s.active,
-    central: s.central,
-    centralLabel: hidden.mentions(s.centralLabel) ? undefined : s.centralLabel,
     host: s.host, // the embed iframe needs it
     scheme: s.scheme,
     note: hidden.mentions(s.note) ? "" : s.note,

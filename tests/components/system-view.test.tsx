@@ -11,17 +11,19 @@ const actions = vi.hoisted(() => ({
   setBeszelSystem: vi.fn(async () => {}),
 }));
 vi.mock("@/app/(portal)/admin/actions", () => actions);
+vi.mock("@/app/(portal)/system/actions", () => ({ dismissProblem: vi.fn(), restoreProblem: vi.fn() }));
 vi.mock("@/app/(portal)/announcements/actions", () => ({ createAnnouncement: vi.fn(), updateAnnouncement: vi.fn(), endAnnouncement: vi.fn(), hideAnnouncement: vi.fn() }));
 const phone = vi.hoisted(() => ({ value: false }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.value }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/system" }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 const refresh = vi.hoisted(() => vi.fn());
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value), useSnapshotTime: () => 0, useRefresh: () => refresh }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 
 import { SystemView } from "@/components/views/system/SystemView";
+import { CHANGING } from "@/lib/offline/guard";
 
 const TB = 1_099_511_627_776;
 const up = new Array(30).fill(1);
@@ -167,6 +169,15 @@ describe("System on desktop", () => {
     expect(refresh).toHaveBeenCalled();
   });
 
+  it("keeps Cancel and the logs usable without a connection, but not what changes something", () => {
+    render(<SystemView />);
+    expect(screen.getByRole("button", { name: "View logs" }).matches(CHANGING)).toBe(false);
+    fireEvent.click(screen.getByRole("button", { name: "Restart" }));
+    const dialog = within(screen.getByRole("dialog"));
+    expect(dialog.getByRole("button", { name: "Cancel" }).matches(CHANGING)).toBe(false);
+    expect(dialog.getByRole("button", { name: "Restart" }).matches(CHANGING)).toBe(true);
+  });
+
   it("shows why a restart failed", async () => {
     actions.restartServiceContainer.mockRejectedValueOnce(new Error("No Portainer instance is configured"));
     render(<SystemView />);
@@ -196,14 +207,16 @@ describe("System on desktop", () => {
     expect(screen.getByRole("link", { name: "How to fix it" })).toHaveAttribute("href", "https://wiki.test/x");
   });
 
-  it("shows the server's figures and lets an admin choose the source", async () => {
+  it("shows the server's figures and sends an admin to Settings to change the source", () => {
     render(<SystemView />);
     const server = screen.getByRole("region", { name: "Server" });
     for (const text of ["34%", "of 14.9 GB", "Load 2.10 over 5 minutes · 0.90 over 15 · 1.20 now", "48.0 Mbps", "2.2 Mbps", "12d 0h", "16.4 TB of 18.0 TB used", "Swap"]) {
       expect(within(server).getByText(text, { exact: false })).toBeInTheDocument();
     }
-    await act(async () => void fireEvent.click(within(server).getByRole("button", { name: "Beszel" })));
-    expect(actions.setMetricsSource).toHaveBeenCalledWith("beszel");
+    expect(within(server).getByText(/^Prometheus · node-a · /)).toBeInTheDocument();
+    expect(within(server).getByRole("link", { name: "Change in Settings" })).toHaveAttribute("href", "/admin#server-figures");
+    expect(within(server).queryByRole("combobox")).toBeNull();
+    expect(within(server).queryByRole("button")).toBeNull();
   });
 
   it.each([
@@ -215,6 +228,19 @@ describe("System on desktop", () => {
     data.value = { ...world(), metrics: null, metricsSource: source, prometheusConfigured: configured, beszelConfigured: configured };
     render(<SystemView />);
     expect(screen.getByText(words, { exact: false })).toBeInTheDocument();
+  });
+
+  it("offers the link in the empty state too when no source is set up", () => {
+    data.value = { ...world(), metrics: null, prometheusConfigured: false, beszelConfigured: false };
+    render(<SystemView />);
+    const links = within(screen.getByText(/Prometheus not configured/)).getAllByRole("link", { name: "Change in Settings" });
+    expect(links[0]).toHaveAttribute("href", "/admin#server-figures");
+  });
+
+  it("has only the line's link when the source in use is unreachable", () => {
+    data.value = { ...world(), metrics: null };
+    render(<SystemView />);
+    expect(screen.getAllByRole("link", { name: "Change in Settings" })).toHaveLength(1);
   });
 
   describe("for a member with `system` write", () => {
@@ -231,12 +257,14 @@ describe("System on desktop", () => {
       expect(within(server()).getByText(/^Server figures · /)).toBeInTheDocument();
       expect(within(server()).getByText("34%")).toBeInTheDocument();
       expect(server()).not.toHaveTextContent(/prometheus|beszel|admin|all nodes/i);
+      expect(within(server()).queryByRole("link", { name: "Change in Settings" })).toBeNull();
       unmount();
 
       data.value = { ...hidden, metrics: null };
       render(<SystemView />);
       expect(within(server()).getByText("The server’s figures aren’t available right now.")).toBeInTheDocument();
       expect(server()).not.toHaveTextContent(/prometheus|beszel|admin/i);
+      expect(within(server()).queryByRole("link")).toBeNull();
     });
 
     it("names a source they can see, without the admin's settings", () => {
@@ -244,6 +272,7 @@ describe("System on desktop", () => {
       render(<SystemView />);
       expect(within(server()).getByText(/^Beszel · node-a · /)).toBeInTheDocument();
       expect(within(server()).queryByRole("button")).toBeNull();
+      expect(within(server()).queryByRole("link", { name: "Change in Settings" })).toBeNull();
     });
   });
 

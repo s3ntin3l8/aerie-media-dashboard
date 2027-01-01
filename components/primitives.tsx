@@ -8,6 +8,9 @@
 import React, { useEffect, useId, useMemo, useRef, useState } from "react";
 import type { Category, MediaKind, ServiceStatus } from "@/lib/types";
 import { catColor } from "@/lib/categories";
+import iconNames from "@/lib/icons/names.json";
+import { useFadeIn } from "@/components/hooks/useFadeIn";
+import { BusyButton } from "@/components/BusyButton";
 
 type CSS = React.CSSProperties;
 
@@ -15,11 +18,6 @@ export { catColor };
 
 /** Single-line ellipsis truncation — the most-repeated inline style in the app. */
 export const TRUNCATE: CSS = { whiteSpace: "nowrap", overflow: "hidden", textOverflow: "ellipsis" };
-
-/** `borderTop` for list rows: a hairline between items, none above the first (index 0).
- *  `opacity` is the outline-variant mix percentage (45 for most lists, 50 for stream rows). */
-export const listDivider = (i: number, opacity = 45): string =>
-  i ? `1px solid color-mix(in srgb, var(--outline-variant) ${opacity}%, transparent)` : "none";
 
 /** Hover handlers that ring a bordered card with a tinted glow in color `c`, restored on leave.
  *  Spread onto the element: `<div {...hoverGlow(c)} />`. */
@@ -40,6 +38,9 @@ export function hoverGlow(c: string): {
 }
 
 // ── Material Symbol icon ───────────────────────────────────
+/** The icons in the small font (`npm run icons`); any other name needs the full one. */
+const SUBSET = new Set<string>(iconNames);
+
 export function Icon({
   name,
   size = 20,
@@ -59,7 +60,7 @@ export function Icon({
 }) {
   return (
     <span
-      className={`material-symbols-outlined ${className}`}
+      className={`material-symbols-outlined ${SUBSET.has(name) ? "" : "icon-full "}${className}`}
       style={{
         fontSize: size,
         width: size,
@@ -86,6 +87,8 @@ export function Btn({
   iconRight,
   onClick,
   disabled,
+  busy,
+  busyText,
   style,
   title,
   type = "button",
@@ -97,6 +100,9 @@ export function Btn({
   iconRight?: string;
   onClick?: () => void;
   disabled?: boolean;
+  /** its action is running (components/BusyButton.tsx) */
+  busy?: boolean;
+  busyText?: string;
   style?: CSS;
   title?: string;
   type?: "button" | "submit";
@@ -105,11 +111,11 @@ export function Btn({
     size === "sm" ? "btn-sm" : size === "xs" ? "btn-xs" : ""
   }`;
   return (
-    <button className={cls} onClick={onClick} disabled={disabled} style={style} title={title} type={type}>
+    <BusyButton className={cls} onClick={onClick} disabled={disabled} busy={busy} busyText={busyText} style={style} title={title} type={type}>
       {icon && <Icon name={icon} size={size === "md" ? 16 : 14} />}
       {children}
       {iconRight && <Icon name={iconRight} size={size === "md" ? 16 : 14} />}
-    </button>
+    </BusyButton>
   );
 }
 
@@ -349,11 +355,13 @@ export function ProgressBar({
     <div style={{ height: h, borderRadius: 9999, background: track, overflow: "hidden" }}>
       <div
         style={{
-          width: `${Math.min(100, Math.max(0, pct))}%`,
+          // The whole track, pushed left: a new value moves it without laying anything out.
+          width: "100%",
           height: "100%",
           borderRadius: 9999,
           background: color,
-          transition: "width .4s linear",
+          transform: `translateX(${Math.min(100, Math.max(0, pct)) - 100}%)`,
+          transition: "transform var(--dur-slow) linear",
         }}
       />
     </div>
@@ -394,6 +402,7 @@ export function PosterTile({
   const showImg = Boolean(art) && art !== failedArt;
   // A server-rendered image can fail before React listens for it: ask again so onError fires.
   const imgRef = useRef<HTMLImageElement>(null);
+  const onLoad = useFadeIn(imgRef, showImg ? art : undefined);
   useEffect(() => {
     const el = imgRef.current;
     if (el?.complete && !el.naturalWidth) el.setAttribute("src", el.getAttribute("src") ?? "");
@@ -437,6 +446,7 @@ export function PosterTile({
           src={art}
           alt={title || ""}
           loading="lazy"
+          onLoad={onLoad}
           onError={() => setFailedArt(art)}
           style={{ position: "absolute", inset: 0, width: "100%", height: "100%", objectFit: "cover" }}
         />

@@ -5,7 +5,7 @@ import React from "react";
 const data = vi.hoisted(() => ({ services: [] as unknown[] }));
 const portal = vi.hoisted(() => ({ levels: undefined as Record<string, string> | undefined }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn(), levels: portal.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data) }));
 
 import { Surprise } from "@/components/views/discover/Surprise";
 
@@ -135,7 +135,7 @@ describe("Surprise me", () => {
     let answer!: (r: Response) => void;
     fetchMock.mockImplementationOnce(() => new Promise<Response>((r) => (answer = r)));
     start();
-    expect(screen.getByText("Looking for something…")).toBeTruthy();
+    expect(await screen.findByText("Looking for something…")).toBeTruthy();
     fireEvent.keyDown(window, { key: "Escape" });
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Surprise me" }));

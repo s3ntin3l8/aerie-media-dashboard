@@ -2,8 +2,9 @@
 // The search field, the chips with their counts and the order of the list.
 import React from "react";
 import { Icon } from "@/components/primitives";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { MAX_SEARCH, type LibraryState, type LibraryView } from "@/components/library/libraryUrl";
-import type { LibraryPage, LibrarySort } from "@/lib/media/libraryTypes";
+import type { LibraryKind, LibraryPage, LibrarySort } from "@/lib/media/libraryTypes";
 
 const SORTS: [LibrarySort, string][] = [["added", "Recently added"], ["title", "Title"], ["year", "Newest first"], ["size", "Largest first"]];
 
@@ -29,16 +30,21 @@ export function LibrarySearch({ value, total, phone, onChange, onSubmit }: { val
   );
 }
 
-export function LibraryChips({ view, counts, write, onView }: { view: LibraryView; counts?: LibraryPage["counts"]; write: boolean; onView: (v: LibraryView) => void }) {
-  const both = (of: "missing" | "cutoff") => (counts ? (counts.movie[of] ?? 0) + (counts.series[of] ?? 0) : undefined);
+export function LibraryChips({ view, counts, sources, write, onView }: { view: LibraryView; counts?: LibraryPage["counts"]; sources?: LibraryPage["sources"]; write: boolean; onView: (v: LibraryView) => void }) {
+  // No number for what can't be read: an unreadable source counts as empty, which would be a lie.
+  const figures = (kind: LibraryKind) => (sources?.some((s) => s.kind === kind && !s.ok) ? undefined : counts?.[kind]);
+  const movie = figures("movie");
+  const series = figures("series");
+  const both = (of: "all" | "missing" | "cutoff") => (movie && series ? (movie[of] ?? 0) + (series[of] ?? 0) : undefined);
   const chips: [LibraryView, string, number?][] = [
-    ["all", "Everything"],
-    ["movie", "Movies"],
-    ["series", "Series"],
+    ["all", "Everything", both("all")],
+    ["movie", "Movies", movie?.all],
+    ["series", "Series", series?.all],
     ...(write ? ([["missing", "Missing", both("missing")], ["cutoff", "Below cutoff", both("cutoff")]] as [LibraryView, string, number?][]) : []),
   ];
   return (
     <div className="aerie-lib-chips" role="group" aria-label="Show">
+      <SlideMark />
       {chips.map(([value, label, n]) => (
         <button key={value} type="button" aria-pressed={view === value} onClick={() => onView(value)}>
           {label}

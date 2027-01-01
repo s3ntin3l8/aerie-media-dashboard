@@ -5,13 +5,16 @@
 // phone, with Watch at the bottom (styles/surprise.css).
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
+import { AppLink } from "@/components/portal/AppLink";
 import { TitleLink } from "@/components/title/TitleLink";
-import { useData } from "@/components/portal/DataProvider";
-import { linkCtxFromServices, mediaLinks, type MediaLink } from "@/lib/media/links";
+import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
+import { onSurpriseRequest } from "@/components/views/discover/surpriseRequest";
+import { mediaLinks, type MediaLink } from "@/lib/media/links";
 import { SKIP_MAX, type Surprise as Answer, type SurpriseKind, type SurpriseTitle } from "@/lib/media/surpriseTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/surprise.css";
 
 const KINDS: { kind: SurpriseKind; label: string; icon: string }[] = [
@@ -46,6 +49,7 @@ export function Surprise() {
   useEffect(() => {
     (kind ? again : first).current?.focus();
   }, [kind]);
+  useEffect(() => onSurpriseRequest(() => setOpen(true)), []);
 
   async function ask(of: SurpriseKind) {
     const question = ++asked.current;
@@ -77,27 +81,28 @@ export function Surprise() {
   }
 
   const found = !loading && answer?.status === "ok" ? answer : undefined;
-  const none = !loading && answer?.status === "none";
-  const label = loading ? "Looking…" : none ? "Choose again" : found ? "Another one" : "Try again";
+  // The buttons stay as they were while the next one is read.
+  const before = answer?.status === "ok" ? answer : undefined;
+  const none = answer?.status === "none";
+  const label = none ? "Choose again" : before ? "Another one" : "Try again";
   let footer: React.ReactNode = null;
   if (kind) {
     footer = (
-      <div className="surp-foot">
-        {found && <Watch title={found.title} />}
-        <button
+      <div className="surp-foot btn-foot">
+        {before && <Watch title={before.title} />}
+        <BusyButton
           ref={again}
-          type="button"
-          className={`btn ${found || none ? "btn-tonal" : "btn-primary"} surp-action`}
-          aria-disabled={loading}
+          className={`btn ${before || none ? "btn-tonal" : "btn-primary"} surp-action`}
+          busy={loading}
+          busyText="Looking"
           onClick={() => {
-            if (loading) return;
             if (!none) return void ask(kind);
             setKind(undefined);
             setAnswer(undefined);
           }}
         >
           {!none && <Glyph name="refresh" size={18} />} {label}
-        </button>
+        </BusyButton>
       </div>
     );
   }
@@ -120,7 +125,7 @@ export function Surprise() {
                 ))}
               </div>
             ) : loading ? (
-              <p className="surp-note" role="status">Looking for something…</p>
+              <Picking />
             ) : found ? (
               <Suggestion key={found.title.id} title={found.title} unwatched={found.unwatched} />
             ) : (
@@ -132,6 +137,29 @@ export function Surprise() {
         </ModalShell>
       )}
     </div>
+  );
+}
+
+/** The shape of a suggestion, while one is picked. */
+function Picking() {
+  return (
+    <Loading hold label="Looking for something…">
+      <div className="surp-picture">
+        <Skeleton w="100%" h="100%" radius={0} />
+      </div>
+      <div className="surp-body">
+        <h3>
+          <SkeletonLine w="60%" />
+        </h3>
+        <p className="surp-facts">
+          <SkeletonLine w="30%" />
+        </p>
+        <p>
+          <SkeletonLine w="100%" />
+          <SkeletonLine w="80%" />
+        </p>
+      </div>
+    </Loading>
   );
 }
 
@@ -152,7 +180,7 @@ function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boo
       </div>
       <div className="surp-body">
         <h3>
-          <TitleLink kind={title.kind} tmdbId={title.tmdbId} tvdbId={title.tvdbId}>{title.title}</TitleLink>
+          <TitleLink kind={title.kind} tmdbId={title.tmdbId} tvdbId={title.tvdbId} art={title.art}>{title.title}</TitleLink>
         </h3>
         {facts && <p className="surp-facts">{facts}</p>}
         {unwatched && <p className="surp-new">You haven’t watched this yet.</p>}
@@ -163,10 +191,10 @@ function Suggestion({ title, unwatched }: { title: SurpriseTitle; unwatched: boo
 }
 
 function Watch({ title }: { title: SurpriseTitle }) {
-  const { services } = useData();
+  const linkCtx = useLinkCtx();
   const link: MediaLink | undefined = mediaLinks(
     { kind: title.kind, state: "available", plexUrl: title.plexUrl, jellyfinItemId: title.jellyfinItemId },
-    linkCtxFromServices(services),
+    linkCtx,
   ).find((l) => l.role === "watch");
   if (!link) return null;
   const inner = (
@@ -177,6 +205,6 @@ function Watch({ title }: { title: SurpriseTitle }) {
   return link.kind === "external" ? (
     <a className="btn btn-primary surp-action" href={link.href} target="_blank" rel="noreferrer">{inner}</a>
   ) : (
-    <Link className="btn btn-primary surp-action" href={`/s/${link.svc}${link.deepPath ? `?at=${encodeURIComponent(link.deepPath)}` : ""}`}>{inner}</Link>
+    <AppLink className="btn btn-primary surp-action" app={link.svc} at={link.deepPath}>{inner}</AppLink>
   );
 }

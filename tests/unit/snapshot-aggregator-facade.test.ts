@@ -5,7 +5,7 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 // enrichment (instance + middlewareDetail) → traefikInstances() → scopeTraefikInstances.
 
 const svc = (id: string, cat: string, extra: Record<string, unknown> = {}) => ({
-  id, name: id, cat, icon: "dns", logoSlug: null, embeddable: false, central: false, centralLabel: null,
+  id, name: id, cat, icon: "dns", logoSlug: null, embeddable: false,
   host: `${id}.test`, baseUrl: `https://${id}.test`, internalUrl: null, version: null, note: null,
   sortOrder: 0, monitoringKey: null, insecureTls: false, active: true, keepAlive: false, ...extra,
 });
@@ -77,7 +77,6 @@ beforeEach(() => vi.clearAllMocks());
 describe("getSnapshot — aggregator source", () => {
   it("uses the aggregator and enriches each route with serving node + middleware type", async () => {
     const snap = await getSnapshot();
-    expect(snap.traefikConfigured).toBe(true);
     const sonarr = snap.services.find((s) => s.id === "sonarr");
     expect(sonarr?.route).toMatchObject({ serviceId: "sonarr", instance: "node-01", forwardAuth: true, serverStatus: "up" });
     expect(sonarr?.route?.middlewareDetail).toEqual([{ name: "authentik@docker", type: "forwardauth" }]);

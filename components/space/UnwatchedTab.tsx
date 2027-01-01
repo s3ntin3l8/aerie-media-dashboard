@@ -24,8 +24,10 @@ import {
   type UnwatchedTitle,
 } from "@/lib/media/unwatchedTypes";
 import { QUIET_MONTHS } from "@/lib/media/watchTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/discover.css"; // the cover
 import "@/styles/space-unwatched.css";
+import { RowPlaceholders, SMALL_COVER } from "@/components/Placeholders";
 
 function emptyText(since: string): string {
   const limit = new Date();
@@ -72,7 +74,7 @@ export function UnwatchedTab() {
         <button type="button" className="unw-link" data-offline-ok onClick={reload}>Try again</button>
       </p>
     ) : (
-      <p className="unw-note" role="status">Looking…</p>
+      <RowPlaceholders label="Looking for what nobody watches…" art={SMALL_COVER} tail={{ w: 72, h: 18, radius: 6 }} />
     );
   } else {
     const left = data.total - items.length;
@@ -114,7 +116,7 @@ export function UnwatchedTab() {
                 {t.askedBy && <p>Asked for by {t.askedBy}</p>}
                 {t.leaving && (
                   <p className="unw-mark">
-                    {markingText(t.leaving)} <TakeOff name={t.title} disabled={marking.busy} onClick={() => marking.unmark(t)} />
+                    {markingText(t.leaving)} <TakeOff name={t.title} busy={marking.doing === titleKey(t)} disabled={marking.busy} onClick={() => marking.unmark(t)} />
                   </p>
                 )}
               </div>
@@ -125,13 +127,13 @@ export function UnwatchedTab() {
       )}
       {failed && <p className="unw-note" role="alert">More couldn’t be read right now.</p>}
       {left > 0 && (
-        <button type="button" className="unw-link" data-offline-ok disabled={busy} onClick={more}>
-          {busy ? "Reading…" : "Show more"}
-        </button>
+        <BusyButton className="unw-link" data-offline-ok busy={busy} busyText="Reading" onClick={more}>
+          Show more
+        </BusyButton>
       )}
       {out && <p className="unw-note">{out}</p>}
       {data.unknown > 0 && <p className="unw-note">{unknownText(data.unknown)}</p>}
-      <LeavingMarks items={data.marked ?? []} busy={marking.busy} onTakeOff={marking.unmark} />
+      <LeavingMarks items={data.marked ?? []} busy={marking.busy} doing={marking.doing} onTakeOff={marking.unmark} />
       {marking.notes.length > 0 && (
         <div className="unw-notes" role="status">
           {marking.notes.map((line) => (
@@ -143,9 +145,9 @@ export function UnwatchedTab() {
         <div className="unw-bar">
           <p role="status">{chosen.length ? `${chosen.length} selected, ${spaceText(size)}` : "Nothing selected"}</p>
           <div className="unw-actions">
-          <button type="button" className="btn btn-secondary" data-changes disabled={!chosen.length || marking.busy} onClick={() => marking.mark(chosen)}>
+          <BusyButton className="btn btn-secondary" data-changes busy={marking.doing === "mark"} busyText="Marking" disabled={!chosen.length || marking.busy} onClick={() => marking.mark(chosen)}>
             Mark as leaving soon
-          </button>
+          </BusyButton>
           <button type="button" className="btn remove-go" data-changes disabled={!chosen.length || marking.busy} onClick={() => setRemoving(chosen)}>
             <span aria-hidden="true">
               <Icon name="delete" size={18} />

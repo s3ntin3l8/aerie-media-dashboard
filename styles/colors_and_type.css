@@ -14,6 +14,7 @@
    ============================================================ */
 
 :root {
+  color-scheme: light; /* scroll bars and the browser's own fields */
   /* ── SURFACES (light) ─────────────────────────────── */
   --surface-container-lowest: #ffffff;
   --surface:                  #f8fafb;
@@ -100,7 +101,7 @@
   /* ── RADII ────────────────────────────────────────── */
   --radius-xs:  4px;   /* chips, kbd, status pills */
   --radius-sm:  6px;
-  --radius-md:  8px;   /* buttons */
+  --radius-md:  8px;   /* fields, small cards */
   --radius-lg:  12px;  /* cards (rounded-xl) */
   --radius-xl:  16px;  /* panels (rounded-2xl) */
   --radius-2xl: 24px;
@@ -117,6 +118,20 @@
   --space-10: 40px;
   --space-12: 48px;
 
+  /* ── CONTROL HEIGHTS ──────────────────────────────── */
+  --control-h:    36px; /* buttons and the fields next to them; 44px on phones and touch, see below */
+  --control-h-sm: 30px;
+
+  /* ── MOTION ───────────────────────────────────────── */
+  --dur-fast: 120ms; /* hover, press */
+  --dur-base: 200ms; /* menus, small panels */
+  --dur-slow: 320ms; /* sheets, pages */
+  --busy-delay: 150ms; /* a quick answer shows no spinner */
+  --busy-snap: 1ms; /* then it is there at once */
+  --ease-out:  cubic-bezier(.2,.7,.2,1); /* what arrives */
+  --ease-in:   cubic-bezier(.4,0,1,1);   /* what leaves */
+  --ease-move: cubic-bezier(.3,0,.1,1);  /* what moves */
+
   /* ── TYPE FAMILIES ────────────────────────────────── */
   --font-headline: 'Manrope', system-ui, sans-serif;
   --font-body:     'Inter', system-ui, -apple-system, sans-serif;
@@ -124,11 +139,20 @@
   --font-mono:     'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, monospace;
 }
 
+/* A thumb needs 44px: every phone-sized screen and every touch device. */
+@media (max-width: 768px), (pointer: coarse) {
+  :root {
+    --control-h:    44px;
+    --control-h-sm: 44px;
+  }
+}
+
 /* ════════════════════════════════════════════════════════
    DARK MODE — applied when .dark is on <html>
    Surfaces drop to deep navy; primary flips to bright cyan.
    ════════════════════════════════════════════════════════ */
 .dark {
+  color-scheme: dark;
   --surface-container-lowest: #060e20;
   --surface-lowest:           #060e20;
   --surface-low:              #131b2e;

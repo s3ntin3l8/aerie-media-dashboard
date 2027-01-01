@@ -15,7 +15,7 @@ vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, Epi
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/requests/RequestDialog", () => ({ RequestDialog: () => null }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [] }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 
 import { TitlePage } from "@/components/views/TitlePage";

@@ -10,6 +10,8 @@ cp .env.example .env # fill in AUTH_SECRET + ENCRYPTION_KEY at minimum
 npm run dev          # dev server at http://localhost:3001
 ```
 
+After using a new icon, run `npm run icons` (needs [uv](https://docs.astral.sh/uv/)) and commit `styles/fonts/icons.woff2` and `lib/icons/names.json`.
+
 No database setup is required for development — `lib/db/bootstrap.ts` lazily migrates and seeds on first use. The dev server runs without OIDC (local-credentials mode); create the first admin on the `/login` setup screen.
 
 ## Quality gates

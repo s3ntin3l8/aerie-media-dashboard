@@ -13,7 +13,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: "user", user: { role: "user" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [], visibility: [], nzbgetStatus: null, qbittorrent: null }),
+  useData: () => ({ services: [], visibility: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [], visibility: [] }),
   useRefresh: () => state.refresh,
 }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({ importDownload: vi.fn() }));
@@ -133,7 +133,7 @@ describe.each([["desktop", false], ["phone", true]])("on a %s", (_, phone) => {
     commands[1] = { status: "started" };
     await click("Import 3 files");
     expect(screen.queryByRole("dialog")).toBeNull();
-    expect(screen.getByRole("button", { name: "Import all" })).toBeDisabled();
+    expect(screen.getByRole("button", { name: "Import all" })).toHaveAttribute("aria-busy", "true");
     await tick(IMPORT_POLL_MS * 2);
     // The second waits for the first to end.
     expect(importDownload).toHaveBeenCalledTimes(1);
@@ -206,7 +206,8 @@ describe("what goes wrong", () => {
     await click("Import 3 files");
     await tick(IMPORT_POLL_MS * (IMPORT_POLLS + 4));
     expect(screen.getByRole("status")).toHaveTextContent("1 of 3 imported. Not imported: Hollow S01E01 (It’s still stuck. The download says why). Still importing: Hollow S01E02.");
-    // The one still running is left out of the next go.
+    // The one still running is left out of the next go, and the button isn't busy with it.
+    expect(screen.getByRole("button", { name: "Import all" })).not.toHaveAttribute("aria-busy");
     await click("Import all");
     expect(dialog().queryByRole("checkbox", { name: "two.mkv" })).toBeNull();
   });

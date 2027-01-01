@@ -7,6 +7,7 @@
 import React from "react";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
+import { AppBack } from "@/components/portal/AppBack";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { reloadApp } from "@/components/portal/appReload";
 import type { Service } from "@/lib/types";
@@ -17,6 +18,7 @@ export function AppTools({ s }: { s: Service }) {
   const pinLabel = `${pinned ? "Unpin" : "Pin"} ${s.name}`;
   return (
     <div className="aerie-app-tools">
+      <AppBack appId={s.id} />
       <ServiceLogo service={s} size={32} radius={9} />
       <h1>{s.name}</h1>
       {s.embeddable && (

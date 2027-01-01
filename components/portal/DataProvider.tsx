@@ -6,44 +6,60 @@
 // `useRefresh()` lets mutations (admin modals) pull fresh data now.
 //
 // Adaptive polling: 3 s while streams are active (fast pause/resume
-// detection), 12 s when idle. `fetchedAt` is stamped on every
-// successful fetch so progress bars can interpolate from a known
-// server-confirmed position rather than from component mount time.
+// detection), 12 s when idle. Each request names the answer we have
+// (`If-None-Match`); a 304 says it still holds, and counts as that
+// answer coming once more.
+//
+// The snapshot lives in a store (snapshotStore.ts), not in context, so
+// a component reading it with `useSnapshot()` redraws only when its own
+// part changed. Parts are shared between answers: never change one in
+// place.
 // ============================================================
-import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
-import type { Snapshot } from "@/lib/data/snapshot";
-import type { Service } from "@/lib/types";
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
+import { createSelection, createSnapshotStore, type ClientData, type SnapshotStore } from "@/components/portal/snapshotStore";
 import { useReportAccess, type ViewerAccess } from "@/components/portal/viewerAccess";
+import type { Snapshot } from "@/lib/data/snapshot";
 import { reportUnanswered } from "@/lib/offline/connection";
+
+export type { ClientData };
 
 const POLL_ACTIVE_MS = 3_000;
 const POLL_IDLE_MS = 12_000;
 
-/**
- * What `useData()` exposes: the snapshot with `services` narrowed to **active-only**
- * (inactive services are fully disabled — hidden from every consumer) plus `allServices`,
- * the full list including inactive rows, which only the Admin management surfaces read.
- * Filtering here is the single chokepoint that enforces "fully disable" uniformly.
- */
-export type ClientData = Snapshot & { allServices: Service[] };
-
-const DataCtx = createContext<ClientData | null>(null);
+const StoreCtx = createContext<SnapshotStore | null>(null);
 const RefreshCtx = createContext<() => void>(() => {});
-const PatchCtx = createContext<(patch: (s: Snapshot) => Snapshot) => void>(() => {});
-/** Epoch-ms timestamp of the most-recent successful snapshot fetch. */
-const FetchedAtCtx = createContext<number>(Date.now());
 
-export function useData(): ClientData {
-  const v = useContext(DataCtx);
-  if (!v) throw new Error("useData must be used within <DataProvider>");
-  return v;
+function useStore(hook: string): SnapshotStore {
+  const store = useContext(StoreCtx);
+  if (!store) throw new Error(`${hook} must be used within <DataProvider>`);
+  return store;
 }
 
-/** Returns the epoch-ms timestamp when the current snapshot was fetched.
- *  Use this as the time-base for progress interpolation instead of
- *  component mount time, so each new poll resets the drift clock. */
-export function useSnapshotTime(): number {
-  return useContext(FetchedAtCtx);
+/** The whole snapshot: redraws on every answer that differs in anything. Prefer `useSnapshot()` for a field or two. */
+export function useData(): ClientData {
+  const store = useStore("useData");
+  return useSyncExternalStore(store.subscribe, () => store.get().client, () => store.initial.client);
+}
+
+/** What `select` picks or works out from the snapshot. Redraws only when that changed (compared deeply). */
+export function useSnapshot<T>(select: (s: ClientData) => T): T {
+  const store = useStore("useSnapshot");
+  const [selection] = useState(() => createSelection<T>());
+  // An inline `select` makes new readers with each draw. That is fine: they compare with what was drawn last.
+  const now = useMemo(() => selection.reader(() => store.get().client, select), [selection, store, select]);
+  const initially = useMemo(() => selection.reader(() => store.initial.client, select), [selection, store, select]);
+  const value = useSyncExternalStore(store.subscribe, now, initially);
+  useEffect(() => selection.drew(value), [selection, value]);
+  return value;
+}
+
+/** Epoch ms of the newest good answer. With a stream's id: when its position was last news, the
+ *  time to count its progress from (an answer that repeats the position must not set a bar back). */
+export function useSnapshotTime(streamId?: string): number {
+  const store = useStore("useSnapshotTime");
+  const read = ({ fetchedAt, positionsAt }: ReturnType<SnapshotStore["get"]>) =>
+    streamId === undefined ? fetchedAt : (positionsAt.get(streamId) ?? fetchedAt);
+  return useSyncExternalStore(store.subscribe, () => read(store.get()), () => read(store.initial));
 }
 
 /** Force an immediate snapshot refetch (after a mutation). */
@@ -53,38 +69,28 @@ export function useRefresh(): () => void {
 
 /** Optimistically update the local snapshot without a network round-trip. */
 export function usePatchData(): (patch: (s: Snapshot) => Snapshot) => void {
-  return useContext(PatchCtx);
+  return useStore("usePatchData").patch;
 }
 
 export function DataProvider({ initial, initialStale = false, children }: { initial: Snapshot; initialStale?: boolean; children: React.ReactNode }) {
-  const [data, setData] = useState<Snapshot>(initial);
+  const [store] = useState(() => createSnapshotStore(initial));
   const reportAccess = useReportAccess();
-  const [fetchedAt, setFetchedAt] = useState<number>(() => Date.now());
+  /** The newest answer and its tag. */
+  const heldRef = useRef<{ tag: string | null; next: Snapshot; viewer?: ViewerAccess } | null>(null);
 
   // Stable refs so callbacks never go stale without re-creating intervals
-  const dataRef = useRef<Snapshot>(initial);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortRef = useRef<AbortController | null>(null);
   // fetchRef breaks the scheduleNext ↔ fetchSnapshot circular dependency
   const fetchRef = useRef<() => Promise<void>>(async () => {});
 
-  // Keep dataRef in sync with state so timer callbacks always see the latest snapshot.
-  // useLayoutEffect fires synchronously before any timer callback can read stale data.
-  useLayoutEffect(() => {
-    dataRef.current = data;
-  });
-
-  const patchData = useCallback((patch: (s: Snapshot) => Snapshot) => {
-    setData((prev) => patch(prev));
-  }, []);
-
-  const scheduleNext = useCallback((snapshot: Snapshot) => {
+  const scheduleNext = useCallback(() => {
     if (timerRef.current != null) clearTimeout(timerRef.current);
-    const delay = snapshot.activeStreams > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
+    const delay = store.get().data.activeStreams > 0 ? POLL_ACTIVE_MS : POLL_IDLE_MS;
     timerRef.current = setTimeout(() => {
       if (!document.hidden) void fetchRef.current();
     }, delay);
-  }, []);
+  }, [store]);
 
   const fetchSnapshot = useCallback(async () => {
     // Abort any in-flight request so unmount/stale responses can't update state.
@@ -92,24 +98,29 @@ export function DataProvider({ initial, initialStale = false, children }: { init
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      const res = await fetch("/api/snapshot", { cache: "no-store", signal: ac.signal });
-      if (res.status === 401) { scheduleNext(dataRef.current); return; }
-      if (!res.ok) { reportUnanswered(); scheduleNext(dataRef.current); return; }
-      const { viewer, ...next } = (await res.json()) as Snapshot & { viewer?: ViewerAccess };
+      const tag = heldRef.current?.tag;
+      const res = await fetch("/api/snapshot", { cache: "no-store", signal: ac.signal, ...(tag && { headers: { "If-None-Match": tag } }) });
+      if (res.status === 401) { scheduleNext(); return; }
+      const unchanged = res.status === 304 && heldRef.current !== null;
+      if (!unchanged) {
+        if (!res.ok) { reportUnanswered(); scheduleNext(); return; }
+        const { viewer, ...next } = (await res.json()) as Snapshot & { viewer?: ViewerAccess };
+        heldRef.current = { tag: res.headers.get("ETag"), next, viewer };
+      }
+      // Also after a 304: what was patched or reported since then gives way to what the server says.
+      const { next, viewer } = heldRef.current!;
       if (viewer) reportAccess(viewer);
       // A failed request read arrives as an empty list; keep what we have. A successful
       // empty read is the real list (e.g. a member cancelled their only request).
-      const merged = next.requestsOk ? next : { ...next, requests: dataRef.current.requests };
-      setData(merged);
-      setFetchedAt(Date.now());
-      scheduleNext(merged);
+      store.answer(next.requestsOk ? next : { ...next, requests: store.get().data.requests });
+      scheduleNext();
     } catch (e) {
       if (e instanceof DOMException && e.name === "AbortError") return;
       /* keep last good snapshot, retry on next schedule */
       reportUnanswered();
-      scheduleNext(dataRef.current);
+      scheduleNext();
     }
-  }, [scheduleNext, reportAccess]);
+  }, [store, scheduleNext, reportAccess]);
 
   // Keep fetchRef current so scheduleNext's setTimeout always calls the latest version.
   // useLayoutEffect runs synchronously after render, before any timers fire.
@@ -122,7 +133,7 @@ export function DataProvider({ initial, initialStale = false, children }: { init
     // The server served a stale/last-known snapshot (a fresh one would have blocked the
     // shell on a cold upstream). Pull fresh data right away instead of waiting a full poll.
     if (initialStale) void fetchSnapshot();
-    scheduleNext(dataRef.current);
+    scheduleNext();
 
     const onVisible = () => {
       if (!document.hidden) void fetchSnapshot();
@@ -136,22 +147,9 @@ export function DataProvider({ initial, initialStale = false, children }: { init
     };
   }, [fetchSnapshot, scheduleNext, initialStale]);
 
-  // Single chokepoint: `services` is narrowed to active-only for every consumer, while
-  // `allServices` keeps the full list (incl. inactive) for the Admin management surfaces.
-  // The internal `data` state stays full, so polling + patchData are unaffected.
-  const clientData = useMemo<ClientData>(() => ({
-    ...data,
-    allServices: data.services,
-    services: data.services.filter((s) => s.active),
-  }), [data]);
-
   return (
-    <FetchedAtCtx.Provider value={fetchedAt}>
-      <RefreshCtx.Provider value={fetchSnapshot}>
-        <PatchCtx.Provider value={patchData}>
-          <DataCtx.Provider value={clientData}>{children}</DataCtx.Provider>
-        </PatchCtx.Provider>
-      </RefreshCtx.Provider>
-    </FetchedAtCtx.Provider>
+    <RefreshCtx.Provider value={fetchSnapshot}>
+      <StoreCtx.Provider value={store}>{children}</StoreCtx.Provider>
+    </RefreshCtx.Provider>
   );
 }

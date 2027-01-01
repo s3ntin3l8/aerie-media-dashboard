@@ -1,6 +1,7 @@
 import React from "react";
 import { headers } from "next/headers";
 import { PortalProvider } from "@/components/portal/PortalProvider";
+import { MessageProvider } from "@/components/portal/MessageProvider";
 import { DataProvider } from "@/components/portal/DataProvider";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -8,8 +9,9 @@ import { getSessionUser } from "@/lib/session";
 import { getSectionLevels } from "@/lib/auth/permissions";
 import { getSnapshotFast } from "@/lib/data/snapshot";
 import { scrubForMember } from "@/lib/data/scrub";
+import { dismissalsFor } from "@/lib/data/dismissals";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
-import { getFavorites, getDashboards } from "@/lib/integrations/registry";
+import { getFavorites } from "@/lib/integrations/registry";
 import { isMobileUserAgent } from "@/lib/viewport";
 import { authConfigured } from "@/lib/env";
 import "@/styles/shell.css";
@@ -19,6 +21,8 @@ import "@/styles/request-dialog.css";
 import "@/styles/streams.css";
 import "@/styles/offline.css";
 import "@/styles/title-link.css";
+import "@/styles/hover.css";
+import "@/styles/page-motion.css";
 
 // Session + live data are request-scoped; never prerender the shell.
 export const dynamic = "force-dynamic";
@@ -32,12 +36,9 @@ export default async function PortalLayout({ children }: { children: React.React
   const [user, { snapshot, stale }] = await Promise.all([getSessionUser(), getSnapshotFast()]);
   const sees = await getServiceAccess(user);
   const seed = scrubForMember(snapshot, user, sees);
-  // Both prefs are per-user; the dashboards seed drives desktop Home *and* the mobile
-  // dashboard from one source (the mobile shell never renders the page that fetched it).
-  const [pinned, dashboards] = await Promise.all([
+  const [pinned, dismissed] = await Promise.all([
     getFavorites(user.id),
-    // Only admins have the dashboard; nobody else is sent a saved layout.
-    user.id !== "anon" && user.role === "admin" ? getDashboards(user.id) : Promise.resolve(null),
+    dismissalsFor(user, snapshot.services, sees),
   ]);
   // A pin on a service the person can no longer see is left out (and kept in the DB).
   const hiddenIds = new Set(snapshot.services.filter((s) => !sees(s)).map((s) => s.id));
@@ -48,12 +49,14 @@ export default async function PortalLayout({ children }: { children: React.React
   // device-correct (matchMedia refines it after mount). See lib/viewport.ts.
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
-    <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
-      <DataProvider initial={seed} initialStale={stale}>
-        <MobileProvider initialIsMobile={initialIsMobile}>
-          <MobileShell>{children}</MobileShell>
-        </MobileProvider>
-      </DataProvider>
-    </PortalProvider>
+    <MessageProvider>
+      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} dismissed={dismissed}>
+        <DataProvider initial={seed} initialStale={stale}>
+          <MobileProvider initialIsMobile={initialIsMobile}>
+            <MobileShell>{children}</MobileShell>
+          </MobileProvider>
+        </DataProvider>
+      </PortalProvider>
+    </MessageProvider>
   );
 }

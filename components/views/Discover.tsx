@@ -7,7 +7,7 @@
 // out the data and refuses the actions itself.
 // ============================================================
 import React, { useState } from "react";
-import { useData, useRefresh } from "@/components/portal/DataProvider";
+import { useRefresh, useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useFeed } from "@/components/hooks/useFeed";
 import { LeavingRow } from "@/components/leaving/LeavingRow";
@@ -19,23 +19,28 @@ import { YourRequests } from "@/components/views/discover/YourRequests";
 import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
+import { WatchedHere } from "@/components/views/discover/WatchedHere";
 import { TitleRow } from "@/components/views/discover/TitleRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
 import { Surprise } from "@/components/views/discover/Surprise";
+import { PosterRowPlaceholder, RequestsPlaceholder } from "@/components/views/discover/Placeholders";
 import { atLeast } from "@/lib/auth/sections";
 import { popularTitles, titleKey } from "@/lib/discoverView";
 import type { NewHereItem } from "@/lib/data/newHere";
+import type { WatchedItem } from "@/lib/data/watchedHere";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
 export function Discover() {
   const { user, levels } = usePortal();
-  const { upcoming, discover } = useData();
+  const upcoming = useSnapshot((s) => s.upcoming);
+  const discover = useSnapshot((s) => s.discover);
   const refresh = useRefresh();
   const read = atLeast(levels, "requests", "read");
   const write = atLeast(levels, "requests", "write");
   const library = atLeast(levels, "library", "read");
   const newHere = useFeed<NewHereItem>("/api/discover/new", library);
+  const watched = useFeed<WatchedItem>("/api/discover/week", library);
   const watchlist = useFeed<DiscoverItem>("/api/discover/watchlist", read);
   const mine = useMyRequests(read);
   const [dialog, setDialog] = useState<{ pick: DiscoverItem } | null>(null);
@@ -61,11 +66,17 @@ export function Discover() {
           {library && <Surprise />}
           <div className="disc-sections">
             <YoureWatching userId={user.id} />
-            {read && <YourRequests requests={mine.data?.items ?? []} />}
-            {library && <NewHere items={newHere.items} />}
+            {read && (mine.loading ? <RequestsPlaceholder /> : <YourRequests requests={mine.data?.items ?? []} />)}
+            {library && (newHere.loading ? <PosterRowPlaceholder id="new" title="New here" /> : <NewHere items={newHere.items} />)}
             {library && <ComingSoon upcoming={upcoming} />}
+            {library && (watched.loading ? <PosterRowPlaceholder id="watched" title="Watched here this week" /> : <WatchedHere items={watched.items} />)}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
-            {read && <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />}
+            {read &&
+              (watchlist.loading ? (
+                <PosterRowPlaceholder id="watchlist" title="Your watchlist" answer />
+              ) : (
+                <TitleRow id="watchlist" title="Your watchlist" items={watchlist.items} sent={sent} onRequest={onRequest} />
+              ))}
             {library && <LeavingRow />}
           </div>
         </>

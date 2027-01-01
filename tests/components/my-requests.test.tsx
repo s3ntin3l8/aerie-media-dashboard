@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, within, act } from "@testing-library/react";
+import { screen, fireEvent, within, act } from "@testing-library/react";
+import { expectFailed, okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { MyRequest, MyRequests } from "@/lib/media/requestStatusTypes";
@@ -16,7 +17,7 @@ vi.mock("@/components/leaving/useLeaving", () => ({ useLeaving: () => ({ data: l
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: () => {} }) }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
+  useData: () => ({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [{ id: "jellyfin", active: true, embeddable: true, scheme: "https", host: "j.lan" }] }),
   useRefresh: () => refresh,
 }));
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: vi.fn() }));
@@ -138,7 +139,7 @@ describe("MyRequestsView", () => {
     await open();
     await act(async () => fireEvent.click(rowOf("Asked").getByRole("button", { name: "Cancel request" })));
     expect(actions.deleteRequest).toHaveBeenCalledWith("Asked");
-    expect(screen.getByText("Request cancelled")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Request cancelled")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -147,7 +148,14 @@ describe("MyRequestsView", () => {
     actions.deleteRequest.mockRejectedValue(new Error("x"));
     await open();
     await act(async () => fireEvent.click(rowOf("Asked").getByRole("button", { name: "Cancel request" })));
-    expect(screen.getByText("The request could not be cancelled. Please try again.")).toBeInTheDocument();
+    expectFailed("The request could not be cancelled. Please try again.");
+  });
+
+  it("shows a refused cancel as a failure", async () => {
+    actions.deleteRequest.mockResolvedValue({ ok: false, message: "This request is already approved." });
+    await open();
+    await act(async () => fireEvent.click(rowOf("Asked").getByRole("button", { name: "Cancel request" })));
+    expectFailed("This request is already approved.");
   });
 
   it("changes a waiting request in the dialog and reads the list again", async () => {
@@ -155,9 +163,9 @@ describe("MyRequestsView", () => {
     fireEvent.click(rowOf("Asked").getByRole("button", { name: /Change/ }));
     expect(screen.getByTestId("target")).toHaveTextContent('{"requestId":"Asked"}');
     await act(async () => fireEvent.click(screen.getByText("send")));
-    expect(screen.getByText("Request updated")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Request updated")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
-    fireEvent.click(screen.getByText("close"));
+    fireEvent.click(screen.getByText("close", { selector: "button" }));
     expect(screen.queryByRole("dialog")).toBeNull();
   });
 

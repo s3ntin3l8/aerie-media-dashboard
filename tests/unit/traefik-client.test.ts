@@ -155,5 +155,21 @@ describe("traefikRoutes", () => {
     const routes = await traefikRoutes();
     expect(routes).toHaveLength(2);
     expect(routes.every((r) => r.via === "traefik-ok")).toBe(true);
+    // Someone who concludes from what is missing isn't given a part.
+    await expect(traefikRoutes({ complete: true })).rejects.toThrow();
+  });
+
+  it("doesn't pass off older routes as complete", async () => {
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      wire();
+      expect(await traefikRoutes({ complete: true })).toHaveLength(2);
+      vi.setSystemTime(Date.now() + 120_000);
+      mockJson.mockRejectedValue(new Error("HTTP 500"));
+      expect(await traefikRoutes()).toHaveLength(2);
+      await expect(traefikRoutes({ complete: true })).rejects.toThrow();
+    } finally {
+      vi.useRealTimers();
+    }
   });
 });

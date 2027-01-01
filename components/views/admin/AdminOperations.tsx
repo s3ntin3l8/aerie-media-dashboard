@@ -7,14 +7,16 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { Avatar, Icon } from "@/components/primitives";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { getOperations } from "@/app/(portal)/admin/operations-actions";
 import { actionObject, actionWords } from "@/lib/admin/actionWords";
 import { DAY_MS, dayOf, formatDay, localToday } from "@/lib/days";
 import type { OperationEntry, OperationPage } from "@/lib/admin/operations";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/request-dialog.css";
 import "@/styles/activity.css";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 interface Filters {
   failed: boolean;
@@ -47,7 +49,8 @@ function byDay(entries: OperationEntry[]): { day: number; entries: OperationEntr
 }
 
 export function AdminOperations({ isMobile }: { isMobile: boolean }) {
-  const { allServices, users } = useData();
+  const allServices = useSnapshot((s) => s.allServices);
+  const users = useSnapshot((s) => s.users);
   const [filters, setFilters] = useState<Filters>(NONE);
   const [page, setPage] = useState<OperationPage | null>(null);
   /** Which filters `page` answers; anything else is still being read. */
@@ -190,7 +193,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
 
   const body = () => {
     if (failed) return <p className="activity-note" role="alert">Couldn’t load the activity.</p>;
-    if (!page || shown !== filters) return <p className="activity-note">Loading activity…</p>;
+    if (!page || shown !== filters) return <RowPlaceholders label="Loading activity…" rows={6} art={{ w: 32, h: 32, radius: 999 }} />;
     if (page.entries.length === 0) {
       return <p className="activity-note">{!filters.failed && !picked ? "Nothing has been changed from Aerie yet." : "Nothing matches these filters."}</p>;
     }
@@ -205,9 +208,9 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
         {page.more && (
           <div className="activity-older">
             {older === "failed" && <p role="alert">Couldn’t load older entries.</p>}
-            <button type="button" className="btn btn-secondary" disabled={older === "loading"} onClick={loadOlder}>
-              {older === "loading" ? "Loading…" : "Show older"}
-            </button>
+            <BusyButton className="btn btn-secondary" busy={older === "loading"} busyText="Loading" onClick={loadOlder}>
+              Show older
+            </BusyButton>
           </div>
         )}
       </>
@@ -225,7 +228,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
           ))}
         </div>
         {isMobile ? (
-          <button type="button" className="btn btn-secondary activity-filter" onClick={() => setSheet(true)}>
+          <button type="button" className="btn btn-secondary" onClick={() => setSheet(true)}>
             {picked ? `Filter (${picked})` : "Filter"}
           </button>
         ) : (
@@ -240,7 +243,7 @@ export function AdminOperations({ isMobile }: { isMobile: boolean }) {
           onClose={() => setSheet(false)}
           title="Filter"
           width={480}
-          footer={<button type="button" className="btn btn-primary activity-done" onClick={() => setSheet(false)}>Done</button>}
+          footer={<button type="button" className="btn btn-primary btn-wide" onClick={() => setSheet(false)}>Done</button>}
         >
           <div className="activity-sheet">{selects}</div>
         </ModalShell>

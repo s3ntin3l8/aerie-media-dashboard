@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => nav.path }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value) }));
 
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { SimpleStatusPage } from "@/components/views/SimpleStatusPage";
@@ -19,7 +19,7 @@ const status: SimpleStatus = {
   chip: { tone: "warn", text: "Plex is partly down", short: "Partly" },
   headline: "Plex isn't working right now",
   detail: "Jellyfin still works, so you can keep watching there.",
-  link: { label: "Open Jellyfin", href: "/s/jellyfin" },
+  link: { label: "Open Jellyfin", app: "jellyfin" },
   answers: [
     { key: "watching", title: "Watching", tone: "warn", word: "Partly working", text: "Plex is down. Jellyfin is up." },
     { key: "speed", title: "Speed", tone: "ok", word: "Good", text: "The server isn't busy." },

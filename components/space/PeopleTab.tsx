@@ -19,6 +19,7 @@ import {
   type SpacePerson,
 } from "@/lib/media/spaceTypes";
 import "@/styles/space-people.css";
+import { FACE, RowPlaceholders } from "@/components/Placeholders";
 
 const COLORS = ["#7e57c2", "#a8553a", "#2f7f8f", "#b4447a", "#7a6a2c", "#4a7f52", "#3f6fb0"];
 const colorOf = (key: string) => COLORS[(Number(key.slice(1)) || 0) % COLORS.length];
@@ -73,7 +74,7 @@ export function PeopleTab() {
   const [open, setOpen] = useState<string | null>(null);
 
   if (failed) return <p className="people-note">Space per person can’t be read right now.</p>;
-  if (!data) return <p className="people-note">Counting…</p>;
+  if (!data) return <RowPlaceholders label="Counting…" art={FACE} tail={{ w: 72, h: 18, radius: 6 }} />;
   if (data.problem) return <p className="people-note">{PROBLEM_TEXT[data.problem]}</p>;
 
   const address = (person: string | null) => {

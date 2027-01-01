@@ -9,7 +9,7 @@
 export { cached, bustCache, clearTtlCache } from "./clients/cache";
 
 // — Shared helpers —
-export { tmdbFromGuids, n, fmt, cleanLayout, fmtEtaSeconds } from "./clients/ui-helpers";
+export { tmdbFromGuids, n, cleanLayout } from "./clients/ui-helpers";
 
 // — Gatus —
 export type { ServiceHealth } from "./clients/gatus";
@@ -26,35 +26,34 @@ export { lokiSelectorFor, lokiTail } from "./clients/loki";
 
 // — Tautulli —
 export type { TautulliActivity, PlexUserAvatar, TautulliPlays } from "./clients/tautulli";
-export { tautulliActivity, tautulliUsers, tautulliLibraries, tautulliPlays24h, tautulliStreamHistory, tautulliRecentlyAdded, tautulliShowTmdb, tautulliHomeStats } from "./clients/tautulli";
+export { tautulliActivity, tautulliUsers, tautulliPlays24h, tautulliStreamHistory, tautulliHomeStats } from "./clients/tautulli";
 
 // — Jellyfin —
-export { jellyfinNowPlaying, jellyfinLibraries, jellyfinRecentlyAdded } from "./clients/jellyfin";
+export { jellyfinNowPlaying } from "./clients/jellyfin";
 
 // — Audiobookshelf —
 export { audiobookshelfNowPlaying } from "./clients/audiobookshelf";
 
 // — *arr (Sonarr / Radarr) —
-export { arrQueue, arrDiskSpace, arrHealth, arrCalendar, arrHistory, radarrMovieMeta, sonarrSeriesMeta, sonarrSeasonQuality, sonarrEpisodeCounts, arrMovieIndexes, arrQualityProfileMap } from "./clients/arr";
+export { arrDiskSpace, arrHealth, arrCalendar, arrHistory, sonarrSeasonQuality, sonarrEpisodeCounts, arrMovieIndexes, arrQualityProfileMap } from "./clients/arr";
 
 // — Overseerr —
 export type { OverseerrRequestDetails, OverseerrUser, OverseerrQuotaSettings } from "./clients/overseerr";
-export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrFillDetails, overseerrMediaByTmdb, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
+export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrFillDetails, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
 export { overseerrPermissions, overseerrSetPermissions } from "./clients/overseerr-permissions";
 
 // — Recently added, for the start page —
 export { tautulliAddedSince, jellyfinAddedSince } from "./clients/recent";
 
 // — Download clients (NZBGet + qBittorrent) —
-export { nzbgetQueue, nzbgetStatus, qbittorrentQueue, qbittorrentStats, splitQbitCreds } from "./clients/download";
+export { splitQbitCreds } from "./clients/download";
 
 // — Monitoring (Prometheus + Beszel) —
 export type { NodeMetrics } from "./clients/monitoring";
 export { prometheusQuery, prometheusQueryAll, prometheusRange, prometheusInstances, prometheusMetrics, beszelSystems, beszelMetrics, splitBeszelCreds } from "./clients/monitoring";
 
-// — Service metadata (Wizarr, Prowlarr, Agregarr, Bazarr, NZBHydra2, LazyLibrarian, Listenarr) —
-export type { WizarrStats, ProwlarrStats, AgregarrStatus, BazarrWanted, Nzbhydra2Stats, LazyLibrarianStats, ListenarrStats } from "./clients/service-meta";
-export { wizarrStats, prowlarrStats, agregarrStatus, bazarrWanted, nzbhydra2Stats, lazylibrarianStats, lazylibrarianLibraryStats, listenarrQueue, listenarrHistory, listenarrHealth, listenarrStats, listenarrLibraryStats } from "./clients/service-meta";
+// — Listenarr —
+export { listenarrHealth } from "./clients/listenarr";
 
 // — Version detection —
 export { detectVersion, probeVersion } from "./clients/version";

@@ -4,11 +4,11 @@
 // ============================================================
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Icon, Avatar } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { APPROVAL_KINDS, ApprovalChoice, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
+import { APPROVAL_KINDS, ApprovalChoice, ApprovalsLoading, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
 import { LimitFields, LimitSaveError, limitLines, useLimits, type Limits } from "@/components/views/admin/MemberLimits";
 import type { User } from "@/lib/types";
 import "@/styles/request-dialog.css";
@@ -45,7 +45,7 @@ function LimitCell({ u, approvals, limits, open }: { u: User } & Pick<ListProps,
         {first}
         {second && <span className="perm-muted">{second}</span>}
       </span>
-      <button type="button" className="btn btn-sm btn-secondary member-change" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
+      <button type="button" className="btn btn-sm btn-secondary" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
         Change
       </button>
     </div>
@@ -163,7 +163,8 @@ function PersonDialog({ u, choices, approvals, limits, groups, onClose }: { u: U
 }
 
 export function AdminMembers({ isMobile }: { isMobile: boolean }) {
-  const { users, groups } = useData();
+  const users = useSnapshot((s) => s.users);
+  const groups = useSnapshot((s) => s.groups);
   const { user } = usePortal();
   const approvals = useApprovals();
   const limits = useLimits();
@@ -183,11 +184,12 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
       {approvals.loadError && (
         <p role="alert" className="member-note">
           <span>{approvals.loadError}</span>
-          <button type="button" className="btn btn-sm btn-secondary" style={{ minHeight: isMobile ? 44 : undefined }} onClick={approvals.reload}>
+          <button type="button" className="btn btn-sm btn-secondary" onClick={approvals.reload}>
             Try again
           </button>
         </p>
       )}
+      <ApprovalsLoading approvals={approvals} />
       <List users={ordered} approvals={approvals} limits={limits} openId={openId} open={setOpenId} groupsOf={groupsOf} />
       <p className="member-note">
         <Icon name="info" size={15} />

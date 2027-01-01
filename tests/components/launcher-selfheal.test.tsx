@@ -16,7 +16,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
     oidc: true,
   }),
 }));
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 // Controllable probe: tests set `probe.embedState` and assert on `probe.reload`.
 const probe = {
@@ -29,7 +29,7 @@ const probe = {
 };
 vi.mock("@/components/hooks/useEmbedProbe", () => ({ useEmbedProbe: () => probe }));
 // ServiceView reads now-playing for the header chip; stub the snapshot context.
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ nowPlaying: [] }) }));
 
 import { ServiceView } from "@/components/views/Launcher";
 

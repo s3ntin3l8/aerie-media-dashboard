@@ -7,16 +7,19 @@
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, usePathname } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
-import type { AppUser, Role, DashboardStore } from "@/lib/types";
-import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import type { AppUser, Role } from "@/lib/types";
+import { atLeast, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
+import { applyTheme, type Theme } from "@/lib/theme";
+import { clearMessages } from "@/components/portal/MessageProvider";
 import { signOutAction, setFavoritesAction } from "@/app/(portal)/actions";
 import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
+import { readRecentApps, rememberRecentApp } from "@/components/portal/recentApps";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
+import { applyDismissal, useHeldDismissals, type DismissalChange } from "@/components/portal/heldDismissals";
+import type { Dismissal } from "@/lib/dismissals";
 import { sameAccess, ViewerAccessCtx, type ViewerAccess } from "@/components/portal/viewerAccess";
-
-type Theme = "dark" | "light";
 
 interface PortalState {
   theme: Theme;
@@ -34,9 +37,11 @@ interface PortalState {
   /** effective section levels: the user's own, or a friend's while an admin previews as member.
    *  Display only — the server checks every route and action itself. */
   levels: Readonly<SectionLevels>;
-  /** the signed-in user's saved per-role dashboard layouts + mobile overlay (null when none stored).
-   *  Seeded server-side so desktop Home and the mobile dashboard read one source. */
-  initialDashboards: DashboardStore | null;
+  /** the problems on System this person put away, with what is still being saved */
+  dismissed: readonly Dismissal[];
+  /** shows a change at once; `settleDismissal` ends that, and keeps the change when it was saved */
+  holdDismissal: (change: DismissalChange) => void;
+  settleDismissal: (change: DismissalChange, saved: boolean) => void;
   /** pinned-favorite service ids (rail quick-launch) */
   favorites: string[];
   /** pin/unpin a service; persists to the DB optimistically */
@@ -46,6 +51,8 @@ interface PortalState {
   reorderFavorites: (order: string[]) => Promise<boolean>;
   /** id of the most-recently-opened service (rail jump-back slot), or null */
   lastOpened: string | null;
+  /** ids of the apps opened last, the newest first (the search menu) */
+  recentApps: string[];
   /** ids of the app iframes EmbedHost holds right now (a phone holds one) */
   keptAliveIds: string[];
   /** EmbedHost writes what it holds here so the rail, status list and apps sheet can read it */
@@ -66,19 +73,36 @@ export function usePortal(): PortalState {
   return v;
 }
 
-export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], initialDashboards = null, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; initialDashboards?: DashboardStore | null; children: React.ReactNode }) {
+export function PortalProvider({ user, previewLevels, oidc = false, favorites: initialFavorites = [], dismissed: initialDismissed, children }: { user: AppUser; previewLevels?: SectionLevels; oidc?: boolean; favorites?: string[]; dismissed?: readonly Dismissal[]; children: React.ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
   // The person's own role and levels: from the server render, then from every snapshot poll.
-  const [access, setAccess] = useState<ViewerAccess>(user);
+  const [access, setAccess] = useState<ViewerAccess>({ role: user.role, levels: user.levels, dismissed: initialDismissed });
   const [renderedUser, setRenderedUser] = useState(user);
   if (renderedUser !== user) {
     // The server rendered the layout again, so its answer is the newest.
     setRenderedUser(user);
-    setAccess(user);
+    setAccess((prev) => ({ role: user.role, levels: user.levels, dismissed: initialDismissed ?? prev.dismissed }));
   }
   // An unchanged answer keeps the old object, so a poll doesn't re-render the whole shell.
-  const reportAccess = useCallback((next: ViewerAccess) => setAccess((prev) => (sameAccess(prev, next) ? prev : next)), []);
+  const reportAccess = useCallback(
+    (sent: ViewerAccess) =>
+      setAccess((prev) => {
+        // Without the list it couldn't be read: what was dismissed stays so until it can.
+        const kept = atLeast(sent.levels, "system", "write") ? prev.dismissed : undefined;
+        const next = { ...sent, dismissed: sent.dismissed ?? kept };
+        return sameAccess(prev, next) ? prev : next;
+      }),
+    [],
+  );
+  const { dismissed, hold: holdDismissal, letGo } = useHeldDismissals(access.dismissed);
+  const settleDismissal = useCallback(
+    (change: DismissalChange, saved: boolean) => {
+      if (saved) setAccess((prev) => ({ ...prev, dismissed: applyDismissal(prev.dismissed ?? [], change) }));
+      letGo(change);
+    },
+    [letGo],
+  );
   const realRole = access.role;
   // One answer for every reader: `user.role` must never lag behind `realRole`.
   const currentUser = useMemo<AppUser>(() => ({ ...user, role: access.role, levels: access.levels }), [user, access]);
@@ -96,6 +120,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // Null on the server + first client render (localStorage is client-only) so the Rail's jump-back
   // slot doesn't hydrate-mismatch; the stored value is adopted on mount (see effect below).
   const [lastOpened, setLastOpened] = useState<string | null>(null);
+  const [recentApps, setRecentApps] = useState<string[]>([]);
   const [keptAliveIds, setKeptAliveIds] = useState<string[]>([]);
   const [paletteOpen, setPaletteOpen] = useState(false);
   const [modalOpen, setModalOpen] = useState(false);
@@ -112,14 +137,17 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     try {
       const t = localStorage.getItem("aerie.theme");
       if (t === "dark" || t === "light") setTheme(t as Theme);
+      // A page the browser rendered alone (a 404) never ran THEME_SCRIPT.
+      applyTheme(t === "light" ? "light" : "dark");
       const svc = localStorage.getItem("aerie.lastService");
       if (svc) setLastOpened(svc);
+      setRecentApps(readRecentApps());
     } catch {
       /* ignore */
     }
   }, []);
 
-  // Keep <html class="dark"> + storage in sync with theme. Skip the first run: the inline script
+  // Keep <html class="dark">, the browser's colour + storage in sync with theme. Skip the first run: the inline script
   // owns the initial class and the persisted theme is adopted above, so syncing on mount would
   // flash the default "dark" before adoption. Sync only on subsequent user toggles.
   const themeApplied = useRef(false);
@@ -128,7 +156,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
       themeApplied.current = true;
       return;
     }
-    document.documentElement.classList.toggle("dark", theme === "dark");
+    applyTheme(theme);
     try {
       localStorage.setItem("aerie.theme", theme);
     } catch {
@@ -144,6 +172,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
     const id = pathname.slice(3).split("/")[0];
     if (!id) return;
     setLastOpened(id);
+    setRecentApps(rememberRecentApp(id));
     try {
       localStorage.setItem("aerie.lastService", id);
     } catch {
@@ -166,6 +195,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // A signed-out device gets no more notifications. Browsers without a service worker have none.
   // What the device keeps goes first, so neither waits for the other.
   const signOut = () => {
+    clearMessages();
     leaveDevice();
     if (!("serviceWorker" in navigator)) void endSession(signOutAction);
     else void stopPushOnThisDevice().finally(() => endSession(signOutAction));
@@ -239,7 +269,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   }, [router]);
 
   return (
-    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, initialDashboards, favorites, toggleFavorite, reorderFavorites, lastOpened, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
+    <Ctx.Provider value={{ theme, setTheme, toggleTheme, user: currentUser, oidc, realRole, role, toggleRole, levels, dismissed, holdDismissal, settleDismissal, favorites, toggleFavorite, reorderFavorites, lastOpened, recentApps, keptAliveIds, setKeptAliveIds, paletteOpen, setPaletteOpen, modalOpen, setModalOpen, signOut }}>
       <ViewerAccessCtx.Provider value={reportAccess}>{children}</ViewerAccessCtx.Provider>
     </Ctx.Provider>
   );

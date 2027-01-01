@@ -4,9 +4,11 @@
 // ============================================================
 import React, { useEffect, useState } from "react";
 import { PosterTile } from "@/components/primitives";
+import { Unfold } from "@/components/Unfold";
 import { HistoryList } from "@/components/streams/HistoryList";
 import { neutralArtworkUrl } from "@/lib/sourceAlias";
 import type { StreamHistoryItem } from "@/lib/types";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 const SHOWN = 6;
 const two = (n: number) => String(n).padStart(2, "0");
@@ -61,15 +63,19 @@ export function EarlierToday({ names }: { names: boolean }) {
     <section className="aerie-watch-earlier" aria-label="Earlier today">
       <div className="aerie-watch-earlier-head">
         <h2>Earlier today</h2>
-        <button type="button" className="aerie-system-btn" aria-expanded={all} onClick={() => setAll(!all)}>
+        <button type="button" className="btn btn-secondary" data-offline-ok aria-expanded={all} onClick={() => setAll(!all)}>
           {all ? "Show less" : "Show all"}
         </button>
       </div>
       {all ? (
-        <HistoryList isAdmin names={names} />
+        <Unfold>
+          <HistoryList isAdmin names={names} />
+        </Unfold>
       ) : failed ? (
         <p className="aerie-watch-note">Couldn&apos;t load what was watched.</p>
-      ) : items === null ? null : rows.length === 0 ? (
+      ) : items === null ? (
+        <RowPlaceholders label="Loading what was watched today…" rows={3} art={{ w: 44, h: 66, radius: 6 }} lines={3} />
+      ) : rows.length === 0 ? (
         <p className="aerie-watch-note">Nothing has finished today.</p>
       ) : (
         <ul>

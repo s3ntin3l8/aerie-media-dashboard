@@ -5,8 +5,8 @@
 // page; ?request=<id> and ?report=<n> keep the back button working.
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
+import { useListMotion } from "@/components/hooks/useListMotion";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
-import { Toast } from "@/components/modals/Toast";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DeclineDialog } from "@/components/requests/DeclineDialog";
 import { useDecisions } from "@/components/requests/useDecisions";
@@ -25,6 +25,7 @@ import { inboxHeadline } from "@/lib/requests/waitingTypes";
 import type { InboxReport } from "@/lib/issues/types";
 import { usePeopleSpace } from "@/components/space/usePeopleSpace";
 import { askerText } from "@/lib/media/spaceTypes";
+import { COVER, PILL, RowPlaceholders } from "@/components/Placeholders";
 
 const inUrl = (name: "request" | "report") => new URLSearchParams(window.location.search).get(name);
 const numberOf = (value: string | null) => (value && /^[1-9]\d*$/.test(value) ? Number(value) : undefined);
@@ -32,6 +33,7 @@ const numberOf = (value: string | null) => (value && /^[1-9]\d*$/.test(value) ? 
 export function InboxView() {
   const { levels } = usePortal();
   const phone = useIsMobile();
+  const listMotion = useListMotion();
   const { data, reload } = useWaiting();
   const decisions = useDecisions(reload);
   const [open, setOpen] = useState<string | null>(null);
@@ -101,6 +103,7 @@ export function InboxView() {
   const actions: WaitingActions = {
     write: atLeast(levels, "approvals", "write"),
     busy: decisions.busy,
+    doing: decisions.doing,
     onApprove: (r) => void decisions.decide(r.id, "approve"),
     onDecline: (r) => decisions.setDeclining({ id: r.id, title: r.title, requesterName: r.requesterName }),
   };
@@ -110,7 +113,7 @@ export function InboxView() {
   const reportSection = listed.length > 0 && (
     <section key="reports" className="myreq-group inbox-group" aria-labelledby="inbox-wrong">
       <h2 id="inbox-wrong">Something’s wrong with</h2>
-      <ul>
+      <ul ref={listMotion}>
         {listed.map((r) => (
           <ReportRow
             key={r.id}
@@ -128,7 +131,7 @@ export function InboxView() {
   const waitingSection = items.length > 0 && (
     <section key="waiting" className="myreq-group inbox-group" aria-labelledby="inbox-watch">
       <h2 id="inbox-watch">Would like to watch</h2>
-      <ul>
+      <ul ref={listMotion}>
         {items.map((r) => (
           <WaitingRow key={r.id} request={r} space={askerText(space, r.askerKey)} onOpen={phone ? (x) => show(x.id) : undefined} {...actions} />
         ))}
@@ -145,19 +148,20 @@ export function InboxView() {
       ) : (
         <div className="myreq-page">
           <header className="myreq-head">
-            <h1>{inboxHeadline(data, openReports)}</h1>
+            {/* "Nobody is waiting" only once the reports have answered too. */}
+            <h1>{inboxHeadline(reports.data || items.length > 0 ? data : null, openReports)}</h1>
             <RequestsSwitch view="waiting" />
           </header>
-          {data?.ok && items.length === 0 && listed.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
+          {data?.ok && reports.data && items.length === 0 && listed.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
           {reports.data && !reports.data.ok && listed.length === 0 && <p className="myreq-note">The problem reports can’t be read right now.</p>}
           {/* Requests first on a phone, within reach of the thumb. */}
           {phone ? [waitingSection, reportSection] : [reportSection, waitingSection]}
+          {(!data || !reports.data) && <RowPlaceholders label={data ? "Loading the problem reports…" : "Loading what is waiting…"} art={COVER} lines={3} tail={PILL} />}
         </div>
       )}
       {decisions.declining && <DeclineDialog key={decisions.declining.id} target={decisions.declining} decisions={decisions} />}
       {dialog && !phone && <AnswerDialog report={dialog} actions={reportActions} onClose={() => setAnswering(null)} />}
       {release.dialog}
-      <Toast message={decisions.toast ?? reportActions.toast ?? release.toast} />
     </div>
   );
 }

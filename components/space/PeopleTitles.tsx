@@ -7,6 +7,7 @@ import { TitleLink } from "@/components/title/TitleLink";
 import { findHref, type FindTarget } from "@/components/space/findLink";
 import { usePeopleSpace } from "@/components/space/usePeopleSpace";
 import { kindText, spaceText, watchedText, type SpaceTitle } from "@/lib/media/spaceTypes";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 import "@/styles/discover.css"; // the cover
 
 const FIRST = 3;
@@ -24,7 +25,7 @@ export function PeopleTitles({ person }: { person: string }) {
   const [now] = useState(() => Date.now());
 
   if (failed) return <p className="people-note">These titles can’t be read right now.</p>;
-  if (!data?.titles) return <p className="people-note">Reading…</p>;
+  if (!data?.titles) return <RowPlaceholders label="Reading their titles…" rows={FIRST} art={{ w: 44, h: 66, radius: 6 }} tail={PILL} />;
   if (data.titles.length === 0) return <p className="people-note">No titles.</p>;
 
   const left = data.titles.length - shown;
@@ -39,7 +40,7 @@ export function PeopleTitles({ person }: { person: string }) {
               <Cover art={t.poster} kind={t.kind} />
               <div className="people-title">
                 <h2>
-                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId}>{t.title}</TitleLink>
+                  <TitleLink kind={t.kind} tmdbId={t.tmdbId} tvdbId={t.tvdbId} art={t.poster}>{t.title}</TitleLink>
                 </h2>
                 <p>{kindText(t)}</p>
               </div>

@@ -18,7 +18,9 @@ import { SEARCH_MAX, useReleaseSearches, type Search } from "@/components/space/
 import { isRunning, useLargeFiles, useReplacements } from "@/components/space/useSpaceLists";
 import { fmtBytes } from "@/lib/format";
 import { DEFAULT_MIN_GB, type LargeFile, type LargeItem } from "@/lib/media/largeTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/optimize.css";
+import { PILL, RowPlaceholders, SMALL_COVER } from "@/components/Placeholders";
 
 export const FILTER_KEY = "aerie.space.filter";
 const DEFAULT_FILTER: Filter = { kind: "movie", minGb: DEFAULT_MIN_GB };
@@ -339,7 +341,7 @@ export function OptimizeTab() {
         </ul>
       )}
 
-      {!page && large.loading && <p className="opt-wait" role="status">Reading the library…</p>}
+      {!page && large.loading && <RowPlaceholders label="Reading the library…" art={SMALL_COVER} tail={PILL} />}
       {large.failed && !large.loading && (
         <div className="opt-failed">
           <p role="alert">The list couldn’t be read.</p>
@@ -385,9 +387,9 @@ export function OptimizeTab() {
             })}
           </ul>
           {large.items.length < page.total && (
-            <button type="button" data-offline-ok className="btn btn-secondary opt-more" disabled={large.loading} onClick={large.more}>
-              {large.loading ? "Reading…" : "Show more"}
-            </button>
+            <BusyButton data-offline-ok className="btn btn-secondary opt-more" busy={large.loading} busyText="Reading" onClick={large.more}>
+              Show more
+            </BusyButton>
           )}
         </>
       )}

@@ -8,7 +8,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(nav.search),
 }));
 const data = vi.hoisted(() => ({ services: [] as unknown[] }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data) }));
 const portal = vi.hoisted(() => ({ favorites: [] as string[], lastOpened: null as string | null, mounted: [] as string[] }));
 vi.mock("@/components/portal/PortalProvider", async () => {
   const React = await import("react");

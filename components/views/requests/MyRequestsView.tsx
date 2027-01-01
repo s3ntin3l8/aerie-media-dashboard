@@ -13,7 +13,7 @@ import { ReportProblem } from "@/components/issues/ReportProblem";
 import { useMyReports } from "@/components/issues/useMyReports";
 import { YourReports } from "@/components/issues/YourReports";
 import { changeTarget, RequestDialog, type RequestTarget } from "@/components/requests/RequestDialog";
-import { Toast } from "@/components/modals/Toast";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { EarlierList } from "@/components/views/requests/EarlierList";
@@ -25,6 +25,7 @@ import { atLeast } from "@/lib/auth/sections";
 import { UNLINKED_ACCOUNT } from "@/lib/display";
 import { requestGroup, type MyRequest, type MyRequests, type RequestGroup } from "@/lib/media/requestStatusTypes";
 import { periodText } from "@/lib/requests/dialog";
+import { COVER, RowPlaceholders } from "@/components/Placeholders";
 
 const GROUPS: [RequestGroup, string][] = [["ready", "Ready"], ["way", "On their way"], ["off", "Needs another look"]];
 const NUMBERS = ["One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten"];
@@ -63,11 +64,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const reports = useMyReports(atLeast(levels, "requests", "read"));
   const [reporting, setReporting] = useState<MyRequest | null>(null);
   const [dialog, setDialog] = useState<Dialog | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
-  const flash = (message: string) => {
-    setToast(message);
-    setTimeout(() => setToast(null), 4000);
-  };
+  const { show } = useMessage();
   const changed = () => {
     reload();
     refresh();
@@ -75,12 +72,16 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
   const cancel = (r: MyRequest) =>
     void deleteRequest(r.id)
       .then((res) => {
-        flash(res.message);
+        show({ text: res.message, tone: res.ok ? "ok" : "failed" });
         changed();
       })
-      .catch(() => flash("The request could not be cancelled. Please try again."));
+      .catch(() => show({ text: "The request could not be cancelled. Please try again.", tone: "failed" }));
 
-  const leaving = useLeaving(atLeast(levels, "requests", "read") && atLeast(levels, "library", "read"), true);
+  const leavingOn = atLeast(levels, "requests", "read") && atLeast(levels, "library", "read");
+  const leaving = useLeaving(leavingOn, true);
+  // Something on the page is still on its way.
+  const waiting =
+    atLeast(levels, "requests", "read") && (!data || !reports.data || !earlier.data || (leavingOn && !leaving.data && !leaving.failed));
   // A title that is here (or partly) and leaving is listed once, under "Leaving soon".
   const going = leaving.data?.items ?? [];
   const items = (data?.items ?? []).filter(
@@ -96,7 +97,8 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
     <div className="myreq custom-scrollbar">
       <div className="myreq-page">
         <header className="myreq-head">
-          <h1>{headline(data && { ...data, items }, past)}</h1>
+          {/* "Nothing asked for" only once the earlier ones have answered too. */}
+          <h1>{headline(data && (items.length > 0 || earlier.data) ? { ...data, items } : null, past)}</h1>
           {allowance && <p>{allowance}</p>}
           {switcher}
           {write && (
@@ -106,7 +108,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           )}
         </header>
         {data && !data.linked && <p className="myreq-note">{UNLINKED_ACCOUNT}</p>}
-        {data && data.ok && data.linked && items.length === 0 && past === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
+        {data && data.ok && data.linked && earlier.data && items.length === 0 && past === 0 && <p className="myreq-note">What you ask for shows up here, with how far along it is.</p>}
         {GROUPS.map(([group, title]) => {
           const rows = items.filter((r) => requestGroup(r.state) === group);
           if (rows.length === 0) return null;
@@ -130,6 +132,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
             </section>
           );
         })}
+        {waiting && <RowPlaceholders label="Loading your requests…" rows={data ? 2 : 4} art={COVER} lines={3} />}
         <YourReports data={reports.data} />
         <LeavingRequests data={leaving.data} onKept={leaving.reload} />
         {/* Nothing settled yet: no heading for it. */}
@@ -145,7 +148,7 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           target={dialog.mode === "change" ? changeTarget(dialog.request) : askAgainTarget(dialog.request)}
           onClose={() => setDialog(null)}
           onSent={(result) => {
-            flash(result.message);
+            show({ text: result.message, tone: result.ok ? "ok" : "failed" });
             if (result.ok) changed();
           }}
         />
@@ -157,7 +160,6 @@ export function MyRequestsView({ switcher }: { switcher?: React.ReactNode }) {
           onSent={reports.reload}
         />
       )}
-      <Toast message={toast} />
     </div>
   );
 }

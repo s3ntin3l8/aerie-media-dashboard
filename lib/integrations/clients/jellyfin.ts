@@ -1,12 +1,11 @@
 // ============================================================
 // AERIE — Jellyfin upstream client (server-only)
-// Now-playing sessions, library counts, recently added.
+// Now-playing sessions, recently added.
 // ============================================================
 import "server-only";
 import { serviceClient } from "../serviceClient";
-import { cached } from "./cache";
-import { n, fmt, cleanLayout } from "./ui-helpers";
-import type { MediaKind, NowPlaying, LibraryStat, RecentItem } from "@/lib/types";
+import { cleanLayout } from "./ui-helpers";
+import type { MediaKind, NowPlaying, RecentItem } from "@/lib/types";
 
 // ── Jellyfin — now-playing sessions ────────────────────────
 interface JellyfinMediaStream {
@@ -192,22 +191,6 @@ export async function jellyfinNowPlaying(): Promise<NowPlaying[]> {
     });
 }
 
-// ── Jellyfin — library counts (cached) ─────────────────────
-export async function jellyfinLibraries(): Promise<LibraryStat[]> {
-  return cached("jellyfin:libraries", 10 * 60 * 1000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("jellyfin");
-    const d = await afetchJson<{ MovieCount?: number; SeriesCount?: number; EpisodeCount?: number; AlbumCount?: number; SongCount?: number }>(
-      `${baseUrl}/Items/Counts`,
-      { service: "jellyfin", headers: { Authorization: `MediaBrowser Token="${apiKey}"` } },
-    );
-    const out: LibraryStat[] = [];
-    if (d.MovieCount) out.push({ id: "movies", label: "Movies", count: fmt(d.MovieCount), icon: "movie", delta: `${fmt(d.MovieCount)} titles` });
-    if (d.SeriesCount) out.push({ id: "shows", label: "TV Shows", count: fmt(d.SeriesCount), icon: "live_tv", delta: `${fmt(d.EpisodeCount ?? 0)} episodes` });
-    if (d.AlbumCount) out.push({ id: "music", label: "Music", count: fmt(d.AlbumCount), icon: "library_music", delta: `${fmt(d.SongCount ?? 0)} tracks` });
-    return out;
-  });
-}
-
 // ── Jellyfin — recently added (cached) ─────────────────────
 export interface JellyfinItem {
   Id: string;
@@ -239,15 +222,4 @@ export function jellyfinRecentItem(it: JellyfinItem): RecentItem {
     grain: kind === "series" ? "episode" : undefined,
     grandparentRatingKey: it.SeriesId,
   };
-}
-
-export async function jellyfinRecentlyAdded(count = 6): Promise<RecentItem[]> {
-  return cached("jellyfin:recent", 3 * 60 * 1000, async () => {
-    const { baseUrl, apiKey, json: afetchJson } = await serviceClient("jellyfin");
-    const data = await afetchJson<{ Items?: JellyfinItem[] }>(
-      `${baseUrl}/Items?SortBy=DateCreated&SortOrder=Descending&Recursive=true&Limit=${count}&IncludeItemTypes=Movie,Episode,Audio&Fields=ProductionYear,DateCreated,ProviderIds`,
-      { service: "jellyfin", headers: { Authorization: `MediaBrowser Token="${apiKey}"` } },
-    );
-    return (data.Items ?? []).map(jellyfinRecentItem);
-  });
 }

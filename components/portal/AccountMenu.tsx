@@ -2,7 +2,7 @@
 // ============================================================
 // AERIE — the account menu behind the avatar (top bar + phone app bar)
 // Theme, "preview as member" (admins), "load pinned apps in advance" (not on
-// phones), Notifications, Series you follow, Dashboard (admins), Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
+// phones), Notifications, Series you follow, Settings on phones and sign out. Closes on outside-click / Escape, and suppresses the portal
 // shortcuts while open.
 // ============================================================
 import React, { useId } from "react";
@@ -10,15 +10,14 @@ import Link from "next/link";
 import { Icon, Avatar, TRUNCATE } from "@/components/primitives";
 import { useMenu } from "@/components/hooks/useMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { setPreloadApps, usePreloadApps } from "@/components/portal/preloadSetting";
-import { canOpen, DASHBOARD_ITEM, SETTINGS_ITEM } from "@/lib/nav";
+import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
 
 export function AccountMenu({ phone = false }: { phone?: boolean }) {
   const { user, role, realRole, levels, toggleRole, theme, toggleTheme, signOut } = usePortal();
-  const { users } = useData();
-  const avatar = users.find((u) => u.id === user.id)?.avatar;
-  const { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
+  const avatar = useSnapshot((s) => s.users.find((u) => u.id === user.id)?.avatar);
+  const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
   const preload = usePreloadApps();
   const preloadId = useId();
 
@@ -35,8 +34,8 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
       >
         <Avatar name={user.name} src={avatar} size={32} you />
       </button>
-      {open && (
-        <div role="menu" aria-label="Account" className="aerie-menu" onKeyDown={onMenuKey}>
+      {mounted && (
+        <div role="menu" aria-label="Account" className="aerie-menu" onKeyDown={onMenuKey} {...menuProps}>
           <div role="presentation" className="aerie-menu-id">
             <div style={{ fontSize: 13, fontWeight: 600, ...TRUNCATE }}>{user.name}</div>
             {user.email && <div style={{ fontSize: 11, color: "var(--on-surface-variant)", ...TRUNCATE }}>{user.email}</div>}
@@ -76,12 +75,6 @@ export function AccountMenu({ phone = false }: { phone?: boolean }) {
             <Link role="menuitem" href="/following" className="aerie-menu-item" onClick={close}>
               <Icon name="bookmark_added" size={18} />
               <span>Series you follow</span>
-            </Link>
-          )}
-          {role === "admin" && (
-            <Link role="menuitem" href={DASHBOARD_ITEM.href} className="aerie-menu-item" onClick={close}>
-              <Icon name={DASHBOARD_ITEM.icon} size={18} />
-              <span>{DASHBOARD_ITEM.label}</span>
             </Link>
           )}
           {phone && role === "admin" && (

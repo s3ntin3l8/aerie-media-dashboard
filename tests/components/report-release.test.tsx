@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, act, within } from "@testing-library/react";
+import { screen, fireEvent, act, within } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { InboxReport, InboxReports, Replacement } from "@/lib/issues/types";
@@ -9,7 +10,7 @@ const replace = vi.hoisted(() => vi.fn());
 const close = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useSnapshot: (pick: (s: unknown) => unknown) => pick({}), useRefresh: () => vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest: vi.fn(), deleteRequest: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-answer-actions", () => ({ answerReport: vi.fn(), closeReport: close, reopenReport: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: replace }));
@@ -89,7 +90,7 @@ describe("choosing another release from a report", () => {
   it("searches for the episode with the reason on top, and grabs through the report", async () => {
     await open();
     await act(async () => fireEvent.click(chooseButton("Midnight Ledger")!));
-    const dialog = screen.getByRole("dialog");
+    const dialog = await screen.findByRole("dialog");
     expect(within(dialog).getByText("Cleo reported: Only Italian sound.")).toBeInTheDocument();
     expect(within(dialog).getByText("“Only in Italian.”")).toBeInTheDocument();
     expect(searched[0]).toBe("/api/media/releases?kind=series&id=1&season=2&episode=3");
@@ -97,7 +98,7 @@ describe("choosing another release from a report", () => {
     await act(async () => fireEvent.click(await within(dialog).findByRole("button", { name: /Grab/ })));
     expect(replace).toHaveBeenCalledWith(7, { searchId: "s1", index: 0 });
     expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
-    expect(screen.getByText(ON_ITS_WAY)).toBeInTheDocument();
+    expect(within(okRegion()).getByText(ON_ITS_WAY)).toBeInTheDocument();
     expect(fetchMock.mock.calls.filter(([u]) => String(u).startsWith("/api/issues/inbox")).length).toBeGreaterThan(before);
   });
 
@@ -108,7 +109,7 @@ describe("choosing another release from a report", () => {
     };
     await open();
     await act(async () => void fireEvent.click(chooseButton("Midnight Ledger")!));
-    expect(screen.getByText("Here now:").parentElement).toHaveTextContent("Here now: 1080p WEB-DL, Dolby Vision, DTS 5.1, English and German");
+    expect((await screen.findByText("Here now:")).parentElement).toHaveTextContent("Here now: 1080p WEB-DL, Dolby Vision, DTS 5.1, English and German");
     expect(screen.getByText("Here now:").parentElement).not.toHaveTextContent("Italian");
   });
 

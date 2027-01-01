@@ -35,7 +35,6 @@
 
 .title-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
 .title-actions:empty { display: none; }
-.title-action { min-height: 48px; padding-inline: 22px; }
 /* The hero grows upwards: a message takes the free space below the buttons instead of lifting them. */
 @media (min-width: 769px) {
   .title-actions > :is(.follow-note, .search-note):not(:empty) { display: flex; flex-wrap: wrap; align-items: center; gap: 0 5px; min-height: 44px; }
@@ -75,7 +74,19 @@
 .title-episode > div span { font-size: 13px; color: var(--on-surface-variant); }
 .title-episode-number { width: 24px; flex-shrink: 0; text-align: right; color: var(--on-surface-variant); }
 
+/* While it is read (TitlePlaceholder.tsx). The known poster stands aside, out of the text's way. */
+.title-hero-body > [aria-hidden] { width: 100%; }
+.title-ghost { display: flex; flex-direction: column; gap: 12px; }
+.title-ghost .title-state { display: flex; min-height: 25px; }
+.title-ghost .title-overview { width: 62ch; max-width: 100%; }
+.title-ghost-picture { position: absolute; right: 40px; bottom: 40px; width: min(220px, 24%); }
+.title-ghost-picture img { display: block; width: 100%; aspect-ratio: 2 / 3; object-fit: cover; border-radius: var(--radius-md); }
+.title-ghost-rows > div { display: flex; justify-content: space-between; align-items: center; min-height: 60px; }
+
 @media (max-width: 768px) {
+  .title-ghost-picture { position: static; width: 100%; aspect-ratio: 16 / 10; display: flex; justify-content: center; }
+  .title-ghost-picture img { width: auto; height: 100%; }
+  .title-ghost-picture > div { width: 100%; height: 100%; }
   /* The phone's page area scrolls itself. */
   .title-page { min-height: 100%; overflow-y: visible; display: flex; flex-direction: column; }
   .title-page--empty { padding: 12px 18px; }
@@ -98,8 +109,8 @@
   .title-footer { position: sticky; bottom: 0; margin-top: auto; z-index: 5; padding: 10px 18px; background: var(--surface); border-top: 1px solid var(--outline-variant); }
   .title-footer:has(.title-actions:empty) { display: none; }
   .title-footer .title-actions { margin: 0; }
-  .title-footer .title-action { flex: 1 1 100%; justify-content: center; }
-  .title-hero .title-actions { width: 100%; }
-  .title-hero .title-action { flex: 1 1 auto; justify-content: center; min-height: 44px; padding-inline: 10px; font-size: 13px; }
+  .title-footer .title-action { flex: 1 1 100%; }
+  .title-hero .title-actions { width: 100%; gap: 8px; }
+  .title-hero .title-action { flex: 1 1 auto; }
   .title-hero .follow-button { flex-basis: 120px; min-width: 0; }
 }

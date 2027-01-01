@@ -13,14 +13,13 @@ vi.mock("@/app/(portal)/announcements/actions", () => actions);
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useSnapshot: (pick: (s: unknown) => unknown) => pick({}), useRefresh: () => vi.fn() }));
 
 import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanner";
 import { SystemAnnouncements } from "@/components/announcements/SystemAnnouncements";
 import { plannedChip } from "@/components/announcements/usePlannedBreak";
 import { SimpleStatusAnswers } from "@/components/status/SimpleStatusAnswers";
 import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
-import { AnnouncementsWidget } from "@/components/widgets";
 
 const HOUR = 3_600_000;
 const item = (id: number, over: Partial<Announcement> = {}): Announcement => ({
@@ -164,21 +163,6 @@ describe("Tell everyone", () => {
     fireEvent.click(screen.getByRole("button", { name: "End it now" }));
     expect(await screen.findByRole("alert")).toHaveTextContent("already gone");
     expect(actions.endAnnouncement).toHaveBeenCalledWith(7);
-  });
-});
-
-describe("the dashboard widget", () => {
-  it("shows the current ones, hidden or not", async () => {
-    feed = [item(1, { hidden: true }), item(2), item(3, { current: false })];
-    render(<AnnouncementsWidget />);
-    expect(await screen.findByText("Message 1")).toBeInTheDocument();
-    expect(screen.getByText("Message 2")).toBeInTheDocument();
-    expect(screen.queryByText("Message 3")).toBeNull();
-  });
-
-  it("is empty without any", () => {
-    render(<AnnouncementsWidget />);
-    expect(screen.getByText("No announcements")).toBeInTheDocument();
   });
 });
 

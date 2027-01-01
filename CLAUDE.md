@@ -34,6 +34,8 @@ npm run db:seed     # tsx scripts/seed.ts
 
 `make demo` boots an isolated, seeded instance (fake upstream, throwaway admin; `DEMO_NOW` fixes its clock); `make screenshots`, `make screenshots-landing OUT=<dir>`, `make screenshots-audit AUDIT=<slug>` and `make visual-check ROUTES=<routes>` render it through [visual-kit](https://github.com/s3ntin3l8/visual-kit) (Docker; scenes in `visual/scenes.json`). **Look at every UI change before calling it done**: run `make visual-check ROUTES=<the routes you touched>`, read the changed shots and the deltas (axe, console errors, overflow), and give the PR a **Visual check** section; after changing the demo or a scene, `make visual-check REPEAT=2` must report no determinism failure. Every PR or issue that can change code carries a `<!-- visual-expect: scene-a, scene-b -->` marker (`check`-tagged scene names from `visual/scenes.json`), or `<!-- visual-expect: none -->` when no screen should move: CI then renders only those scenes plus the smoke set. Without a marker the PR renders everything. This applies only to PRs touching the `paths:` of `.github/workflows/visual.yml`; others don't run the check. Details: CONTRIBUTING.md "Screenshots".
 
+After using a new icon, run `npm run icons` and commit the small icon font (`styles/fonts/icons.woff2`, `lib/icons/names.json`).
+
 The quality gates are `lint`, `typecheck`, `test:coverage`, and `build`. Match those before considering work done. CI runs `test:coverage` (which generates `coverage/coverage-summary.json` for Codecov upload and threshold enforcement); pre-push runs plain `test` (faster, no instrumentation).
 
 **Test coverage is a PR gate, not optional.** Codecov enforces both `project` (overall must
@@ -133,13 +135,17 @@ non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
    prerendered).
 3. `components/portal/DataProvider.tsx` — client; seeded with the server snapshot, then polls
    `/api/snapshot` adaptively — every 3s while a stream is active, 12s when idle (pauses when
-   tab hidden). `useData()` reads it; `useRefresh()`
+   tab hidden). Read it with `useSnapshot((s) => …)`, which redraws only when what it picks changed;
+   `useData()` is the whole of it and redraws on every difference. Parts are shared between answers
+   (`lib/data/share.ts`): never change one in place, and don't take a new answer for a new object. `useRefresh()`
    forces an immediate refetch after a mutation.
-4. `app/api/snapshot/route.ts` — re-runs `getSnapshot()` for the polling feed.
+4. `app/api/snapshot/route.ts` — re-runs `getSnapshot()` for the polling feed. Its `ETag` names the finished answer
+   for one person, so an unchanged one is a 304; a value that differs on every read (a timestamp) would defeat that.
 
 When adding a new data source: add a client in `lib/integrations/clients.ts`, wire it into
 `getSnapshot()` behind a `has(serviceId)` secret check (returning an empty result — never a mock —
-when unconfigured), and surface it on the `Snapshot` type.
+when unconfigured), and surface it on the `Snapshot` type. Only data that a page reads belongs there: every open
+tab polls it, so what one page needs gets a route of its own.
 
 ### Integrations layer (`lib/integrations/`)
 
@@ -149,13 +155,13 @@ when unconfigured), and surface it on the `Snapshot` type.
 - `clients.ts` — one normalizing function per upstream (Gatus, Tautulli, Plex (library/butler
   maintenance actions), Jellyfin, Audiobookshelf,
   Overseerr, Sonarr/Radarr (the *arr data client — `arrGet` is typed to these two; Lidarr/Readarr/
-  Whisparr ship as launcher presets in `servicePresets.ts` but have no live-data client), Prowlarr, Bazarr,
-  NZBHydra2, Listenarr, LazyLibrarian, NZBGet, qBittorrent, Wizarr, Agregarr, Prometheus, Beszel,
-  Loki, plus the read-only **Traefik** and **Authentik** insight clients).
-  They **throw** on missing config/errors; the facade catches.
+  Whisparr ship as launcher presets in `servicePresets.ts` but have no live-data client), Bazarr,
+  Listenarr, NZBGet, qBittorrent, Prometheus, Beszel, Loki, plus the read-only **Traefik** and **Authentik** insight clients).
+  They **throw** on missing config/errors; the facade catches. Lidarr, Readarr, Whisparr, Prowlarr,
+  NZBHydra2, LazyLibrarian, Wizarr and Agregarr have only the connection test and hourly version check (`clients/version.ts`), which also hears a refused key.
   **Read-only service insight (Traefik/Authentik).** `traefikRoutes()` and `authentikApps()` don't
   drive a panel — they correlate to existing services **by host** and ride on each `Service` as
-  `route` / `authentik` (with `traefikConfigured`/`authentikConfigured`/`traefikDiscovered` on the
+  `route` / `authentik` (with `traefikDiscovered` on the
   `Snapshot`), surfaced read-only in System/Admin. Per-service setup for **every**
   integration is documented under `docs/services/` (see its `README.md` index).
   **Traefik has two interchangeable sources for `traefikRoutes()`** (like the metrics source below):
@@ -220,13 +226,13 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 ### Frontend (`app/`, `components/`, `styles/`)
 
 - Route group `app/(portal)/` is the authenticated shell. Pages are thin: each `page.tsx` just
-  renders a view from `components/views/` (Discover at `/`, Home — the admins' widget dashboard — at `/dashboard`, Launcher, Requests, System, Admin, Login).
+  renders a view from `components/views/` (Discover at `/`, Launcher, Requests, System, Admin, Login).
   Admin has one page and one view (`components/views/admin/*View.tsx`) per part; every page under
   `app/(portal)/admin/` calls `guardAdminPage()` itself.
   Each service has a page, `/admin/services/{id}` (and `new`): `components/views/admin/service/`, form values in
   `lib/admin/serviceForm.ts`, and the text about its connection only in `lib/admin/connection.ts`.
   Plex's page has a second tab, Maintenance (`AdminPlex.tsx`, `?tab=`), once it has a key.
-  Real UI logic lives in the views and in `components/panels.tsx` / `components/primitives.tsx`.
+  Real UI logic lives in the views, their folders under `components/` and `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
@@ -235,6 +241,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - `app/(portal)/library/space/page.tsx` — "Free up space" (`components/views/Space.tsx`, `library` write); a tab is
   one line in `components/space/tabs.ts` and one component. Its disks come from `lib/data/spaceDisks.ts`.
 - "Leaving soon" (`lib/media/leaving.ts`, `components/leaving/`): `library` write marks, `library` read sees it on Discover and the title page, `requests` write also keeps a title ("Please keep"); a kept title needs one more confirmation to remove (`lib/media/protection.ts`).
+- A link from a page into an app is an `AppLink` or `useOpenApp()` (`components/portal/`), so the app has a Back
+  (`lib/embed/origin.ts`); switching apps calls `forgetOrigin()`. `TitleLink` does the same for a title page's Back.
 - `app/(portal)/s/[service]/page.tsx` — embed/launch view for a service (real `<iframe>` via
   Traefik `frame-ancestors` + Authentik forward-auth; see `docs/EMBEDDING.md`).
 - Client state: `components/portal/PortalProvider.tsx` (`usePortal()`) holds theme, the admin
@@ -251,6 +259,9 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   sends through its `once()` (record first, then send). Request messages:
   `requests.ts` with `requestNews/` (compare, recipients, texts, new episodes). Followed series: `lib/follows/`
   (the button is `components/title/FollowButton.tsx`, the list `/following`).
+- Dismissed problems (`lib/dismissals.ts`): per person, in `preferences.dismissedProblems`, remembered by `Problem.key`, so a
+  key must stay the same while the problem lasts. `useSystemProblems()` leaves them out of `problems` (`all` is the real
+  state); the job `dismissals` forgets one that is over. Change the list only through `lib/data/dismissals.ts`.
 - Web push: `notify({ userIds, kind, title, body, url })` in `lib/notifications/send.ts` (it re-checks
   levels; `url` is a path inside Aerie). Devices are managed on `/notifications`; `public/sw.js` shows and
   opens them. `AERIE_PUSH_OFF=1` (set by the demo) sends nothing.
@@ -264,6 +275,18 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - Styling is a **CSS token system** in `styles/` (`colors_and_type.css`, `components.css`,
   `fonts.css`), ported verbatim from the design. Components reuse these tokens/classes rather
   than ad-hoc styles — preserve dimensions/colors/tokens when porting from the design.
+- A button whose action is running is a `BusyButton` (`components/BusyButton.tsx`, or `Btn busy`), not `disabled`
+  with another label: it keeps focus and label, and `styles/components.css` draws the spinner.
+- Motion: durations and curves are tokens (`--dur-*`, `--ease-*`), keyframes live only in `styles/motion.css`. While
+  something loads, put `Skeleton` shapes in a `Loading` (`components/Skeleton.tsx`); `usePresence()` keeps something
+  in the page while it leaves. A dialog needs nothing: `ModalShell` and `useDialogFocus()` call `useOverlay()`, which gives the focus
+  back and shows a picture of the dialog leaving (`styles/overlays.css`), also when its caller just stops rendering it.
+  Tests run with reduced motion; `withMotion()` (`tests/motion.ts`) turns motion on.
+  Within a page: a bar whose choice slides holds a `SlideMark`; a list whose rows can leave takes the ref of `useListMotion()`;
+  a part that opens sits in `Unfold`; a progress fill moves with `transform`; hover and the page fade are in `styles/hover.css`
+  and `usePageFade()`.
+- The pressed look lives only in `styles/press.css`. A new `cursor: pointer` needs one there
+  (`tests/unit/press-rules.test.ts` fails otherwise); a button, link or summary has the tint already.
 
 ### Domain types
 
@@ -275,8 +298,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
 - **`import "server-only"`** sits at the top of every server-only module (`env`, `crypto`,
   `session`, the whole `lib/integrations` and `lib/db` layers, the data facade). Keep this when
   adding server modules; never import them into client components.
-- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Home`).
-- The locked design defaults (dark theme, command layout, spotlight central, stripe tiles,
+- Import alias is `@/*` → repo root (e.g. `@/lib/env`, `@/components/views/Discover`).
+- The locked design defaults (dark theme, command layout, stripe tiles,
   heartbeat status viz) are intentional — the design-time "Tweaks" panel was dropped.
   The `drizzle/` dir is eslint-ignored.
 - `react-hooks/set-state-in-effect` is intentionally a **warning**, not an error, for idiomatic

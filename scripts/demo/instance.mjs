@@ -14,6 +14,7 @@ import { aerieYaml } from "./config.mjs";
 import { createDemoTraefik } from "./traefik.mjs";
 import { createDemoClock, parseDemoNow } from "./clock.mjs";
 import { createDemoDecisions } from "./decisions.mjs";
+import { createDemoDismissed } from "./dismissed.mjs";
 import { createDemoDiskHistory } from "./disks.mjs";
 import { createDemoFollows } from "./follows.mjs";
 import { createDemoLeaving } from "./leaving.mjs";
@@ -303,6 +304,7 @@ async function signInDemoAdmin({ timeoutMs, onSessionWritten, databaseUrl, now, 
   await createDemoDecisions({ databaseUrl, now });
   await createDemoFollows({ databaseUrl, now });
   await createDemoDiskHistory({ databaseUrl, now });
+  await createDemoDismissed({ databaseUrl, now });
   await createDemoReplacements({ databaseUrl, now });
   await createDemoLeaving({ databaseUrl, now });
   await createDemoTraefik({ databaseUrl });

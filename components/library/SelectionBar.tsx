@@ -14,6 +14,9 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import type { AddOptions } from "@/lib/media/addTypes";
 import { MAX_BULK, SEARCH_CONFIRM_ABOVE, type BulkChange } from "@/lib/media/bulkTypes";
 import type { LibraryEntry, LibraryKind } from "@/lib/media/libraryTypes";
+import { BusyButton } from "@/components/BusyButton";
+import { Loading, Skeleton } from "@/components/Skeleton";
+import "@/styles/placeholders.css";
 
 const idOf = (e: LibraryEntry) => (e.kind === "movie" ? e.tmdbId! : e.tvdbId!);
 const MIXED = "Change the quality of movies or series, not both at once.";
@@ -32,7 +35,9 @@ interface Profiles {
 export function SelectionBar({ selection, shown, onChanged }: { selection: Selection; shown: LibraryEntry[]; onChanged: () => void }) {
   const { on, picked, drop, stop, selectShown } = selection;
   const { modalOpen, paletteOpen } = usePortal();
-  const [running, setRunning] = useState(false);
+  // The change being made.
+  const [doing, setDoing] = useState<BulkChange["action"] | null>(null);
+  const running = doing !== null;
   const [result, setResult] = useState<Result>();
   const [confirming, setConfirming] = useState(false);
   const [profiles, setProfiles] = useState<Profiles>();
@@ -64,7 +69,7 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
 
   const run = async (change: BulkChange) => {
     if (unable) return;
-    setRunning(true);
+    setDoing(change.action);
     setResult(undefined);
     try {
       const sent = { movies: movies.map(idOf), series: series.map(idOf), change };
@@ -84,7 +89,7 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
       setResult({ lines: ["Aerie didn't answer, so it's unknown whether anything changed."], failed: true });
       onChanged();
     } finally {
-      setRunning(false);
+      setDoing(null);
     }
   };
 
@@ -139,18 +144,18 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
           <button type="button" className="btn btn-secondary" data-offline-ok onClick={selectShown}>
             Select all shown
           </button>
-          <button type="button" className="btn btn-secondary" data-changes disabled={unable} onClick={() => void run({ action: "monitor" })}>
+          <BusyButton className="btn btn-secondary" data-changes busy={doing === "monitor"} busyText="Changing" disabled={unable} onClick={() => void run({ action: "monitor" })}>
             Look for better versions
-          </button>
-          <button type="button" className="btn btn-secondary" data-changes disabled={unable} onClick={() => void run({ action: "unmonitor" })}>
+          </BusyButton>
+          <BusyButton className="btn btn-secondary" data-changes busy={doing === "unmonitor"} busyText="Changing" disabled={unable} onClick={() => void run({ action: "unmonitor" })}>
             Stop looking
-          </button>
-          <button type="button" className="btn btn-secondary" data-changes disabled={unable || mixed} aria-describedby={mixed ? "aerie-lib-mixed" : undefined} onClick={() => void askProfile()}>
+          </BusyButton>
+          <BusyButton className="btn btn-secondary" data-changes busy={doing === "profile"} busyText="Changing" disabled={unable || mixed} aria-describedby={mixed ? "aerie-lib-mixed" : undefined} onClick={() => void askProfile()}>
             Change quality profile
-          </button>
-          <button type="button" className="btn btn-primary" data-changes disabled={unable} onClick={search}>
+          </BusyButton>
+          <BusyButton className="btn btn-primary" data-changes busy={doing === "search"} busyText="Searching" disabled={unable} onClick={search}>
             Search
-          </button>
+          </BusyButton>
           <button type="button" className="btn btn-secondary" data-offline-ok onClick={stop}>
             Done
           </button>
@@ -204,7 +209,15 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
       >
         <div className="aerie-lib-ask">
           {profiles?.failed && <p role="alert">The quality profiles can’t be read right now.</p>}
-          {profiles && !profiles.failed && !profiles.choices && <p role="status">Loading…</p>}
+          {profiles && !profiles.failed && !profiles.choices && (
+            <Loading label="Loading the quality profiles…">
+              {/* The height of the named list to come, so the dialog keeps its own. */}
+              <div className="ph-field">
+                <Skeleton w={100} h={14} radius={6} />
+                <Skeleton w="100%" h={44} radius={10} />
+              </div>
+            </Loading>
+          )}
           {profiles?.choices && (
             <label>
               Quality profile

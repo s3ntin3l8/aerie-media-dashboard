@@ -399,23 +399,6 @@ export async function overseerrFillDetails(requests: MediaRequest[]): Promise<Me
 
 // ── Overseerr — discover/search + request create/approve/decline ──
 
-/**
- * Resolve a single DiscoverItem from Overseerr by TMDB id (used when opening the
- * detail modal from a library widget that only knows the TMDB id). Carries the same
- * mediaInfo enrichment (state, watch links, arrId) as search results.
- */
-export async function overseerrMediaByTmdb(tmdbId: number, kind: MediaKind): Promise<DiscoverItem | null> {
-  const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
-  const path = kind === "series" ? "tv" : "movie";
-  const r = await afetchJson<OverseerrSearchResult & { numberOfSeasons?: number }>(
-    `${baseUrl}/api/v1/${path}/${tmdbId}`,
-    { service: "overseerr", headers: { "X-Api-Key": apiKey }, timeoutMs: 8000 },
-  );
-  const item = mapDiscoverResult({ ...r, id: tmdbId, mediaType: kind === "series" ? "tv" : "movie" });
-  if (kind === "series" && r.numberOfSeasons) item.seasons = r.numberOfSeasons;
-  return item;
-}
-
 export async function overseerrSearch(query: string): Promise<DiscoverItem[]> {
   const { baseUrl, apiKey, json: afetchJson } = await serviceClient("overseerr");
   const data = await afetchJson<{ results: OverseerrSearchResult[] }>(
@@ -448,7 +431,6 @@ function cachedDiscover(key: string, path: string): Promise<DiscoverItem[]> {
 export const overseerrTrending = (): Promise<DiscoverItem[]> => cachedDiscover("trending", "trending");
 export const overseerrPopularMovies = (): Promise<DiscoverItem[]> => cachedDiscover("popularMovies", "movies");
 export const overseerrPopularTv = (): Promise<DiscoverItem[]> => cachedDiscover("popularTv", "tv");
-export const overseerrUpcomingMovies = (): Promise<DiscoverItem[]> => cachedDiscover("upcomingMovies", "movies/upcoming");
 
 // ── Overseerr — request mutations (delete / edit) ─────────────
 export async function overseerrDeleteRequest(requestId: number): Promise<void> {

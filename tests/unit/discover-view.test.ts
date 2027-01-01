@@ -1,7 +1,7 @@
 import { resetZone, setZone } from "../zone";
 import { describe, it, expect, afterEach } from "vitest";
 import { comingSoon, newHereLine, popularTitles, titleState } from "@/lib/discoverView";
-import { dayOf, fmtDay, formatDay, localToday } from "@/lib/days";
+import { dayOf, formatDay, localToday } from "@/lib/days";
 import { groupNewHere } from "@/lib/data/newHere";
 import type { DiscoverItem, RecentItem, UpcomingItem } from "@/lib/types";
 
@@ -94,12 +94,10 @@ describe("days", () => {
       expect(dayOf("2026-10-20T00:00:00Z", { calendar: true })).toBe(Date.UTC(2026, 9, 20));
     }
     expect(dayOf("nope")).toBeNull();
-    expect(fmtDay("nope")).toBe("");
   });
 
   it("uses no clock and no timezone for the first render", () => {
     setZone("Europe/Berlin");
-    expect(fmtDay("2020-09-29T23:30:00Z", { local: false })).toBe("29 Tue");
     expect(formatDay(localToday(new Date("2026-10-15T21:00:00Z")), { day: "numeric" })).toBe("15");
   });
 });

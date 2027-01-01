@@ -5,7 +5,7 @@
 // are really disabled, also ones that appear later, and get their old
 // state back afterwards. `data-offline-ok` leaves one alone.
 // ============================================================
-const BUTTONS = [".btn-primary", ".btn-secondary", ".btn-tonal", ".btn-danger", '[type="submit"]', ".aerie-notify-btn", ".aerie-app-pin"];
+const BUTTONS = [".btn-primary", ".btn-secondary", ".btn-tonal", ".btn-danger", '[type="submit"]', ".aerie-app-pin"];
 export const CHANGING = [...BUTTONS.map((selector) => `button${selector}`), "[data-changes]"]
   .map((selector) => `${selector}:not([data-offline-ok])`)
   .join(",");

@@ -13,6 +13,8 @@ import { choiceOf, complete, firstPick, firstSelected, type Pick } from "@/compo
 import { isMovie } from "@/components/downloads/text";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type { ImportCandidate, ImportChoice, ImportResult } from "@/lib/media/importTypes";
+import { BusyButton } from "@/components/BusyButton";
+import { RowPlaceholders } from "@/components/Placeholders";
 
 interface Loaded {
   files: ImportCandidate[];
@@ -85,19 +87,19 @@ export function ImportDialog({
       sub={[item.title, item.subtitle].filter(Boolean).join(", ")}
       width={640}
       footer={
-        <div className="aerie-imp-foot">
+        <div className="aerie-imp-foot btn-foot">
           <button type="button" className="btn btn-secondary" onClick={onClose}>
             Cancel
           </button>
-          <button type="button" className="btn btn-primary" disabled={!ready || sending} onClick={() => void send()}>
-            {sending ? "Importing…" : "Import"}
-          </button>
+          <BusyButton className="btn btn-primary" busy={sending} busyText="Importing" disabled={!ready} onClick={() => void send()}>
+            Import
+          </BusyButton>
         </div>
       }
     >
       <div className="aerie-imp">
         {refused && <p className="aerie-imp-error" role="alert">{refused}</p>}
-        {!loaded && !failed && <p role="status">Looking at the files…</p>}
+        {!loaded && !failed && <RowPlaceholders label="Looking at the files…" rows={movie ? 1 : 2} art={{ w: 22, h: 22, radius: 6 }} lines={3} />}
         {failed && (
           <>
             <p className="aerie-imp-error" role="alert">{failed}</p>

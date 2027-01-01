@@ -15,6 +15,7 @@ import { reloadIfStale } from "@/lib/reloadIfStale";
 import { MONITOR_CHOICES, type AddOptions, type MonitorChoice } from "@/lib/media/addTypes";
 import type { ChangeResult } from "@/lib/media/monitorTypes";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/add-title.css";
 
 const MONITOR_TEXT: Record<MonitorChoice, string> = {
@@ -115,10 +116,10 @@ export function AddDialog({ title, onClose, onSent }: {
 
   let footer: React.ReactNode = null;
   if (result?.ok) {
-    footer = <button type="button" className="btn btn-primary reqd-main" onClick={onClose}>Done</button>;
+    footer = <button type="button" className="btn btn-primary btn-wide" onClick={onClose}>Done</button>;
   } else if (options === "failed") {
     footer = (
-      <button type="button" className="btn btn-primary reqd-main" data-offline-ok onClick={() => {
+      <button type="button" className="btn btn-primary btn-wide" data-offline-ok onClick={() => {
         setOptions(null);
         setAttempt((n) => n + 1);
       }}>Try again</button>
@@ -127,9 +128,9 @@ export function AddDialog({ title, onClose, onSent }: {
     footer = (
       <>
         {result && <p className="reqd-over" role="alert">{result.message}</p>}
-        <button type="button" className="btn btn-primary reqd-main" disabled={sending || !choice.profileId || !choice.folderId} onClick={send}>
-          {sending ? "Adding…" : series ? "Add series" : "Add movie"}
-        </button>
+        <BusyButton className="btn btn-primary btn-wide" busy={sending} busyText="Adding" disabled={!choice.profileId || !choice.folderId} onClick={send}>
+          {series ? "Add series" : "Add movie"}
+        </BusyButton>
       </>
     );
   }

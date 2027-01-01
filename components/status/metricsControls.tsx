@@ -1,27 +1,12 @@
 "use client";
 // ============================================================
-// AERIE — Shared metrics-source controls
-// Layout-light pickers + helpers used by both the desktop
-// System page and Admin → Metrics, so the
-// source/instance/system selection logic stays single-sourced
-// while each surface owns its own metric-card layout.
+// AERIE — Server figures: pickers and helpers
+// The node / Beszel system pickers of Settings, and the uptime and
+// age wording of System's server figures.
 // ============================================================
 import React, { useEffect, useState, useTransition } from "react";
 import { useRefresh } from "@/components/portal/DataProvider";
-import { setPrometheusInstance, setMetricsSource, setBeszelSystem } from "@/app/(portal)/admin/actions";
-
-/** Shared style for the metrics-section pickers (node instance / Beszel system). */
-const PICKER_SELECT_STYLE: React.CSSProperties = {
-  marginLeft: "auto",
-  fontFamily: "var(--font-mono)",
-  fontSize: 11,
-  padding: "3px 8px",
-  borderRadius: 6,
-  border: "1px solid var(--outline-variant)",
-  background: "var(--surface-container)",
-  color: "var(--on-surface)",
-  cursor: "pointer",
-};
+import { setPrometheusInstance, setBeszelSystem } from "@/app/(portal)/admin/actions";
 
 /** seconds → compact uptime ("12d 4h", "4h 12m", "12m"). */
 export function fmtUptime(sec: number | null): string {
@@ -46,14 +31,8 @@ export function useSecondsAgo(dep: unknown): string {
   return ago < 5 ? "live" : `${ago}s ago`;
 }
 
-/** A picker's look: its own class when a page gives one, else the small mono style. */
-const pickerLook = (className: string | undefined, pending: boolean) => ({
-  className,
-  style: { ...(className ? {} : PICKER_SELECT_STYLE), opacity: pending ? 0.5 : 1 },
-});
-
 /** Prometheus node-instance picker. Renders nothing until instances are discovered. */
-export function InstanceSelect({ current, className, allLabel = "All nodes" }: { current: string | null; className?: string; allLabel?: string }) {
+export function InstanceSelect({ current, className, allLabel = "All nodes" }: { current: string | null; className: string; allLabel?: string }) {
   const refresh = useRefresh();
   const [instances, setInstances] = useState<string[]>([]);
   const [value, setValue] = useState<string>(current ?? "");
@@ -80,7 +59,7 @@ export function InstanceSelect({ current, className, allLabel = "All nodes" }: {
   }
 
   return (
-    <select data-changes aria-label="Prometheus node" value={value} onChange={handleChange} disabled={pending} {...pickerLook(className, pending)}>
+    <select data-changes aria-label="Prometheus node" value={value} onChange={handleChange} disabled={pending} className={className} style={{ opacity: pending ? 0.5 : 1 }}>
       <option value="">{allLabel}</option>
       {instances.map((inst) => (
         <option key={inst} value={inst}>{inst}</option>
@@ -89,48 +68,8 @@ export function InstanceSelect({ current, className, allLabel = "All nodes" }: {
   );
 }
 
-/** Segmented Prometheus ⇄ Beszel toggle, shown only when both sources are configured. */
-export function SourceToggle({ current }: { current: "prometheus" | "beszel" }) {
-  const refresh = useRefresh();
-  const [pending, startTransition] = useTransition();
-  const pick = (src: "prometheus" | "beszel") => {
-    if (src === current || pending) return;
-    startTransition(async () => {
-      await setMetricsSource(src);
-      refresh();
-    });
-  };
-  const opts: { id: "prometheus" | "beszel"; label: string }[] = [
-    { id: "prometheus", label: "Prometheus" },
-    { id: "beszel", label: "Beszel" },
-  ];
-  return (
-    <div style={{ display: "inline-flex", borderRadius: 6, border: "1px solid var(--outline-variant)", overflow: "hidden", opacity: pending ? 0.5 : 1 }}>
-      {opts.map((o) => (
-        <button data-changes
-          key={o.id}
-          type="button"
-          onClick={() => pick(o.id)}
-          disabled={pending}
-          style={{
-            fontFamily: "var(--font-mono)",
-            fontSize: 11,
-            padding: "3px 9px",
-            border: "none",
-            cursor: o.id === current ? "default" : "pointer",
-            background: o.id === current ? "var(--primary)" : "var(--surface-container)",
-            color: o.id === current ? "var(--on-primary)" : "var(--on-surface-variant)",
-          }}
-        >
-          {o.label}
-        </button>
-      ))}
-    </div>
-  );
-}
-
 /** Beszel system picker — option value = system id, label = system name. */
-export function BeszelSystemSelect({ current, className }: { current: string | null; className?: string }) {
+export function BeszelSystemSelect({ current, className }: { current: string | null; className: string }) {
   const refresh = useRefresh();
   const [systems, setSystems] = useState<{ id: string; name: string; status: string }[]>([]);
   const [value, setValue] = useState<string>(current ?? "");
@@ -159,7 +98,7 @@ export function BeszelSystemSelect({ current, className }: { current: string | n
   }
 
   return (
-    <select data-changes aria-label="Beszel system" value={effective} onChange={handleChange} disabled={pending} {...pickerLook(className, pending)}>
+    <select data-changes aria-label="Beszel system" value={effective} onChange={handleChange} disabled={pending} className={className} style={{ opacity: pending ? 0.5 : 1 }}>
       {systems.map((s) => (
         <option key={s.id} value={s.id}>{s.name}</option>
       ))}

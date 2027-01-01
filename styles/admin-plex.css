@@ -28,7 +28,6 @@
 .plex-often[data-off] { color: var(--on-surface-variant); }
 .plex [data-scanning] { color: var(--primary); }
 .plex-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
-.plex-actions .btn { min-height: 44px; justify-content: center; }
 
 @media (max-width: 1100px) {
   .plex:not([data-phone]) .plex-library-columns { display: none; }
@@ -41,5 +40,4 @@
 .plex[data-phone] .plex-list li { grid-template-columns: minmax(0, 1fr) auto; }
 .plex[data-phone] .plex-library .plex-actions { flex-wrap: nowrap; }
 .plex-menu { position: relative; }
-.plex-menu-button { min-width: 44px; }
 .plex-ask { margin: 0; padding: 18px 20px; font-size: 14px; line-height: 1.5; color: var(--on-surface-variant); }

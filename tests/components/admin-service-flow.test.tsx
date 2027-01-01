@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 
 // A service's page and the page for adding one, against mocked server actions: what is sent on
@@ -25,11 +26,14 @@ const toggleFavorite = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => actions);
 vi.mock("@/app/(portal)/admin/plex-actions", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams() }));
-vi.mock("@/components/portal/DataProvider", () => ({
-  useData: vi.fn(),
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return {
+  useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()),
   useRefresh: () => refresh,
   usePatchData: () => patchData,
-}));
+};
+});
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ favorites: [], toggleFavorite, setModalOpen: vi.fn() }),
 }));
@@ -37,7 +41,6 @@ vi.mock("@/components/modals/LogsModal", () => ({ LogsModal: ({ serviceName }: {
 
 import { useData } from "@/components/portal/DataProvider";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
-import { useAnnouncement } from "@/lib/admin/announce";
 import { navigate } from "@/lib/navGuard";
 
 const sonarr = {
@@ -86,14 +89,14 @@ describe("a service's page — saving", () => {
     expect(sent()).toEqual({
       id: "sonarr", name: "Sonarr", cat: "automation", icon: "live_tv", logoSlug: null, host: "sonarr.test",
       baseUrl: "https://sonarr.test", internalUrl: "http://sonarr:8989", embeddable: true, keepAlive: false,
-      active: true, central: false, centralLabel: null, version: "4.0", note: "Series", monitoringKey: null,
+      active: true, version: "4.0", note: "Series", monitoringKey: null,
       lokiQuery: null, containerName: null, portainerEndpointId: null, insecureTls: false,
     });
     expect(actions.setServiceSecret).not.toHaveBeenCalled();
     expect(actions.mergeServiceForwardAuth).not.toHaveBeenCalled();
     expect(actions.serviceExists).not.toHaveBeenCalled();
     expect(actions.setVisibility.mock.calls).toEqual([["sonarr", "admins", true], ["sonarr", "friends", true], ["sonarr", "guests", false]]);
-    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved changes to Sonarr"));
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -129,7 +132,7 @@ describe("a service's page — saving", () => {
     actions.detectServiceVersion.mockResolvedValue("5.1");
     render(<ServiceView id="sonarr" />);
     press("Save");
-    expect(await screen.findByText("Saved — v5.1 detected")).toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved — v5.1 detected"));
   });
 
   it("shows the change at once, visibility included", async () => {
@@ -183,8 +186,6 @@ describe("a service's page — every setting reaches the server", () => {
     type("Address inside your network", "https://10.0.0.2:8989");
     type("Name", "Series");
     press("Streaming");
-    press("Show in the spotlight");
-    type("Spotlight label", "Watch");
     type("Version", "4.4");
     type("Loki query", '{app="tv"}');
     type("Container name", "tv");
@@ -200,7 +201,7 @@ describe("a service's page — every setting reaches the server", () => {
     await waitFor(() => expect(actions.mergeServiceForwardAuth).toHaveBeenCalled());
     expect(sent()).toMatchObject({
       name: "Series", cat: "stream", host: "tv.test", baseUrl: "http://tv.test", internalUrl: "https://10.0.0.2:8989",
-      central: true, centralLabel: "Watch", version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
+      version: "4.4", monitoringKey: "a_sonarr", lokiQuery: '{app="tv"}',
       containerName: "tv", portainerEndpointId: "2",
     });
     expect(actions.mergeServiceForwardAuth).toHaveBeenCalledWith("sonarr", {
@@ -245,18 +246,18 @@ describe("a save that only partly worked", () => {
 });
 
 describe("messages", () => {
-  const Next = () => <p>{useAnnouncement()}</p>;
+  /** The page is left for another; the portal around it stays. */
+  const leave = (view: ReturnType<typeof render>) => view.rerender(<p>Another page</p>);
 
-  it("follow to the next page only when the page is left", async () => {
+  it("are still there on the next page", async () => {
     const view = render(<ServiceView id="sonarr" />);
     press("Save");
-    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
-    view.unmount();
-    render(<Next />);
-    expect(screen.queryByText("Saved changes to Sonarr")).not.toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved changes to Sonarr"));
+    leave(view);
+    expect(okRegion()).toHaveTextContent("Saved changes to Sonarr");
   });
 
-  it("aren't kept for a third page when the save ends after the list was reached", async () => {
+  it("arrive when the save ends after the page was left", async () => {
     let answer!: (version: string) => void;
     actions.detectServiceVersion.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     seed([]);
@@ -266,13 +267,9 @@ describe("messages", () => {
     type("Key", "k");
     press("Save");
     await waitFor(() => expect(actions.detectServiceVersion).toHaveBeenCalled());
-    view.unmount();
-    const list = render(<Next />);
+    leave(view);
     await act(async () => answer("11.0"));
-    expect(screen.getByText("Grafana added — v11.0 detected")).toBeInTheDocument();
-    list.unmount();
-    render(<Next />);
-    expect(screen.queryByText("Grafana added — v11.0 detected")).not.toBeInTheDocument();
+    expect(okRegion()).toHaveTextContent("Grafana added — v11.0 detected");
   });
 
   it("follow a removal", async () => {
@@ -280,9 +277,8 @@ describe("messages", () => {
     press("Remove Sonarr from Aerie");
     press("Remove");
     await waitFor(() => expect(router.push).toHaveBeenCalled());
-    view.unmount();
-    render(<Next />);
-    expect(screen.getByText("Sonarr removed")).toBeInTheDocument();
+    leave(view);
+    expect(okRegion()).toHaveTextContent("Sonarr removed");
   });
 });
 
@@ -557,10 +553,9 @@ describe("a service's page — header, sections and removal", () => {
     expect(screen.queryByRole("button", { name: "Stay open in the background" })).not.toBeInTheDocument();
   });
 
-  it("offers a spotlight label once the service is in the spotlight, and pins at once", () => {
+  it("offers no spotlight of the old widget page, and pins at once", () => {
     render(<ServiceView id="sonarr" />);
-    press("Show in the spotlight");
-    type("Spotlight label", "Series");
+    expect(screen.queryByRole("button", { name: "Show in the spotlight" })).not.toBeInTheDocument();
     press("Pin to rail");
     expect(toggleFavorite).toHaveBeenCalledWith("sonarr");
   });
@@ -637,5 +632,16 @@ describe("a service that refuses its key", () => {
     seed([{ ...sonarr, id, name, keyRefused: true }]);
     render(<ServiceView id={id} />);
     expect(screen.getByText(text)).toBeTruthy();
+  });
+});
+
+describe("a service's page — the tab's title", () => {
+  it("names the service, and keeps the server's word for one that is gone", () => {
+    document.head.innerHTML = "<title>Settings: Services · AERIE</title>";
+    const gone = render(<ServiceView id="nope" />);
+    expect(document.title).toBe("Settings: Services · AERIE");
+    gone.unmount();
+    render(<ServiceView id="sonarr" />);
+    expect(document.title).toBe("Sonarr · AERIE");
   });
 });

@@ -15,6 +15,7 @@ import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import { fileSound, inGroup, matches, qualityText, scoreText, sortReleases, spokenText, type CurrentFile, type Shown, type Sort, type SortKey } from "@/lib/media/releaseText";
 import { MAX_RELEASES, type GrabInput, type GrabResult, type Release } from "@/lib/media/releaseTypes";
 import "@/styles/releases.css";
+import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
 const PHONE_SORTS: { value: string; label: string; sort: Sort | null }[] = [
   { value: "best", label: "Best first", sort: null },
@@ -134,11 +135,14 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           </div>
         )}
 
+        {/* Said by the words above. */}
+        {state.status === "searching" && <RowPlaceholders rows={4} tail={PILL} />}
+
         {state.status === "failed" && (
           <div className="releases-state">
             <Icon name="error" size={28} />
             <p role="alert">{state.message}</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="refresh" size={16} /> Try again
             </button>
           </div>
@@ -148,7 +152,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           <div className="releases-state">
             <Icon name="schedule" size={28} />
             <p role="alert">These results are too old to use.</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="search" size={16} /> Search again
             </button>
           </div>
@@ -158,7 +162,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           <div className="releases-state">
             <Icon name="search_off" size={28} />
             <p role="status">No releases were found.</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="search" size={16} /> Search again
             </button>
           </div>
@@ -209,7 +213,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
                 From {indexers} {indexers === 1 ? "indexer" : "indexers"}
                 {age}
               </p>
-              <button type="button" className="btn btn-secondary releases-again" data-offline-ok disabled={grabbing !== null} onClick={again}>
+              <button type="button" className="btn btn-secondary" data-offline-ok disabled={grabbing !== null} onClick={again}>
                 <Icon name="search" size={16} /> Search again
               </button>
             </div>

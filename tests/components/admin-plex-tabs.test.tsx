@@ -20,7 +20,10 @@ vi.mock("next/navigation", async () => {
   };
 });
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => vi.fn(), usePatchData: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()), useRefresh: () => vi.fn(), usePatchData: () => vi.fn() };
+});
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ favorites: [], toggleFavorite: vi.fn(), setModalOpen: vi.fn() }) }));
 vi.mock("@/components/views/admin/AdminPlex", () => ({ AdminPlex: () => <div>maintenance content</div> }));
 

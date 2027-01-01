@@ -10,22 +10,33 @@ import { Icon } from "@/components/primitives";
 import { BrandBadge } from "@/components/brand/Brand";
 import { AccountMenu } from "@/components/portal/AccountMenu";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { AppTools } from "@/components/portal/AppTools";
+import { SlideMark } from "@/components/portal/SlideMark";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
-import { useNavSections, useOpenApp, useRailApps } from "@/components/portal/useShellNav";
+import { useNavSections, useCurrentApp, useHasRail } from "@/components/portal/useShellNav";
 import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
+
+/** Live sessions of the open app (matched on the now-playing source id, e.g. "jellyfin"). Apart from
+ *  the bar, so that a moving position redraws only this. */
+function AppPlaying({ appId }: { appId: string }) {
+  const { levels } = usePortal();
+  const sessions = useSnapshot((s) => (s.nowPlaying ?? []).filter((np) => np.src === appId));
+  if (sessions.length === 0) return null;
+  return (
+    <span className="aerie-top-playing">
+      <NowPlayingChip sessions={sessions} accent={appId === "plex" ? "var(--originator-third-party)" : "var(--primary)"} linked={canOpen("/streams", levels)} />
+    </span>
+  );
+}
 
 export function TopBar({ onApps }: { onApps: () => void }) {
   const pathname = usePathname();
-  const { role, setPaletteOpen, levels } = usePortal();
-  const { nowPlaying = [] } = useData();
-  const app = useOpenApp(pathname);
-  // Live sessions of the open app (matched on the now-playing source id, e.g. "jellyfin").
-  const sessions = app ? nowPlaying.filter((np) => np.src === app.id) : [];
+  const { role, setPaletteOpen } = usePortal();
+  const app = useCurrentApp(pathname);
   const sections = useNavSections();
-  const { hasRail } = useRailApps();
+  const hasRail = useHasRail();
   const onSettings = SETTINGS_ITEM.isActive(pathname);
 
   return (
@@ -38,6 +49,7 @@ export function TopBar({ onApps }: { onApps: () => void }) {
         {app && <AppTools s={app} />}
       </div>
       <nav aria-label="Primary" className="aerie-top-nav">
+        <SlideMark />
         {sections.map((item) => (
           <Link key={item.id} href={item.href} aria-current={item.isActive(pathname) ? "page" : undefined}>
             {item.label}
@@ -51,11 +63,7 @@ export function TopBar({ onApps }: { onApps: () => void }) {
         ))}
       </nav>
       <div className="aerie-top-actions">
-        {sessions.length > 0 && (
-          <span className="aerie-top-playing">
-            <NowPlayingChip sessions={sessions} accent={app?.id === "plex" ? "var(--originator-third-party)" : "var(--primary)"} linked={canOpen("/streams", levels)} />
-          </span>
-        )}
+        {app && <AppPlaying appId={app.id} />}
         <SimpleStatusChip />
         {!hasRail && (
           <button type="button" className="aerie-shell-btn" aria-label="Apps" title="All apps" onClick={onApps}>

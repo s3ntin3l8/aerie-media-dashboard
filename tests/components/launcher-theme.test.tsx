@@ -7,7 +7,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ theme, modalOpen: false, paletteOpen: false }),
 }));
 // See launcher-keepalive.test.tsx: these pull in server-only modules.
-vi.mock("@/app/(portal)/admin/actions", () => ({ setQueueSource: vi.fn() }));
+vi.mock("@/app/(portal)/admin/actions", () => ({}));
 
 import { ServiceView } from "@/components/views/Launcher";
 import type { Service } from "@/lib/types";

@@ -4,11 +4,12 @@ import React from "react";
 import { Icon } from "@/components/primitives";
 import { useSearches } from "@/components/title/SearchProvider";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
+import { BusyButton } from "@/components/BusyButton";
 import "@/styles/monitoring.css";
 
 export function SearchButton({
   target,
-  className = "title-action",
+  className,
   of,
   primary = false,
 }: {
@@ -21,19 +22,18 @@ export function SearchButton({
   const { run, start } = useSearches();
   const state = run(target);
   const busy = state?.busy === true;
-  const text = busy ? "Searching…" : "Search automatically";
   return (
     <>
-      <button
-        type="button"
-        className={`btn ${primary ? "btn-primary" : "btn-secondary"} ${of ? "monitor-icon" : className}`}
-        aria-busy={busy || undefined}
-        aria-label={of ? `${busy ? "Searching" : "Search automatically"} for ${of}` : undefined}
+      <BusyButton
+        className={["btn", primary ? "btn-primary" : "btn-secondary", of ? "btn-icon" : className].filter(Boolean).join(" ")}
+        busy={busy}
+        busyText="Searching"
+        aria-label={of ? `Search automatically for ${of}` : undefined}
         onClick={() => start(target)}
       >
-        <Icon name={busy ? "progress_activity" : "bolt"} size={18} className={busy ? "monitor-spin" : undefined} />
-        {!of && ` ${text}`}
-      </button>
+        <Icon name="bolt" size={18} />
+        {!of && " Search automatically"}
+      </BusyButton>
       <span className="search-note" role="status">
         {state?.note}
       </span>

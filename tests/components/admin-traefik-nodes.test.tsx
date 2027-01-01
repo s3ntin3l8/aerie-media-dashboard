@@ -5,7 +5,7 @@ import type { TraefikInstance } from "@/lib/types";
 
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 const portal = vi.hoisted(() => ({ role: "admin" as "admin" | "user" }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal }));
 
 import { TraefikNodes } from "@/components/views/system/TraefikNodes";

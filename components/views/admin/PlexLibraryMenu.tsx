@@ -4,21 +4,23 @@
 import React from "react";
 import { useMenu } from "@/components/hooks/useMenu";
 import { Icon } from "@/components/primitives";
+import { BusyButton } from "@/components/BusyButton";
 
 export interface MenuAction {
   label: string;
   run: () => void;
 }
 
-export function PlexLibraryMenu({ library, actions, disabled }: { library: string; actions: MenuAction[]; disabled: boolean }) {
-  const { open, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
+export function PlexLibraryMenu({ library, actions, disabled, busy }: { library: string; actions: MenuAction[]; disabled: boolean; /** one of its actions is running */ busy?: boolean }) {
+  const { open, mounted, menuProps, toggle, close, wrapRef, triggerRef, onMenuKey, onBlur } = useMenu();
 
   return (
     <div ref={wrapRef} className="plex-menu" onBlur={onBlur}>
-      <button
+      <BusyButton
+        busy={busy}
         ref={triggerRef}
         type="button"
-        className="btn btn-secondary plex-menu-button"
+        className="btn btn-secondary btn-icon"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`More for ${library}`}
@@ -26,9 +28,9 @@ export function PlexLibraryMenu({ library, actions, disabled }: { library: strin
         onClick={toggle}
       >
         <Icon name="expand_more" size={20} />
-      </button>
-      {open && (
-        <div role="menu" aria-label={library} className="aerie-menu" onKeyDown={onMenuKey}>
+      </BusyButton>
+      {mounted && (
+        <div role="menu" aria-label={library} className="aerie-menu" onKeyDown={onMenuKey} {...menuProps}>
           {actions.map((a) => (
             <button
               key={a.label}
@@ -39,7 +41,6 @@ export function PlexLibraryMenu({ library, actions, disabled }: { library: strin
               disabled={disabled}
               onClick={() => {
                 close();
-                triggerRef.current?.focus();
                 a.run();
               }}
             >

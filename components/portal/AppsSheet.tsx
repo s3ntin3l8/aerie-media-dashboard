@@ -13,6 +13,7 @@ import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { serviceIdFromPath } from "@/lib/embed/keepAlive";
+import { switchedTo } from "@/components/portal/useOpenApp";
 import type { Service } from "@/lib/types";
 
 export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; onOpen: (id: string) => void; onLeave: () => void }) {
@@ -38,6 +39,7 @@ export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; o
     onClick: (e: React.MouseEvent) => {
       if (e.metaKey || e.ctrlKey || e.shiftKey || e.button !== 0) return;
       e.preventDefault();
+      switchedTo(s.id);
       onOpen(s.id);
     },
   });
@@ -100,12 +102,12 @@ export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; o
             !top && <p className="aerie-apps-empty">No apps to show yet.</p>
           )}
           {!all && (
-            <button type="button" className="aerie-sheet-btn" onClick={() => setExpanded(true)}>
+            <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={() => setExpanded(true)}>
               <span aria-hidden="true"><Icon name="apps" size={18} /></span> All apps
             </button>
           )}
           {currentId && (
-            <button type="button" className="aerie-sheet-btn" onClick={onLeave}>
+            <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={onLeave}>
               <span aria-hidden="true"><Icon name="arrow_back" size={18} /></span> Back to Aerie
             </button>
           )}

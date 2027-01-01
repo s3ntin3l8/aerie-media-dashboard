@@ -28,6 +28,7 @@ vi.mock("@/app/(portal)/library/actions", () => actions);
 // The dialog of "Bring back the old version" reaches it through ModalShell.
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: () => {} }) }));
 
+import { titleOriginFor } from "@/lib/embed/origin";
 import { findHref } from "@/components/space/findLink";
 import { FILTER_KEY, OptimizeTab } from "@/components/space/OptimizeTab";
 import { forgetSearches, PAUSE_MS } from "@/components/space/useReleaseSearches";
@@ -317,11 +318,23 @@ describe("Optimize files: choosing a release", () => {
     expect(actions.startReplacement).toHaveBeenLastCalledWith({ searchId: "s1", index: 1 });
   });
 
+  it("marks the rows as dead while a replacement starts, so they don't look pressable", async () => {
+    actions.startReplacement.mockReturnValue(new Promise(() => {}));
+    await open();
+    await find();
+    const row = () => screen.getByText("LOWTIDE").closest("tr");
+    expect(row()).not.toHaveAttribute("aria-disabled");
+    await click("Replace, save 38.0 GB");
+    expect(row()).toHaveAttribute("aria-disabled", "true");
+  });
+
   it("doesn't let a release that isn't allowed be picked, and links to the title's page", async () => {
     await open();
     await find();
     expect(radio(/NORTH.*Would lose Atmos/)).toBeDisabled();
     expect(screen.getByRole("link", { name: "title’s page" })).toHaveAttribute("href", "/library/movie/10");
+    fireEvent.click(screen.getByRole("link", { name: "title’s page" }));
+    expect(titleOriginFor("/library/movie/10")).not.toBeNull();
     await click("Cancel");
     expect(screen.queryByRole("radio")).not.toBeInTheDocument();
     await click("Show the releases of Far Quay");

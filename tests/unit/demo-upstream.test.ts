@@ -22,10 +22,8 @@ import {
   clearTtlCache,
   tautulliActivity,
   tautulliUsers,
-  tautulliLibraries,
   tautulliPlays24h,
   tautulliStreamHistory,
-  tautulliRecentlyAdded,
   tautulliHomeStats,
   overseerrRequests,
   overseerrUsers,
@@ -37,19 +35,15 @@ import {
   overseerrTrending,
   overseerrPopularMovies,
   overseerrPopularTv,
-  overseerrUpcomingMovies,
   overseerrWatchlist,
   tautulliAddedSince,
   sonarrEpisodeCounts,
-  arrQueue,
   arrDiskSpace,
   arrHealth,
   arrCalendar,
   arrHistory,
   gatusHealth,
   prometheusMetrics,
-  nzbgetStatus,
-  nzbgetQueue,
 } from "@/lib/integrations/clients";
 import { nzbgetItems, nzbgetSetPaused } from "@/lib/integrations/clients/download";
 import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
@@ -170,20 +164,17 @@ describe("tautulli", () => {
     expect(b.sessions[3].pos).toBe(a.sessions[3].pos); // paused stays put
   });
 
-  it("serves users, libraries, history, recently added and the leaderboard", async () => {
+  it("serves users, history and the leaderboard", async () => {
     expect((await tautulliUsers()).length).toBeGreaterThan(USERS.length);
-    const libs = await tautulliLibraries();
-    expect(libs.map((l) => l.id)).toEqual(["movies", "shows", "music"]);
     const plays = await tautulliPlays24h();
-    expect(plays.total).toBeGreaterThan(0);
     expect(plays.hourly.reduce((x, y) => x + y, 0)).toBeGreaterThan(0);
     expect((await tautulliStreamHistory()).length).toBeGreaterThan(20);
-    expect(await tautulliRecentlyAdded()).toHaveLength(6);
     const top = await tautulliHomeStats();
     expect(top.users).toHaveLength(5);
     // Pictures are found by account, so every row has one.
     expect(top.users.every((u) => u.userId)).toBe(true);
-    expect(top.media.length).toBeGreaterThan(0);
+    expect(top.popular.filter((p) => p.usersWatched >= 2)).toHaveLength(5);
+    expect(top.popular.filter((p) => p.usersWatched === 1)).toHaveLength(1);
   });
 
   it("serves artwork for refs and avatars, and 404s unknown paths", async () => {
@@ -237,7 +228,7 @@ describe("overseerr", () => {
     expect(users.map((u) => u.email)).not.toContain("jonas@aerie.example");
     expect((await overseerrIssues()).open).toBe(2);
     expect(await overseerrVersion()).toBe("1.34.0");
-    for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrUpcomingMovies, () => overseerrWatchlist(1)]) {
+    for (const feed of [overseerrTrending, overseerrPopularMovies, overseerrPopularTv, () => overseerrWatchlist(1)]) {
       const items = await feed();
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
@@ -316,16 +307,13 @@ describe("the start page's data", () => {
 
 describe("sonarr and radarr", () => {
   it("serves a download queue that moves with the clock", async () => {
-    for (const svc of ["sonarr", "radarr"] as const) {
-      const q = await arrQueue(svc);
-      expect(q.length).toBeGreaterThan(0);
-      expect(q.every((i) => i.pct > 0 && i.pct < 100 && i.eta !== "—")).toBe(true);
-    }
-    const before = await arrQueue("sonarr");
+    const left = async () => (await arrQueueAll("sonarr")).map((r) => r.sizeleft!);
+    const before = await left();
     now += 5_000;
-    const after = await arrQueue("sonarr");
-    expect(after[0].pct).toBeGreaterThanOrEqual(before[0].pct);
-    expect(after.map((i) => i.pct)).not.toEqual(before.map((i) => i.pct));
+    const after = await left();
+    expect(after[0]).toBeLessThan(before[0]);
+    // A finished download stays where it is.
+    expect(after.filter((v) => v === 0)).toHaveLength(before.filter((v) => v === 0).length);
   });
 
   it("serves the complete queue with a season pack and the states a download can be in", async () => {
@@ -343,8 +331,6 @@ describe("sonarr and radarr", () => {
     expect(items.find((i) => i.state === "attention")?.problem).toBeTruthy();
     expect(items.find((i) => i.tmdbId === 9104)).toMatchObject({ serviceId: "radarr", state: "downloading" });
     expect(importedToday).toBeGreaterThan(0);
-    // The dashboard panel's short read is left as it was.
-    expect((await arrQueue("sonarr")).length + (await arrQueue("radarr")).length).toBe(5);
   });
 
   it("serves disk space, health, calendar and history", async () => {
@@ -358,17 +344,18 @@ describe("sonarr and radarr", () => {
       expect(new Set(hist.map((h) => h.event))).toEqual(new Set(["grabbed", "imported"]));
     }
     expect((await arrHealth("sonarr")).length).toBe(1);
-    expect(await arrHealth("radarr")).toEqual([]);
+    // The one its admin has dismissed (scripts/demo/dismissed.mjs).
+    expect(await arrHealth("radarr")).toMatchObject([{ source: "UpdateCheck" }]);
   });
 });
 
 describe("nzbget", () => {
   it("serves status and queue over JSON-RPC", async () => {
-    const s = await nzbgetStatus();
-    expect(s.downloadRate).toBeGreaterThan(0);
-    expect(s.paused).toBe(false);
+    const { items, rate, held } = await nzbgetItems();
+    expect(rate).toBeGreaterThan(0);
+    expect(held).toBe(false);
     // Every download of the arr queue that NZBGet fetches, each with its `drone` value.
-    expect(await nzbgetQueue()).toHaveLength(9);
+    expect(items).toHaveLength(9);
   });
 
   it("pauses and resumes a group, matched to the arr queue by `drone`", async () => {
@@ -381,6 +368,10 @@ describe("nzbget", () => {
     await nzbgetSetPaused(film.id, false);
     expect(await status()).toBe("DOWNLOADING");
     await expect(nzbgetSetPaused(999, true)).rejects.toThrow("refused to pause");
+    // One download of the demo can't be paused (the `message-failed` scene).
+    const second = (await arrQueueAll("radarr")).find((r) => r.title?.startsWith("Second.Harvest"))!;
+    const refused = items.find((i) => i.drone === second.downloadId)!;
+    await expect(nzbgetSetPaused(refused.id, true)).rejects.toThrow("refused to pause");
     // Fourth Ferry starts paused, so there is something to resume.
     expect(items.some((i) => i.status === "PAUSED")).toBe(true);
   });
@@ -447,7 +438,6 @@ describe("aerieYaml", () => {
     }
     const embedded = file.services.filter((s) => s.embeddable);
     expect(embedded.map((s) => [s.id, s.keepAlive])).toEqual([["sonarr", true], ["radarr", false]]);
-    expect(file.services.filter((s) => s.central).length).toBeGreaterThanOrEqual(3);
     expect(text).not.toMatch(/https?:\/\/(?!127\.0\.0\.1)/);
   });
 });

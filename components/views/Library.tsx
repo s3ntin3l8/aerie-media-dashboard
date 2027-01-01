@@ -21,6 +21,7 @@ import { useLibrary } from "@/components/library/useLibrary";
 import { useSelection } from "@/components/library/useSelection";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { Icon } from "@/components/primitives";
+import { Loading, Skeleton } from "@/components/Skeleton";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast } from "@/lib/auth/sections";
@@ -94,15 +95,17 @@ export function Library() {
   }, [back]);
 
   const remember = (e: React.MouseEvent) => {
-    if (!(e.target as HTMLElement).closest("a.aerie-lib-tile") || !list.data || !list.current) return;
+    // A title, or an app named in a notice.
+    if (!(e.target as HTMLElement).closest('a.aerie-lib-tile, a[href^="/s/"]') || !list.data || !list.current) return;
     leaveLibrary({ key: list.key, data: list.data, scrollTop: scroller()?.scrollTop ?? 0 }, href);
   };
 
   const { data } = list;
   const counts = data?.counts;
-  const total = counts ? counts.movie.all + counts.series.all : undefined;
   const unconfigured = data !== null && data.sources.length === 0;
   const down = data !== null && data.sources.some((s) => !s.ok);
+  // Like the chips: no total when a part of it can't be read.
+  const total = counts && !down ? counts.movie.all + counts.series.all : undefined;
   const narrowed = state.view !== "all" || state.q !== "";
   const clear = () => {
     setText("");
@@ -112,12 +115,12 @@ export function Library() {
   const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
   // On a phone a long press starts it; the button is there for keyboards and screen readers, and shows itself when focused.
   const select = write && (
-    <button type="button" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-selectkey" : "btn btn-secondary aerie-lib-selectbtn"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
+    <button type="button" className={phone ? "btn btn-secondary aerie-lib-selectkey" : "btn btn-secondary"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
       {selection.on ? "Done" : "Select"}
     </button>
   );
   const space = write && (
-    <Link href="/library/space" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-spacelink" : "btn btn-secondary aerie-lib-selectbtn"} aria-label={phone ? "Free up space" : undefined}>
+    <Link href="/library/space" className={phone ? "btn btn-secondary btn-icon aerie-lib-spacelink" : "btn btn-secondary"} aria-label={phone ? "Free up space" : undefined}>
       {phone ? <span aria-hidden="true"><Icon name="compress" size={20} /></span> : "Free up space"}
     </Link>
   );
@@ -133,7 +136,7 @@ export function Library() {
         {searchField}
       </header>
       <div className="aerie-lib-bar">
-        <LibraryChips view={state.view} counts={counts} write={write} onView={(view) => go({ view })} />
+        <LibraryChips view={state.view} counts={counts} sources={data?.sources} write={write} onView={(view) => go({ view })} />
         {!phone && (
           <div className="aerie-lib-tools">
             {space}
@@ -146,14 +149,16 @@ export function Library() {
       {data && <MissingSources sources={data.sources} />}
       {list.failed && <Unreadable onRetry={list.retry} />}
       {!data && !list.failed && (
-        <>
-          <p className="sr-only" role="status">Loading the library…</p>
-          <ul className="aerie-lib-grid" aria-hidden="true">
+        <Loading label="Loading the library…">
+          <ul className="aerie-lib-grid">
             {Array.from({ length: 12 }, (_, i) => (
-              <li key={i} className="aerie-lib-ghost" />
+              <li key={i}>
+                <span className="aerie-lib-room"><Skeleton w="100%" h="100%" radius={10} /></span>
+                <Skeleton w="70%" h={14} radius={6} />
+              </li>
             ))}
           </ul>
-        </>
+        </Loading>
       )}
       {unconfigured && <NotSetUp admin={role === "admin"} />}
       {data && !unconfigured && data.total === 0 && list.current && !down && !narrowed && (

@@ -3,7 +3,7 @@ import { fireEvent, render, screen, within } from "@testing-library/react";
 
 vi.mock("@/app/(portal)/admin/operations-actions", () => ({ getOperations: vi.fn() }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ allServices: [{ id: "plex", name: "Plex Server" }, { id: "bazarr", name: "Bazarr" }], users: [{ id: "u1", role: "admin" }] }),
+  useData: () => ({ allServices: [{ id: "plex", name: "Plex Server" }, { id: "bazarr", name: "Bazarr" }], users: [{ id: "u1", role: "admin" }] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ allServices: [{ id: "plex", name: "Plex Server" }, { id: "bazarr", name: "Bazarr" }], users: [{ id: "u1", role: "admin" }] }),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn() }) }));
 

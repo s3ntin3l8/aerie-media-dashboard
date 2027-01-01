@@ -1,4 +1,4 @@
-// The Downloads page, its polling hook, the number on the navigation and the dashboard's link.
+// The Downloads page, its polling hook and the number on the navigation.
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { act, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import React from "react";
@@ -11,10 +11,11 @@ const state = vi.hoisted(() => ({
   levels: {} as object,
   data: {} as Record<string, unknown>,
 }));
+import { LOADING_DELAY_MS } from "@/components/Skeleton";
 vi.mock("next/navigation", () => ({ usePathname: () => "/downloads" }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: state.role, user: { role: state.role } }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(state.data), useRefresh: () => vi.fn() }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({ removeDownload: vi.fn(), grabNow: vi.fn() }));
 
 import { Downloads } from "@/components/views/Downloads";
@@ -22,7 +23,6 @@ import { DownloadRow, StuckCard } from "@/components/downloads/DownloadParts";
 import { useDownloads, DOWNLOADS_ACTIVE_MS, DOWNLOADS_IDLE_MS } from "@/components/downloads/useDownloads";
 import { reportStuck, useStuckCount, STUCK_POLL_MS } from "@/components/downloads/useStuckCount";
 import { headline, plainProblem, progressText, shortQuality, timeLeft } from "@/components/downloads/text";
-import { DownloadsLink } from "@/components/panels/DownloadsLink";
 import { useNavSections } from "@/components/portal/useShellNav";
 
 const item = (title: string, over: Partial<DownloadItem> = {}): DownloadItem => ({
@@ -93,7 +93,7 @@ beforeEach(() => {
   state.phone = false;
   state.role = "admin";
   state.levels = ADMIN_LEVELS;
-  state.data = { services: [{ id: "radarr", name: "Radarr" }, { id: "sonarr", name: "Sonarr" }], visibility: [], requests: [], nzbgetStatus: null, qbittorrent: null };
+  state.data = { services: [{ id: "radarr", name: "Radarr" }, { id: "sonarr", name: "Sonarr" }], visibility: [], requests: [] };
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -256,10 +256,14 @@ describe("a service that didn't answer", () => {
 });
 
 describe("empty states", () => {
-  it("is loading until the first answer", () => {
-    answer = queue([]);
+  it("is loading until the first answer", async () => {
+    // Held back: the answer never comes.
+    vi.stubGlobal("fetch", vi.fn(() => new Promise(() => {})));
     render(<Downloads />);
+    await tick(LOADING_DELAY_MS);
     expect(screen.getByRole("status")).toHaveTextContent("Looking for downloads…");
+    expect(document.querySelectorAll(".aerie-skeleton").length).toBeGreaterThan(0);
+    expect(screen.queryByText(/shows up here/)).toBeNull();
   });
 
   it("says so when the first read fails", async () => {
@@ -367,17 +371,6 @@ describe("the number on the navigation", () => {
     state.levels = { ...NO_LEVELS, requests: "read" } satisfies SectionLevels;
     const without = renderHook(() => useNavSections());
     expect(without.result.current.map((s) => s.id)).toEqual(["home", "requests"]);
-  });
-});
-
-describe("the dashboard's link", () => {
-  it("leads to Downloads for who may read it", () => {
-    const view = render(<DownloadsLink />);
-    expect(screen.getByRole("link", { name: "Open Downloads" })).toHaveAttribute("href", "/downloads");
-    view.unmount();
-    state.levels = NO_LEVELS;
-    render(<DownloadsLink />);
-    expect(screen.queryByRole("link")).toBeNull();
   });
 });
 

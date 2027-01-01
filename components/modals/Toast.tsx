@@ -1,40 +1,41 @@
 "use client";
 // ============================================================
-// AERIE — transient confirmation toast (bottom-center)
+// AERIE — how one message looks (components/portal/MessageProvider.tsx
+// shows them; nothing else renders this)
 // ============================================================
 import React from "react";
 import { Icon } from "@/components/primitives";
 
-export function Toast({ message, failed = false }: { message: string | null; failed?: boolean }) {
-  if (!message) return null;
+export function Toast({
+  text,
+  tone,
+  action,
+  onClose,
+}: {
+  text: string;
+  tone: "ok" | "failed";
+  action?: { label: string; run: () => void };
+  onClose: () => void;
+}) {
+  const failed = tone === "failed";
   return (
-    <div
-      role={failed ? "alert" : "status"}
-      className="slide-in-right"
-      style={{
-        position: "fixed",
-        bottom: 24,
-        left: "50%",
-        transform: "translateX(-50%)",
-        zIndex: 400,
-        display: "inline-flex",
-        alignItems: "center",
-        gap: 9,
-        padding: "11px 18px",
-        borderRadius: 12,
-        background: "var(--surface-container-highest)",
-        border: "1px solid var(--outline-variant)",
-        boxShadow: "var(--shadow-lg)",
-        color: "var(--on-surface)",
-        fontSize: 13,
-        fontWeight: 600,
-        maxWidth: "90vw",
-      }}
-    >
-      <span aria-hidden="true" style={{ display: "inline-flex" }}>
-        <Icon name={failed ? "error" : "check_circle"} size={16} color={failed ? "var(--error)" : "var(--originator-own)"} />
+    <div className="aerie-message" data-tone={tone}>
+      <span aria-hidden="true" className="aerie-message-icon">
+        <Icon name={failed ? "error" : "check_circle"} size={18} />
       </span>
-      {message}
+      <span className="aerie-message-text" role={failed ? "alert" : undefined}>
+        {text}
+      </span>
+      {action && (
+        <button type="button" className="aerie-message-action" onClick={action.run}>
+          {action.label}
+        </button>
+      )}
+      <button type="button" className="aerie-message-close" aria-label="Close" onClick={onClose}>
+        <span aria-hidden="true" style={{ display: "inline-flex" }}>
+          <Icon name="close" size={18} />
+        </span>
+      </button>
     </div>
   );
 }

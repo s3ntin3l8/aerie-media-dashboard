@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 const state = vi.hoisted(() => ({ forwardAuth: null as string | null, host: 0, password: "right" }));
 
 const config = (id: string) => ({
-  id, name: id, cat: "automation", icon: "dns", logoSlug: null, embeddable: false, central: false, centralLabel: null,
+  id, name: id, cat: "automation", icon: "dns", logoSlug: null, embeddable: false,
   host: `${id}.test`, baseUrl: `http://${id}-${state.host}.test`, internalUrl: null, version: "1", note: null,
   sortOrder: 0, monitoringKey: null, insecureTls: false, active: true, keepAlive: false,
 });
@@ -34,6 +34,7 @@ import { scrubForMember } from "@/lib/data/scrub";
 import { ADMIN_LEVELS } from "@/lib/auth/sections";
 import { clearKeyRefusals, forgetKeyRefusal } from "@/lib/integrations/keyRefusals";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
+import { qbittorrentItems } from "@/lib/integrations/clients/download";
 import { serviceClient } from "@/lib/integrations/serviceClient";
 
 /** What the faked upstream answers for a path of a service; anything it doesn't name works. */
@@ -190,23 +191,31 @@ describe("the order of answers", () => {
 });
 
 describe("qBittorrent's sign-in", () => {
+  // No snapshot read needs qBittorrent; the Downloads page's does.
+  const read = () => qbittorrentItems().catch(() => {});
+
   it("sets it for a wrong password, and saving signs in again", async () => {
     state.password = "wrong";
+    await read();
     expect(await refused()).toEqual(["qbittorrent"]);
     forgetKeyRefusal("qbittorrent");
+    await read();
     expect(await refused()).toEqual(["qbittorrent"]);
     forgetKeyRefusal("qbittorrent");
     state.password = "right";
+    await read();
     expect(await refused()).toEqual([]);
   });
 
   it("sets it for a 401", async () => {
     answer = (s, path) => (path === "/api/v2/auth/login" ? 401 : 200);
+    await read();
     expect(await refused()).toEqual(["qbittorrent"]);
   });
 
   it("doesn't count a temporary ban", async () => {
     answer = (s, path) => (path === "/api/v2/auth/login" ? 403 : 200);
+    await read();
     expect(await refused()).toEqual([]);
   });
 });

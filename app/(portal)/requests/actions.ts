@@ -7,7 +7,6 @@
 import { runOperation } from "@/lib/admin/operations";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
 import { requireSection } from "@/lib/auth/permissions";
-import { discoverForMember } from "@/lib/data/discover";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { db, schema } from "@/lib/db/client";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
@@ -17,7 +16,7 @@ import { knownTitle } from "@/lib/integrations/clients/knownTitle";
 import { IntegrationError } from "@/lib/integrations/http";
 import { bustCachePrefix } from "@/lib/integrations/clients/cache";
 import { PERSON_REQUESTS_KEY } from "@/lib/integrations/clients/overseerr-requests";
-import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, overseerrMediaByTmdb, sonarrSeasonQuality, sonarrSeriesMeta, radarrMovieMeta, tautulliShowTmdb, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
+import { overseerrCreateRequest, overseerrDeleteRequest, overseerrEditRequest, overseerrRequestDetails, overseerrReview, overseerrMovieProfiles, overseerrTvProfiles, bustCache, watchlistCacheKey } from "@/lib/integrations/clients";
 import { oneAtATime } from "@/lib/issues/queue";
 import { logText } from "@/lib/logText";
 import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
@@ -27,7 +26,7 @@ import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
 import { MAX_REASON } from "@/lib/requests/waitingTypes";
 import { QUALITY_PROFILES } from "@/lib/categories";
 import type { OverseerrRequestDetails } from "@/lib/integrations/clients";
-import type { AppUser, DiscoverItem, MediaArrDetail, MediaKind, QualityProfile, SeasonQuality } from "@/lib/types";
+import type { AppUser, DiscoverItem, MediaKind, QualityProfile } from "@/lib/types";
 
 const DISCOVER_CACHES = ["trending", "popularMovies", "popularTv"].map((k) => `overseerr:discover:${k}`);
 
@@ -378,65 +377,5 @@ export async function editRequest(id: string, seasons: number[], quality?: strin
     });
   } catch (e) {
     return failure(user, e, e instanceof Error ? e.message : "Could not update", "The request could not be updated. Please try again.");
-  }
-}
-
-/**
- * Per-season downloaded quality for an available series, by its Sonarr id
- * (MediaRequest.arrId). Lazy-loaded by the detail modal; empty on missing config.
- */
-export async function getSeasonQuality(seriesArrId: number): Promise<SeasonQuality[]> {
-  if (!(await permitted("library", "read"))) return [];
-  if (!seriesArrId || !(await getServiceSecret("sonarr"))) return [];
-  return sonarrSeasonQuality(seriesArrId).catch(() => []);
-}
-
-/**
- * Live Sonarr/Radarr detail (monitored / downloaded / quality) for the detail modal,
- * merged with Overseerr state client-side. Lazy-loaded on modal open.
- *  - movie → Radarr by tmdbId (monitored/hasFile/fileInfo)
- *  - series → Sonarr by arrId (monitored/hasFile + per-season quality); needs arrId
- * Returns {} when the relevant *arr isn't configured or the id is missing.
- */
-export async function getMediaDetail(input: { tmdbId?: number; kind: MediaKind; arrId?: number }): Promise<MediaArrDetail> {
-  try {
-    if (!(await permitted("library", "read"))) return {};
-    if (input.kind === "movie") {
-      if (!input.tmdbId || !(await getServiceSecret("radarr"))) return {};
-      return await radarrMovieMeta(input.tmdbId);
-    }
-    if (input.kind === "series") {
-      if (!input.arrId || !(await getServiceSecret("sonarr"))) return {};
-      const [meta, seasons] = await Promise.all([
-        sonarrSeriesMeta(input.arrId).catch(() => ({})),
-        sonarrSeasonQuality(input.arrId).catch(() => [] as SeasonQuality[]),
-      ]);
-      return { ...meta, seasons };
-    }
-    return {};
-  } catch {
-    return {};
-  }
-}
-
-/**
- * Resolve a library item (Now Playing / Recently Added — which carry only a TMDB id
- * or a Plex rating key) into a full DiscoverItem so the detail modal can open. For
- * series without a direct TMDB id, resolve the show's TMDB from the grandparent
- * rating key via Tautulli. Returns null when Overseerr is off or nothing resolves.
- */
-export async function resolveDiscoverItem(hint: { kind: MediaKind; tmdbId?: number; grandparentRatingKey?: string }): Promise<DiscoverItem | null> {
-  const user = await permitted("library", "read");
-  if (!user || !(await overseerrOn())) return null;
-  try {
-    let tmdbId = hint.tmdbId;
-    if (!tmdbId && hint.kind === "series" && hint.grandparentRatingKey && (await getServiceSecret("tautulli"))) {
-      tmdbId = await tautulliShowTmdb(hint.grandparentRatingKey).catch(() => undefined);
-    }
-    if (!tmdbId) return null;
-    const item = await overseerrMediaByTmdb(tmdbId, hint.kind);
-    return item && user.role !== "admin" ? (await discoverForMember([item], user))[0] : item;
-  } catch {
-    return null;
   }
 }

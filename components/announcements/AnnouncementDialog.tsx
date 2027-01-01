@@ -17,6 +17,7 @@ import {
   type Announcement,
   type AnnouncementInput,
 } from "@/lib/announcements";
+import { BusyButton } from "@/components/BusyButton";
 
 type Until = "2h" | "today" | "none" | "custom";
 const UNTIL: { key: Until; label: string }[] = [
@@ -166,11 +167,11 @@ export function AnnouncementDialog({ existing, phone, onClose, onSaved }: {
           </label>
 
           {error && <p role="alert" className="ann-error">{error}</p>}
-          <div className="aerie-system-confirm ann-actions">
-            <button type="button" className="aerie-system-btn" onClick={onClose}>Cancel</button>
-            <button type="submit" className="aerie-system-btn aerie-system-btn--main" disabled={pending}>
-              {pending ? "Saving…" : existing ? "Save" : "Show message"}
-            </button>
+          <div className="aerie-system-confirm btn-foot ann-actions">
+            <button type="button" className="btn btn-secondary" data-offline-ok onClick={onClose}>Cancel</button>
+            <BusyButton type="submit" className="btn btn-primary" busy={pending} busyText="Saving">
+              {existing ? "Save" : "Show message"}
+            </BusyButton>
           </div>
         </form>
       </div>

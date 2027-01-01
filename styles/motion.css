@@ -1,0 +1,64 @@
+/* ============================================================
+   AERIE — motion
+   Every shared keyframe, and the placeholders. Durations and curves
+   are tokens (colors_and_type.css); only what runs without end has
+   its own time. Reduced motion is the app-wide rule in components.css.
+   ============================================================ */
+
+/* ── Something arrives ───────────────────────────────────── */
+@keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes drawerSlideIn { from { transform: translateX(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.fade-in { animation: fadeIn var(--dur-base) var(--ease-out) both; }
+.drawer-slide-in { animation: drawerSlideIn var(--dur-base) var(--ease-out) both; }
+/* A part that opens (components/Unfold.tsx). */
+@keyframes unfold { from { grid-template-rows: 0fr; } }
+
+/* Dialogs, sheets, menus and messages (styles/overlays.css, styles/messages.css). What leaves has no start,
+   so it goes from where it is. */
+@keyframes modalIn { from { transform: translateY(8px) scale(0.98); } to { transform: none; } }
+@keyframes modalOut { to { transform: translateY(8px) scale(0.98); } }
+@keyframes sheetIn { from { transform: translateY(calc(100% + var(--sheet-gap, 0px))); } to { transform: none; } }
+@keyframes sheetOut { to { transform: translateY(calc(100% + var(--sheet-gap, 0px))); } }
+@keyframes menuIn { from { transform: scale(0.92); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes menuOut { to { transform: scale(0.92); opacity: 0; } }
+@keyframes messageIn { from { transform: translateY(16px); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes messageOut { to { transform: translateY(16px); opacity: 0; } }
+
+/* The search menu, coming and going (styles/search-menu.css). */
+@keyframes searchIn { from { transform: translateY(-8px) scale(0.98); opacity: 0; } to { transform: none; opacity: 1; } }
+@keyframes searchOut { to { transform: translateY(-8px) scale(0.98); opacity: 0; } }
+@keyframes fadeOut { to { opacity: 0; } }
+
+/* ── Something runs ──────────────────────────────────────── */
+@keyframes aeriePulse {
+  0% { transform: scale(1); opacity: 0.55; }
+  70%, 100% { transform: scale(2.6); opacity: 0; }
+}
+@keyframes aerieEq { 0%, 100% { transform: scaleY(0.35); } 50% { transform: scaleY(1); } }
+@keyframes aerieSpin { to { transform: rotate(360deg); } }
+/* A busy button (components.css): these start after its delay. The paddings give up what the spinner and gap take. */
+@keyframes busyHide { to { -webkit-text-fill-color: transparent; } }
+@keyframes busyRoom { to { width: 16px; margin-right: 0; border-width: 2px; } }
+@keyframes busyPad { to { padding-left: 5px; padding-right: 5px; } }
+@keyframes busyPadXs { to { padding-left: 0; padding-right: 0; } }
+
+/* The logo of an app on its way (styles/placeholders.css). */
+@keyframes aerieBreathe { 0%, 100% { opacity: 1; transform: none; } 50% { opacity: 0.55; transform: scale(0.96); } }
+
+/* Pictures fade in once loaded (components/hooks/useFadeIn.ts). */
+img[data-fade] { transition: opacity var(--dur-base) var(--ease-out); }
+img[data-waiting] { opacity: 0; transition: none; }
+
+/* ── Placeholders (components/Skeleton.tsx) ──────────────── */
+/* The picture is twice as wide as the shape, with the slanted band in its middle: at 150% the band waits left
+   of the shape, at -50% it has left on the right. Only the background moves, never a box. */
+@keyframes aerieShimmer { from { background-position: 150% 0; } to { background-position: -50% 0; } }
+.aerie-skeleton {
+  --band: color-mix(in srgb, var(--surface-container-lowest) 65%, transparent);
+  display: block; max-width: 100%; border-radius: 6px; background-color: var(--surface-container-high);
+  background-image: linear-gradient(100deg, transparent 38%, var(--band) 50%, transparent 62%);
+  background-size: 200% 100%; background-repeat: no-repeat; background-position: 150% 0;
+  animation: aerieShimmer 1.5s linear infinite;
+}
+.dark .aerie-skeleton { --band: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.aerie-line { display: block; width: 100%; padding: 0.15lh 0; }

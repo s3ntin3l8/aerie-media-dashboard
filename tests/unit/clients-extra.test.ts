@@ -11,9 +11,8 @@ import { fetchJson } from "@/lib/integrations/http";
 import { getServiceCredentials } from "@/lib/integrations/registry";
 import {
   clearCache,
-  jellyfinLibraries, jellyfinRecentlyAdded,
-  tautulliLibraries, tautulliPlays24h, tautulliRecentlyAdded, tautulliUsers, tautulliStreamHistory,
-  listenarrQueue, listenarrHistory, listenarrHealth,
+  tautulliPlays24h, tautulliUsers, tautulliStreamHistory,
+  listenarrHealth,
   overseerrIssues, overseerrVersion, overseerrPopularMovies,
 } from "@/lib/integrations/clients";
 
@@ -24,76 +23,18 @@ beforeEach(() => {
   vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl: "http://svc", apiKey: "key", insecureTls: false } as never);
 });
 
-describe("jellyfinLibraries", () => {
-  it("emits only the non-zero categories with formatted counts and detail deltas", async () => {
-    mockJson.mockResolvedValue({ MovieCount: 1234, SeriesCount: 12, EpisodeCount: 300, AlbumCount: 0 } as never);
-    const out = await jellyfinLibraries();
-    expect(out.map((l) => l.id)).toEqual(["movies", "shows"]); // music dropped (AlbumCount 0)
-    expect(out[0]).toMatchObject({ count: "1,234", delta: "1,234 titles" });
-    expect(out[1].delta).toBe("300 episodes");
-  });
-
-  it("is empty when every count is zero/absent", async () => {
-    mockJson.mockResolvedValue({} as never);
-    expect(await jellyfinLibraries()).toEqual([]);
-  });
-});
-
-describe("jellyfinRecentlyAdded", () => {
-  it("maps types to kinds and pins the artwork ref to SeriesId for episodes", async () => {
-    mockJson.mockResolvedValue({ Items: [
-      { Id: "m1", Name: "Film", Type: "Movie", ProductionYear: 2021 },
-      { Id: "e1", Name: "Ep", Type: "Episode", SeriesName: "Show", SeriesId: "s9" },
-      { Id: "a1", Name: "Song", Type: "Audio" },
-    ] } as never);
-    const out = await jellyfinRecentlyAdded();
-    expect(out.map((r) => r.kind)).toEqual(["movie", "series", "track"]);
-    expect(out[1].title).toBe("Show"); // SeriesName preferred
-    expect(out[1].art).toContain("ref=s9"); // episode art keyed on SeriesId, not the episode id
-    expect(out[2].year).toBe(0); // missing ProductionYear → 0
-  });
-});
-
-describe("tautulliLibraries", () => {
-  it("reads the per-section counts (episodes from child, albums from parent)", async () => {
-    mockJson.mockResolvedValue({ response: { data: [
-      { section_type: "movie", section_name: "Movies", count: "500" },
-      { section_type: "show", section_name: "TV", count: 80, child_count: 4200 },
-      { section_type: "artist", section_name: "Music", child_count: 1500, parent_count: 320 },
-    ] } } as never);
-    const out = await tautulliLibraries();
-    expect(out.find((l) => l.id === "movies")?.count).toBe("500");
-    expect(out.find((l) => l.id === "shows")?.delta).toBe("4,200 episodes");
-    expect(out.find((l) => l.id === "music")).toMatchObject({ count: "1,500", delta: "320 albums" });
-  });
-});
-
 describe("tautulliPlays24h", () => {
   it("buckets in-window records into the current hour and ignores stale ones", async () => {
     const nowSec = Math.floor(Date.now() / 1000);
-    mockJson.mockResolvedValue({ response: { data: { recordsFiltered: 7, data: [
+    mockJson.mockResolvedValue({ response: { data: { data: [
       { started: nowSec - 60 },              // current hour → last bucket
       { started: nowSec - 25 * 3600 },       // older than 24h → dropped
       { date: nowSec - 120 },                // falls back to `date`
     ] } } } as never);
-    const { total, hourly } = await tautulliPlays24h();
-    expect(total).toBe(7); // recordsFiltered wins over array length
+    const { hourly } = await tautulliPlays24h();
     expect(hourly).toHaveLength(24);
     expect(hourly[23]).toBe(2); // both in-window plays land in the current hour
     expect(hourly.reduce((a, b) => a + b, 0)).toBe(2);
-  });
-});
-
-describe("tautulliRecentlyAdded", () => {
-  it("derives kind/year/art and only resolves tmdb for non-series", async () => {
-    mockJson.mockResolvedValue({ response: { data: { recently_added: [
-      { title: "Dune", year: "2021", media_type: "movie", thumb: "/t1", guids: ["tmdb://438631"], rating_key: 55 },
-      { title: "S1E1", media_type: "episode", grandparent_thumb: "/g", grandparent_rating_key: 9 },
-    ] } } } as never);
-    const out = await tautulliRecentlyAdded();
-    expect(out[0]).toMatchObject({ kind: "movie", year: 2021, ratingKey: "55", tmdbId: 438631 });
-    expect(out[0].art).toContain("ref=" + encodeURIComponent("/t1"));
-    expect(out[1]).toMatchObject({ kind: "series", year: 0, tmdbId: undefined, grandparentRatingKey: "9" });
   });
 });
 
@@ -120,30 +61,6 @@ describe("tautulliStreamHistory", () => {
     expect(out[0]).toMatchObject({ id: 1, kind: "movie", user: "Ada", ratingKey: 7, transcodeDecision: "transcode" });
     expect(out[1]).toMatchObject({ id: 0, title: "", kind: "episode", started: 0, watchedStatus: 0 });
     expect(out[1].transcodeDecision).toBeUndefined(); // unknown value rejected
-  });
-});
-
-describe("listenarrQueue", () => {
-  it("prefers byte progress, clamps pct, and formats speed/eta", async () => {
-    mockJson.mockResolvedValue({ items: [
-      { id: "a", title: "Book", author: "Auth", size: 200, downloaded: 50, downloadSpeed: 2_097_152, eta: 90 },
-      { title: "Solo", progress: 150 }, // no bytes → progress, clamped to 100; no author/eta/speed
-    ] } as never);
-    const out = await listenarrQueue();
-    expect(out[0]).toMatchObject({ id: "listenarr-a", title: "Book · Auth", pct: 25, speed: "2.0 MB/s", eta: "1m" });
-    expect(out[1]).toMatchObject({ title: "Solo", pct: 100, speed: "", eta: "—" });
-  });
-});
-
-describe("listenarrHistory", () => {
-  it("merges the three history endpoints, tags events, and sorts newest first", async () => {
-    mockJson
-      .mockResolvedValueOnce([{ id: 1, audiobookTitle: "Old", timestamp: "2024-01-01T00:00:00" }] as never)   // Grabbed
-      .mockResolvedValueOnce([{ id: 2, audiobookTitle: "New", timestamp: "2024-06-01T00:00:00Z" }] as never)  // Downloaded
-      .mockResolvedValueOnce([] as never);                                                                     // Imported
-    const out = await listenarrHistory();
-    expect(out.map((e) => e.event)).toEqual(["imported", "grabbed"]); // newest (Downloaded) first
-    expect(out[1].when).toBe("2024-01-01T00:00:00Z"); // suffix-less UTC pinned with Z
   });
 });
 

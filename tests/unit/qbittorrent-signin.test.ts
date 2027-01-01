@@ -17,7 +17,7 @@ vi.mock("@/lib/integrations/registry", () => ({
 vi.mock("@/lib/integrations/forwardAuth", () => ({ getForwardAuthConfig: async () => null, forwardAuthHeaders: vi.fn() }));
 
 import { clearClientReads, readClients, RETRY_MS } from "@/lib/media/downloadClients";
-import { qbittorrentQueue, qbittorrentStats } from "@/lib/integrations/clients/download";
+import { qbittorrentAltLimits, qbittorrentItems } from "@/lib/integrations/clients/download";
 
 const MINUTES = 60_000;
 
@@ -50,7 +50,7 @@ beforeEach(() => {
     }
     const cookie = (init.headers as Record<string, string>).Cookie;
     if (cookie !== `SID=${session}`) return new Response("Forbidden", { status: 403 });
-    return Response.json(url.includes("torrents/info") ? [] : {});
+    return Response.json(url.includes("torrents/info") ? [] : 0);
   });
 });
 afterEach(() => {
@@ -63,7 +63,7 @@ afterEach(() => {
 async function readFor(ms: number) {
   for (let t = 0; t < ms; t += RETRY_MS) {
     await readClients();
-    await qbittorrentStats().catch(() => {});
+    await qbittorrentItems().catch(() => {});
     await vi.advanceTimersByTimeAsync(RETRY_MS);
   }
 }
@@ -71,8 +71,8 @@ async function readFor(ms: number) {
 it("derives the account's key once for the requests of one read", async () => {
   login = welcome;
   vi.mocked(scryptSync).mockClear();
-  await qbittorrentStats();
-  expect(requests).toBeGreaterThan(2);
+  await qbittorrentItems();
+  expect(requests).toBe(2);
   expect(scryptSync).toHaveBeenCalledTimes(1);
 });
 
@@ -94,8 +94,8 @@ describe.each([
   });
 
   it("gives later callers the same error", async () => {
-    await expect(qbittorrentStats()).rejects.toThrow(message);
-    await expect(qbittorrentStats()).rejects.toThrow(message);
+    await expect(qbittorrentItems()).rejects.toThrow(message);
+    await expect(qbittorrentItems()).rejects.toThrow(message);
     expect(signIns).toHaveLength(1);
   });
 });
@@ -111,7 +111,7 @@ describe("a change of the settings", () => {
     login = welcome;
     clearClientReads();
     expect((await readClients()).missing).toBe(false);
-    await expect(qbittorrentStats()).resolves.toMatchObject({ torrents: 0 });
+    await expect(qbittorrentItems()).resolves.toEqual([]);
     expect(signIns).toHaveLength(2);
   });
 });
@@ -135,29 +135,29 @@ describe("what isn't a refusal", () => {
     ],
   ])("is tried again: %s", async (_, answer, message) => {
     login = answer;
-    await expect(qbittorrentStats()).rejects.toThrow(message);
-    await expect(qbittorrentStats()).rejects.not.toThrow("invalid credentials");
+    await expect(qbittorrentItems()).rejects.toThrow(message);
+    await expect(qbittorrentItems()).rejects.not.toThrow("invalid credentials");
     expect(signIns).toHaveLength(2);
     login = welcome;
-    await expect(qbittorrentStats()).resolves.toBeDefined();
+    await expect(qbittorrentItems()).resolves.toBeDefined();
   });
 });
 
 describe("a session that ran out", () => {
   it("is renewed with one sign-in", async () => {
     login = welcome;
-    await qbittorrentStats();
+    await qbittorrentItems();
     session = "two";
-    await expect(qbittorrentStats()).resolves.toMatchObject({ torrents: 0 });
+    await expect(qbittorrentItems()).resolves.toEqual([]);
     expect(signIns).toHaveLength(2);
   });
 
   it("sends one sign-in when the password no longer fits", async () => {
     login = welcome;
-    await qbittorrentStats();
+    await qbittorrentItems();
     session = "two";
     login = wrong;
-    await expect(qbittorrentStats()).rejects.toThrow("invalid credentials");
+    await expect(qbittorrentItems()).rejects.toThrow("invalid credentials");
     const sent = requests;
     await readFor(10 * MINUTES);
     expect(signIns).toHaveLength(2);
@@ -174,22 +174,22 @@ describe("callers at the same time", () => {
 
   it("share one sign-in and its refusal, also across two module instances", async () => {
     const other = await secondInstance();
-    expect(other.qbittorrentQueue).not.toBe(qbittorrentQueue);
-    const results = await Promise.allSettled([qbittorrentStats(), qbittorrentQueue(), other.qbittorrentQueue()]);
+    expect(other.qbittorrentItems).not.toBe(qbittorrentItems);
+    const results = await Promise.allSettled([qbittorrentAltLimits(), qbittorrentItems(), other.qbittorrentItems()]);
     expect(results.map((r) => r.status)).toEqual(["rejected", "rejected", "rejected"]);
     expect(signIns).toHaveLength(1);
     const third = await secondInstance();
-    await expect(third.qbittorrentQueue()).rejects.toThrow("invalid credentials");
+    await expect(third.qbittorrentItems()).rejects.toThrow("invalid credentials");
     expect(requests).toBe(1);
   });
 
   it("renew a session that ran out with one sign-in", async () => {
     login = welcome;
     const other = await secondInstance();
-    await Promise.all([qbittorrentStats(), other.qbittorrentStats()]);
+    await Promise.all([qbittorrentItems(), other.qbittorrentItems()]);
     expect(signIns).toHaveLength(1);
     session = "two";
-    await Promise.all([qbittorrentStats(), qbittorrentQueue(), other.qbittorrentQueue()]);
+    await Promise.all([qbittorrentAltLimits(), qbittorrentItems(), other.qbittorrentItems()]);
     expect(signIns).toHaveLength(2);
   });
 });
