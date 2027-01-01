@@ -14,14 +14,14 @@ import { useData } from "@/components/portal/DataProvider";
 import { AppTools } from "@/components/portal/AppTools";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
-import { useNavSections, useOpenApp, useRailApps } from "@/components/portal/useShellNav";
+import { useNavSections, useCurrentApp, useRailApps } from "@/components/portal/useShellNav";
 import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
 
 export function TopBar({ onApps }: { onApps: () => void }) {
   const pathname = usePathname();
   const { role, setPaletteOpen, levels } = usePortal();
   const { nowPlaying = [] } = useData();
-  const app = useOpenApp(pathname);
+  const app = useCurrentApp(pathname);
   // Live sessions of the open app (matched on the now-playing source id, e.g. "jellyfin").
   const sessions = app ? nowPlaying.filter((np) => np.src === app.id) : [];
   const sections = useNavSections();

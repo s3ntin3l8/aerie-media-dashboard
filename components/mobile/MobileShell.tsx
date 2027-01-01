@@ -15,7 +15,7 @@ import { TopBar } from "@/components/portal/TopBar";
 import { AllApps } from "@/components/portal/AllApps";
 import { AppsSheet } from "@/components/portal/AppsSheet";
 import { useAppsSheet } from "@/components/portal/useAppsSheet";
-import { useOpenApp } from "@/components/portal/useShellNav";
+import { useCurrentApp } from "@/components/portal/useShellNav";
 import { CommandPalette } from "@/components/portal/CommandPalette";
 import { EmbedHost } from "@/components/portal/EmbedHost";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -34,7 +34,7 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
   const apps = useAppsSheet(pathname, isMobile);
 
   // An open app takes the whole phone screen below its slim bar.
-  const app = useOpenApp(pathname);
+  const app = useCurrentApp(pathname);
   const phoneApp = isMobile ? app : null;
   // The server already guards the page: for someone who may not open it, `children` is the
   // not-found answer. It has to be rendered as it is (not a phone's own screen, not a copy of it

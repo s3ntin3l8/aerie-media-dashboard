@@ -9,6 +9,8 @@ import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
+import { isPlainClick } from "@/components/portal/useOpenApp";
+import { forgetOrigin } from "@/lib/embed/origin";
 
 /** What makes the apps panel a modal dialog: focus moves in and stays in, Escape closes,
  *  and focus returns to what opened it. */
@@ -69,7 +71,13 @@ export function AllApps({ onClose }: { onClose: () => void }) {
           <ul className="aerie-apps-grid">
             {apps.map((s) => (
               <li key={s.id}>
-                <Link href={`/s/${s.id}`} onClick={onClose}>
+                <Link
+                  href={`/s/${s.id}`}
+                  onClick={(e) => {
+                    if (isPlainClick(e)) forgetOrigin(s.id);
+                    onClose();
+                  }}
+                >
                   <ServiceLogo service={s} size={44} radius={12} />
                   <span>{s.name}</span>
                 </Link>

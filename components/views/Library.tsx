@@ -94,7 +94,8 @@ export function Library() {
   }, [back]);
 
   const remember = (e: React.MouseEvent) => {
-    if (!(e.target as HTMLElement).closest("a.aerie-lib-tile") || !list.data || !list.current) return;
+    // A title, or an app named in a notice.
+    if (!(e.target as HTMLElement).closest('a.aerie-lib-tile, a[href^="/s/"]') || !list.data || !list.current) return;
     leaveLibrary({ key: list.key, data: list.data, scrollTop: scroller()?.scrollTop ?? 0 }, href);
   };
 

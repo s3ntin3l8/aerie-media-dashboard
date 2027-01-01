@@ -6,6 +6,7 @@
 // ============================================================
 import React, { useEffect, useState } from "react";
 import Link from "next/link";
+import { AppLink } from "@/components/portal/AppLink";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
@@ -55,7 +56,7 @@ function MissingSources({ sources }: { sources: Queue["sources"] }) {
           ) : (
             <span>The {isMovie(s.id) ? "movie" : "series"} downloads are missing here right now.</span>
           )}
-          {service && <Link href={`/s/${s.id}`}>Open {s.name}</Link>}
+          {service && <AppLink app={s.id}>Open {s.name}</AppLink>}
         </p>
       );
     });

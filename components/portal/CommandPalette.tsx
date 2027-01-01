@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { navigate } from "@/lib/navGuard";
 import { Icon, Kbd, Eyebrow, catColor } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
+import { serviceIdFromPath } from "@/lib/embed/keepAlive";
 import { usePortal } from "@/components/portal/PortalProvider";
 import type { Service } from "@/lib/types";
 import { destinationsFor } from "@/lib/nav";
@@ -14,6 +15,7 @@ import { useVisibleServices } from "@/components/hooks/useVisibleServices";
 import { usePaletteTitles } from "@/components/library/usePaletteTitles";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import { titleHref } from "@/lib/media/titleHref";
+import { forgetOrigin, forgetTitleOrigin } from "@/lib/embed/origin";
 
 function PaletteRow({
   id,
@@ -132,6 +134,10 @@ export function CommandPalette() {
   const cur = items.length ? Math.min(active, items.length - 1) : -1;
   const optId = (key: string) => `${uid}-${key}`;
   const go = (href: string) => {
+    // From the search menu there is no page to go back to.
+    const app = serviceIdFromPath(href);
+    if (app) forgetOrigin(app);
+    else forgetTitleOrigin(href);
     navigate(() => router.push(href));
     close();
   };

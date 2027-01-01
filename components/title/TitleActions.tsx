@@ -1,10 +1,10 @@
 "use client";
 // Watch, Request and (with `library` write) Add, or Open in Radarr or Sonarr.
 import React, { useState } from "react";
-import { useRouter } from "next/navigation";
 import { Icon } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useOpenApp } from "@/components/portal/useOpenApp";
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { AddDialog } from "@/components/title/AddDialog";
 import { canSearch, TitleSearch } from "@/components/title/MonitoringControls";
@@ -34,8 +34,8 @@ export function titleLinks(title: TitleDetail, links: ReturnType<typeof linkCtxF
   return all.filter((l) => (l.role === "watch" ? here : manages && title.links.arrDeepPath != null));
 }
 
-function LinkButton({ link, primary }: { link: MediaLink; primary: boolean }) {
-  const router = useRouter();
+function LinkButton({ link, primary, from }: { link: MediaLink; primary: boolean; from?: string }) {
+  const openApp = useOpenApp();
   const className = `btn ${primary ? "btn-primary" : "btn-secondary"} title-action`;
   const content = (
     <>
@@ -50,7 +50,7 @@ function LinkButton({ link, primary }: { link: MediaLink; primary: boolean }) {
     );
   }
   return (
-    <button type="button" className={className} onClick={() => router.push(link.deepPath ? `/s/${link.svc}?at=${encodeURIComponent(link.deepPath)}` : `/s/${link.svc}`)}>
+    <button type="button" className={className} onClick={() => openApp(link.svc, { at: link.deepPath, label: from })}>
       {content}
     </button>
   );
@@ -83,7 +83,7 @@ export function TitleActions({ title, part }: { title: TitleDetail; part?: "main
   const shows = (action: typeof main) => !part || (action === main) === (part === "main");
   return (
     <div className="title-actions">
-      {watch.map((l, i) => (!part || (i === 0) === (part === "main")) && <LinkButton key={l.svc} link={l} primary={i === 0} />)}
+      {watch.map((l, i) => (!part || (i === 0) === (part === "main")) && <LinkButton key={l.svc} link={l} primary={i === 0} from={title.title} />)}
       {ask && shows("ask") && (
         <button type="button" className="btn btn-primary title-action" onClick={() => setAsking(true)}>
           <Icon name="add" size={18} /> Request
@@ -97,7 +97,7 @@ export function TitleActions({ title, part }: { title: TitleDetail; part?: "main
       {choose && shows("choose") && <MovieRelease title={title} primary={part === "main"} />}
       {part === "main" ? main === "search" && <TitleSearch title={title} primary /> : <ExtraActions title={title} search={shows("search")} />}
       {part !== "main" &&
-        links.filter((l) => l.role === "service").map((l) => <LinkButton key={l.svc} link={l} primary={false} />)}
+        links.filter((l) => l.role === "service").map((l) => <LinkButton key={l.svc} link={l} primary={false} from={title.title} />)}
       {adding && <AddDialog title={title} onClose={() => setAdding(false)} onSent={refresh} />}
       {asking && title.tmdbId && (
         <RequestDialog

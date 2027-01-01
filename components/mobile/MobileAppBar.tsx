@@ -8,6 +8,7 @@ import Link from "next/link";
 import { BrandBadge } from "@/components/brand/Brand";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
+import { AppBack } from "@/components/portal/AppBack";
 import { AccountMenu } from "@/components/portal/AccountMenu";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -26,6 +27,7 @@ export function MobileAppBar({ app, onApps }: { app?: Service | null; onApps: ()
   if (app) {
     return (
       <header className="aerie-phone-bar aerie-phone-bar--app">
+        <AppBack appId={app.id} phone />
         <ServiceLogo service={app} size={32} radius={9} />
         <h1>{app.name}</h1>
         <SimpleStatusChip phone />
