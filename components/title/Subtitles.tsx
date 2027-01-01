@@ -72,7 +72,7 @@ function Languages({ target, item, data, of }: { target: Target; item: SubtitleI
                 {canGet && (
                   <button
                     type="button"
-                    className="btn btn-tonal subs-get"
+                    className="btn btn-tonal"
                     disabled={busy}
                     // The name starts with the visible words, for voice control.
                     aria-label={busy ? undefined : `Get subtitles in ${m.name}${of ? ` for ${of}` : ""}`}

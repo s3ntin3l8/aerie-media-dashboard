@@ -18,7 +18,7 @@ export function PlexLibraryMenu({ library, actions, disabled }: { library: strin
       <button
         ref={triggerRef}
         type="button"
-        className="btn btn-secondary plex-menu-button"
+        className="btn btn-secondary btn-icon"
         aria-haspopup="menu"
         aria-expanded={open}
         aria-label={`More for ${library}`}

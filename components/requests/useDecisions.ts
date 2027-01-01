@@ -5,6 +5,7 @@
 // DeclineDialog for the reason; the server checks everything.
 // ============================================================
 import { useCallback, useRef, useState } from "react";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { reviewRequest, type ReviewResult } from "@/app/(portal)/requests/actions";
 
@@ -20,10 +21,9 @@ export function useDecisions(onChanged?: () => void) {
   const refresh = useRefresh();
   const [declining, setDeclining] = useState<DecisionTarget | null>(null);
   const [busy, setBusy] = useState<string | null>(null);
-  const [toast, setToast] = useState<string | null>(null);
+  const { show } = useMessage();
   // State arrives a render late: this stops a second tap at once.
   const sending = useRef(false);
-  const timer = useRef<ReturnType<typeof setTimeout>>(undefined);
 
   const decide = useCallback(
     async (id: string, action: "approve" | "decline", reason?: string): Promise<ReviewResult | null> => {
@@ -36,9 +36,7 @@ export function useDecisions(onChanged?: () => void) {
       // A refused decline stays in its dialog, which shows why.
       if (result.ok || result.decided || action === "approve") {
         setDeclining(null);
-        setToast(result.message);
-        clearTimeout(timer.current);
-        timer.current = setTimeout(() => setToast(null), 4000);
+        show({ text: result.message, tone: result.ok ? "ok" : "failed" });
       }
       if (result.ok || result.decided) {
         onChanged?.();
@@ -46,10 +44,10 @@ export function useDecisions(onChanged?: () => void) {
       }
       return result;
     },
-    [onChanged, refresh],
+    [onChanged, refresh, show],
   );
 
-  return { decide, declining, setDeclining, busy, toast };
+  return { decide, declining, setDeclining, busy };
 }
 
 export type Decisions = ReturnType<typeof useDecisions>;

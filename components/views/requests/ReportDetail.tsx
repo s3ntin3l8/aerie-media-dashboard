@@ -15,7 +15,7 @@ function AnswerFoot({ report, actions }: { report: InboxReport; actions: ReportA
   return (
     <>
       {form.field}
-      <div className="inbox-detail-foot">
+      <div className="inbox-detail-foot btn-foot">
         {form.problem}
         {form.buttons}
       </div>

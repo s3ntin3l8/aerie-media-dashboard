@@ -33,7 +33,7 @@ export function DeclineDialog({ target, decisions }: { target: DecisionTarget; d
               {error}
             </p>
           )}
-          <button type="button" className="btn btn-primary reqd-main" disabled={busy || !reason.trim()} onClick={() => void send()}>
+          <button type="button" className="btn btn-primary btn-wide" disabled={busy || !reason.trim()} onClick={() => void send()}>
             Decline
           </button>
         </div>

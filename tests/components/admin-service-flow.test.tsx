@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
-import { render, screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { screen, fireEvent, waitFor, within, act } from "@testing-library/react";
+import { okRegion, render } from "../messages";
 import React from "react";
 
 // A service's page and the page for adding one, against mocked server actions: what is sent on
@@ -37,7 +38,6 @@ vi.mock("@/components/modals/LogsModal", () => ({ LogsModal: ({ serviceName }: {
 
 import { useData } from "@/components/portal/DataProvider";
 import { ServiceView } from "@/components/views/admin/service/ServiceView";
-import { useAnnouncement } from "@/lib/admin/announce";
 import { navigate } from "@/lib/navGuard";
 
 const sonarr = {
@@ -93,7 +93,7 @@ describe("a service's page — saving", () => {
     expect(actions.mergeServiceForwardAuth).not.toHaveBeenCalled();
     expect(actions.serviceExists).not.toHaveBeenCalled();
     expect(actions.setVisibility.mock.calls).toEqual([["sonarr", "admins", true], ["sonarr", "friends", true], ["sonarr", "guests", false]]);
-    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved changes to Sonarr"));
     expect(router.push).not.toHaveBeenCalled();
   });
 
@@ -129,7 +129,7 @@ describe("a service's page — saving", () => {
     actions.detectServiceVersion.mockResolvedValue("5.1");
     render(<ServiceView id="sonarr" />);
     press("Save");
-    expect(await screen.findByText("Saved — v5.1 detected")).toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved — v5.1 detected"));
   });
 
   it("shows the change at once, visibility included", async () => {
@@ -245,18 +245,18 @@ describe("a save that only partly worked", () => {
 });
 
 describe("messages", () => {
-  const Next = () => <p>{useAnnouncement()}</p>;
+  /** The page is left for another; the portal around it stays. */
+  const leave = (view: ReturnType<typeof render>) => view.rerender(<p>Another page</p>);
 
-  it("follow to the next page only when the page is left", async () => {
+  it("are still there on the next page", async () => {
     const view = render(<ServiceView id="sonarr" />);
     press("Save");
-    expect(await screen.findByText("Saved changes to Sonarr")).toBeInTheDocument();
-    view.unmount();
-    render(<Next />);
-    expect(screen.queryByText("Saved changes to Sonarr")).not.toBeInTheDocument();
+    await waitFor(() => expect(okRegion()).toHaveTextContent("Saved changes to Sonarr"));
+    leave(view);
+    expect(okRegion()).toHaveTextContent("Saved changes to Sonarr");
   });
 
-  it("aren't kept for a third page when the save ends after the list was reached", async () => {
+  it("arrive when the save ends after the page was left", async () => {
     let answer!: (version: string) => void;
     actions.detectServiceVersion.mockReturnValue(new Promise((resolve) => (answer = resolve)));
     seed([]);
@@ -266,13 +266,9 @@ describe("messages", () => {
     type("Key", "k");
     press("Save");
     await waitFor(() => expect(actions.detectServiceVersion).toHaveBeenCalled());
-    view.unmount();
-    const list = render(<Next />);
+    leave(view);
     await act(async () => answer("11.0"));
-    expect(screen.getByText("Grafana added — v11.0 detected")).toBeInTheDocument();
-    list.unmount();
-    render(<Next />);
-    expect(screen.queryByText("Grafana added — v11.0 detected")).not.toBeInTheDocument();
+    expect(okRegion()).toHaveTextContent("Grafana added — v11.0 detected");
   });
 
   it("follow a removal", async () => {
@@ -280,9 +276,8 @@ describe("messages", () => {
     press("Remove Sonarr from Aerie");
     press("Remove");
     await waitFor(() => expect(router.push).toHaveBeenCalled());
-    view.unmount();
-    render(<Next />);
-    expect(screen.getByText("Sonarr removed")).toBeInTheDocument();
+    leave(view);
+    expect(okRegion()).toHaveTextContent("Sonarr removed");
   });
 });
 

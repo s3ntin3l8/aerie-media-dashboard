@@ -102,12 +102,12 @@ export function AppsSheet({ onClose, onOpen, onLeave }: { onClose: () => void; o
             !top && <p className="aerie-apps-empty">No apps to show yet.</p>
           )}
           {!all && (
-            <button type="button" className="aerie-sheet-btn" onClick={() => setExpanded(true)}>
+            <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={() => setExpanded(true)}>
               <span aria-hidden="true"><Icon name="apps" size={18} /></span> All apps
             </button>
           )}
           {currentId && (
-            <button type="button" className="aerie-sheet-btn" onClick={onLeave}>
+            <button type="button" className="btn btn-secondary btn-wide" data-offline-ok onClick={onLeave}>
               <span aria-hidden="true"><Icon name="arrow_back" size={18} /></span> Back to Aerie
             </button>
           )}

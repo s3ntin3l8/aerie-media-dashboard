@@ -138,7 +138,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           <div className="releases-state">
             <Icon name="error" size={28} />
             <p role="alert">{state.message}</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="refresh" size={16} /> Try again
             </button>
           </div>
@@ -148,7 +148,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           <div className="releases-state">
             <Icon name="schedule" size={28} />
             <p role="alert">These results are too old to use.</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="search" size={16} /> Search again
             </button>
           </div>
@@ -158,7 +158,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
           <div className="releases-state">
             <Icon name="search_off" size={28} />
             <p role="status">No releases were found.</p>
-            <button type="button" className="btn btn-tonal releases-again" data-offline-ok onClick={again}>
+            <button type="button" className="btn btn-tonal" data-offline-ok onClick={again}>
               <Icon name="search" size={16} /> Search again
             </button>
           </div>
@@ -209,7 +209,7 @@ export function ReleasePicker({ target, title, current, note, grab, onGrabbed, o
                 From {indexers} {indexers === 1 ? "indexer" : "indexers"}
                 {age}
               </p>
-              <button type="button" className="btn btn-secondary releases-again" data-offline-ok disabled={grabbing !== null} onClick={again}>
+              <button type="button" className="btn btn-secondary" data-offline-ok disabled={grabbing !== null} onClick={again}>
                 <Icon name="search" size={16} /> Search again
               </button>
             </div>

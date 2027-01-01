@@ -157,8 +157,7 @@ function DemoSignIn({
           name="account"
           value={account}
           disabled={pending}
-          className="btn btn-secondary"
-          style={{ width: "100%", justifyContent: "center", minHeight: 44, fontSize: 14 }}
+          className="btn btn-secondary btn-wide"
         >
           <Icon name={account === "admin" ? "shield_person" : "group"} size={18} />
           Continue as {account}
@@ -379,12 +378,8 @@ export function Login({
               <button
                 type="submit"
                 disabled={credPending}
-                className="btn btn-primary"
+                className="btn btn-primary btn-wide"
                 style={{
-                  width: "100%",
-                  justifyContent: "center",
-                  padding: "13px 20px",
-                  fontSize: 14,
                   marginTop: 4,
                   opacity: credPending ? 0.7 : 1,
                 }}
@@ -406,12 +401,8 @@ export function Login({
               <button
                 type="submit"
                 disabled={setupPending}
-                className="btn btn-primary"
+                className="btn btn-primary btn-wide"
                 style={{
-                  width: "100%",
-                  justifyContent: "center",
-                  padding: "13px 20px",
-                  fontSize: 14,
                   marginTop: 4,
                   opacity: setupPending ? 0.7 : 1,
                 }}

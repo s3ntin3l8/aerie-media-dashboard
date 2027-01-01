@@ -114,12 +114,12 @@ export function Library() {
   const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
   // On a phone a long press starts it; the button is there for keyboards and screen readers, and shows itself when focused.
   const select = write && (
-    <button type="button" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-selectkey" : "btn btn-secondary aerie-lib-selectbtn"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
+    <button type="button" className={phone ? "btn btn-secondary aerie-lib-selectkey" : "btn btn-secondary"} data-offline-ok onClick={() => (selection.on ? selection.stop() : selection.start())}>
       {selection.on ? "Done" : "Select"}
     </button>
   );
   const space = write && (
-    <Link href="/library/space" className={phone ? "btn btn-secondary aerie-lib-selectbtn aerie-lib-spacelink" : "btn btn-secondary aerie-lib-selectbtn"} aria-label={phone ? "Free up space" : undefined}>
+    <Link href="/library/space" className={phone ? "btn btn-secondary btn-icon aerie-lib-spacelink" : "btn btn-secondary"} aria-label={phone ? "Free up space" : undefined}>
       {phone ? <span aria-hidden="true"><Icon name="compress" size={20} /></span> : "Free up space"}
     </Link>
   );

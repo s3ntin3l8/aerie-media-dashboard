@@ -1,6 +1,7 @@
 import React from "react";
 import { headers } from "next/headers";
 import { PortalProvider } from "@/components/portal/PortalProvider";
+import { MessageProvider } from "@/components/portal/MessageProvider";
 import { DataProvider } from "@/components/portal/DataProvider";
 import { MobileShell } from "@/components/mobile/MobileShell";
 import { MobileProvider } from "@/components/mobile/MobileProvider";
@@ -48,12 +49,14 @@ export default async function PortalLayout({ children }: { children: React.React
   // device-correct (matchMedia refines it after mount). See lib/viewport.ts.
   const initialIsMobile = isMobileUserAgent((await headers()).get("user-agent"));
   return (
-    <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
-      <DataProvider initial={seed} initialStale={stale}>
-        <MobileProvider initialIsMobile={initialIsMobile}>
-          <MobileShell>{children}</MobileShell>
-        </MobileProvider>
-      </DataProvider>
-    </PortalProvider>
+    <MessageProvider>
+      <PortalProvider user={user} previewLevels={previewLevels} oidc={authConfigured} favorites={favorites} initialDashboards={dashboards}>
+        <DataProvider initial={seed} initialStale={stale}>
+          <MobileProvider initialIsMobile={initialIsMobile}>
+            <MobileShell>{children}</MobileShell>
+          </MobileProvider>
+        </DataProvider>
+      </PortalProvider>
+    </MessageProvider>
   );
 }

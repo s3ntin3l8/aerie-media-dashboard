@@ -166,9 +166,9 @@ export function AnnouncementDialog({ existing, phone, onClose, onSaved }: {
           </label>
 
           {error && <p role="alert" className="ann-error">{error}</p>}
-          <div className="aerie-system-confirm ann-actions">
-            <button type="button" className="aerie-system-btn" onClick={onClose}>Cancel</button>
-            <button type="submit" className="aerie-system-btn aerie-system-btn--main" disabled={pending}>
+          <div className="aerie-system-confirm btn-foot ann-actions">
+            <button type="button" className="btn btn-secondary" data-offline-ok onClick={onClose}>Cancel</button>
+            <button type="submit" className="btn btn-primary" disabled={pending}>
               {pending ? "Saving…" : existing ? "Save" : "Show message"}
             </button>
           </div>

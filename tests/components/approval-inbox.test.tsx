@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, beforeEach, afterEach, onTestFinished } from "vitest";
-import { render, screen, fireEvent, act, waitFor, within } from "@testing-library/react";
+import { screen, fireEvent, act, waitFor, within } from "@testing-library/react";
+import { expectFailed, okRegion, render } from "../messages";
 import React from "react";
 import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import type { WaitingList, WaitingRequest } from "@/lib/requests/waitingTypes";
@@ -117,7 +118,7 @@ describe("InboxView", () => {
     await open();
     await click("Approve Tin Moon");
     expect(reviewRequest).toHaveBeenCalledWith("os-1", "approve", undefined);
-    expect(screen.getByText("Request approved")).toBeInTheDocument();
+    expect(within(okRegion()).getByText("Request approved")).toBeInTheDocument();
     expect(refresh).toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
   });
@@ -148,9 +149,16 @@ describe("InboxView", () => {
     reviewRequest.mockResolvedValue({ ok: false, decided: true, message: "Someone else has already decided this request." });
     await open();
     await click("Approve Tin Moon");
-    expect(screen.getByText("Someone else has already decided this request.")).toBeInTheDocument();
+    expectFailed("Someone else has already decided this request.");
     expect(refresh).toHaveBeenCalled();
     expect(fetchMock).toHaveBeenCalledTimes(2);
+  });
+
+  it("shows a refused approval as a failure", async () => {
+    reviewRequest.mockResolvedValue({ ok: false, message: "Overseerr refused it." });
+    await open();
+    await click("Approve Tin Moon");
+    expectFailed("Overseerr refused it.");
   });
 
   it("says when nobody waits, keeps the last list when a read fails, and admits it can't read", async () => {

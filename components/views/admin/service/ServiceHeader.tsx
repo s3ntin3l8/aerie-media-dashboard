@@ -27,7 +27,7 @@ export function ServiceHeader({ service, logo, lokiConfigured, onMessage }: {
   /** The looks of a service that doesn't exist yet. */
   logo: Pick<Service, "icon" | "cat" | "logoSlug">;
   lokiConfigured: boolean;
-  onMessage: (message: string) => void;
+  onMessage: (message: string, tone: "ok" | "failed") => void;
 }) {
   const [logs, setLogs] = useState(false);
   const [restarting, setRestarting] = useState(false);

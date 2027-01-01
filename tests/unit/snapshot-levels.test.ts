@@ -88,10 +88,10 @@ async function fromRoute(): Promise<Snapshot> {
 }
 async function fromLayout(): Promise<Snapshot> {
   const tree = (await PortalLayout({ children: React.createElement("div") })) as React.ReactElement<{
-    children: React.ReactElement<{ initial: Snapshot }>;
+    children: React.ReactElement<{ children: React.ReactElement<{ initial: Snapshot }> }>;
   }>;
   // What React serializes into the page.
-  return JSON.parse(JSON.stringify(tree.props.children.props.initial));
+  return JSON.parse(JSON.stringify(tree.props.children.props.children.props.initial));
 }
 
 beforeEach(() => {

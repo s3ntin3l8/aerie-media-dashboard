@@ -157,7 +157,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
       {browser === "ready" && !on && state && (
         <Card icon="notifications" title="Turn them on for this device">
           <p>Your browser will ask you to allow notifications.</p>
-          <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={turnOn}>
+          <button type="button" className="btn btn-primary" disabled={busy} onClick={turnOn}>
             Turn on notifications
           </button>
         </Card>
@@ -174,10 +174,10 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
             ))}
           </fieldset>
           <div className="aerie-notify-actions">
-            <button type="button" className="aerie-notify-btn aerie-notify-btn--main" disabled={busy} onClick={() => act(() => sendTestAction(current.id))}>
+            <button type="button" className="btn btn-primary" disabled={busy} onClick={() => act(() => sendTestAction(current.id))}>
               Send a test
             </button>
-            <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+            <button type="button" className="btn btn-secondary" disabled={busy} onClick={turnOff}>
               Turn off
             </button>
           </div>
@@ -188,7 +188,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
       {current && !on && browser !== "checking" && (
         <Card icon="notifications_paused" title="This device is still on your list">
           <p>Nothing can arrive here at the moment.</p>
-          <button type="button" className="aerie-notify-btn" disabled={busy} onClick={turnOff}>
+          <button type="button" className="btn btn-secondary" disabled={busy} onClick={turnOff}>
             Turn off
           </button>
         </Card>
@@ -209,7 +209,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
                   <strong>{d.name}</strong>
                   <span>Added {date(d.createdAt)}</span>
                 </div>
-                <button type="button" className="aerie-notify-btn" disabled={busy} aria-label={`Remove ${d.name}, added ${date(d.createdAt)}`} onClick={() => act(() => removeDeviceAction(d.id))}>
+                <button type="button" className="btn btn-secondary" disabled={busy} aria-label={`Remove ${d.name}, added ${date(d.createdAt)}`} onClick={() => act(() => removeDeviceAction(d.id))}>
                   Remove
                 </button>
               </li>

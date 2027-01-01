@@ -34,7 +34,7 @@
 .perm-field { min-height: 36px; padding: 0 10px; border: 1px solid var(--outline-variant); border-radius: 10px; background: var(--surface-container-lowest); color: var(--on-surface); font: inherit; max-width: 100%; }
 
 .perm--phone .perm-seg { width: auto; }
-.perm--phone .perm-opt span, .perm--phone .perm-field, .perm--phone .perm-target, .perm--phone .perm-table .perm-opt span { min-height: 44px; }
+.perm--phone .perm-opt span, .perm--phone .perm-field, .perm--phone .perm-table .perm-opt span { min-height: 44px; }
 .perm--phone input.perm-field { font-size: 16px; }
 
 /* The Permissions page itself: `.perm-seg` and `.perm-table` are also used on People. */

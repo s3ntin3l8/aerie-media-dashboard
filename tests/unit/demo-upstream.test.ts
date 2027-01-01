@@ -381,6 +381,10 @@ describe("nzbget", () => {
     await nzbgetSetPaused(film.id, false);
     expect(await status()).toBe("DOWNLOADING");
     await expect(nzbgetSetPaused(999, true)).rejects.toThrow("refused to pause");
+    // One download of the demo can't be paused (the `message-failed` scene).
+    const second = (await arrQueueAll("radarr")).find((r) => r.title?.startsWith("Second.Harvest"))!;
+    const refused = items.find((i) => i.drone === second.downloadId)!;
+    await expect(nzbgetSetPaused(refused.id, true)).rejects.toThrow("refused to pause");
     // Fourth Ferry starts paused, so there is something to resume.
     expect(items.some((i) => i.status === "PAUSED")).toBe(true);
   });

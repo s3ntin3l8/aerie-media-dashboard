@@ -8,7 +8,6 @@
 .member-who strong, .member-list-text strong { display: block; font-size: 14px; color: var(--on-surface); overflow-wrap: anywhere; }
 .member-table .member-limit-col { text-align: right; }
 .member-limit { display: flex; align-items: center; justify-content: flex-end; gap: 14px; }
-.member-change { min-height: 44px; }
 
 .member-seg { width: 100%; }
 .member-table .member-seg { min-width: 210px; max-width: 305px; }

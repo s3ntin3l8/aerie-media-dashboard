@@ -5,16 +5,15 @@
 // as the latest snapshot has it: a poll updates every other field and
 // never resets a changed one.
 // ============================================================
-import React, { useEffect, useRef, useState } from "react";
+import React, { useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { deleteService, detectServiceVersion, probeServiceVersion, testStoredConnection } from "@/app/(portal)/admin/actions";
 import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
 import { ModalShell } from "@/components/modals/ModalShell";
-import { Toast } from "@/components/modals/Toast";
+import { useMessage } from "@/components/portal/MessageProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AdminFrame } from "@/components/views/admin/AdminFrame";
 import { AdminPlex } from "@/components/views/admin/AdminPlex";
-import { announce, useAnnouncement } from "@/lib/admin/announce";
 import { isVisible } from "@/lib/visibility";
 import {
   BLANK_SERVICE, formFromService, internalAddress, newVisibility, savedService, serviceSlug, type ServiceForm,
@@ -42,7 +41,8 @@ export function ServiceView({ id, prefill }: {
   const { allServices, groups, visibility, adminGroup, lokiConfigured = false, portainerConfigured = false } = useData();
   const refresh = useRefresh();
   const patchData = usePatchData();
-  const message = useAnnouncement();
+  const { show } = useMessage();
+  const say = (text: string, tone: "ok" | "failed" = "ok") => show({ text, tone });
   const adding = id === undefined;
 
   // A new service saved by "Test" is edited from then on, whatever its name becomes.
@@ -75,14 +75,6 @@ export function ServiceView({ id, prefill }: {
   const [test, setTest] = useState<TestState>({ state: "idle" });
   const [detecting, setDetecting] = useState(false);
   const guard = useUnsavedGuard(dirty && !removed);
-  // A save can finish after the page was left: the one arrived at is listening by then.
-  const onScreen = useRef(true);
-  useEffect(() => {
-    onScreen.current = true;
-    return () => {
-      onScreen.current = false;
-    };
-  }, []);
   // Plex has a second tab, for maintenance, once it has a key.
   const tabbed = service?.id === "plex" && Boolean(service.hasSecret);
   const asked = useSearchParams()?.get("tab");
@@ -97,7 +89,7 @@ export function ServiceView({ id, prefill }: {
     const sent = { form, vis };
     const result = await saveService({ id: savedId, ...sent, groups, adminGroup });
     if ("error" in result) {
-      announce(result.error);
+      say(result.error, "failed");
       if (result.savedId) {
         // Only part of it was written, so the next snapshot says what. A new service is edited
         // from here on, and what was chosen for it stays chosen, still to be saved.
@@ -139,11 +131,11 @@ export function ServiceView({ id, prefill }: {
       const detected = await detectServiceVersion(writtenId);
       if (detected) {
         refresh();
-        announce(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`, adding && onScreen.current);
+        say(adding ? `${name} added — v${detected} detected` : `Saved — v${detected} detected`);
         return;
       }
     }
-    announce(adding ? `${name} added to the portal` : `Saved changes to ${name}`, adding && onScreen.current);
+    say(adding ? `${name} added to the portal` : `Saved changes to ${name}`);
   };
 
   // Test what is stored, so it is exactly what the server will use: save first.
@@ -153,7 +145,7 @@ export function ServiceView({ id, prefill }: {
     const writtenId = await persist();
     setBusy(false);
     if (!writtenId) return setTest({ state: "failed" });
-    if (savedId === null) announce(`${form.name.trim()} saved — testing connection…`);
+    if (savedId === null) say(`${form.name.trim()} saved — testing connection…`);
     refresh();
     const version = await testStoredConnection(writtenId).catch(() => null);
     setTest(version === null ? { state: "failed" } : { state: "ok", version });
@@ -183,11 +175,11 @@ export function ServiceView({ id, prefill }: {
       await deleteService(s.id);
     } catch {
       setRemoved(false);
-      announce(`${s.name} couldn't be removed. Try again.`);
+      say(`${s.name} couldn't be removed. Try again.`, "failed");
       return;
     }
     patchData((snap) => ({ ...snap, services: snap.services.filter((x) => x.id !== s.id) }));
-    announce(`${s.name} removed`, true);
+    say(`${s.name} removed`);
     guard.go(() => router.push("/admin"));
     refresh();
   };
@@ -203,7 +195,6 @@ export function ServiceView({ id, prefill }: {
       <AdminFrame>
         <BackToServices />
         {!removed && <p className="svc-help">This service is no longer here.</p>}
-        <Toast message={message} />
       </AdminFrame>
     );
   }
@@ -211,12 +202,12 @@ export function ServiceView({ id, prefill }: {
   return (
     <AdminFrame>
       <div className="svc-page">
-        <ServiceHeader service={service} logo={{ icon: form.icon, cat: form.cat as Service["cat"], logoSlug: form.logoSlug || undefined }} lokiConfigured={lokiConfigured} onMessage={announce} />
+        <ServiceHeader service={service} logo={{ icon: form.icon, cat: form.cat as Service["cat"], logoSlug: form.logoSlug || undefined }} lokiConfigured={lokiConfigured} onMessage={say} />
         {tabbed && <ServiceTabList open={tab} unsaved={dirty} />}
         {/* One element for every service, so the tabs appearing doesn't remount the settings. */}
         <div className="svc-panel" {...(tabbed ? { id: SERVICE_PANEL_ID, role: "tabpanel", "aria-labelledby": serviceTabId(tab) } : {})}>
           {tab === "maintenance" ? (
-            <AdminPlex isMobile={phone} flash={announce} />
+            <AdminPlex isMobile={phone} flash={say} />
           ) : (
             <>
               <ServiceSettings
@@ -243,7 +234,7 @@ export function ServiceView({ id, prefill }: {
                     Remove {service.name} from Aerie
                   </button>
                 )}
-                <div className="svc-footer-actions">
+                <div className="svc-footer-actions btn-foot">
                   <button type="button" className="btn btn-secondary" onClick={discard} disabled={!dirty || busy}>Discard</button>
                   <button type="button" data-changes className="btn btn-primary" onClick={save} disabled={!canSave}>Save</button>
                 </div>
@@ -286,7 +277,6 @@ export function ServiceView({ id, prefill }: {
           )}
         />
       )}
-      <Toast message={message} />
     </AdminFrame>
   );
 }
