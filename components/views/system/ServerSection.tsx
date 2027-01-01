@@ -1,16 +1,17 @@
 "use client";
 // ============================================================
 // AERIE — the server's figures: processor, memory, disks, network
-// From Prometheus or Beszel; admins choose which. Disks that only
-// Radarr and Sonarr report are listed too. Someone who may not see the
-// source reads the figures without its name.
+// From Prometheus or Beszel; admins choose which in Settings, and get a
+// link there. Disks that only Radarr and Sonarr report are listed too.
+// Someone who may not see the source reads the figures without its name.
 // ============================================================
 import React from "react";
+import Link from "next/link";
 import { Icon, ProgressBar, Sparkline } from "@/components/primitives";
 import { useData } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { DiskForecast } from "@/components/status/DiskForecast";
-import { BeszelSystemSelect, fmtUptime, InstanceSelect, SourceToggle, useSecondsAgo } from "@/components/status/metricsControls";
+import { fmtUptime, useSecondsAgo } from "@/components/status/metricsControls";
 import { fmtBytes, fmtPercent } from "@/lib/format";
 import { DISK_CRITICAL_PCT, DISK_FULL_PCT, diskPct, type Disk } from "@/lib/systemProblems";
 
@@ -63,8 +64,9 @@ function Disks({ disks }: { disks: Disk[] }) {
 }
 
 export function ServerSection({ disks }: { disks: Disk[] }) {
-  const { services, metrics, metricsSource, prometheusConfigured, beszelConfigured, beszelSystemId } = useData();
+  const { services, metrics, metricsSource, prometheusConfigured, beszelConfigured } = useData();
   const isAdmin = usePortal().role === "admin"; // choosing the source is an admin setting
+  const settings = isAdmin && <Link href="/admin#server-figures" className="aerie-system-settings">Change in Settings</Link>;
   const age = useSecondsAgo(metrics);
   const beszel = metricsSource === "beszel";
   const named = isAdmin || services.some((s) => s.id === metricsSource);
@@ -92,10 +94,14 @@ export function ServerSection({ disks }: { disks: Disk[] }) {
       </div>
       <div className="aerie-system-source">
         <span>{[source, metrics && named && (metrics.instance ?? "all nodes"), metrics && age].filter(Boolean).join(" · ")}</span>
-        {isAdmin && metricsSource && prometheusConfigured && beszelConfigured && <SourceToggle current={metricsSource} />}
-        {isAdmin && metrics && (beszel ? <BeszelSystemSelect current={beszelSystemId} /> : <InstanceSelect current={metrics.instance} />)}
+        {settings}
       </div>
-      {!metrics && <p className="aerie-system-empty">{empty}</p>}
+      {!metrics && (
+        <p className="aerie-system-empty">
+          {empty}
+          {!prometheusConfigured && !beszelConfigured && <> {settings}</>}
+        </p>
+      )}
       {metrics && (
         <>
           <Figure label="Processor" value={metrics.cpuPct != null ? `${Math.round(metrics.cpuPct)}%` : "—"} pct={metrics.cpuPct ?? undefined} note={load || null} history={metrics.cpuHistory} />

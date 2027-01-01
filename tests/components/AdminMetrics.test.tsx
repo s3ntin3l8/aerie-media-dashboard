@@ -68,4 +68,24 @@ describe("AdminMetrics", () => {
     render(<AdminMetrics />);
     expect(screen.getByText("Prometheus isn’t set up.")).toBeInTheDocument();
   });
+
+  it("is scrolled into view when System links to it", () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    seed();
+    window.location.hash = "#server-figures";
+    const { container } = render(<AdminMetrics />);
+    expect(scroll.mock.contexts).toEqual([container.querySelector("#server-figures")]);
+    window.location.hash = "";
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
+
+  it("stays where it is on a plain visit", () => {
+    const scroll = vi.fn();
+    Element.prototype.scrollIntoView = scroll;
+    seed();
+    render(<AdminMetrics />);
+    expect(scroll).not.toHaveBeenCalled();
+    delete (Element.prototype as Partial<Element>).scrollIntoView;
+  });
 });
