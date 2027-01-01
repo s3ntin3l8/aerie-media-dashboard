@@ -3,12 +3,12 @@ import React from "react";
 import { Icon } from "@/components/primitives";
 import { ReportButton } from "@/components/issues/ReportProblem";
 import { MediaLinks } from "@/components/modals/MediaLinks";
-import { useData } from "@/components/portal/DataProvider";
+import { useLinkCtx } from "@/components/hooks/useLinkCtx";
 import { Cover } from "@/components/views/discover/Cover";
 import { RequestStanding } from "@/components/views/requests/RequestStanding";
 import { useOpenApp } from "@/components/portal/useOpenApp";
 import { TitleLink } from "@/components/title/TitleLink";
-import { linkCtxFromServices, mediaLinks } from "@/lib/media/links";
+import { mediaLinks } from "@/lib/media/links";
 import { requestKindText, type MyRequest } from "@/lib/media/requestStatusTypes";
 import { youAsked } from "@/lib/requests/waitingTypes";
 
@@ -24,13 +24,13 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
   /** Offered on a title that is here. */
   onReport?: (r: MyRequest) => void;
 }) {
-  const { services } = useData();
+  const linkCtx = useLinkCtx();
   const openApp = useOpenApp();
   const watch =
     r.state === "ready" || r.state === "partial"
       ? mediaLinks(
           { kind: r.kind, state: "available", tmdbId: r.tmdbId, plexUrl: r.plexUrl, jellyfinItemId: r.jellyfinItemId },
-          linkCtxFromServices(services),
+          linkCtx,
         ).filter((l) => l.role === "watch")
       : [];
   const asked = r.state === "waiting" ? youAsked(r) : null;

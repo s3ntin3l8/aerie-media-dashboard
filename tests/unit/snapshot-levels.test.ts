@@ -68,7 +68,7 @@ const full = emptySnapshot({
 });
 
 async function fromRoute(): Promise<Snapshot> {
-  return (await GET()).json();
+  return (await GET(new Request("http://x/api/snapshot"))).json();
 }
 async function fromLayout(): Promise<Snapshot> {
   const tree = (await PortalLayout({ children: React.createElement("div") })) as React.ReactElement<{

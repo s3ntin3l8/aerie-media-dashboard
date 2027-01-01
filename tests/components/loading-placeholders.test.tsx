@@ -8,7 +8,7 @@ const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels, pho
 const data = vi.hoisted(() => ({ nowPlaying: [], requests: [], upcoming: [], discover: null, services: [] as unknown[] }));
 const setModalOpen = vi.hoisted(() => vi.fn());
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels, setModalOpen }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => vi.fn(), useSnapshotTime: () => 0 }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data), useRefresh: () => vi.fn(), useSnapshotTime: () => 0 }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), useSearchParams: () => new URLSearchParams(window.location.search) }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));

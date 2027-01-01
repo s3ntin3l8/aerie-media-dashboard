@@ -7,7 +7,7 @@
 import React, { useState } from "react";
 import { ReportButton, ReportProblem, type ReportTarget } from "@/components/issues/ReportProblem";
 import { usePortal } from "@/components/portal/PortalProvider";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { kindText, StreamProgressLine, StreamSentence, whereText } from "@/components/streams/StreamItem";
 import { Cover } from "@/components/views/discover/Cover";
 import { TitleLink } from "@/components/title/TitleLink";
@@ -22,7 +22,7 @@ function reportTarget(s: NowPlaying): ReportTarget | null {
 }
 
 export function YoureWatching({ userId }: { userId: string }) {
-  const streams = useData().nowPlaying.filter((s) => s.portalUser === userId);
+  const streams = useSnapshot((data) => data.nowPlaying.filter((s) => s.portalUser === userId));
   const { levels } = usePortal();
   const write = atLeast(levels, "requests", "write");
   // Kept here: playback may end while the dialog is open.

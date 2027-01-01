@@ -14,7 +14,7 @@ vi.mock("next/navigation", () => ({
 vi.mock("@/app/(portal)/actions", () => ({ signOutAction: vi.fn(), setFavoritesAction: vi.fn().mockResolvedValue(undefined) }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 const snap = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => snap.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(snap.value) }));
 
 import { originFor, rememberOrigin } from "@/lib/embed/origin";
 import { MobileShell } from "@/components/mobile/MobileShell";

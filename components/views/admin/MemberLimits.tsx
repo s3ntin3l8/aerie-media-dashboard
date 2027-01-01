@@ -5,7 +5,7 @@
 // ============================================================
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { setUserOverseerrQuota } from "@/app/(portal)/admin/actions";
-import { useData, useRefresh } from "@/components/portal/DataProvider";
+import { useRefresh, useSnapshot, useSnapshotTime } from "@/components/portal/DataProvider";
 import { Toggle } from "@/components/modals/ModalShell";
 import type { OverseerrQuotaSettings } from "@/lib/integrations/clients";
 import type { User } from "@/lib/types";
@@ -45,7 +45,9 @@ export interface Limits {
 
 export function useLimits(): Limits {
   const refresh = useRefresh();
-  const { users } = useData();
+  const users = useSnapshot((s) => s.users);
+  // An equal list is the same object, so the time says that it was read again.
+  const readAt = useSnapshotTime();
   const [changed, setChanged] = useState<Record<string, OverseerrQuotaSettings>>({});
   const [failed, setFailed] = useState<string | null>(null);
   // Per person: what Overseerr took last, what was read when the change began, and the writes in order.
@@ -62,7 +64,7 @@ export function useLimits(): Limits {
         drop(u.id);
       }
     }
-  }, [users, drop]);
+  }, [users, readAt, drop]);
 
   const save = (u: User, next: OverseerrQuotaSettings) => {
     let entry = book.current.get(u.id);

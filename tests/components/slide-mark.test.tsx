@@ -7,14 +7,14 @@ import { ADMIN_LEVELS } from "@/lib/auth/sections";
 const nav = vi.hoisted(() => ({ path: "/" }));
 vi.mock("next/navigation", () => ({ usePathname: () => nav.path, useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", realRole: "admin", levels: ADMIN_LEVELS }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [], requests: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ services: [], requests: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [], requests: [] }) }));
 // The top bar's own neighbours of the sections are not looked at here.
 vi.mock("@/components/portal/AccountMenu", () => ({ AccountMenu: () => null }));
 vi.mock("@/components/status/SimpleStatusChip", () => ({ SimpleStatusChip: () => null }));
 vi.mock("@/components/portal/useShellNav", async (actual) => ({
   ...(await actual<typeof import("@/components/portal/useShellNav")>()),
   useCurrentApp: () => undefined,
-  useRailApps: () => ({ hasRail: true }),
+  useHasRail: () => true,
 }));
 
 import { MobileNav } from "@/components/mobile/MobileNav";

@@ -26,11 +26,14 @@ const toggleFavorite = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/admin/actions", () => actions);
 vi.mock("@/app/(portal)/admin/plex-actions", () => ({}));
 vi.mock("next/navigation", () => ({ useRouter: () => router, useSearchParams: () => new URLSearchParams() }));
-vi.mock("@/components/portal/DataProvider", () => ({
-  useData: vi.fn(),
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return {
+  useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()),
   useRefresh: () => refresh,
   usePatchData: () => patchData,
-}));
+};
+});
 vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ favorites: [], toggleFavorite, setModalOpen: vi.fn() }),
 }));

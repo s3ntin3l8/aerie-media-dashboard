@@ -13,7 +13,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
   usePortal: () => ({ levels: state.levels, role: "admin", user: { role: "admin" }, setModalOpen: vi.fn() }),
 }));
 vi.mock("@/components/portal/DataProvider", () => ({
-  useData: () => ({ services: [{ id: "sonarr", name: "Sonarr" }], visibility: [] }),
+  useData: () => ({ services: [{ id: "sonarr", name: "Sonarr" }], visibility: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ services: [{ id: "sonarr", name: "Sonarr" }], visibility: [] }),
   useRefresh: () => state.refresh,
 }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({

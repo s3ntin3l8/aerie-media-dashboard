@@ -18,7 +18,7 @@ vi.mock("@/components/portal/PortalProvider", () => ({
 }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 // ServiceView reads now-playing for the header chip; stub the snapshot context.
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ nowPlaying: [] }) }));
 
 import { ServiceView } from "@/components/views/Launcher";
 import { EMBED_LOAD_TIMEOUT_MS } from "@/components/hooks/useEmbedProbe";

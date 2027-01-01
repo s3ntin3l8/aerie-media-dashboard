@@ -10,7 +10,7 @@ const replace = vi.hoisted(() => vi.fn());
 const close = vi.hoisted(() => vi.fn());
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels, setModalOpen: vi.fn() }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({}), useSnapshot: (pick: (s: unknown) => unknown) => pick({}), useRefresh: () => vi.fn() }));
 vi.mock("@/app/(portal)/requests/actions", () => ({ reviewRequest: vi.fn(), deleteRequest: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-answer-actions", () => ({ answerReport: vi.fn(), closeReport: close, reopenReport: vi.fn() }));
 vi.mock("@/app/(portal)/requests/report-release-actions", () => ({ replaceReportRelease: replace }));

@@ -4,7 +4,7 @@
 // ============================================================
 import React, { useCallback, useState } from "react";
 import Link from "next/link";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Icon, Avatar } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -163,7 +163,8 @@ function PersonDialog({ u, choices, approvals, limits, groups, onClose }: { u: U
 }
 
 export function AdminMembers({ isMobile }: { isMobile: boolean }) {
-  const { users, groups } = useData();
+  const users = useSnapshot((s) => s.users);
+  const groups = useSnapshot((s) => s.groups);
   const { user } = usePortal();
   const approvals = useApprovals();
   const limits = useLimits();

@@ -15,7 +15,7 @@ const state = vi.hoisted(() => ({
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams(state.query) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: "user", user: { id: "me" } }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => vi.fn(), useSnapshotTime: () => Date.now() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(state.data), useRefresh: () => vi.fn(), useSnapshotTime: () => Date.now() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/app/(portal)/streams/actions", () => ({ stopStream: vi.fn() }));
 

@@ -11,7 +11,7 @@ vi.mock("@/lib/data/snapshot", () => ({ getSnapshotFast: async () => ({ snapshot
 vi.mock("@/lib/data/spaceDisks", () => ({ spaceDisks: state.disks }));
 vi.mock("@/lib/data/diskForecast", () => ({ diskForecasts: state.lines }));
 // A person without `system` read: the snapshot in the browser has no disks and no lines.
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ diskForecasts: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ diskForecasts: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ diskForecasts: [] }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: { ...NO_LEVELS, library: "write" } }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
 vi.mock("next/navigation", () => ({ useSearchParams: () => new URLSearchParams() }));

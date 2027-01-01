@@ -6,7 +6,7 @@
 // ============================================================
 import React, { useState, useSyncExternalStore } from "react";
 import { Avatar } from "@/components/primitives";
-import { useData, useSnapshotTime } from "@/components/portal/DataProvider";
+import { useSnapshot, useSnapshotTime } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 import type { TopStats } from "@/lib/types";
@@ -87,7 +87,8 @@ function Week({ users }: { users: TopStats["users"] }) {
 
 /** `names` → who watched is shown too, by the same rule as in "Earlier today". */
 export function WatchStats({ names }: { names: boolean }) {
-  const { plays24h = [], topStats } = useData();
+  const plays24h = useSnapshot((s) => s.plays24h) ?? [];
+  const topStats = useSnapshot((s) => s.topStats);
   const { levels = NO_LEVELS } = usePortal();
   if (!atLeast(levels, "streams", "read")) return null;
   const users = names ? (topStats?.users ?? []) : [];

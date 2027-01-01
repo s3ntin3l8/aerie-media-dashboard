@@ -5,7 +5,7 @@
 // configured service. Read-only.
 // ============================================================
 import React from "react";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { Icon } from "@/components/primitives";
 import type { TraefikInstance } from "@/lib/types";
@@ -20,7 +20,8 @@ const STATES: Record<TraefikInstance["status"], { word: string; icon: string; to
 const counted = (n: number, one: string) => `${n} ${n === 1 ? one : `${one}s`}`;
 
 export function TraefikNodes() {
-  const { traefikInstances = [], allServices = [] } = useData();
+  const traefikInstances = useSnapshot((s) => s.traefikInstances) ?? [];
+  const allServices = useSnapshot((s) => s.allServices) ?? [];
   // The effective role: an admin previewing as a member doesn't see them either.
   const isAdmin = usePortal().role === "admin";
   if (!isAdmin || traefikInstances.length === 0) return null;

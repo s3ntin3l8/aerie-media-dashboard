@@ -12,7 +12,7 @@ vi.mock("next/navigation", () => ({
   useSearchParams: () => new URLSearchParams(window.location.search),
 }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data), useRefresh: () => vi.fn() }));
 const sent = vi.hoisted(() => ({ result: { ok: true, message: "", autoApproved: false } }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/requests/RequestDialog", () => ({

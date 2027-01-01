@@ -6,7 +6,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { AppLink } from "@/components/portal/AppLink";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import { Icon } from "@/components/primitives";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { AddService, AdminServices } from "@/components/views/admin/AdminServices";
@@ -55,7 +55,7 @@ function KeyCards({ services }: { services: Service[] }) {
 
 export function ServicesView() {
   const isMobile = useIsMobile();
-  const { allServices } = useData();
+  const allServices = useSnapshot((s) => s.allServices);
   const [query, setQuery] = useState("");
   const heading = serviceHeading(allServices);
 

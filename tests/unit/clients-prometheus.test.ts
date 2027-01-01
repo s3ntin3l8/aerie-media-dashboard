@@ -50,6 +50,23 @@ describe("prometheus query helpers", () => {
     expect(await prometheusRange("x", 3)).toEqual([0, 0, 0]);
   });
 
+  it("asks the same question within 15 seconds, so an unchanged server gives the same answer", async () => {
+    mockJson.mockResolvedValue({ data: { result: [] } } as never);
+    vi.useFakeTimers({ toFake: ["Date"] });
+    try {
+      for (const second of [1_000_005, 1_000_019, 1_000_020]) {
+        vi.setSystemTime(second * 1000);
+        await prometheusRange("x", 3);
+      }
+    } finally {
+      vi.useRealTimers();
+    }
+    const [first, same, next] = mockJson.mock.calls.slice(-3).map(([url]) => url as string);
+    expect(first).toContain("&start=999825&end=1000005&");
+    expect(same).toBe(first);
+    expect(next).toContain("&end=1000020&");
+  });
+
   it("prometheusInstances lists label values", async () => {
     mockJson.mockResolvedValue({ data: ["node-a", "node-b"] } as never);
     expect(await prometheusInstances()).toEqual(["node-a", "node-b"]);

@@ -3,7 +3,7 @@
 // AERIE — Admin · Permissions: a level per section and group, and the apps each group sees
 // ============================================================
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { useData, usePatchData, useRefresh } from "@/components/portal/DataProvider";
+import { usePatchData, useRefresh, useSnapshot } from "@/components/portal/DataProvider";
 import { Icon } from "@/components/primitives";
 import { ServiceLogo } from "@/components/ServiceLogo";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -275,7 +275,8 @@ const withLevel = (d: PermissionsData, group: string, section: Section, level: L
 export function AdminPermissions({ isMobile, adding, onCloseAdd }: { isMobile: boolean; adding: boolean; onCloseAdd: () => void }) {
   const refresh = useRefresh();
   const patchData = usePatchData();
-  const { allServices, visibility } = useData();
+  const allServices = useSnapshot((s) => s.allServices);
+  const visibility = useSnapshot((s) => s.visibility);
   const [choosing, setChoosing] = useState<string | null>(null);
   // Switches still being saved, by `serviceId` and group; they show ahead of what is stored.
   const [unsaved, setUnsaved] = useState<Record<string, VisibilityRow>>({});

@@ -10,7 +10,11 @@ const setModalOpen = vi.hoisted(() => vi.fn());
 const mobile = vi.hoisted(() => ({ value: false }));
 
 vi.mock("@/app/(portal)/admin/actions", () => ({ getApprovalChoices: read, setAutoApprove: save, setUserOverseerrQuota: saveQuota }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: vi.fn(), useRefresh: () => refresh }));
+const readAt = vi.hoisted(() => ({ value: 0 }));
+vi.mock("@/components/portal/DataProvider", () => {
+  const useData = vi.fn();
+  return { useData, useSnapshot: (pick: (s: unknown) => unknown) => pick(useData()), useSnapshotTime: () => readAt.value, useRefresh: () => refresh };
+});
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "boss" }, setModalOpen }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 vi.mock("@/components/views/admin/AdminFrame", () => ({ AdminFrame: ({ children }: { children: React.ReactNode }) => <div>{children}</div> }));
@@ -219,6 +223,22 @@ describe("People — changing a limit", () => {
     snapshot(USERS.map((u) => (u.id === "ada" ? { ...u, movieQuota: quota(3) } : u)));
     view.rerender(<AdminMembers isMobile={false} />);
     expect(field("Movies allowed")).toHaveValue(3);
+  });
+
+  it("follows what was read while it saved, although the next read is the same list", async () => {
+    let saved = () => {};
+    saveQuota.mockReturnValueOnce(new Promise<void>((done) => { saved = done; }));
+    const view = await change();
+    type("Movies allowed", "8");
+    // Overseerr made 7 of it, and a poll says so before the save is through.
+    snapshot(USERS.map((u) => (u.id === "ada" ? { ...u, movieQuota: quota(7) } : u)));
+    view.rerender(<AdminMembers isMobile={false} />);
+    expect(field("Movies allowed")).toHaveValue(8);
+    saved();
+    await waitFor(() => expect(refresh).toHaveBeenCalled());
+    readAt.value += 1;
+    view.rerender(<AdminMembers isMobile={false} />);
+    expect(field("Movies allowed")).toHaveValue(7);
   });
 });
 

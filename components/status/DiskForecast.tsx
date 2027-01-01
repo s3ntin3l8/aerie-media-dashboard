@@ -6,11 +6,11 @@
 // has no disks passes the words in as `text`.
 // ============================================================
 import React from "react";
-import { useData } from "@/components/portal/DataProvider";
+import { useSnapshot } from "@/components/portal/DataProvider";
 import type { Disk } from "@/lib/systemProblems";
 
 export function DiskForecast({ disk, text }: { disk: Disk; text?: string }) {
-  const { diskForecasts } = useData();
-  const line = text ?? diskForecasts?.find((f) => f.name === disk.name)?.text;
+  const known = useSnapshot((s) => s.diskForecasts?.find((f) => f.name === disk.name)?.text);
+  const line = text ?? known;
   return line ? <span className="aerie-disk-forecast">{line}</span> : null;
 }

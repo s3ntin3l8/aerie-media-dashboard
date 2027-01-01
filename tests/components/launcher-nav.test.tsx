@@ -18,7 +18,7 @@ vi.mock("@/components/hooks/useEmbedProbe", () => ({
     onLoad: vi.fn(), onError: vi.fn(), reload: vi.fn(), reloadKey: 0,
   }),
 }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }) }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => ({ nowPlaying: [] }), useSnapshot: (pick: (s: unknown) => unknown) => pick({ nowPlaying: [] }) }));
 
 import { ServiceView } from "@/components/views/Launcher";
 

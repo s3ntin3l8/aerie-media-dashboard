@@ -15,7 +15,7 @@ import { LOADING_DELAY_MS } from "@/components/Skeleton";
 vi.mock("next/navigation", () => ({ usePathname: () => "/downloads" }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.phone }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: state.role, user: { role: state.role } }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useRefresh: () => vi.fn() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(state.data), useRefresh: () => vi.fn() }));
 vi.mock("@/app/(portal)/downloads/actions", () => ({ removeDownload: vi.fn(), grabNow: vi.fn() }));
 
 import { Downloads } from "@/components/views/Downloads";

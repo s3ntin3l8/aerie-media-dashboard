@@ -12,7 +12,7 @@ vi.mock("@/app/(portal)/actions", () => ({ setFavoritesAction: vi.fn() }));
 const services = vi.hoisted(() => [
   { id: "sonarr", name: "Sonarr", host: "sonarr.test", scheme: "https", cat: "automation", icon: "dns", embeddable: true, status: "up" },
 ]);
-vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => services }));
+vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: (_mode: string, pick: (s: object[]) => unknown = (s) => s) => pick(services) }));
 
 import { AppBack } from "@/components/portal/AppBack";
 import { AppLink } from "@/components/portal/AppLink";

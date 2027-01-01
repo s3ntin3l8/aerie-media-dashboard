@@ -18,7 +18,7 @@ vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => phone.val
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }), usePathname: () => "/system" }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 const refresh = vi.hoisted(() => vi.fn());
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useRefresh: () => refresh }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value), useSnapshotTime: () => 0, useRefresh: () => refresh }));
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 

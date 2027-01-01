@@ -105,7 +105,7 @@ function strings(value: unknown): string[] {
   if (typeof value === "string") return [value];
   return value && typeof value === "object" ? Object.values(value).flatMap(strings) : [];
 }
-const send = async (): Promise<Snapshot> => (await GET()).json();
+const send = async (): Promise<Snapshot> => (await GET(new Request("http://x/api/snapshot"))).json();
 
 describe("GET /api/snapshot with hidden services", () => {
   it("contains no hidden service's id, name or host anywhere", async () => {

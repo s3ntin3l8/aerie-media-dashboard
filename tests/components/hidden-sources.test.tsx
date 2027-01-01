@@ -10,7 +10,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/s/sonarr", useRouter: (
 const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 const data = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshotTime: () => Date.now() }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data.value, useSnapshot: (pick: (s: unknown) => unknown) => pick(data.value), useSnapshotTime: () => Date.now() }));
 
 import { ServiceViewById } from "@/components/views/Launcher";
 

@@ -6,7 +6,7 @@ import { NO_LEVELS } from "@/lib/auth/sections";
 
 const state = vi.hoisted(() => ({ levels: {} as object, data: {} as Record<string, unknown>, now: 0 }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels }) }));
-vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshotTime: () => state.now }));
+vi.mock("@/components/portal/DataProvider", () => ({ useData: () => state.data, useSnapshot: (pick: (s: unknown) => unknown) => pick(state.data), useSnapshotTime: () => state.now }));
 
 import { WatchStats } from "@/components/streams/WatchStats";
 
