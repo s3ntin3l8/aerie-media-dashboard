@@ -3,6 +3,8 @@ import { headers } from "next/headers";
 import { JetBrains_Mono } from "next/font/google";
 import { preload } from "react-dom";
 import { env } from "@/lib/env";
+import { SITE_TITLE, TITLE_TEMPLATE } from "@/lib/pageTitle";
+import { THEME_SCRIPT } from "@/lib/theme";
 import ServiceWorkerRegister from "@/components/pwa/ServiceWorkerRegister";
 import { APPLE_STARTUP_IMAGES } from "./_splash";
 import iconFont from "../styles/fonts/icons.woff2";
@@ -30,17 +32,16 @@ export const viewport: Viewport = {
   initialScale: 1,
   // Draw under the notch and home indicator, so env(safe-area-inset-*) reports them.
   viewportFit: "cover",
-  // Matches the dark-theme surface (--background) so the address bar and PWA
-  // status/title bar blend into the app.
-  themeColor: "#0b1326",
 };
 
 export const metadata: Metadata = {
   // Required so the auto-discovered icon / opengraph-image / twitter-image
   // routes resolve to absolute URLs.
   metadataBase: new URL(env.portalUrl),
-  title: "AERIE — Media Command Center",
-  description: "Private media portal — every service, one vantage point.",
+  // Each page names itself; shared links keep the long name.
+  title: { default: SITE_TITLE, template: TITLE_TEMPLATE },
+  openGraph: { title: "AERIE — Media Command Center" },
+  description: "AERIE — Media Command Center. Private media portal — every service, one vantage point.",
   // iOS add-to-home-screen: standalone display + black status bar, plus a branded launch
   // screen per device size (app/_splash.ts, rendered by app/pwa/splash/[size]).
   appleWebApp: {
@@ -51,13 +52,9 @@ export const metadata: Metadata = {
   },
 };
 
-// Inline script that runs synchronously before first paint — reads the
-// persisted theme from localStorage and applies/removes the `dark` class
-// on <html> before any CSS or React hydration. This eliminates the flash
-// that would occur if we relied on a useEffect in Login or PortalProvider.
-// suppressHydrationWarning is needed because the server always emits `dark`
-// but the script may switch it to light before React takes over.
-const THEME_SCRIPT = `(function(){try{var t=localStorage.getItem("aerie.theme");if(t==="light"){document.documentElement.classList.remove("dark")}else{document.documentElement.classList.add("dark")}}catch(e){}})()`;
+// THEME_SCRIPT runs synchronously before first paint: it applies the saved theme's `dark`
+// class to <html> and adds the browser-bar colour, so nothing flashes before React is there.
+// suppressHydrationWarning is needed because the server always emits `dark`.
 
 export default async function RootLayout({
   children,

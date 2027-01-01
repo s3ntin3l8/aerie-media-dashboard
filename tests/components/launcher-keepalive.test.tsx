@@ -34,3 +34,18 @@ describe("ServiceViewById — keep-alive deferral", () => {
     expect(container.textContent).toContain("Page not found");
   });
 });
+
+describe("ServiceViewById — the tab's title", () => {
+  const services = [{ id: "sonarr", name: "Sonarr", embeddable: true }];
+
+  it.each([
+    ["sonarr", "Sonarr · AERIE"],
+    // One that isn't in this person's list stays unnamed.
+    ["radarr", "App · AERIE"],
+  ])("%s gives %s", (serviceId, title) => {
+    document.head.innerHTML = "<title>App · AERIE</title>";
+    vi.mocked(useData).mockReturnValue({ services } as never);
+    render(<ServiceViewById serviceId={serviceId} />);
+    expect(document.title).toBe(title);
+  });
+});
