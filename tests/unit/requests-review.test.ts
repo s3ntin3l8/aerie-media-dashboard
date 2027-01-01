@@ -42,9 +42,10 @@ let bareList = false;
 /** Holds the `filter=pending` or title reads back until it settles. */
 let pendingHeld: Promise<void> | undefined;
 let titlesHeld: Promise<void> | undefined;
-/** Title reads under way, and the most there were at once. */
+/** Title reads under way, the most there were at once, and how many were started. */
 let titlesNow = 0;
 let titlesMost = 0;
+let titlesStarted = 0;
 /** The `filter=pending` reads made, as their `skip`. */
 let pendingReads: number[];
 
@@ -83,6 +84,7 @@ async function upstream(input: string, init?: RequestInit): Promise<Response> {
   if (one) return statuses.has(Number(one[1])) ? json(request(Number(one[1]))) : json({}, 404);
   const title = /^\/api\/v1\/movie\/(\d+)$/.exec(pathname);
   if (title) {
+    titlesStarted++;
     titlesMost = Math.max(titlesMost, ++titlesNow);
     await titlesHeld;
     titlesNow--;
@@ -108,7 +110,21 @@ beforeEach(async () => {
   await db.delete(schema.requestDecisions);
   await db.delete(schema.actionLog);
 });
-afterEach(() => vi.unstubAllGlobals());
+/**
+ * Lists are answered before all their titles are read. Reads left over would count in the next test,
+ * and clearEnrichCache() with some still running lets the next background fill run more at once.
+ */
+async function titleReadsDone(): Promise<void> {
+  let before: number;
+  do {
+    before = titlesStarted;
+    await new Promise((resolve) => setTimeout(resolve, 10));
+  } while (titlesNow > 0 || titlesStarted !== before);
+}
+afterEach(async () => {
+  await titleReadsDone();
+  vi.unstubAllGlobals();
+});
 
 const decisions = () => db.select().from(schema.requestDecisions);
 
