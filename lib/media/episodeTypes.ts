@@ -5,12 +5,15 @@ export interface TitleEpisode {
   season: number;
   episode: number;
   title?: string;
+  overview?: string;
+  /** Minutes. */
+  runtimeMin?: number;
   /** ISO date and time. */
   airDate?: string;
   hasFile: boolean;
   /** Only with `library` write. */
   monitored?: boolean;
-  /** The file that is here. Only with `library` write. */
+  /** The file that is here. Its size and score only with `library` write. */
   file?: TitleFile;
 }
 

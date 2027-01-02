@@ -6,6 +6,7 @@
  * Sonarr hold the same titles. Everything is a pure function of the clock.
  */
 import { CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, titleById, titleByTvdbId, tvdbIdOf, userById } from "./catalog.mjs";
+import { episodeDetails, episodeFile } from "./episodes.mjs";
 
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
@@ -171,7 +172,7 @@ function listedSeries(t, status, now) {
 const EPISODES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter Rules", "Paper Boats", "The Long Way Round", "Lamp Oil", "Second Shift", "Slack Water", "Harbour Master"];
 
 /** The episodes of one season: the first ones are here, the aired ones follow, the rest are to come. */
-function episodes(seasons, number, now) {
+function episodes(tmdbId, seasons, number, now) {
   const season = seasons.find((s) => s.seasonNumber === number);
   if (!season) return [];
   const { episodeFileCount: have, episodeCount: aired, totalEpisodeCount: total } = season.statistics;
@@ -183,6 +184,7 @@ function episodes(seasons, number, now) {
     airDateUtc: iso(now - 2 * DAY + (i + 1 - aired) * 7 * DAY - (seasons.length - number) * 365 * DAY),
     hasFile: i < have,
     monitored: season.monitored,
+    ...episodeDetails(tmdbId, number, i + 1),
   }));
 }
 
@@ -247,9 +249,9 @@ export function createLibrary(statusOf) {
         const t = titleById(q.get("seriesId"));
         if (!held(t, "tv")) return [];
         const number = Number(q.get("seasonNumber"));
-        const list = episodes(seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
+        const list = episodes(t.tmdbId, seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
         if (q.get("includeEpisodeFile") !== "true") return list;
-        return list.map((e) => (e.hasFile ? { ...e, episodeFile: file(t, `${dotted(t.title)}.E${pad(e.episodeNumber)}`) } : e));
+        return list.map((e) => (e.hasFile ? { ...e, episodeFile: episodeFile(file(t, `${dotted(t.title)}.E${pad(e.episodeNumber)}`), t.tmdbId, number, e.episodeNumber) } : e));
       }
       if (path === "api/v3/episodefile") {
         const t = titleById(q.get("seriesId"));
