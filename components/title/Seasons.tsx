@@ -48,11 +48,10 @@ function episodeState(e: TitleEpisode, now: number): { text: string; tone: strin
   return { text: "Not here", tone: "off" };
 }
 
-function EpisodeRow({ title, episode, manages }: { title: TitleDetail; episode: TitleEpisode; manages: boolean }) {
+function EpisodeRow({ title, episode, manages, phone }: { title: TitleDetail; episode: TitleEpisode; manages: boolean; phone: boolean }) {
   // Read once per row, so rendering stays pure.
   const [now] = useState(() => Date.now());
   const state = episodeState(episode, now);
-  const phone = useIsMobile();
   const words = episode.hasFile ? fileWords(episode.file) : undefined;
   const quality = words && <span className="title-episode-quality">{words}</span>;
   const facts = [
@@ -106,6 +105,7 @@ function EpisodesPlaceholder({ count }: { count: number }) {
 function Season({ title, season, manages }: { title: TitleDetail; season: TitleSeason; manages: boolean }) {
   const [open, setOpen] = useState(false);
   const { version } = useTitlePage();
+  const phone = useIsMobile();
   const answer = useEpisodes(title.tvdbId!, season.number, open, version);
   const state = seasonState(season);
   const name = seasonTitle(season.number);
@@ -147,7 +147,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
             ) : (
               <ul aria-label={`Episodes of ${name}`}>
                 {answer.episodes.map((e) => (
-                  <EpisodeRow key={e.episode} title={title} episode={e} manages={manages} />
+                  <EpisodeRow key={e.episode} title={title} episode={e} manages={manages} phone={phone} />
                 ))}
               </ul>
             )}

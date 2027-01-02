@@ -11,6 +11,8 @@ button.episode-more {
   align-self: flex-start; display: inline-flex; align-items: center; gap: 4px; min-height: 32px; padding: 0;
   border: none; background: none; cursor: pointer; font: inherit; font-size: 13px; font-weight: 700; color: var(--primary);
 }
+/* Not the grey of the row's other spans (title.css). */
+button.episode-more span { color: inherit; font-size: 18px; }
 
 @media (max-width: 768px) {
   button.episode-more { min-height: 44px; }
