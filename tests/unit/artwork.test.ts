@@ -145,6 +145,14 @@ describe("GET /api/artwork", () => {
     expect(calledUrl.pathname).toBe("/t/p/w342/poster.jpg");
   });
 
+  it("asks TMDB for a small picture of a person", async () => {
+    mockCreds({ baseUrl: "https://overseerr.local", apiKey: "k" });
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, body: "imgbytes", headers: new Headers() });
+    globalThis.fetch = fetchMock as never;
+    expect((await GET(req("svc=overseerr&kind=profile&ref=/face.jpg"))).status).toBe(200);
+    expect((fetchMock.mock.calls[0][0] as URL).pathname).toBe("/t/p/w185/face.jpg");
+  });
+
   it("returns 502 when the upstream responds without a body", async () => {
     mockCreds({ baseUrl: "https://jf.local:8096", apiKey: "k" });
     globalThis.fetch = vi.fn().mockResolvedValue({ ok: false, body: null }) as never;
