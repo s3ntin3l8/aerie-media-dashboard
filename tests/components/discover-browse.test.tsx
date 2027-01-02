@@ -6,8 +6,9 @@ import { NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 const viewer = vi.hoisted(() => ({ levels: null as unknown as SectionLevels }));
 const router = vi.hoisted(() => ({ replace: vi.fn(), push: vi.fn() }));
 const refresh = vi.hoisted(() => vi.fn());
+const preview = vi.hoisted(() => ({ on: false }));
 vi.mock("next/navigation", () => ({ useRouter: () => router, notFound: vi.fn() }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels, role: "user", realRole: "user" }) }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ user: { id: "me" }, levels: viewer.levels, role: "user", realRole: preview.on ? "admin" : "user" }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useRefresh: () => refresh }));
 vi.mock("@/components/requests/RequestDialog", () => ({
   RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number; kind: string }; onSent: (r: unknown) => void; onClose: () => void }) => (
@@ -40,6 +41,7 @@ beforeEach(() => {
   viewer.levels = { ...NO_LEVELS, requests: "write", library: "read" };
   for (const key of Object.keys(routes)) delete routes[key];
   routes["/api/discover/genres"] = genres;
+  preview.on = false;
   router.replace.mockClear();
   refresh.mockClear();
   fetchMock.mockClear();
@@ -165,6 +167,24 @@ describe("a genre's page", () => {
     first.unmount();
     render(<GenrePage kind="movie" id={999} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("There is no such genre.");
+  });
+});
+
+describe("while an admin previews as a member", () => {
+  it("asks every list once for a friend's answer", async () => {
+    preview.on = true;
+    render(
+      <>
+        <OutSoon sent={{}} />
+        <GenreRow />
+        <GenrePage kind="movie" id={1} />
+        <SoonPage kind="movie" />
+      </>,
+    );
+    await act(async () => {});
+    const asked = fetchMock.mock.calls.map((c) => c[0]);
+    expect(asked).toEqual(expect.arrayContaining(["/api/discover/soon?as=friend", "/api/discover/genres?as=friend", "/api/discover/soon?kind=movie&as=friend&page=1"]));
+    expect(asked.filter((u) => u.split("as=friend").length !== 2)).toEqual([]);
   });
 });
 

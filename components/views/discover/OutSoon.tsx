@@ -3,7 +3,6 @@
 import React from "react";
 import Link from "next/link";
 import { useFeed } from "@/components/hooks/useFeed";
-import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { PosterRowPlaceholder } from "@/components/views/discover/Placeholders";
 import { TitleRow, type TitleAnswers } from "@/components/views/discover/TitleRow";
 import { localToday } from "@/lib/days";
@@ -12,8 +11,7 @@ import type { DiscoverItem } from "@/lib/types";
 
 /** For someone with `requests` read. */
 export function OutSoon(answers: Omit<TitleAnswers, "line">) {
-  const viewerUrl = useViewerUrl();
-  const { items, loading } = useFeed<DiscoverItem>(viewerUrl("/api/discover/soon"), true);
+  const { items, loading } = useFeed<DiscoverItem>("/api/discover/soon", true);
   if (loading) return <PosterRowPlaceholder id="out" title="Out soon" answer />;
   return (
     <TitleRow

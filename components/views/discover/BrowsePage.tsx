@@ -55,7 +55,7 @@ function Kinds({ current, href }: { current: MediaKind; href: (kind: MediaKind) 
 export function GenrePage({ kind, id }: { kind: MediaKind; id: number }) {
   const viewerUrl = useViewerUrl();
   const router = useRouter();
-  const { items: genres, loading } = useFeed<Genre>(viewerUrl("/api/discover/genres"), true);
+  const { items: genres, loading } = useFeed<Genre>("/api/discover/genres", true);
   const genre = genres.find((g) => g.kind === kind && g.id === id);
   const ofKind = genres.filter((g) => g.kind === kind);
   return (

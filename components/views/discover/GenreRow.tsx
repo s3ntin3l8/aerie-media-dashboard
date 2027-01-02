@@ -3,7 +3,6 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useFeed } from "@/components/hooks/useFeed";
-import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Loading, Skeleton, useLate } from "@/components/Skeleton";
 import { Section } from "@/components/views/discover/Section";
 import { GENRE_TILES, genreHref, type Genre } from "@/lib/discoverBrowse";
@@ -45,8 +44,7 @@ function Placeholder() {
 
 /** For someone with `requests` read. The tiles are the movie genres; series are a tap away there. */
 export function GenreRow() {
-  const viewerUrl = useViewerUrl();
-  const { items, loading } = useFeed<Genre>(viewerUrl("/api/discover/genres"), true);
+  const { items, loading } = useFeed<Genre>("/api/discover/genres", true);
   const [all, setAll] = useState(false);
   if (loading) return <Placeholder />;
   const movies = items.filter((g) => g.kind === "movie");
