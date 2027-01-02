@@ -10,6 +10,7 @@ const setModalOpen = vi.hoisted(() => vi.fn());
 const mobile = vi.hoisted(() => ({ value: false }));
 
 vi.mock("@/app/(portal)/admin/actions", () => ({ getApprovalChoices: read, setAutoApprove: save, setUserOverseerrQuota: saveQuota }));
+vi.mock("@/app/(portal)/admin/account-actions", () => ({ setWatchAccounts: vi.fn() }));
 const readAt = vi.hoisted(() => ({ value: 0 }));
 vi.mock("@/components/portal/DataProvider", () => {
   const useData = vi.fn();
@@ -50,6 +51,8 @@ beforeEach(() => {
   mobile.value = false;
   snapshot(USERS);
   read.mockResolvedValue({ ok: true, people: PEOPLE });
+  // No media server: the accounts have tests of their own (member-watches.test.tsx).
+  vi.stubGlobal("fetch", vi.fn(async () => new Response(JSON.stringify({ servers: {}, people: {} }))));
   saveQuota.mockResolvedValue(undefined);
 });
 

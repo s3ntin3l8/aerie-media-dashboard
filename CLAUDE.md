@@ -124,6 +124,11 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
 trace of them (`lib/data/redact.ts`). Anything new that sends a service's id, host or artwork to a
 non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
 
+**Preview as a member**: every `GET` whose answer depends on the person uses `viewerFor(request, user)`
+(`lib/auth/previewViewer.ts`; `tests/unit/preview-routes.test.ts` checks it), and the browser builds its address with
+`useViewerUrl()`. Nothing that changes data looks at `?as=friend`. Switching draws the page anew (`MobileShell`); what a
+module keeps beyond its page is dropped in `components/portal/forgetRead.ts`.
+
 ### Data flow: server snapshot → client polling
 
 1. `lib/data/snapshot.ts` — `getSnapshot()` is the **data facade**. It aggregates every
@@ -235,11 +240,19 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   Real UI logic lives in the views, their folders under `components/` and `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.
+- `app/(portal)/library/numbers/page.tsx` — "Library in numbers" (`components/views/LibraryNumbers.tsx`), counted from
+  the library index by `lib/media/libraryNumbers.ts`; "Space" has a route of its own, each part with its own levels.
+- Film series (`lib/media/collections.ts`, movies only): the library's `?view=collections` and `/library/collection/{tmdbId}`,
+  fed by `/api/library/collections`. One counts with two movies and one of them here; link to its page only then.
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in
   `components/title/`; later features fill `slots.tsx` and read `useTitlePage()`). Link to it with `TitleLink`;
   a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
 - `app/(portal)/library/space/page.tsx` — "Free up space" (`components/views/Space.tsx`, `library` write); a tab is
   one line in `components/space/tabs.ts` and one component. Its disks come from `lib/data/spaceDisks.ts`.
+- With which accounts a person watches (Admin, People): `lib/admin/watchAccounts.ts` reads and writes `account_links`, by the
+  rules of `lib/data/streamOwners.ts` (a link by hand, else Plex by e-mail, never a name; one account, one person).
+- On which servers a person can watch, and with which account: `watchServers(user)` (`lib/media/watchAccounts.ts`). Whatever
+  shows somebody's own history or titles to watch starts there; only `known` is an account, `unknown` is a failed read.
 - "Leaving soon" (`lib/media/leaving.ts`, `components/leaving/`): `library` write marks, `library` read sees it on Discover and the title page, `requests` write also keeps a title ("Please keep"); a kept title needs one more confirmation to remove (`lib/media/protection.ts`).
 - A link from a page into an app is an `AppLink` or `useOpenApp()` (`components/portal/`), so the app has a Back
   (`lib/embed/origin.ts`); switching apps calls `forgetOrigin()`. `TitleLink` does the same for a title page's Back.

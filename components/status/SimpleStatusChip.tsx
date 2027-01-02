@@ -13,6 +13,7 @@ import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { useSystemProblems } from "@/components/hooks/useSystemProblems";
 import { plannedChip, usePlannedBreak } from "@/components/announcements/usePlannedBreak";
 import { SimpleStatusAnswers, TONE_ICON } from "@/components/status/SimpleStatusAnswers";
@@ -22,10 +23,11 @@ import type { SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 /** Where the chip leads for people with `system` write. */
 export const SERVICES_PAGE = "/system";
 
-export function SimpleStatusChip({ phone = false }: { phone?: boolean }) {
+/** `brief` → beside the watching chip on a phone, for people with `system` write: the icon, and the number of problems if there are any. */
+export function SimpleStatusChip({ phone = false, brief = false }: { phone?: boolean; brief?: boolean }) {
   const { levels = NO_LEVELS } = usePortal();
   if (!atLeast(levels, "system", "read")) return null;
-  return atLeast(levels, "system", "write") ? <ManagerChip phone={phone} /> : <PlainChip phone={phone} />;
+  return atLeast(levels, "system", "write") ? <ManagerChip phone={phone} brief={brief} /> : <PlainChip phone={phone} />;
 }
 
 function ChipBody({ tone, text, short, phone }: { tone: StatusTone; text: string; short: string; phone: boolean }) {
@@ -34,26 +36,25 @@ function ChipBody({ tone, text, short, phone }: { tone: StatusTone; text: string
       <span className="aerie-status-glyph" aria-hidden="true">
         <Icon name={TONE_ICON[tone]} size={18} />
       </span>
-      <span aria-hidden="true">{phone ? short : text}</span>
+      {(phone ? short : text) && <span aria-hidden="true">{phone ? short : text}</span>}
       <span className="sr-only">Status: {text}</span>
     </>
   );
 }
 
 /** For people with `system` write: what System lists, and the way there. */
-function ManagerChip({ phone }: { phone: boolean }) {
-  const { tone, chip } = useSystemProblems().summary;
+function ManagerChip({ phone, brief }: { phone: boolean; brief: boolean }) {
+  const { problems, summary: { tone, chip } } = useSystemProblems();
+  const short = brief ? String(problems.length || "") : tone === "unknown" ? "Unknown" : chip;
   return (
     <Link href={SERVICES_PAGE} className="aerie-status-chip" data-tone={tone}>
-      <ChipBody tone={tone} text={chip} short={tone === "unknown" ? "Unknown" : chip} phone={phone} />
+      <ChipBody tone={tone} text={chip} short={short} phone={phone} />
     </Link>
   );
 }
 
 function PlainChip({ phone }: { phone: boolean }) {
-  const { role, realRole } = usePortal();
-  const previewing = realRole === "admin" && role !== "admin";
-  const status = useSimpleStatus(previewing ? "/api/status/simple?as=friend" : "/api/status/simple", true);
+  const status = useSimpleStatus(useViewerUrl()("/api/status/simple"), true);
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);

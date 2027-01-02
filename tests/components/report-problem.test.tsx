@@ -194,3 +194,15 @@ describe("YourReports", () => {
     expect(screen.getByText("Your reports can’t be read right now.")).toBeInTheDocument();
   });
 });
+
+describe("RequestRow's quality line", () => {
+  const row = (quality?: string) =>
+    render(<RequestRow request={{ id: "os-1", title: "Salt Meridian", kind: "movie", year: 2023, asked: "1 Jan", state: "ready", quality }} write={false} canQuality={false} onChange={vi.fn()} onCancel={vi.fn()} onAskAgain={vi.fn()} />);
+
+  it("stands under the state, and there is none without an answer", () => {
+    const { container, unmount } = row("4K, Dolby Vision, Atmos");
+    expect(container.querySelector(".disc-state")!.nextElementSibling).toHaveTextContent("4K, Dolby Vision, Atmos");
+    unmount();
+    expect(row().container.querySelectorAll(".myreq-body p")).toHaveLength(0);
+  });
+});

@@ -120,7 +120,16 @@
   .aerie-top-actions .aerie-status-chip > span[aria-hidden]:not(.aerie-status-glyph) {
     position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
   }
-  .aerie-top-actions .aerie-status-chip { min-width: 44px; padding: 0; justify-content: center; gap: 0; }
+  .aerie-top-actions .aerie-status-chip:not(.aerie-watching-chip) { min-width: 44px; padding: 0; justify-content: center; gap: 0; }
+}
+/* With "4 watching" the right side can outgrow its half: the sections then move off the middle,
+   and in a narrower window the word goes (the number stays, screen readers get both). */
+@media (min-width: 1061px) {
+  .aerie-top-bar:not([data-app]) { grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); }
+}
+@media (max-width: 1240px) {
+  .aerie-top-actions .aerie-watching-chip { min-width: 44px; padding: 0 8px; justify-content: center; gap: 4px; }
+  .aerie-top-actions .aerie-watching-word { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 }
 
 /* ── Account menu ────────────────────────────────────────── */
@@ -190,6 +199,19 @@
   padding-left: calc(14px + env(safe-area-inset-left, 0px)); padding-right: calc(10px + env(safe-area-inset-right, 0px));
   background: var(--background);
   border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
+}
+/* "4 watching" and the status with its word leave no room for the name; the link keeps it. */
+@media (max-width: 480px) {
+  .aerie-phone-bar:has(.aerie-watching-chip):has(.aerie-status-anchor) .aerie-logo > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .aerie-phone-bar:has(.aerie-watching-chip):has(.aerie-status-anchor) .aerie-logo { min-width: 44px; }
+  /* A planned break's day and time may still be too long. */
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor,
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor > .aerie-status-chip { min-width: 0; flex-shrink: 1; }
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor > .aerie-status-chip > span[aria-hidden]:not(.aerie-status-glyph) {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
 }
 .aerie-bottom-nav {
   flex-shrink: 0; display: flex; z-index: 40;

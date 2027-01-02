@@ -71,7 +71,8 @@ export function PeopleTab() {
   const phone = useIsMobile();
   const { data, failed } = usePeopleSpace();
   const asked = useSearchParams()?.get("person") ?? "";
-  const [open, setOpen] = useState<string | null>(null);
+  // A link to one person (the library's numbers) opens their row.
+  const [open, setOpen] = useState<string | null>(() => (PERSON_KEY.test(asked) ? asked : null));
 
   if (failed) return <p className="people-note">Space per person can’t be read right now.</p>;
   if (!data) return <RowPlaceholders label="Counting…" art={FACE} tail={{ w: 72, h: 18, radius: 6 }} />;

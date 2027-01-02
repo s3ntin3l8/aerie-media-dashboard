@@ -5,6 +5,7 @@
 // found stays while the page is open.
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { targetKey, type FindTarget } from "@/components/space/findLink";
 import type { CheckedRelease, CheckedSearch, ReplaceAbout } from "@/lib/media/checkedReleaseTypes";
 import type { Release } from "@/lib/media/releaseTypes";
@@ -44,11 +45,11 @@ function queryOf(target: FindTarget): string {
   return query.toString();
 }
 
-async function search(target: FindTarget, signal: AbortSignal, seen: (about: ReplaceAbout) => void): Promise<Search> {
+async function search(target: FindTarget, viewerUrl: (url: string) => string, signal: AbortSignal, seen: (about: ReplaceAbout) => void): Promise<Search> {
   let about: ReplaceAbout | undefined;
   let query = queryOf(target);
   for (;;) {
-    const res = await fetch(`/api/media/releases?${query}`, { cache: "no-store", signal });
+    const res = await fetch(viewerUrl(`/api/media/releases?${query}`), { cache: "no-store", signal });
     const body = (await res.json()) as Partial<CheckedSearch> & { message?: string };
     if (body.about) seen((about = body.about));
     if (body.status === "searching" && body.searchId) {
@@ -66,6 +67,7 @@ async function search(target: FindTarget, signal: AbortSignal, seen: (about: Rep
 }
 
 export function useReleaseSearches() {
+  const viewerUrl = useViewerUrl();
   const [searches, setSearches] = useState<Record<string, Search>>(() => Object.fromEntries(kept));
   const [batch, setBatch] = useState<{ done: number; total: number } | null>(null);
   const queue = useRef<FindTarget[]>([]);
@@ -97,7 +99,7 @@ export function useReleaseSearches() {
       put(key, { target, status: "searching" });
       let result: Search;
       try {
-        result = await search(target, ctrl.signal, (about) => {
+        result = await search(target, viewerUrl, ctrl.signal, (about) => {
           if (!ctrl.signal.aborted) put(key, { target, about, status: "searching" });
         });
       } catch {
@@ -113,7 +115,7 @@ export function useReleaseSearches() {
       run.current = null;
       setBatch(null);
     }
-  }, [put]);
+  }, [put, viewerUrl]);
 
   const stop = useCallback(() => {
     run.current?.abort();

@@ -11,12 +11,14 @@ import { ServiceLogo } from "@/components/ServiceLogo";
 import { AppBack } from "@/components/portal/AppBack";
 import { AccountMenu } from "@/components/portal/AccountMenu";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
+import { useWatchingCount, WatchingChip } from "@/components/status/WatchingChip";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { reloadApp } from "@/components/portal/appReload";
 import type { Service } from "@/lib/types";
 
 export function MobileAppBar({ app, onApps }: { app?: Service | null; onApps: () => void }) {
   const { setPaletteOpen } = usePortal();
+  const watching = useWatchingCount() > 0;
   const apps = (
     <button type="button" className="aerie-shell-btn" aria-label="Apps" onClick={onApps}>
       <Icon name="apps" size={22} />
@@ -48,7 +50,8 @@ export function MobileAppBar({ app, onApps }: { app?: Service | null; onApps: ()
         <span>Aerie</span>
       </Link>
       <span style={{ flex: 1 }} />
-      <SimpleStatusChip phone />
+      <WatchingChip phone />
+      <SimpleStatusChip phone brief={watching} />
       <button type="button" className="aerie-shell-btn" aria-label="Search" onClick={() => setPaletteOpen(true)}>
         <Icon name="search" size={22} />
       </button>

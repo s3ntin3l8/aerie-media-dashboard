@@ -1,6 +1,7 @@
 "use client";
 // The two lists of "Optimize files": the large files, and what is being or was replaced.
 import { useCallback, useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { LargeItem, LargePage } from "@/lib/media/largeTypes";
 import type { LibraryKind } from "@/lib/media/libraryTypes";
 import type { ReplacementList, ReplacementView } from "@/lib/media/replacementTypes";
@@ -13,6 +14,7 @@ export const isRunning = (item: ReplacementView) => item.state === "downloading"
 
 /** `changed` reads the large files again too: what was being replaced has left that list, or come back. */
 export function useReplacements(onSettled: () => void) {
+  const viewerUrl = useViewerUrl();
   const [items, setItems] = useState<ReplacementView[]>([]);
   const [attempt, setAttempt] = useState(0);
 
@@ -24,7 +26,7 @@ export function useReplacements(onSettled: () => void) {
       let again = wasRunning;
       if (!document.hidden) {
         try {
-          const res = await fetch("/api/library/replacements", { cache: "no-store", signal: ctrl.signal });
+          const res = await fetch(viewerUrl("/api/library/replacements"), { cache: "no-store", signal: ctrl.signal });
           if (res.ok) {
             const { items: next = [] } = (await res.json()) as Partial<ReplacementList>;
             setItems(next);
@@ -43,7 +45,7 @@ export function useReplacements(onSettled: () => void) {
       ctrl.abort();
       clearTimeout(timer);
     };
-  }, [attempt, onSettled]);
+  }, [attempt, onSettled, viewerUrl]);
 
   return { items, reload: useCallback(() => setAttempt((n) => n + 1), []) };
 }
@@ -60,6 +62,7 @@ export interface LargeList {
 
 /** Nothing is read until the filter is known. */
 export function useLargeFiles(filter: { kind: LibraryKind; minGb: number } | null): LargeList {
+  const viewerUrl = useViewerUrl();
   const [read, setRead] = useState<{ key: string; page: LargePage | null; items: LargeItem[]; failed: boolean } | null>(null);
   const [asked, setAsked] = useState({ key: "", pages: 1 });
   const [attempt, setAttempt] = useState(0);
@@ -77,7 +80,7 @@ export function useLargeFiles(filter: { kind: LibraryKind; minGb: number } | nul
         let last: LargePage | undefined;
         const items: LargeItem[] = [];
         for (let page = 1; page <= pages; page++) {
-          const res = await fetch(`/api/library/large?kind=${kind}&minGb=${minGb}&page=${page}`, { cache: "no-store", signal: ctrl.signal });
+          const res = await fetch(viewerUrl(`/api/library/large?kind=${kind}&minGb=${minGb}&page=${page}`), { cache: "no-store", signal: ctrl.signal });
           if (!res.ok) throw new Error(`HTTP ${res.status}`);
           last = (await res.json()) as LargePage;
           // The library can change between two pages.
@@ -92,7 +95,7 @@ export function useLargeFiles(filter: { kind: LibraryKind; minGb: number } | nul
       setSettled(`${key}:${pages}:${attempt}`);
     })();
     return () => ctrl.abort();
-  }, [key, pages, attempt]);
+  }, [key, pages, attempt, viewerUrl]);
 
   const own = read?.key === key ? read : null;
   return {

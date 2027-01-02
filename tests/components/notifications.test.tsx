@@ -9,9 +9,12 @@ const actions = vi.hoisted(() => ({
   releaseForeignEndpointAction: vi.fn(), setKindsAction: vi.fn(), sendTestAction: vi.fn(),
 }));
 vi.mock("@/app/(portal)/notifications/actions", () => actions);
+const viewer = vi.hoisted(() => ({ levels: {} as Record<string, string> }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: viewer.levels }) }));
 const mobile = vi.hoisted(() => ({ value: false }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => mobile.value }));
 
+import { ADMIN_LEVELS, NO_LEVELS } from "@/lib/auth/sections";
 import { Notifications } from "@/components/views/Notifications";
 import { deviceName, isInstalled, isIos, releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 
@@ -47,6 +50,7 @@ const click = (name: string | RegExp) => fireEvent.click(screen.getByRole("butto
 beforeEach(() => {
   subscription = null;
   mobile.value = false;
+  viewer.levels = ADMIN_LEVELS;
   vi.clearAllMocks();
   requestPermission.mockResolvedValue("granted");
   actions.getNotificationStateAction.mockResolvedValue(state());
@@ -276,4 +280,17 @@ describe("this browser's subscription", () => {
     expect(isInstalled()).toBe(true);
     expect(isIos()).toBe(false);
   });
+});
+
+it("lists only a friend's kinds in an admin's preview, and a change keeps the admin's others", async () => {
+  subscription = makeSubscription();
+  viewer.levels = { ...NO_LEVELS, requests: "write" };
+  actions.getNotificationStateAction.mockResolvedValue(state([device({ kinds: ["system", "announcements"] })]));
+  actions.setKindsAction.mockResolvedValue({ ok: true });
+  browser({ permission: "granted" });
+  render(<Notifications kinds={["requests", "announcements", "approvals", "system"]} off={false} />);
+  const boxes = await screen.findAllByRole("checkbox");
+  expect(boxes).toHaveLength(2);
+  fireEvent.click(boxes[0]);
+  await waitFor(() => expect(actions.setKindsAction).toHaveBeenCalledWith("d1", ["system", "announcements", "requests"]));
 });

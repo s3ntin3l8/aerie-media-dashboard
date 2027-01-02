@@ -24,6 +24,19 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "discover-genre",
+      "path": "/discover/genre/movie/18",
+      "tags": ["check", "audit"],
+      "settle": "role=button[name=\"Show more\"]"
+    },
+    {
+      "name": "discover-genre-more",
+      "path": "/discover/genre/movie/18",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [{ "click": "role=button[name=\"Show more\"]" }]
+    },
+    {
       "name": "home-watching",
       "path": "/",
       "tags": ["check", "audit"],
@@ -168,6 +181,33 @@
       "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
     },
     {
+      "name": "library-genre",
+      "path": "/library?genre=drama",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
+    },
+    {
+      "name": "library-collections",
+      "path": "/library?view=collections",
+      "tags": ["check", "audit"],
+      "settle": "text=The Quay Mysteries"
+    },
+    {
+      "name": "library-collection",
+      "path": "/library/collection/8801",
+      "tags": ["check", "audit"],
+      "settle": "text=Fourth Ferry",
+      "steps": [{ "waitFor": "role=button[name=\"Request Fourth Ferry\"]" }]
+    },
+    {
+      "name": "library-numbers",
+      "path": "/library/numbers",
+      "tags": ["check", "audit"],
+      "settle": "text=By person",
+      "steps": [{ "waitFor": "text=Your requests" }]
+    },
+    {
       "name": "library-select",
       "path": "/library",
       "tags": ["check", "audit"],
@@ -300,8 +340,8 @@
       "steps": [{ "waitFor": "text=Only Italian sound" }, { "wait": 1500 }, { "hover": "role=button[name=\"Decline Little Orbit\"]" }]
     },
     {
-      "name": "requests-earlier",
-      "path": "/requests?view=earlier",
+      "name": "requests-everyone",
+      "path": "/requests?view=everyone",
       "tags": ["check", "audit"],
       "settle": "text=Fourth Ferry",
       "steps": [{ "hover": "text=Brightwater Station" }]
@@ -391,6 +431,17 @@
       "path": "/admin/people",
       "tags": ["check", "audit"],
       "settle": "text=No Overseerr account"
+    },
+    {
+      "name": "admin-people",
+      "path": "/admin/people",
+      "tags": ["check", "audit"],
+      "serial": true,
+      "settle": "text=No Overseerr account",
+      "steps": [
+        { "click": "role=button[name=/^Cleo Hart|the accounts of Cleo Hart$/]" },
+        { "waitFor": "role=combobox[name=\"Jellyfin account\"]" }
+      ]
     },
     {
       "name": "admin-permissions",

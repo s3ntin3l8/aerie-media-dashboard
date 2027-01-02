@@ -5,6 +5,7 @@
 // not at all while the tab is hidden.
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { TitleDetail, TitleKind } from "@/lib/media/titleTypes";
 
 export const POLL_DOWNLOADING_MS = 5_000;
@@ -21,6 +22,7 @@ export interface TitleData {
 }
 
 export function useTitle(kind: TitleKind, id: number): TitleData {
+  const viewerUrl = useViewerUrl();
   const [state, setState] = useState<{ title: TitleDetail | null; status: TitleData["status"]; version: number }>({
     title: null,
     status: "loading",
@@ -38,7 +40,7 @@ export function useTitle(kind: TitleKind, id: number): TitleData {
       ctrl?.abort();
       const own = (ctrl = new AbortController());
       try {
-        const res = await fetch(`/api/media/${kind}/${id}`, { cache: "no-store", signal: own.signal });
+        const res = await fetch(viewerUrl(`/api/media/${kind}/${id}`), { cache: "no-store", signal: own.signal });
         if (res.status === 404 || res.status === 403) {
           setState((s) => ({ title: null, status: "gone", version: s.version + 1 }));
         } else if (res.ok) {
@@ -67,7 +69,7 @@ export function useTitle(kind: TitleKind, id: number): TitleData {
       clearTimeout(timer);
       ctrl?.abort();
     };
-  }, [kind, id]);
+  }, [kind, id, viewerUrl]);
 
   const refresh = useCallback(() => reload.current(), []);
   return { ...state, refresh };

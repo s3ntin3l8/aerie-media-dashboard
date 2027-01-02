@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { resolveOverseerrUserId } from "@/lib/auth/overseerrAccount";
@@ -15,10 +16,10 @@ export const dynamic = "force-dynamic";
 const reply = (items: DiscoverItem[]) => NextResponse.json(items, { headers: { "Cache-Control": "private, no-store" } });
 
 /** The signed-in person's own watchlist. Empty without a linked account or when a read fails. */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   if (!atLeast(user.levels, "requests", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   try {

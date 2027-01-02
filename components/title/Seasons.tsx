@@ -4,24 +4,30 @@
 // and again whenever the title is, so a download shows up.
 // ============================================================
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
+import { useIsMobile } from "@/components/mobile/useIsMobile";
 import { Icon } from "@/components/primitives";
 import { Loading, SkeletonLine } from "@/components/Skeleton";
 import { EpisodeSlot, SeasonSlot } from "@/components/title/slots";
+import { Synopsis } from "@/components/title/Synopsis";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { Unfold } from "@/components/Unfold";
 import { fmtBytes } from "@/lib/format";
-import { dateText, seasonState, seasonTitle } from "@/lib/media/titleText";
+import { fileWords, seasonSharpness } from "@/lib/media/fileWords";
+import { dateText, duration, seasonState, seasonTitle, sharpness } from "@/lib/media/titleText";
 import type { SeasonEpisodes, TitleEpisode } from "@/lib/media/episodeTypes";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
+import "@/styles/episodes.css";
 
 function useEpisodes(tvdbId: number, season: number, open: boolean, version: number): SeasonEpisodes | null {
+  const viewerUrl = useViewerUrl();
   const [answer, setAnswer] = useState<SeasonEpisodes | null>(null);
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
     // A failed re-read keeps the list that is there.
     const failed = () => setAnswer((a) => (a?.ok ? a : { episodes: [], ok: false }));
-    fetch(`/api/media/episodes?seriesId=${tvdbId}&season=${season}`, { cache: "no-store", signal: ctrl.signal })
+    fetch(viewerUrl(`/api/media/episodes?seriesId=${tvdbId}&season=${season}`), { cache: "no-store", signal: ctrl.signal })
       .then(async (res) => {
         const body = res.ok ? ((await res.json()) as SeasonEpisodes) : null;
         if (body?.ok) setAnswer(body);
@@ -31,7 +37,7 @@ function useEpisodes(tvdbId: number, season: number, open: boolean, version: num
         if (!ctrl.signal.aborted) failed();
       });
     return () => ctrl.abort();
-  }, [tvdbId, season, open, version]);
+  }, [tvdbId, season, open, version, viewerUrl]);
   return answer;
 }
 
@@ -42,18 +48,30 @@ function episodeState(e: TitleEpisode, now: number): { text: string; tone: strin
   return { text: "Not here", tone: "off" };
 }
 
-function EpisodeRow({ title, episode, manages }: { title: TitleDetail; episode: TitleEpisode; manages: boolean }) {
+function EpisodeRow({ title, episode, manages, phone }: { title: TitleDetail; episode: TitleEpisode; manages: boolean; phone: boolean }) {
   // Read once per row, so rendering stays pure.
   const [now] = useState(() => Date.now());
   const state = episodeState(episode, now);
+  const words = episode.hasFile ? fileWords(episode.file) : undefined;
+  const quality = words && <span className="title-episode-quality">{words}</span>;
+  const facts = [
+    dateText(episode.airDate),
+    episode.runtimeMin ? duration(episode.runtimeMin) : undefined,
+    manages && episode.monitored === false ? "Not monitored" : undefined,
+  ];
   return (
     <li className="title-episode">
       <span className="title-episode-number">{episode.episode}</span>
       <div>
         <strong>{episode.title ?? `Episode ${episode.episode}`}</strong>
-        <span>{[dateText(episode.airDate), manages && episode.monitored === false ? "Not monitored" : undefined].filter(Boolean).join(", ")}</span>
+        <span>{facts.filter(Boolean).join(", ")}</span>
+        <Synopsis text={episode.overview} here={episode.hasFile} of={`episode ${episode.episode}`} />
+        {phone && quality}
       </div>
-      <span className={`title-state title-state--${state.tone}`}>{state.text}</span>
+      <span className="title-episode-side">
+        <span className={`title-state title-state--${state.tone}`}>{state.text}</span>
+        {!phone && quality}
+      </span>
       <EpisodeSlot title={title} episode={episode} />
     </li>
   );
@@ -87,9 +105,12 @@ function EpisodesPlaceholder({ count }: { count: number }) {
 function Season({ title, season, manages }: { title: TitleDetail; season: TitleSeason; manages: boolean }) {
   const [open, setOpen] = useState(false);
   const { version } = useTitlePage();
+  const phone = useIsMobile();
   const answer = useEpisodes(title.tvdbId!, season.number, open, version);
   const state = seasonState(season);
   const name = seasonTitle(season.number);
+  // Said once the episodes are read.
+  const quality = seasonSharpness((answer?.episodes ?? []).map((e) => sharpness(e.file?.resolution)));
   const panel = `title-season-${season.number}`;
   return (
     <li className="title-season">
@@ -101,6 +122,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
             {[
               `${season.totalEpisodeCount} ${season.totalEpisodeCount === 1 ? "episode" : "episodes"}`,
               season.sizeBytes ? fmtBytes(season.sizeBytes) : undefined,
+              quality,
               manages && !season.monitored ? "Not monitored" : undefined,
             ]
               .filter(Boolean)
@@ -125,7 +147,7 @@ function Season({ title, season, manages }: { title: TitleDetail; season: TitleS
             ) : (
               <ul aria-label={`Episodes of ${name}`}>
                 {answer.episodes.map((e) => (
-                  <EpisodeRow key={e.episode} title={title} episode={e} manages={manages} />
+                  <EpisodeRow key={e.episode} title={title} episode={e} manages={manages} phone={phone} />
                 ))}
               </ul>
             )}

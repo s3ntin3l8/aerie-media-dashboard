@@ -41,6 +41,7 @@ export { arrDiskSpace, arrHealth, arrCalendar, arrHistory, sonarrSeasonQuality, 
 export type { OverseerrRequestDetails, OverseerrUser, OverseerrQuotaSettings } from "./clients/overseerr";
 export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrFillDetails, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
 export { overseerrPermissions, overseerrSetPermissions } from "./clients/overseerr-permissions";
+export { overseerrUpcoming, overseerrGenres, overseerrByGenre, overseerrRecommendations, bustBrowseLists } from "./clients/overseerr-discover";
 
 // — Recently added, for the start page —
 export { tautulliAddedSince, jellyfinAddedSince } from "./clients/recent";
@@ -67,7 +68,7 @@ export type { PortainerEndpoint, PortainerContainer } from "./clients/portainer"
 export { portainerEndpoints, portainerContainers, portainerRestartContainer } from "./clients/portainer";
 
 // — "Surprise me": Tautulli commands and Jellyfin's items and accounts —
-export type { JellyfinLibraryItem } from "./clients/surprise";
+export type { JellyfinLibraryItem, JellyfinUser } from "./clients/surprise";
 export { tautulliCommand, jellyfinItems, jellyfinUsers } from "./clients/surprise";
 
 // — Compose clearCache to clear both TTL and enrich caches (tests use this between cases) —

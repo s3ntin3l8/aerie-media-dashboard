@@ -98,9 +98,11 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 | `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
 
 The table describes what each level is for. The Requests page (`/requests`) opens with `requests` or
-`approvals` read: `approvals` shows the requests waiting for a decision and, under "Earlier", everyone's
-decided requests (who asked, how it ended, who decided); `requests` shows one's own, with the settled
-ones at the end. A switch leads between what a person may see. The System page (`/system`) needs `system` write, also for
+`approvals` read: `approvals` shows the requests waiting for a decision ("To decide") and, under "Everyone",
+everyone's decided requests (who asked, where it stands, who decided), narrowed by status, person and title;
+`requests` shows one's own, with the settled ones at the end under "Earlier". A switch leads between what a
+person may see. One's own request that is ready or partly ready says in which quality, also without
+`library` read. The System page (`/system`) needs `system` write, also for
 dismissing a problem there, which only changes what that person sees, and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
 (codecs, data rate, player, IP address and place, also in the history) need `system` write; `system` read gives the status in the top bar and `/status/simple`. Without `streams` read, `/api/history` gives a signed-in person only their own entries, matched by account id, never by name, and the media server's account id is sent to admins only. Not every operation listed exists yet, and editing
@@ -108,8 +110,8 @@ another person's request, or cancelling one that still waits, stays admin-only a
 
 A title removed through Aerie with its files takes its requests out of the request system (removing it
 and keeping the files leaves them there). Aerie keeps them (title, seasons,
-dates, and the requester's name and id there, never an address) and lists them under "Earlier" as "Removed since".
-"Remove request" under "Earlier" needs `approvals` read and `library` write: it removes anyone's approved
+dates, and the requester's name and id there, never an address) and lists them under "Earlier" and "Everyone" (there only under "All") as "Removed since".
+"Remove request" under "Everyone" needs `approvals` read and `library` write: it removes anyone's approved
 request, also without `requests` write, as long as none of it is here yet. It doesn't stop a download or delete
 anything from the library.
 
@@ -121,6 +123,15 @@ The "Free up space" page (`/library/space`) needs `library` write and shows how 
 without `system` read. A path that names a service the person may not see is left out. Its tab "By person", and the
 sentence on a waiting request about how much space the asker's titles use, also need `approvals` read, as does
 the line saying who asked for a title under "Not watched for long".
+
+"Library in numbers" (`/library/numbers`) needs `library` read and shows no sizes there. Each part of its "Space"
+section has levels of its own: one's own requests also `requests` read, the size of the whole library `library`
+write, and space by person `library` write and `approvals` read.
+
+Film series (the library's "Collections" and `/library/collection/{id}`) need `library` read. Whether a missing movie
+was asked for shows only with `requests` read, and the Request button needs `requests` write.
+
+"What happened" on a title's page (grabs, imports, removals) is for admins only, whatever the level of `library`.
 
 "Leaving soon": marking a title and taking it off need `library` write; `library` read sees the marked titles and dates on Discover and the title page (on the Requests page, one's own, also with `requests` read); "Please keep" needs `requests` write and `library` read.
 

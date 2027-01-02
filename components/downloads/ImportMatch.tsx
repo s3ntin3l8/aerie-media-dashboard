@@ -1,6 +1,7 @@
 "use client";
 // Correcting what a file is: another movie in Radarr, or another series, season and episodes in Sonarr.
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { Pick } from "@/components/downloads/importPick";
 import type { ImportEpisode, ImportTitle } from "@/lib/media/importTypes";
 import { RowPlaceholders } from "@/components/Placeholders";
@@ -9,12 +10,13 @@ const SEARCH_WAIT_MS = 250;
 
 /** `undefined` while loading, `null` when it couldn't be read. */
 function useRead<T>(url: string | null, field: string, wait = 0): T[] | null | undefined {
+  const viewerUrl = useViewerUrl();
   const [read, setRead] = useState<{ url: string; data: T[] | null }>();
   useEffect(() => {
     if (!url) return;
     const ctrl = new AbortController();
     const timer = setTimeout(() => {
-      fetch(url, { cache: "no-store", signal: ctrl.signal })
+      fetch(viewerUrl(url), { cache: "no-store", signal: ctrl.signal })
         .then(async (res) => (res.ok ? (((await res.json()) as Record<string, T[]>)[field] ?? null) : null))
         .catch(() => null)
         .then((data) => {
@@ -25,7 +27,7 @@ function useRead<T>(url: string | null, field: string, wait = 0): T[] | null | u
       clearTimeout(timer);
       ctrl.abort();
     };
-  }, [url, field, wait]);
+  }, [url, field, wait, viewerUrl]);
   return read && read.url === url ? read.data : undefined;
 }
 

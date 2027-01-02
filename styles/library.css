@@ -2,9 +2,9 @@
    AERIE — Library
    ============================================================ */
 
-.aerie-lib { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 18px; }
+.aerie-lib { flex: 1; min-height: 0; overflow-y: auto; padding: var(--page-top) var(--page-side) 40px; display: flex; flex-direction: column; gap: 18px; }
 .aerie-lib > * { flex-shrink: 0; }
-.aerie-lib[data-phone] { padding: 8px 16px 24px; gap: 12px; overflow: visible; }
+.aerie-lib[data-phone] { padding: var(--page-top) var(--page-side) 24px; gap: 12px; overflow: visible; }
 .aerie-lib p { margin: 0; }
 
 .aerie-lib-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
@@ -23,6 +23,10 @@
 .aerie-lib-search input { flex: 1; min-width: 0; min-height: 44px; border: none; background: none; outline: none; color: var(--on-surface); font: inherit; font-size: 16px; }
 
 .aerie-lib-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+/* On a desktop the tools take a line of their own before they squeeze the chips. */
+.aerie-lib:not([data-phone]) .aerie-lib-bar { flex-wrap: wrap; }
+.aerie-lib:not([data-phone]) .aerie-lib-bar > .aerie-lib-tools { margin-left: auto; }
+.aerie-lib:not([data-phone]) .aerie-lib-chips button { padding: 0 14px; }
 .aerie-lib-chips { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
 .aerie-lib-chips button {
   flex-shrink: 0; min-height: 44px; padding: 0 16px; border: none; border-radius: 9999px; background: none;
@@ -30,8 +34,8 @@
 }
 .aerie-lib-chips button[aria-pressed="true"] { background: var(--surface-container-highest); color: var(--on-surface); }
 /* On a phone the chips run to the screen's edges, so that it shows there are more. */
-.aerie-lib[data-phone] .aerie-lib-bar { margin: 0 -16px; }
-.aerie-lib[data-phone] .aerie-lib-chips { margin: 0; padding: 3px 16px; }
+.aerie-lib[data-phone] .aerie-lib-bar { margin: 0 calc(-1 * var(--page-pad)); }
+.aerie-lib[data-phone] .aerie-lib-chips { margin: 0; padding: 3px var(--page-pad); }
 
 .aerie-lib-sort {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
@@ -42,6 +46,19 @@
 .aerie-lib-sort > span { display: inline-flex; }
 .aerie-lib-sort select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .aerie-lib-sort:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
+
+/* The genre: a button like the order, in the accent colour once one is chosen. */
+.aerie-lib-genrebox { display: flex; flex-shrink: 0; align-items: center; border-radius: 9999px; }
+.aerie-lib-genrebox .aerie-lib-genre { white-space: nowrap; }
+.aerie-lib-genrebox[data-chosen] { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.aerie-lib-genrebox[data-chosen] .aerie-lib-genre { background: none; color: var(--primary); }
+/* On a phone its own line, and a label, not an icon like the order. */
+.aerie-lib-genreline { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 14px; color: var(--on-surface-variant); }
+.aerie-lib-genreline .aerie-lib-genrebox { min-width: 0; background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.aerie-lib-genreline .aerie-lib-genrebox[data-chosen] { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.aerie-lib[data-phone] .aerie-lib-genreline .aerie-lib-genre { padding: 0 16px; }
+.aerie-lib[data-phone] .aerie-lib-genreline [data-chosen] .aerie-lib-genre { padding-right: 4px; }
+.aerie-lib-genreclear { display: inline-flex; align-items: center; justify-content: center; width: var(--control-h); min-width: 44px; height: var(--control-h); min-height: 44px; padding: 0; border: none; border-radius: 9999px; background: none; color: var(--primary); cursor: pointer; }
 
 .aerie-lib-list { display: flex; flex-direction: column; gap: 24px; }
 .aerie-lib-list[aria-busy="true"] { opacity: 0.55; }

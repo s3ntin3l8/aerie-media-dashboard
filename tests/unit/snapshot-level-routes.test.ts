@@ -38,8 +38,8 @@ beforeEach(() => {
   vi.mocked(overseerrSearch).mockResolvedValue([item] as never);
 });
 
-const history = async () => (await (await historyGET()).json()).history as Record<string, unknown>[];
-const search = () => discoverGET({ nextUrl: new URL("http://x/api/discover?q=d") } as never);
+const history = async () => (await (await historyGET(new Request("http://aerie.example/api"))).json()).history as Record<string, unknown>[];
+const search = () => discoverGET({ url: "http://x/api/discover?q=d", nextUrl: new URL("http://x/api/discover?q=d") } as never);
 
 describe("GET /api/history", () => {
   it("sends nobody else's entries without `streams` read", async () => {

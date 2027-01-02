@@ -12,6 +12,45 @@ import type { Service } from "@/lib/types";
 export interface MenuPage extends NavItem {
   badge: number;
   badgeLabel: string;
+  /** Other words it is found by. */
+  keywords?: string[];
+}
+
+/** Who's watching has no navigation entry: the search menu adds it for people with `streams` read. */
+export const WATCHING_PAGE: MenuPage = {
+  id: "streams",
+  href: "/streams",
+  icon: "play_circle",
+  label: "Who's watching",
+  keywords: ["streams"],
+  badge: 0,
+  badgeLabel: "",
+  isActive: (p) => p === "/streams",
+};
+
+/** The pages with Who's watching after the sections, before Settings. */
+export function withWatching(pages: MenuPage[], canWatch: boolean): MenuPage[] {
+  if (!canWatch) return pages;
+  const at = pages.findIndex((p) => p.id === "admin");
+  return at < 0 ? [...pages, WATCHING_PAGE] : [...pages.slice(0, at), WATCHING_PAGE, ...pages.slice(at)];
+}
+
+export const NUMBERS_PAGE: MenuPage = {
+  id: "library-numbers",
+  href: "/library/numbers",
+  icon: "bar_chart",
+  label: "Library in numbers",
+  keywords: ["statistics", "space"],
+  badge: 0,
+  badgeLabel: "",
+  isActive: (p) => p === "/library/numbers",
+};
+
+/** The pages with the library's numbers right after the Library. */
+export function withNumbers(pages: MenuPage[], canLibrary: boolean): MenuPage[] {
+  const at = pages.findIndex((p) => p.id === "library");
+  if (!canLibrary || at < 0) return pages;
+  return [...pages.slice(0, at + 1), NUMBERS_PAGE, ...pages.slice(at + 1)];
 }
 
 export interface MenuAction {
@@ -67,7 +106,7 @@ export function menuGroups({
   const ql = text.toLowerCase();
   const has = (...values: string[]) => values.some((v) => v.toLowerCase().includes(ql));
 
-  const pageItems: MenuItem[] = pages.filter((p) => has(p.label)).map((page) => ({ key: `page-${page.id}`, kind: "page", href: page.href, page }));
+  const pageItems: MenuItem[] = pages.filter((p) => has(p.label, ...(p.keywords ?? []))).map((page) => ({ key: `page-${page.id}`, kind: "page", href: page.href, page }));
   const actionItems: MenuItem[] = actions.filter((a) => has(a.label)).map((action) => ({ key: `action-${action.id}`, kind: "action", action }));
 
   const groups: MenuGroup[] = !text

@@ -6,6 +6,8 @@
 import "server-only";
 import { arrGet } from "@/lib/integrations/clients/arr";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { fileWords } from "@/lib/media/fileWords";
+import { fileOf, type ArrFile } from "@/lib/media/title";
 
 export interface MovieFacts {
   hasFile: boolean;
@@ -15,6 +17,8 @@ export interface MovieFacts {
   digitalRelease?: string;
   physicalRelease?: string;
   fileAdded?: string;
+  /** The file in a few words, "4K, Dolby Vision, Atmos". */
+  quality?: string;
 }
 
 export interface SeasonFacts {
@@ -66,7 +70,7 @@ interface RadarrMovie {
   inCinemas?: string;
   digitalRelease?: string;
   physicalRelease?: string;
-  movieFile?: { dateAdded?: string };
+  movieFile?: ArrFile & { dateAdded?: string };
 }
 
 const movies = lastGood(async () => {
@@ -83,6 +87,7 @@ const movies = lastGood(async () => {
           digitalRelease: m.digitalRelease,
           physicalRelease: m.physicalRelease,
           fileAdded: m.movieFile?.dateAdded,
+          quality: m.movieFile ? fileWords(fileOf(m.movieFile)) : undefined,
         },
       ]),
   );

@@ -45,5 +45,5 @@ export function unwatchedTautulli(cmd, q, now) {
   return undefined;
 }
 
-/** `get_users` also says whose plays are kept: everyone's. */
-export const unwatchedUsers = () => ACCOUNTS.map((u) => ({ user_id: u.id, is_active: 1, keep_history: 1 }));
+/** `get_users` also says whose plays are kept (everyone's) and which libraries are shared with them (all). */
+export const unwatchedUsers = () => ACCOUNTS.map((u) => ({ user_id: u.id, is_active: 1, keep_history: 1, shared_libraries: ["1", "2", "3"] }));

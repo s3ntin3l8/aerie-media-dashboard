@@ -11,6 +11,8 @@ import { hiddenServices, neutralArtwork, tagFor } from "@/lib/data/redact";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { episodeFiles } from "@/lib/media/episodeFiles";
+import { countGenres, genreKey, genresOf, type Genre } from "@/lib/media/genres";
 import { libraryKey } from "@/lib/media/libraryCache";
 import {
   LIBRARY_DIRS,
@@ -57,12 +59,13 @@ export function parseLibraryQuery(params: URLSearchParams): LibraryQuery | null 
   const sort = params.get("sort") ?? "title";
   const dir = params.get("dir") ?? (sort === "title" ? "asc" : "desc");
   const q = params.get("q")?.trim() ?? "";
+  const genre = genreKey(params.get("genre") ?? "");
   const page = count(params.get("page") ?? "1", 1_000_000);
   const pageSize = count(params.get("pageSize") ?? String(PAGE_SIZE), MAX_PAGE_SIZE);
   if (kind !== null && !oneOf(LIBRARY_KINDS, kind)) return null;
   if (filter !== null && !oneOf(LIBRARY_FILTERS, filter)) return null;
-  if (!oneOf(LIBRARY_SORTS, sort) || !oneOf(LIBRARY_DIRS, dir) || page === null || pageSize === null || q.length > MAX_QUERY) return null;
-  return { ...(kind ? { kind } : {}), ...(filter ? { filter } : {}), ...(q ? { q } : {}), sort, dir, page, pageSize };
+  if (!oneOf(LIBRARY_SORTS, sort) || !oneOf(LIBRARY_DIRS, dir) || page === null || pageSize === null || q.length > MAX_QUERY || genre.length > MAX_QUERY) return null;
+  return { ...(kind ? { kind } : {}), ...(filter ? { filter } : {}), ...(q ? { q } : {}), ...(genre ? { genre } : {}), sort, dir, page, pageSize };
 }
 
 /** What needs `library` write: it would tell what a reader's entries leave out. */
@@ -132,6 +135,13 @@ interface Indexed extends LibraryEntry {
   sortKey: string;
   search: string;
   hasFiles: boolean;
+  genres: Genre[];
+  /** Files here: a movie's one, or a series' episodes. */
+  files: number;
+  /** How long they take to watch. 0 when the service doesn't say. */
+  minutes: number;
+  /** Series only, where Sonarr knows it: what Overseerr goes by. */
+  seriesTmdbId?: number;
 }
 
 interface ArrTitle {
@@ -145,6 +155,9 @@ interface ArrTitle {
   added?: string;
   monitored?: boolean;
   qualityProfileId?: number;
+  /** Minutes: of the movie, or of one episode. */
+  runtime?: number;
+  genres?: string[];
   images?: { coverType: string; remoteUrl?: string; url?: string }[];
 }
 
@@ -177,6 +190,7 @@ function baseEntry(kind: LibraryKind, r: ArrTitle & { id: number }, profiles: Re
     year: r.year || undefined,
     poster: art?.startsWith("/api/artwork?") ? `${art}&size=small` : undefined,
     added: r.added,
+    genres: genresOf(r.genres),
     monitored: Boolean(r.monitored),
     qualityProfile: r.qualityProfileId == null ? undefined : profiles[r.qualityProfileId],
     sortKey: plain(sortTitle),
@@ -224,6 +238,8 @@ async function movieIndex(): Promise<Indexed[]> {
       belowCutoff: Boolean(m.movieFile?.qualityCutoffNotMet),
       state: movieState(m),
       hasFiles: Boolean(m.hasFile),
+      files: m.hasFile ? 1 : 0,
+      minutes: m.hasFile ? (m.runtime ?? 0) : 0,
     }));
 }
 
@@ -234,9 +250,12 @@ async function seriesIndex(): Promise<Indexed[]> {
     .map((s) => ({
       ...baseEntry("series", s, profiles),
       tvdbId: s.tvdbId,
+      seriesTmdbId: s.tmdbId || undefined,
       sizeBytes: s.statistics?.sizeOnDisk ?? 0,
       ...seriesProgress(s),
       hasFiles: (s.statistics?.episodeFileCount ?? 0) > 0,
+      files: s.statistics?.episodeFileCount ?? 0,
+      minutes: (s.statistics?.episodeFileCount ?? 0) * (s.runtime ?? 0),
     }));
 }
 
@@ -271,12 +290,38 @@ async function series(): Promise<{ entries: Indexed[]; ok: boolean }> {
 }
 
 /** What another list needs to find its titles here. `ok` false: the list can't be trusted to be complete. */
-export async function libraryTitles(kind: LibraryKind): Promise<{ titles: Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId">[]; ok: boolean }> {
+export async function libraryTitles(kind: LibraryKind): Promise<{ titles: (Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId"> & Pick<Indexed, "seriesTmdbId">)[]; ok: boolean }> {
   const services = await configured(await getServiceConfigs());
   if (!services.some((s) => s.kind === kind)) return { titles: [], ok: false };
   // The series index alone: a failing cutoff list says nothing about which series are here.
   const { value, ok } = await (kind === "movie" ? keep(`${libraryKey("radarr")}index`, movieIndex) : keep(`${libraryKey("sonarr")}index`, seriesIndex));
   return { titles: value ?? [], ok };
+}
+
+/** The movies for the collections. `movies` is null when none could ever be read; `ok` false: the last read failed. */
+export async function libraryMovies(): Promise<{
+  configured: boolean;
+  ok: boolean;
+  movies: (Pick<LibraryEntry, "title" | "year" | "poster" | "resolution"> & { tmdbId?: number; hasFile: boolean })[] | null;
+}> {
+  const services = await configured(await getServiceConfigs());
+  if (!services.some((s) => s.kind === "movie")) return { configured: false, ok: true, movies: [] };
+  const { value, ok } = await keep(`${libraryKey("radarr")}index`, movieIndex);
+  return { configured: true, ok, movies: value && value.map((m) => ({ ...m, hasFile: m.hasFiles })) };
+}
+
+/** What "The library in numbers" counts of one title. */
+export type StockTitle = Pick<Indexed, "genres" | "year" | "added" | "hasFiles" | "files" | "minutes" | "resolution" | "sizeBytes">;
+
+/** Each configured service's titles, null when it can't be read: an old copy would count as the truth. */
+export async function libraryStock(): Promise<{ kind: LibraryKind; titles: StockTitle[] | null }[]> {
+  const services = await configured(await getServiceConfigs());
+  return Promise.all(
+    services.map(async ({ kind }) => {
+      const { value, ok } = await (kind === "movie" ? keep(`${libraryKey("radarr")}index`, movieIndex) : keep(`${libraryKey("sonarr")}index`, seriesIndex));
+      return { kind, titles: ok ? value : null };
+    }),
+  );
 }
 
 // ── Series resolution ───────────────────────────────────────
@@ -291,16 +336,8 @@ async function addResolutions(items: Indexed[]): Promise<void> {
   const until = Date.now() + FILE_WAIT_MS;
   const readNext = async (): Promise<void> => {
     for (let entry = queue.shift(); entry && Date.now() < until; entry = queue.shift()) {
-      const id = entry.recordId;
-      const best = await cached(`${libraryKey("sonarr")}files:${id}`, TTL_MS, async () => {
-        const files = await arrGet<{ quality?: { quality?: { resolution?: number } } }[]>(
-          "sonarr",
-          `/api/v3/episodefile?seriesId=${id}`,
-          TIMEOUT_MS,
-        );
-        return Math.max(0, ...files.map((f) => f.quality?.quality?.resolution ?? 0));
-      }).catch(() => 0);
-      entry.resolution = height(best);
+      const files = await episodeFiles(entry.recordId).catch(() => []);
+      entry.resolution = height(Math.max(0, ...files.map((f) => f.lines)));
     }
   };
   await within(Promise.all(Array.from({ length: FILE_READS }, readNext)), FILE_WAIT_MS);
@@ -344,10 +381,12 @@ function sorted(entries: Indexed[], { sort, dir }: LibraryQuery): Indexed[] {
   });
 }
 
-function matching(entries: Indexed[], { kind, q, filter }: LibraryQuery): Indexed[] {
+const inGenre = (entries: Indexed[], genre: string | undefined) => (genre ? entries.filter((e) => e.genres.some((g) => g.key === genre)) : entries);
+
+function matching(entries: Indexed[], { kind, q, filter, genre }: LibraryQuery): Indexed[] {
   // A query of punctuation alone folds to nothing: then it is looked for as typed.
   const needle = q ? plain(q) || q.toLowerCase() : "";
-  return entries.filter((e) => (!kind || e.kind === kind) && (!filter || FILTERS[filter](e)) && (!needle || e.search.includes(needle)));
+  return inGenre(entries, genre).filter((e) => (!kind || e.kind === kind) && (!filter || FILTERS[filter](e)) && (!needle || e.search.includes(needle)));
 }
 
 type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
@@ -378,11 +417,12 @@ export async function getLibrary(query: LibraryQuery, user: Pick<AppUser, "role"
   await addResolutions(shown);
 
   const page: LibraryPage = {
-    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, ...entry }) => entry),
+    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, genres: _genres, files: _count, minutes: _minutes, seriesTmdbId: _tmdb, ...entry }) => entry),
     total: found.length,
     page: query.page,
     pageSize: query.pageSize,
-    counts: { movie: countsOf(all.movie, write), series: countsOf(all.series, write) },
+    counts: { movie: countsOf(inGenre(all.movie, query.genre), write), series: countsOf(inGenre(all.series, query.genre), write) },
+    genres: countGenres(query.kind ? all[query.kind] : [...all.movie, ...all.series]),
     sources: reads.map(({ id, kind, name, ok }): LibrarySource => ({ id, kind, name, ok })),
   };
   return user.role === "admin" ? page : forMember(page, configs, user);

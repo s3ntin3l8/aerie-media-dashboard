@@ -11,9 +11,11 @@ import { Icon } from "@/components/primitives";
 import { TitleLeaving } from "@/components/leaving/TitleLeaving";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { Cast } from "@/components/title/Cast";
 import { ReleaseProvider } from "@/components/title/ReleaseProvider";
 import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
+import { Similar } from "@/components/title/Similar";
 import { ExtraSections } from "@/components/title/slots";
 import { TitleActions } from "@/components/title/TitleActions";
 import { TitleBack } from "@/components/title/TitleBack";
@@ -82,10 +84,12 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
                 </p>
               )}
               {kind === "series" && <Seasons title={title} manages={manages} />}
+              <Cast key={`cast:${kind}:${id}:${phone}`} title={title} />
               <TitleInfo title={title} manages={manages} />
               <ExtraSections title={title} />
               {/* On a phone it is the last thing on the page. */}
               {phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
+              <Similar key={`similar:${kind}:${id}`} kind={kind} id={id} />
             </div>
             {phone && <div className="title-footer btn-foot"><TitleActions title={title} part="main" /></div>}
           </div>

@@ -36,6 +36,10 @@ import {
   overseerrPopularMovies,
   overseerrPopularTv,
   overseerrWatchlist,
+  overseerrUpcoming,
+  overseerrRecommendations,
+  overseerrGenres,
+  overseerrByGenre,
   tautulliAddedSince,
   sonarrEpisodeCounts,
   arrDiskSpace,
@@ -50,7 +54,7 @@ import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, GATUS_NAMES, SERVICES } from "../../scripts/demo/config.mjs";
-import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, titleById, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -189,6 +193,13 @@ describe("tautulli", () => {
 });
 
 describe("overseerr", () => {
+  it("names what goes with Harbour Lights and with the movie 9104, and nothing for another title", async () => {
+    const names = async (kind: "movie" | "series", id: number) => (await overseerrRecommendations(kind, id)).map((t) => t.title);
+    expect(await names("series", 9201)).toEqual(["The Paper Harbour", "The Long Thaw", "The Far Quay", "Fourth Ferry", "Copper Hollow", "Brightwater Station"]);
+    expect(await names("movie", 9104)).toContain("Winter Signal");
+    expect(await names("movie", 9101)).toEqual([]);
+  });
+
   it("keeps a user's permissions as written, and refuses to change the owner", async () => {
     expect(await overseerrPermissions(3)).toBe(32 + 256);
     await overseerrSetPermissions(3, 32 + 512);
@@ -232,6 +243,24 @@ describe("overseerr", () => {
       const items = await feed();
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
+    }
+    for (const kind of ["movie", "series"] as const) {
+      const soon = (await overseerrUpcoming(kind)).results;
+      expect(soon.length).toBeGreaterThan(0);
+      expect(soon.every((i) => i.kind === kind && Date.parse(i.releaseDate!) > now)).toBe(true);
+      const genres = await overseerrGenres(kind);
+      expect(genres.length).toBeGreaterThanOrEqual(6);
+      expect(genres[0].backdrop).toContain("/api/artwork?svc=overseerr");
+      for (const { id, name } of genres) {
+        const first = await overseerrByGenre(kind, id);
+        const titles = [...first.results];
+        for (let page = 2; page <= first.totalPages; page++) titles.push(...(await overseerrByGenre(kind, id, page)).results);
+        expect(titles.length, name).toBeGreaterThan(0);
+        expect(new Set(titles.map((i) => i.id)).size).toBe(titles.length);
+        expect(titles.every((i) => i.kind === kind && titleById(i.id)!.genres.includes(name)), name).toBe(true);
+        // One genre has more than a page, for "Show more".
+        expect(first.totalPages, name).toBe(name === "Drama" ? 2 : 1);
+      }
     }
   });
 });

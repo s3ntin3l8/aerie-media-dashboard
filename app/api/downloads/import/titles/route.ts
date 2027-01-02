@@ -7,7 +7,7 @@ export const dynamic = "force-dynamic";
 
 /** Movies in Radarr or series in Sonarr by title, to correct a match. `downloads` write. */
 export async function GET(req: NextRequest) {
-  const who = await importer();
+  const who = await importer(req);
   if ("refused" in who) return who.refused;
   const service = arrService(req.nextUrl.searchParams.get("service"));
   const query = req.nextUrl.searchParams.get("q") ?? "";

@@ -36,4 +36,6 @@ export type Surprise =
       restarted: boolean;
     }
   | { status: "none" }
+  /** No account of theirs is known on any of `servers`: the ones they may see, perhaps none. */
+  | { status: "no-account"; servers: ("plex" | "jellyfin")[] }
   | { status: "unavailable" };

@@ -23,6 +23,7 @@ const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 
 import { SystemView } from "@/components/views/system/SystemView";
+import { originFor } from "@/lib/embed/origin";
 import { CHANGING } from "@/lib/offline/guard";
 
 const TB = 1_099_511_627_776;
@@ -52,7 +53,7 @@ const world = () => ({
   ],
   visibility: [], metrics, storage: [], arrHealth: [], metricsSource: "prometheus",
   prometheusConfigured: true, beszelConfigured: true, beszelSystemId: null, lokiConfigured: true,
-  nowPlaying: [{ id: "1", user: "Milo" }, { id: "2", user: "Ada" }, { id: "3", user: "Ada" }],
+  nowPlaying: [{ id: "1", user: "Milo", title: "Dune", kind: "movie", dur: 0, pos: 0, device: "TV" }],
   bandwidth: { totalMbps: 48, wanMbps: 20 },
 });
 
@@ -80,13 +81,14 @@ describe("System on desktop", () => {
     expect(screen.getAllByText("Full in about 3 months at the current pace")).toHaveLength(1);
   });
 
-  it("starts with what needs attention, then the running count and who is watching", () => {
+  it("starts with what needs attention, then the running count", () => {
     render(<SystemView />);
     expect(heading()).toHaveTextContent("Two things need you.");
     expect(screen.getByRole("heading", { name: "Radarr isn’t responding" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "/data is 91% full" })).toBeInTheDocument();
     expect(screen.getByText(/1 of 2 services running/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "2 people watching" })).toHaveAttribute("href", "/streams");
+    expect(screen.getByRole("link", { name: "Who's watching" })).toHaveAttribute("href", "/streams");
+    expect(screen.queryByText(/people watching/)).toBeNull();
   });
 
   it("says everything works when nothing is wrong", () => {
@@ -94,13 +96,13 @@ describe("System on desktop", () => {
     render(<SystemView />);
     expect(heading()).toHaveTextContent("Everything works.");
     expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Nobody is watching" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Watching now" })).toBeNull();
   });
 
-  it("counts no viewers for someone without `streams` read", () => {
+  it("shows no viewers to someone without `streams` read", () => {
     portal.value = admin({ role: "user", levels: { ...NO_LEVELS, system: "write" } });
     render(<SystemView />);
-    expect(screen.queryByText(/watching$/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Watching now" })).toBeNull();
   });
 
   it("shows infrastructure services to a member with `system` write too", () => {
@@ -205,6 +207,65 @@ describe("System on desktop", () => {
     data.value = { ...world(), arrHealth: [{ svc: "radarr", type: "warning", message: "Indexer slow", wikiUrl: "https://wiki.test/x" }] };
     render(<SystemView />);
     expect(screen.getByRole("link", { name: "How to fix it" })).toHaveAttribute("href", "https://wiki.test/x");
+    // The icon says that it leaves Aerie.
+    expect(screen.getByRole("link", { name: "How to fix it" })).toHaveTextContent("open_in_new");
+  });
+
+  describe("the way into the app from a card", () => {
+    const warning = (source: string, svcId = "radarr") => ({ svc: svcId, type: "warning", source, message: `${source} says`, wikiUrl: "https://wiki.test/x" });
+
+    beforeEach(() => window.sessionStorage.clear());
+
+    it.each([
+      ["UpdateCheck", "/system/updates"],
+      ["IndexerStatusCheck", "/system/status"],
+    ])("opens the page that deals with a %s warning", (source, page) => {
+      data.value = { ...world(), services: [svc("radarr")], metrics: null, arrHealth: [warning(source)] };
+      render(<SystemView />);
+      const open = screen.getByRole("link", { name: "Open Radarr" });
+      expect(open).toHaveAttribute("href", `/s/radarr?at=${encodeURIComponent(page)}`);
+      expect(open).toHaveClass("btn-primary");
+      expect(screen.getByRole("link", { name: "How to fix it" })).toHaveClass("btn-secondary");
+    });
+
+    it("opens an app whose pages aren't known at its start", () => {
+      data.value = { ...world(), services: [svc("listenarr")], metrics: null, arrHealth: [warning("DiskCheck", "listenarr")] };
+      render(<SystemView />);
+      expect(screen.getByRole("link", { name: "Open Listenarr" })).toHaveAttribute("href", "/s/listenarr");
+    });
+
+    it("remembers System as the place to go back to", () => {
+      window.history.pushState({}, "", "/system");
+      data.value = { ...world(), services: [svc("radarr")], metrics: null, arrHealth: [warning("UpdateCheck")] };
+      render(<SystemView />);
+      fireEvent.click(screen.getByRole("link", { name: "Open Radarr" }));
+      expect(originFor("radarr")).toEqual({ href: "/system", label: "System" });
+    });
+
+    it("offers none for a service the person can't see", () => {
+      data.value = { ...world(), services: [svc("plex")], metrics: null, arrHealth: [warning("UpdateCheck")] };
+      render(<SystemView />);
+      expect(screen.getByRole("link", { name: "How to fix it" })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Open / })).toBeNull();
+    });
+
+    it("comes second on the card of a service that isn't responding, after Restart", () => {
+      render(<SystemView />);
+      const card = within(screen.getByRole("heading", { name: "Radarr isn’t responding" }).closest("li")!);
+      const restart = card.getByRole("button", { name: "Restart" });
+      const open = card.getByRole("link", { name: "Open Radarr" });
+      expect(restart.nextElementSibling).toBe(open);
+      expect(open).toHaveAttribute("href", "/s/radarr");
+      expect(open).toHaveClass("btn-secondary");
+    });
+
+    it("is not on the cards for a full disk or a refused key", () => {
+      data.value = { ...world(), services: [svc("sonarr", { keyRefused: true })] };
+      render(<SystemView />);
+      expect(screen.getByRole("heading", { name: "/data is 91% full" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Sonarr refuses its key" })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Open / })).toBeNull();
+    });
   });
 
   it("shows the server's figures and sends an admin to Settings to change the source", () => {
@@ -290,11 +351,11 @@ describe("System on a phone", () => {
     phone.value = true;
   });
 
-  it("shows the cards, the viewers, three figures and the services as a list", () => {
+  it("shows the cards, who is watching, three figures and the services as a list", () => {
     const { container } = render(<SystemView />);
     expect(heading()).toHaveTextContent("Two things need you.");
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByRole("link", { name: /2 people watching/ })).toHaveTextContent("48 Mbps");
+    expect(screen.getByRole("heading", { name: "Watching now" })).toBeInTheDocument();
     const glance = container.querySelector<HTMLElement>(".aerie-system-glance")!;
     expect(glance.textContent).toBe("Processor34%Memory50%/data91%");
     expect(screen.getByText("All server figures")).toBeInTheDocument();

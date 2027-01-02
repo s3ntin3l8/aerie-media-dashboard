@@ -7,6 +7,7 @@ const up = vi.hoisted(() => ({ arr: vi.fn(), overseerr: vi.fn() }));
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
+vi.mock("@/lib/auth/sectionLevels", () => ({ getSectionLevels: vi.fn(async () => levelsFor("user")) }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn() }));
 vi.mock("@/lib/auth/overseerrAccount", () => ({ resolveOverseerrUserId: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceConfigs: vi.fn(), getServiceSecret: vi.fn() }));
@@ -407,7 +408,6 @@ describe("what a person gets", () => {
   });
 
   it("names no hidden service, and links no hidden media server", async () => {
-    arr["/api/v3/history"] = [{ id: 1, eventType: "grabbed", data: { indexer: "plex.lan" } }];
     up.overseerr.mockResolvedValue({ ...seerr, mediaInfo: { ...seerr.mediaInfo, requests: [] } });
     arr["/api/v3/movie?"] = [{ ...movie, path: "/data/radarr/Film" }];
     sees("radarr", "plex", "overseerr");
@@ -416,11 +416,57 @@ describe("what a person gets", () => {
     expect(title.poster).toContain("svc=s6");
     expect(title.links).toEqual({ jellyfinItemId: "jf1" });
     expect(title.library).not.toHaveProperty("path");
-    expect(title.history[0]).not.toHaveProperty("indexer");
 
     clearTtlCache();
     arr["/api/v3/history"] = new Error("down");
     expect(await movieFor(member("write"))).toMatchObject({ unavailable: [], incomplete: true });
+  });
+});
+
+describe("trailer and cast", () => {
+  const extras = {
+    relatedVideos: [{ site: "YouTube", type: "Trailer", key: "trailer-1", url: "https://youtu.example/upstream" }],
+    credits: { cast: [{ name: "Edda", character: "Vale", order: 0, profilePath: "/e.jpg" }], crew: [{ name: "Marit", job: "Director" }] },
+    createdBy: [{ name: "Arne" }],
+  };
+  const expected = { trailer: "https://www.youtube.com/watch?v=trailer-1", by: ["Marit"] };
+  beforeEach(() => {
+    up.overseerr.mockResolvedValue({ ...seerr, ...extras });
+  });
+
+  it("are there when Radarr knows the title, for a member too, with no more calls", async () => {
+    const title = await movieFor(member("write"));
+    expect(title).toMatchObject({ ...expected, title: "Film", cast: [{ name: "Edda", role: "Vale" }] });
+    // A member gets the neutral tag in place of the service's name (lib/sourceAlias.ts).
+    expect(title.cast![0].art).toBe("/api/artwork?svc=s4&kind=profile&ref=%2Fe.jpg");
+    expect(JSON.stringify(title)).not.toContain("upstream");
+    expect(up.overseerr).toHaveBeenCalledTimes(1);
+    expect(await movieFor(member())).toMatchObject(expected);
+  });
+
+  it("don't name a hidden Overseerr in the picture's address", async () => {
+    sees("overseerr");
+    expect((await movieFor(member())).cast![0].art).not.toContain("overseerr");
+  });
+
+  it("are there for a title that isn't in the library yet, and when Radarr is down", async () => {
+    arr["/api/v3/movie?"] = [];
+    expect(await movieFor()).toMatchObject({ ...expected, library: null });
+    clearTtlCache();
+    arr = { "/api/v3/movie": new Error("down") };
+    expect(await movieFor()).toMatchObject({ ...expected, libraryKnown: false });
+  });
+
+  it("name a series' creators", async () => {
+    expect(await seriesFor()).toMatchObject({ trailer: expected.trailer, by: ["Arne"] });
+  });
+
+  it("are absent when Overseerr doesn't answer", async () => {
+    up.overseerr.mockRejectedValue(new Error("timeout"));
+    const title = await movieFor();
+    expect(title).not.toHaveProperty("trailer");
+    expect(title).not.toHaveProperty("cast");
+    expect(title).not.toHaveProperty("by");
   });
 });
 
@@ -494,6 +540,36 @@ describe("GET /api/media/[kind]/[id]", () => {
   });
 });
 
+describe("GET /api/media/{kind}/{id}?as=friend", () => {
+  const read = async (query: string) =>
+    (await GET(new Request(`http://aerie/api/media/movie/100${query}`), { params: Promise.resolve({ kind: "movie", id: "100" }) })).json();
+
+  it("gives an admin what a friend gets, and only then", async () => {
+    vi.mocked(getSessionUser).mockResolvedValue(user());
+    // The request is someone else's.
+    vi.mocked(resolveOverseerrUserId).mockResolvedValue({ id: 8, failed: false });
+    const own = await read("");
+    expect(own.library).toMatchObject({ qualityProfile: "Ultra-HD", path: "/data/movies/Film", file: { release: "Film.2025.2160p" } });
+    expect(own.history.length).toBeGreaterThan(0);
+    expect(own.request.requestedBy).toBe("Cleo");
+
+    const previewed = await read("?as=friend");
+    expect(getServiceAccess).toHaveBeenLastCalledWith(expect.objectContaining({ role: "user", groups: ["friends"] }));
+    expect(previewed).toMatchObject({ title: "Film", history: [], request: null });
+    for (const key of ["id", "path", "qualityProfile"]) expect(previewed.library).not.toHaveProperty(key);
+    for (const key of ["release", "sizeBytes", "score"]) expect(previewed.library.file).not.toHaveProperty(key);
+    vi.mocked(getSessionUser).mockResolvedValue(member());
+    expect(previewed).toEqual(await read(""));
+  });
+
+  it.each(["read", "write"] as const)("changes nothing for a member with library %s", async (level) => {
+    vi.mocked(getSessionUser).mockResolvedValue(member(level));
+    const plain = await read("");
+    expect(plain.history).toEqual([]);
+    expect(await read("?as=friend")).toEqual(plain);
+  });
+});
+
 describe("the file and the details, by `library` level", () => {
   it("with library read: title and season sizes, no profile, release, history or file size", async () => {
     const series = (await seriesFor(member("read"))).library!;
@@ -508,9 +584,9 @@ describe("the file and the details, by `library` level", () => {
     expect(title.history).toEqual([]);
   });
 
-  it("with library write: the profile, release and history too", async () => {
+  it("with library write: the profile and release too, but not what happened", async () => {
     const title = await movieFor(member("write"));
     expect(title.library).toMatchObject({ sizeBytes: 500, qualityProfile: "Ultra-HD", file: { release: expect.any(String) } });
-    expect(title.history.length).toBeGreaterThan(0);
+    expect(title.history).toEqual([]);
   });
 });

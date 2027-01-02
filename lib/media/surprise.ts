@@ -1,15 +1,15 @@
 // ============================================================
 // AERIE — "Surprise me": which title (server-only)
 // Ready to watch, not watched by this person, and of a genre
-// they watched lately where one is found. Reading the libraries
+// they watched lately where one is found. Only from a server with
+// an account of theirs (./watchAccounts.ts). Reading the libraries
 // is in ./surpriseSources.ts.
 // ============================================================
 import "server-only";
-import { getServiceAccess } from "@/lib/auth/serviceAccess";
-import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { neutralArtwork } from "@/lib/data/redact";
 import { withSeriesIds } from "@/lib/media/seriesIds";
 import { jellyfinSurprise, tautulliSurprise, type Candidate, type SurpriseLibrary } from "@/lib/media/surpriseSources";
+import { watchServers, type KnownAccount } from "@/lib/media/watchAccounts";
 import type { Surprise, SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
 import type { AppUser } from "@/lib/types";
 
@@ -78,38 +78,43 @@ async function chooseFrom(lib: SurpriseLibrary, skip: string[], random: Random):
   return title ? answer(title, true) : { status: "none" };
 }
 
-/** The media servers this person may watch on, Plex first as elsewhere. */
-async function libraries(user: AppUser, kind: SurpriseKind): Promise<(() => Promise<SurpriseLibrary>)[]> {
-  const [sees, configs] = await Promise.all([getServiceAccess(user), getServiceConfigs()]);
-  const config = (id: string) => configs.find((c) => c.id === id);
-  const reads = async (id: string) => !!config(id)?.active && (await getServiceSecret(id)) != null;
-  const out: (() => Promise<SurpriseLibrary>)[] = [];
-  const plex = config("plex");
-  // Plex's watch link stands on its own, so only a `plex` entry that is off or hidden rules it out.
-  if ((!plex || (plex.active && sees(plex))) && (await reads("tautulli"))) out.push(() => tautulliSurprise(user.id, kind));
-  const jellyfin = config("jellyfin");
-  if (jellyfin && sees(jellyfin) && (await reads("jellyfin"))) out.push(() => jellyfinSurprise(user.id, kind));
-  return out;
-}
-
 /** A series' page goes by its TVDB id, which neither library gives. */
 async function linked(title: SurpriseTitle): Promise<SurpriseTitle> {
   const key = title.kind !== "series" ? null : title.tmdbId ? { tmdbId: title.tmdbId } : { title: title.title };
   return (await withSeriesIds([title], () => key))[0];
 }
 
+const openLibrary = (account: KnownAccount, kind: SurpriseKind) => (account.server === "plex" ? tautulliSurprise : jellyfinSurprise)(account, kind);
+
 export async function surprise(user: AppUser, kind: SurpriseKind, skip: string[], random: Random = Math.random): Promise<Surprise> {
-  let failed = false;
-  for (const open of await libraries(user, kind)) {
+  const servers = await watchServers(user);
+  const accounts = servers.filter((s) => s.account === "known");
+  let failed = servers.some((s) => s.account === "unknown");
+  if (accounts.length === 0 && !failed) return { status: "no-account", servers: servers.map((s) => s.server) };
+
+  const unread = (e: unknown) => {
+    failed = true;
+    console.warn(`[surprise] library not readable: ${e instanceof Error ? e.message : String(e)}`);
+    return null;
+  };
+  // Both are opened at once: only their histories say where somebody watched last. Their titles are read below, one library at a time.
+  const opened = await Promise.all(accounts.map((a) => openLibrary(a, kind).catch(unread)));
+  // Where they watched last comes first; Plex when neither says.
+  const libraries = opened.filter((l) => l !== null).sort((a, b) => (b.history?.lastAt ?? 0) - (a.history?.lastAt ?? 0));
+  // Every title of one server was shown: the other one's come before they start over.
+  let again: Surprise | null = null;
+  for (const lib of libraries) {
     try {
-      const result = await chooseFrom(await open(), skip, random);
+      const result = await chooseFrom(lib, skip, random);
       if (result.status !== "ok") continue;
-      const found = { ...result, title: await linked(result.title) };
-      return user.role === "admin" ? found : neutralArtwork(found);
+      const title = await linked(result.title);
+      const found = { ...result, title };
+      const answer = user.role === "admin" ? found : neutralArtwork(found);
+      if (!result.restarted) return answer;
+      again ??= answer;
     } catch (e) {
-      failed = true;
-      console.warn(`[surprise] library not readable: ${e instanceof Error ? e.message : String(e)}`);
+      unread(e);
     }
   }
-  return { status: failed ? "unavailable" : "none" };
+  return again ?? { status: failed ? "unavailable" : "none" };
 }

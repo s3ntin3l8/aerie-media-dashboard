@@ -1,20 +1,16 @@
 // ============================================================
 // AERIE — "Surprise me": the library and one person's history
-// (server-only). Plex through Tautulli, or Jellyfin. Whose
-// account is whose is decided as for streams: an account link,
-// else one unambiguous e-mail address, never a name. When that
-// is uncertain the history counts as unreadable.
+// (server-only). Plex through Tautulli, or Jellyfin. Both take
+// the person's own account, from ./watchAccounts.ts: without
+// one nothing is read here.
 // ============================================================
 import "server-only";
 import { cached } from "@/lib/integrations/clients/cache";
-import { tautulliUsers } from "@/lib/integrations/clients";
-import { jellyfinItems as items, jellyfinUsers as readJellyfinUsers, tautulliCommand as tautulli, type JellyfinLibraryItem as Item } from "@/lib/integrations/clients/surprise";
+import { jellyfinItems as items, tautulliCommand as tautulli, type JellyfinLibraryItem as Item } from "@/lib/integrations/clients/surprise";
 import { tmdbFromGuids } from "@/lib/integrations/clients/ui-helpers";
-import { getMembers } from "@/lib/integrations/registry";
-import { withStreamOwners } from "@/lib/data/streamOwners";
 import { LIST_PAGE, tautulliListPage, tautulliSections } from "@/lib/media/tautulliLibrary";
 import type { SurpriseKind, SurpriseTitle } from "@/lib/media/surpriseTypes";
-import type { NowPlaying } from "@/lib/types";
+import type { KnownAccount } from "@/lib/media/watchAccounts";
 
 const PAGE = 1000;
 const HISTORY_MAX = 10_000;
@@ -33,6 +29,8 @@ export interface SurpriseHistory {
   watched: Set<string>;
   /** false when there is more history than was read */
   complete: boolean;
+  /** when something was last watched on this server, of either kind, in ms; 0 when never or not told */
+  lastAt: number;
   genres(): Promise<string[]>;
 }
 export interface SurpriseLibrary {
@@ -42,13 +40,6 @@ export interface SurpriseLibrary {
   pages(): Promise<(() => Promise<Candidate[]>)[]>;
   /** null when it can't be watched */
   details(key: string): Promise<(SurpriseTitle & { genres: string[] }) | null>;
-}
-
-/** The person's ids on a media server, from that server's list of accounts. */
-async function accountsOf(userId: string, src: "plex" | "jellyfin", accounts: { userId?: string; email?: string }[]): Promise<string[]> {
-  const streams = accounts.filter((a) => a.userId).map((a) => ({ src, sourceUserId: a.userId }) as NowPlaying);
-  const owned = await withStreamOwners(streams, await getMembers(), accounts);
-  return owned.filter((s) => s.portalUser === userId).map((s) => s.sourceUserId!);
 }
 
 // ── Plex, through Tautulli ──────────────────────────────────
@@ -91,18 +82,17 @@ interface Metadata {
 }
 const metadata = (key: string) => cached(`surprise:tautulli:meta:${key}`, DETAIL_TTL, () => tautulli<Metadata>("get_metadata", { rating_key: key }));
 
-async function tautulliHistory(userId: string, kind: SurpriseKind): Promise<SurpriseHistory | null> {
+async function tautulliHistory(account: string, kind: SurpriseKind): Promise<SurpriseHistory | null> {
   try {
-    const accounts = await accountsOf(userId, "plex", await tautulliUsers());
-    if (accounts.length === 0) return null;
     // What was watched lately is of both kinds: it says what somebody is in the mood for.
-    const read = await Promise.all(accounts.flatMap((a) => [plays(a, "movie"), plays(a, "series")]));
-    const own = await Promise.all(accounts.map((a) => plays(a, kind)));
+    const [movies, series] = await Promise.all([plays(account, "movie"), plays(account, "series")]);
+    const own = kind === "movie" ? movies : series;
+    const latest = [...movies.rows, ...series.rows].sort((a, b) => b.at - a.at);
     return {
-      watched: new Set(own.flatMap((p) => p.rows.map((r) => r.key))),
-      complete: own.every((p) => p.complete),
+      watched: new Set(own.rows.map((r) => r.key)),
+      complete: own.complete,
+      lastAt: (latest[0]?.at ?? 0) * 1000,
       async genres() {
-        const latest = read.flatMap((p) => p.rows).sort((a, b) => b.at - a.at);
         const keys = [...new Set(latest.map((r) => r.key))].slice(0, RECENT);
         const found = await Promise.all(keys.map((k) => metadata(k).catch(() => null)));
         return found.flatMap((m) => m?.genres ?? []);
@@ -113,20 +103,28 @@ async function tautulliHistory(userId: string, kind: SurpriseKind): Promise<Surp
   }
 }
 
-export async function tautulliSurprise(userId: string, kind: SurpriseKind): Promise<SurpriseLibrary> {
-  const server = await cached("surprise:tautulli:server", DETAIL_TTL, async () => {
+/** The Plex server's own id, which a link into Plex's web app names. */
+export const plexServerId = () =>
+  cached("surprise:tautulli:server", DETAIL_TTL, async () => {
     const info = await tautulli<{ pms_identifier?: string }>("get_server_info");
     if (!info.pms_identifier) throw new Error("tautulli knows no server id");
     return info.pms_identifier;
   });
+
+export const plexWebUrl = (server: string, key: string) =>
+  `https://app.plex.tv/desktop#!/server/${encodeURIComponent(server)}/details?key=${encodeURIComponent(`/library/metadata/${key}`)}`;
+
+export async function tautulliSurprise({ accountId, libraries }: KnownAccount, kind: SurpriseKind): Promise<SurpriseLibrary> {
+  const server = await plexServerId();
   const picture = (ref: string | undefined, extra = "") => (ref ? `/api/artwork?svc=tautulli${extra}&ref=${encodeURIComponent(ref)}` : undefined);
   return {
     publicId: (key) => `a-${key}`,
-    history: await tautulliHistory(userId, kind),
+    history: await tautulliHistory(accountId, kind),
     async pages() {
       const sections = await tautulliSections(LIST_TTL);
       return sections
         .filter((s) => s.section_type === (kind === "movie" ? "movie" : "show") && s.section_id != null)
+        .filter((s) => !libraries || libraries.includes(String(s.section_id)))
         .flatMap((s) =>
           Array.from({ length: Math.ceil(Number(s.count ?? 0) / LIST_PAGE) }, (_, i) => async () => {
             const { rows } = await tautulliListPage(s.section_id!, i, LIST_TTL);
@@ -148,7 +146,7 @@ export async function tautulliSurprise(userId: string, kind: SurpriseKind): Prom
         genres: m.genres ?? [],
         art: picture(m.thumb),
         backdrop: picture(m.art, "&kind=backdrop"),
-        plexUrl: `https://app.plex.tv/desktop#!/server/${encodeURIComponent(server)}/details?key=${encodeURIComponent(`/library/metadata/${key}`)}`,
+        plexUrl: plexWebUrl(server, key),
       };
     },
   };
@@ -156,52 +154,44 @@ export async function tautulliSurprise(userId: string, kind: SurpriseKind): Prom
 
 // ── Jellyfin ────────────────────────────────────────────────
 
-const jellyfinUsers = () => cached("surprise:jellyfin:users", LIST_TTL, async () => (await readJellyfinUsers()).map((u) => ({ userId: u.Id })));
-
 /** A movie once played; a series once anything of it was. */
 const seen = (kind: SurpriseKind, d: Item["UserData"]) =>
   !!d?.Played || (kind === "series" && !!(d?.PlayedPercentage || d?.LastPlayedDate || d?.PlaybackPositionTicks));
 
-/** The account whose history counts, and what it played lately. Null when that can't be told. */
-async function jellyfinHistory(userId: string): Promise<{ account: string; latest: Item[] } | null> {
-  try {
-    const [account, ...more] = await accountsOf(userId, "jellyfin", await jellyfinUsers());
-    if (!account || more.length > 0) return null;
-    const latest = await cached(`surprise:jellyfin:recent:${account}`, HISTORY_TTL, async () => {
-      const data = await items({ userId: account, Filters: "IsPlayed", IncludeItemTypes: "Movie,Episode", Recursive: "true", SortBy: "DatePlayed", SortOrder: "Descending", Limit: 200, Fields: "Genres" });
-      return data.Items ?? [];
-    });
-    return { account, latest };
-  } catch {
-    return null;
-  }
-}
+/** What this account played lately, newest first. */
+const jellyfinRecent = (account: string) =>
+  cached(`surprise:jellyfin:recent:${account}`, HISTORY_TTL, async () => {
+    const data = await items({ userId: account, Filters: "IsPlayed", IncludeItemTypes: "Movie,Episode", Recursive: "true", SortBy: "DatePlayed", SortOrder: "Descending", Limit: 200, Fields: "Genres" });
+    return data.Items ?? [];
+  });
 
-export async function jellyfinSurprise(userId: string, kind: SurpriseKind): Promise<SurpriseLibrary> {
-  const person = await jellyfinHistory(userId);
-  const account: Record<string, string> = person ? { userId: person.account } : {};
+/** Every read names the account, so Jellyfin itself leaves out what it may not see. */
+export async function jellyfinSurprise({ accountId: userId }: KnownAccount, kind: SurpriseKind): Promise<SurpriseLibrary> {
+  const recent = await jellyfinRecent(userId).catch(() => null);
   const type = { IncludeItemTypes: kind === "movie" ? "Movie" : "Series", Recursive: "true" };
-  const watched = new Set<string>(kind === "series" ? person?.latest.flatMap((i) => (i.SeriesId ? [i.SeriesId] : [])) : []);
+  const watched = new Set<string>(kind === "series" ? recent?.flatMap((i) => (i.SeriesId ? [i.SeriesId] : [])) : []);
   const known = new Map<string, Item>();
 
   return {
     publicId: (key) => `b-${key}`,
-    history: person && {
+    history: {
+      // The list itself says what was played; only for series the latest episodes add to it.
       watched,
-      complete: true,
+      complete: recent !== null,
+      lastAt: Date.parse(recent?.[0]?.UserData?.LastPlayedDate ?? "") || 0,
       async genres() {
         // Episodes rarely carry genres: their series does.
-        const latest = person.latest.slice(0, RECENT);
+        const latest = (recent ?? []).slice(0, RECENT);
         const series = [...new Set(latest.flatMap((i) => (!i.Genres?.length && i.SeriesId ? [i.SeriesId] : [])))];
-        const shows = series.length ? ((await items({ ...account, Ids: series.join(","), Fields: "Genres" })).Items ?? []) : [];
+        const shows = series.length ? ((await items({ userId, Ids: series.join(","), Fields: "Genres" })).Items ?? []) : [];
         return [...latest, ...shows].flatMap((i) => i.Genres ?? []);
       },
     },
     async pages() {
-      const { TotalRecordCount = 0 } = await cached(`surprise:jellyfin:count:${kind}`, LIST_TTL, () => items({ ...type, Limit: 0 }));
+      const { TotalRecordCount = 0 } = await cached(`surprise:jellyfin:count:${userId}:${kind}`, LIST_TTL, () => items({ userId, ...type, Limit: 0 }));
       return Array.from({ length: Math.ceil(TotalRecordCount / PAGE) }, (_, i) => async () => {
-        const key = `surprise:jellyfin:list:${person?.account ?? ""}:${kind}:${i}`;
-        const rows = await cached(key, HISTORY_TTL, async () => (await items({ ...account, ...type, SortBy: "SortName", StartIndex: i * PAGE, Limit: PAGE, Fields: "Genres,Overview,ProviderIds" })).Items ?? []);
+        const key = `surprise:jellyfin:list:${userId}:${kind}:${i}`;
+        const rows = await cached(key, HISTORY_TTL, async () => (await items({ userId, ...type, SortBy: "SortName", StartIndex: i * PAGE, Limit: PAGE, Fields: "Genres,Overview,ProviderIds" })).Items ?? []);
         return rows.map((item): Candidate => {
           known.set(item.Id, item);
           if (seen(kind, item.UserData)) watched.add(item.Id);

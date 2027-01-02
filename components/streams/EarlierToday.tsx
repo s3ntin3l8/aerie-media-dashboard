@@ -3,6 +3,7 @@
 // AERIE — what was watched earlier today, and the history behind "Show all"
 // ============================================================
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { PosterTile } from "@/components/primitives";
 import { Unfold } from "@/components/Unfold";
 import { HistoryList } from "@/components/streams/HistoryList";
@@ -43,20 +44,21 @@ function Row({ item }: { item: StreamHistoryItem }) {
 
 export function EarlierToday({ names }: { names: boolean }) {
   // null while loading
+  const viewerUrl = useViewerUrl();
   const [items, setItems] = useState<StreamHistoryItem[] | null>(null);
   const [failed, setFailed] = useState(false);
   const [all, setAll] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/history")
+    fetch(viewerUrl("/api/history"))
       .then((r) => (r.ok === false ? Promise.reject(new Error(String(r.status))) : r.json()))
       .then(({ history }: { history?: StreamHistoryItem[] }) => !cancelled && setItems(history ?? []))
       .catch(() => !cancelled && setFailed(true));
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [viewerUrl]);
 
   const rows = today(items ?? []);
   return (

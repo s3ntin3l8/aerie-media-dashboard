@@ -173,7 +173,7 @@ describe("Discover", () => {
     expect(screen.getByRole("search")).toBeInTheDocument();
     expect(region("Your requests")).toBeNull();
     expect(region("Your watchlist")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements").sort()).toEqual(["/api/discover/new", "/api/discover/week", "/api/library/leaving"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements").sort()).toEqual(["/api/discover/carry-on", "/api/discover/new", "/api/discover/week", "/api/library/leaving"]);
   });
 
   it("leaves New here and Coming soon out without `library` read", async () => {
@@ -183,7 +183,7 @@ describe("Discover", () => {
     await screen.findByRole("region", { name: "Your watchlist" });
     expect(region("New here")).toBeNull();
     expect(region("Coming soon")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/watchlist", "/api/requests/mine"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/soon", "/api/discover/genres", "/api/discover/watchlist", "/api/requests/mine"]);
   });
 
   it("stays usable when a route fails", async () => {

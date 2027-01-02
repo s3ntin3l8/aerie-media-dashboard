@@ -4,6 +4,7 @@
 // processor load. Every read degrades to "not known".
 // ============================================================
 import "server-only";
+import { friendView } from "@/lib/auth/previewViewer";
 import { getServiceAccess } from "@/lib/auth/serviceAccess";
 import { currentAnnouncements } from "@/lib/data/announcements";
 import { findHealth } from "@/lib/data/gatusMatch";
@@ -20,9 +21,8 @@ const BUSY_PCT = 90;
 /** Samples are a minute apart. */
 const BUSY_SAMPLES = 5;
 
-/** Who the answers are for. `friend` is what an admin gets to see how a friend sees it. */
+/** Who the answers are for. */
 export type StatusViewer = Pick<AppUser, "role" | "groups">;
-export const FRIEND_VIEWER = { role: "user", groups: ["friends"] } as const;
 
 /** A history of only zeros is a failed query, not an idle processor. */
 export function isBusy(cpuHistory: number[] | undefined): boolean | null {
@@ -83,6 +83,5 @@ export async function getSimpleStatus(viewer: StatusViewer): Promise<SimpleStatu
 
 /** The answers for `user`, or, for an admin asking how friends see it, a friend's. */
 export async function statusFor(user: AppUser, asFriend: boolean): Promise<SimpleStatus> {
-  if (!asFriend || user.role !== "admin") return getSimpleStatus(user);
-  return getSimpleStatus({ ...FRIEND_VIEWER, groups: [...FRIEND_VIEWER.groups] });
+  return getSimpleStatus(asFriend ? await friendView(user) : user);
 }

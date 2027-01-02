@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useCallback, useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { removeUnwatched } from "@/app/(portal)/library/space/actions";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { recycleBinText } from "@/lib/media/recycleBinText";
@@ -49,6 +50,7 @@ export function RemoveUnwatched({ titles, onClose, onSent }: {
   /** after anything was sent; with the keys of what is certainly gone */
   onSent: (removed: ReadonlySet<string>) => void;
 }) {
+  const viewerUrl = useViewerUrl();
   const [bins, setBins] = useState<Bins | "failed" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [exclude, setExclude] = useState(false);
@@ -63,7 +65,7 @@ export function RemoveUnwatched({ titles, onClose, onSent }: {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch("/api/library/unwatched/bins", { cache: "no-store", signal: ctrl.signal })
+    fetch(viewerUrl("/api/library/unwatched/bins"), { cache: "no-store", signal: ctrl.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         setBins((await res.json()) as Bins);
@@ -72,7 +74,7 @@ export function RemoveUnwatched({ titles, onClose, onSent }: {
         if (!ctrl.signal.aborted) setBins("failed");
       });
     return () => ctrl.abort();
-  }, [attempt]);
+  }, [attempt, viewerUrl]);
 
   // Gone from the screen: nothing more is sent.
   useEffect(() => {

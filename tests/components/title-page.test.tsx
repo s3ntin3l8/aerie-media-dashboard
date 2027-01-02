@@ -20,6 +20,8 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSna
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 // Covered in subtitles.test.tsx; they read from their own route.
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
+// It reads a route of its own (tests/components/because.test.tsx); here only its place counts.
+vi.mock("@/components/title/Similar", () => ({ Similar: ({ kind, id }: { kind: string; id: number }) => <div data-testid="similar">{`${kind}-${id}`}</div> }));
 vi.mock("@/components/requests/RequestDialog", () => ({
   RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number }; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label="request">
@@ -183,8 +185,17 @@ describe("TitlePage file and details for a friend", () => {
   });
 });
 
+describe("TitlePage genres", () => {
+  it("links each to the library narrowed to it, in one spelling", async () => {
+    answer = movie({ genres: ["Science Fiction", "Drama"] });
+    render(<TitlePage kind="movie" id={9104} />);
+    expect(await screen.findByRole("link", { name: "Sci-Fi" })).toHaveAttribute("href", "/library?genre=sci-fi");
+    expect(screen.getByRole("link", { name: "Drama" })).toHaveAttribute("href", "/library?genre=drama");
+  });
+});
+
 describe("TitlePage with `library` write", () => {
-  it("adds the file, who asked, the history and Open in Radarr", async () => {
+  it("adds the file, who asked, the history the server sent (admins only) and Open in Radarr", async () => {
     write();
     await show_();
     const file = screen.getByRole("region", { name: "File" });
@@ -289,6 +300,13 @@ describe("TitlePage layouts", () => {
     expect(container.querySelector(".title-footer")).toBeNull();
   });
 
+  it.each([false, true])("ends with more like this (phone: %s), by the page's own id", async (phone) => {
+    viewer.phone = phone;
+    answer = show();
+    const { container } = await show_("series");
+    expect(container.querySelector(".title-body")!.lastElementChild).toHaveTextContent("series-79201");
+  });
+
   const buttons = (container: HTMLElement, at: string) =>
     [...container.querySelectorAll(`${at} .title-action`)].map((b) => b.textContent!.replace(/^\S+ /, ""));
 
@@ -388,5 +406,63 @@ describe("TitlePage — the tab's title", () => {
     answer = 404;
     await show_();
     expect(document.title).toBe("Library · AERIE");
+  });
+});
+
+describe("TitlePage: trailer and cast", () => {
+  const cast = Array.from({ length: 8 }, (_, i) => ({ name: `Person ${i} Last`, role: `Part ${i}` }));
+  const full = () => movie({ trailer: "https://www.youtube.com/watch?v=abcdef", cast, by: ["Marit Solberg"] });
+
+  it("links the trailer in a new tab, after the links into the apps", async () => {
+    write();
+    answer = full();
+    const { container } = await show_();
+    const link = screen.getByRole("link", { name: /Trailer/ });
+    expect(link).toHaveAttribute("href", "https://www.youtube.com/watch?v=abcdef");
+    expect(link).toHaveAttribute("target", "_blank");
+    expect(link).toHaveAttribute("rel", "noopener noreferrer");
+    expect(container.querySelector(".title-actions")!.lastElementChild).toBe(link);
+    expect(container.querySelector("iframe")).toBeNull();
+  });
+
+  it("shows the cast before the file, with who directed it and initials without a picture", async () => {
+    answer = full();
+    await show_();
+    const section = screen.getByRole("region", { name: "Cast" });
+    expect(within(section).getByText("Directed by Marit Solberg")).toBeInTheDocument();
+    expect(within(section).getAllByRole("listitem")).toHaveLength(8);
+    expect(within(section).getByText("Part 3")).toBeInTheDocument();
+    expect(within(section).getAllByText("PL")).toHaveLength(8);
+    expect(within(section).queryByRole("button")).toBeNull();
+    const headings = screen.getAllByRole("heading", { level: 2 }).map((h) => h.textContent);
+    expect(headings.indexOf("Cast")).toBeLessThan(headings.indexOf("File"));
+  });
+
+  it("falls back to initials when a picture fails, and names a series' creators", async () => {
+    answer = show({ cast: [{ name: "Runa Ostby", art: "/api/artwork?svc=s4&kind=profile&ref=x" }], by: ["A", "B"] });
+    const { container } = await show_("series");
+    expect(screen.getByText("Created by A and B")).toBeInTheDocument();
+    fireEvent.error(container.querySelector(".title-cast img")!);
+    expect(screen.getByText("RO")).toBeInTheDocument();
+  });
+
+  it("shows four on a phone until asked", async () => {
+    viewer.phone = true;
+    answer = full();
+    await show_();
+    const section = screen.getByRole("region", { name: "Cast" });
+    expect(within(section).getAllByRole("listitem")).toHaveLength(4);
+    const more = within(section).getByRole("button", { name: "Show all 8" });
+    fireEvent.click(more);
+    expect(within(section).getAllByRole("listitem")).toHaveLength(8);
+    expect(more).toHaveAttribute("aria-expanded", "true");
+    fireEvent.click(more);
+    expect(within(section).getAllByRole("listitem")).toHaveLength(4);
+  });
+
+  it("shows nothing for what is missing", async () => {
+    await show_();
+    expect(screen.queryByRole("link", { name: /Trailer/ })).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Cast" })).toBeNull();
   });
 });

@@ -6,6 +6,7 @@ import React from "react";
 const keepTitle = vi.hoisted(() => vi.fn());
 const reloadIfStale = vi.hoisted(() => vi.fn());
 vi.mock("@/app/(portal)/library/leaving-actions", () => ({ keepTitle }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", realRole: "admin" }) }));
 vi.mock("@/lib/reloadIfStale", () => ({ reloadIfStale }));
 vi.mock("@/components/title/TitleLink", () => ({ TitleLink: ({ children }: { children: React.ReactNode }) => <span>{children}</span> }));
 

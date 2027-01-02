@@ -42,6 +42,7 @@ export function RequestRow({ request: r, write, canQuality, onChange, onCancel, 
           <TitleLink kind={r.kind} tmdbId={r.tmdbId} tvdbId={r.tvdbId}>{r.title}</TitleLink> <span>{requestKindText(r)}</span>
         </h3>
         <RequestStanding request={r} />
+        {r.quality && <p>{r.quality}</p>}
         {asked && <p>{asked}</p>}
         {r.reason && <p>“{r.reason}”</p>}
         {r.state !== "ready" && r.seasonDetails && (

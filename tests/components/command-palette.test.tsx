@@ -144,7 +144,7 @@ describe("CommandPalette", () => {
       type("ra");
       await answer();
       expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Titles", "Go to", "Apps", "More"]);
-      expect(options("Go to")).toHaveLength(1); // "Library"
+      expect(options("Go to")).toHaveLength(2); // "Library", "Library in numbers"
       expect(selected()).toHaveTextContent("Radar Love");
       expect(selected().querySelector("mark")).toHaveTextContent("Ra");
       expect(options("Apps")[0].querySelector("mark")).toHaveTextContent("Ra");
@@ -458,6 +458,14 @@ describe("CommandPalette", () => {
       expect(ev.defaultPrevented).toBe(true);
       expect(document.activeElement).toBe(input());
       outside.remove();
+    });
+
+    it("has a list that can take the focus, as it scrolls, without being a Tab stop", () => {
+      render(<CommandPalette />);
+      const body = screen.getByRole("listbox").parentElement!;
+      expect(body.tabIndex).toBe(0);
+      fireEvent.keyDown(input(), { key: "Tab" });
+      expect(document.activeElement).not.toBe(body);
     });
 
     it("has no active descendant and is collapsed when nothing matches; Enter does nothing", () => {

@@ -6,6 +6,8 @@
  * Sonarr hold the same titles. Everything is a pure function of the clock.
  */
 import { CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, titleById, titleByTvdbId, tvdbIdOf, userById } from "./catalog.mjs";
+import { collectionOf, radarrCollections } from "./collections.mjs";
+import { episodeDetails, episodeFile } from "./episodes.mjs";
 
 const HOUR = 3_600_000;
 const DAY = 86_400_000;
@@ -83,6 +85,7 @@ function movieRecord(t, status, now) {
   return {
     ...facts(t, now),
     id: t.tmdbId,
+    ...(collectionOf(t.tmdbId) ? { collection: collectionOf(t.tmdbId) } : {}),
     monitored: t.tmdbId !== LEFT_AS_IS,
     hasFile: here,
     qualityProfileId: t.year >= 2024 ? 2 : 1,
@@ -171,7 +174,7 @@ function listedSeries(t, status, now) {
 const EPISODES = ["The Tide Table", "Low Water", "A Quiet Signal", "Winter Rules", "Paper Boats", "The Long Way Round", "Lamp Oil", "Second Shift", "Slack Water", "Harbour Master"];
 
 /** The episodes of one season: the first ones are here, the aired ones follow, the rest are to come. */
-function episodes(seasons, number, now) {
+function episodes(tmdbId, seasons, number, now) {
   const season = seasons.find((s) => s.seasonNumber === number);
   if (!season) return [];
   const { episodeFileCount: have, episodeCount: aired, totalEpisodeCount: total } = season.statistics;
@@ -183,6 +186,7 @@ function episodes(seasons, number, now) {
     airDateUtc: iso(now - 2 * DAY + (i + 1 - aired) * 7 * DAY - (seasons.length - number) * 365 * DAY),
     hasFile: i < have,
     monitored: season.monitored,
+    ...episodeDetails(tmdbId, number, i + 1),
   }));
 }
 
@@ -214,6 +218,7 @@ export function createLibrary(statusOf) {
     /** The reads of one title and the whole lists; undefined for any other request. */
     arr(svc, path, q, now) {
       if (svc === "radarr") {
+        if (path === "api/v3/collection") return radarrCollections();
         if (path === "api/v3/movie" && !q.has("tmdbId")) return all("movie", listedMovie, now);
         if (path === "api/v3/movie" && q.has("tmdbId")) {
           const t = titleById(q.get("tmdbId"));
@@ -247,15 +252,16 @@ export function createLibrary(statusOf) {
         const t = titleById(q.get("seriesId"));
         if (!held(t, "tv")) return [];
         const number = Number(q.get("seasonNumber"));
-        const list = episodes(seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
+        const list = episodes(t.tmdbId, seriesRecord(t, statusOf(t.tmdbId), now).seasons, number, now);
         if (q.get("includeEpisodeFile") !== "true") return list;
-        return list.map((e) => (e.hasFile ? { ...e, episodeFile: file(t, `${dotted(t.title)}.E${pad(e.episodeNumber)}`) } : e));
+        return list.map((e) => (e.hasFile ? { ...e, episodeFile: episodeFile(file(t, `${dotted(t.title)}.E${pad(e.episodeNumber)}`), t.tmdbId, number, e.episodeNumber) } : e));
       }
       if (path === "api/v3/episodefile") {
         const t = titleById(q.get("seriesId"));
         if (!held(t, "tv")) return [];
-        const count = seriesRecord(t, statusOf(t.tmdbId), now).seasons.reduce((n, s) => n + s.statistics.episodeFileCount, 0);
-        return Array.from({ length: count }, (_, i) => file(t, `${dotted(t.title)}.E${pad(i + 1)}`));
+        // Numbered through, each with the season it is in.
+        const seasonOf = seriesRecord(t, statusOf(t.tmdbId), now).seasons.flatMap((s) => Array(s.statistics.episodeFileCount).fill(s.seasonNumber));
+        return seasonOf.map((seasonNumber, i) => ({ seasonNumber, ...file(t, `${dotted(t.title)}.E${pad(i + 1)}`) }));
       }
       if (path === "api/v3/history/series") {
         const t = titleById(q.get("seriesId"));

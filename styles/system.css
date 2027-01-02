@@ -2,9 +2,9 @@
    AERIE — the System page: problems, services, server
    ============================================================ */
 
-.aerie-system { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 24px; }
+.aerie-system { flex: 1; min-height: 0; overflow-y: auto; padding: var(--page-top) var(--page-side) 40px; display: flex; flex-direction: column; gap: 24px; }
 .aerie-system > * { flex-shrink: 0; }
-.aerie-system[data-phone] { padding: 8px 18px 24px; gap: 16px; }
+.aerie-system[data-phone] { padding: var(--page-top) var(--page-side) 24px; gap: 16px; }
 
 .aerie-system-head { display: flex; flex-wrap: wrap; align-items: flex-end; justify-content: space-between; gap: 8px 24px; }
 .aerie-system-head h1 {
@@ -12,7 +12,6 @@
   line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
 }
 .aerie-system-sub { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
-.aerie-system-sub a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; }
 
 .aerie-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
 .aerie-problems:empty { display: none; }
@@ -28,6 +27,8 @@
 .aerie-problems p { margin: 6px 0 0; font-size: 14px; line-height: 1.5; color: var(--on-surface); overflow-wrap: anywhere; }
 .aerie-problem-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 14px; }
 .aerie-system[data-phone] .aerie-problems .btn-primary { flex: 1; }
+/* A warning's way into the app has the line to itself; "How to fix it" goes under it. */
+.aerie-system[data-phone] .aerie-problems .aerie-problem-open { flex-basis: 100%; }
 .aerie-dismissed { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; margin-top: -8px; }
 .aerie-dismissed ul { list-style: none; width: 100%; margin: 0; padding: 8px 12px 8px 20px; border-radius: 16px; background: var(--surface-container-low); }
 .aerie-dismissed li { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 8px 0; }
@@ -112,12 +113,17 @@
 .aerie-system-network { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .aerie-system-network .aerie-system-figure > div:first-child { flex-direction: column; gap: 2px; }
 
-.aerie-system-watching {
-  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border-radius: 16px;
-  background: var(--surface-container-low); color: var(--on-surface); font-size: 14.5px;
-}
-.aerie-system-watching strong { flex: 1; }
-.aerie-system-watching > span:last-child:not(:first-child) { color: var(--on-surface-variant); }
+/* Watching now (components/views/system/WatchingNow.tsx). */
+.aerie-system-now { display: flex; flex-direction: column; gap: 8px; }
+.aerie-system-now .aerie-system-section-head a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 14px; }
+.aerie-system-now ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.aerie-system-now li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--surface-container-low); }
+.aerie-system-now li > div:first-child { flex: none; }
+.aerie-system-now li > div:last-child { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.aerie-system-now h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--on-surface); }
+.aerie-system-now p { margin: 2px 0 0; color: var(--on-surface-variant); }
+.aerie-system-now .aerie-watch-progress { margin-top: 8px; }
+.aerie-system-now .aerie-watch-progress p { margin-top: 4px; }
 .aerie-system-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .aerie-system-glance .aerie-system-figure > div:first-child { flex-direction: column; gap: 2px; }
 .aerie-system-more summary { display: flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 13.5px; cursor: pointer; }
