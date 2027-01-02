@@ -10,13 +10,14 @@ import { isAlias, sourceFromAlias } from "@/lib/sourceAlias";
 // the bytes back. Used by PosterTile via /api/artwork?svc=…&ref=…
 export const dynamic = "force-dynamic";
 
-type Kind = "poster" | "backdrop" | "avatar";
+type Kind = "poster" | "backdrop" | "avatar" | "profile";
 
-// Target dimensions per artwork kind: tall poster, wide backdrop, square avatar.
+// Target dimensions per artwork kind: tall poster, wide backdrop, square avatar, small portrait of a person.
 const DIMS: Record<Kind, { w: number; h: number }> = {
   poster: { w: 300, h: 450 },
   backdrop: { w: 960, h: 540 },
   avatar: { w: 80, h: 80 },
+  profile: { w: 185, h: 278 },
 };
 
 // Browser cache lifetime per kind. Posters/backdrops for a given ref are immutable
@@ -26,6 +27,7 @@ const CACHE_CONTROL: Record<Kind, string> = {
   poster: "private, max-age=2592000, immutable",
   backdrop: "private, max-age=2592000, immutable",
   avatar: "private, max-age=86400",
+  profile: "private, max-age=2592000, immutable",
 };
 
 // `ref` is concatenated raw into a URL *path* for the overseerr/*arr cases (not encoded as a
@@ -101,7 +103,7 @@ function upstreamUrl(svc: string, baseUrl: string, apiKey: string | null, ref: s
       // ref is a TMDB poster_path or backdrop_path (e.g. "/b8VtW6I.jpg"); proxy through to
       // avoid exposing the TMDB CDN directly and to apply our cache headers.
       if (!isPlainPath(ref)) return null;
-      return `https://image.tmdb.org/t/p/${kind === "backdrop" ? "w1280" : "w342"}${ref}`;
+      return `https://image.tmdb.org/t/p/${kind === "backdrop" ? "w1280" : kind === "profile" ? "w185" : "w342"}${ref}`;
     case "sonarr":
     case "radarr": {
       // /MediaCover/ belongs to their web UI and needs a browser sign-in; the same files are
@@ -126,7 +128,7 @@ export async function GET(req: NextRequest) {
   const svc = sourceFromAlias(tag);
   const ref = req.nextUrl.searchParams.get("ref") || "";
   const kindParam = req.nextUrl.searchParams.get("kind") || "poster";
-  const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" ? kindParam : "poster";
+  const kind: Kind = kindParam === "backdrop" || kindParam === "avatar" || kindParam === "profile" ? kindParam : "poster";
   const sizeParam = req.nextUrl.searchParams.get("size");
   const size: Size = sizeParam === "small" || sizeParam === "original" ? sizeParam : "medium";
   if (!svc || !ref) return new NextResponse("missing svc/ref", { status: 400 });
