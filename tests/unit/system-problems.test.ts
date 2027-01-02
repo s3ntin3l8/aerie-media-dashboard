@@ -148,3 +148,15 @@ describe("a service that refuses its key", () => {
     expect(find({ services: [svc(id, { cat, keyRefused: true })] })[0].text).toBe(`${missing} until it has a new one.`);
   });
 });
+
+describe("where a warning is dealt with", () => {
+  it.each([
+    ["sonarr", "UpdateCheck", "/system/updates"],
+    ["radarr", "UpdateCheck", "/system/updates"],
+    ["radarr", "IndexerStatusCheck", "/system/status"],
+    ["sonarr", undefined, "/system/status"],
+    ["listenarr", "UpdateCheck", undefined],
+  ] as const)("is %s’s own page for %s", (id, source, openAt) => {
+    expect(find({ arrHealth: [{ svc: id, type: "warning", source, message: "m" }] })[0].openAt).toBe(openAt);
+  });
+});
