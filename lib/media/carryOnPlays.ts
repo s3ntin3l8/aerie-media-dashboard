@@ -221,7 +221,8 @@ async function jellyfinPlays({ accountId: userId }: KnownAccount): Promise<Play[
   const openIds = new Set((resumable.Items ?? []).map((i) => i.Id));
   const done = recent(played.Items).filter((i) => !openIds.has(i.Id));
 
-  const ids = [...new Set(open.filter((i) => i.Type === "Episode" && i.SeriesId).map((i) => i.SeriesId!))];
+  // The finished ones too: the other server may call the series by another name.
+  const ids = [...new Set([...open, ...done].filter((i) => i.Type === "Episode" && i.SeriesId).map((i) => i.SeriesId!))];
   const shows = ids.length ? ((await jellyfinItems({ userId, Ids: ids.join(","), Fields: "ProviderIds" })).Items ?? []) : [];
   const series = new Map(shows.map((s) => [s.Id, s]));
 

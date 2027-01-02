@@ -35,6 +35,7 @@ let activity: Record<string, unknown>[];
 let jfResumable: Record<string, unknown[]>;
 let jfPlayed: Record<string, unknown[]>;
 let jfSessions: unknown[];
+let jfShowName: string;
 let down: string[];
 let plexLibraries: string[] | undefined;
 let seen: URL[];
@@ -97,7 +98,7 @@ const fakeFetch = vi.fn(async (input: string | URL) => {
   if (down.includes("jellyfin")) return new Response("no", { status: 500 });
   if (url.pathname === "/Users") return Response.json([{ Id: "jf-mia" }, { Id: "jf-sam" }]);
   if (url.pathname === "/Sessions") return Response.json(jfSessions);
-  if (q.get("Ids")) return Response.json({ Items: [{ Id: "jf-show", Name: "Harbour Lights", ProviderIds: { Tmdb: "900" } }] });
+  if (q.get("Ids")) return Response.json({ Items: [{ Id: "jf-show", Name: jfShowName, ProviderIds: { Tmdb: "900" } }] });
   const list = q.get("Filters") === "IsResumable" ? jfResumable : jfPlayed;
   return Response.json({ Items: list[q.get("userId")!] ?? [] });
 });
@@ -145,6 +146,7 @@ beforeEach(async () => {
   jfResumable = {};
   jfPlayed = {};
   jfSessions = [];
+  jfShowName = "Harbour Lights";
   down = [];
   plexLibraries = undefined;
   seen = [];
@@ -262,6 +264,14 @@ describe("GET /api/discover/carry-on", () => {
     clearTtlCache();
     expect(await titles()).toEqual(["Lantern Street"]);
     jfSessions = [{ UserId: "jf-mia", NowPlayingItem: jfMovie("x", "Lantern Street", 0, 0) }];
+    expect(await ask()).toEqual([]);
+  });
+
+  it("knows a series finished on Jellyfin by its TMDB id, whatever it is called there", async () => {
+    await jellyfinToo();
+    plays = [{ user: 11, key: "705", show: "70", hoursAgo: 5, percent: 40 }];
+    jfPlayed["jf-mia"] = [{ ...jfMovie("f", "Ice", 1, 0), Type: "Episode", SeriesId: "jf-show", SeriesName: "Les Lumières du port" }];
+    jfShowName = "Les Lumières du port";
     expect(await ask()).toEqual([]);
   });
 

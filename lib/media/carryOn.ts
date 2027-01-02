@@ -22,7 +22,7 @@ function sameTitle(a: Play, b: Play): boolean {
 }
 
 /** Newest first, one per title, and only where the latest play was stopped halfway. */
-export function unfinished(plays: Play[]): CarryOnItem[] {
+function unfinished(plays: Play[]): CarryOnItem[] {
   const seen: Play[] = [];
   const items: CarryOnItem[] = [];
   for (const play of [...plays].sort((a, b) => b.at - a.at)) {
