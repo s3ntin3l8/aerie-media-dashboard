@@ -179,6 +179,16 @@ describe("season episodes", () => {
     for (const q of ["", "?seriesId=11", "?seriesId=0&season=1", "?seriesId=11&season=x", "?seriesId=1%262&season=1"]) expect((await ask(q)).status).toBe(400);
   });
 
+  it("sends a reader picture and sound of a file, and no release name, size or score", async () => {
+    as("read");
+    const episodeFile = { size: 7, customFormatScore: 40, sceneName: "E1.DEMO", quality: { quality: { resolution: 2160 } }, mediaInfo: { audioCodec: "EAC3 Atmos", audioChannels: 5.1 } };
+    up.arr.mockImplementation(async (_s: string, path: string) => (path.startsWith("/api/v3/series") ? [{ id: 5 }] : [episode(1, { overview: "About.", runtime: 52, episodeFile })]));
+    const [sent] = (await (await ask("?seriesId=11&season=2")).json()).episodes;
+    expect(sent).toMatchObject({ overview: "About.", runtimeMin: 52, file: { resolution: "2160p", sound: "EAC3 Atmos 5.1" } });
+    for (const key of ["release", "sizeBytes", "score"]) expect(sent.file).not.toHaveProperty(key);
+    expect(JSON.stringify(sent)).not.toContain("E1.DEMO");
+  });
+
   it("answers, uncached", async () => {
     as("read");
     const res = await ask("?seriesId=11&season=2");
@@ -210,12 +220,14 @@ describe("season episodes' files", () => {
     up.arr.mockReset().mockImplementation(async (_s: string, path: string) => (path.startsWith("/api/v3/series") ? [{ id: 5 }] : [episode(1, { episodeFile: file })]));
   });
 
-  it("come with quality, size and score for `library` write only", async () => {
+  it("come with quality for everyone, size and score for `library` write only", async () => {
     const [managed] = (await getSeasonEpisodes(11, 2, true)).episodes;
     expect(managed.file).toMatchObject({ quality: "WEBDL-1080p", sizeBytes: 7, score: 40 });
     expect(up.arr.mock.calls[1][1]).toContain("includeEpisodeFile=true");
     const [read] = (await getSeasonEpisodes(11, 2, false)).episodes;
-    expect(read.file).toBeUndefined();
-    expect(up.arr.mock.calls[3][1]).not.toContain("includeEpisodeFile");
+    expect(read.file).toMatchObject({ quality: "WEBDL-1080p", resolution: "1080p" });
+    expect(read.file).not.toHaveProperty("sizeBytes");
+    expect(read.file).not.toHaveProperty("score");
+    expect(up.arr.mock.calls[3][1]).toContain("includeEpisodeFile=true");
   });
 });

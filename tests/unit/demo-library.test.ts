@@ -18,6 +18,7 @@ vi.mock("@/lib/env", () => mockEnv());
 
 import { getMovieTitle, getSeriesTitle } from "@/lib/media/title";
 import { getSeasonEpisodes } from "@/lib/media/episodes";
+import { fileWords } from "@/lib/media/fileWords";
 import { getLibrary, parseLibraryQuery } from "@/lib/media/library";
 import { discoverSeries, namedSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
@@ -74,6 +75,9 @@ describe("demo title records", () => {
     expect(ok).toBe(true);
     expect(episodes).toHaveLength(10);
     expect(episodes.filter((e) => e.hasFile)).toHaveLength(4);
+    expect(episodes.map((e) => e.file && fileWords(e.file)).filter(Boolean)).toEqual(["4K, Dolby Vision, Atmos", "4K, Dolby Vision, Atmos", "1080p, 5.1", "4K, HDR10, Atmos"]);
+    expect(episodes.filter((e) => !e.overview).map((e) => e.episode)).toEqual([6]);
+    expect(episodes.every((e) => e.runtimeMin === 52)).toBe(true);
   });
 
   it("finds a series' TVDB id through Sonarr and Overseerr", async () => {
