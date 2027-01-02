@@ -10,6 +10,9 @@ let filled = 0;
 const users = vi.fn();
 const stored = { decisions: [] as object[], people: [] as object[] };
 const movies = new Map<number, { hasFile: boolean; fileAdded?: string }>();
+const facts = vi.hoisted(() => ({ movies: true, series: null as null | object[] }));
+const downloads = vi.fn();
+const removed = vi.fn();
 
 vi.mock("@/auth", () => ({ auth: () => auth() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: () => session() }));
@@ -20,7 +23,8 @@ vi.mock("@/lib/db/client", () => ({
 vi.mock("@/lib/db/bootstrap", () => ({ ensureDb: vi.fn() }));
 vi.mock("drizzle-orm", () => ({ inArray: vi.fn() }));
 // Those Overseerr no longer has: removed-requests.test.ts.
-vi.mock("@/lib/media/removedRequests", () => ({ removedRequestsOf: async () => [] }));
+vi.mock("@/lib/media/removedRequests", () => ({ removedRequestsOf: () => removed() }));
+vi.mock("@/lib/media/downloads", () => ({ getDownloads: () => downloads() }));
 vi.mock("@/lib/auth/overseerrAccount", () => ({ resolveOverseerrUserId: () => account() }));
 vi.mock("@/lib/integrations/registry", () => ({ getServiceSecret: async () => "key" }));
 vi.mock("@/lib/integrations/serviceClient", () => ({ serviceClient: async () => ({ baseUrl: "http://o", apiKey: "k", json: (url: string) => json(url) }) }));
@@ -28,7 +32,7 @@ vi.mock("@/lib/integrations/clients", () => ({
   overseerrUsers: () => users(),
   overseerrFillDetails: async (list: { id: string; tmdbId?: number }[]) => (filled += list.length, list).map((r) => ({ ...r, title: `Film ${r.tmdbId}`, art: "/api/artwork?svc=overseerr&ref=%2Fp.jpg" })),
 }));
-vi.mock("@/lib/media/requestFacts", () => ({ movieFacts: async () => movies, seriesFacts: async () => null }));
+vi.mock("@/lib/media/requestFacts", () => ({ movieFacts: async () => (facts.movies ? movies : null), seriesFacts: async () => facts.series }));
 vi.mock("@/lib/media/seriesIds", () => ({ tmdbSeries: vi.fn(), withSeriesIds: async (l: unknown) => l }));
 
 import { GET } from "@/app/api/requests/earlier/route";
@@ -56,6 +60,9 @@ function serve(url: string) {
   return { pageInfo: { results: list.length }, results: list.slice(skip, skip + Number(q.get("take"))) };
 }
 
+const queue = (items: object[] = [], ok = true) => ({ items, sources: [{ id: "radarr", ok }, { id: "sonarr", ok }], importedToday: 0 });
+const downloading = (tmdbId: number) => ({ serviceId: "radarr", tmdbId, state: "downloading", sizeBytes: 100, leftBytes: 38, etaSec: 60 });
+
 const member = { id: "m", role: "user", levels: { ...NO_LEVELS, requests: "read" } };
 const approver = { id: "a", role: "user", levels: { ...NO_LEVELS, approvals: "read" } };
 const call = async (query = "") => {
@@ -78,6 +85,10 @@ beforeEach(() => {
   users.mockResolvedValue([{ id: 8, displayName: "Zed" }, { id: 3, email: "amy@secret.example" }]);
   json.mockImplementation(serve);
   all = [];
+  facts.movies = true;
+  facts.series = null;
+  removed.mockResolvedValue([]);
+  downloads.mockResolvedValue(queue());
 });
 
 describe("who may read it", () => {
@@ -231,5 +242,106 @@ describe("all of one person's requests, for the current list", () => {
     // The next poll doesn't read it all again.
     await overseerrRequestsOf(8);
     expect(json).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe("where everyone's stand", () => {
+  beforeEach(() => session.mockResolvedValue({ ...approver, levels: ADMIN_LEVELS }));
+  const NOT_HERE = { media: 3, days: 60 };
+  /** Every page of an answer, read on as the browser does. */
+  const everyPage = async (query: string) => {
+    const found: string[] = [];
+    let place = "";
+    for (let i = 0; i < 20; i++) {
+      const { body } = await call(`${query}${place}`);
+      found.push(...ids(body));
+      if (body.next === undefined) return found;
+      place = `&from=${body.next}${body.nextRemoved ? `&removedFrom=${body.nextRemoved}` : ""}`;
+    }
+    throw new Error("no end");
+  };
+
+  /** 40 of each: on the way, ready, declined; and a removed one. Two people, a second apart. */
+  const mixed = () =>
+    Array.from({ length: 121 }, (_, i) => {
+      const id = i + 1;
+      const who = id % 2 ? 3 : 8;
+      if (id === 121) return raw(id, who, { status: 5, media: 7, days: 61 });
+      return raw(id, who, [{ ...NOT_HERE }, { media: 5, days: 60 }, { status: 3, media: 1, days: 60 }][i % 3]);
+    });
+  const numbers = (keep: (id: number) => boolean) => Array.from({ length: 120 }, (_, i) => i + 1).filter(keep).map((id) => `os-${id}`);
+
+  it("reads each status across pages, none skipped or repeated, and the removed ones only under all", async () => {
+    all = mixed();
+    removed.mockResolvedValue([{ id: "os-900", title: "Stored", kind: "movie", year: 2020, user: "3", status: "approved", createdAt: ago(1), tmdbId: 900 }]);
+    expect(await everyPage("?scope=all&status=way")).toEqual(numbers((id) => id % 3 === 1));
+    expect(await everyPage("?scope=all&status=ready")).toEqual(numbers((id) => id % 3 === 2));
+    expect(await everyPage("?scope=all&status=declined")).toEqual(numbers((id) => id % 3 === 0));
+    const everything = await everyPage("?scope=all");
+    expect(new Set(everything).size).toBe(everything.length);
+    expect(everything).toEqual(expect.arrayContaining(["os-121", "os-900", "os-1", "os-120"]));
+    expect(everything).toHaveLength(122);
+  });
+
+  it("filters by status together with person and title", async () => {
+    all = mixed();
+    // Person 3 asked for the odd ones; their titles are "Film <id>".
+    expect(await everyPage("?scope=all&status=ready&person=3&title=film%201")).toEqual(numbers((id) => id % 3 === 2 && id % 2 === 1 && String(id).startsWith("1")));
+  });
+
+  it("refuses a status it doesn't know, and everyone's without `approvals` read", async () => {
+    expect((await call("?scope=all&status=removed")).status).toBe(400);
+    expect((await call("?scope=all&status=")).status).toBe(400);
+    session.mockResolvedValue(member);
+    expect((await call("?scope=all&status=ready")).status).toBe(403);
+    expect(json).not.toHaveBeenCalled();
+  });
+
+  it("says how far each is, marks one's own, and reads no queue for one's own list", async () => {
+    all = [raw(1, 8, { media: 3, days: 1 }), raw(2, 3, { media: 3 }), raw(3, 3)];
+    downloads.mockResolvedValue(queue([downloading(1)]));
+    const { body } = await call("?scope=all");
+    expect(body.items[0]).toMatchObject({ mine: true, state: "approved", standing: { state: "downloading", pct: 62 } });
+    expect(body.items[1]).toMatchObject({ standing: { state: "looking" } });
+    expect(body.items[1]).not.toHaveProperty("mine");
+    expect(body.items[2]).toMatchObject({ state: "here", standing: { state: "ready" } });
+    expect(body).not.toHaveProperty("uncertain");
+    account.mockResolvedValue({ failed: true });
+    expect((await call("?scope=all")).body.items[0]).not.toHaveProperty("mine");
+    downloads.mockClear();
+    account.mockResolvedValue({ id: 8, failed: false });
+    session.mockResolvedValue(member);
+    await call();
+    expect(downloads).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ["the queue", () => downloads.mockResolvedValue(queue([], false))],
+    ["the films", () => void (facts.movies = false)],
+    ["both queues", () => downloads.mockRejectedValue(new Error("down"))],
+  ])("calls nothing ready or missing by guess when %s can't be read", async (_, fail) => {
+    fail();
+    all = [raw(1, 3, { media: 3 })];
+    const { body } = await call("?scope=all");
+    expect(body.uncertain).toBe(true);
+    expect(body.items[0].standing).toEqual({ state: "approved" });
+    // Said also when the status asked for holds nothing.
+    expect((await call("?scope=all&status=ready")).body).toMatchObject({ items: [], uncertain: true });
+  });
+
+  it("says nothing of a service that isn't set up, or of a request that failed", async () => {
+    facts.movies = false;
+    downloads.mockResolvedValue({ items: [], sources: [], importedToday: 0 });
+    all = [raw(1, 3, { media: 3 })];
+    expect((await call("?scope=all")).body).not.toHaveProperty("uncertain");
+    downloads.mockResolvedValue(queue([], false));
+    all = [raw(1, 3, { status: 4, media: 2 })];
+    expect((await call("?scope=all")).body).not.toHaveProperty("uncertain");
+  });
+
+  it("is certain of what Overseerr itself calls available", async () => {
+    facts.movies = false;
+    all = [raw(1, 3)];
+    expect((await call("?scope=all")).body).not.toHaveProperty("uncertain");
   });
 });

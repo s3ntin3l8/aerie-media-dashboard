@@ -326,8 +326,8 @@
       "steps": [{ "waitFor": "text=Only Italian sound" }, { "wait": 1500 }, { "hover": "role=button[name=\"Decline Little Orbit\"]" }]
     },
     {
-      "name": "requests-earlier",
-      "path": "/requests?view=earlier",
+      "name": "requests-everyone",
+      "path": "/requests?view=everyone",
       "tags": ["check", "audit"],
       "settle": "text=Fourth Ferry",
       "steps": [{ "hover": "text=Brightwater Station" }]
