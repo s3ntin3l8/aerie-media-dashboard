@@ -76,6 +76,14 @@ function detailRows(t: TitleDetail): Row[] {
     ["Studio", t.studio],
     ["Network", t.network],
     ["Genres", genreLinks(t.genres)],
+    [
+      "Collection",
+      t.collection && (
+        <span className="title-genres">
+          <Link href={`/library/collection/${t.collection.tmdbId}`}>{t.collection.name}</Link>
+        </span>
+      ),
+    ],
   ];
 }
 

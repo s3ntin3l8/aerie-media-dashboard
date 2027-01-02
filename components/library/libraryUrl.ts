@@ -2,7 +2,7 @@
 import { genreKey } from "@/lib/media/genres";
 import { LIBRARY_SORTS, PAGE_SIZE, type LibrarySort } from "@/lib/media/libraryTypes";
 
-export type LibraryView = "all" | "movie" | "series" | "missing" | "cutoff";
+export type LibraryView = "all" | "movie" | "series" | "missing" | "cutoff" | "collections";
 
 export interface LibraryState {
   view: LibraryView;
@@ -20,7 +20,13 @@ export function readState(params: URLSearchParams, write: boolean, remembered?: 
   const kind = params.get("kind");
   const filter = params.get("filter");
   const view: LibraryView =
-    write && (filter === "missing" || filter === "cutoff") ? filter : kind === "movie" || kind === "series" ? kind : "all";
+    params.get("view") === "collections"
+      ? "collections"
+      : write && (filter === "missing" || filter === "cutoff")
+        ? filter
+        : kind === "movie" || kind === "series"
+          ? kind
+          : "all";
   const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? remembered ?? DEFAULT_SORT;
   const sort = asked === "size" && !write ? DEFAULT_SORT : asked;
   return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH), genre: genreKey(params.get("genre") ?? "").slice(0, MAX_SEARCH) };
@@ -28,6 +34,7 @@ export function readState(params: URLSearchParams, write: boolean, remembered?: 
 
 function viewParams({ view, q, genre }: LibraryState): URLSearchParams {
   const params = new URLSearchParams();
+  if (view === "collections") params.set("view", view);
   if (view === "movie" || view === "series") params.set("kind", view);
   if (view === "missing" || view === "cutoff") params.set("filter", view);
   if (q.trim()) params.set("q", q.trim());
@@ -45,7 +52,8 @@ export function pageHref(state: LibraryState, bare: LibrarySort = DEFAULT_SORT):
 }
 
 export function apiUrl(state: LibraryState, page: number): string {
-  const params = viewParams(state);
+  // The titles behind the collections are all of them: their counts are the chips'.
+  const params = viewParams(state.view === "collections" ? { ...state, view: "all", q: "" } : state);
   params.set("sort", state.sort);
   params.set("page", String(page));
   params.set("pageSize", String(PAGE_SIZE));

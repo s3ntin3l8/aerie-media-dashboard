@@ -284,6 +284,18 @@ export async function libraryTitles(kind: LibraryKind): Promise<{ titles: Pick<L
   return { titles: value ?? [], ok };
 }
 
+/** The movies for the collections. `movies` is null when none could ever be read; `ok` false: the last read failed. */
+export async function libraryMovies(): Promise<{
+  configured: boolean;
+  ok: boolean;
+  movies: (Pick<LibraryEntry, "title" | "year" | "poster" | "resolution"> & { tmdbId?: number; hasFile: boolean })[] | null;
+}> {
+  const services = await configured(await getServiceConfigs());
+  if (!services.some((s) => s.kind === "movie")) return { configured: false, ok: true, movies: [] };
+  const { value, ok } = await keep(`${libraryKey("radarr")}index`, movieIndex);
+  return { configured: true, ok, movies: value && value.map((m) => ({ ...m, hasFile: m.hasFiles })) };
+}
+
 // ── Series resolution ───────────────────────────────────────
 
 /**

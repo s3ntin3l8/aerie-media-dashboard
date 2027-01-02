@@ -8,7 +8,7 @@ import { serviceClient } from "../serviceClient";
 import { bustCachePrefix, cached } from "./cache";
 import { mapDiscoverResult, type OverseerrSearchResult } from "./overseerr";
 import type { Genre, TitlePage } from "@/lib/discoverBrowse";
-import type { MediaKind } from "@/lib/types";
+import type { DiscoverItem, MediaKind } from "@/lib/types";
 
 const TTL = 60 * 60 * 1000;
 /** Lists whose titles carry a request state: a request made here empties them. */
@@ -42,6 +42,23 @@ export const overseerrUpcoming = (kind: MediaKind, page = 1): Promise<TitlePage>
 
 export const overseerrByGenre = (kind: MediaKind, genreId: number, page = 1): Promise<TitlePage> =>
   overseerrList(`discover/${plural(kind)}/genre/${Math.trunc(genreId)}`, page, kind);
+
+/**
+ * A film collection's movies with their request state. Kept only a moment, and under the lists'
+ * key, so a request made here empties it; after that a failure shows rather than an old state.
+ */
+export function overseerrCollection(tmdbId: number): Promise<DiscoverItem[]> {
+  const id = Math.trunc(tmdbId);
+  return cached(
+    `${TITLES}collection:${id}`,
+    60_000,
+    async () => {
+      const data = await ask<{ parts?: OverseerrSearchResult[] }>(`collection/${id}?language=en`);
+      return (data.parts ?? []).map((r) => mapDiscoverResult({ ...r, mediaType: "movie" }));
+    },
+    { stale: false },
+  );
+}
 
 export function overseerrGenres(kind: MediaKind): Promise<Genre[]> {
   return cached(`overseerr:genres:${kind}`, TTL, async () => {

@@ -133,6 +133,8 @@ export interface TitleDetail {
   studio?: string;
   /** Series only. */
   network?: string;
+  /** Movies only: the film series, when it has a page (/library/collection/{tmdbId}). */
+  collection?: { tmdbId: number; name: string };
   poster?: string;
   background?: string;
   releaseDates: TitleReleaseDates;

@@ -1,6 +1,6 @@
 "use client";
 // The search field, the chips with their counts, the genre and the order of the list.
-import React from "react";
+import React, { useEffect, useRef } from "react";
 import { Icon } from "@/components/primitives";
 import { SlideMark } from "@/components/portal/SlideMark";
 import { MAX_SEARCH, type LibraryState, type LibraryView } from "@/components/library/libraryUrl";
@@ -11,8 +11,8 @@ const SORTS: [LibrarySort, string][] = [["added", "Recently added"], ["title", "
 
 const figure = (n: number) => n.toLocaleString("en-GB");
 
-export function LibrarySearch({ value, total, phone, onChange, onSubmit }: { value: string; total?: number; phone: boolean; onChange: (v: string) => void; onSubmit: () => void }) {
-  const words = total === undefined ? "Search the library" : `Search ${figure(total)} ${total === 1 ? "title" : "titles"}`;
+export function LibrarySearch({ value, total, noun = "title", phone, onChange, onSubmit }: { value: string; total?: number; noun?: "title" | "collection"; phone: boolean; onChange: (v: string) => void; onSubmit: () => void }) {
+  const words = total === undefined ? `Search ${noun === "title" ? "the library" : "the collections"}` : `Search ${figure(total)} ${total === 1 ? noun : `${noun}s`}`;
   return (
     <form
       role="search"
@@ -31,7 +31,7 @@ export function LibrarySearch({ value, total, phone, onChange, onSubmit }: { val
   );
 }
 
-export function LibraryChips({ view, counts, sources, write, onView }: { view: LibraryView; counts?: LibraryPage["counts"]; sources?: LibraryPage["sources"]; write: boolean; onView: (v: LibraryView) => void }) {
+export function LibraryChips({ view, counts, sources, write, collections, onView }: { view: LibraryView; counts?: LibraryPage["counts"]; sources?: LibraryPage["sources"]; write: boolean; collections?: number; onView: (v: LibraryView) => void }) {
   // No number for what can't be read: an unreadable source counts as empty, which would be a lie.
   const figures = (kind: LibraryKind) => (sources?.some((s) => s.kind === kind && !s.ok) ? undefined : counts?.[kind]);
   const movie = figures("movie");
@@ -42,9 +42,24 @@ export function LibraryChips({ view, counts, sources, write, onView }: { view: L
     ["movie", "Movies", movie?.all],
     ["series", "Series", series?.all],
     ...(write ? ([["missing", "Missing", both("missing")], ["cutoff", "Below cutoff", both("cutoff")]] as [LibraryView, string, number?][]) : []),
+    // Last, and only with Radarr.
+    ...(collections !== undefined || view === "collections" ? ([["collections", "Collections", collections]] as [LibraryView, string, number?][]) : []),
   ];
+  // The chips scroll sideways on a narrow screen: the chosen one is brought into sight.
+  const bar = useRef<HTMLDivElement>(null);
+  // Also when the numbers arrive, which widens the chips.
+  const shown = chips.map(([, , n]) => n).join();
+  useEffect(() => {
+    const el = bar.current;
+    const chosen = el?.querySelector<HTMLElement>('[aria-pressed="true"]');
+    if (!el || !chosen) return;
+    const box = el.getBoundingClientRect();
+    const own = chosen.getBoundingClientRect();
+    if (own.right > box.right) el.scrollLeft += own.right - box.right + 16;
+    else if (own.left < box.left) el.scrollLeft -= box.left - own.left + 16;
+  }, [view, shown]);
   return (
-    <div className="aerie-lib-chips" role="group" aria-label="Show">
+    <div ref={bar} className="aerie-lib-chips" role="group" aria-label="Show">
       <SlideMark />
       {chips.map(([value, label, n]) => (
         <button key={value} type="button" aria-pressed={view === value} onClick={() => onView(value)}>

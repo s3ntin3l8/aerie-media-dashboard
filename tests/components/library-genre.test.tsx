@@ -67,7 +67,7 @@ afterEach(() => {
 });
 
 const select = () => screen.getByRole("combobox", { name: "Genre" }) as HTMLSelectElement;
-const asked = () => fetchMock.mock.calls.at(-1)![0];
+const asked = () => fetchMock.mock.calls.map((c) => c[0]).filter((u) => u.startsWith("/api/library?")).at(-1)!;
 
 describe("the genre in the address", () => {
   it("is read, written and asked for", () => {

@@ -11,6 +11,7 @@ import { serviceClient } from "@/lib/integrations/serviceClient";
 import { bustCache, cached } from "@/lib/integrations/clients/cache";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { getDownloads } from "@/lib/media/downloads";
+import { hasCollectionPage } from "@/lib/media/collections";
 import { languagesOf } from "@/lib/media/fileFacts";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type {
@@ -51,6 +52,8 @@ export interface FullTitle extends Facts {
   /** The *arr's address part of the record. */
   slug?: string;
   download?: DownloadItem;
+  /** The film series a movie belongs to, only when it has a page here. */
+  collection?: { tmdbId: number; name: string };
   requests: TitleRequestRecord[];
   history: TitleEvent[];
   plexUrl?: string;
@@ -144,6 +147,7 @@ interface ArrRecord {
   genres?: string[];
   studio?: string;
   network?: string;
+  collection?: { tmdbId?: number; title?: string };
   images?: { coverType: string; remoteUrl?: string; url?: string }[];
   inCinemas?: string;
   digitalRelease?: string;
@@ -475,9 +479,12 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
     ? downloads.value.items.find((i) => i.serviceId === service && (kind === "movie" ? i.tmdbId === id : i.tvdbId === id))
     : undefined;
   const library = found?.library ?? null;
+  const series = record?.collection;
+  const collection = series?.tmdbId && series.title && (await hasCollectionPage(series.tmdbId)) ? { tmdbId: series.tmdbId, name: series.title } : undefined;
 
   return {
     ...facts,
+    ...(collection ? { collection } : {}),
     kind,
     tmdbId,
     ...(kind === "series" ? { tvdbId: id } : {}),

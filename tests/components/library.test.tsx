@@ -84,12 +84,14 @@ const page = (items: LibraryEntry[], over: Partial<LibraryPage> = {}): LibraryPa
 let answer: (url: URL) => LibraryPage | null;
 let queue: DownloadItem[];
 const reply = (url: string) => {
+  // The chip's number, which these tests are not about (tests/components/collections.test.tsx).
+  if (url.startsWith("/api/library/collections")) return { ok: true, json: async () => ({ configured: false, total: 0, items: [] }) };
   if (url === "/api/downloads") return { ok: true, json: async () => ({ items: queue, sources: [], importedToday: 0 }) };
   const body = answer(new URL(url, "http://x"));
   return { ok: body !== null, json: async () => body };
 };
 const fetchMock = vi.fn(async (url: string, _init?: RequestInit) => reply(url));
-const asked = () => fetchMock.mock.calls.map((c) => c[0]).filter((u) => u.startsWith("/api/library"));
+const asked = () => fetchMock.mock.calls.map((c) => c[0]).filter((u) => u.startsWith("/api/library?"));
 const lastAsked = () => new URL(asked().at(-1)!, "http://x").searchParams;
 const tick = (ms = 0) => act(async () => void (await vi.advanceTimersByTimeAsync(ms)));
 const draw = async () => {
