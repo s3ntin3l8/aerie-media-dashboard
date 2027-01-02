@@ -9,7 +9,7 @@ import { RequestDialog } from "@/components/requests/RequestDialog";
 import { AddDialog } from "@/components/title/AddDialog";
 import { canSearch, TitleSearch } from "@/components/title/MonitoringControls";
 import { MovieRelease } from "@/components/title/ReleaseButtons";
-import { ExtraActions } from "@/components/title/slots";
+import { ExtraActions, LastActions } from "@/components/title/slots";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { atLeast } from "@/lib/auth/sections";
 import { mediaLinks, type MediaLink, type MediaLinkCtx } from "@/lib/media/links";
@@ -98,6 +98,7 @@ export function TitleActions({ title, part }: { title: TitleDetail; part?: "main
       {part === "main" ? main === "search" && <TitleSearch title={title} primary /> : <ExtraActions title={title} search={shows("search")} />}
       {part !== "main" &&
         links.filter((l) => l.role === "service").map((l) => <LinkButton key={l.svc} link={l} primary={false} from={title.title} />)}
+      {part !== "main" && <LastActions title={title} />}
       {adding && <AddDialog title={title} onClose={() => setAdding(false)} onSent={refresh} />}
       {asking && title.tmdbId && (
         <RequestDialog

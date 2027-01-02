@@ -15,6 +15,7 @@
 import http from "node:http";
 import { CATALOG, LIBRARIES, REQUESTS, USERS, ADMIN, FRIEND, ACCOUNTS, RECENTLY_ADDED, PARTIAL, NOT_HERE, WATCHLISTS, ALSO_FOUND, titleById, tvdbIdOf, userById } from "./catalog.mjs";
 import { createRequesting } from "./requesting.mjs";
+import { withCast } from "./cast.mjs";
 import { createBazarr } from "./bazarr.mjs";
 import { createLibrary } from "./library.mjs";
 import { createMonitoring } from "./monitoring.mjs";
@@ -394,7 +395,7 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
       mediaInfo: { id: mediaIdOf(t.tmdbId), status: mediaStatusOf(t.tmdbId) },
       ...(t.type === "tv" ? { externalIds: { tvdbId: tvdbIdOf(t.tmdbId) } } : {}),
     };
-    return library.media(requesting.title(answer, t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
+    return library.media(requesting.title(withCast(answer, t), t.type, t.tmdbId), t.tmdbId, ctx.now, requesting.made);
   }
   const movies = CATALOG.filter((t) => t.type === "movie");
   const shows = CATALOG.filter((t) => t.type === "tv");

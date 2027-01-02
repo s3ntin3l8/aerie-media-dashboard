@@ -33,6 +33,24 @@ export const CATALOG = [
   { tmdbId: 9111, type: "movie", title: "Winter Signal", year: 2019, genres: ["Drama"], overview: "Two radio operators share a mountain hut, a stove and one working microphone.", palette: ["#9fb4e8", "#141b36"], rating: 7.2, runtime: 101, studio: "Arctic Row" },
 ];
 
+/**
+ * Invented people of a title, by its TMDB id: who made it, and [name, role] in the order of the cast.
+ * `trailer` is the video's key.
+ * @type {Record<number, { trailer: string, by: string[], cast: [string, string][] }>}
+ */
+export const CREDITS = {
+  9104: {
+    trailer: "demo-tram-01",
+    by: ["Marit Solberg"],
+    cast: [["Edda Marlow", "Inspector Vale"], ["Tobin Ash", "The driver"], ["Ines Calder", "Mara"], ["Jonah Pryce", "Station master"], ["Lio Renner", "Peet"], ["Suri Halden", "The passenger"], ["Otto Brand", "Conductor"], ["Wren Achter", "Dr. Loom"]],
+  },
+  9201: {
+    trailer: "demo-light-01",
+    by: ["Arne Vollmer", "Pia Castell"],
+    cast: [["Runa Ostby", "Keeper Signe"], ["Calum Reyl", "Eirik"], ["Nadia Ferrant", "The harbour master"], ["Bram Ettinger", "Old Joss"], ["Lotte Imrie", "Kaia"], ["Severin Oake", "The doctor"], ["Mina Torvald", "Liv"], ["Dario Quell", "Pilot"]],
+  },
+};
+
 /** Look a title up by its (fake) TMDB id. */
 export const titleById = (tmdbId) => CATALOG.find((t) => t.tmdbId === Number(tmdbId));
 
