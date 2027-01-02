@@ -5,6 +5,7 @@
 // to be. Ticked at first: complete matches that no other file has.
 // ============================================================
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { ImportFileLine } from "@/components/downloads/ImportFileLine";
 import { filesUrl, readImportFiles } from "@/components/downloads/importFiles";
@@ -29,8 +30,8 @@ interface Loaded {
 
 const nameOf = (i: DownloadItem) => [i.title, i.subtitle].filter(Boolean).join(" ");
 
-async function load(items: DownloadItem[], signal: AbortSignal): Promise<Loaded> {
-  const read = await Promise.all(items.map((item) => readImportFiles(filesUrl(item), signal)));
+async function load(items: DownloadItem[], viewerUrl: (url: string) => string, signal: AbortSignal): Promise<Loaded> {
+  const read = await Promise.all(items.map((item) => readImportFiles(viewerUrl(filesUrl(item)), signal)));
   const unread: Loaded["unread"] = [];
   const lines = read.flatMap((r, n) => {
     const item = items[n];
@@ -75,13 +76,14 @@ export function ImportAllDialog({
   const [editing, setEditing] = useState<string>();
   const [version, setVersion] = useState(0);
 
+  const viewerUrl = useViewerUrl();
   useEffect(() => {
     const ctrl = new AbortController();
-    void load(items, ctrl.signal).then((next) => {
+    void load(items, viewerUrl, ctrl.signal).then((next) => {
       if (!ctrl.signal.aborted) setLoaded(next);
     });
     return () => ctrl.abort();
-  }, [items, version]);
+  }, [items, version, viewerUrl]);
 
   const lines = loaded?.lines ?? [];
   const chosen = lines.filter((l) => l.on);

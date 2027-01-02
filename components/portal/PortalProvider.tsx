@@ -16,6 +16,7 @@ import { destinationsFor } from "@/lib/nav";
 import { applyOrder } from "@/lib/favorites";
 import { endSession, leaveDevice } from "@/lib/offline/signOut";
 import { readRecentApps, rememberRecentApp } from "@/components/portal/recentApps";
+import { forgetRead } from "@/components/portal/forgetRead";
 import { releaseForeignPush, stopPushOnThisDevice } from "@/components/notifications/pushClient";
 import { applyDismissal, useHeldDismissals, type DismissalChange } from "@/components/portal/heldDismissals";
 import type { Dismissal } from "@/lib/dismissals";
@@ -190,6 +191,7 @@ export function PortalProvider({ user, previewLevels, oidc = false, favorites: i
   // Only a real admin may preview the member experience; members can't elevate.
   const toggleRole = () => {
     if (realRole !== "admin") return;
+    forgetRead();
     setPreviewing((p) => !p);
   };
   // A signed-out device gets no more notifications. Browsers without a service worker have none.

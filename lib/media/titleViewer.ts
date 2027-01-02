@@ -1,8 +1,9 @@
 // ============================================================
 // AERIE — a title as one person may get it (server-only)
-// Without `library` write: no path, release name, record id,
-// quality profile, history, a file's own size or score, or other
-// people's requests, and no service is named. The sizes of the
+// "What happened" (the history) is for admins only. Without
+// `library` write: no path, release name, record id, quality
+// profile, a file's own size or score, or other people's
+// requests, and no service is named. The sizes of the
 // title and its seasons are for everyone who may read the library.
 // A hidden service is never named to anyone who can't see it.
 // ============================================================
@@ -75,9 +76,7 @@ export async function titleForViewer(full: FullTitle, user: AppUser): Promise<Ti
     serviceId: tagFor(arr, hidden) as TitleDetail["serviceId"],
     library: shownLibrary,
     request: await requestFor(requests, user, manages),
-    history: manages
-      ? history.map(({ indexer, ...event }) => ({ ...event, ...(indexer && !hidden.mentions(indexer) ? { indexer } : {}) }))
-      : [],
+    history: admin ? history : [],
     unavailable: names,
     incomplete: failed.length > 0,
     links: {

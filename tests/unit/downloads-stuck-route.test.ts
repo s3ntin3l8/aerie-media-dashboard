@@ -28,15 +28,15 @@ beforeEach(() => {
 describe("GET /api/downloads/stuck", () => {
   it("answers 401 without a session and 403 without the level, reading no queue", async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
-    expect((await GET()).status).toBe(401);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(401);
     signIn("none");
-    expect((await GET()).status).toBe(403);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(403);
     expect(getDownloads).not.toHaveBeenCalled();
   });
 
   it("gives the number of stuck downloads and nothing else", async () => {
     signIn("read");
-    const res = await GET();
+    const res = await GET(new Request("http://aerie.example/api"));
     expect(res.headers.get("Cache-Control")).toContain("no-store");
     expect(await res.json()).toEqual({ stuck: 2 });
   });

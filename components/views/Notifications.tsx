@@ -17,7 +17,8 @@ import {
   type ActionResult,
   type NotificationState,
 } from "@/app/(portal)/notifications/actions";
-import { KIND_INFO, type NotificationKind } from "@/lib/notifications/kinds";
+import { usePortal } from "@/components/portal/PortalProvider";
+import { KIND_INFO, mayGetKind, type NotificationKind } from "@/lib/notifications/kinds";
 import { BusyButton } from "@/components/BusyButton";
 import { PILL, RowPlaceholders } from "@/components/Placeholders";
 
@@ -62,6 +63,8 @@ function Card({ icon, title, children }: { icon: string; title: string; children
 
 export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: boolean }) {
   const phone = useIsMobile();
+  // `kinds` comes with the page, for the real person: an admin's preview lists a friend's only.
+  const { levels } = usePortal();
   // "checking" on the server and while hydrating, which know nothing of this browser.
   const browser = useSyncExternalStore<Browser>(noSubscription, () => (off ? "ready" : detect()), () => "checking");
   const [state, setState] = useState<NotificationState | null>(null);
@@ -170,7 +173,7 @@ export function Notifications({ kinds, off }: { kinds: NotificationKind[]; off: 
         <Card icon="notifications_active" title="On for this device">
           <fieldset aria-busy={busy}>
             <legend>Tell me about</legend>
-            {kinds.map((kind) => (
+            {kinds.filter((kind) => mayGetKind(levels, kind)).map((kind) => (
               <label key={kind}>
                 <input data-changes type="checkbox" checked={current.kinds.includes(kind)} onChange={(e) => toggle(kind, e.target.checked)} />
                 <span>{KIND_INFO[kind].label}</span>

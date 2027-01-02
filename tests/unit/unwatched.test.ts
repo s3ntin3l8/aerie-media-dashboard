@@ -280,13 +280,13 @@ describe("GET /api/library/unwatched", () => {
   it("is for `library` write only", async () => {
     signIn("user", { library: "read" });
     expect((await list()).code).toBe(403);
-    expect((await BINS()).status).toBe(403);
+    expect((await BINS(new Request("http://aerie.example/api"))).status).toBe(403);
     signIn("admin", ADMIN_LEVELS);
     expect((await list("?page=0")).code).toBe(400);
-    expect(await (await BINS()).json()).toEqual({ movie: true, series: true });
+    expect(await (await BINS(new Request("http://aerie.example/api"))).json()).toEqual({ movie: true, series: true });
     vi.mocked(auth).mockResolvedValue(null as never);
     expect((await list()).code).toBe(401);
-    expect((await BINS()).status).toBe(401);
+    expect((await BINS(new Request("http://aerie.example/api"))).status).toBe(401);
   });
 });
 

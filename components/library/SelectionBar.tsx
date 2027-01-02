@@ -5,6 +5,7 @@
 // at the bottom of the list, so on a phone above the bottom bar.
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { bulkUpdate } from "@/app/(portal)/library/actions";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
@@ -35,6 +36,7 @@ interface Profiles {
 export function SelectionBar({ selection, shown, onChanged }: { selection: Selection; shown: LibraryEntry[]; onChanged: () => void }) {
   const { on, picked, drop, stop, selectShown } = selection;
   const { modalOpen, paletteOpen } = usePortal();
+  const viewerUrl = useViewerUrl();
   // The change being made.
   const [doing, setDoing] = useState<BulkChange["action"] | null>(null);
   const running = doing !== null;
@@ -105,7 +107,7 @@ export function SelectionBar({ selection, shown, onChanged }: { selection: Selec
     setProfileId(undefined);
     setProfiles({ kind });
     try {
-      const res = await fetch(`/api/media/add-options?kind=${kind}`, { cache: "no-store" });
+      const res = await fetch(viewerUrl(`/api/media/add-options?kind=${kind}`), { cache: "no-store" });
       const body = res.ok ? ((await res.json()) as AddOptions) : null;
       if (!body?.profiles?.length) throw new Error("unreadable");
       if (asked !== asking.current) return;

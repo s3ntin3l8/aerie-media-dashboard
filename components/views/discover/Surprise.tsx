@@ -5,6 +5,7 @@
 // phone, with Watch at the bottom (styles/surprise.css).
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { AppLink } from "@/components/portal/AppLink";
@@ -34,6 +35,7 @@ function Glyph({ name, size }: { name: string; size: number }) {
 }
 
 export function Surprise() {
+  const viewerUrl = useViewerUrl();
   const [open, setOpen] = useState(false);
   const [kind, setKind] = useState<SurpriseKind>();
   const [answer, setAnswer] = useState<Answer>();
@@ -58,7 +60,7 @@ export function Surprise() {
     let next: Answer = { status: "unavailable" };
     try {
       const skip = shown.current[of].join(",");
-      const res = await fetch(`/api/discover/surprise?kind=${of}${skip ? `&skip=${encodeURIComponent(skip)}` : ""}`, { cache: "no-store" });
+      const res = await fetch(viewerUrl(`/api/discover/surprise?kind=${of}${skip ? `&skip=${encodeURIComponent(skip)}` : ""}`), { cache: "no-store" });
       if (res.ok) next = (await res.json()) as Answer;
     } catch {
       // said below

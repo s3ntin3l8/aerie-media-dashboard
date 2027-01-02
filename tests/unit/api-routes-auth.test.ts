@@ -35,14 +35,14 @@ describe("API route auth gates", () => {
   it("/api/discover rejects anonymous", async () => {
     asAnon();
     const req = new Request("http://localhost/api/discover?q=test");
-    const res = await discoverGET({ nextUrl: new URL(req.url) } as never);
+    const res = await discoverGET({ url: req.url, nextUrl: new URL(req.url) } as never);
     expect(res.status).toBe(401);
   });
 
   it("/api/discover allows authenticated user", async () => {
     asUser();
     const req = new Request("http://localhost/api/discover?q=test");
-    const res = await discoverGET({ nextUrl: new URL(req.url) } as never);
+    const res = await discoverGET({ url: req.url, nextUrl: new URL(req.url) } as never);
     expect(res.status).not.toBe(401);
   });
 

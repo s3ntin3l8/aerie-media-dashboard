@@ -187,7 +187,7 @@ describe("reading", () => {
     await createAnnouncement(input());
     await createAnnouncement(input({ startsAt: at(3), endsAt: at(4) }));
     const get = async () => {
-      const res = await GET();
+      const res = await GET(new Request("http://aerie.example/api"));
       expect(res.headers.get("Cache-Control")).toContain("no-store");
       return res.json();
     };
@@ -199,7 +199,7 @@ describe("reading", () => {
       expect(Object.keys(items[0]).sort()).toEqual(["current", "endsAt", "hidden", "id", "maintenance", "notify", "startsAt", "text"]);
     }
     vi.mocked(auth).mockResolvedValue(null as never);
-    expect((await GET()).status).toBe(401);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(401);
   });
 });
 

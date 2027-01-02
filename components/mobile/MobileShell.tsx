@@ -54,7 +54,9 @@ export function MobileShell({ children }: { children: React.ReactNode }) {
         {!isMobile && <Rail onApps={apps.show} />}
         <main id="aerie-content" tabIndex={-1} className="aerie-shell-main">
           <div ref={pageRef} className={isMobile && !phoneApp ? "aerie-shell-page aerie-mobile-scroll" : "aerie-shell-page"}>
-            {!allowed && previewing ? <PortalNotFound /> : children}
+            {/* Switching the preview draws the page anew: what it read as the admin, an open dialog and
+                a request on its way all go with it, and it reads again (useViewerUrl). */}
+            <React.Fragment key={previewing ? "friend" : "own"}>{!allowed && previewing ? <PortalNotFound /> : children}</React.Fragment>
           </div>
           {/* Holds the app iframes across navigation (overlays the page on an
               embedded app; hidden otherwise). Lives here so it never remounts. */}
