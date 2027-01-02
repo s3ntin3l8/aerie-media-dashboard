@@ -45,7 +45,7 @@ const without = (why: NoHistory): WatchHistory => ({ state: { known: false, why 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 /** Tautulli escapes some of its answers as HTML. */
-const unescaped = (text: string) =>
+export const unescaped = (text: string) =>
   text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, what: string) => {
     if (what[0] !== "#") return ENTITIES[what.toLowerCase()] ?? whole;
     const code = what[1] === "x" || what[1] === "X" ? parseInt(what.slice(2), 16) : Number(what.slice(1));

@@ -4,11 +4,18 @@ import { atLeast } from "@/lib/auth/sections";
 import { answer, titlesFor } from "@/lib/data/browse";
 import { searchAnswers } from "@/lib/data/search";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { libraryTitles } from "@/lib/media/library";
 import { SIMILAR_MAX, similarTitles } from "@/lib/media/similar";
 import { getSeriesTitle } from "@/lib/media/title";
 import { getSessionUser } from "@/lib/session";
 
 export const dynamic = "force-dynamic";
+
+/** From the library's index; the whole title is read only for a series it doesn't have. */
+async function seriesTmdbId(tvdbId: number): Promise<number | undefined> {
+  const { titles } = await libraryTitles("series");
+  return titles.find((t) => t.tvdbId === tvdbId)?.seriesTmdbId ?? (await getSeriesTitle(tvdbId))?.tmdbId;
+}
 
 /**
  * "More like this" for a movie (by TMDB id) or series (by TVDB id), for people with `library` read.
@@ -25,7 +32,7 @@ export async function GET(request: Request, { params }: { params: Promise<{ kind
 
   try {
     if ((await getServiceSecret("overseerr")) == null) return answer([]);
-    const tmdbId = kind === "movie" ? Number(id) : (await getSeriesTitle(Number(id)))?.tmdbId;
+    const tmdbId = kind === "movie" ? Number(id) : await seriesTmdbId(Number(id));
     if (!tmdbId) return answer([]);
     const found = (await similarTitles(kind, tmdbId)).slice(0, SIMILAR_MAX);
     const items = await searchAnswers(found, { requests: atLeast(viewer.levels, "requests", "read"), library: true });

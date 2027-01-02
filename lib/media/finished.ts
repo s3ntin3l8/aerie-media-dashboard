@@ -7,7 +7,7 @@
 import "server-only";
 import { cached } from "@/lib/integrations/clients/cache";
 import { jellyfinItems, tautulliCommand, type JellyfinLibraryItem } from "@/lib/integrations/clients/surprise";
-import { nameOf } from "@/lib/media/watchHistory";
+import { nameOf, unescaped } from "@/lib/media/watchHistory";
 import type { KnownAccount } from "@/lib/media/watchAccounts";
 import type { LibraryKind } from "@/lib/media/libraryTypes";
 import type { DiscoverItem } from "@/lib/types";
@@ -113,7 +113,7 @@ const plays = (account: string, type: "movie" | "episode") =>
 async function plexNamed(key: string): Promise<NamedTitle | null> {
   // A title that has left Plex has no details: the next one is tried.
   const m = await cached(`because:tautulli:meta:${key}`, DETAIL_TTL, () => tautulliCommand<{ title?: string; year?: number | string }>("get_metadata", { rating_key: key })).catch(() => null);
-  return m?.title ? { title: m.title, year: Number(m.year) || undefined } : null;
+  return m?.title ? { title: unescaped(m.title), year: Number(m.year) || undefined } : null;
 }
 
 async function plexHistory(account: string): Promise<FinishedHistory> {
@@ -148,10 +148,11 @@ const jellyfinPlays = (account: string) =>
       };
       const [played, started] = await Promise.all([
         read({ Filters: "IsPlayed", IncludeItemTypes: "Movie,Episode", Limit: HISTORY_MAX }),
-        // Stopped in the credits: not "played" there yet, but watched.
-        read({ Filters: "IsResumable", IncludeItemTypes: "Movie", Limit: 200 }),
+        // Stopped before the end: not "played" there. A movie may be watched all the same, and any
+        // episode played says so of its series, as a play in Tautulli's history does.
+        read({ Filters: "IsResumable", IncludeItemTypes: "Movie,Episode", Limit: HISTORY_MAX }),
       ]);
-      return [...played, ...started.filter((i) => (i.UserData?.PlayedPercentage ?? 0) >= ENOUGH)];
+      return [...played, ...started.filter((i) => i.Type === "Episode" || (i.UserData?.PlayedPercentage ?? 0) >= ENOUGH)];
     },
     { stale: false },
   );

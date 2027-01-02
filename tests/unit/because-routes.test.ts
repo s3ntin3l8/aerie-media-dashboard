@@ -26,6 +26,7 @@ const MOVIES = [
   { id: 1, tmdbId: 101, title: "Own Film", year: 2024, hasFile: true },
   { id: 2, tmdbId: 102, title: "Other Film", year: 2023, hasFile: true },
   { id: 3, tmdbId: 103, title: "Older Film", year: 2022, hasFile: true },
+  { id: 4, tmdbId: 104, title: "Salt & Light", year: 2024, hasFile: true },
 ];
 const SHOWS = [{ id: 7, tvdbId: 900, tmdbId: 201, title: "Own Show", year: 2020 }];
 
@@ -36,6 +37,7 @@ const META: Record<string, { title: string; year: number }> = {
   older: { title: "Older Film", year: 2022 },
   gone: { title: "Not In Library", year: 2024 },
   show: { title: "Own Show", year: 2020 },
+  amp: { title: "Salt &amp; Light", year: 2024 },
 };
 
 type Play = { key: string; days: number; percent?: number };
@@ -231,6 +233,21 @@ describe("/api/discover/because", () => {
     expect(seen.filter((u) => u.hostname === "jellyfin.test" && u.searchParams.has("userId")).every((u) => u.searchParams.get("userId") === "jf-mia")).toBe(true);
   });
 
+  it("counts an episode Jellyfin hasn't marked as played, and knows Tautulli's escaped names", async () => {
+    history["11"].movie = [{ key: "amp", days: 1 }];
+    recommended["movie/104"] = picks(4);
+    expect((await row())[0].title).toBe("Salt & Light");
+
+    await db.delete(schema.services);
+    await service("jellyfin");
+    await service("sonarr", { cat: "download" });
+    await service("overseerr", { cat: "request" });
+    await db.insert(schema.accountLinks).values({ portalUserId: "mia", jellyfinUserId: "jf-mia" });
+    jfHistory = { played: [], started: [{ Id: "e1", Type: "Episode", SeriesId: "jf-show", SeriesName: "Own Show", UserData: { LastPlayedDate: new Date().toISOString(), PlayedPercentage: 10 } }] };
+    clearTtlCache();
+    expect((await row())[0].title).toBe("Own Show");
+  });
+
   it.each([
     ["the history", /cmd=get_history/],
     ["the recommendations", /recommendations/],
@@ -272,8 +289,9 @@ describe("/api/media/[kind]/[id]/similar", () => {
     expect(asked()).toEqual([]);
   });
 
-  it("finds a series by its TVDB id", async () => {
+  it("finds a series by its TVDB id, from the library's index", async () => {
     expect(await (await similar("series", "900")).json()).toHaveLength(5);
+    expect(seen.filter((u) => u.search.includes("tvdbId"))).toEqual([]);
   });
 
   it("says nothing of requests without requests read", async () => {

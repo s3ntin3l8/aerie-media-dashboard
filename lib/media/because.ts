@@ -13,10 +13,10 @@ import { nameOf } from "@/lib/media/watchHistory";
 import type { LibraryKind } from "@/lib/media/libraryTypes";
 import type { AppUser, DiscoverItem } from "@/lib/types";
 
-export const BECAUSE_DAYS = 60;
+const BECAUSE_DAYS = 60;
 /** How many of the latest titles are tried until one is found in the library. */
 const TRIED = 5;
-export const BECAUSE_MIN = 4;
+const BECAUSE_MIN = 4;
 
 export interface Because {
   /** the watched title's name */
