@@ -6,11 +6,12 @@ import type { EarlierList, EarlierQuery } from "@/lib/media/earlierTypes";
 
 const UNREAD: EarlierList = { items: [], ok: false, linked: true };
 
-async function read({ everyone, person, title, from, removedFrom }: EarlierQuery, viewerUrl: (url: string) => string, signal: AbortSignal): Promise<EarlierList> {
+async function read({ everyone, person, title, status, from, removedFrom }: EarlierQuery, viewerUrl: (url: string) => string, signal: AbortSignal): Promise<EarlierList> {
   const params = new URLSearchParams();
   if (everyone) params.set("scope", "all");
   if (person) params.set("person", String(person));
   if (title) params.set("title", title);
+  if (status) params.set("status", status);
   if (from) params.set("from", String(from));
   if (removedFrom) params.set("removedFrom", String(removedFrom));
   try {
@@ -32,9 +33,9 @@ export interface Earlier {
   drop: (id: string) => void;
 }
 
-export function useEarlier(enabled: boolean, { everyone, person, title }: EarlierQuery): Earlier {
+export function useEarlier(enabled: boolean, { everyone, person, title, status }: EarlierQuery): Earlier {
   const viewerUrl = useViewerUrl();
-  const key = `${everyone}|${person ?? ""}|${title ?? ""}`;
+  const key = `${everyone}|${person ?? ""}|${status ?? ""}|${title ?? ""}`;
   const [state, setState] = useState<{ key: string; data: EarlierList; busy: boolean; failed: boolean } | null>(null);
   const ctrl = useRef<AbortController | null>(null);
 
@@ -42,11 +43,11 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
     if (!enabled) return;
     const own = new AbortController();
     ctrl.current = own;
-    void read({ everyone, person, title }, viewerUrl, own.signal).then((data) => {
+    void read({ everyone, person, title, status }, viewerUrl, own.signal).then((data) => {
       if (!own.signal.aborted) setState({ key, data, busy: false, failed: false });
     });
     return () => own.abort();
-  }, [enabled, key, everyone, person, title, viewerUrl]);
+  }, [enabled, key, everyone, person, title, status, viewerUrl]);
 
   const current = enabled && state?.key === key ? state : null;
 
@@ -55,7 +56,7 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
     if (!current || current.busy || current.data.next === undefined || !signal) return;
     const { next: from, nextRemoved: removedFrom } = current.data;
     setState({ ...current, busy: true, failed: false });
-    void read({ everyone, person, title, from, removedFrom }, viewerUrl, signal).then((page) => {
+    void read({ everyone, person, title, status, from, removedFrom }, viewerUrl, signal).then((page) => {
       if (signal.aborted) return;
       setState((old) => {
         if (!old || old.key !== key) return old;
@@ -63,10 +64,10 @@ export function useEarlier(enabled: boolean, { everyone, person, title }: Earlie
         // A request made meanwhile shifts the pages, so one may come twice.
         const seen = new Set(old.data.items.map((r) => r.id));
         const items = [...old.data.items, ...page.items.filter((r) => !seen.has(r.id))];
-        return { key, busy: false, failed: false, data: { ...old.data, items, next: page.next, nextRemoved: page.nextRemoved } };
+        return { key, busy: false, failed: false, data: { ...old.data, items, next: page.next, nextRemoved: page.nextRemoved, uncertain: old.data.uncertain || page.uncertain } };
       });
     });
-  }, [current, everyone, person, title, key, viewerUrl]);
+  }, [current, everyone, person, title, status, key, viewerUrl]);
 
   const drop = useCallback((id: string) => {
     setState((old) => {

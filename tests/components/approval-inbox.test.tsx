@@ -98,13 +98,13 @@ describe("InboxView", () => {
     expect(screen.getByText("About 24 GB in 4K. Based on similar movies. 1.6 TB is free. 2 of 5 movies used this week.")).toBeInTheDocument();
     expect(screen.getByText("Seasons 1 and 2")).toBeInTheDocument();
     expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("href", "/requests?view=yours");
-    expect(screen.getByRole("link", { name: "Waiting" })).toHaveAttribute("aria-current", "page");
+    expect(screen.getByRole("link", { name: "To decide" })).toHaveAttribute("aria-current", "page");
   });
 
-  it("offers no list of one's own without `requests` read, but Earlier, and still decides", async () => {
+  it("offers no list of one's own without `requests` read, but everyone's, and still decides", async () => {
     await open();
     expect(screen.queryByRole("link", { name: "Yours" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Earlier" })).toHaveAttribute("href", "/requests?view=earlier");
+    expect(screen.getByRole("link", { name: "Everyone" })).toHaveAttribute("href", "/requests?view=everyone");
     expect(screen.getByRole("button", { name: "Approve Tin Moon" })).toBeInTheDocument();
   });
 

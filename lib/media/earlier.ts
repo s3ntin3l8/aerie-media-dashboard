@@ -1,8 +1,9 @@
 // ============================================================
 // AERIE — earlier requests, read a page at a time (server-only)
 // One's own: what the current list leaves out (isEarlier). For
-// approvers: everyone's decided requests. Both with those Overseerr
-// no longer has (./removedRequests). The route checks the level.
+// approvers: everyone's decided requests, with where each stands.
+// Both with those Overseerr no longer has (./removedRequests). The
+// route checks the level.
 // ============================================================
 import "server-only";
 import { inArray } from "drizzle-orm";
@@ -15,11 +16,12 @@ import { nameOnly } from "@/lib/data/scrub";
 import { overseerrFillDetails, overseerrUsers } from "@/lib/integrations/clients";
 import { asMediaRequest, overseerrRequestPage } from "@/lib/integrations/clients/overseerr-requests";
 import { getServiceSecret } from "@/lib/integrations/registry";
+import { getDownloads } from "@/lib/media/downloads";
 import { removedRequestsOf } from "@/lib/media/removedRequests";
 import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
 import { isEarlier, isRemoved, standingOf, type Decision, type Facts } from "@/lib/media/requestStatus";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
-import type { EarlierList, EarlierQuery, EarlierRequest, EarlierState } from "@/lib/media/earlierTypes";
+import type { EarlierList, EarlierQuery, EarlierRequest, EarlierState, EarlierStatus } from "@/lib/media/earlierTypes";
 import type { AppUser, MediaRequest } from "@/lib/types";
 
 /** Requests in one answer. */
@@ -81,11 +83,25 @@ async function matching<T extends { request: MediaRequest }>(found: T[], needle:
   return hits;
 }
 
-function endOf(r: MediaRequest, facts: Facts): EarlierState {
+type Standing = ReturnType<typeof standingOf>;
+
+function endOf(r: MediaRequest, facts: Facts, { state }: Standing): EarlierState {
   if (isRemoved(r, facts)) return "removed";
-  const { state } = standingOf(r, facts);
   if (state === "declined" || state === "partial") return state;
   return state === "ready" ? "here" : "approved";
+}
+
+/** The status filter a request falls under; a removed one is under none. */
+function statusOf(r: MediaRequest, facts: Facts, { state }: Standing): EarlierStatus | undefined {
+  if (isRemoved(r, facts)) return undefined;
+  return state === "ready" || state === "declined" ? state : "way";
+}
+
+/** Whether what Radarr or Sonarr say of an approved request could not be read. */
+function unread(r: MediaRequest, facts: Facts): boolean {
+  if (r.status === "declined" || r.status === "available") return false;
+  const [files, service] = r.kind === "movie" ? [facts.movies, "radarr"] : [facts.series, "sonarr"];
+  return files == null || !facts.downloads?.sources.find((s) => s.id === service)?.ok;
 }
 
 async function people(): Promise<EarlierList["people"]> {
@@ -98,6 +114,8 @@ async function people(): Promise<EarlierList["people"]> {
 interface Row {
   request: MediaRequest;
   decision?: Stored;
+  /** Absent for a stored one. */
+  standing?: Standing;
   /** Its place in the page Overseerr answered with; absent for a stored one. */
   index?: number;
 }
@@ -131,18 +149,28 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
 
   // Whose: the session's own account, or whoever an approver picked.
   let requestedBy = query.person;
+  // In everyone's list it only marks one's own, so a failed lookup marks none.
+  const account = await resolveOverseerrUserId(user);
+  const own = !account.failed && account.id ? String(account.id) : undefined;
   if (!query.everyone) {
-    const account = await resolveOverseerrUserId(user);
     if (account.failed) return { ...empty, ok: false };
     if (!account.id) return { ...empty, linked: false };
     requestedBy = account.id;
   }
 
-  const [movies, series] = await Promise.all([movieFacts().catch(() => null), seriesFacts().catch(() => null)]);
-  const facts: Facts = { movies, series, downloads: null };
+  // Only everyone's list says how far a request is, so only it reads the queues.
+  const [movies, series, downloads] = await Promise.all([
+    movieFacts().catch(() => null),
+    seriesFacts().catch(() => null),
+    query.everyone ? getDownloads().catch(() => null) : null,
+  ]);
+  const facts: Facts = { movies, series, downloads };
+  const status = query.everyone ? query.status : undefined;
+  let uncertain = false;
   const needle = query.title?.trim().toLowerCase();
   // Those Overseerr no longer has, merged in by when they were asked for.
-  const removed = (await removedRequestsOf(requestedBy)).filter((r) => !needle || r.title.toLowerCase().includes(needle));
+  // They are under no status.
+  const removed = status ? [] : (await removedRequestsOf(requestedBy)).filter((r) => !needle || r.title.toLowerCase().includes(needle));
   let removedAt = query.removedFrom ?? 0;
   let nextRemoved: number | undefined;
   const rows: Row[] = [];
@@ -167,10 +195,12 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
       if (requestedBy && raw.requestedBy?.id !== requestedBy) return [];
       const request = asMediaRequest(raw);
       const decision = decisions.get(raw.id);
-      const belongs = query.everyone
-        ? request.status !== "pending"
-        : isEarlier(request, standingOf(request, facts).state, facts, decision, Date.now());
-      return belongs ? [{ request, decision, index }] : [];
+      if (query.everyone && request.status === "pending") return [];
+      const standing = standingOf(request, facts);
+      if (!query.everyone && !isEarlier(request, standing.state, facts, decision, Date.now())) return [];
+      if (query.everyone) uncertain ||= unread(request, facts);
+      if (status && statusOf(request, facts, standing) !== status) return [];
+      return [{ request, decision, standing, index }];
     });
     const room = EARLIER_LIMIT - rows.length;
     if (needle) found = await matching(found, needle, room);
@@ -202,11 +232,13 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
   const deciders = query.everyone ? await namesOf([...new Set(rows.flatMap((r) => (r.decision ? [r.decision.by] : [])))]) : new Map<string, string>();
   const listed: EarlierRequest[] = named.map((r, i) => {
     // A stored one was removed, whatever the library holds by now.
-    const state = rows[i].index === undefined ? "removed" : endOf(r, facts);
+    const { standing } = rows[i];
+    const state = standing ? endOf(r, facts, standing) : "removed";
     const stored = rows[i].decision;
     // A decision made again elsewhere leaves the old row behind.
     const decision = stored && (stored.decision === "declined") === (r.status === "declined") ? stored : undefined;
     const decidedBy = decision && nameOnly(deciders.get(decision.by));
+    const now = query.everyone && state !== "removed" && standing;
     return {
       id: r.id,
       title: r.title,
@@ -219,6 +251,8 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
       state,
       reason: state === "declined" ? withoutAddresses(decision?.reason) : undefined,
       ...(query.everyone ? { askedBy: nameOnly(r.requesterName) || "Someone" } : {}),
+      ...(query.everyone && own === r.user ? { mine: true } : {}),
+      ...(now ? { standing: { state: now.state, pct: now.pct, releaseDay: now.releaseDay, episodes: now.episodes } } : {}),
       ...(decidedBy ? { decidedBy } : {}),
     };
   });
@@ -228,6 +262,7 @@ export async function getEarlier(user: AppUser, query: EarlierQuery): Promise<Ea
     items,
     ...(next !== undefined ? { next } : {}),
     ...(nextRemoved ? { nextRemoved } : {}),
+    ...(uncertain ? { uncertain } : {}),
     ...(query.everyone && !query.from && !query.removedFrom ? { people: await people() } : {}),
   };
   // Artwork links name their service; a member gets the neutral form.
