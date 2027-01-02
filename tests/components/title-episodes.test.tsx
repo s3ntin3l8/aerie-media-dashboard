@@ -85,4 +85,20 @@ describe("an opened season's episodes", () => {
     fireEvent.click(within(one).getByRole("button", { name: "Less, episode 1" }));
     expect(text).toHaveClass("episode-synopsis--cut");
   });
+
+  it("offers More once a narrower window cuts the synopsis off", async () => {
+    const resized: (() => void)[] = [];
+    vi.stubGlobal("ResizeObserver", class {
+      constructor(f: () => void) { resized.push(f); }
+      observe() {}
+      disconnect() {}
+    });
+    const height = vi.spyOn(HTMLElement.prototype, "scrollHeight", "get").mockReturnValue(60);
+    vi.spyOn(HTMLElement.prototype, "clientHeight", "get").mockReturnValue(60);
+    const [one] = await open();
+    expect(within(one).queryByRole("button")).toBeNull();
+    height.mockReturnValue(100);
+    act(() => resized.forEach((f) => f()));
+    expect(within(one).getByRole("button", { name: "More, episode 1" })).toBeInTheDocument();
+  });
 });

@@ -29,9 +29,11 @@ vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => state.pho
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ levels: state.levels, role: state.role, realRole: state.realRole, user: { id: "u1" } }) }));
 vi.mock("@/components/hooks/useVisibleServices", () => ({ useVisibleServices: () => [] }));
 vi.mock("@/components/requests/RequestDialog", () => ({
-  RequestDialog: ({ target, onSent }: { target: { tmdbId: number; title: string }; onSent: (r: unknown) => void }) => (
+  RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number; title: string }; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label={`${target.title} ${target.tmdbId}`}>
       <button type="button" onClick={() => onSent({ ok: true, autoApproved: false })}>Send</button>
+      <button type="button" onClick={() => onSent({ ok: false })}>Refused</button>
+      <button type="button" onClick={onClose}>Close</button>
     </div>
   ),
 }));
@@ -146,6 +148,14 @@ describe("the library", () => {
     expect([...posters].map((p) => p.hasAttribute("data-missing"))).toEqual([false, false, true]);
   });
 
+  it("shows a movie's icon for a poster that can't be loaded", async () => {
+    await open();
+    const gappy = screen.getByRole("link", { name: /Gappy/ });
+    expect(gappy.querySelectorAll("img")).toHaveLength(2);
+    fireEvent.error(gappy.querySelector("img")!);
+    expect(gappy.querySelectorAll("img")).toHaveLength(1);
+  });
+
   it("searches the names", async () => {
     await open();
     list = { configured: true, total: 2, items: [] };
@@ -241,5 +251,24 @@ describe("a collection's page", () => {
     detail = status;
     render(<Collection id={600} />);
     expect(await screen.findByRole("heading", { name: words })).toBeInTheDocument();
+  });
+
+  it("reads it again on Try again", async () => {
+    const good = detail;
+    detail = 503;
+    render(<Collection id={600} />);
+    const again = await screen.findByRole("button", { name: /Try again/ });
+    detail = good;
+    fireEvent.click(again);
+    expect(await screen.findByRole("heading", { level: 1, name: "Gappy" })).toBeInTheDocument();
+  });
+
+  it("closes the dialog without a change when nothing was sent", async () => {
+    render(<Collection id={600} />);
+    fireEvent.click(await screen.findByRole("button", { name: "Request Zeta" }));
+    fireEvent.click(screen.getByRole("button", { name: "Refused" }));
+    fireEvent.click(screen.getByRole("button", { name: "Close" }));
+    expect(screen.queryByRole("dialog")).toBeNull();
+    expect(screen.getByRole("button", { name: "Request Zeta" })).toBeInTheDocument();
   });
 });

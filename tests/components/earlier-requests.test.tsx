@@ -201,13 +201,16 @@ describe("where everyone's requests stand", () => {
         standing("Some", { state: "partial", episodes: { have: 6, total: 10 } }),
         standing("Done", { state: "ready" }, { state: "here" }),
         standing("No", { state: "declined" }, { state: "declined" }),
+        standing("Stuck", { state: "stuck" }),
+        standing("Plain", { state: "approved" }),
+        standing("Few", { state: "partial" }),
         row("Gone", { state: "removed" }),
       ],
     });
     render(<EveryoneView />);
     await screen.findByRole("link", { name: "Coming" });
     const lines = screen.getAllByRole("listitem").map((li) => li.querySelector(".earlier-end")?.textContent);
-    expect(lines).toEqual(["On its way, 62%", "On its way", "Still looking for it", "Still looking for it", "Comes out on 5 February", "Not out yet", "6 of 10 episodes ready", "Ready", "Declined", "Removed since"]);
+    expect(lines).toEqual(["On its way, 62%", "On its way", "Still looking for it", "Still looking for it", "Comes out on 5 February", "Not out yet", "6 of 10 episodes ready", "Ready", "Declined", "Taking longer than expected", "Approved", "Some episodes ready", "Removed since"]);
   });
 
   it("marks one's own, and says when the status isn't certain, also when only a later page finds out", async () => {
