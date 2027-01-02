@@ -8,7 +8,7 @@ export const dynamic = "force-dynamic";
 
 /** The episodes of one season (series by TVDB id), to correct a match. `downloads` write. */
 export async function GET(req: NextRequest) {
-  const who = await importer();
+  const who = await importer(req);
   if ("refused" in who) return who.refused;
   const tvdbId = req.nextUrl.searchParams.get("tvdbId") ?? "";
   const season = req.nextUrl.searchParams.get("season") ?? "";

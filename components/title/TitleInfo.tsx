@@ -1,8 +1,8 @@
 "use client";
 // The file, what happened to it, and the record's details, for everyone who may
-// read the library. What a person may not get (release name, quality profile,
-// history) the server leaves out (lib/media/titleViewer.ts), so its row or
-// section doesn't appear. A section without rows isn't shown either, except
+// read the library. What a person may not get the server leaves out
+// (lib/media/titleViewer.ts), so its row or section doesn't appear: the release
+// name and quality profile need `library` write, "What happened" is for admins. A section without rows isn't shown either, except
 // "File" for `library` write, which holds the monitoring switch.
 import React from "react";
 import Link from "next/link";

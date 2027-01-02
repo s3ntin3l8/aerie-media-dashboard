@@ -193,7 +193,7 @@ describe("TitlePage genres", () => {
 });
 
 describe("TitlePage with `library` write", () => {
-  it("adds the file, who asked, the history and Open in Radarr", async () => {
+  it("adds the file, who asked, the history the server sent (admins only) and Open in Radarr", async () => {
     write();
     await show_();
     const file = screen.getByRole("region", { name: "File" });

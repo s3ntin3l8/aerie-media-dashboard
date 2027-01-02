@@ -1,5 +1,6 @@
 "use client";
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { StreamHistoryItem } from "@/lib/types";
 import { Icon, PosterTile } from "@/components/primitives";
 import { Empty } from "@/components/Empty";
@@ -74,18 +75,19 @@ function HistoryRow({ item, isAdmin }: { item: StreamHistoryItem; isAdmin: boole
 /** `names` → the empty states may name the service behind the list (admins). */
 export function HistoryList({ isAdmin, names = false }: { isAdmin: boolean; names?: boolean }) {
   // null until the first answer
+  const viewerUrl = useViewerUrl();
   const [items, setItems] = useState<StreamHistoryItem[] | null>(null);
   const [error, setError] = useState(false);
   const { page, totalPages, slice, setPage } = usePagination(items ?? [], 25);
 
   useEffect(() => {
     let cancelled = false;
-    fetch("/api/history")
+    fetch(viewerUrl("/api/history"))
       .then((r) => (r.ok === false ? Promise.reject(new Error(String(r.status))) : r.json()))
       .then(({ history }: { history?: StreamHistoryItem[] }) => { if (!cancelled) setItems(history ?? []); })
       .catch(() => { if (!cancelled) setError(true); });
     return () => { cancelled = true; };
-  }, []);
+  }, [viewerUrl]);
 
   if (error) return <Empty icon="error_outline" line="Couldn't load history" sub={names ? "Check that Tautulli is configured and connected." : "Please try again later."} />;
   if (items === null) {

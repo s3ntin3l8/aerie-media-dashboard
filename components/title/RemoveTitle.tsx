@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { RowMenu } from "@/components/downloads/RowMenu";
@@ -65,6 +66,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
 }) {
   const { kind } = title;
   const id = idOf(title)!;
+  const viewerUrl = useViewerUrl();
   const [info, setInfo] = useState<RemoveInfo | "failed" | "gone" | null>(null);
   const [attempt, setAttempt] = useState(0);
   const [deleteFiles, setDeleteFiles] = useState(false);
@@ -78,7 +80,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch(`/api/media/remove-info?kind=${kind}&id=${id}`, { cache: "no-store", signal: ctrl.signal })
+    fetch(viewerUrl(`/api/media/remove-info?kind=${kind}&id=${id}`), { cache: "no-store", signal: ctrl.signal })
       .then(async (res) => {
         if (res.status === 404) return setInfo("gone");
         if (!res.ok) throw new Error(String(res.status));
@@ -88,7 +90,7 @@ export function RemoveDialog({ title, onClose, onSent }: {
         if (!ctrl.signal.aborted) setInfo("failed");
       });
     return () => ctrl.abort();
-  }, [kind, id, attempt]);
+  }, [kind, id, attempt, viewerUrl]);
 
   const send = async () => {
     if (busy.current) return;

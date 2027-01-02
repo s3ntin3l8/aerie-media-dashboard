@@ -122,7 +122,8 @@ from `make demo` in these ways:
   by side, also in one checkout.
 - It has a second account, **friend** (`friend@aerie.invalid`): a member who is not an admin and counts as the
   group `friends` (the `fallbackGroup` setting), so you see what a friend really gets. "Preview as member" on the
-  admin account only changes the display.
+  admin account reads the pages' data as a friend would get it; the apps and figures of the shared snapshot are
+  only filtered in the browser.
 - The login page has **Continue as admin** and **Continue as friend** buttons above the form: one click
   signs in. Both throwaway logins are also printed below the `DEMO_READY` line.
 - It can be opened through a proxy under another host name: the dev server's origin checks

@@ -4,6 +4,7 @@
 // Leaving the dialog aborts the request and stops asking.
 // ============================================================
 import { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { MonitorTarget } from "@/lib/media/monitorTypes";
 import type { ReleaseSearch } from "@/lib/media/releaseTypes";
 
@@ -41,6 +42,7 @@ const pause = (ms: number, signal: AbortSignal) =>
 
 /** `attempt` starts a new search when it changes. */
 export function useReleaseSearch(target: MonitorTarget, attempt: number): { state: SearchState; seconds: number; doneAt?: number } {
+  const viewerUrl = useViewerUrl();
   const url = searchUrl(target);
   const key = `${attempt}:${url}`;
   const [answer, setAnswer] = useState<{ key: string; state: SearchState; doneAt?: number }>({ key, state: { status: "searching" } });
@@ -53,7 +55,7 @@ export function useReleaseSearch(target: MonitorTarget, attempt: number): { stat
     const run = async () => {
       let next = url;
       for (;;) {
-        const body = await ask(next, ctrl.signal);
+        const body = await ask(viewerUrl(next), ctrl.signal);
         if (ctrl.signal.aborted) return;
         if (body.status !== "searching") return setAnswer({ key, state: body, doneAt: Date.now() });
         next = `/api/media/releases?searchId=${encodeURIComponent(body.searchId)}`;
@@ -65,7 +67,7 @@ export function useReleaseSearch(target: MonitorTarget, attempt: number): { stat
       if (!ctrl.signal.aborted) setAnswer({ key, state: FAILED });
     });
     return () => ctrl.abort();
-  }, [url, key]);
+  }, [url, key, viewerUrl]);
 
   useEffect(() => {
     if (!searching) return;

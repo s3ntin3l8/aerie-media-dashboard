@@ -6,6 +6,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import { getSubtitles } from "@/app/(portal)/library/subtitle-actions";
 import { Icon } from "@/components/primitives";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useTitlePage } from "@/components/title/TitleContext";
 import { reloadSubtitles, useSubtitles } from "@/components/title/useSubtitles";
@@ -27,6 +28,7 @@ const downText = (data: SubtitleData) =>
 function Languages({ target, item, data, of }: { target: Target; item: SubtitleItem; data: SubtitleData; of?: string }) {
   const { levels } = usePortal();
   const { refresh } = useTitlePage();
+  const viewerUrl = useViewerUrl();
   const canGet = atLeast(levels, "library", "write");
   const [sending, setSending] = useState<string | null>(null);
   const [refused, setRefused] = useState<string>();
@@ -49,7 +51,7 @@ function Languages({ target, item, data, of }: { target: Target; item: SubtitleI
       if (!result.ok) setRefused(result.message);
       // A quick search may be over before the first read shows it as running.
       else running.current.add(language);
-      await reloadSubtitles(urlOf(target));
+      await reloadSubtitles(viewerUrl(urlOf(target)));
     } catch {
       setRefused("The search didn’t work. Please try again.");
     } finally {
@@ -103,7 +105,8 @@ function Languages({ target, item, data, of }: { target: Target; item: SubtitleI
 function Movie({ title }: { title: TitleDetail }) {
   const target: Target = { kind: "movie", id: title.tmdbId! };
   const { version } = useTitlePage();
-  const data = useSubtitles(urlOf(target), version);
+  const viewerUrl = useViewerUrl();
+  const data = useSubtitles(viewerUrl(urlOf(target)), version);
   if (!data?.configured || (data.ok && data.items.length === 0)) return null;
   return (
     <section className="title-section" aria-labelledby="title-subtitles">
@@ -126,7 +129,8 @@ export function MovieSubtitles({ title }: { title: TitleDetail }) {
 function Episode({ title, episode }: { title: TitleDetail; episode: TitleEpisode }) {
   const target: Target = { kind: "series", id: title.tvdbId!, season: episode.season, episode: episode.episode };
   const { version } = useTitlePage();
-  const data = useSubtitles(urlOf(target), version);
+  const viewerUrl = useViewerUrl();
+  const data = useSubtitles(viewerUrl(urlOf(target)), version);
   const item = data?.items.find((i) => i.episode === episode.episode);
   if (!data?.configured || !data.ok || !item) return null;
   return (
@@ -144,7 +148,8 @@ export function EpisodeSubtitles({ title, episode }: { title: TitleDetail; episo
 
 function SeasonDown({ title, season }: { title: TitleDetail; season: TitleSeason }) {
   const { version } = useTitlePage();
-  const data = useSubtitles(urlOf({ kind: "series", id: title.tvdbId!, season: season.number }), version);
+  const viewerUrl = useViewerUrl();
+  const data = useSubtitles(viewerUrl(urlOf({ kind: "series", id: title.tvdbId!, season: season.number })), version);
   if (!data?.configured || data.ok) return null;
   return <p className="title-note">{downText(data)}</p>;
 }

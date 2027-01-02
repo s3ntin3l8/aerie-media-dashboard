@@ -9,6 +9,7 @@ import { logText } from "@/lib/logText";
 import { keepLeft, readLeaving } from "@/lib/media/leaving";
 import type { LeavingItem, LeavingList } from "@/lib/media/leavingTypes";
 import { forTitle, readRequests } from "@/lib/media/unwatched";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import type { AppUser } from "@/lib/types";
 
@@ -38,7 +39,7 @@ async function own(user: AppUser, items: LeavingItem[]): Promise<LeavingItem[]> 
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   const mine = req.nextUrl.searchParams.get("mine") === "1";
   if (!atLeast(user.levels, "library", "read") || (mine && !atLeast(user.levels, "requests", "read"))) return reply({ error: "forbidden" }, 403);
 

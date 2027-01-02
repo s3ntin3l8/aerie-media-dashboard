@@ -1,6 +1,7 @@
 "use client";
 // Importing several downloads, one after another. Leaving the page stops after the current one.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { importDownload } from "@/app/(portal)/downloads/actions";
 import { targetOf } from "@/components/downloads/useDownloadActions";
 import { follow, outcome } from "@/components/downloads/useImport";
@@ -24,6 +25,7 @@ export function summary(total: number, worked: number, failed: string[], running
 const NONE: ReadonlySet<string> = new Set();
 
 export function useImportAll({ mark, changed }: { mark: (key: string, busy: boolean) => void; changed: () => void }) {
+  const viewerUrl = useViewerUrl();
   const [opened, setOpened] = useState<DownloadItem[] | null>(null);
   /** The downloads of the run that is going. */
   const [sent, setSent] = useState(NONE);
@@ -57,7 +59,7 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
         const sent = await importDownload(targetOf(item), choices).catch(
           (): ImportResult => ({ ok: false, message: "That couldn’t be sent. Please try again." }),
         );
-        const status = sent.ok && sent.commandId ? await follow(sent.service!, sent.commandId, () => gone.current) : null;
+        const status = sent.ok && sent.commandId ? await follow(sent.service!, sent.commandId, viewerUrl, () => gone.current) : null;
         if (gone.current) return;
         if (sent.ok && !status) {
           // It stays busy, so that it isn't sent a second time (see `settle`).
@@ -76,7 +78,7 @@ export function useImportAll({ mark, changed }: { mark: (key: string, busy: bool
       setProgress(null);
       setResult(summary(jobs.length, worked, failed, unfinished));
     },
-    [mark, changed],
+    [mark, changed, viewerUrl],
   );
 
   /** A newer queue: unlock what is gone or imports by now; if it gets stuck again it can be tried. */
