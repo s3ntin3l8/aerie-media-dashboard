@@ -14,7 +14,7 @@ import { atLeast } from "@/lib/auth/sections";
 import { titleKey } from "@/lib/discoverView";
 import type { DiscoverItem, RequestStatus } from "@/lib/types";
 
-export const UNAVAILABLE = "This can’t be shown right now. Please try again later.";
+export const UNAVAILABLE = "This can’t be shown right now, so please try again later.";
 
 export function GridPlaceholder() {
   return (

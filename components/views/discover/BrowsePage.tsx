@@ -64,7 +64,8 @@ export function GenrePage({ kind, id }: { kind: MediaKind; id: number }) {
       {loading ? (
         <GridPlaceholder />
       ) : !genre ? (
-        <p role="alert">{genres.length === 0 ? UNAVAILABLE : "There is no such genre."}</p>
+        // A kind without a single genre is one whose list couldn't be read.
+        <p role="alert">{ofKind.length === 0 ? UNAVAILABLE : "There is no such genre."}</p>
       ) : (
         <>
           <div className="browse-bar">

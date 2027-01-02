@@ -157,13 +157,19 @@ describe("a genre's page", () => {
   it("says in one sentence that it can't be shown", async () => {
     delete routes["/api/discover/genres"];
     render(<GenrePage kind="movie" id={1} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("This can’t be shown right now.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("This can’t be shown right now");
+  });
+
+  it("does not call a genre missing when its kind's list failed", async () => {
+    routes["/api/discover/genres"] = genres.filter((g) => g.kind === "movie");
+    render(<GenrePage kind="series" id={21} />);
+    expect(await screen.findByRole("alert")).toHaveTextContent("This can’t be shown right now");
   });
 
   it("says so when the titles can't be read, and when there is no such genre", async () => {
     delete routes[`${GENRE}1`];
     const first = render(<GenrePage kind="movie" id={1} />);
-    expect(await screen.findByRole("alert")).toHaveTextContent("This can’t be shown right now.");
+    expect(await screen.findByRole("alert")).toHaveTextContent("This can’t be shown right now");
     first.unmount();
     render(<GenrePage kind="movie" id={999} />);
     expect(await screen.findByRole("alert")).toHaveTextContent("There is no such genre.");
