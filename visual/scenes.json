@@ -194,6 +194,13 @@
       "steps": [{ "waitFor": "role=button[name=\"Request Fourth Ferry\"]" }]
     },
     {
+      "name": "library-numbers",
+      "path": "/library/numbers",
+      "tags": ["check", "audit"],
+      "settle": "text=By person",
+      "steps": [{ "waitFor": "text=Your requests" }]
+    },
+    {
       "name": "library-select",
       "path": "/library",
       "tags": ["check", "audit"],

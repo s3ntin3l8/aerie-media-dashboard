@@ -70,6 +70,13 @@ describe("By person", () => {
     expect(screen.getByText("Film 4")).toBeInTheDocument();
   });
 
+  it("opens the person of the address on a desktop, as the library's numbers link to them", async () => {
+    window.history.replaceState(null, "", "/library/space?tab=people&person=u2");
+    render(<PeopleTab />);
+    expect(await row(/Milo Brandt/)).toHaveAttribute("aria-expanded", "true");
+    expect(await screen.findByText("Film 2")).toBeInTheDocument();
+  });
+
   it("opens a person on their own page on a phone, and goes back", async () => {
     phone.value = true;
     const view = render(<PeopleTab />);

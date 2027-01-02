@@ -144,7 +144,7 @@ describe("CommandPalette", () => {
       type("ra");
       await answer();
       expect(screen.getAllByRole("group").map((g) => g.getAttribute("aria-label"))).toEqual(["Titles", "Go to", "Apps", "More"]);
-      expect(options("Go to")).toHaveLength(1); // "Library"
+      expect(options("Go to")).toHaveLength(2); // "Library", "Library in numbers"
       expect(selected()).toHaveTextContent("Radar Love");
       expect(selected().querySelector("mark")).toHaveTextContent("Ra");
       expect(options("Apps")[0].querySelector("mark")).toHaveTextContent("Ra");

@@ -9,7 +9,7 @@ import { Icon, Kbd } from "@/components/primitives";
 import { tabToMessages } from "@/components/portal/MessageProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { SearchRow, TitlePlaceholders } from "@/components/portal/SearchRows";
-import { menuGroups, recentFirst, withWatching, type MenuAction, type MenuItem } from "@/components/portal/searchMenuItems";
+import { menuGroups, recentFirst, withNumbers, withWatching, type MenuAction, type MenuItem } from "@/components/portal/searchMenuItems";
 import { useNavSections } from "@/components/portal/useShellNav";
 import { switchedTo } from "@/components/portal/useOpenApp";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
@@ -55,7 +55,7 @@ export function SearchMenu({ leaving }: { leaving: boolean }) {
   ];
   const groups = menuGroups({
     q,
-    pages: withWatching(pages, atLeast(levels, "streams", "read")),
+    pages: withWatching(withNumbers(pages, canLibrary), atLeast(levels, "streams", "read")),
     apps: visible,
     recent: recentFirst(visible, recentApps, favorites),
     actions,

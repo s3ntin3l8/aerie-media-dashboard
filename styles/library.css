@@ -23,6 +23,9 @@
 .aerie-lib-search input { flex: 1; min-width: 0; min-height: 44px; border: none; background: none; outline: none; color: var(--on-surface); font: inherit; font-size: 16px; }
 
 .aerie-lib-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-width: 0; }
+/* On a desktop the tools take a line of their own before they squeeze the chips. */
+.aerie-lib:not([data-phone]) .aerie-lib-bar { flex-wrap: wrap; }
+.aerie-lib:not([data-phone]) .aerie-lib-bar > .aerie-lib-tools { margin-left: auto; }
 .aerie-lib-chips { display: flex; gap: 4px; min-width: 0; overflow-x: auto; scrollbar-width: none; padding: 3px; margin: -3px; }
 .aerie-lib-chips button {
   flex-shrink: 0; min-height: 44px; padding: 0 16px; border: none; border-radius: 9999px; background: none;
