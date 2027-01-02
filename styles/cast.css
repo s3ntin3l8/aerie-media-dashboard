@@ -1,6 +1,6 @@
 /* Who is in a title (components/title/Cast.tsx). */
 .title-cast-by { margin: -6px 0 14px; font-size: 14px; color: var(--on-surface-variant); overflow-wrap: anywhere; }
-.title-section ul.title-cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 18px 40px; }
+.title-section ul.title-cast { display: grid; grid-template-columns: repeat(auto-fill, minmax(max(260px, calc(25% - 30px)), 1fr)); gap: 18px 40px; }
 .title-cast li { display: flex; align-items: center; gap: 12px; min-width: 0; }
 .title-cast li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--on-surface-variant); }
 .title-cast strong { font-size: 14.5px; color: var(--on-surface); }

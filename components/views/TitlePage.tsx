@@ -83,7 +83,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
                 </p>
               )}
               {kind === "series" && <Seasons title={title} manages={manages} />}
-              <Cast key={`cast:${kind}:${id}`} title={title} />
+              <Cast key={`cast:${kind}:${id}:${phone}`} title={title} />
               <TitleInfo title={title} manages={manages} />
               <ExtraSections title={title} />
               {/* On a phone it is the last thing on the page. */}
