@@ -3,8 +3,8 @@ import { render, screen, fireEvent, waitFor, act } from "@testing-library/react"
 import React from "react";
 
 const data = vi.hoisted(() => ({ services: [] as unknown[] }));
-const portal = vi.hoisted(() => ({ levels: undefined as Record<string, string> | undefined }));
-vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn(), levels: portal.levels }) }));
+const portal = vi.hoisted(() => ({ levels: undefined as Record<string, string> | undefined, role: "user" }));
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ setModalOpen: vi.fn(), levels: portal.levels, role: portal.role }) }));
 vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSnapshot: (pick: (s: unknown) => unknown) => pick(data) }));
 
 import { Surprise } from "@/components/views/discover/Surprise";
@@ -30,6 +30,7 @@ beforeEach(() => {
   fetchMock.mockClear();
   data.services = [];
   portal.levels = undefined;
+  portal.role = "user";
   vi.stubGlobal("fetch", fetchMock);
 });
 afterEach(() => vi.unstubAllGlobals());
@@ -118,6 +119,27 @@ describe("Surprise me", () => {
     press("Choose again");
     expect(screen.getByRole("group", { name: "What would you like?" })).toBeTruthy();
     expect(document.activeElement).toBe(screen.getByRole("button", { name: "Movie" }));
+  });
+
+  it("says whose account isn't known, naming only the servers in the answer", async () => {
+    replies.push({ status: "no-account", servers: ["plex", "jellyfin"] }, { status: "no-account", servers: ["jellyfin"] }, { status: "no-account", servers: [] });
+    start();
+    expect(await screen.findByText("Aerie doesn’t know your Plex or Jellyfin account yet.")).toBeTruthy();
+    expect(screen.queryByRole("link")).toBeNull();
+    press("Try again");
+    expect(await screen.findByText("Aerie doesn’t know your Jellyfin account yet.")).toBeTruthy();
+    press("Try again");
+    expect(await screen.findByText("Nothing can be suggested right now.")).toBeTruthy();
+  });
+
+  it("leads an admin to where accounts are chosen", async () => {
+    portal.role = "admin";
+    replies.push({ status: "no-account", servers: ["plex"] }, { status: "no-account", servers: [] });
+    start();
+    expect((await screen.findByRole("link", { name: "Choose it under People" })).getAttribute("href")).toBe("/admin/people");
+    press("Try again");
+    await screen.findByText("Nothing can be suggested right now.");
+    expect(screen.queryByRole("link")).toBeNull();
   });
 
   it("can be tried again after a failure", async () => {

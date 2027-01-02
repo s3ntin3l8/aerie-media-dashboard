@@ -13,6 +13,8 @@ import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { encrypt } from "@/lib/crypto";
 import * as registry from "@/lib/integrations/registry";
+import * as owners from "@/lib/data/streamOwners";
+import { watchServers } from "@/lib/media/watchAccounts";
 import * as seriesIds from "@/lib/media/seriesIds";
 import { invalidateRegistryCache } from "@/lib/integrations/registry";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
@@ -30,12 +32,16 @@ let seen: URL[];
 /** Jellyfin's movies and series, with what each account played. */
 let jfItems: { Id: string; Name: string; Type: "Movie" | "Series"; Genres: string[]; playedBy?: string[]; startedBy?: string[]; ProviderIds?: { Tmdb?: string } }[];
 let jfRecent: Record<string, unknown[]>;
+/** Fields of `get_users` and accounts of Jellyfin that a test changes. */
+let plexFields: Record<string, unknown>;
+let jfUsers: unknown;
+let jellyfinDown: RegExp | null;
 
 function tautulliReply(q: URLSearchParams): unknown {
   switch (q.get("cmd")) {
     case "get_users":
       return [
-        { user_id: 11, email: "mia@x.example", friendly_name: "Mia" },
+        { user_id: 11, email: "mia@x.example", friendly_name: "Mia", is_active: 1, ...plexFields },
         { user_id: 22, email: "sam@x.example", friendly_name: "Sam" },
         // Same name as a member, another address: never matched by name.
         { user_id: 33, email: "other@x.example", friendly_name: "Nameless" },
@@ -61,7 +67,7 @@ function tautulliReply(q: URLSearchParams): unknown {
 
 function jellyfinReply(url: URL): unknown {
   const q = url.searchParams;
-  if (url.pathname === "/Users") return [{ Id: "jf-mia" }, { Id: "jf-sam" }];
+  if (url.pathname === "/Users") return jfUsers;
   const user = q.get("userId") ?? "";
   if (q.get("Filters") === "IsPlayed") return { Items: jfRecent[user] ?? [] };
   if (q.get("Ids")) return { Items: q.get("Ids")!.split(",").map((Id) => ({ Id, Genres: ["Western"] })) };
@@ -81,6 +87,7 @@ const fakeFetch = vi.fn(async (input: string | URL) => {
     return Response.json({ response: { result: "success", data: tautulliReply(q) ?? null } });
   }
   if (url.hostname === "sonarr.test") return Response.json([{ tvdbId: 7900, tmdbId: 900, title: "Title 9" }, { tvdbId: 7003, title: "New" }]);
+  if (jellyfinDown?.test(url.pathname + url.search)) return new Response("no", { status: 500 });
   return Response.json(jellyfinReply(url) as object);
 });
 
@@ -99,6 +106,8 @@ const off = async (id: string) => {
   await db.update(schema.services).set({ active: false }).where(eq(schema.services.id, id));
   invalidateRegistryCache();
 };
+
+const link = (portalUserId: string, ids: Partial<typeof schema.accountLinks.$inferInsert>) => db.insert(schema.accountLinks).values({ portalUserId, ...ids });
 
 const EMAIL: Record<string, string> = { mia: "mia@x.example", sam: "sam@x.example", nameless: "nameless@x.example" };
 function as(id: string, levels: Partial<SectionLevels> = { library: "read" }, role: "admin" | "user" = "user") {
@@ -130,10 +139,14 @@ beforeEach(async () => {
   seen = [];
   jfItems = [];
   jfRecent = {};
+  plexFields = {};
+  jfUsers = [{ Id: "jf-mia" }, { Id: "jf-sam", Policy: { IsDisabled: false } }];
+  jellyfinDown = null;
   vi.stubGlobal("fetch", fakeFetch);
   await db.delete(schema.serviceVisibility);
   await db.delete(schema.accountLinks);
   await db.delete(schema.services);
+  await service("plex");
   await service("tautulli", { cat: "monitor" });
   clearTtlCache();
   as("mia");
@@ -190,14 +203,16 @@ describe("GET /api/discover/surprise", () => {
     expect(await ask("kind=movie&skip=a-1")).toMatchObject({ status: "ok", restarted: true, title: { id: "a-1" } });
   });
 
-  it("suggests any title, without calling it unwatched, when whose history it is can't be told", async () => {
+  it("suggests nothing to someone whose account isn't known, and reads no library for them", async () => {
     as("nameless");
-    expect(await ask()).toMatchObject({ status: "ok", unwatched: false });
-    expect(await all()).toEqual(["a-1", "a-2", "a-3", "a-4"]);
-    expect(seen.some((u) => u.searchParams.get("cmd") === "get_history")).toBe(false);
+    expect(await ask()).toEqual({ status: "no-account", servers: ["plex"] });
+    expect(seen.map((u) => u.searchParams.get("cmd"))).toEqual(["get_users"]);
+    // An admin is no exception.
+    as("nameless", { library: "write" }, "admin");
+    expect(await ask()).toEqual({ status: "no-account", servers: ["plex"] });
   });
 
-  it("does the same when the history can't be read, or is longer than what was read", async () => {
+  it("calls nothing unwatched when the history can't be read, or is longer than what was read", async () => {
     tautulliDown = ["get_history"];
     expect(await ask()).toMatchObject({ status: "ok", unwatched: false });
     tautulliDown = [];
@@ -264,11 +279,10 @@ describe("GET /api/discover/surprise", () => {
     }
   });
 
-  it("suggests nothing the person has no watch link for", async () => {
-    await service("plex");
+  it("suggests nothing from a server the person may not see, nor names it", async () => {
     await hide("plex");
     const hidden = await ask();
-    expect(hidden).toEqual({ status: "none" });
+    expect(hidden).toEqual({ status: "no-account", servers: [] });
     expect(fakeFetch).not.toHaveBeenCalled();
     // An admin sees every service, and gets the pictures' real names.
     as("mia", { library: "write" }, "admin");
@@ -281,6 +295,7 @@ describe("the link to a title's page", () => {
     expect((await ask()).title.tmdbId).toBeGreaterThanOrEqual(200);
     await off("tautulli");
     await service("jellyfin");
+    await link("mia", { jellyfinUserId: "jf-mia" });
     jfItems = [{ Id: "m1", Name: "One", Type: "Movie", Genres: [], ProviderIds: { Tmdb: "55" } }];
     expect((await ask()).title.tmdbId).toBe(55);
     expect(seen.some((u) => u.searchParams.get("Fields")?.includes("ProviderIds"))).toBe(true);
@@ -293,6 +308,7 @@ describe("the link to a title's page", () => {
     // Without a TMDB id: by its name.
     await off("tautulli");
     await service("jellyfin");
+    await link("mia", { jellyfinUserId: "jf-mia" });
     jfItems = [{ Id: "s3", Name: "New", Type: "Series", Genres: [] }];
     expect((await ask("kind=series")).title.tvdbId).toBe(7003);
   });
@@ -321,21 +337,189 @@ describe("GET /api/discover/surprise on Jellyfin", () => {
     expect(await all("series")).toEqual(["b-s3"]);
   });
 
-  it("claims nothing for someone without a linked account", async () => {
-    as("sam");
-    expect(await ask()).toMatchObject({ status: "ok", unwatched: false });
-    expect(await all()).toEqual(["b-m1", "b-m2", "b-m3"]);
+  it("reads every list as this person", async () => {
+    await ask();
+    await ask("kind=series");
+    const reads = seen.filter((u) => u.pathname === "/Items");
+    expect(reads.length).toBeGreaterThan(4);
+    expect(reads.every((u) => u.searchParams.get("userId") === "jf-mia")).toBe(true);
   });
 
-  it("is used when Plex's side can't be read", async () => {
-    await service("tautulli", { cat: "monitor" });
-    tautulliDown = ["get_server_info"];
-    expect((await ask()).title.id).toMatch(/^b-/);
+  it("leaves watched movies out but claims nothing when the latest plays can't be read", async () => {
+    jellyfinDown = /IsPlayed/;
+    expect(await ask()).toMatchObject({ status: "ok", unwatched: false });
+    expect(await all()).toEqual(["b-m2", "b-m3"]);
+  });
+
+  it("suggests nothing to someone without an account there, or with one that is switched off", async () => {
+    as("sam");
+    expect(await ask()).toEqual({ status: "no-account", servers: ["jellyfin"] });
+    await link("sam", { jellyfinUserId: "jf-sam" });
+    expect((await ask()).status).toBe("ok");
+    jfUsers = [{ Id: "jf-sam", Policy: { IsDisabled: true } }];
+    clearTtlCache();
+    seen = [];
+    expect(await ask()).toEqual({ status: "no-account", servers: ["jellyfin"] });
+    expect(seen.map((u) => u.pathname)).toEqual(["/Users"]);
   });
 
   it("is left out for someone who may not see it", async () => {
     await hide("jellyfin");
+    expect(await ask()).toEqual({ status: "no-account", servers: [] });
+  });
+});
+
+describe("which server a suggestion comes from", () => {
+  const libraryReads = () => seen.filter((u) => u.searchParams.get("cmd") === "get_library_media_info" || u.pathname === "/Items").map((u) => u.hostname);
+  const jellyfinPlayed = (date: string) => (jfRecent["jf-mia"] = [{ Id: "m9", Genres: [], UserData: { Played: true, LastPlayedDate: date } }]);
+
+  beforeEach(async () => {
+    await service("jellyfin");
+    jfItems = [{ Id: "m1", Name: "One", Type: "Movie", Genres: [] }];
+  });
+
+  it("is only Jellyfin for someone with just an account there", async () => {
+    as("nameless");
+    await link("nameless", { jellyfinUserId: "JF-MIA" });
+    expect(await all()).toEqual(["b-m1"]);
+    expect(new Set(libraryReads())).toEqual(new Set(["jellyfin.test"]));
+  });
+
+  it("is only Plex for someone with just an account there", async () => {
+    expect(await all()).toEqual(["a-2", "a-3", "a-4"]);
+    expect(new Set(libraryReads())).toEqual(new Set(["tautulli.test"]));
+  });
+
+  it("is the one watched on last, then the other before anything is shown again", async () => {
+    await link("mia", { jellyfinUserId: "jf-mia" });
+    // Plex's last play is 1000 s after 1970.
+    jellyfinPlayed("1970-01-01T00:10:00Z");
+    expect((await ask()).title.id).toBe("a-3");
+    clearTtlCache();
+    jellyfinPlayed("2026-01-01T00:00:00Z");
+    expect((await ask()).title.id).toBe("b-m1");
+    expect((await ask("kind=movie&skip=b-m1")).title.id).toBe("a-3");
+    expect(await ask("kind=movie&skip=a-2,a-3,a-4,b-m1")).toMatchObject({ restarted: true, title: { id: "b-m1" } });
+  });
+
+  it("is the other one when the first has nothing left or can't be read", async () => {
+    await link("mia", { jellyfinUserId: "jf-mia" });
+    watched["11"].movie = ["1", "2", "3", "4"];
+    expect((await ask()).title.id).toBe("b-m1");
+    clearTtlCache();
+    tautulliDown = ["get_server_info"];
+    expect((await ask()).title.id).toBe("b-m1");
+    clearTtlCache();
+    tautulliDown = ["get_library_media_info"];
+    expect((await ask()).title.id).toBe("b-m1");
+  });
+
+  it("is never a hidden one, though there is an account on it", async () => {
+    as("nameless");
+    await link("nameless", { tautulliUserId: "11", jellyfinUserId: "jf-mia" });
+    await hide("plex");
+    expect(await all()).toEqual(["b-m1"]);
+    expect(seen.some((u) => u.hostname === "tautulli.test")).toBe(false);
+  });
+
+  it("asks for a `plex` entry that is on: Tautulli alone shows nobody may watch there", async () => {
+    await off("plex");
+    expect(await ask()).toEqual({ status: "no-account", servers: ["jellyfin"] });
+    await db.delete(schema.services).where(eq(schema.services.id, "plex"));
+    invalidateRegistryCache();
+    expect(await ask()).toEqual({ status: "no-account", servers: ["jellyfin"] });
+  });
+
+  it("follows a friend's visibility with the admin's own account in the member preview", async () => {
+    as("mia", { library: "write" }, "admin");
+    await hide("plex");
+    expect((await ask()).title.id).toMatch(/^a-/);
+    expect(await ask("kind=movie&as=friend")).toEqual({ status: "no-account", servers: ["jellyfin"] });
+  });
+
+  it("leaves out a Plex account that is switched off", async () => {
+    for (const is_active of [0, "0", null]) {
+      plexFields = { is_active };
+      clearTtlCache();
+      expect(await ask()).toEqual({ status: "no-account", servers: ["plex", "jellyfin"] });
+    }
+    expect(libraryReads()).toEqual([]);
+  });
+
+  it("keeps to the Plex libraries shared with the account", async () => {
+    plexFields = { shared_libraries: ["2"] };
     expect(await ask()).toEqual({ status: "none" });
+    expect(libraryReads()).toEqual([]);
+    expect(await all("series")).toEqual(["a-9"]);
+    plexFields = { shared_libraries: [] };
+    clearTtlCache();
+    expect(await ask("kind=series")).toEqual({ status: "none" });
+  });
+
+  it("can't be told while the list of accounts is unreadable", async () => {
+    tautulliDown = ["get_users"];
+    // Jellyfin's list was read, and has nobody for Mia: still not "no account".
+    expect(await ask()).toEqual({ status: "unavailable" });
+    jfUsers = [];
+    clearTtlCache();
+    expect(await ask()).toEqual({ status: "unavailable" });
+    expect(libraryReads()).toEqual([]);
+    // The server that can be read answers.
+    jfUsers = [{ Id: "jf-mia" }];
+    await link("mia", { jellyfinUserId: "jf-mia" });
+    clearTtlCache();
+    expect((await ask()).title.id).toBe("b-m1");
+    watched = {};
+    jfItems = [];
+    clearTtlCache();
+    expect(await ask()).toEqual({ status: "unavailable" });
+  });
+
+  it("doesn't go by an old list of accounts once a new one can't be read", async () => {
+    expect((await ask()).status).toBe("ok");
+    const now = Date.now();
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now + 6 * 60_000);
+    tautulliDown = ["get_users"];
+    expect(await ask()).toEqual({ status: "unavailable" });
+    clock.mockRestore();
+  });
+
+  it("can't be told while the links are unreadable: an e-mail match might overrule one", async () => {
+    const links = vi.spyOn(owners, "selectLinks").mockRejectedValue(new Error("db"));
+    expect(await ask()).toEqual({ status: "unavailable" });
+    expect(libraryReads()).toEqual([]);
+    links.mockRestore();
+  });
+});
+
+describe("watchServers", () => {
+  const mia = { id: "mia", role: "user" as const, groups: ["friends"] };
+
+  it("gives each server with the account's id as the server writes it, or why there is none", async () => {
+    await service("jellyfin");
+    plexFields = { shared_libraries: ["1", 2] };
+    expect(await watchServers(mia)).toEqual([
+      { server: "plex", account: "known", accountId: "11", libraries: ["1", "2"] },
+      { server: "jellyfin", account: "none" },
+    ]);
+    tautulliDown = ["get_users"];
+    await link("mia", { jellyfinUserId: " JF-mia " });
+    clearTtlCache();
+    expect(await watchServers(mia)).toEqual([
+      { server: "plex", account: "unknown" },
+      { server: "jellyfin", account: "known", accountId: "jf-mia" },
+    ]);
+  });
+
+  it("gives the account Admin → People shows when an older link names two", async () => {
+    await link("mia", { tautulliUserId: "22", plexUserId: "11" });
+    expect(await watchServers(mia)).toEqual([{ server: "plex", account: "known", accountId: "22" }]);
+  });
+
+  it("gives an account linked to two people to neither", async () => {
+    await link("mia", { tautulliUserId: "33" });
+    await link("sam", { plexUserId: "33" });
+    expect(await watchServers(mia)).toEqual([{ server: "plex", account: "none" }]);
   });
 });
 
@@ -355,5 +539,10 @@ describe("the demo's library", () => {
       clearTtlCache();
       expect(await ask()).toMatchObject({ status: "ok", unwatched: true, title: { title: "Salt Meridian", runtime: 126 } });
     }
+    // The demo's other people are found by e-mail too, and every library is shared with them.
+    await db.insert(schema.users).values({ id: "friend", name: "Demo Friend", email: "friend@aerie.invalid", role: "user", createdAt: new Date() }).onConflictDoNothing();
+    as("friend");
+    expect(await ask()).toMatchObject({ status: "ok", unwatched: true });
+    expect(await watchServers({ id: "friend", role: "user", groups: ["friends"] })).toEqual([{ server: "plex", account: "known", accountId: "8", libraries: ["1", "2", "3"] }]);
   });
 });
