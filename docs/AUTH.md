@@ -98,9 +98,10 @@ Besides the `admin` / `user` role, each group has one level per section: `none`,
 | `system` | See the simple status | See every service and the server, restart services, write announcements | read | none |
 
 The table describes what each level is for. The Requests page (`/requests`) opens with `requests` or
-`approvals` read: `approvals` shows the requests waiting for a decision and, under "Earlier", everyone's
-decided requests (who asked, how it ended, who decided); `requests` shows one's own, with the settled
-ones at the end. A switch leads between what a person may see. One's own request that is ready or partly ready says in which quality, also without
+`approvals` read: `approvals` shows the requests waiting for a decision ("To decide") and, under "Everyone",
+everyone's decided requests (who asked, where it stands, who decided), narrowed by status, person and title;
+`requests` shows one's own, with the settled ones at the end under "Earlier". A switch leads between what a
+person may see. One's own request that is ready or partly ready says in which quality, also without
 `library` read. The System page (`/system`) needs `system` write, also for
 dismissing a problem there, which only changes what that person sees, and the
 Streams page (`/streams`, "Who's watching") `streams` read, with its history. The technical details of a stream
@@ -109,8 +110,8 @@ another person's request, or cancelling one that still waits, stays admin-only a
 
 A title removed through Aerie with its files takes its requests out of the request system (removing it
 and keeping the files leaves them there). Aerie keeps them (title, seasons,
-dates, and the requester's name and id there, never an address) and lists them under "Earlier" as "Removed since".
-"Remove request" under "Earlier" needs `approvals` read and `library` write: it removes anyone's approved
+dates, and the requester's name and id there, never an address) and lists them under "Earlier" and "Everyone" (there only under "All") as "Removed since".
+"Remove request" under "Everyone" needs `approvals` read and `library` write: it removes anyone's approved
 request, also without `requests` write, as long as none of it is here yet. It doesn't stop a download or delete
 anything from the library.
 

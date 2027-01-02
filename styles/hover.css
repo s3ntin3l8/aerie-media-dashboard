@@ -21,7 +21,7 @@
   /* Chips, tabs and switches: those that are not chosen. */
   :is(.aerie-lib-chips, .releases-chips, .ann-choices, .activity-chips, .aerie-dl-filters > div) > button:not([aria-pressed="true"]):hover,
   :is(.space-tabs, .svc-tabs) > button:not([aria-selected="true"]):hover,
-  :is(.myreq-switch, .aerie-admin-parts) > a:not([aria-current="page"]):hover {
+  :is(.myreq-switch, .aerie-admin-parts, .everyone-chips) > a:not([aria-current="page"]):hover {
     background-color: var(--surface-container-high); color: var(--on-surface);
   }
   .aerie-bottom-nav a:not([aria-current="page"]):hover { color: var(--on-surface); }

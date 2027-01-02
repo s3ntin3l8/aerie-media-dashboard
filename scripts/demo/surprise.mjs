@@ -1,7 +1,8 @@
 /**
  * What "Surprise me" reads from Tautulli: the movies and series in the library, one title's details, the
  * server's id and one person's plays. The demo admin watched one movie lately, and exactly one other shares
- * a genre with it, so the suggestion is the same on every run.
+ * a genre with it, so the suggestion is the same on every run. Since then they watched an episode of Harbour
+ * Lights, which "Because you watched" goes by.
  */
 import { CATALOG, ADMIN, NOT_HERE, titleById } from "./catalog.mjs";
 
@@ -16,6 +17,12 @@ const SECTIONS = { 1: "movie", 2: "tv" };
 /** Movies each person finished, by Tautulli user id. */
 const WATCHED = { [ADMIN.id]: [9106] };
 
+/**
+ * The series of each person's latest episode: [the catalogue's id, the key it was played under]. The key is
+ * from before a new scan and Tautulli knows no genres for it, so it says nothing to "Surprise me".
+ */
+const EPISODES = { [ADMIN.id]: [[9201, "92010"]] };
+
 /** The answer to `cmd`, or undefined for what ./upstream.mjs answers itself. */
 export function surpriseTautulli(cmd, q, now) {
   if (cmd === "get_server_info") return { pms_identifier: "demo-server" };
@@ -26,6 +33,11 @@ export function surpriseTautulli(cmd, q, now) {
     return { recordsFiltered: rows.length, recordsTotal: rows.length, data: rows.slice(start, start + Number(q.get("length") ?? 25)) };
   }
   if (cmd === "get_metadata") {
+    const old = Object.values(EPISODES).flat().find(([, key]) => key === q.get("rating_key"));
+    if (old) {
+      const t = titleById(old[0]);
+      return { rating_key: old[1], title: t.title, year: String(t.year), genres: [] };
+    }
     const t = titleById(q.get("rating_key"));
     if (!t) return undefined;
     return {
@@ -42,8 +54,11 @@ export function surpriseTautulli(cmd, q, now) {
   }
   // Only a read of one person's plays; the dashboard's history is everybody's.
   if (cmd === "get_history" && q.get("user_id")) {
-    const ids = q.get("media_type") === "movie" ? (WATCHED[q.get("user_id")] ?? []) : [];
-    const data = ids.map((id, i) => ({ rating_key: id, media_type: "movie", watched_status: 1, date: Math.floor((now - (i + 2) * DAY) / 1000) }));
+    const at = (days) => Math.floor((now - days * DAY) / 1000);
+    const data =
+      q.get("media_type") === "movie"
+        ? (WATCHED[q.get("user_id")] ?? []).map((id, i) => ({ rating_key: id, media_type: "movie", title: titleById(id).title, year: titleById(id).year, watched_status: 1, percent_complete: 100, date: at(i + 2) }))
+        : (EPISODES[q.get("user_id")] ?? []).map(([id, key], i) => ({ rating_key: `${key}1`, grandparent_rating_key: key, media_type: "episode", grandparent_title: titleById(id).title, watched_status: 1, percent_complete: 100, date: at(i + 1) }));
     return { recordsFiltered: data.length, recordsTotal: data.length, data };
   }
   return undefined;

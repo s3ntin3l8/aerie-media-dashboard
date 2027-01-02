@@ -139,6 +139,8 @@ interface Indexed extends LibraryEntry {
   files: number;
   /** How long they take to watch. 0 when the service doesn't say. */
   minutes: number;
+  /** Series only, where Sonarr knows it: what Overseerr goes by. */
+  seriesTmdbId?: number;
 }
 
 interface ArrTitle {
@@ -247,6 +249,7 @@ async function seriesIndex(): Promise<Indexed[]> {
     .map((s) => ({
       ...baseEntry("series", s, profiles),
       tvdbId: s.tvdbId,
+      seriesTmdbId: s.tmdbId || undefined,
       sizeBytes: s.statistics?.sizeOnDisk ?? 0,
       ...seriesProgress(s),
       hasFiles: (s.statistics?.episodeFileCount ?? 0) > 0,
@@ -286,7 +289,7 @@ async function series(): Promise<{ entries: Indexed[]; ok: boolean }> {
 }
 
 /** What another list needs to find its titles here. `ok` false: the list can't be trusted to be complete. */
-export async function libraryTitles(kind: LibraryKind): Promise<{ titles: Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId">[]; ok: boolean }> {
+export async function libraryTitles(kind: LibraryKind): Promise<{ titles: (Pick<LibraryEntry, "title" | "originalTitle" | "year" | "tmdbId" | "tvdbId"> & Pick<Indexed, "seriesTmdbId">)[]; ok: boolean }> {
   const services = await configured(await getServiceConfigs());
   if (!services.some((s) => s.kind === kind)) return { titles: [], ok: false };
   // The series index alone: a failing cutoff list says nothing about which series are here.
@@ -421,7 +424,7 @@ export async function getLibrary(query: LibraryQuery, user: Pick<AppUser, "role"
   await addResolutions(shown);
 
   const page: LibraryPage = {
-    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, genres: _genres, files: _count, minutes: _minutes, ...entry }) => entry),
+    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, genres: _genres, files: _count, minutes: _minutes, seriesTmdbId: _tmdb, ...entry }) => entry),
     total: found.length,
     page: query.page,
     pageSize: query.pageSize,

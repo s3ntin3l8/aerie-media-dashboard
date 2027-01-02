@@ -239,14 +239,14 @@ describe("RequestsScreen", () => {
 
   it("opens on the inbox for people with `approvals`", () => {
     viewer.levels = approvals;
-    render(<RequestsScreen view="waiting" />);
+    render(<RequestsScreen view="decide" />);
     expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
   it("shows their own list, with the switch, at ?view=yours", async () => {
     viewer.levels = approvals;
     render(<RequestsScreen view="yours" />);
-    expect(await screen.findByRole("link", { name: "Waiting" })).toHaveAttribute("href", "/requests");
+    expect(await screen.findByRole("link", { name: "To decide" })).toHaveAttribute("href", "/requests");
     expect(screen.getByRole("link", { name: "Yours" })).toHaveAttribute("aria-current", "page");
   });
 
@@ -256,17 +256,23 @@ describe("RequestsScreen", () => {
     expect(screen.getByTestId("inbox")).toBeInTheDocument();
   });
 
-  it("opens everyone's earlier requests for `approvals` at ?view=earlier", async () => {
+  it("has three tabs in order, and opens everyone's requests for `approvals`", async () => {
     viewer.levels = approvals;
-    render(<RequestsScreen view="earlier" />);
-    expect(await screen.findByRole("heading", { level: 1, name: "Earlier requests" })).toBeInTheDocument();
+    render(<RequestsScreen view="everyone" />);
+    expect(await screen.findByRole("heading", { level: 1, name: "Everyone’s requests" })).toBeInTheDocument();
+    const tabs = within(screen.getByRole("navigation", { name: "Which requests" })).getAllByRole("link");
+    expect(tabs.map((t) => [t.textContent, t.getAttribute("href"), t.getAttribute("aria-current")])).toEqual([
+      ["To decide", "/requests", null],
+      ["Everyone", "/requests?view=everyone", "page"],
+      ["Yours", "/requests?view=yours", null],
+    ]);
   });
 
   it("shows only their own list without `approvals`, whatever the address says", async () => {
-    render(<RequestsScreen view="earlier" />);
+    render(<RequestsScreen view="everyone" />);
     await screen.findByRole("heading", { level: 1, name: "One is ready for you." });
     expect(screen.queryByTestId("inbox")).toBeNull();
-    expect(screen.queryByRole("link", { name: "Waiting" })).toBeNull();
+    expect(screen.queryByRole("navigation", { name: "Which requests" })).toBeNull();
   });
 });
 

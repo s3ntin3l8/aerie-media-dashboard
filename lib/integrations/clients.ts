@@ -41,7 +41,7 @@ export { arrDiskSpace, arrHealth, arrCalendar, arrHistory, sonarrSeasonQuality, 
 export type { OverseerrRequestDetails, OverseerrUser, OverseerrQuotaSettings } from "./clients/overseerr";
 export { overseerrMovieProfiles, overseerrTvProfiles, overseerrRequests, overseerrFillDetails, overseerrSearch, overseerrTrending, overseerrPopularMovies, overseerrPopularTv, overseerrDeleteRequest, overseerrRequestDetails, overseerrEditRequest, overseerrWatchlist, watchlistCacheKey, overseerrCreateRequest, overseerrReview, overseerrUsers, overseerrIssues, overseerrVersion, matchOverseerrUserId, overseerrUserQuota, overseerrUpdateUserQuota, clearEnrichCache } from "./clients/overseerr";
 export { overseerrPermissions, overseerrSetPermissions } from "./clients/overseerr-permissions";
-export { overseerrUpcoming, overseerrGenres, overseerrByGenre, bustBrowseLists } from "./clients/overseerr-discover";
+export { overseerrUpcoming, overseerrGenres, overseerrByGenre, overseerrRecommendations, bustBrowseLists } from "./clients/overseerr-discover";
 
 // — Recently added, for the start page —
 export { tautulliAddedSince, jellyfinAddedSince } from "./clients/recent";

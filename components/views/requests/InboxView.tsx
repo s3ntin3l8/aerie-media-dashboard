@@ -150,7 +150,7 @@ export function InboxView() {
           <header className="myreq-head">
             {/* "Nobody is waiting" only once the reports have answered too. */}
             <h1>{inboxHeadline(reports.data || items.length > 0 ? data : null, openReports)}</h1>
-            <RequestsSwitch view="waiting" />
+            <RequestsSwitch view="decide" />
           </header>
           {data?.ok && reports.data && items.length === 0 && listed.length === 0 && <p className="myreq-note">What people ask for shows up here when it needs an OK.</p>}
           {reports.data && !reports.data.ok && listed.length === 0 && <p className="myreq-note">The problem reports can’t be read right now.</p>}
