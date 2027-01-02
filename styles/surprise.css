@@ -2,7 +2,7 @@
    AERIE — "Surprise me" (components/views/discover/Surprise.tsx)
    A dialog on a desktop, a full page on a phone.
    ============================================================ */
-.surp-entry { max-width: 1440px; margin: 0 auto; padding: 8px 40px 0; }
+.surp-entry { max-width: var(--page-max); margin: 0 auto; padding: 8px var(--page-pad) 0; }
 .surp-entry + .disc-sections { padding-top: 24px; }
 
 .surp-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 20px; }
@@ -24,7 +24,7 @@
 .surp-action { flex: 1; }
 
 @media (max-width: 768px) {
-  .surp-entry { padding: 8px 18px 0; }
+  .surp-entry { padding: 8px var(--page-pad) 0; }
   .surp-entry + .disc-sections { padding-top: 20px; }
   .surp-open { width: 100%; }
   /* A full page, not a sheet: the card takes the whole screen. */
