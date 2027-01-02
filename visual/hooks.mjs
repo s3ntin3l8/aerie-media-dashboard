@@ -61,6 +61,13 @@ function setKeyRefused(context, origin, refused, host) {
   return keyState.get(origin).done;
 }
 
+// Likewise only the `admin-people` scene, also `serial`, has a Jellyfin: with one, Aerie doesn't say what nobody watched.
+const jellyfinState = new Map();
+function setJellyfin(origin, on, host) {
+  if (jellyfinState.get(origin)?.on !== on) jellyfinState.set(origin, { on, done: host("jellyfin", on ? "on" : "off") });
+  return jellyfinState.get(origin).done;
+}
+
 export async function beforeScene({ context, scene, variant, cfg, host }) {
   const origin = demoOrigin(cfg);
 
@@ -89,6 +96,7 @@ export async function beforeScene({ context, scene, variant, cfg, host }) {
   await host("clock", scene.loop ? "live" : "frozen");
 
   await setKeyRefused(context, origin, scene.name === "admin-key-refused", host);
+  await setJellyfin(origin, scene.name === "admin-people", host);
 
   // Not in a loop's recording context: a second page there would be recorded and shift the trim.
   const key = `${cookies.map((c) => c.value).join()}${scene.path}`;

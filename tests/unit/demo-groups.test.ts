@@ -25,7 +25,7 @@ describe("createDemoGroups", () => {
 
       const rules = await db.select().from(schema.serviceVisibility);
       const apps = (group: string) => SERVICES.filter((s) => isVisible(s, { role: "user", groups: [group] }, rules)).map((s) => s.name);
-      expect(apps("friends")).toEqual(["Plex", "Audiobookshelf", "Overseerr"]);
+      expect(apps("friends")).toEqual(["Plex", "Audiobookshelf", "Overseerr", "Jellyfin"]);
       expect(apps("media-helpers")).toEqual(["Plex", "Overseerr"]);
       expect(apps("guests")).toEqual(["Plex"]);
       // The friend of a branch preview counts as `friends`, which stays untouched.

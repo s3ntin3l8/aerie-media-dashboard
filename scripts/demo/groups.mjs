@@ -12,8 +12,10 @@ const LEVELS = { requests: "write", approvals: "write", library: "read", downloa
 /** Services a group doesn't get although their category is shown to members by default. */
 const HIDDEN = [
   [HELPERS, "audiobookshelf"],
+  [HELPERS, "jellyfin"],
   ["guests", "audiobookshelf"],
   ["guests", "overseerr"],
+  ["guests", "jellyfin"],
 ];
 
 /** The database must already be migrated and seeded, which it is once the admin exists. */

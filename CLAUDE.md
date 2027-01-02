@@ -245,6 +245,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   a series' TVDB id comes from `withSeriesIds()` (`lib/media/seriesIds.ts`).
 - `app/(portal)/library/space/page.tsx` — "Free up space" (`components/views/Space.tsx`, `library` write); a tab is
   one line in `components/space/tabs.ts` and one component. Its disks come from `lib/data/spaceDisks.ts`.
+- With which accounts a person watches (Admin, People): `lib/admin/watchAccounts.ts` reads and writes `account_links`, by the
+  rules of `lib/data/streamOwners.ts` (a link by hand, else Plex by e-mail, never a name; one account, one person).
 - "Leaving soon" (`lib/media/leaving.ts`, `components/leaving/`): `library` write marks, `library` read sees it on Discover and the title page, `requests` write also keeps a title ("Please keep"); a kept title needs one more confirmation to remove (`lib/media/protection.ts`).
 - A link from a page into an app is an `AppLink` or `useOpenApp()` (`components/portal/`), so the app has a Back
   (`lib/embed/origin.ts`); switching apps calls `forgetOrigin()`. `TitleLink` does the same for a title page's Back.
