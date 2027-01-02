@@ -117,6 +117,10 @@ describe("the address", () => {
     expect(read.view).toBe("collections");
     expect(pageHref(read)).toBe("/library?view=collections&q=gap");
     expect(apiUrl(read, 1)).not.toMatch(/view=|q=/);
+    // No genre narrows the chips' numbers while its control is hidden; the address keeps it for the way back.
+    const narrowed = readState(new URLSearchParams("view=collections&genre=drama"), true);
+    expect(pageHref(narrowed)).toBe("/library?view=collections&genre=drama");
+    expect(apiUrl(narrowed, 1)).not.toContain("genre");
   });
 });
 

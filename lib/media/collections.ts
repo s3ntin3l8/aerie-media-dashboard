@@ -21,7 +21,7 @@ import type { AppUser } from "@/lib/types";
 const TTL_MS = 5 * 60_000;
 const TIMEOUT_MS = 30_000;
 /** How long a collection's page waits for Seerr. */
-export const SEERR_WAIT_MS = 2_500;
+const SEERR_WAIT_MS = 2_500;
 /** How long a movie's page waits to learn whether its collection counts. */
 const LINK_WAIT_MS = 1_500;
 const POSTERS = 3;

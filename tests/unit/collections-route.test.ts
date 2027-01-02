@@ -4,6 +4,7 @@ import { NextRequest } from "next/server";
 
 vi.mock("@/auth", () => ({ auth: vi.fn() }));
 vi.mock("@/lib/session", () => ({ getSessionUser: vi.fn() }));
+vi.mock("@/lib/auth/sectionLevels", () => ({ getSectionLevels: vi.fn() }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: vi.fn() }));
 vi.mock("@/lib/integrations/forwardAuth", () => ({ getForwardAuthConfig: vi.fn(async () => null), forwardAuthHeaders: vi.fn() }));
 vi.mock("@/lib/integrations/registry", () => ({
@@ -17,6 +18,7 @@ import { GET as listGET } from "@/app/api/library/collections/route";
 import { GET as oneGET } from "@/app/api/library/collections/[id]/route";
 import { auth } from "@/auth";
 import { getSessionUser } from "@/lib/session";
+import { getSectionLevels } from "@/lib/auth/sectionLevels";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
@@ -125,6 +127,12 @@ describe("the list of film series", () => {
     signIn("user", { requests: "write" });
     expect((await list()).res.status).toBe(403);
     expect((await one("600")).res.status).toBe(403);
+    expect(asked).toEqual([]);
+    // An admin previewing a member, who here has no library.
+    signIn("admin", ADMIN_LEVELS);
+    vi.mocked(getSectionLevels).mockResolvedValue({ ...NO_LEVELS, requests: "write" });
+    expect((await list("as=friend")).res.status).toBe(403);
+    expect((await one("600", "as=friend")).res.status).toBe(403);
     expect(asked).toEqual([]);
     vi.mocked(auth).mockResolvedValue(null as never);
     expect((await list()).res.status).toBe(401);

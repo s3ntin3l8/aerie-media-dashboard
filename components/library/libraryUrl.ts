@@ -53,7 +53,7 @@ export function pageHref(state: LibraryState, bare: LibrarySort = DEFAULT_SORT):
 
 export function apiUrl(state: LibraryState, page: number): string {
   // The titles behind the collections are all of them: their counts are the chips'.
-  const params = viewParams(state.view === "collections" ? { ...state, view: "all", q: "" } : state);
+  const params = viewParams(state.view === "collections" ? { ...state, view: "all", q: "", genre: "" } : state);
   params.set("sort", state.sort);
   params.set("page", String(page));
   params.set("pageSize", String(PAGE_SIZE));

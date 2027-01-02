@@ -456,10 +456,12 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
 
   const tmdbId = kind === "movie" ? id : record?.tmdbId || undefined;
   const recordId = found?.record.id;
-  const [asked, history, downloads] = await Promise.all([
+  const series = record?.collection;
+  const [asked, history, downloads, paged] = await Promise.all([
     overseerrOn && tmdbId ? answer("overseerr", share(keys.request, () => readOverseerr(kind, tmdbId))) : null,
     recordId ? answer(service, share(keys.history, () => readHistory(kind, recordId))) : null,
     found ? answer(service, getDownloads()) : null,
+    series?.tmdbId && series.title ? hasCollectionPage(series.tmdbId) : false,
   ]);
   if (asked?.ok === false) failed.add("overseerr");
   if (history?.ok === false) failed.add(service);
@@ -479,8 +481,7 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
     ? downloads.value.items.find((i) => i.serviceId === service && (kind === "movie" ? i.tmdbId === id : i.tvdbId === id))
     : undefined;
   const library = found?.library ?? null;
-  const series = record?.collection;
-  const collection = series?.tmdbId && series.title && (await hasCollectionPage(series.tmdbId)) ? { tmdbId: series.tmdbId, name: series.title } : undefined;
+  const collection = paged && series?.tmdbId && series.title ? { tmdbId: series.tmdbId, name: series.title } : undefined;
 
   return {
     ...facts,
