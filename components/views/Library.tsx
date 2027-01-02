@@ -134,6 +134,11 @@ export function Library() {
       {phone ? <span aria-hidden="true"><Icon name="compress" size={20} /></span> : "Free up space"}
     </Link>
   );
+  const numbers = (
+    <Link href="/library/numbers" className={phone ? "btn btn-secondary btn-icon aerie-lib-spacelink" : "btn btn-secondary"} aria-label={phone ? "In numbers" : undefined}>
+      {phone ? <span aria-hidden="true"><Icon name="bar_chart" size={20} /></span> : "In numbers"}
+    </Link>
+  );
   const sort = !coll && <LibrarySortControl sort={state.sort} write={write} phone={phone} onSort={(s) => go({ sort: s })} />;
 
   const genre = { genre: state.genre, genres: data?.genres, onGenre: (key: string) => go({ genre: key }) };
@@ -145,6 +150,7 @@ export function Library() {
         {phone && sort}
         {phone && select}
         {phone && space}
+        {phone && numbers}
         {searchField}
       </header>
       <div className="aerie-lib-bar">
@@ -161,6 +167,7 @@ export function Library() {
         />
         {!phone && (
           <div className="aerie-lib-tools">
+            {numbers}
             {space}
             {select}
             {!unconfigured && !coll && <LibraryGenreControl {...genre} />}

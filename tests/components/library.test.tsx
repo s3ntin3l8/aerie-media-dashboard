@@ -556,6 +556,13 @@ describe("read and write", () => {
     expect(screen.getByRole("link", { name: "Free up space" })).toHaveAttribute("href", "/library/space");
   });
 
+  it("links to the numbers for everyone who reads the library", async () => {
+    state.role = "user";
+    state.levels = { ...NO_LEVELS, library: "read" } satisfies SectionLevels;
+    await draw();
+    expect(screen.getByRole("link", { name: "In numbers" })).toHaveAttribute("href", "/library/numbers");
+  });
+
   it("leaves what is as usual out of the address", () => {
     expect(pageHref(readState(new URLSearchParams("sort=added&kind=nope&q=+"), true))).toBe("/library");
   });

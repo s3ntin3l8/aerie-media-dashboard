@@ -35,6 +35,24 @@ export function withWatching(pages: MenuPage[], canWatch: boolean): MenuPage[] {
   return at < 0 ? [...pages, WATCHING_PAGE] : [...pages.slice(0, at), WATCHING_PAGE, ...pages.slice(at)];
 }
 
+export const NUMBERS_PAGE: MenuPage = {
+  id: "library-numbers",
+  href: "/library/numbers",
+  icon: "bar_chart",
+  label: "Library in numbers",
+  keywords: ["statistics", "space"],
+  badge: 0,
+  badgeLabel: "",
+  isActive: (p) => p === "/library/numbers",
+};
+
+/** The pages with the library's numbers right after the Library. */
+export function withNumbers(pages: MenuPage[], canLibrary: boolean): MenuPage[] {
+  const at = pages.findIndex((p) => p.id === "library");
+  if (!canLibrary || at < 0) return pages;
+  return [...pages.slice(0, at + 1), NUMBERS_PAGE, ...pages.slice(at + 1)];
+}
+
 export interface MenuAction {
   id: "surprise" | "theme";
   label: string;

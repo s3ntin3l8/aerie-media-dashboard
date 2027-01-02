@@ -9,7 +9,7 @@ import { Icon, Kbd } from "@/components/primitives";
 import { tabToMessages } from "@/components/portal/MessageProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { SearchRow, TitlePlaceholders } from "@/components/portal/SearchRows";
-import { menuGroups, recentFirst, withWatching, type MenuAction, type MenuItem } from "@/components/portal/searchMenuItems";
+import { menuGroups, recentFirst, withNumbers, withWatching, type MenuAction, type MenuItem } from "@/components/portal/searchMenuItems";
 import { useNavSections } from "@/components/portal/useShellNav";
 import { switchedTo } from "@/components/portal/useOpenApp";
 import { useVisibleServices } from "@/components/hooks/useVisibleServices";
@@ -55,7 +55,7 @@ export function SearchMenu({ leaving }: { leaving: boolean }) {
   ];
   const groups = menuGroups({
     q,
-    pages: withWatching(pages, atLeast(levels, "streams", "read")),
+    pages: withWatching(withNumbers(pages, canLibrary), atLeast(levels, "streams", "read")),
     apps: visible,
     recent: recentFirst(visible, recentApps, favorites),
     actions,
@@ -203,7 +203,8 @@ export function SearchMenu({ leaving }: { leaving: boolean }) {
         </div>
         <span className="sr-only" role="status">{waiting ? "Searching the library" : ""}</span>
         {/* A press in the list leaves the focus, and a phone's keyboard, with the field. */}
-        <div className="sm-body custom-scrollbar" onMouseDown={(e) => e.preventDefault()}>
+        {/* Focusable because it scrolls; the arrow keys of the field do that, so Tab's stops above leave it out. */}
+        <div className="sm-body custom-scrollbar" tabIndex={0} onMouseDown={(e) => e.preventDefault()}>
           {shown.length === 0 ? (
             // Outside any listbox: a listbox may only contain options and groups.
             <p className="sm-none">No matches.</p>

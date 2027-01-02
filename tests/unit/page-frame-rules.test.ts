@@ -6,7 +6,7 @@ import { readdirSync, readFileSync } from "node:fs";
 // A new page container has to be added to one of the two lists.
 
 /** Containers that scroll themselves: full width, the content framed by the padding. */
-const SCROLLING = [".aerie-lib", ".aerie-system", ".aerie-dl", ".space", ".aerie-watch", ".follows", ".aerie-notify", ".title-page--empty", ".aerie-status-page", ".browse", ".aerie-coll"];
+const SCROLLING = [".aerie-lib", ".aerie-system", ".aerie-dl", ".space", ".aerie-watch", ".follows", ".aerie-notify", ".title-page--empty", ".aerie-status-page", ".browse", ".aerie-coll", ".aerie-num"];
 /** Centred blocks inside whatever scrolls. */
 const CENTRED = [
   ".disc-hero-body", ".disc-sections", ".disc-results-area", ".surp-entry", ".myreq-page",

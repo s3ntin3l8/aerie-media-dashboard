@@ -124,6 +124,10 @@ without `system` read. A path that names a service the person may not see is lef
 sentence on a waiting request about how much space the asker's titles use, also need `approvals` read, as does
 the line saying who asked for a title under "Not watched for long".
 
+"Library in numbers" (`/library/numbers`) needs `library` read and shows no sizes there. Each part of its "Space"
+section has levels of its own: one's own requests also `requests` read, the size of the whole library `library`
+write, and space by person `library` write and `approvals` read.
+
 Film series (the library's "Collections" and `/library/collection/{id}`) need `library` read. Whether a missing movie
 was asked for shows only with `requests` read, and the Request button needs `requests` write.
 
