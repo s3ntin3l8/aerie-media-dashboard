@@ -206,6 +206,8 @@ describe("System on desktop", () => {
     data.value = { ...world(), arrHealth: [{ svc: "radarr", type: "warning", message: "Indexer slow", wikiUrl: "https://wiki.test/x" }] };
     render(<SystemView />);
     expect(screen.getByRole("link", { name: "How to fix it" })).toHaveAttribute("href", "https://wiki.test/x");
+    // The icon says that it leaves Aerie.
+    expect(screen.getByRole("link", { name: "How to fix it" })).toHaveTextContent("open_in_new");
   });
 
   describe("the way into the app from a card", () => {
