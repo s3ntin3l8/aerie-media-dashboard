@@ -480,15 +480,21 @@ describe("which server a suggestion comes from", () => {
     const now = Date.now();
     const clock = vi.spyOn(Date, "now").mockReturnValue(now + 6 * 60_000);
     tautulliDown = ["get_users"];
-    expect(await ask()).toEqual({ status: "unavailable" });
-    clock.mockRestore();
+    try {
+      expect(await ask()).toEqual({ status: "unavailable" });
+    } finally {
+      clock.mockRestore();
+    }
   });
 
   it("can't be told while the links are unreadable: an e-mail match might overrule one", async () => {
     const links = vi.spyOn(owners, "selectLinks").mockRejectedValue(new Error("db"));
-    expect(await ask()).toEqual({ status: "unavailable" });
-    expect(libraryReads()).toEqual([]);
-    links.mockRestore();
+    try {
+      expect(await ask()).toEqual({ status: "unavailable" });
+      expect(libraryReads()).toEqual([]);
+    } finally {
+      links.mockRestore();
+    }
   });
 });
 
