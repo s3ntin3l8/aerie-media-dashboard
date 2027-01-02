@@ -2,6 +2,8 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import { render, screen, fireEvent } from "@testing-library/react";
 import React from "react";
 
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", realRole: "admin" }) }));
+
 import type { StreamHistoryItem } from "@/lib/types";
 import { HistoryList } from "@/components/streams/HistoryList";
 

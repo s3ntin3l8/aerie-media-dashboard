@@ -88,7 +88,7 @@ function later() {
 }
 async function listed(): Promise<DownloadItem> {
   later();
-  return (await (await downloadsRoute()).json()).items[0];
+  return (await (await downloadsRoute(new Request("http://aerie.example/api"))).json()).items[0];
 }
 async function titled(kind = "movie", id = "100"): Promise<TitleDownload> {
   later();

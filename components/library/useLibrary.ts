@@ -5,6 +5,7 @@
 // for is dropped. Until the new one arrives the old list stays.
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { apiUrl, type LibraryState } from "@/components/library/libraryUrl";
 import { forgetPlace, placeFor } from "@/components/library/memory";
 import type { LibraryEntry, LibraryPage } from "@/lib/media/libraryTypes";
@@ -29,6 +30,7 @@ function joined(data: LibraryData, next: LibraryPage): LibraryData {
 
 /** Until `ready`, the order isn't known and nothing is read. */
 export function useLibrary(state: LibraryState, viewer: string, ready = true) {
+  const viewerUrl = useViewerUrl();
   const key = `${viewer} ${apiUrl(state, 1)}`;
   const [loaded, setLoaded] = useState<{ key: string; data: LibraryData } | null>(() => {
     const place = placeFor(key);
@@ -53,7 +55,7 @@ export function useLibrary(state: LibraryState, viewer: string, ready = true) {
     // Coming back to a list: read again as many pages as it had, so that nothing moves.
     const pages = shown?.key === key ? shown.data.page : 1;
     forgetPlace();
-    Promise.all(Array.from({ length: pages }, (_, i) => readPage(apiUrl(asked, i + 1), ctrl.signal))).then(
+    Promise.all(Array.from({ length: pages }, (_, i) => readPage(viewerUrl(apiUrl(asked, i + 1)), ctrl.signal))).then(
       ([first, ...rest]) => {
         if (ctrl.signal.aborted) return;
         setLoaded({ key, data: rest.reduce<LibraryData>(joined, first) });
@@ -65,7 +67,7 @@ export function useLibrary(state: LibraryState, viewer: string, ready = true) {
       },
     );
     return () => ctrl.abort();
-  }, [key, attempt, ready]);
+  }, [key, attempt, ready, viewerUrl]);
 
   const current = loaded?.key === key;
   const data = loaded?.data ?? null;
@@ -78,7 +80,7 @@ export function useLibrary(state: LibraryState, viewer: string, ready = true) {
     if (!ctrl || shown?.key !== key || busy) return;
     setLoadingMore(key);
     setMoreFailed(undefined);
-    readPage(apiUrl(asked, shown.data.page + 1), ctrl.signal).then(
+    readPage(viewerUrl(apiUrl(asked, shown.data.page + 1)), ctrl.signal).then(
       (next) => {
         if (ctrl.signal.aborted) return;
         // A page past the end adds nothing: then the total was old.
@@ -91,7 +93,7 @@ export function useLibrary(state: LibraryState, viewer: string, ready = true) {
         setMoreFailed(key);
       },
     );
-  }, [key, busy]);
+  }, [key, busy, viewerUrl]);
 
   return {
     key,

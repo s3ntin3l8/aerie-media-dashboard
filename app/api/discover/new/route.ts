@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { jellyfinAddedSince, tautulliAddedSince } from "@/lib/integrations/clients";
@@ -25,10 +26,10 @@ async function additions(since: number): Promise<RecentItem[]> {
 }
 
 /** Movies and series added in the last 30 days (`library` read). */
-export async function GET() {
+export async function GET(req: Request) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401 });
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   if (!atLeast(user.levels, "library", "read")) return NextResponse.json({ error: "forbidden" }, { status: 403 });
 
   try {

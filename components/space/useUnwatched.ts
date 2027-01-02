@@ -1,10 +1,11 @@
 "use client";
 // Reads GET /api/library/unwatched, page by page. `reload` reads every page shown again.
 import { useCallback, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { titleKey, type UnwatchedPage, type UnwatchedTitle } from "@/lib/media/unwatchedTypes";
 
-async function read(page: number, signal: AbortSignal): Promise<UnwatchedPage> {
-  const res = await fetch(`/api/library/unwatched?page=${page}`, { cache: "no-store", signal });
+async function read(url: string, signal: AbortSignal): Promise<UnwatchedPage> {
+  const res = await fetch(url, { cache: "no-store", signal });
   if (!res.ok) throw new Error(String(res.status));
   return (await res.json()) as UnwatchedPage;
 }
@@ -22,6 +23,7 @@ const unique = (items: UnwatchedTitle[]) => [...new Map(items.map((t) => [titleK
 
 /** `onReload` gets the list after it was read again, so that a selection can drop what has gone. */
 export function useUnwatched(onReload: (items: UnwatchedTitle[]) => void) {
+  const viewerUrl = useViewerUrl();
   const [state, setState] = useState<State>({ data: null, items: [], pages: 0, failed: false, busy: true });
   const running = useRef<AbortController | null>(null);
   const reloaded = useRef(onReload);
@@ -38,7 +40,7 @@ export function useUnwatched(onReload: (items: UnwatchedTitle[]) => void) {
       let items = keep;
       let data: UnwatchedPage | null = null;
       for (let page = from; page <= to; page++) {
-        data = await read(page, ctrl.signal);
+        data = await read(viewerUrl(`/api/library/unwatched?page=${page}`), ctrl.signal);
         items = unique([...items, ...data.items]);
       }
       if (ctrl.signal.aborted) return;
@@ -48,7 +50,7 @@ export function useUnwatched(onReload: (items: UnwatchedTitle[]) => void) {
       // After a removal an old list would name titles that are gone, so it isn't kept.
       if (!ctrl.signal.aborted) setState((s) => ({ ...(isReload ? { data: null, items: [], pages: 0 } : s), failed: true, busy: false }));
     }
-  }, []);
+  }, [viewerUrl]);
 
   useEffect(() => {
     void load(1, 1, [], false);

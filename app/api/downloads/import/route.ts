@@ -18,7 +18,7 @@ const withoutFolders = (text: string) => text.replace(/(^|[\s"'(:=])(?:\/|[a-z]:
  * or (people who aren't admins have none) by one of its queue records.
  */
 export async function GET(req: NextRequest) {
-  const who = await importer();
+  const who = await importer(req);
   if ("refused" in who) return who.refused;
   const { user } = who;
 

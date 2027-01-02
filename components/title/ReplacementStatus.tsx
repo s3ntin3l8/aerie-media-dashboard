@@ -5,6 +5,7 @@
 // Only with `library` write; nothing where none was replaced.
 // ============================================================
 import React, { useCallback, useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { partOf, ReplacementActions } from "@/components/replacements/ReplacementActions";
@@ -25,6 +26,7 @@ export function ReplacementStatus({ title }: { title: TitleDetail }) {
   const { refresh } = useTitlePage();
   const id = title.kind === "movie" ? title.tmdbId : title.tvdbId;
   const url = id && title.library && atLeast(levels, "library", "write") ? `/api/library/replacements?kind=${title.kind}&id=${id}` : null;
+  const viewerUrl = useViewerUrl();
   const [read, setRead] = useState<{ url: string; items: ReplacementView[] } | null>(null);
   const [attempt, setAttempt] = useState(0);
 
@@ -38,7 +40,7 @@ export function ReplacementStatus({ title }: { title: TitleDetail }) {
       // A hidden tab only waits.
       if (!document.hidden) {
         try {
-          const res = await fetch(url, { cache: "no-store", signal: ctrl.signal });
+          const res = await fetch(viewerUrl(url), { cache: "no-store", signal: ctrl.signal });
           if (res.ok) {
             const { items = [] } = (await res.json()) as Partial<ReplacementList>;
             setRead({ url, items });
@@ -58,7 +60,7 @@ export function ReplacementStatus({ title }: { title: TitleDetail }) {
       ctrl.abort();
       clearTimeout(timer);
     };
-  }, [url, attempt, refresh]);
+  }, [url, attempt, refresh, viewerUrl]);
 
   const changed = useCallback(() => {
     setAttempt((n) => n + 1);

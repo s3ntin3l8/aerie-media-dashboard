@@ -1,6 +1,7 @@
 import "server-only";
 import { NextRequest, NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { safeErrorText } from "@/lib/admin/operations";
@@ -20,7 +21,7 @@ const reply = (body: unknown, status = 200) => NextResponse.json(body, { status,
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   if (!atLeast(user.levels, "library", "write")) return reply({ error: "forbidden" }, 403);
   const kind = req.nextUrl.searchParams.get("kind");
   const id = req.nextUrl.searchParams.get("id") ?? "";

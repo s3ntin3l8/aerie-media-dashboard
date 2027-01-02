@@ -1,7 +1,8 @@
-// What the routes of an import share: who may ask, and how an upstream failure is told.
+// What the GET routes of an import share (reading only, see viewerFor): who may ask, and how an upstream failure is told.
 import "server-only";
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { safeErrorText } from "@/lib/admin/operations";
@@ -12,10 +13,10 @@ import type { AppUser } from "@/lib/types";
 export const reply = (body: unknown, status = 200) => NextResponse.json(body, { status, headers: { "Cache-Control": "no-store" } });
 
 /** The person, who has `downloads` write, or the answer to give instead. */
-export async function importer(): Promise<{ user: AppUser } | { refused: NextResponse }> {
+export async function importer(req: Request): Promise<{ user: AppUser } | { refused: NextResponse }> {
   const session = await auth();
   if (!session?.user) return { refused: reply({ error: "unauthorized" }, 401) };
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   if (!atLeast(user.levels, "downloads", "write")) return { refused: reply({ error: "forbidden" }, 403) };
   return { user };
 }

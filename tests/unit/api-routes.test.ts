@@ -38,9 +38,11 @@ import { GET as authentikGET } from "@/app/api/authentik/apps/route";
 import { GET as discoverGET } from "@/app/api/discover/route";
 import { GET as iconsGET } from "@/app/api/icons/route";
 
+const ask = () => new Request("http://aerie.example/api");
+
 const admin = { id: "a", name: "Admin", email: "admin@x", role: "admin", groups: [], levels: ADMIN_LEVELS };
 const user = (name: string, email: string) => ({ id: email, name, email, role: "user", groups: [], levels: MEMBER_LEVELS });
-const req = (qs = ""): NextRequest => ({ nextUrl: new URL(`http://localhost/api?${qs}`) }) as unknown as NextRequest;
+const req = (qs = ""): NextRequest => ({ url: `http://localhost/api?${qs}`, nextUrl: new URL(`http://localhost/api?${qs}`) }) as unknown as NextRequest;
 
 beforeEach(() => {
   vi.clearAllMocks();
@@ -55,13 +57,13 @@ describe("GET /api/history", () => {
     vi.mocked(auth).mockResolvedValue(null as never);
     // Even if the guest fallback resolves a "user", no live session ⇒ 401.
     vi.mocked(getSessionUser).mockResolvedValue({ id: "anon", name: "Guest", email: "", role: "user", groups: [] } as never);
-    expect((await historyGET()).status).toBe(401);
+    expect((await historyGET(ask())).status).toBe(401);
   });
 
   it("returns all history for an admin", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     vi.mocked(tautulliStreamHistory).mockResolvedValue([{ user: "Ada" }, { user: "Bo" }] as never);
-    const body = await (await historyGET()).json();
+    const body = await (await historyGET(ask())).json();
     expect(body.history).toHaveLength(2);
   });
 
@@ -70,76 +72,76 @@ describe("GET /api/history", () => {
 describe("admin-gated proxy routes", () => {
   it("gatus-endpoints: 403 for non-admins, [] when unconfigured, mapped on success, [] on throw", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(user("U", "u@x") as never);
-    expect((await gatusGET()).status).toBe(403);
+    expect((await gatusGET(ask())).status).toBe(403);
 
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     vi.mocked(getServiceCredentials).mockResolvedValue(null as never);
-    expect(await (await gatusGET()).json()).toEqual([]);
+    expect(await (await gatusGET(ask())).json()).toEqual([]);
 
     vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl: "http://g", apiKey: "k" } as never);
     vi.mocked(gatusHealth).mockResolvedValue([{ key: "k1", name: "n1", group: "g1", extra: "dropped" }] as never);
-    expect(await (await gatusGET()).json()).toEqual([{ key: "k1", name: "n1", group: "g1" }]);
+    expect(await (await gatusGET(ask())).json()).toEqual([{ key: "k1", name: "n1", group: "g1" }]);
 
     vi.mocked(gatusHealth).mockRejectedValue(new Error("down"));
-    expect(await (await gatusGET()).json()).toEqual([]);
+    expect(await (await gatusGET(ask())).json()).toEqual([]);
   });
 
   it("beszel/systems: 403, unconfigured [], and success passthrough", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(user("U", "u@x") as never);
-    expect((await beszelGET()).status).toBe(403);
+    expect((await beszelGET(ask())).status).toBe(403);
 
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     vi.mocked(getServiceCredentials).mockResolvedValue(null as never);
-    expect(await (await beszelGET()).json()).toEqual([]);
+    expect(await (await beszelGET(ask())).json()).toEqual([]);
 
     vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl: "http://b", apiKey: "e:p" } as never);
     vi.mocked(beszelSystems).mockResolvedValue([{ id: "s1" }] as never);
-    expect(await (await beszelGET()).json()).toEqual([{ id: "s1" }]);
+    expect(await (await beszelGET(ask())).json()).toEqual([{ id: "s1" }]);
 
     vi.mocked(beszelSystems).mockRejectedValue(new Error("x"));
-    expect(await (await beszelGET()).json()).toEqual([]);
+    expect(await (await beszelGET(ask())).json()).toEqual([]);
   });
 
   it("prometheus/instances: 403, unconfigured [], and success passthrough", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(user("U", "u@x") as never);
-    expect((await promGET()).status).toBe(403);
+    expect((await promGET(ask())).status).toBe(403);
 
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl: "http://p", apiKey: "" } as never);
     vi.mocked(prometheusInstances).mockResolvedValue(["node1"] as never);
-    expect(await (await promGET()).json()).toEqual(["node1"]);
+    expect(await (await promGET(ask())).json()).toEqual(["node1"]);
   });
 
   it("traefik/routes: 403 for non-admins, [] when unconfigured, passthrough, [] on throw", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(user("U", "u@x") as never);
-    expect((await traefikGET()).status).toBe(403);
+    expect((await traefikGET(ask())).status).toBe(403);
 
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     // Unconfigured: traefikRoutes() throws "not configured" → caught → [].
     vi.mocked(traefikRoutes).mockRejectedValue(new Error("not configured"));
-    expect(await (await traefikGET()).json()).toEqual([]);
+    expect(await (await traefikGET(ask())).json()).toEqual([]);
 
     vi.mocked(traefikRoutes).mockResolvedValue([{ router: "sonarr@docker", serviceId: "" }] as never);
-    expect(await (await traefikGET()).json()).toEqual([{ router: "sonarr@docker", serviceId: "" }]);
+    expect(await (await traefikGET(ask())).json()).toEqual([{ router: "sonarr@docker", serviceId: "" }]);
 
     vi.mocked(traefikRoutes).mockRejectedValue(new Error("down"));
-    expect(await (await traefikGET()).json()).toEqual([]);
+    expect(await (await traefikGET(ask())).json()).toEqual([]);
   });
 
   it("authentik/apps: 403 for non-admins, [] when unconfigured, passthrough, [] on throw", async () => {
     vi.mocked(getSessionUser).mockResolvedValue(user("U", "u@x") as never);
-    expect((await authentikGET()).status).toBe(403);
+    expect((await authentikGET(ask())).status).toBe(403);
 
     vi.mocked(getSessionUser).mockResolvedValue(admin as never);
     vi.mocked(getServiceCredentials).mockResolvedValue(null as never);
-    expect(await (await authentikGET()).json()).toEqual([]);
+    expect(await (await authentikGET(ask())).json()).toEqual([]);
 
     vi.mocked(getServiceCredentials).mockResolvedValue({ baseUrl: "http://a", apiKey: "tok" } as never);
     vi.mocked(authentikApps).mockResolvedValue([{ appSlug: "sonarr", serviceId: "" }] as never);
-    expect(await (await authentikGET()).json()).toEqual([{ appSlug: "sonarr", serviceId: "" }]);
+    expect(await (await authentikGET(ask())).json()).toEqual([{ appSlug: "sonarr", serviceId: "" }]);
 
     vi.mocked(authentikApps).mockRejectedValue(new Error("down"));
-    expect(await (await authentikGET()).json()).toEqual([]);
+    expect(await (await authentikGET(ask())).json()).toEqual([]);
   });
 });
 

@@ -1,5 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
+
+vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ role: "admin", realRole: "admin" }) }));
+
 import { MY_REPORTS_POLL_MS, useMyReports } from "@/components/issues/useMyReports";
 
 const good = { ok: true, linked: true, reports: [{ id: 1 }] };

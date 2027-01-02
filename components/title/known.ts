@@ -17,4 +17,6 @@ export function rememberKnown(href: string, title: KnownTitle): void {
   known.set(href, title);
 }
 
+export const forgetKnown = (): void => known.clear();
+
 export const knownTitle = (href: string): KnownTitle | undefined => known.get(href);

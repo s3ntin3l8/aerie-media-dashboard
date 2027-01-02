@@ -4,6 +4,7 @@
 // ============================================================
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useSearchParams } from "next/navigation";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import type { DiscoverItem } from "@/lib/types";
 
 export const SEARCH_WAIT_MS = 250;
@@ -46,6 +47,7 @@ export interface Search {
 
 /** Waits for typing to pause; an answer to an older text is dropped. */
 export function useSearch(query: string): Search {
+  const viewerUrl = useViewerUrl();
   const q = query.trim();
   const [answer, setAnswer] = useState<{ q: string; attempt: number; items: DiscoverItem[]; failed: boolean } | null>(null);
   const [attempt, setAttempt] = useState(0);
@@ -60,7 +62,7 @@ export function useSearch(query: string): Search {
     };
     const timer = setTimeout(async () => {
       try {
-        const res = await fetch(`/api/discover?q=${encodeURIComponent(q)}`, { signal: ctrl.signal, cache: "no-store" });
+        const res = await fetch(viewerUrl(`/api/discover?q=${encodeURIComponent(q)}`), { signal: ctrl.signal, cache: "no-store" });
         const body: unknown = res.ok ? await res.json() : null;
         done(Array.isArray(body) ? (body as DiscoverItem[]) : [], !Array.isArray(body));
       } catch {
@@ -71,7 +73,7 @@ export function useSearch(query: string): Search {
       ctrl.abort();
       clearTimeout(timer);
     };
-  }, [q, attempt]);
+  }, [q, attempt, viewerUrl]);
   const now = useCallback(() => setAttempt((a) => a + 1), []);
   const current = q ? answer : null;
   const loading = q !== "" && (current?.q !== q || current.attempt !== attempt);

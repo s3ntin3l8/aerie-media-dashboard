@@ -6,6 +6,7 @@
 // 5 minutes.
 // ============================================================
 import React, { createContext, useContext, useEffect, useRef, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { startSearch } from "@/app/(portal)/library/actions";
 import { useMessage } from "@/components/portal/MessageProvider";
 import { FINAL_STATUSES, type MonitorTarget, type SearchStatus } from "@/lib/media/monitorTypes";
@@ -70,12 +71,12 @@ function pause(ms: number, signal: AbortSignal): Promise<void> {
   });
 }
 
-async function follow(service: string, commandId: number, signal: AbortSignal): Promise<string> {
+async function follow(service: string, commandId: number, viewerUrl: (url: string) => string, signal: AbortSignal): Promise<string> {
   const until = Date.now() + SEARCH_LIMIT_MS;
   let empty = false;
   for (;;) {
     await pause(SEARCH_POLL_MS, signal);
-    const res = await fetch(`/api/media/command?service=${encodeURIComponent(service)}&id=${commandId}`, { cache: "no-store", signal }).catch(() => null);
+    const res = await fetch(viewerUrl(`/api/media/command?service=${encodeURIComponent(service)}&id=${commandId}`), { cache: "no-store", signal }).catch(() => null);
     // The search can't be asked about any more.
     if (res && (res.status === 403 || res.status === 404)) return SEARCH_TEXT.long;
     const body = res?.ok ? ((await res.json().catch(() => null)) as SearchStatus | null) : null;
@@ -92,6 +93,7 @@ async function follow(service: string, commandId: number, signal: AbortSignal): 
 }
 
 export function SearchProvider({ refresh, children }: { refresh: () => void; children: React.ReactNode }) {
+  const viewerUrl = useViewerUrl();
   const [runs, setRuns] = useState<Record<string, SearchRun>>({});
   const { show } = useMessage();
   const running = useRef(new Set<string>());
@@ -118,7 +120,7 @@ export function SearchProvider({ refresh, children }: { refresh: () => void; chi
         show({ text: begun.message, tone: "failed" });
         return;
       }
-      const note = await follow(begun.service, begun.commandId, signal);
+      const note = await follow(begun.service, begun.commandId, viewerUrl, signal);
       set({ busy: false, note });
       refresh();
     } catch {

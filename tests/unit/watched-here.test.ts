@@ -16,6 +16,8 @@ import { GET } from "@/app/api/discover/week/route";
 import { watchedItems, type WatchedCount } from "@/lib/data/watchedHere";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
+const ask = () => new Request("http://aerie.example/api");
+
 function as(levels: Partial<SectionLevels> = { library: "read" }, role: "admin" | "user" = "user") {
   vi.mocked(getSessionUser).mockResolvedValue({ id: "mia", name: "mia", email: "mia@x", role, groups: [], levels: role === "admin" ? ADMIN_LEVELS : { ...NO_LEVELS, ...levels } });
 }
@@ -39,14 +41,14 @@ beforeEach(() => {
 describe("GET /api/discover/week", () => {
   it("needs a session and `library` read", async () => {
     as({ requests: "write" });
-    expect((await GET()).status).toBe(403);
+    expect((await GET(ask())).status).toBe(403);
     vi.mocked(auth).mockResolvedValueOnce(null as never);
-    expect((await GET()).status).toBe(401);
+    expect((await GET(ask())).status).toBe(401);
     expect(tautulliHomeStats).not.toHaveBeenCalled();
   });
 
   it("drops a title with one viewer and sends a friend no names, numbers or service names", async () => {
-    const res = await GET();
+    const res = await GET(ask());
     const body = await res.json();
     expect(body).toEqual([{ id: "movie-0", title: "Shared", kind: "movie", year: 2024, tmdbId: 7, art: expect.any(String) }]);
     expect(JSON.stringify(body)).not.toMatch(/tautulli|Sam Secret|usersWatched|Alone/i);
@@ -55,21 +57,21 @@ describe("GET /api/discover/week", () => {
 
   it("leaves an admin the artwork as it is", async () => {
     as({}, "admin");
-    expect((await (await GET()).json())[0].art).toContain("svc=tautulli");
+    expect((await (await GET(ask())).json())[0].art).toContain("svc=tautulli");
   });
 
   it("is empty without Tautulli and on any failure", async () => {
     vi.mocked(getServiceSecret).mockResolvedValueOnce(null);
-    expect(await (await GET()).json()).toEqual([]);
+    expect(await (await GET(ask())).json()).toEqual([]);
     vi.mocked(getServiceConfigs).mockResolvedValueOnce([]);
-    expect(await (await GET()).json()).toEqual([]);
+    expect(await (await GET(ask())).json()).toEqual([]);
     vi.mocked(tautulliHomeStats).mockRejectedValueOnce(new Error("down"));
-    expect(await (await GET()).json()).toEqual([]);
+    expect(await (await GET(ask())).json()).toEqual([]);
   });
 
   it("keeps the titles, without links, when the library fails", async () => {
     vi.mocked(libraryTitles).mockRejectedValueOnce(new Error("down"));
-    expect(await (await GET()).json()).toEqual([{ id: "movie-0", title: "Shared", kind: "movie", year: 2024, art: expect.any(String) }]);
+    expect(await (await GET(ask())).json()).toEqual([{ id: "movie-0", title: "Shared", kind: "movie", year: 2024, art: expect.any(String) }]);
   });
 });
 

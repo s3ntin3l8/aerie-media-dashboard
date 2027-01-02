@@ -26,6 +26,8 @@ import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections
 import { db, schema } from "@/lib/db/client";
 import { ensureDb } from "@/lib/db/bootstrap";
 
+const ask = () => new Request("http://aerie.example/api");
+
 const session = vi.mocked(getSessionUser);
 const as = (levels: Partial<SectionLevels>, over: object = {}) =>
   session.mockResolvedValue({ id: "boss@x", name: "Boss", email: "boss@x", role: "user", levels: { ...NO_LEVELS, ...levels }, ...over } as never);
@@ -139,7 +141,7 @@ describe("approving and declining", () => {
 
   it.each([["approve", undefined], ["decline", "Too big."]] as const)("logs the title the list has read (%s)", async (action, reason) => {
     as({ approvals: "write" });
-    await (await waiting()).json();
+    await (await waiting(ask())).json();
     expect((await reviewRequest("os-1", action, reason)).ok).toBe(true);
     expect(await db.select().from(schema.actionLog)).toMatchObject([{ action: `${action} request`, target: "Film 501", ok: true }]);
   });
@@ -148,7 +150,7 @@ describe("approving and declining", () => {
     as({ approvals: "write" });
     expect(await reviewRequest("os-1", "decline", "  Too big for now.  ")).toEqual({ ok: true, message: "Request declined" });
     friend();
-    const text = await (await mine()).text();
+    const text = await (await mine(ask())).text();
     const body = JSON.parse(text);
     expect(body.items.find((r: { id: string }) => r.id === "os-1")).toMatchObject({ state: "declined", reason: "Too big for now." });
     expect(text).not.toContain("boss@x");
@@ -215,18 +217,18 @@ describe("each `approvals` level", () => {
 
   it("none sees no waiting list", async () => {
     as({ requests: "write" });
-    expect((await waiting()).status).toBe(403);
+    expect((await waiting(ask())).status).toBe(403);
   });
 
   it("needs a session", async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
-    expect((await waiting()).status).toBe(401);
+    expect((await waiting(ask())).status).toBe(401);
   });
 
   it.each([["read"], ["write"]] as const)("%s sees who waits, with the limit they have used", async (level) => {
     as({ approvals: level });
     statuses.set(2, 2);
-    const res = await waiting();
+    const res = await waiting(ask());
     expect(res.headers.get("cache-control")).toContain("no-store");
     expect(await res.json()).toEqual({
       ok: true,
@@ -236,7 +238,7 @@ describe("each `approvals` level", () => {
 
   it("is an admin's too", async () => {
     session.mockResolvedValue({ id: "a", role: "admin", email: "a@x", levels: ADMIN_LEVELS } as never);
-    expect((await (await waiting()).json()).items).toHaveLength(2);
+    expect((await (await waiting(ask())).json()).items).toHaveLength(2);
   });
 });
 
@@ -246,13 +248,13 @@ describe("requests older than the newest 250", () => {
     statuses = new Map([[1, 1]]);
     for (let id = 2; id <= newer + 1; id++) statuses.set(id, id === newer + 1 ? 1 : 2);
   };
-  const ids = async () => (await (await waiting()).json()).items.map((r: { id: string }) => r.id);
+  const ids = async () => (await (await waiting(ask())).json()).items.map((r: { id: string }) => r.id);
 
   beforeEach(() => as({ approvals: "write" }));
 
   it("keeps one that waits in the inbox, where it can be approved", async () => {
     behind(250);
-    const items = (await (await waiting()).json()).items;
+    const items = (await (await waiting(ask())).json()).items;
     // The one in both reads is listed once.
     expect(items.map((r: { id: string }) => r.id)).toEqual(["os-251", "os-1"]);
     expect(items[1]).toMatchObject({ title: "Film 501", year: 2025, tmdbId: 501, requesterName: "Friend", askedAt: "2026-01-01T10:00:00Z", quota: { used: 2, limit: 5, days: 7 } });
@@ -286,7 +288,7 @@ describe("requests older than the newest 250", () => {
     hold(new Promise<void>((resolve) => (release = resolve)));
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
     try {
-      const answer = waiting();
+      const answer = waiting(ask());
       let done = false;
       void answer.then(() => (done = true));
       while (!done) await vi.advanceTimersByTimeAsync(EXTRA_WAIT_MS);
@@ -306,7 +308,7 @@ describe("requests older than the newest 250", () => {
   it("does not wait for slow titles, and names the requests once they are read", async () => {
     behind(250);
     expect((await whileHeld((held) => (titlesHeld = held)))[1]).toMatchObject({ id: "os-1", title: "Request 1" });
-    await vi.waitFor(async () => expect((await (await waiting()).json()).items[1].title).toBe("Film 501"));
+    await vi.waitFor(async () => expect((await (await waiting(ask())).json()).items[1].title).toBe("Film 501"));
   });
 
   it("asks for only a few titles at once", async () => {
@@ -320,7 +322,7 @@ describe("requests older than the newest 250", () => {
     behind(250);
     pendingDown = true;
     const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
-    const body = await (await waiting()).json();
+    const body = await (await waiting(ask())).json();
     expect(body).toMatchObject({ ok: true, items: [{ id: "os-251" }] });
     expect(body.items).toHaveLength(1);
     expect(warn).toHaveBeenCalledWith(expect.stringContaining("HTTP 500"));

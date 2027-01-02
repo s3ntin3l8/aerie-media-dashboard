@@ -7,6 +7,7 @@
 // ============================================================
 import React, { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { addTitle } from "@/app/(portal)/library/actions";
@@ -63,6 +64,7 @@ export function AddDialog({ title, onClose, onSent }: {
   const { kind } = title;
   const series = kind === "series";
   const id = series ? title.tvdbId! : title.tmdbId!;
+  const viewerUrl = useViewerUrl();
   const [options, setOptions] = useState<AddOptions | "failed" | null>(null);
   const [choice, setChoice] = useState<Choice | null>(null);
   const [sending, setSending] = useState(false);
@@ -73,7 +75,7 @@ export function AddDialog({ title, onClose, onSent }: {
 
   useEffect(() => {
     const ctrl = new AbortController();
-    fetch(`/api/media/add-options?kind=${kind}`, { cache: "no-store", signal: ctrl.signal })
+    fetch(viewerUrl(`/api/media/add-options?kind=${kind}`), { cache: "no-store", signal: ctrl.signal })
       .then(async (res) => {
         if (!res.ok) throw new Error(String(res.status));
         const read = (await res.json()) as AddOptions;
@@ -84,7 +86,7 @@ export function AddDialog({ title, onClose, onSent }: {
         if (!ctrl.signal.aborted) setOptions("failed");
       });
     return () => ctrl.abort();
-  }, [kind, attempt]);
+  }, [kind, attempt, viewerUrl]);
 
   const ready = options && options !== "failed" ? options : null;
   const nothing = !!ready && (ready.profiles.length === 0 || ready.folders.length === 0);

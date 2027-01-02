@@ -23,7 +23,7 @@ const STATUSES: string[] = ["queued", "started", ...FINAL_STATUSES];
 
 /** How an import Aerie started is going, for people with `downloads` write. */
 export async function GET(req: NextRequest) {
-  const who = await importer();
+  const who = await importer(req);
   if ("refused" in who) return who.refused;
   const { user } = who;
 
