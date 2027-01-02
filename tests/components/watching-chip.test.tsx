@@ -71,6 +71,20 @@ describe.each([
 });
 
 describe("the status chip next to it on a phone", () => {
+  it("keeps its word for someone who only reads System", async () => {
+    as({ ...ADMIN_LEVELS, system: "read" });
+    const answer = { chip: { tone: "bad", text: "Plex is down", short: "Down" }, headline: "", detail: "", answers: [], checkedAt: "" };
+    vi.stubGlobal("fetch", vi.fn(async () => Response.json(answer)));
+    try {
+      render(<MobileAppBar onApps={vi.fn()} />);
+      const plain = await screen.findByRole("button", { name: "Status: Plex is down" });
+      expect(within(plain).getByText("Down")).toBeInTheDocument();
+      expect(chip()).toBeInTheDocument();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
   const status = () => screen.getByRole("link", { name: /^Status:/ });
 
   it("is its icon and the number of problems, with the full text for screen readers", () => {

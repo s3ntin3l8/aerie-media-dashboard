@@ -23,11 +23,11 @@ import type { SimpleStatus, StatusTone } from "@/lib/simpleStatus";
 /** Where the chip leads for people with `system` write. */
 export const SERVICES_PAGE = "/system";
 
-/** `brief` → beside the watching chip on a phone: the icon, and the number of problems if there are any. */
+/** `brief` → beside the watching chip on a phone, for people with `system` write: the icon, and the number of problems if there are any. */
 export function SimpleStatusChip({ phone = false, brief = false }: { phone?: boolean; brief?: boolean }) {
   const { levels = NO_LEVELS } = usePortal();
   if (!atLeast(levels, "system", "read")) return null;
-  return atLeast(levels, "system", "write") ? <ManagerChip phone={phone} brief={brief} /> : <PlainChip phone={phone} brief={brief} />;
+  return atLeast(levels, "system", "write") ? <ManagerChip phone={phone} brief={brief} /> : <PlainChip phone={phone} />;
 }
 
 function ChipBody({ tone, text, short, phone }: { tone: StatusTone; text: string; short: string; phone: boolean }) {
@@ -53,7 +53,7 @@ function ManagerChip({ phone, brief }: { phone: boolean; brief: boolean }) {
   );
 }
 
-function PlainChip({ phone, brief }: { phone: boolean; brief: boolean }) {
+function PlainChip({ phone }: { phone: boolean }) {
   const status = useSimpleStatus(useViewerUrl()("/api/status/simple"), true);
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
@@ -79,7 +79,7 @@ function PlainChip({ phone, brief }: { phone: boolean; brief: boolean }) {
           setOpenOn(open ? null : pathname);
         }}
       >
-        <ChipBody tone={status.chip.tone} text={said.text} short={brief ? "" : said.short} phone={phone} />
+        <ChipBody tone={status.chip.tone} text={said.text} short={said.short} phone={phone} />
       </button>
       {open && <StatusDialog status={status} phone={phone} fromRight={fromRight} onClose={() => setOpenOn(null)} />}
     </div>

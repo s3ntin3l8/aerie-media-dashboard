@@ -421,7 +421,7 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
       return feed(Object.hasOwn(ALSO_FOUND, needle) ? ALSO_FOUND[needle].map(titleById) : CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
     }
     default:
-      return similarLists(path, overseerrResult) ?? seerrCollection(path, overseerrResult) ?? browseLists(path, ctx.now, overseerrResult);
+      return similarLists(path, overseerrResult) ?? seerrCollection(path, overseerrResult) ?? browseLists(path, ctx.now, Number(q.get("page")) || 1, overseerrResult);
   }
 }
 

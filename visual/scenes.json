@@ -25,9 +25,16 @@
     },
     {
       "name": "discover-genre",
-      "path": "/discover/genre/movie/9648",
+      "path": "/discover/genre/movie/18",
       "tags": ["check", "audit"],
-      "settle": "text=Lantern Street"
+      "settle": "role=button[name=\"Show more\"]"
+    },
+    {
+      "name": "discover-genre-more",
+      "path": "/discover/genre/movie/18",
+      "tags": ["check", "audit"],
+      "settle": "text=Winter Signal",
+      "steps": [{ "click": "role=button[name=\"Show more\"]" }]
     },
     {
       "name": "home-watching",

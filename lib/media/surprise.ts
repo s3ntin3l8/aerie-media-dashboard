@@ -97,6 +97,7 @@ export async function surprise(user: AppUser, kind: SurpriseKind, skip: string[]
     console.warn(`[surprise] library not readable: ${e instanceof Error ? e.message : String(e)}`);
     return null;
   };
+  // Both are opened at once: only their histories say where somebody watched last. Their titles are read below, one library at a time.
   const opened = await Promise.all(accounts.map((a) => openLibrary(a, kind).catch(unread)));
   // Where they watched last comes first; Plex when neither says.
   const libraries = opened.filter((l) => l !== null).sort((a, b) => (b.history?.lastAt ?? 0) - (a.history?.lastAt ?? 0));

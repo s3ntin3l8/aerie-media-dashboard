@@ -24,14 +24,17 @@ const GENRES = {
   ],
 };
 
+/** So few that a genre with more titles, Drama, has a second page. */
+const PAGE = 4;
+
 const day = (ms) => new Date(ms).toISOString().slice(0, 10);
 
 /**
- * The answer for `path` (below /api/v1/), or undefined for any other. `result` makes a title into
+ * The answer for `path` (below /api/v1/), or undefined for any other. `page` counts from 1. `result` makes a title into
  * what Overseerr sends for it, with its state.
  */
-export function browseLists(path, now, result) {
-  const feed = (results) => ({ page: 1, totalPages: 1, results });
+export function browseLists(path, now, page, result) {
+  const feed = (results, totalPages = 1) => ({ page, totalPages, results });
 
   const upcoming = /^discover\/(movies|tv)\/upcoming$/.exec(path);
   if (upcoming) {
@@ -48,9 +51,8 @@ export function browseLists(path, now, result) {
     const kind = genre[1] === "tv" ? "tv" : "movie";
     const name = GENRES[kind].find(([id]) => id === Number(genre[2]))?.[1];
     if (!name) return feed([]);
-    // The catalogue is small: after the genre's own titles the others of the kind fill the page.
-    const titles = CATALOG.filter((t) => t.type === kind);
-    return feed([...titles.filter((t) => t.genres.includes(name)), ...titles.filter((t) => !t.genres.includes(name))].map(result));
+    const titles = CATALOG.filter((t) => t.type === kind && t.genres.includes(name));
+    return feed(titles.slice((page - 1) * PAGE, page * PAGE).map(result), Math.ceil(titles.length / PAGE));
   }
   return undefined;
 }

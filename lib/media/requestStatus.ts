@@ -8,7 +8,7 @@ import "server-only";
 import { DAY_MS } from "@/lib/days";
 import { seasonSharpness } from "@/lib/media/fileWords";
 import type { MovieFacts, SeasonFacts, SeriesFacts } from "@/lib/media/requestFacts";
-import type { EpisodeSharpness } from "@/lib/media/requestQuality";
+import type { EpisodeFile } from "@/lib/media/episodeFiles";
 import type { Downloads } from "@/lib/media/downloadTypes";
 import { requestGroup, type MyRequest, type RequestState, type SeasonProgress } from "@/lib/media/requestStatusTypes";
 import type { MediaRequest } from "@/lib/types";
@@ -21,7 +21,7 @@ export interface Facts {
   series: SeriesFacts[] | null;
   downloads: Downloads | null;
   /** Episode files by Sonarr's series id; a series not in it wasn't read. */
-  files?: Map<number, EpisodeSharpness[]>;
+  files?: Map<number, EpisodeFile[]>;
 }
 
 export interface Decision {
@@ -182,6 +182,15 @@ function qualityOf(r: MediaRequest, state: RequestState, facts: Facts): string |
   const words = seasonSharpness(files.filter((f) => seasons.has(f.season)).map((f) => f.sharpness));
   // It begins the line.
   return words && words[0].toUpperCase() + words.slice(1);
+}
+
+/** The list with the quality of its series, once their files are read: nothing else in it depends on them. */
+export function withSeriesQuality(listed: MyRequest[], requests: MediaRequest[], facts: Facts): MyRequest[] {
+  const byId = new Map(requests.map((r) => [r.id, r]));
+  return listed.map((item) => {
+    const r = item.kind === "series" && byId.get(item.id);
+    return r ? { ...item, quality: qualityOf(r, item.state, facts) } : item;
+  });
 }
 
 const ORDER = { ready: 0, way: 1, off: 2 } as const;

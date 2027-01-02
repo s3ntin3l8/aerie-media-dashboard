@@ -18,7 +18,7 @@ import { movieFacts, seriesFacts } from "@/lib/media/requestFacts";
 import { episodeSharpness } from "@/lib/media/requestQuality";
 import { tmdbSeries, withSeriesIds } from "@/lib/media/seriesIds";
 import { atLeast } from "@/lib/auth/sections";
-import { myRequestList, seriesToRead, type Decision } from "@/lib/media/requestStatus";
+import { myRequestList, seriesToRead, withSeriesQuality, type Decision } from "@/lib/media/requestStatus";
 import type { MyRequests, RequestAllowance } from "@/lib/media/requestStatusTypes";
 import type { AppUser } from "@/lib/types";
 
@@ -77,11 +77,10 @@ export async function getMyRequests(user: AppUser): Promise<MyRequests> {
     allowanceOf(account.id),
   ]);
   const facts = { movies, series, downloads };
-  const now = Date.now();
-  let listed = myRequestList(mine, facts, decisions, now);
+  let listed = myRequestList(mine, facts, decisions);
   // Which series to ask about is only known once it is clear what is here.
   const ids = seriesToRead(mine, listed, series);
-  if (ids.length > 0) listed = myRequestList(mine, { ...facts, files: await episodeSharpness(ids) }, decisions, now);
+  if (ids.length > 0) listed = withSeriesQuality(listed, mine, { ...facts, files: await episodeSharpness(ids) });
   const items = atLeast(user.levels, "library", "read") ? await withSeriesIds(listed, tmdbSeries) : listed;
   const result: MyRequests = { ...empty, items, left };
   if (user.role === "admin") return result;

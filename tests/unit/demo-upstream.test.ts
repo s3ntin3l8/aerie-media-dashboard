@@ -54,7 +54,7 @@ import { arrQueueAll } from "@/lib/integrations/clients/arrQueueFull";
 import { fileSchema } from "@/lib/config/services";
 import { startUpstream } from "../../scripts/demo/upstream.mjs";
 import { aerieYaml, GATUS_NAMES, SERVICES } from "../../scripts/demo/config.mjs";
-import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, USERS } from "../../scripts/demo/catalog.mjs";
+import { ACCOUNTS, ADMIN, CATALOG, FRIEND, PARTIAL, RECENTLY_ADDED, REQUESTS, SETTLE_TITLES, titleById, USERS } from "../../scripts/demo/catalog.mjs";
 import { BACKDROPS, BACKDROP_TOP, COVERS } from "../../scripts/demo/artwork.mjs";
 import { avatarForUser, avatarSvg, posterForRef, posterForTitle } from "../../scripts/demo/posters.mjs";
 
@@ -251,9 +251,16 @@ describe("overseerr", () => {
       const genres = await overseerrGenres(kind);
       expect(genres.length).toBeGreaterThanOrEqual(6);
       expect(genres[0].backdrop).toContain("/api/artwork?svc=overseerr");
-      const titles = (await overseerrByGenre(kind, genres[0].id)).results;
-      expect(titles.length).toBeGreaterThan(0);
-      expect(titles.every((i) => i.kind === kind)).toBe(true);
+      for (const { id, name } of genres) {
+        const first = await overseerrByGenre(kind, id);
+        const titles = [...first.results];
+        for (let page = 2; page <= first.totalPages; page++) titles.push(...(await overseerrByGenre(kind, id, page)).results);
+        expect(titles.length, name).toBeGreaterThan(0);
+        expect(new Set(titles.map((i) => i.id)).size).toBe(titles.length);
+        expect(titles.every((i) => i.kind === kind && titleById(i.id)!.genres.includes(name)), name).toBe(true);
+        // One genre has more than a page, for "Show more".
+        expect(first.totalPages, name).toBe(name === "Drama" ? 2 : 1);
+      }
     }
   });
 });

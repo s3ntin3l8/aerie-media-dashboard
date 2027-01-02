@@ -200,6 +200,19 @@
   background: var(--background);
   border-bottom: 1px solid color-mix(in srgb, var(--outline-variant) 60%, transparent);
 }
+/* "4 watching" and the status with its word leave no room for the name; the link keeps it. */
+@media (max-width: 480px) {
+  .aerie-phone-bar:has(.aerie-watching-chip):has(.aerie-status-anchor) .aerie-logo > span {
+    position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+  }
+  .aerie-phone-bar:has(.aerie-watching-chip):has(.aerie-status-anchor) .aerie-logo { min-width: 44px; }
+  /* A planned break's day and time may still be too long. */
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor,
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor > .aerie-status-chip { min-width: 0; flex-shrink: 1; }
+  .aerie-phone-bar:has(.aerie-watching-chip) .aerie-status-anchor > .aerie-status-chip > span[aria-hidden]:not(.aerie-status-glyph) {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis;
+  }
+}
 .aerie-bottom-nav {
   flex-shrink: 0; display: flex; z-index: 40;
   background: var(--surface-container-low); border-top: 1px solid var(--outline-variant);

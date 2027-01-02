@@ -11,6 +11,7 @@ import { hiddenServices, neutralArtwork, tagFor } from "@/lib/data/redact";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { episodeFiles } from "@/lib/media/episodeFiles";
 import { countGenres, genreKey, genresOf, type Genre } from "@/lib/media/genres";
 import { libraryKey } from "@/lib/media/libraryCache";
 import {
@@ -335,16 +336,8 @@ async function addResolutions(items: Indexed[]): Promise<void> {
   const until = Date.now() + FILE_WAIT_MS;
   const readNext = async (): Promise<void> => {
     for (let entry = queue.shift(); entry && Date.now() < until; entry = queue.shift()) {
-      const id = entry.recordId;
-      const best = await cached(`${libraryKey("sonarr")}files:${id}`, TTL_MS, async () => {
-        const files = await arrGet<{ quality?: { quality?: { resolution?: number } } }[]>(
-          "sonarr",
-          `/api/v3/episodefile?seriesId=${id}`,
-          TIMEOUT_MS,
-        );
-        return Math.max(0, ...files.map((f) => f.quality?.quality?.resolution ?? 0));
-      }).catch(() => 0);
-      entry.resolution = height(best);
+      const files = await episodeFiles(entry.recordId).catch(() => []);
+      entry.resolution = height(Math.max(0, ...files.map((f) => f.lines)));
     }
   };
   await within(Promise.all(Array.from({ length: FILE_READS }, readNext)), FILE_WAIT_MS);

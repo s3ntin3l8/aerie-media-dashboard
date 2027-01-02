@@ -22,6 +22,7 @@ import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
+import { episodeSharpness } from "@/lib/media/requestQuality";
 import type { LibraryPage } from "@/lib/media/libraryTypes";
 
 const signIn = (role: "admin" | "user", levels: Partial<SectionLevels>) =>
@@ -179,6 +180,16 @@ describe("GET /api/library", () => {
     const called = (await get()).body.items.filter((i) => i.state === "unmonitored").map((i) => i.title);
     expect(called).toEqual(["Dune", "Ikon"]);
     expect(await titles("filter=unmonitored")).toEqual(expect.arrayContaining(called));
+  });
+
+  it("shares a series' files with the list of requests, so Sonarr is asked once", async () => {
+    await get("kind=series");
+    const reads = () => asked.filter((a) => a === "sonarr/api/v3/episodefile").length;
+    const before = reads();
+    expect(before).toBeGreaterThan(0);
+    const files = await episodeSharpness([21]);
+    expect(files.get(21)?.map((f) => f.sharpness)).toEqual(["720p", "4K"]);
+    expect(reads()).toBe(before);
   });
 
   it("starts no more file reads once the page has stopped waiting", async () => {
