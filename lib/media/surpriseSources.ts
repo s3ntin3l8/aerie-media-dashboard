@@ -103,12 +103,19 @@ async function tautulliHistory(account: string, kind: SurpriseKind): Promise<Sur
   }
 }
 
-export async function tautulliSurprise({ accountId, libraries }: KnownAccount, kind: SurpriseKind): Promise<SurpriseLibrary> {
-  const server = await cached("surprise:tautulli:server", DETAIL_TTL, async () => {
+/** The Plex server's own id, which a link into Plex's web app names. */
+export const plexServerId = () =>
+  cached("surprise:tautulli:server", DETAIL_TTL, async () => {
     const info = await tautulli<{ pms_identifier?: string }>("get_server_info");
     if (!info.pms_identifier) throw new Error("tautulli knows no server id");
     return info.pms_identifier;
   });
+
+export const plexWebUrl = (server: string, key: string) =>
+  `https://app.plex.tv/desktop#!/server/${encodeURIComponent(server)}/details?key=${encodeURIComponent(`/library/metadata/${key}`)}`;
+
+export async function tautulliSurprise({ accountId, libraries }: KnownAccount, kind: SurpriseKind): Promise<SurpriseLibrary> {
+  const server = await plexServerId();
   const picture = (ref: string | undefined, extra = "") => (ref ? `/api/artwork?svc=tautulli${extra}&ref=${encodeURIComponent(ref)}` : undefined);
   return {
     publicId: (key) => `a-${key}`,
@@ -139,7 +146,7 @@ export async function tautulliSurprise({ accountId, libraries }: KnownAccount, k
         genres: m.genres ?? [],
         art: picture(m.thumb),
         backdrop: picture(m.art, "&kind=backdrop"),
-        plexUrl: `https://app.plex.tv/desktop#!/server/${encodeURIComponent(server)}/details?key=${encodeURIComponent(`/library/metadata/${key}`)}`,
+        plexUrl: plexWebUrl(server, key),
       };
     },
   };
