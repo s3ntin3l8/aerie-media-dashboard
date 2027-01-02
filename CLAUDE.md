@@ -240,6 +240,8 @@ misconfigured deployment fails closed rather than encrypting with a weak default
   Real UI logic lives in the views, their folders under `components/` and `components/primitives.tsx`.
 - `app/(portal)/library/page.tsx` — the library grid (`components/views/Library.tsx`, parts in `components/library/`),
   fed by `GET /api/library`.
+- `app/(portal)/library/numbers/page.tsx` — "Library in numbers" (`components/views/LibraryNumbers.tsx`), counted from
+  the library index by `lib/media/libraryNumbers.ts`; "Space" has a route of its own, each part with its own levels.
 - Film series (`lib/media/collections.ts`, movies only): the library's `?view=collections` and `/library/collection/{tmdbId}`,
   fed by `/api/library/collections`. One counts with two movies and one of them here; link to its page only then.
 - `app/(portal)/library/{movie,series}/[id]` — a title's page (`components/views/TitlePage.tsx`, parts in

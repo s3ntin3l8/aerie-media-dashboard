@@ -15,6 +15,7 @@ vi.mock("@/components/views/Streams", () => ({ Streams: () => null }));
 vi.mock("@/components/views/TitlePage", () => ({ TitlePage: () => null }));
 vi.mock("@/components/views/Downloads", () => ({ Downloads: () => null }));
 vi.mock("@/components/views/Space", () => ({ Space: () => null }));
+vi.mock("@/components/views/LibraryNumbers", () => ({ LibraryNumbers: () => null }));
 const getSnapshotFast = vi.hoisted(() => vi.fn(async () => ({ snapshot: { services: [], metrics: null, storage: [{ path: "/data", totalBytes: 100, freeBytes: 9 }] }, stale: false })));
 vi.mock("@/lib/data/snapshot", () => ({ getSnapshotFast }));
 vi.mock("@/lib/auth/serviceAccess", () => ({ getServiceAccess: async () => () => true }));
@@ -33,6 +34,7 @@ import MoviePage from "@/app/(portal)/library/movie/[id]/page";
 import SeriesPage from "@/app/(portal)/library/series/[id]/page";
 import SystemPage from "@/app/(portal)/system/page";
 import SpacePage from "@/app/(portal)/library/space/page";
+import NumbersPage from "@/app/(portal)/library/numbers/page";
 
 const as = (levels: SectionLevels) => getSessionUser.mockResolvedValue({ id: "u1", role: "user", levels });
 const requestsPage = () => RequestsPage({ searchParams: Promise.resolve({}) });
@@ -130,5 +132,14 @@ describe("Free up space", () => {
     getSessionUser.mockResolvedValue({ id: "u", role: "user", levels: { ...NO_LEVELS, library: "write" } });
     const page = await SpacePage();
     expect(page.props.disks).toEqual([{ name: "/data", usedBytes: 91, totalBytes: 100 }]);
+  });
+});
+
+describe("the library in numbers", () => {
+  it("needs library read", async () => {
+    as(NO_LEVELS);
+    await expect(NumbersPage()).rejects.toThrow("NEXT_NOT_FOUND");
+    as({ ...NO_LEVELS, library: "read" });
+    await expect(NumbersPage()).resolves.toBeTruthy();
   });
 });

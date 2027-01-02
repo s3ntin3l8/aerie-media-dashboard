@@ -7,7 +7,6 @@
 import React from "react";
 import Link from "next/link";
 import { NotSetUp, Unreadable } from "@/components/library/LibraryNotices";
-import { libraryHref } from "@/components/library/memory";
 import { Bars, Columns } from "@/components/library/numbers/Charts";
 import { SpaceSection } from "@/components/library/numbers/SpaceSection";
 import { useNumbers } from "@/components/library/numbers/useNumbers";
@@ -106,7 +105,7 @@ export function LibraryNumbers() {
 
   return (
     <div className="aerie-num custom-scrollbar" data-phone={phone || undefined}>
-      <Link href={libraryHref()} className="aerie-num-back" scroll={false}>
+      <Link href="/library" className="aerie-num-back">
         <span aria-hidden="true">
           <Icon name="chevron_left" size={20} />
         </span>

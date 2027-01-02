@@ -48,7 +48,8 @@ function Own({ own }: { own: OwnSpace }) {
 
 const personHref = (key: string) => `/library/space?tab=people&person=${key}`;
 
-function ByPerson({ people, noted }: { people: PeopleSpaceBars; noted: boolean }) {
+/** `said`: what the section already says can't be read. The two are read apart, so they may differ. */
+function ByPerson({ people, said }: { people: PeopleSpaceBars; said: PeopleSpaceBars["unread"] }) {
   return (
     <div>
       <h3>By person</h3>
@@ -66,7 +67,7 @@ function ByPerson({ people, noted }: { people: PeopleSpaceBars; noted: boolean }
           />
         </>
       )}
-      {!noted && unreadNotes(people.unread)}
+      {unreadNotes(people.unread.filter((kind) => !said.includes(kind)))}
     </div>
   );
 }
@@ -100,7 +101,7 @@ export function SpaceSection() {
       {data && (data.own || data.people) && (
         <div className="aerie-num-pair">
           {data.own && <Own own={data.own} />}
-          {data.people && <ByPerson people={data.people} noted={whole !== undefined} />}
+          {data.people && <ByPerson people={data.people} said={whole?.unread ?? []} />}
         </div>
       )}
       {whole && (

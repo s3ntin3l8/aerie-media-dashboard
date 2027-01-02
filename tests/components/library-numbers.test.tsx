@@ -98,6 +98,13 @@ describe("the library in numbers", () => {
     expect(screen.queryByRole("link", { name: "Free up space" })).toBeNull();
   });
 
+  it("names what can't be read once, and also when only the people miss it", async () => {
+    second = { whole: { unread: ["movie"] }, people: { unread: ["movie", "series"], people: [] } };
+    render(<LibraryNumbers />);
+    expect(await screen.findByText("Series can’t be read right now, so they aren’t counted.")).toBeTruthy();
+    expect(screen.getAllByText("Movies can’t be read right now, so they aren’t counted.")).toHaveLength(1);
+  });
+
   it("has no section when there is no part", async () => {
     state.levels = { ...NO_LEVELS, library: "read" };
     second = {};
