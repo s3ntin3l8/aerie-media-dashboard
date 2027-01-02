@@ -14,7 +14,7 @@
     linear-gradient(to top, var(--surface) 0, color-mix(in srgb, var(--surface) 30%, transparent) 14%, transparent 34%),
     linear-gradient(to right, color-mix(in srgb, var(--surface) 92%, transparent) 0, color-mix(in srgb, var(--surface) 86%, transparent) 45%, color-mix(in srgb, var(--surface) 20%, transparent) 80%);
 }
-.disc-hero-body { width: 100%; max-width: 1440px; margin: 0 auto; padding: 48px 40px; }
+.disc-hero-body { width: 100%; max-width: var(--page-max); margin: 0 auto; padding: 48px var(--page-pad); }
 .disc-hero h1 { margin: 0; max-width: 14ch; font-family: var(--font-headline); font-size: clamp(34px, 5vw, 68px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); }
 .disc-search {
   display: flex; align-items: center; gap: 12px; max-width: 680px; margin-top: 28px; padding: 8px 8px 8px 20px;
@@ -25,7 +25,7 @@
 .disc-search input::placeholder { color: var(--on-surface-variant); }
 .disc-hero-hint { margin: 14px 0 0; font-size: 14px; color: var(--on-surface); }
 
-.disc-sections { max-width: 1440px; margin: 0 auto; padding: 8px 40px 56px; display: flex; flex-direction: column; gap: 40px; }
+.disc-sections { max-width: var(--page-max); margin: 0 auto; padding: 8px var(--page-pad) 56px; display: flex; flex-direction: column; gap: 40px; }
 .disc-sections ul { list-style: none; margin: 0; padding: 0; }
 .disc-section-head { display: flex; align-items: center; justify-content: space-between; gap: 16px; min-height: 44px; margin-bottom: 10px; }
 .disc-section h2 { margin: 0; font-family: var(--font-headline); font-size: 24px; font-weight: 800; letter-spacing: -0.015em; color: var(--on-surface); }
@@ -100,16 +100,16 @@
      and is all but covered from its first line down, whatever is in it. */
   .disc-hero-shade { background: none; }
   .disc-hero-body {
-    padding: 72px 18px 16px;
+    padding: 72px var(--page-pad) 16px;
     background: linear-gradient(to bottom, transparent 0, color-mix(in srgb, var(--surface) 90%, transparent) 64px, var(--surface) 100%);
   }
   .disc-search { margin-top: 20px; gap: 10px; padding: 6px 6px 6px 16px; }
-  .disc-sections { padding: 8px 18px 32px; gap: 28px; }
+  .disc-sections { padding: 8px var(--page-pad) 32px; gap: 28px; }
   .disc-section h2 { font-size: 21px; }
   /* Posters scroll sideways and show the start of the next one. */
   .disc-sections ul.disc-row {
-    display: flex; gap: 14px; overflow-x: auto; margin: 0 -18px; padding: 2px 18px 6px;
-    scroll-snap-type: x proximity; scroll-padding-inline: 18px;
+    display: flex; gap: 14px; overflow-x: auto; margin: 0 calc(-1 * var(--page-pad)); padding: 2px var(--page-pad) 6px;
+    scroll-snap-type: x proximity; scroll-padding-inline: var(--page-pad);
   }
   .disc-watching li { gap: 14px; padding: 12px 14px; }
   .disc-watching .disc-cover { width: 56px; }
