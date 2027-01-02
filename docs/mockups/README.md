@@ -45,6 +45,22 @@ Titles, people and addresses are invented, and the posters are drawn placeholder
 | [motion-loading.gif](motion-loading.gif) | Motion: placeholders turn into titles |
 | [motion-dismiss.gif](motion-dismiss.gif) | Motion: dismiss a problem |
 | [motion-search-menu.gif](motion-search-menu.gif) | Motion: open and close the search menu |
+| [align-pages.png](align-pages.png) | One left edge for every page, before and after (1920 wide) |
+| [system-open-service.png](system-open-service.png) | System: a warning links to the service |
+| [system-watching-now.png](system-watching-now.png) | System: watching now, and the chip in the top bar |
+| [title-episodes.png](title-episodes.png) | Title page: episodes with a synopsis and their quality |
+| [requests-quality.png](requests-quality.png) | Requests: the quality of what is ready |
+| [discover-more-rows.png](discover-more-rows.png) | Discover: because you watched, out soon, genres |
+| [discover-genre.png](discover-genre.png) | Discover: one genre |
+| [library-genre.png](library-genre.png) | Library: one genre |
+| [library-collections.png](library-collections.png) | Library: collections |
+| [library-collection.png](library-collection.png) | Library: one collection |
+| [library-numbers.png](library-numbers.png) | Library in numbers |
+| [library-numbers-space.png](library-numbers-space.png) | Library in numbers: the space it takes |
+| [requests-everyone.png](requests-everyone.png) | Requests: everyone's, by status |
+| [discover-carry-on.png](discover-carry-on.png) | Discover: carry on watching |
+| [title-cast.png](title-cast.png) | Title page: trailer and cast |
+| [admin-accounts.png](admin-accounts.png) | Admin: the accounts a person watches with |
 
 ## Phone
 
@@ -90,3 +106,18 @@ Phone screens are rendered at 390 × 844 with double pixel density. The before a
 | [phone-library-counts.png](phone-library-counts.png) | Library with counts |
 | [phone-streams-activity.png](phone-streams-activity.png) | Who's watching: the last day and week |
 | [phone-motion-sheet.gif](phone-motion-sheet.gif) | Motion: a sheet opens and closes |
+| [phone-system-open-service.png](phone-system-open-service.png) | System: a warning links to the service |
+| [phone-system-watching-now.png](phone-system-watching-now.png) | System: watching now, and the short chips |
+| [phone-title-episodes.png](phone-title-episodes.png) | Title page: episodes with a synopsis and their quality |
+| [phone-requests-quality.png](phone-requests-quality.png) | Requests: the quality of what is ready |
+| [phone-discover-more-rows.png](phone-discover-more-rows.png) | Discover: because you watched, out soon, genres |
+| [phone-discover-genre.png](phone-discover-genre.png) | Discover: one genre |
+| [phone-library-genre.png](phone-library-genre.png) | Library: one genre |
+| [phone-library-collections.png](phone-library-collections.png) | Library: collections |
+| [phone-library-collection.png](phone-library-collection.png) | Library: one collection |
+| [phone-library-numbers.png](phone-library-numbers.png) | Library in numbers |
+| [phone-library-numbers-space.png](phone-library-numbers-space.png) | Library in numbers: the space it takes |
+| [phone-requests-everyone.png](phone-requests-everyone.png) | Requests: everyone's, by status |
+| [phone-discover-carry-on.png](phone-discover-carry-on.png) | Discover: carry on watching |
+| [phone-title-cast.png](phone-title-cast.png) | Title page: trailer and cast |
+| [phone-admin-accounts.png](phone-admin-accounts.png) | Admin: the accounts a person watches with |
