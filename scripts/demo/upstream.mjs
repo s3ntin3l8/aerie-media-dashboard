@@ -754,9 +754,9 @@ const SERVICE_IDS = new Set(SERVICES.map((s) => s.id));
  *
  * `appClock` is the app server's clock, which runs while a frozen `clock` stands.
  *
- * @param {{ port?: number, clock?: () => number, appClock?: () => number, control?: { set(mode: string): boolean } | null }} [options]
+ * @param {{ port?: number, clock?: () => number, appClock?: () => number, control?: { set(mode: string): boolean } | null, switchService?: ((id: string, on: boolean) => Promise<boolean>) | null }} [options]
  */
-export async function startUpstream({ port = 0, clock = Date.now, appClock = clock, control = null } = {}) {
+export async function startUpstream({ port = 0, clock = Date.now, appClock = clock, control = null, switchService = null } = {}) {
   const startedAt = clock();
 
   /** Overseerr permission numbers by user id, changeable through the API as in Overseerr. */
@@ -810,6 +810,18 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
       if (mode === "on") refused.add(id);
       else refused.delete(id);
       return json({ service: id, mode });
+    }
+
+    // `POST /__service/<id>/on|off`: switches it on or off in the app itself; the answer says whether that changed anything.
+    if (svc === "__service") {
+      const [id, mode] = parts;
+      if (!switchService || req.method !== "POST" || !SERVICE_IDS.has(id) || (mode !== "on" && mode !== "off")) return notFound();
+      try {
+        return json({ service: id, mode, changed: await switchService(id, mode === "on") });
+      } catch (err) {
+        console.error(`[upstream] ${url.pathname}: ${err?.stack ?? err}`);
+        return json({ error: "internal error" }, 500);
+      }
     }
     if (refused.has(svc) && parts[0] === "api" && parts[2] !== "mediacover") return json({ error: "Unauthorized" }, 401);
 

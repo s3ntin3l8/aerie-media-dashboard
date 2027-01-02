@@ -185,8 +185,11 @@ describe("GET /api/admin/watch-accounts", () => {
     });
   });
 
-  it("sends no e-mail address", async () => {
-    expect(await (await ask()).text()).not.toContain("@");
+  it("sends no account's e-mail address, also when its name is one", async () => {
+    // A person's own id can be their address (a local account), so only what comes from the servers is looked at.
+    const { servers, people } = await read();
+    expect(servers.plex).toHaveLength(3);
+    expect(JSON.stringify([servers, Object.values(people)])).not.toContain("@");
   });
 
   it("keeps the choice when a server can't be read, and leaves out one that isn't set up", async () => {

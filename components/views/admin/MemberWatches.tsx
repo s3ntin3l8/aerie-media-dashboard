@@ -50,8 +50,9 @@ export function useWatchAccounts(): Watches {
     const mine = ++reads.current;
     try {
       const res = await fetch(viewerUrl("/api/admin/watch-accounts"), { cache: "no-store" });
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-      const next = (await res.json()) as WatchAccounts;
+      // For admins only, so a preview as a member gets a 403: nothing to show then, and nothing that failed.
+      if (!res.ok && res.status !== 403) throw new Error(`HTTP ${res.status}`);
+      const next: WatchAccounts = res.ok ? await res.json() : { servers: {}, people: {} };
       if (mine !== reads.current) return;
       setData(next);
       setLoadError(false);

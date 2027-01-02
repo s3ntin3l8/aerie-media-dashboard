@@ -7,7 +7,7 @@
  * Written once per run into the scratch dir and read by Aerie's bootstrap.
  */
 
-/** @typedef {{ id: string, name: string, cat: "stream" | "request" | "automation" | "monitor" | "infra", icon: string, version: string, note: string, apiKey?: string, logoSlug?: string, embed?: "kept" | "fresh" }} DemoService */
+/** @typedef {{ id: string, name: string, cat: "stream" | "request" | "automation" | "monitor" | "infra", icon: string, version: string, note: string, apiKey?: string, logoSlug?: string, embed?: "kept" | "fresh", active?: boolean }} DemoService */
 
 /** @type {DemoService[]} */
 export const SERVICES = [
@@ -24,8 +24,9 @@ export const SERVICES = [
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
   // Last, so the other services keep their place in the seeded status history.
   { id: "bazarr", name: "Bazarr", cat: "automation", icon: "subtitles", logoSlug: "bazarr", version: "1.5.6", note: "Subtitles", apiKey: "demo-bazarr-key" }, // pragma: allowlist secret
-  // Accounts only (./jellyfin.mjs).
-  { id: "jellyfin", name: "Jellyfin", cat: "stream", icon: "smart_display", logoSlug: "jellyfin", version: "10.10.6", note: "Second media server", apiKey: "demo-jellyfin-key" }, // pragma: allowlist secret
+  // Accounts only, and switched off: while Aerie has a Jellyfin it can't say what nobody watched, which empties
+  // "Free up space" and every "last watched". Only the `admin-people` scene switches it on (visual/hooks.mjs).
+  { id: "jellyfin", name: "Jellyfin", cat: "stream", icon: "smart_display", logoSlug: "jellyfin", version: "10.10.6", note: "Second media server", apiKey: "demo-jellyfin-key", active: false }, // pragma: allowlist secret
   // The Traefik dashboard aggregator (./traefik.mjs). Gatus doesn't check it.
   { id: "traefik", name: "Traefik", cat: "infra", icon: "alt_route", logoSlug: "traefik", version: "3.3.4", note: "Reverse proxy" },
 ];
@@ -34,7 +35,7 @@ export const SERVICES = [
 export const PINNED = ["plex", "overseerr", "sonarr", "radarr"];
 
 /** Gatus endpoint names: the service names, so Aerie matches them to rows by name. */
-export const GATUS_NAMES = SERVICES.filter((s) => s.id !== "traefik").map((s) => s.name);
+export const GATUS_NAMES = SERVICES.filter((s) => s.id !== "traefik" && s.active !== false).map((s) => s.name);
 
 const q = (value) => JSON.stringify(value);
 
@@ -61,6 +62,7 @@ export function aerieYaml(upstreamUrl) {
       `    embeddable: ${Boolean(s.embed)}`,
       `    version: ${q(s.version)}`,
       `    note: ${q(s.note)}`,
+      ...(s.active === false ? ["    active: false"] : []),
       ...(s.apiKey ? [`    apiKey: ${q(s.apiKey)}`] : []),
     ].join("\n"),
   );

@@ -17,7 +17,7 @@ export interface PersonAccounts {
   /** The account chosen by hand on each server, `null` without one. */
   plex: string | null;
   jellyfin: string | null;
-  /** The name of the Plex account found by e-mail while none is chosen; `null` if there is none or it couldn't be read. */
+  /** The name of the Plex account the e-mail address would find if none were chosen, also while one is; `null` if there is none or it couldn't be read. */
   plexByEmail: string | null;
 }
 

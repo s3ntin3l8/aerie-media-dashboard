@@ -409,6 +409,7 @@
       "name": "admin-people",
       "path": "/admin/people",
       "tags": ["check", "audit"],
+      "serial": true,
       "settle": "text=No Overseerr account",
       "steps": [
         { "click": "role=button[name=/^Cleo Hart|the accounts of Cleo Hart$/]" },

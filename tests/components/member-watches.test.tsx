@@ -74,6 +74,13 @@ describe("the table", () => {
     await waitFor(() => expect(screen.queryByRole("columnheader", { name: "Watches on" })).toBeNull());
   });
 
+  it("has no column, and no failure, for someone who may not read the accounts", async () => {
+    status = 403;
+    render(<AdminMembers isMobile={false} />);
+    await waitFor(() => expect(screen.queryByRole("columnheader", { name: "Watches on" })).toBeNull());
+    expect(screen.queryByText(/accounts people watch with/)).toBeNull();
+  });
+
   it("offers to read again after a failure", async () => {
     status = 500;
     render(<AdminMembers isMobile={false} />);

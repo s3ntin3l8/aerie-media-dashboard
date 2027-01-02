@@ -6,6 +6,7 @@
 #                  from DEMO_NOW); see scripts/demo/clock.mjs. Back to `frozen` it waits for the app's polling to
 #                  pick the frozen data up again, so a still never shows the loop's moving values.
 #   refuse <mode>  makes the fake upstream's Sonarr refuse its key (`on`) or take it again (`off`).
+#   jellyfin <mode> switches the demo's Jellyfin `on` or `off`. The app's registry cache holds for 5 s, so a change waits.
 set -euo pipefail
 
 case "$1" in
@@ -23,6 +24,12 @@ case "$1" in
   refuse)
     mode="${3:?refuse needs on or off}"
     curl -fsS --max-time 10 -X POST "http://127.0.0.1:${DEMO_UPSTREAM_PORT:-3931}/__refuse/sonarr/$mode"
+    ;;
+  jellyfin)
+    mode="${3:?jellyfin needs on or off}"
+    answer="$(curl -fsS --max-time 10 -X POST "http://127.0.0.1:${DEMO_UPSTREAM_PORT:-3931}/__service/jellyfin/$mode")"
+    if [[ "$answer" == *'"changed":true'* ]]; then sleep 6; fi
+    echo "$answer"
     ;;
   *) echo "unknown host hook $1" >&2; exit 2 ;;
 esac
