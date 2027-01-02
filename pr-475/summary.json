@@ -1,0 +1,1181 @@
+{
+  "total": 44,
+  "changed": 8,
+  "new": 0,
+  "removed": 0,
+  "same": 36,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 24411,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 33,
+        "width": 1200,
+        "height": 783,
+        "share": 72.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way",
+          "+ listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "+ listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "+ listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 128,
+        "y": 708,
+        "width": 1272,
+        "height": 108
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 24205,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 33,
+        "width": 1200,
+        "height": 783,
+        "share": 72.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way",
+          "+ listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "+ listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "+ listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 128,
+        "y": 708,
+        "width": 1272,
+        "height": 108
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 15667,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 577,
+        "width": 227,
+        "height": 225,
+        "share": 15.5
+      },
+      "text": {
+        "lines": [
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way",
+          "+ listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "+ listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "+ listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Salt Meridian Movie, 2023 check Ready t…\"",
+        "x": 18,
+        "y": 577,
+        "width": 354,
+        "height": 108
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 15546,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 578,
+        "width": 227,
+        "height": 225,
+        "share": 15.5
+      },
+      "text": {
+        "lines": [
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way",
+          "+ listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "+ listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "+ listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Salt Meridian Movie, 2023 check Ready t…\"",
+        "x": 18,
+        "y": 577,
+        "width": 354,
+        "height": 108
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 145291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 33,
+        "width": 1352,
+        "height": 867,
+        "share": 90.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- text: playlist_add All members",
+          "- heading \"Requests & Approvals\" [level=1]",
+          "- text: Approve incoming requests and track fulfilment across all members.",
+          "- button \"search Search movies & shows to request…\"",
+          "- button \"open_in_full Open Overseerr\"",
+          "- text: Pending pending 3 Approved check_circle 13 Available download_done 6 Open issues report 2",
+          "- button \"all 19\"",
+          "- button \"pending 3\"",
+          "- button \"approved 13\"",
+          "- button \"available 6\""
+        ],
+        "more": 139
+      },
+      "element": {
+        "label": "list in region \"On their way\"",
+        "x": 128,
+        "y": 510,
+        "width": 1272,
+        "height": 390
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 135187,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 33,
+        "width": 1352,
+        "height": 867,
+        "share": 90.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- text: playlist_add All members",
+          "- heading \"Requests & Approvals\" [level=1]",
+          "- text: Approve incoming requests and track fulfilment across all members.",
+          "- button \"search Search movies & shows to request…\"",
+          "- button \"open_in_full Open Overseerr\"",
+          "- text: Pending pending 3 Approved check_circle 13 Available download_done 6 Open issues report 2",
+          "- button \"all 19\"",
+          "- button \"pending 3\"",
+          "- button \"approved 13\"",
+          "- button \"available 6\""
+        ],
+        "more": 139
+      },
+      "element": {
+        "label": "list in region \"On their way\"",
+        "x": 128,
+        "y": 510,
+        "width": 1272,
+        "height": 390
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 70817,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 63,
+        "width": 355,
+        "height": 739,
+        "share": 79.7
+      },
+      "text": {
+        "lines": [
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\"",
+          "- button \"group All 19\"",
+          "- button \"Demo Admin Demo Admin 6\":"
+        ],
+        "more": 135
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 341,
+        "width": 354,
+        "height": 503
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 71947,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 64,
+        "width": 354,
+        "height": 739,
+        "share": 79.5
+      },
+      "text": {
+        "lines": [
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\"",
+          "- button \"group All 19\"",
+          "- button \"Demo Admin Demo Admin 6\":"
+        ],
+        "more": 135
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 341,
+        "width": 354,
+        "height": 503
+      },
+      "health": [
+        "axe `color-contrast` fixed (4 nodes)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.dark.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.light.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 17,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 15,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

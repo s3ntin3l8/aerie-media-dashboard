@@ -1,0 +1,8325 @@
+{
+  "base": {
+    "available": true
+  },
+  "total": 218,
+  "changed": 163,
+  "new": 28,
+  "removed": 0,
+  "same": 27,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-activity.desktop.dark.png",
+      "scene": "admin-activity",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 39346,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.activity",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.desktop.light.png",
+      "scene": "admin-activity",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 38642,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.activity",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.phone.dark.png",
+      "scene": "admin-activity",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 28327,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.activity-list) in region \"Today\"",
+        "x": 16,
+        "y": 288,
+        "width": 358,
+        "height": 388
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.phone.light.png",
+      "scene": "admin-activity",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 27134,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.activity-list) in region \"Today\"",
+        "x": 16,
+        "y": 288,
+        "width": 358,
+        "height": 388
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.desktop.dark.png",
+      "scene": "admin-key-refused",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 41690,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.desktop.light.png",
+      "scene": "admin-key-refused",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 39269,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.phone.dark.png",
+      "scene": "admin-key-refused",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 31967,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.phone.light.png",
+      "scene": "admin-key-refused",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 26560,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-people.desktop.dark.png",
+      "scene": "admin-people",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-people.desktop.light.png",
+      "scene": "admin-people",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-people.phone.dark.png",
+      "scene": "admin-people",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-people.phone.light.png",
+      "scene": "admin-people",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 42794,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 120,
+        "y": 298,
+        "width": 1288,
+        "height": 602
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 41723,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 120,
+        "y": 298,
+        "width": 1288,
+        "height": 602
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 33273,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 762,
+        "share": 82.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.perm-list)",
+        "x": 16,
+        "y": 359,
+        "width": 358,
+        "height": 485
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 31670,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 762,
+        "share": 82.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.perm-list)",
+        "x": 16,
+        "y": 359,
+        "width": 358,
+        "height": 485
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.desktop.dark.png",
+      "scene": "admin-plex",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 22482,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 868,
+        "share": 86.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 120,
+        "y": 307,
+        "width": 1288,
+        "height": 593
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.desktop.light.png",
+      "scene": "admin-plex",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21797,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 868,
+        "share": 86.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 120,
+        "y": 307,
+        "width": 1288,
+        "height": 593
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.phone.dark.png",
+      "scene": "admin-plex",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 16760,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 734,
+        "share": 79.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 16,
+        "y": 333,
+        "width": 358,
+        "height": 511
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.phone.light.png",
+      "scene": "admin-plex",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 15989,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 734,
+        "share": 79.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 16,
+        "y": 333,
+        "width": 358,
+        "height": 511
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.desktop.dark.png",
+      "scene": "admin-service",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 20248,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-panel",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.desktop.light.png",
+      "scene": "admin-service",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 19588,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-panel",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.phone.dark.png",
+      "scene": "admin-service",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 19454,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 692,
+        "share": 75.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-section-body in region \"Connection\"",
+        "x": 16,
+        "y": 356,
+        "width": 358,
+        "height": 288
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.phone.light.png",
+      "scene": "admin-service",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18528,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 692,
+        "share": 75.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-section-body in region \"Connection\"",
+        "x": 16,
+        "y": 356,
+        "width": 358,
+        "height": 288
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 40369,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 39562,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 25422,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 761,
+        "share": 82.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.admin-svc-list) in region \"Services\"",
+        "x": 16,
+        "y": 327,
+        "width": 358,
+        "height": 517
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 24340,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 761,
+        "share": 82.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.admin-svc-list) in region \"Services\"",
+        "x": 16,
+        "y": 327,
+        "width": 358,
+        "height": 517
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 48688,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 285,
+        "width": 1282,
+        "height": 615,
+        "share": 60.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "table (table.aerie-system-table) in region \"Services\"",
+        "x": 120,
+        "y": 677,
+        "width": 890,
+        "height": 223
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 83774,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "region \"Services\" (section.aerie-system-services)",
+        "x": 120,
+        "y": 614,
+        "width": 890,
+        "height": 286
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4146,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 23,
+        "y": 72,
+        "width": 306,
+        "height": 145,
+        "share": 13.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "heading \"Three things need you.\"",
+        "x": 16,
+        "y": 81,
+        "width": 323,
+        "height": 33
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 10741,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 25,
+        "width": 315,
+        "height": 207,
+        "share": 19.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "heading \"Three things need you.\"",
+        "x": 16,
+        "y": 81,
+        "width": 323,
+        "height": 33
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 44127,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 817,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 120,
+        "y": 343,
+        "width": 1288,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 42899,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 817,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 120,
+        "y": 343,
+        "width": 1288,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 17171,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 16,
+        "y": 215,
+        "width": 358,
+        "height": 585
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16935,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 16,
+        "y": 215,
+        "width": 358,
+        "height": 585
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre-more.desktop.dark.png",
+      "scene": "discover-genre-more",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre-more.desktop.light.png",
+      "scene": "discover-genre-more",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre-more.phone.dark.png",
+      "scene": "discover-genre-more",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre-more.phone.light.png",
+      "scene": "discover-genre-more",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre.desktop.dark.png",
+      "scene": "discover-genre",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre.desktop.light.png",
+      "scene": "discover-genre",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre.phone.dark.png",
+      "scene": "discover-genre",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover-genre.phone.light.png",
+      "scene": "discover-genre",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 36713,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1279,
+        "height": 873,
+        "share": 86.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "div.disc-hero-body",
+        "x": 88,
+        "y": 108,
+        "width": 1352,
+        "height": 360
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 36049,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1279,
+        "height": 873,
+        "share": 86.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "div.disc-hero-body",
+        "x": 88,
+        "y": 108,
+        "width": 1352,
+        "height": 360
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 16450,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 98
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 0,
+        "y": 449,
+        "width": 390,
+        "height": 395
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16294,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 98
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 0,
+        "y": 449,
+        "width": 390,
+        "height": 395
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.desktop.dark.png",
+      "scene": "downloads-import-all",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.desktop.light.png",
+      "scene": "downloads-import-all",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 587,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1038,
+        "y": 30,
+        "width": 92,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.phone.dark.png",
+      "scene": "downloads-import-all",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.phone.light.png",
+      "scene": "downloads-import-all",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.desktop.dark.png",
+      "scene": "downloads-import",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.desktop.light.png",
+      "scene": "downloads-import",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 587,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1038,
+        "y": 30,
+        "width": 92,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.phone.dark.png",
+      "scene": "downloads-import",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.phone.light.png",
+      "scene": "downloads-import",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.dark.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.light.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 587,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1038,
+        "y": 30,
+        "width": 92,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.dark.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5869,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 74,
+        "width": 274,
+        "height": 221,
+        "share": 18.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "banner (header.aerie-dl-head)",
+        "x": 16,
+        "y": 81,
+        "width": 358,
+        "height": 66
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.light.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11527,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 25,
+        "width": 279,
+        "height": 270,
+        "share": 22.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "banner (header.aerie-dl-head)",
+        "x": 16,
+        "y": 81,
+        "width": 358,
+        "height": 66
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.dark.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.light.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.dark.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 54102,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-cards) in region \"Stuck\"",
+        "x": 16,
+        "y": 317,
+        "width": 358,
+        "height": 482
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.light.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 32550,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 742,
+        "share": 80.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-cards) in region \"Stuck\"",
+        "x": 16,
+        "y": 317,
+        "width": 358,
+        "height": 482
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.desktop.dark.png",
+      "scene": "embed-sonarr-back",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.desktop.light.png",
+      "scene": "embed-sonarr-back",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.phone.dark.png",
+      "scene": "embed-sonarr-back",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.phone.light.png",
+      "scene": "embed-sonarr-back",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.dark.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.light.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.dark.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 10606,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 218,
+        "share": 23.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "banner",
+        "x": 16,
+        "y": 81,
+        "width": 358,
+        "height": 81
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.light.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 8736,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 218,
+        "share": 23.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "banner",
+        "x": 16,
+        "y": 81,
+        "width": 358,
+        "height": 81
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.desktop.dark.png",
+      "scene": "home-watching",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4272,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          267
+        ],
+        "head": [
+          1336,
+          267
+        ]
+      },
+      "region": {
+        "x": 1320,
+        "y": 0,
+        "width": 16,
+        "height": 267,
+        "share": 1.2
+      },
+      "element": {
+        "label": "div.aerie-shell",
+        "x": 0,
+        "y": 0,
+        "width": 1336,
+        "height": 267
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.desktop.light.png",
+      "scene": "home-watching",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4272,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          267
+        ],
+        "head": [
+          1336,
+          267
+        ]
+      },
+      "region": {
+        "x": 1320,
+        "y": 0,
+        "width": 16,
+        "height": 267,
+        "share": 1.2
+      },
+      "element": {
+        "label": "div.aerie-shell",
+        "x": 0,
+        "y": 0,
+        "width": 1336,
+        "height": 267
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.phone.dark.png",
+      "scene": "home-watching",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5828,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          244
+        ],
+        "head": [
+          390,
+          244
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 37,
+        "width": 328,
+        "height": 156,
+        "share": 53.8
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 100,
+        "y": 36,
+        "width": 260,
+        "height": 172
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.phone.light.png",
+      "scene": "home-watching",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5916,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          244
+        ],
+        "head": [
+          390,
+          244
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 37,
+        "width": 322,
+        "height": 156,
+        "share": 52.8
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 100,
+        "y": 36,
+        "width": 260,
+        "height": 172
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.desktop.dark.png",
+      "scene": "leaving-soon",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 39272,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1010,
+        "height": 814,
+        "share": 63.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 120,
+        "y": 18,
+        "width": 1288,
+        "height": 390
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.desktop.light.png",
+      "scene": "leaving-soon",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 43271,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1010,
+        "height": 814,
+        "share": 63.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 120,
+        "y": 18,
+        "width": 1288,
+        "height": 390
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.phone.dark.png",
+      "scene": "leaving-soon",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 13330,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 724,
+        "share": 82.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 98
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 0,
+        "y": 88,
+        "width": 390,
+        "height": 315
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.phone.light.png",
+      "scene": "leaving-soon",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13664,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 723,
+        "share": 82.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 98
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 0,
+        "y": 88,
+        "width": 390,
+        "height": 315
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collection.desktop.dark.png",
+      "scene": "library-collection",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collection.desktop.light.png",
+      "scene": "library-collection",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collection.phone.dark.png",
+      "scene": "library-collection",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collection.phone.light.png",
+      "scene": "library-collection",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collections.desktop.dark.png",
+      "scene": "library-collections",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collections.desktop.light.png",
+      "scene": "library-collections",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collections.phone.dark.png",
+      "scene": "library-collections",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-collections.phone.light.png",
+      "scene": "library-collections",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-genre.desktop.dark.png",
+      "scene": "library-genre",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 456764,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 27,
+        "width": 1284,
+        "height": 873,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- searchbox \"Search 16 titles\"",
+          "+ searchbox \"Search 9 titles\"",
+          "- button \"Everything 16\" [pressed]",
+          "- button \"Movies 8\"",
+          "- button \"Series 8\"",
+          "- button \"Missing 6\"",
+          "+ button \"Everything 9\" [pressed]",
+          "+ button \"Movies 5\"",
+          "+ button \"Series 4\"",
+          "+ button \"Missing 4\""
+        ],
+        "more": 37
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 120,
+        "y": 234,
+        "width": 1288,
+        "height": 666
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-genre.desktop.light.png",
+      "scene": "library-genre",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 465275,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 27,
+        "width": 1283,
+        "height": 873,
+        "share": 86.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- searchbox \"Search 16 titles\"",
+          "+ searchbox \"Search 9 titles\"",
+          "- button \"Everything 16\" [pressed]",
+          "- button \"Movies 8\"",
+          "- button \"Series 8\"",
+          "- button \"Missing 6\"",
+          "+ button \"Everything 9\" [pressed]",
+          "+ button \"Movies 5\"",
+          "+ button \"Series 4\"",
+          "+ button \"Missing 4\""
+        ],
+        "more": 37
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 120,
+        "y": 234,
+        "width": 1288,
+        "height": 666
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-genre.phone.dark.png",
+      "scene": "library-genre",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 144242,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "- searchbox \"Search 16 titles\"",
+          "+ searchbox \"Search 9 titles\"",
+          "- button \"Everything 16\" [pressed]",
+          "- button \"Movies 8\"",
+          "- button \"Series 8\"",
+          "- button \"Missing 6\"",
+          "+ button \"Everything 9\" [pressed]",
+          "+ button \"Movies 5\""
+        ],
+        "more": 39
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 16,
+        "y": 323,
+        "width": 358,
+        "height": 521
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-genre.phone.light.png",
+      "scene": "library-genre",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 151320,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "- searchbox \"Search 16 titles\"",
+          "+ searchbox \"Search 9 titles\"",
+          "- button \"Everything 16\" [pressed]",
+          "- button \"Movies 8\"",
+          "- button \"Series 8\"",
+          "- button \"Missing 6\"",
+          "+ button \"Everything 9\" [pressed]",
+          "+ button \"Movies 5\""
+        ],
+        "more": 39
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 16,
+        "y": 323,
+        "width": 358,
+        "height": 521
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-numbers.desktop.dark.png",
+      "scene": "library-numbers",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-numbers.desktop.light.png",
+      "scene": "library-numbers",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-numbers.phone.dark.png",
+      "scene": "library-numbers",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-numbers.phone.light.png",
+      "scene": "library-numbers",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select-phone.phone.dark.png",
+      "scene": "library-select-phone",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 521,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 142,
+        "y": 21,
+        "width": 89,
+        "height": 14,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ button \"Collections 4\"",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "span.aerie-lib-name in checkbox \"movie Salt Meridian check 4K\"",
+        "x": 139,
+        "y": 28,
+        "width": 112,
+        "height": 17
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select-phone.phone.light.png",
+      "scene": "library-select-phone",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 479,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 144,
+        "y": 21,
+        "width": 87,
+        "height": 14,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ button \"Collections 4\"",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "span.aerie-lib-name in checkbox \"movie Salt Meridian check 4K\"",
+        "x": 139,
+        "y": 28,
+        "width": 112,
+        "height": 17
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select.desktop.dark.png",
+      "scene": "library-select",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5065,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 135,
+        "y": 27,
+        "width": 1085,
+        "height": 109,
+        "share": 9.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ button \"Collections 4\"",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "group \"Show\" (div.aerie-lib-chips)",
+        "x": 117,
+        "y": 90,
+        "width": 646,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select.desktop.light.png",
+      "scene": "library-select",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4766,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 135,
+        "y": 27,
+        "width": 1085,
+        "height": 96,
+        "share": 8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ button \"Collections 4\"",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "group \"Show\" (div.aerie-lib-chips)",
+        "x": 117,
+        "y": 90,
+        "width": 646,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.desktop.dark.png",
+      "scene": "library",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5139,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 135,
+        "y": 27,
+        "width": 1084,
+        "height": 188,
+        "share": 15.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ button \"Collections 4\"",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "group \"Show\" (div.aerie-lib-chips)",
+        "x": 117,
+        "y": 169,
+        "width": 646,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.desktop.light.png",
+      "scene": "library",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4829,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 135,
+        "y": 27,
+        "width": 1084,
+        "height": 175,
+        "share": 14.6
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ button \"Collections 4\"",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 6
+      },
+      "element": {
+        "label": "group \"Show\" (div.aerie-lib-chips)",
+        "x": 117,
+        "y": 169,
+        "width": 646,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.phone.dark.png",
+      "scene": "library",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 144187,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ button \"Collections 4\"",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 16,
+        "y": 323,
+        "width": 358,
+        "height": 521
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.phone.light.png",
+      "scene": "library",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 144599,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"In numbers\":",
+          "+ /url: /library/numbers",
+          "+ button \"Collections 4\"",
+          "+ combobox \"Genre\":",
+          "+ option \"All genres\" [selected]",
+          "+ option \"Drama (9)\"",
+          "+ option \"Family (3)\"",
+          "+ option \"Mystery (3)\"",
+          "+ option \"Adventure (2)\"",
+          "+ option \"Sci-Fi (2)\""
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 16,
+        "y": 323,
+        "width": 358,
+        "height": 521
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 71033,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 779,
+        "share": 77.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- row \"Person Movies Series Limit\":",
+          "+ row \"Person Movies Series Limit Watches on\":",
+          "+ columnheader \"Watches on\"",
+          "- row \"Noah Reyes Noah Reyes Friends Movies for Noah Reyes Series for Noah Reyes 5 movies, 10 seasons every 7 days Chan…",
+          "+ row \"Noah Reyes Noah Reyes Friends Movies for Noah Reyes Series for Noah Reyes 5 movies, 10 seasons every 7 days Chan…",
+          "- row \"Cleo Hart Cleo Hart Friends Movies for Cleo Hart Series for Cleo Hart 5 movies, 10 seasons every 7 days Change t…",
+          "+ cell \"Plex Change the accounts of Noah Reyes\":",
+          "+ text: Plex",
+          "+ button \"Change the accounts of Noah Reyes\": Change",
+          "+ row \"Cleo Hart Cleo Hart Friends Movies for Cleo Hart Series for Cleo Hart 5 movies, 10 seasons every 7 days Change t…"
+        ],
+        "more": 25
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 471
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 68693,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 779,
+        "share": 77.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- row \"Person Movies Series Limit\":",
+          "+ row \"Person Movies Series Limit Watches on\":",
+          "+ columnheader \"Watches on\"",
+          "- row \"Noah Reyes Noah Reyes Friends Movies for Noah Reyes Series for Noah Reyes 5 movies, 10 seasons every 7 days Chan…",
+          "+ row \"Noah Reyes Noah Reyes Friends Movies for Noah Reyes Series for Noah Reyes 5 movies, 10 seasons every 7 days Chan…",
+          "- row \"Cleo Hart Cleo Hart Friends Movies for Cleo Hart Series for Cleo Hart 5 movies, 10 seasons every 7 days Change t…",
+          "+ cell \"Plex Change the accounts of Noah Reyes\":",
+          "+ text: Plex",
+          "+ button \"Change the accounts of Noah Reyes\": Change",
+          "+ row \"Cleo Hart Cleo Hart Friends Movies for Cleo Hart Series for Cleo Hart 5 movies, 10 seasons every 7 days Change t…"
+        ],
+        "more": 25
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 120,
+        "y": 277,
+        "width": 1288,
+        "height": 471
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 28053,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 739,
+        "share": 80.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- text: info Saved in Overseerr, so it applies there too. People appear here after they first sign in. What they can op…",
+          "+ text: info Who needs an OK and the limits are saved in Overseerr, so they apply there too. People appear here after t…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.member-list)",
+        "x": 16,
+        "y": 223,
+        "width": 358,
+        "height": 437
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 26581,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 739,
+        "share": 80.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- text: info Saved in Overseerr, so it applies there too. People appear here after they first sign in. What they can op…",
+          "+ text: info Who needs an OK and the limits are saved in Overseerr, so they apply there too. People appear here after t…"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.member-list)",
+        "x": 16,
+        "y": 223,
+        "width": 358,
+        "height": 437
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed-phone.phone.dark.png",
+      "scene": "message-failed-phone",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 11977,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed-phone.phone.light.png",
+      "scene": "message-failed-phone",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11410,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed.desktop.dark.png",
+      "scene": "message-failed",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed.desktop.light.png",
+      "scene": "message-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.dark.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.light.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.dark.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 17112,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 17,
+        "y": 21,
+        "width": 354,
+        "height": 284,
+        "share": 30.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.aerie-notify-card",
+        "x": 16,
+        "y": 157,
+        "width": 358,
+        "height": 166
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.light.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16489,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 17,
+        "y": 21,
+        "width": 354,
+        "height": 284,
+        "share": 30.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.aerie-notify-card",
+        "x": 16,
+        "y": 157,
+        "width": 358,
+        "height": 166
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.desktop.dark.png",
+      "scene": "optimize-choice",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.desktop.light.png",
+      "scene": "optimize-choice",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.phone.dark.png",
+      "scene": "optimize-choice",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 20179,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.opt-cards) in tabpanel \"compressOptimize files\"",
+        "x": 16,
+        "y": 218,
+        "width": 358,
+        "height": 444
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.phone.light.png",
+      "scene": "optimize-choice",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18926,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.opt-cards) in tabpanel \"compressOptimize files\"",
+        "x": 16,
+        "y": 218,
+        "width": 358,
+        "height": 444
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.desktop.dark.png",
+      "scene": "optimize",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.desktop.light.png",
+      "scene": "optimize",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.phone.dark.png",
+      "scene": "optimize",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 18070,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"compressOptimize files\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.phone.light.png",
+      "scene": "optimize",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 17411,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"compressOptimize files\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.desktop.dark.png",
+      "scene": "palette-search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 7900,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 170,
+        "width": 1270,
+        "height": 730,
+        "share": 71.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.desktop.light.png",
+      "scene": "palette-search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18620,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1276,
+        "height": 870,
+        "share": 85.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.phone.dark.png",
+      "scene": "palette-search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.phone.light.png",
+      "scene": "palette-search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.desktop.dark.png",
+      "scene": "palette",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 28871,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 170,
+        "width": 1270,
+        "height": 730,
+        "share": 71.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 103
+      },
+      "element": {
+        "label": "group \"Do\" (div.sm-group)",
+        "x": 411,
+        "y": 717,
+        "width": 618,
+        "height": 137
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.desktop.light.png",
+      "scene": "palette",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 63525,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1276,
+        "height": 870,
+        "share": 85.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 103
+      },
+      "element": {
+        "label": "region \"Carry on watching\" (section.disc-section)",
+        "x": 120,
+        "y": 835,
+        "width": 1288,
+        "height": 65
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.phone.dark.png",
+      "scene": "palette",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5046,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 24,
+        "y": 339,
+        "width": 345,
+        "height": 393,
+        "share": 41.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 100
+      },
+      "element": {
+        "label": "presentation (div.sm-items) in group \"Go to\"",
+        "x": 10,
+        "y": 226,
+        "width": 370,
+        "height": 384
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.phone.light.png",
+      "scene": "palette",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4820,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 24,
+        "y": 339,
+        "width": 345,
+        "height": 391,
+        "share": 41
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 100
+      },
+      "element": {
+        "label": "presentation (div.sm-items) in group \"Go to\"",
+        "x": 10,
+        "y": 226,
+        "width": 370,
+        "height": 384
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.desktop.dark.png",
+      "scene": "release-picker",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 673,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 124,
+        "y": 238,
+        "width": 1280,
+        "height": 657,
+        "share": 64.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.desktop.light.png",
+      "scene": "release-picker",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11862,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 120,
+        "y": 825,
+        "width": 1288,
+        "height": 75
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.phone.dark.png",
+      "scene": "release-picker",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.phone.light.png",
+      "scene": "release-picker",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.dark.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 9337,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 170,
+        "width": 1270,
+        "height": 730,
+        "share": 71.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.light.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21053,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1276,
+        "height": 870,
+        "share": 85.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.dark.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.light.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 102,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 25,
+        "width": 19,
+        "height": 8,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 98
+      },
+      "element": {
+        "label": "link \"warning 3 Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 191,
+        "y": 6,
+        "width": 51,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 833,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 239,
+        "width": 110,
+        "height": 109,
+        "share": 0.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.disc-cover in listitem \"The Paper Harbour Series, 2011 Not here…\"",
+        "x": 120,
+        "y": 236,
+        "width": 104,
+        "height": 156
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6395,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 117,
+        "y": 30,
+        "width": 1013,
+        "height": 364,
+        "share": 28.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.disc-cover in listitem \"The Paper Harbour Series, 2011 Not here…\"",
+        "x": 120,
+        "y": 236,
+        "width": 104,
+        "height": 156
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 102,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 25,
+        "width": 19,
+        "height": 8,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 191,
+        "y": 6,
+        "width": 51,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-everyone.desktop.dark.png",
+      "scene": "requests-everyone",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-everyone.desktop.light.png",
+      "scene": "requests-everyone",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-everyone.phone.dark.png",
+      "scene": "requests-everyone",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-everyone.phone.light.png",
+      "scene": "requests-everyone",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 78779,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier",
+          "+ paragraph: 4K, Dolby Vision, Atmos",
+          "+ paragraph: 1080p"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 80291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier",
+          "+ paragraph: 4K, Dolby Vision, Atmos",
+          "+ paragraph: 1080p"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 37972,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 762,
+        "share": 82.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier",
+          "+ paragraph: 4K, Dolby Vision, Atmos",
+          "+ paragraph: 1080p"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 37413,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 762,
+        "share": 82.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- link \"Waiting\":",
+          "+ link \"To decide\":",
+          "+ link \"Everyone\":",
+          "+ /url: /requests?view=everyone",
+          "- link \"Earlier\":",
+          "- /url: /requests?view=earlier",
+          "+ paragraph: 4K, Dolby Vision, Atmos",
+          "+ paragraph: 1080p"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 35397,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1160,
+        "height": 708,
+        "share": 63.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 120,
+        "y": 236,
+        "width": 1288,
+        "height": 524
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 35415,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1160,
+        "height": 733,
+        "share": 65.6
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 120,
+        "y": 236,
+        "width": 1288,
+        "height": 524
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 14029,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 16,
+        "y": 209,
+        "width": 358,
+        "height": 635
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13877,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 16,
+        "y": 209,
+        "width": 358,
+        "height": 635
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 24522,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 27,
+        "width": 1009,
+        "height": 420,
+        "share": 32.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-status-list)",
+        "x": 120,
+        "y": 209,
+        "width": 560,
+        "height": 208
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 23463,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1010,
+        "height": 420,
+        "share": 32.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-status-list)",
+        "x": 120,
+        "y": 209,
+        "width": 560,
+        "height": 208
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 12978,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 17,
+        "y": 21,
+        "width": 357,
+        "height": 432,
+        "share": 46.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-status-list)",
+        "x": 16,
+        "y": 198,
+        "width": 358,
+        "height": 225
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 12373,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 432,
+        "share": 47
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-status-list)",
+        "x": 16,
+        "y": 198,
+        "width": 358,
+        "height": 225
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.desktop.dark.png",
+      "scene": "space-people",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.desktop.light.png",
+      "scene": "space-people",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.phone.dark.png",
+      "scene": "space-people",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 12183,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"groupBy person\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.phone.light.png",
+      "scene": "space-people",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11726,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 764,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"groupBy person\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.desktop.dark.png",
+      "scene": "space-person",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.desktop.light.png",
+      "scene": "space-person",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.phone.dark.png",
+      "scene": "space-person",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 10936,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 420,
+        "share": 45.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.people-titles) in tabpanel \"groupBy person\"",
+        "x": 16,
+        "y": 189,
+        "width": 358,
+        "height": 252
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.phone.light.png",
+      "scene": "space-person",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 10703,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 420,
+        "share": 45.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.people-titles) in tabpanel \"groupBy person\"",
+        "x": 16,
+        "y": 189,
+        "width": 358,
+        "height": 252
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 13700,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 754,
+        "share": 82
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.aerie-watch-rows",
+        "x": 16,
+        "y": 302,
+        "width": 358,
+        "height": 542
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13434,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 754,
+        "share": 82
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.aerie-watch-rows",
+        "x": 16,
+        "y": 302,
+        "width": 358,
+        "height": 542
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 16030,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 753,
+        "share": 81.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 16,
+        "y": 293,
+        "width": 358,
+        "height": 551
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 15562,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 753,
+        "share": 81.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 16,
+        "y": 293,
+        "width": 358,
+        "height": 551
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.dark.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 7900,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 170,
+        "width": 1270,
+        "height": 730,
+        "share": 71.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.light.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18620,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1276,
+        "height": 870,
+        "share": 85.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ region \"Carry on watching\":",
+          "+ heading \"Carry on watching\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ link \"Saltwater Kin\":",
+          "+ /url: /library/series/79204",
+          "+ text: S02E05",
+          "+ progressbar \"Watched of Saltwater Kin\"",
+          "+ text: 20 min left",
+          "+ link \"Watch Saltwater Kin\":"
+        ],
+        "more": 101
+      },
+      "element": {
+        "label": "heading \"What do you want to watch?\"",
+        "x": 120,
+        "y": 156,
+        "width": 644,
+        "height": 143
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.dark.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.light.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.desktop.dark.png",
+      "scene": "system-dismissed",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 105713,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "div.aerie-system-columns",
+        "x": 120,
+        "y": 691,
+        "width": 1288,
+        "height": 209
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.desktop.light.png",
+      "scene": "system-dismissed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 100122,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.phone.dark.png",
+      "scene": "system-dismissed",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 75650,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 16,
+        "y": 0,
+        "width": 358,
+        "height": 391
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.phone.light.png",
+      "scene": "system-dismissed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 48100,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 17,
+        "y": 21,
+        "width": 355,
+        "height": 764,
+        "share": 82.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 16,
+        "y": 0,
+        "width": 358,
+        "height": 391
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 131259,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "div.aerie-system-columns",
+        "x": 120,
+        "y": 614,
+        "width": 1288,
+        "height": 286
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 122850,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 873,
+        "share": 86.8
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "- paragraph:",
+          "- text: 11 of 12 services running,",
+          "- link \"4 people watching\":",
+          "- /url: /streams",
+          "+ paragraph: 11 of 12 services running",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "+ region \"Watching now\":"
+        ],
+        "more": 36
+      },
+      "element": {
+        "label": "div.aerie-system-columns",
+        "x": 120,
+        "y": 614,
+        "width": 1288,
+        "height": 286
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 70569,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 764,
+        "share": 83.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 16,
+        "y": 182,
+        "width": 358,
+        "height": 662
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 40203,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 17,
+        "y": 21,
+        "width": 328,
+        "height": 759,
+        "share": 75.6
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"Open qBittorrent\":",
+          "+ /url: /s/qbittorrent",
+          "+ link \"Open Sonarr\":",
+          "+ /url: /s/sonarr?at=%2Fsystem%2Fstatus",
+          "- link \"4 people watching 46 Mbps\":",
+          "+ region \"Watching now\":",
+          "+ heading \"Watching now\" [level=2]",
+          "+ link \"Who's watching\":",
+          "- strong: 4 people watching",
+          "- text: 46 Mbps"
+        ],
+        "more": 33
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 16,
+        "y": 182,
+        "width": 358,
+        "height": 662
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.dark.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 288518,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1288,
+        "height": 872,
+        "share": 86.7
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "list \"More like this\" (ul.disc-row)",
+        "x": 120,
+        "y": 602,
+        "width": 1288,
+        "height": 298
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.light.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 76424,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 27,
+        "width": 1320,
+        "height": 873,
+        "share": 88.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "main (main#aerie-content)",
+        "x": 88,
+        "y": 68,
+        "width": 1352,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.dark.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 72061,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 747,
+        "share": 84.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 48
+      },
+      "element": {
+        "label": "list \"More like this\" (ul.disc-row)",
+        "x": 0,
+        "y": 531,
+        "width": 390,
+        "height": 313
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.light.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 65871,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 747,
+        "share": 84.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 48
+      },
+      "element": {
+        "label": "list \"More like this\" (ul.disc-row)",
+        "x": 0,
+        "y": 531,
+        "width": 390,
+        "height": 313
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.desktop.dark.png",
+      "scene": "title-remove-files",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6717,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 123,
+        "y": 238,
+        "width": 1281,
+        "height": 657,
+        "share": 64.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "heading \"Night Tram to Veldt\"",
+        "x": 120,
+        "y": 224,
+        "width": 600,
+        "height": 71
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.desktop.light.png",
+      "scene": "title-remove-files",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 32205,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.phone.dark.png",
+      "scene": "title-remove-files",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.phone.light.png",
+      "scene": "title-remove-files",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 102,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 25,
+        "width": 19,
+        "height": 8,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 48
+      },
+      "element": {
+        "label": "link \"warning 3 Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 191,
+        "y": 6,
+        "width": 51,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.desktop.dark.png",
+      "scene": "title-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6973,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 123,
+        "y": 238,
+        "width": 1281,
+        "height": 657,
+        "share": 64.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.desktop.light.png",
+      "scene": "title-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 32522,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 30,
+        "width": 1288,
+        "height": 870,
+        "share": 86.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 59
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.phone.dark.png",
+      "scene": "title-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.phone.light.png",
+      "scene": "title-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 102,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 25,
+        "width": 19,
+        "height": 8,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-tram-01",
+          "+ region \"Cast\":",
+          "+ heading \"Cast\" [level=2]",
+          "+ paragraph: Directed by Marit Solberg",
+          "+ list:",
+          "+ listitem:",
+          "+ strong: Edda Marlow",
+          "+ text: Inspector Vale",
+          "+ listitem:"
+        ],
+        "more": 48
+      },
+      "element": {
+        "label": "link \"warning 3 Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 191,
+        "y": 6,
+        "width": 51,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.dark.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 78193,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 126,
+        "y": 27,
+        "width": 1282,
+        "height": 873,
+        "share": 86.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-light-01",
+          "- heading \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [level=3]:",
+          "- button \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [expanded]",
+          "+ heading \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [level=3]:",
+          "+ button \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [expanded]",
+          "- text: 8 September 2026 Ready to watch",
+          "+ text: 8 September 2026, 52 min",
+          "+ paragraph: Two keepers find the tide table for next week already filled in, in a hand neither of them knows.",
+          "+ text: Ready to watch 4K, Dolby Vision, Atmos"
+        ],
+        "more": 96
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 120,
+        "y": 168,
+        "width": 1288,
+        "height": 732
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.light.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 68145,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 126,
+        "y": 27,
+        "width": 1282,
+        "height": 873,
+        "share": 86.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-light-01",
+          "- heading \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [level=3]:",
+          "- button \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [expanded]",
+          "+ heading \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [level=3]:",
+          "+ button \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [expanded]",
+          "- text: 8 September 2026 Ready to watch",
+          "+ text: 8 September 2026, 52 min",
+          "+ paragraph: Two keepers find the tide table for next week already filled in, in a hand neither of them knows.",
+          "+ text: Ready to watch 4K, Dolby Vision, Atmos"
+        ],
+        "more": 96
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 120,
+        "y": 168,
+        "width": 1288,
+        "height": 732
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.dark.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 25431,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 747,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-light-01",
+          "- heading \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [level=3]:",
+          "- button \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [expanded]",
+          "+ heading \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [level=3]:",
+          "+ button \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [expanded]",
+          "- text: 8 September 2026 Ready to watch",
+          "+ text: 8 September 2026, 52 min",
+          "+ paragraph: Two keepers find the tide table for next week already filled in, in a hand neither of them knows.",
+          "+ button \"More, episode 1\": More expand_more"
+        ],
+        "more": 86
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.light.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 24581,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 358,
+        "height": 747,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams",
+          "+ link \"smart_display Trailer open_in_new\":",
+          "+ /url: https://www.youtube.com/watch?v=demo-light-01",
+          "- heading \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [level=3]:",
+          "- button \"expand_less Season 3 10 episodes, 24.4 GB 4 of 6 episodes\" [expanded]",
+          "+ heading \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [level=3]:",
+          "+ button \"expand_less Season 3 10 episodes, 24.4 GB, mostly 4K 4 of 6 episodes\" [expanded]",
+          "- text: 8 September 2026 Ready to watch",
+          "+ text: 8 September 2026, 52 min",
+          "+ paragraph: Two keepers find the tide table for next week already filled in, in a hand neither of them knows.",
+          "+ button \"More, episode 1\": More expand_more"
+        ],
+        "more": 86
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.desktop.dark.png",
+      "scene": "unwatched",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 405,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1034,
+        "y": 27,
+        "width": 96,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.desktop.light.png",
+      "scene": "unwatched",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 363,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1035,
+        "y": 27,
+        "width": 95,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.aerie-watching-word in link \"play_circle 4 watching\"",
+        "x": 1067,
+        "y": 26,
+        "width": 63,
+        "height": 16
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.phone.dark.png",
+      "scene": "unwatched",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 16912,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 759,
+        "share": 86.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"deleteNot watched for long\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.phone.light.png",
+      "scene": "unwatched",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 15939,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 21,
+        "width": 374,
+        "height": 738,
+        "share": 83.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"4 watching\":",
+          "+ /url: /streams"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"deleteNot watched for long\" (section#space-panel)",
+        "x": 16,
+        "y": 332,
+        "width": 358,
+        "height": 512
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.desktop.dark.png",
+      "scene": "watched-here",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 46572,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          440
+        ],
+        "head": [
+          1336,
+          444
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1336,
+        "height": 444,
+        "share": 100
+      },
+      "element": {
+        "label": "list \"Watched here this week\" (ul.disc-row)",
+        "x": 24,
+        "y": 78,
+        "width": 1288,
+        "height": 342
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.desktop.light.png",
+      "scene": "watched-here",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 50361,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          440
+        ],
+        "head": [
+          1336,
+          444
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1336,
+        "height": 444,
+        "share": 100
+      },
+      "element": {
+        "label": "list \"Watched here this week\" (ul.disc-row)",
+        "x": 24,
+        "y": 78,
+        "width": 1288,
+        "height": 342
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.phone.dark.png",
+      "scene": "watched-here",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 7052,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          367
+        ],
+        "head": [
+          390,
+          370
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 39,
+        "width": 390,
+        "height": 331,
+        "share": 89.5
+      },
+      "element": {
+        "label": "list \"Watched here this week\" (ul.disc-row)",
+        "x": 0,
+        "y": 78,
+        "width": 390,
+        "height": 268
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.phone.light.png",
+      "scene": "watched-here",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7876,
+      "resized": true,
+      "size": {
+        "base": [
+          390,
+          367
+        ],
+        "head": [
+          390,
+          370
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 39,
+        "width": 390,
+        "height": 331,
+        "share": 89.5
+      },
+      "element": {
+        "label": "list \"Watched here this week\" (ul.disc-row)",
+        "x": 0,
+        "y": 78,
+        "width": 390,
+        "height": 268
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

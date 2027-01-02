@@ -1,0 +1,643 @@
+{
+  "total": 24,
+  "changed": 4,
+  "new": 0,
+  "removed": 0,
+  "same": 20,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21806,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 23,
+        "width": 1440,
+        "height": 649,
+        "share": 72.1
+      },
+      "text": {
+        "lines": [
+          "- link \"Aerie\":",
+          "+ link \"Aerie home\":",
+          "+ img \"sonarr\"",
+          "+ heading \"Sonarr\" [level=1]",
+          "+ link \"Open Sonarr in a new tab\":",
+          "+ /url: https://sonarr.aerie.example",
+          "+ text: open_in_new",
+          "+ button \"Pin Sonarr\": push_pin",
+          "- button \"arrow_back Services\"",
+          "- img \"sonarr\"",
+          "- heading \"Sonarr\" [level=1]",
+          "- text: v4.0.14.2939 99.96% · 64ms"
+        ],
+        "more": 3
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 68,
+        "width": 1440,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 20583,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 23,
+        "width": 1440,
+        "height": 649,
+        "share": 72.1
+      },
+      "text": {
+        "lines": [
+          "- link \"Aerie\":",
+          "+ link \"Aerie home\":",
+          "+ img \"sonarr\"",
+          "+ heading \"Sonarr\" [level=1]",
+          "+ link \"Open Sonarr in a new tab\":",
+          "+ /url: https://sonarr.aerie.example",
+          "+ text: open_in_new",
+          "+ button \"Pin Sonarr\": push_pin",
+          "- button \"arrow_back Services\"",
+          "- img \"sonarr\"",
+          "- heading \"Sonarr\" [level=1]",
+          "- text: v4.0.14.2939 99.96% · 64ms"
+        ],
+        "more": 3
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 68,
+        "width": 1440,
+        "height": 832
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.desktop.dark.png",
+      "scene": "home",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.desktop.light.png",
+      "scene": "home",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.phone.dark.png",
+      "scene": "home",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.phone.light.png",
+      "scene": "home",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.dark.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 714,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 190,
+        "y": 388,
+        "width": 904,
+        "height": 512,
+        "share": 35.7
+      },
+      "text": {
+        "lines": [
+          "- text: Plex plex.aerie.example External · launch only 30d 99.96% · 31ms lock LAUNCH",
+          "+ text: Plex plex.aerie.example v1.42.1 External · launch only 30d 99.96% · 31ms lock LAUNCH",
+          "- text: Audiobookshelf audiobookshelf.aerie.example External · launch only 30d 99.96% · 70ms lock LAUNCH",
+          "+ text: Audiobookshelf audiobookshelf.aerie.example v2.19.4 External · launch only 30d 99.96% · 70ms lock LAUNCH",
+          "- text: Overseerr overseerr.aerie.example Per-user requests 30d 99.96% · 153ms lock LAUNCH",
+          "+ text: Overseerr overseerr.aerie.example v1.34.0 Per-user requests 30d 99.96% · 153ms lock LAUNCH",
+          "- text: Sonarr sonarr.aerie.example TV automation 30d 99.96% · 64ms lock LAUNCH",
+          "+ text: Sonarr sonarr.aerie.example v4.0.14.2939 TV automation 30d 99.96% · 64ms lock LAUNCH",
+          "- text: Radarr radarr.aerie.example Movie automation 30d 99.96% · 30ms lock LAUNCH",
+          "+ text: Radarr radarr.aerie.example v5.21.1.9799 Movie automation 30d 99.96% · 30ms lock LAUNCH",
+          "- text: Prowlarr prowlarr.aerie.example Indexer manager 30d 99.96% · 31ms lock LAUNCH",
+          "+ text: Prowlarr prowlarr.aerie.example v1.32.2 Indexer manager 30d 99.96% · 31ms lock LAUNCH"
+        ],
+        "more": 18
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.light.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 687,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 190,
+        "y": 388,
+        "width": 904,
+        "height": 512,
+        "share": 35.7
+      },
+      "text": {
+        "lines": [
+          "- text: Plex plex.aerie.example External · launch only 30d 99.96% · 31ms lock LAUNCH",
+          "+ text: Plex plex.aerie.example v1.42.1 External · launch only 30d 99.96% · 31ms lock LAUNCH",
+          "- text: Audiobookshelf audiobookshelf.aerie.example External · launch only 30d 99.96% · 70ms lock LAUNCH",
+          "+ text: Audiobookshelf audiobookshelf.aerie.example v2.19.4 External · launch only 30d 99.96% · 70ms lock LAUNCH",
+          "- text: Overseerr overseerr.aerie.example Per-user requests 30d 99.96% · 153ms lock LAUNCH",
+          "+ text: Overseerr overseerr.aerie.example v1.34.0 Per-user requests 30d 99.96% · 153ms lock LAUNCH",
+          "- text: Sonarr sonarr.aerie.example TV automation 30d 99.96% · 64ms lock LAUNCH",
+          "+ text: Sonarr sonarr.aerie.example v4.0.14.2939 TV automation 30d 99.96% · 64ms lock LAUNCH",
+          "- text: Radarr radarr.aerie.example Movie automation 30d 99.96% · 30ms lock LAUNCH",
+          "+ text: Radarr radarr.aerie.example v5.21.1.9799 Movie automation 30d 99.96% · 30ms lock LAUNCH",
+          "- text: Prowlarr prowlarr.aerie.example Indexer manager 30d 99.96% · 31ms lock LAUNCH",
+          "+ text: Prowlarr prowlarr.aerie.example v1.32.2 Indexer manager 30d 99.96% · 31ms lock LAUNCH"
+        ],
+        "more": 18
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

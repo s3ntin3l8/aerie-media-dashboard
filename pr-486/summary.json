@@ -1,0 +1,2987 @@
+{
+  "total": 94,
+  "changed": 52,
+  "new": 36,
+  "removed": 0,
+  "same": 6,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.perm-muted in listitem \"Approvals Read shows everyone's request…\"",
+        "x": 31,
+        "y": 791,
+        "width": 328,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.perm-muted in listitem \"Approvals Read shows everyone's request…\"",
+        "x": 31,
+        "y": 791,
+        "width": 328,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 69074,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 440,
+        "y": 12,
+        "width": 560,
+        "height": 739,
+        "share": 31.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ strong: Also notify",
+          "+ text: Sent to people’s devices once, when it starts.",
+          "+ checkbox \"Also notify Sent to people’s devices once, when it starts.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "form in dialog \"Tell everyone\"",
+        "x": 461,
+        "y": 212,
+        "width": 518,
+        "height": 522
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 68487,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 440,
+        "y": 12,
+        "width": 560,
+        "height": 739,
+        "share": 31.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ strong: Also notify",
+          "+ text: Sent to people’s devices once, when it starts.",
+          "+ checkbox \"Also notify Sent to people’s devices once, when it starts.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "form in dialog \"Tell everyone\"",
+        "x": 461,
+        "y": 212,
+        "width": 518,
+        "height": 522
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 25722,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 236,
+        "width": 390,
+        "height": 506,
+        "share": 60
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads",
+          "+ strong: Also notify",
+          "+ text: Sent to people’s devices once, when it starts.",
+          "+ checkbox \"Also notify Sent to people’s devices once, when it starts.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 18,
+        "y": 166,
+        "width": 354,
+        "height": 438
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 38868,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 236,
+        "width": 390,
+        "height": 506,
+        "share": 60
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads",
+          "+ strong: Also notify",
+          "+ text: Sent to people’s devices once, when it starts.",
+          "+ checkbox \"Also notify Sent to people’s devices once, when it starts.\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 18,
+        "y": 166,
+        "width": 354,
+        "height": 438
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 67498,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 14,
+        "width": 1271,
+        "height": 886,
+        "share": 86.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ button \"Surprise me\"",
+          "- text: You're watching Harbour Lights",
+          "+ text: You're watching",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong",
+          "- listitem: Salt Meridian Movie, 2023 check Ready to watch"
+        ],
+        "more": 146
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 88,
+        "y": 560,
+        "width": 1352,
+        "height": 340
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 66929,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 14,
+        "width": 1271,
+        "height": 886,
+        "share": 86.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "+ button \"Surprise me\"",
+          "- text: You're watching Harbour Lights",
+          "+ text: You're watching",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong",
+          "- listitem: Salt Meridian Movie, 2023 check Ready to watch"
+        ],
+        "more": 146
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 128,
+        "y": 758,
+        "width": 1272,
+        "height": 142
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 29005,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 417,
+        "width": 353,
+        "height": 419,
+        "share": 44.9
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ button \"Surprise me\"",
+          "- text: You're watching Harbour Lights",
+          "+ text: You're watching",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong",
+          "- listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "- listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "- listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November",
+          "+ listitem:",
+          "+ link \"Salt Meridian\":"
+        ],
+        "more": 146
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 18,
+        "y": 623,
+        "width": 354,
+        "height": 221
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 29449,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 418,
+        "width": 353,
+        "height": 418,
+        "share": 44.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ button \"Surprise me\"",
+          "- text: You're watching Harbour Lights",
+          "+ text: You're watching",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong",
+          "- listitem: Salt Meridian Movie, 2023 check Ready to watch",
+          "- listitem: Under the Tin Moon Movie, 2026 schedule Waiting for an OK",
+          "- listitem: Brightwater Station Season 1 schedule Waiting for release, 24 November",
+          "+ listitem:",
+          "+ link \"Salt Meridian\":"
+        ],
+        "more": 146
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 18,
+        "y": 623,
+        "width": 354,
+        "height": 221
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.dark.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.light.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.dark.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.light.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.dark.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.light.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.dark.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.light.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.dark.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.light.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.dark.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.light.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.dark.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.light.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.dark.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.light.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.dark.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.light.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.dark.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.light.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5852,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 493,
+        "y": 12,
+        "width": 343,
+        "height": 44,
+        "share": 1.2
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"The Paper Harbour\" [level=2]",
+          "+ heading \"The Paper Harbour\" [level=2]:",
+          "+ link \"The Paper Harbour\":",
+          "+ /url: /library/series/79208"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7248,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 492,
+        "y": 12,
+        "width": 436,
+        "height": 44,
+        "share": 1.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"The Paper Harbour\" [level=2]",
+          "+ heading \"The Paper Harbour\" [level=2]:",
+          "+ link \"The Paper Harbour\":",
+          "+ /url: /library/series/79208"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 7735,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 870,
+        "height": 400,
+        "share": 26.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"Salt Meridian Movie, 2023\" [level=3]",
+          "+ heading \"Salt Meridian Movie, 2023\" [level=3]:",
+          "+ link \"Salt Meridian\":",
+          "+ /url: /library/movie/9102",
+          "+ text: Movie, 2023",
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "- heading \"Under the Tin Moon Movie, 2026\" [level=3]"
+        ],
+        "more": 54
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7483,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 870,
+        "height": 388,
+        "share": 26
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"Salt Meridian Movie, 2023\" [level=3]",
+          "+ heading \"Salt Meridian Movie, 2023\" [level=3]:",
+          "+ link \"Salt Meridian\":",
+          "+ /url: /library/movie/9102",
+          "+ text: Movie, 2023",
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "- heading \"Under the Tin Moon Movie, 2026\" [level=3]"
+        ],
+        "more": 54
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 35954,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 402,
+        "width": 354,
+        "height": 434,
+        "share": 46.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- heading \"Salt Meridian Movie, 2023\" [level=3]",
+          "+ heading \"Salt Meridian Movie, 2023\" [level=3]:",
+          "+ link \"Salt Meridian\":",
+          "+ /url: /library/movie/9102",
+          "+ text: Movie, 2023",
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "- heading \"Under the Tin Moon Movie, 2026\" [level=3]",
+          "+ heading \"Under the Tin Moon Movie, 2026\" [level=3]:",
+          "+ link \"Under the Tin Moon\":",
+          "+ /url: /library/movie/9110",
+          "+ text: Movie, 2026"
+        ],
+        "more": 54
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 37038,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 402,
+        "width": 354,
+        "height": 434,
+        "share": 46.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- heading \"Salt Meridian Movie, 2023\" [level=3]",
+          "+ heading \"Salt Meridian Movie, 2023\" [level=3]:",
+          "+ link \"Salt Meridian\":",
+          "+ /url: /library/movie/9102",
+          "+ text: Movie, 2023",
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "- heading \"Under the Tin Moon Movie, 2026\" [level=3]",
+          "+ heading \"Under the Tin Moon Movie, 2026\" [level=3]:",
+          "+ link \"Under the Tin Moon\":",
+          "+ /url: /library/movie/9110",
+          "+ text: Movie, 2026"
+        ],
+        "more": 54
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6667,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"Night Tram to Veldt\" [level=2]",
+          "+ heading \"Night Tram to Veldt\" [level=2]:",
+          "+ link \"Night Tram to Veldt\":",
+          "+ /url: /library/movie/9104",
+          "- heading \"Midnight Ledger\" [level=2]",
+          "+ heading \"Midnight Ledger\" [level=2]:",
+          "+ link \"Midnight Ledger\":"
+        ],
+        "more": 21
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6414,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- heading \"Night Tram to Veldt\" [level=2]",
+          "+ heading \"Night Tram to Veldt\" [level=2]:",
+          "+ link \"Night Tram to Veldt\":",
+          "+ /url: /library/movie/9104",
+          "- heading \"Midnight Ledger\" [level=2]",
+          "+ heading \"Midnight Ledger\" [level=2]:",
+          "+ link \"Midnight Ledger\":"
+        ],
+        "more": 21
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2426,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- heading \"Night Tram to Veldt\" [level=2]",
+          "+ heading \"Night Tram to Veldt\" [level=2]:",
+          "+ link \"Night Tram to Veldt\":",
+          "+ /url: /library/movie/9104",
+          "- heading \"Midnight Ledger\" [level=2]",
+          "+ heading \"Midnight Ledger\" [level=2]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "- heading \"Salt Meridian\" [level=2]",
+          "+ heading \"Salt Meridian\" [level=2]:",
+          "+ link \"Salt Meridian\":"
+        ],
+        "more": 21
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2329,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- heading \"Night Tram to Veldt\" [level=2]",
+          "+ heading \"Night Tram to Veldt\" [level=2]:",
+          "+ link \"Night Tram to Veldt\":",
+          "+ /url: /library/movie/9104",
+          "- heading \"Midnight Ledger\" [level=2]",
+          "+ heading \"Midnight Ledger\" [level=2]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "- heading \"Salt Meridian\" [level=2]",
+          "+ heading \"Salt Meridian\" [level=2]:",
+          "+ link \"Salt Meridian\":"
+        ],
+        "more": 21
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 40831,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 26,
+        "width": 1288,
+        "height": 874,
+        "share": 86.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- paragraph: Harbour Lights S02E05",
+          "+ paragraph:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: S02E05",
+          "+ 'button \"Stop this stream: Harbour Lights, Demo Admin\"': Stop this stream",
+          "+ 'button \"Stop this stream: Midnight Ledger, Milo Brandt\"': Stop this stream"
+        ],
+        "more": 12
+      },
+      "element": {
+        "label": "listitem \"live_tv Milo Brandt Midnight Ledger S01…\"",
+        "x": 120,
+        "y": 613,
+        "width": 1288,
+        "height": 287
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 40854,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 26,
+        "width": 1288,
+        "height": 874,
+        "share": 86.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- paragraph: Harbour Lights S02E05",
+          "+ paragraph:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: S02E05",
+          "+ 'button \"Stop this stream: Harbour Lights, Demo Admin\"': Stop this stream",
+          "+ 'button \"Stop this stream: Midnight Ledger, Milo Brandt\"': Stop this stream"
+        ],
+        "more": 12
+      },
+      "element": {
+        "label": "listitem \"live_tv Milo Brandt Midnight Ledger S01…\"",
+        "x": 120,
+        "y": 613,
+        "width": 1288,
+        "height": 287
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3685,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 731,
+        "width": 352,
+        "height": 105,
+        "share": 11.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ 'button \"Stop this stream: Midnight Ledger, Milo Brandt\"': Stop this stream",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3255,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 731,
+        "width": 352,
+        "height": 105,
+        "share": 11.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ 'button \"Stop this stream: Midnight Ledger, Milo Brandt\"': Stop this stream",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- paragraph: Harbour Lights S02E05",
+          "+ paragraph:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: S02E05",
+          "- paragraph: The Long Thaw S01E03",
+          "+ paragraph:"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2180,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status",
+          "- paragraph: Harbour Lights S02E05",
+          "+ paragraph:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: S02E05",
+          "- paragraph: The Long Thaw S01E03",
+          "+ paragraph:"
+        ],
+        "more": 8
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2234,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-watch-who in link \"movie Demo Friend Lantern Street Movie,…\"",
+        "x": 104,
+        "y": 790,
+        "width": 234,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2135,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-watch-who in link \"movie Demo Friend Lantern Street Movie,…\"",
+        "x": 104,
+        "y": 790,
+        "width": 234,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.dark.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.light.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.dark.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.light.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6502,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 433,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6247,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 433,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 3 waiting\":",
+          "+ link \"Requests 5 waiting\":",
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2304,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2198,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "- link \"bookmark 3 waiting Requests\":",
+          "+ link \"bookmark 5 waiting Requests\":",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.dark.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.light.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.dark.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.light.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.dark.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.light.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.dark.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.light.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    }
+  ]
+}

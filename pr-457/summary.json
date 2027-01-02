@@ -1,0 +1,1055 @@
+{
+  "total": 20,
+  "changed": 20,
+  "new": 0,
+  "removed": 0,
+  "same": 0,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 104081,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 212,
+        "y": 328,
+        "width": 1016,
+        "height": 508
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 96411,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 212,
+        "y": 328,
+        "width": 1016,
+        "height": 508
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 26733,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": light_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 16,
+        "y": 464,
+        "width": 358,
+        "height": 380
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 25843,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": dark_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 16,
+        "y": 464,
+        "width": 358,
+        "height": 380
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 106675,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 212,
+        "y": 256,
+        "width": 1016,
+        "height": 574
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 92455,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 212,
+        "y": 256,
+        "width": 1016,
+        "height": 574
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 22066,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": light_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 336,
+        "width": 390,
+        "height": 508
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 20859,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": dark_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 336,
+        "width": 390,
+        "height": 508
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.desktop.dark.png",
+      "scene": "home",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 220344,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 230,
+        "width": 1440,
+        "height": 670
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.desktop.light.png",
+      "scene": "home",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 220483,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 230,
+        "width": 1440,
+        "height": 670
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.phone.dark.png",
+      "scene": "home",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 22140,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": light_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home.phone.light.png",
+      "scene": "home",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 20461,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": dark_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 224740,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 206741,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.dark.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 97162,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.light.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 83283,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 186,
+        "width": 1440,
+        "height": 714
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 432986,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 487006,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 1440,
+        "height": 900,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "- complementary:",
+          "- navigation \"Primary\": dashboard play_circle apps bookmark_added 3",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "+ banner:",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "+ navigation \"Primary\":",
+          "+ link \"Discover\":",
+          "+ /url: /",
+          "+ link \"Requests 3 waiting\":",
+          "+ /url: /requests"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.custom-scrollbar",
+        "x": 0,
+        "y": 171,
+        "width": 1440,
+        "height": 729
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 25649,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": light_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22459,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 10,
+        "width": 390,
+        "height": 828,
+        "share": 98.1
+      },
+      "text": {
+        "lines": [
+          "- alert",
+          "+ link \"Skip to content\":",
+          "+ /url: \"#aerie-content\"",
+          "- text: AERIE Media Command Center",
+          "+ link \"Aerie\":",
+          "+ /url: /",
+          "- button \"Toggle theme\": dark_mode",
+          "- button \"Open admin panel\":",
+          "+ button \"Apps\": apps",
+          "+ 'button \"Account: Demo Admin (demo@aerie.invalid)\"':",
+          "- button \"dashboard Dashboard\"",
+          "- button \"play_circle Streams\""
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

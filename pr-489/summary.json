@@ -1,0 +1,2503 @@
+{
+  "total": 66,
+  "changed": 54,
+  "new": 4,
+  "removed": 0,
+  "same": 8,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.perm-muted in listitem \"Approvals Read shows everyone's request…\"",
+        "x": 31,
+        "y": 791,
+        "width": 328,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.perm-muted in listitem \"Approvals Read shows everyone's request…\"",
+        "x": 31,
+        "y": 791,
+        "width": 328,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5754,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 686,
+        "y": 12,
+        "width": 262,
+        "height": 44,
+        "share": 0.9
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7231,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 12,
+        "width": 436,
+        "height": 44,
+        "share": 1.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6480,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 416,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6290,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 416,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2408,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2349,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads",
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"Open Downloads\":",
+          "+ /url: /downloads",
+          "+ text: See all",
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6669,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6413,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2422,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2327,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.dark.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.light.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.dark.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.light.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5856,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 493,
+        "y": 12,
+        "width": 343,
+        "height": 44,
+        "share": 1.2
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7253,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 492,
+        "y": 12,
+        "width": 436,
+        "height": 44,
+        "share": 1.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6480,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 416,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6290,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 416,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2407,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.myreq-body in listitem \"Night Tram to Veldt Movie, 2025 downloa…\"",
+        "x": 104,
+        "y": 757,
+        "width": 268,
+        "height": 84
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2348,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.myreq-body in listitem \"Night Tram to Veldt Movie, 2025 downloa…\"",
+        "x": 104,
+        "y": 757,
+        "width": 268,
+        "height": 84
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6669,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6413,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 495,
+        "y": 14,
+        "width": 434,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2422,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2327,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 791,
+        "width": 326,
+        "height": 45,
+        "share": 4.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2291,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2179,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 26,
+        "width": 416,
+        "height": 16,
+        "share": 0.5
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2230,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-watch-who in link \"movie Demo Friend Lantern Street Movie,…\"",
+        "x": 104,
+        "y": 790,
+        "width": 234,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2133,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-watch-who in link \"movie Demo Friend Lantern Street Movie,…\"",
+        "x": 104,
+        "y": 790,
+        "width": 234,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6504,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 433,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6246,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 513,
+        "y": 14,
+        "width": 433,
+        "height": 40,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ link \"Downloads 2 stuck\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 490,
+        "y": 10,
+        "width": 461,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2300,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2196,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 791,
+        "width": 325,
+        "height": 45,
+        "share": 4.4
+      },
+      "text": {
+        "lines": [
+          "+ link \"download 2 stuck Downloads\":",
+          "+ /url: /downloads"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

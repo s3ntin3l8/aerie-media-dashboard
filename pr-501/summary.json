@@ -1,0 +1,2349 @@
+{
+  "total": 94,
+  "changed": 18,
+  "new": 4,
+  "removed": 0,
+  "same": 72,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 48522,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 600,
+        "width": 1271,
+        "height": 300,
+        "share": 29.4
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 128,
+        "y": 758,
+        "width": 1272,
+        "height": 142
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 44108,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 601,
+        "width": 1271,
+        "height": 299,
+        "share": 29.3
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 128,
+        "y": 812,
+        "width": 1272,
+        "height": 88
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 19527,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 481,
+        "width": 353,
+        "height": 304,
+        "share": 32.6
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 18,
+        "y": 623,
+        "width": 354,
+        "height": 221
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 18627,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 482,
+        "width": 353,
+        "height": 303,
+        "share": 32.5
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 18,
+        "y": 623,
+        "width": 354,
+        "height": 221
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.dark.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.light.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.dark.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.light.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.dark.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.light.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.dark.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.light.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.dark.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.light.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.dark.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.light.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.dark.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.light.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.dark.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.light.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.dark.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.light.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.dark.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.light.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1258,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1079,
+        "y": 387,
+        "width": 304,
+        "height": 27,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "+ button \"Something’s wrong with The Long Thaw\": Something’s wrong",
+          "+ region \"Your reports\":",
+          "+ heading \"Your reports\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ heading \"Midnight Ledger\" [level=3]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "+ paragraph: Subtitles · Season 1, episode 2",
+          "+ paragraph: Answered, still open",
+          "+ list:"
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Salt Meridian\" (button.btn)",
+        "x": 1200,
+        "y": 372,
+        "width": 200,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1194,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1079,
+        "y": 387,
+        "width": 304,
+        "height": 15,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "+ button \"Something’s wrong with The Long Thaw\": Something’s wrong",
+          "+ region \"Your reports\":",
+          "+ heading \"Your reports\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ heading \"Midnight Ledger\" [level=3]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "+ paragraph: Subtitles · Season 1, episode 2",
+          "+ paragraph: Answered, still open",
+          "+ list:"
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Salt Meridian\" (button.btn)",
+        "x": 1200,
+        "y": 372,
+        "width": 200,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 33364,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 402,
+        "width": 354,
+        "height": 383,
+        "share": 41.2
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "+ button \"Something’s wrong with The Long Thaw\": Something’s wrong",
+          "+ region \"Your reports\":",
+          "+ heading \"Your reports\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ heading \"Midnight Ledger\" [level=3]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "+ paragraph: Subtitles · Season 1, episode 2",
+          "+ paragraph: Answered, still open",
+          "+ list:"
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 34504,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 402,
+        "width": 354,
+        "height": 383,
+        "share": 41.2
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Salt Meridian\": Something’s wrong",
+          "+ button \"Something’s wrong with The Long Thaw\": Something’s wrong",
+          "+ region \"Your reports\":",
+          "+ heading \"Your reports\" [level=2]",
+          "+ list:",
+          "+ listitem:",
+          "+ heading \"Midnight Ledger\" [level=3]:",
+          "+ link \"Midnight Ledger\":",
+          "+ /url: /library/series/79206",
+          "+ paragraph: Subtitles · Season 1, episode 2",
+          "+ paragraph: Answered, still open",
+          "+ list:"
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.dark.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 15715,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 129,
+        "y": 601,
+        "width": 1263,
+        "height": 295,
+        "share": 28.7
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Your requests\" (section.disc-section)",
+        "x": 128,
+        "y": 758,
+        "width": 1272,
+        "height": 142
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.light.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 37040,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 125,
+        "y": 598,
+        "width": 1271,
+        "height": 302,
+        "share": 29.6
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 128,
+        "y": 812,
+        "width": 1272,
+        "height": 88
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.dark.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.light.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.dark.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2489,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 130,
+        "width": 359,
+        "height": 47,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Night Tram to Veldt\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"open_in_new Open in Radarr\" (button.btn)",
+        "x": 342,
+        "y": 130,
+        "width": 170,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.light.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1646,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 147,
+        "width": 338,
+        "height": 15,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Night Tram to Veldt\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Night Tram to Ve…\" (button.btn)",
+        "x": 128,
+        "y": 130,
+        "width": 204,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.dark.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 35749,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 660,
+        "share": 78.2
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Night Tram to Veldt\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-columns",
+        "x": 18,
+        "y": 101,
+        "width": 354,
+        "height": 391
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.light.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 34174,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 660,
+        "share": 78.2
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Night Tram to Veldt\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 658
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.dark.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4834,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 451,
+        "y": 440,
+        "width": 360,
+        "height": 48,
+        "share": 1.3
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"open_in_new Open in Sonarr\" (button.btn)",
+        "x": 641,
+        "y": 440,
+        "width": 171,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.light.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1517,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 451,
+        "y": 457,
+        "width": 338,
+        "height": 15,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Harbour Lights\" (button.btn)",
+        "x": 427,
+        "y": 440,
+        "width": 204,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.dark.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 25807,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 600,
+        "width": 390,
+        "height": 117,
+        "share": 13.9
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"play_arrow Watch on Plex\" (a.btn)",
+        "x": 18,
+        "y": 611,
+        "width": 354,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.light.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 25260,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 600,
+        "width": 390,
+        "height": 117,
+        "share": 13.9
+      },
+      "text": {
+        "lines": [
+          "+ button \"Something’s wrong with Harbour Lights\": Something’s wrong"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"play_arrow Watch on Plex\" (a.btn)",
+        "x": 18,
+        "y": 611,
+        "width": 354,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

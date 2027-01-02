@@ -1,0 +1,7634 @@
+{
+  "base": {
+    "available": true
+  },
+  "total": 190,
+  "changed": 160,
+  "new": 12,
+  "removed": 0,
+  "same": 18,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-activity.desktop.dark.png",
+      "scene": "admin-activity",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.desktop.light.png",
+      "scene": "admin-activity",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.phone.dark.png",
+      "scene": "admin-activity",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 247,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 320,
+        "y": 200,
+        "width": 37,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Filter\" (button.btn)",
+        "x": 307,
+        "y": 184,
+        "width": 67,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-activity.phone.light.png",
+      "scene": "admin-activity",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 241,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 320,
+        "y": 201,
+        "width": 37,
+        "height": 10,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Filter\" (button.btn)",
+        "x": 307,
+        "y": 184,
+        "width": 67,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.desktop.dark.png",
+      "scene": "admin-key-refused",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 52967,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 209,
+        "width": 1272,
+        "height": 691,
+        "share": 67.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 403,
+        "width": 1272,
+        "height": 497
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.desktop.light.png",
+      "scene": "admin-key-refused",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 51408,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 209,
+        "width": 1272,
+        "height": 691,
+        "share": 67.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 403,
+        "width": 1272,
+        "height": 497
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.phone.dark.png",
+      "scene": "admin-key-refused",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5526,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 34,
+        "y": 374,
+        "width": 323,
+        "height": 105,
+        "share": 10.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"Open Sonarr\" (a.btn)",
+        "x": 241,
+        "y": 374,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-key-refused.phone.light.png",
+      "scene": "admin-key-refused",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5537,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 34,
+        "y": 374,
+        "width": 323,
+        "height": 105,
+        "share": 10.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"Open Sonarr\" (a.btn)",
+        "x": 241,
+        "y": 374,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 17309,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 599,
+        "y": 247,
+        "width": 784,
+        "height": 613,
+        "share": 37.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 128,
+        "y": 298,
+        "width": 1272,
+        "height": 602
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16997,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 599,
+        "y": 247,
+        "width": 784,
+        "height": 613,
+        "share": 37.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.perm-stack",
+        "x": 128,
+        "y": 298,
+        "width": 1272,
+        "height": 602
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 340,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 302,
+        "y": 370,
+        "width": 56,
+        "height": 10,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Choose apps for Friends\" (button.btn)",
+        "x": 292,
+        "y": 353,
+        "width": 82,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 335,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 302,
+        "y": 370,
+        "width": 56,
+        "height": 10,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Choose apps for Friends\" (button.btn)",
+        "x": 292,
+        "y": 353,
+        "width": 82,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.desktop.dark.png",
+      "scene": "admin-plex",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 37116,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 176,
+        "width": 1272,
+        "height": 719,
+        "share": 70.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 128,
+        "y": 307,
+        "width": 1272,
+        "height": 593
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.desktop.light.png",
+      "scene": "admin-plex",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 35441,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 176,
+        "width": 1272,
+        "height": 719,
+        "share": 70.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 128,
+        "y": 307,
+        "width": 1272,
+        "height": 593
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.phone.dark.png",
+      "scene": "admin-plex",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 10952,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 224,
+        "width": 358,
+        "height": 529,
+        "share": 57.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 16,
+        "y": 327,
+        "width": 358,
+        "height": 517
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-plex.phone.light.png",
+      "scene": "admin-plex",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 10563,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 224,
+        "width": 358,
+        "height": 529,
+        "share": 57.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "tabpanel \"Maintenance\" (div#service-panel)",
+        "x": 16,
+        "y": 327,
+        "width": 358,
+        "height": 517
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.desktop.dark.png",
+      "scene": "admin-service",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 697,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1076,
+        "y": 176,
+        "width": 308,
+        "height": 165,
+        "share": 3.9
+      },
+      "text": {
+        "lines": [
+          "- strong: Dashboard",
+          "- text: Not shown in the spotlight",
+          "+ strong: Rail",
+          "+ text: Pinned",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-field in region \"Connection\"",
+        "x": 504,
+        "y": 272,
+        "width": 720,
+        "height": 69
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.desktop.light.png",
+      "scene": "admin-service",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 679,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1076,
+        "y": 176,
+        "width": 308,
+        "height": 165,
+        "share": 3.9
+      },
+      "text": {
+        "lines": [
+          "- strong: Dashboard",
+          "- text: Not shown in the spotlight",
+          "+ strong: Rail",
+          "+ text: Pinned",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-field in region \"Connection\"",
+        "x": 504,
+        "y": 272,
+        "width": 720,
+        "height": 69
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.phone.dark.png",
+      "scene": "admin-service",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 14515,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 224,
+        "width": 358,
+        "height": 549,
+        "share": 59.7
+      },
+      "text": {
+        "lines": [
+          "- strong: Dashboard",
+          "- text: Not shown in the spotlight",
+          "+ strong: Rail",
+          "+ text: Pinned",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-section-body in region \"Connection\"",
+        "x": 16,
+        "y": 350,
+        "width": 358,
+        "height": 288
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-service.phone.light.png",
+      "scene": "admin-service",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 14039,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 16,
+        "y": 224,
+        "width": 358,
+        "height": 549,
+        "share": 59.7
+      },
+      "text": {
+        "lines": [
+          "- strong: Dashboard",
+          "- text: Not shown in the spotlight",
+          "+ strong: Rail",
+          "+ text: Pinned",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.svc-section-body in region \"Connection\"",
+        "x": 16,
+        "y": 350,
+        "width": 358,
+        "height": 288
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 59150,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 209,
+        "width": 1272,
+        "height": 691,
+        "share": 67.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 277,
+        "width": 1272,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 57241,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 209,
+        "width": 1272,
+        "height": 691,
+        "share": 67.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 277,
+        "width": 1272,
+        "height": 623
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 224,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 311,
+        "y": 286,
+        "width": 46,
+        "height": 10,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"add Add\" (a.btn)",
+        "x": 292,
+        "y": 269,
+        "width": 82,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 228,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 311,
+        "y": 286,
+        "width": 46,
+        "height": 10,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"add Add\" (a.btn)",
+        "x": 292,
+        "y": 269,
+        "width": 82,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 82701,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 123,
+        "y": 149,
+        "width": 1283,
+        "height": 751,
+        "share": 74.3
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ row \"Radarr Automation 0 of the last 30 checks failed Running 30 ms 100%\":",
+          "+ cell \"Radarr Automation\":",
+          "+ button \"Radarr Automation\":",
+          "+ strong: Radarr",
+          "+ text: Automation",
+          "+ cell \"0 of the last 30 checks failed\":",
+          "+ img \"0 of the last 30 checks failed\"",
+          "+ cell \"Running\""
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "table (table.aerie-system-table) in region \"Services\"",
+        "x": 120,
+        "y": 477,
+        "width": 890,
+        "height": 423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 116455,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 149,
+        "width": 1288,
+        "height": 751,
+        "share": 74.6
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ row \"Radarr Automation 0 of the last 30 checks failed Running 30 ms 100%\":",
+          "+ cell \"Radarr Automation\":",
+          "+ button \"Radarr Automation\":",
+          "+ strong: Radarr",
+          "+ text: Automation",
+          "+ cell \"0 of the last 30 checks failed\":",
+          "+ img \"0 of the last 30 checks failed\"",
+          "+ cell \"Running\""
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "table (table.aerie-system-table) in region \"Services\"",
+        "x": 120,
+        "y": 477,
+        "width": 890,
+        "height": 423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 12864,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 199,
+        "width": 390,
+        "height": 617,
+        "share": 73.1
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ button \"Radarr Running\":",
+          "+ strong: Radarr",
+          "+ text: Running",
+          "+ listitem:",
+          "- button \"Radarr Running\":",
+          "- strong: Radarr",
+          "- text: Running",
+          "- listitem:"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "form in dialog \"Tell everyone\"",
+        "x": 21,
+        "y": 295,
+        "width": 348,
+        "height": 533
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13835,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 195,
+        "width": 390,
+        "height": 621,
+        "share": 73.6
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ button \"Radarr Running\":",
+          "+ strong: Radarr",
+          "+ text: Running",
+          "+ listitem:",
+          "- button \"Radarr Running\":",
+          "- strong: Radarr",
+          "- text: Running",
+          "- listitem:"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "form in dialog \"Tell everyone\"",
+        "x": 21,
+        "y": 295,
+        "width": 348,
+        "height": 533
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 11940,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1180,
+        "y": 72,
+        "width": 220,
+        "height": 710,
+        "share": 12.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 128,
+        "y": 343,
+        "width": 1272,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 10709,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1180,
+        "y": 72,
+        "width": 204,
+        "height": 710,
+        "share": 11.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 128,
+        "y": 343,
+        "width": 1272,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5542,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 104,
+        "y": 351,
+        "width": 220,
+        "height": 438,
+        "share": 29.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 18,
+        "y": 215,
+        "width": 354,
+        "height": 585
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4512,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 104,
+        "y": 351,
+        "width": 200,
+        "height": 438,
+        "share": 26.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 18,
+        "y": 215,
+        "width": 354,
+        "height": 585
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 819,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 143,
+        "y": 736,
+        "width": 109,
+        "height": 74,
+        "share": 2.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"arrow_back Back to Aerie\" (button.btn)",
+        "x": 17,
+        "y": 780,
+        "width": 356,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 824,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 144,
+        "y": 736,
+        "width": 108,
+        "height": 74,
+        "share": 2.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"arrow_back Back to Aerie\" (button.btn)",
+        "x": 17,
+        "y": 780,
+        "width": 356,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 24712,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 129,
+        "y": 336,
+        "width": 1270,
+        "height": 564,
+        "share": 55.3
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 21719,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 129,
+        "y": 336,
+        "width": 1270,
+        "height": 564,
+        "share": 55.3
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1815,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 29,
+        "y": 316,
+        "width": 320,
+        "height": 473,
+        "share": 46
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Harbour Lights\" (button.btn)",
+        "x": 102,
+        "y": 609,
+        "width": 183,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1762,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 29,
+        "y": 316,
+        "width": 320,
+        "height": 473,
+        "share": 46
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Harbour Lights\" (button.btn)",
+        "x": 102,
+        "y": 609,
+        "width": 183,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.desktop.dark.png",
+      "scene": "downloads-import-all",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 81981,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 123,
+        "y": 91,
+        "width": 1050,
+        "height": 809,
+        "share": 65.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.custom-scrollbar in dialog \"Import all\"",
+        "x": 401,
+        "y": 143,
+        "width": 638,
+        "height": 628
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.desktop.light.png",
+      "scene": "downloads-import-all",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 49364,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 91,
+        "width": 1215,
+        "height": 809,
+        "share": 75.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.custom-scrollbar in dialog \"Import all\"",
+        "x": 401,
+        "y": 143,
+        "width": 638,
+        "height": 628
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.phone.dark.png",
+      "scene": "downloads-import-all",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1552,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 81,
+        "y": 202,
+        "width": 260,
+        "height": 613,
+        "share": 48.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.custom-scrollbar in dialog \"Import all\"",
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 688
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import-all.phone.light.png",
+      "scene": "downloads-import-all",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1486,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 81,
+        "y": 202,
+        "width": 260,
+        "height": 613,
+        "share": 48.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.custom-scrollbar in dialog \"Import all\"",
+        "x": 0,
+        "y": 79,
+        "width": 390,
+        "height": 688
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.desktop.dark.png",
+      "scene": "downloads-import",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 91853,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 123,
+        "y": 76,
+        "width": 1260,
+        "height": 824,
+        "share": 80.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-cards) in region \"Stuck\"",
+        "x": 120,
+        "y": 241,
+        "width": 1288,
+        "height": 659
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.desktop.light.png",
+      "scene": "downloads-import",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 111385,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 74,
+        "width": 1284,
+        "height": 826,
+        "share": 81.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-cards) in region \"Stuck\"",
+        "x": 120,
+        "y": 241,
+        "width": 1288,
+        "height": 659
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.phone.dark.png",
+      "scene": "downloads-import",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4986,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 33,
+        "y": 185,
+        "width": 325,
+        "height": 630,
+        "share": 62.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-imp-editor in listitem \"Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.…\"",
+        "x": 32,
+        "y": 237,
+        "width": 326,
+        "height": 388
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-import.phone.light.png",
+      "scene": "downloads-import",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1452,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 33,
+        "y": 194,
+        "width": 308,
+        "height": 621,
+        "share": 58.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Copper.Hollow.S01E05.1080p.WEB-DL.DDP5.…\"",
+        "x": 14,
+        "y": 93,
+        "width": 362,
+        "height": 584
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.dark.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 32972,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 207,
+        "y": 91,
+        "width": 753,
+        "height": 522,
+        "share": 30.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "group in dialog \"Remove Winter Signal?\"",
+        "x": 501,
+        "y": 247,
+        "width": 438,
+        "height": 196
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.desktop.light.png",
+      "scene": "downloads-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 29974,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 207,
+        "y": 91,
+        "width": 752,
+        "height": 522,
+        "share": 30.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dialog \"Remove Winter Signal?\" (div.aerie-modal-card)",
+        "x": 480,
+        "y": 63,
+        "width": 480,
+        "height": 524
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.dark.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1089,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 582,
+        "width": 264,
+        "height": 233,
+        "share": 18.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "group in dialog \"Remove Winter Signal?\"",
+        "x": 20,
+        "y": 493,
+        "width": 350,
+        "height": 196
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads-remove.phone.light.png",
+      "scene": "downloads-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 518,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 800,
+        "width": 226,
+        "height": 15,
+        "share": 1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"download 9 stuck Downloads\"",
+        "x": 233,
+        "y": 790,
+        "width": 75,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.dark.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 57596,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 343,
+        "width": 1288,
+        "height": 557,
+        "share": 55.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-list) in region \"On their way\"",
+        "x": 120,
+        "y": 575,
+        "width": 1288,
+        "height": 325
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.desktop.light.png",
+      "scene": "downloads",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 47170,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 343,
+        "width": 1288,
+        "height": 557,
+        "share": 55.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.aerie-dl-list) in region \"On their way\"",
+        "x": 120,
+        "y": 575,
+        "width": 1288,
+        "height": 325
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.dark.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 32636,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 413,
+        "width": 354,
+        "height": 376,
+        "share": 40.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-dl-text in listitem \"movie warning Winter Signal 2019 Nobody…\"",
+        "x": 106,
+        "y": 509,
+        "width": 248,
+        "height": 256
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "downloads.phone.light.png",
+      "scene": "downloads",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22816,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 37,
+        "y": 413,
+        "width": 301,
+        "height": 376,
+        "share": 34.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-dl-actions in listitem \"movie warning Winter Signal 2019 Nobody…\"",
+        "x": 106,
+        "y": 669,
+        "width": 248,
+        "height": 96
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.desktop.dark.png",
+      "scene": "embed-sonarr-back",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.desktop.light.png",
+      "scene": "embed-sonarr-back",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.phone.dark.png",
+      "scene": "embed-sonarr-back",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr-back.phone.light.png",
+      "scene": "embed-sonarr-back",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.dark.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 582,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 698,
+        "y": 214,
+        "width": 50,
+        "height": 34,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop following The Long Thaw\" (button.btn)",
+        "x": 697,
+        "y": 213,
+        "width": 63,
+        "height": 36
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.desktop.light.png",
+      "scene": "following",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 167,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 714,
+        "y": 226,
+        "width": 34,
+        "height": 11,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop following The Long Thaw\" (button.btn)",
+        "x": 697,
+        "y": 213,
+        "width": 63,
+        "height": 36
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.dark.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 634,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 310,
+        "y": 176,
+        "width": 50,
+        "height": 40,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop following The Long Thaw\" (button.btn)",
+        "x": 309,
+        "y": 174,
+        "width": 63,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "following.phone.light.png",
+      "scene": "following",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 167,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 326,
+        "y": 191,
+        "width": 34,
+        "height": 11,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop following The Long Thaw\" (button.btn)",
+        "x": 309,
+        "y": 174,
+        "width": 63,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.desktop.dark.png",
+      "scene": "home-watching",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 11830,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          275
+        ],
+        "head": [
+          1320,
+          267
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 202,
+        "width": 1320,
+        "height": 73,
+        "share": 26.5
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.desktop.light.png",
+      "scene": "home-watching",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11778,
+      "resized": true,
+      "size": {
+        "base": [
+          1320,
+          275
+        ],
+        "head": [
+          1320,
+          267
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 202,
+        "width": 1320,
+        "height": 73,
+        "share": 26.5
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.phone.dark.png",
+      "scene": "home-watching",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1031,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          244
+        ],
+        "head": [
+          390,
+          244
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 179,
+        "width": 161,
+        "height": 15,
+        "share": 2.5
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Harbour Lights\" (button.btn)",
+        "x": 102,
+        "y": 164,
+        "width": 183,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "home-watching.phone.light.png",
+      "scene": "home-watching",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1000,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          244
+        ],
+        "head": [
+          390,
+          244
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 179,
+        "width": 161,
+        "height": 15,
+        "share": 2.5
+      },
+      "element": {
+        "label": "button \"Something’s wrong with Harbour Lights\" (button.btn)",
+        "x": 102,
+        "y": 164,
+        "width": 183,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.desktop.dark.png",
+      "scene": "leaving-soon",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2835,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 129,
+        "y": 69,
+        "width": 785,
+        "height": 332,
+        "share": 20.1
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 128,
+        "y": 26,
+        "width": 1272,
+        "height": 386
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.desktop.light.png",
+      "scene": "leaving-soon",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3186,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 129,
+        "y": 69,
+        "width": 785,
+        "height": 328,
+        "share": 19.9
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 128,
+        "y": 26,
+        "width": 1272,
+        "height": 386
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.phone.dark.png",
+      "scene": "leaving-soon",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1508,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 338,
+        "width": 371,
+        "height": 451,
+        "share": 50.8
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 0,
+        "y": 92,
+        "width": 390,
+        "height": 314
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "leaving-soon.phone.light.png",
+      "scene": "leaving-soon",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1329,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 338,
+        "width": 371,
+        "height": 451,
+        "share": 50.8
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "list \"Your watchlist\" (ul.disc-row)",
+        "x": 0,
+        "y": 92,
+        "width": 390,
+        "height": 314
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select-phone.phone.dark.png",
+      "scene": "library-select-phone",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 11808,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 536,
+        "width": 374,
+        "height": 253,
+        "share": 28.7
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-select",
+        "x": 8,
+        "y": 550,
+        "width": 374,
+        "height": 235
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select-phone.phone.light.png",
+      "scene": "library-select-phone",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4957,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 8,
+        "y": 536,
+        "width": 374,
+        "height": 253,
+        "share": 28.7
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-select",
+        "x": 8,
+        "y": 550,
+        "width": 374,
+        "height": 235
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select.desktop.dark.png",
+      "scene": "library-select",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21068,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 93,
+        "width": 1286,
+        "height": 758,
+        "share": 75.2
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-select",
+        "x": 120,
+        "y": 802,
+        "width": 1288,
+        "height": 86
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library-select.desktop.light.png",
+      "scene": "library-select",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 16146,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 108,
+        "width": 1286,
+        "height": 743,
+        "share": 73.7
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-list",
+        "x": 120,
+        "y": 155,
+        "width": 1288,
+        "height": 745
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.desktop.dark.png",
+      "scene": "library",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5896,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 208,
+        "y": 101,
+        "width": 1186,
+        "height": 115,
+        "share": 10.5
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-bar",
+        "x": 120,
+        "y": 172,
+        "width": 1288,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.desktop.light.png",
+      "scene": "library",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5043,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 212,
+        "y": 101,
+        "width": 1180,
+        "height": 101,
+        "share": 9.2
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-bar",
+        "x": 120,
+        "y": 172,
+        "width": 1288,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.phone.dark.png",
+      "scene": "library",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1928,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 104,
+        "y": 77,
+        "width": 286,
+        "height": 712,
+        "share": 61.9
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-bar",
+        "x": 0,
+        "y": 189,
+        "width": 390,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "library.phone.light.png",
+      "scene": "library",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1145,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 105,
+        "y": 77,
+        "width": 285,
+        "height": 712,
+        "share": 61.6
+      },
+      "text": {
+        "lines": [
+          "- button \"Everything\" [pressed]",
+          "- button \"Movies\"",
+          "- button \"Series\"",
+          "+ button \"Everything 16\" [pressed]",
+          "+ button \"Movies 8\"",
+          "+ button \"Series 8\"",
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-lib-bar",
+        "x": 0,
+        "y": 189,
+        "width": 390,
+        "height": 50
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 564,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1331,
+        "y": 350,
+        "width": 44,
+        "height": 229,
+        "share": 0.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 277,
+        "width": 1272,
+        "height": 471
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 552,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1332,
+        "y": 350,
+        "width": 44,
+        "height": 229,
+        "share": 0.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-x-scroll",
+        "x": 128,
+        "y": 277,
+        "width": 1272,
+        "height": 471
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed-phone.phone.dark.png",
+      "scene": "message-failed-phone",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21378,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 12,
+        "y": 649,
+        "width": 378,
+        "height": 187,
+        "share": 21.5
+      },
+      "text": {
+        "lines": [
+          "- alert: It couldn’t be paused. [nzbget] refused to pause the download",
+          "+ status",
+          "+ region \"Messages\":",
+          "+ list:",
+          "+ listitem:",
+          "+ alert: It couldn’t be paused. [nzbget] refused to pause the download",
+          "+ button \"Close\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"error It couldn’t be paused. [nzbget] r…\"",
+        "x": 12,
+        "y": 718,
+        "width": 366,
+        "height": 60
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed-phone.phone.light.png",
+      "scene": "message-failed-phone",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 7875,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 12,
+        "y": 718,
+        "width": 378,
+        "height": 102,
+        "share": 11.7
+      },
+      "text": {
+        "lines": [
+          "- alert: It couldn’t be paused. [nzbget] refused to pause the download",
+          "+ status",
+          "+ region \"Messages\":",
+          "+ list:",
+          "+ listitem:",
+          "+ alert: It couldn’t be paused. [nzbget] refused to pause the download",
+          "+ button \"Close\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"error It couldn’t be paused. [nzbget] r…\"",
+        "x": 12,
+        "y": 718,
+        "width": 366,
+        "height": 60
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed.desktop.dark.png",
+      "scene": "message-failed",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 21165,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 477,
+        "y": 830,
+        "width": 696,
+        "height": 46,
+        "share": 2.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ region \"Messages\":",
+          "+ list:",
+          "+ listitem:",
+          "+ button \"Close\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"error It couldn’t be paused. [nzbget] r…\"",
+        "x": 477,
+        "y": 830,
+        "width": 486,
+        "height": 46
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "message-failed.desktop.light.png",
+      "scene": "message-failed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 4650,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 477,
+        "y": 830,
+        "width": 696,
+        "height": 46,
+        "share": 2.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ region \"Messages\":",
+          "+ list:",
+          "+ listitem:",
+          "+ button \"Close\""
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"error It couldn’t be paused. [nzbget] r…\"",
+        "x": 477,
+        "y": 830,
+        "width": 486,
+        "height": 46
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.dark.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2739,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 288,
+        "width": 171,
+        "height": 44,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.aerie-notify-card",
+        "x": 120,
+        "y": 201,
+        "width": 640,
+        "height": 145
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.desktop.light.png",
+      "scene": "notifications",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2798,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 184,
+        "y": 288,
+        "width": 171,
+        "height": 44,
+        "share": 0.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "section.aerie-notify-card",
+        "x": 120,
+        "y": 201,
+        "width": 640,
+        "height": 145
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.dark.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 650,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 72,
+        "y": 249,
+        "width": 282,
+        "height": 44,
+        "share": 3.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Turn on notifications\" (button.btn)",
+        "x": 72,
+        "y": 249,
+        "width": 282,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "notifications.phone.light.png",
+      "scene": "notifications",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 645,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 72,
+        "y": 249,
+        "width": 282,
+        "height": 44,
+        "share": 3.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Turn on notifications\" (button.btn)",
+        "x": 72,
+        "y": 249,
+        "width": 282,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.desktop.dark.png",
+      "scene": "optimize-choice",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 7424,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 125,
+        "y": 427,
+        "width": 1267,
+        "height": 473,
+        "share": 46.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-foot in listitem \"The Far Quay Movie, 2023 62.3 GB 4K Blu…\"",
+        "x": 136,
+        "y": 883,
+        "width": 1256,
+        "height": 17
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.desktop.light.png",
+      "scene": "optimize-choice",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6571,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 137,
+        "y": 427,
+        "width": 1255,
+        "height": 473,
+        "share": 45.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-foot in listitem \"The Far Quay Movie, 2023 62.3 GB 4K Blu…\"",
+        "x": 136,
+        "y": 883,
+        "width": 1256,
+        "height": 17
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.phone.dark.png",
+      "scene": "optimize-choice",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2740,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 286,
+        "width": 348,
+        "height": 503,
+        "share": 53.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-foot in tabpanel \"compressOptimize files\"",
+        "x": 18,
+        "y": 728,
+        "width": 354,
+        "height": 116
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize-choice.phone.light.png",
+      "scene": "optimize-choice",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2382,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 744,
+        "width": 348,
+        "height": 45,
+        "share": 4.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-foot in tabpanel \"compressOptimize files\"",
+        "x": 18,
+        "y": 728,
+        "width": 354,
+        "height": 116
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.desktop.dark.png",
+      "scene": "optimize",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 12281,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 125,
+        "y": 427,
+        "width": 1267,
+        "height": 466,
+        "share": 45.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-row in listitem \"Salt Meridian Movie 24.6 GB 4K, Dolby V…\"",
+        "x": 120,
+        "y": 781,
+        "width": 1288,
+        "height": 119
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.desktop.light.png",
+      "scene": "optimize",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11116,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 160,
+        "y": 427,
+        "width": 1232,
+        "height": 466,
+        "share": 44.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.opt-row in listitem \"Salt Meridian Movie 24.6 GB 4K, Dolby V…\"",
+        "x": 120,
+        "y": 781,
+        "width": 1288,
+        "height": 119
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.phone.dark.png",
+      "scene": "optimize",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1200,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 23,
+        "y": 561,
+        "width": 253,
+        "height": 228,
+        "share": 17.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Find smaller ones: The Cartographer's D…\" (button.btn)",
+        "x": 114,
+        "y": 666,
+        "width": 171,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "optimize.phone.light.png",
+      "scene": "optimize",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 752,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 105,
+        "y": 682,
+        "width": 171,
+        "height": 107,
+        "share": 5.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Find smaller ones: The Cartographer's D…\" (button.btn)",
+        "x": 114,
+        "y": 666,
+        "width": 171,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.desktop.dark.png",
+      "scene": "palette-search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 49212,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 96,
+        "width": 1264,
+        "height": 804,
+        "share": 78.4
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 28
+      },
+      "element": {
+        "label": "presentation (div.sm-items) in group \"Titles\"",
+        "x": 411,
+        "y": 212,
+        "width": 618,
+        "height": 64
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.desktop.light.png",
+      "scene": "palette-search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 164788,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 96,
+        "width": 1268,
+        "height": 804,
+        "share": 78.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 28
+      },
+      "element": {
+        "label": "listbox \"Results\"",
+        "x": 411,
+        "y": 171,
+        "width": 618,
+        "height": 242
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.phone.dark.png",
+      "scene": "palette-search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 32333,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 10,
+        "y": 8,
+        "width": 370,
+        "height": 809,
+        "share": 90.9
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 29
+      },
+      "element": {
+        "label": "presentation (div.sm-items) in group \"Titles\"",
+        "x": 10,
+        "y": 105,
+        "width": 370,
+        "height": 64
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette-search.phone.light.png",
+      "scene": "palette-search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 260042,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 29
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 0,
+        "y": 449,
+        "width": 390,
+        "height": 395
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.desktop.dark.png",
+      "scene": "palette",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 75142,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 96,
+        "width": 1264,
+        "height": 804,
+        "share": 78.4
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 80
+      },
+      "element": {
+        "label": "presentation (div.sm-items) in group \"Go to\"",
+        "x": 411,
+        "y": 333,
+        "width": 618,
+        "height": 288
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.desktop.light.png",
+      "scene": "palette",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 249643,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 96,
+        "width": 1268,
+        "height": 804,
+        "share": 78.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 80
+      },
+      "element": {
+        "label": "region \"You're watching\" (section.disc-section)",
+        "x": 128,
+        "y": 576,
+        "width": 1272,
+        "height": 219
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.phone.dark.png",
+      "scene": "palette",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 33144,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 10,
+        "y": 8,
+        "width": 370,
+        "height": 809,
+        "share": 90.9
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 81
+      },
+      "element": {
+        "label": "option \"explore Discover\" (div.sm-row)",
+        "x": 10,
+        "y": 226,
+        "width": 370,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "palette.phone.light.png",
+      "scene": "palette",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 168881,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 0,
+        "y": 0,
+        "width": 390,
+        "height": 844,
+        "share": 100
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 81
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 0,
+        "y": 449,
+        "width": 390,
+        "height": 395
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.desktop.dark.png",
+      "scene": "release-picker",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 51473,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 133,
+        "y": 91,
+        "width": 1146,
+        "height": 745,
+        "share": 65.9
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.desktop.light.png",
+      "scene": "release-picker",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 38216,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 131,
+        "y": 91,
+        "width": 1148,
+        "height": 723,
+        "share": 64
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-body",
+        "x": 88,
+        "y": 528,
+        "width": 1352,
+        "height": 372
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.phone.dark.png",
+      "scene": "release-picker",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 150,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 171,
+        "y": 485,
+        "width": 49,
+        "height": 205,
+        "share": 3.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Grab 4K Blu-ray, Dolby Vision, Dolby Tr…\" (button.btn)",
+        "x": 28,
+        "y": 468,
+        "width": 334,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "release-picker.phone.light.png",
+      "scene": "release-picker",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 98,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 171,
+        "y": 485,
+        "width": 49,
+        "height": 205,
+        "share": 3.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Grab 4K Blu-ray, Dolby Vision, Dolby Tr…\" (button.btn)",
+        "x": 28,
+        "y": 468,
+        "width": 334,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.dark.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 11697,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 91,
+        "width": 1264,
+        "height": 809,
+        "share": 78.9
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.desktop.light.png",
+      "scene": "report-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22375,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 91,
+        "width": 1268,
+        "height": 809,
+        "share": 79.2
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.dark.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1205,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 178,
+        "y": 377,
+        "width": 171,
+        "height": 434,
+        "share": 22.5
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 102,
+        "y": 481,
+        "width": 256,
+        "height": 172
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "report-dialog.phone.light.png",
+      "scene": "report-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 399,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 178,
+        "y": 377,
+        "width": 171,
+        "height": 434,
+        "share": 22.5
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "link \"bookmark 5 waiting Requests\"",
+        "x": 157,
+        "y": 790,
+        "width": 76,
+        "height": 54
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 8745,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 460,
+        "y": 91,
+        "width": 520,
+        "height": 728,
+        "share": 29.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dialog \"Ask for a series\" (div.aerie-modal-card)",
+        "x": 460,
+        "y": 63,
+        "width": 520,
+        "height": 744
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 11826,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 460,
+        "y": 91,
+        "width": 520,
+        "height": 728,
+        "share": 29.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dialog \"Ask for a series\" (div.aerie-modal-card)",
+        "x": 460,
+        "y": 63,
+        "width": 520,
+        "height": 744
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3915,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 21,
+        "y": 367,
+        "width": 327,
+        "height": 444,
+        "share": 44.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "group (fieldset.reqd-seasons) in dialog \"Ask for a series\"",
+        "x": 20,
+        "y": 315,
+        "width": 350,
+        "height": 316
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2575,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 21,
+        "y": 367,
+        "width": 233,
+        "height": 444,
+        "share": 31.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "group (fieldset.reqd-seasons) in dialog \"Ask for a series\"",
+        "x": 20,
+        "y": 315,
+        "width": 350,
+        "height": 316
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-earlier.desktop.dark.png",
+      "scene": "requests-earlier",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2214,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1270,
+        "y": 437,
+        "width": 113,
+        "height": 346,
+        "share": 3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Decided\"",
+        "x": 128,
+        "y": 359,
+        "width": 1272,
+        "height": 541
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-earlier.desktop.light.png",
+      "scene": "requests-earlier",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2151,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1270,
+        "y": 437,
+        "width": 113,
+        "height": 346,
+        "share": 3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"Decided\"",
+        "x": 128,
+        "y": 359,
+        "width": 1272,
+        "height": 541
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-earlier.phone.dark.png",
+      "scene": "requests-earlier",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1488,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 496,
+        "width": 113,
+        "height": 293,
+        "share": 10.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Decided\" (section.myreq-group)",
+        "x": 18,
+        "y": 347,
+        "width": 354,
+        "height": 497
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests-earlier.phone.light.png",
+      "scene": "requests-earlier",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1462,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 121,
+        "y": 496,
+        "width": 113,
+        "height": 293,
+        "share": 10.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"Decided\" (section.myreq-group)",
+        "x": 18,
+        "y": 347,
+        "width": 354,
+        "height": 497
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 40815,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 179,
+        "width": 1272,
+        "height": 721,
+        "share": 70.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"On their way\"",
+        "x": 128,
+        "y": 558,
+        "width": 1272,
+        "height": 342
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 41177,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 179,
+        "width": 1272,
+        "height": 721,
+        "share": 70.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list in region \"On their way\"",
+        "x": 128,
+        "y": 558,
+        "width": 1272,
+        "height": 342
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3928,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 361,
+        "width": 232,
+        "height": 428,
+        "share": 30.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3770,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 122,
+        "y": 361,
+        "width": 232,
+        "height": 428,
+        "share": 30.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 455,
+        "width": 354,
+        "height": 389
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5591,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 248,
+        "y": 307,
+        "width": 974,
+        "height": 402,
+        "share": 30.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 128,
+        "y": 236,
+        "width": 1272,
+        "height": 524
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5432,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 248,
+        "y": 308,
+        "width": 974,
+        "height": 396,
+        "share": 29.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 128,
+        "y": 236,
+        "width": 1272,
+        "height": 524
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2629,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 29,
+        "y": 439,
+        "width": 202,
+        "height": 350,
+        "share": 21.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 18,
+        "y": 209,
+        "width": 354,
+        "height": 635
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2626,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 29,
+        "y": 439,
+        "width": 202,
+        "height": 350,
+        "share": 21.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.disc-results) in region \"Search results\"",
+        "x": 18,
+        "y": 209,
+        "width": 354,
+        "height": 635
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.desktop.dark.png",
+      "scene": "space-people",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.desktop.light.png",
+      "scene": "space-people",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.phone.dark.png",
+      "scene": "space-people",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 86,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 105,
+        "y": 786,
+        "width": 30,
+        "height": 3,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.people-who in button \"DF Demo Friend 62 GB chevron_right\"",
+        "x": 74,
+        "y": 768,
+        "width": 201,
+        "height": 23
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-people.phone.light.png",
+      "scene": "space-people",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 86,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 105,
+        "y": 786,
+        "width": 30,
+        "height": 3,
+        "share": 0
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "span.people-who in button \"DF Demo Friend 62 GB chevron_right\"",
+        "x": 74,
+        "y": 768,
+        "width": 201,
+        "height": 23
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.desktop.dark.png",
+      "scene": "space-person",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3664,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 894,
+        "y": 634,
+        "width": 475,
+        "height": 99,
+        "share": 3.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Second Harvest Movie, 2025 Not watched …\"",
+        "x": 142,
+        "y": 683,
+        "width": 1244,
+        "height": 86
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.desktop.light.png",
+      "scene": "space-person",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3481,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 894,
+        "y": 634,
+        "width": 475,
+        "height": 98,
+        "share": 3.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"Second Harvest Movie, 2025 Not watched …\"",
+        "x": 142,
+        "y": 683,
+        "width": 1244,
+        "height": 86
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.phone.dark.png",
+      "scene": "space-person",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1730,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 95,
+        "y": 276,
+        "width": 123,
+        "height": 513,
+        "share": 19.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.people-titles) in tabpanel \"groupBy person\"",
+        "x": 18,
+        "y": 189,
+        "width": 354,
+        "height": 252
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "space-person.phone.light.png",
+      "scene": "space-person",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1668,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 95,
+        "y": 276,
+        "width": 123,
+        "height": 513,
+        "share": 19.2
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list (ul.people-titles) in tabpanel \"groupBy person\"",
+        "x": 18,
+        "y": 189,
+        "width": 354,
+        "height": 252
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 28529,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 561,
+        "width": 1288,
+        "height": 339,
+        "share": 33.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"Last 24 hours\":",
+          "+ heading \"Last 24 hours\" [level=2]",
+          "+ paragraph: 40 plays in the last 24 hours. The busiest hour was 18 hours ago, with 5 plays.",
+          "+ region \"This week\":",
+          "+ heading \"This week\" [level=2]",
+          "+ paragraph: Who watched most",
+          "+ list:",
+          "+ listitem:",
+          "+ img \"Ada Lind\"",
+          "+ strong: Ada Lind",
+          "+ text: 42 plays",
+          "+ listitem:"
+        ],
+        "more": 17
+      },
+      "element": {
+        "label": "listitem \"live_tv Milo Brandt Midnight Ledger S01…\"",
+        "x": 120,
+        "y": 605,
+        "width": 1288,
+        "height": 295
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 27181,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 561,
+        "width": 1288,
+        "height": 339,
+        "share": 33.7
+      },
+      "text": {
+        "lines": [
+          "+ region \"Last 24 hours\":",
+          "+ heading \"Last 24 hours\" [level=2]",
+          "+ paragraph: 40 plays in the last 24 hours. The busiest hour was 18 hours ago, with 5 plays.",
+          "+ region \"This week\":",
+          "+ heading \"This week\" [level=2]",
+          "+ paragraph: Who watched most",
+          "+ list:",
+          "+ listitem:",
+          "+ img \"Ada Lind\"",
+          "+ strong: Ada Lind",
+          "+ text: 42 plays",
+          "+ listitem:"
+        ],
+        "more": 17
+      },
+      "element": {
+        "label": "listitem \"live_tv Milo Brandt Midnight Ledger S01…\"",
+        "x": 120,
+        "y": 605,
+        "width": 1288,
+        "height": 295
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 529,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 127,
+        "y": 740,
+        "width": 136,
+        "height": 16,
+        "share": 0.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop this stream: Midnight Ledger, Milo…\" (button.btn)",
+        "x": 18,
+        "y": 725,
+        "width": 354,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 526,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 127,
+        "y": 740,
+        "width": 136,
+        "height": 16,
+        "share": 0.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Stop this stream: Midnight Ledger, Milo…\" (button.btn)",
+        "x": 18,
+        "y": 725,
+        "width": 354,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.dark.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 10530,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 91,
+        "width": 1264,
+        "height": 809,
+        "share": 78.9
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.desktop.light.png",
+      "scene": "surprise",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 22386,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 91,
+        "width": 1268,
+        "height": 809,
+        "share": 79.2
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "div.disc-watching-body in listitem \"You're watching Harbour Lights S02E05, …\"",
+        "x": 260,
+        "y": 592,
+        "width": 1120,
+        "height": 187
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.dark.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 770,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 141,
+        "y": 742,
+        "width": 110,
+        "height": 70,
+        "share": 2.3
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "button \"refresh Another one\" (button.btn)",
+        "x": 20,
+        "y": 724,
+        "width": 350,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "surprise.phone.light.png",
+      "scene": "surprise",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 727,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 141,
+        "y": 742,
+        "width": 110,
+        "height": 70,
+        "share": 2.3
+      },
+      "text": {
+        "lines": [
+          "+ region \"Watched here this week\":",
+          "+ heading \"Watched here this week\" [level=2]",
+          "+ list \"Watched here this week\":",
+          "+ listitem:",
+          "+ link \"Harbour Lights\":",
+          "+ /url: /library/series/79201",
+          "+ text: Series, 2024",
+          "+ listitem:",
+          "+ link \"The Long Thaw\":",
+          "+ /url: /library/series/79202",
+          "+ text: Series, 2023",
+          "+ listitem:"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "button \"refresh Another one\" (button.btn)",
+        "x": 20,
+        "y": 724,
+        "width": 350,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.desktop.dark.png",
+      "scene": "system-dismissed",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.desktop.light.png",
+      "scene": "system-dismissed",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.phone.dark.png",
+      "scene": "system-dismissed",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system-dismissed.phone.light.png",
+      "scene": "system-dismissed",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 170298,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 121,
+        "width": 1289,
+        "height": 779,
+        "share": 77.5
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ row \"Radarr Automation 0 of the last 30 checks failed Running 30 ms 100%\":",
+          "+ cell \"Radarr Automation\":",
+          "+ button \"Radarr Automation\":",
+          "+ strong: Radarr",
+          "+ text: Automation",
+          "+ cell \"0 of the last 30 checks failed\":",
+          "+ img \"0 of the last 30 checks failed\"",
+          "+ cell \"Running\""
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "table (table.aerie-system-table) in region \"Services\"",
+        "x": 120,
+        "y": 477,
+        "width": 890,
+        "height": 423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 155375,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 124,
+        "width": 1289,
+        "height": 776,
+        "share": 77.2
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ row \"Radarr Automation 0 of the last 30 checks failed Running 30 ms 100%\":",
+          "+ cell \"Radarr Automation\":",
+          "+ button \"Radarr Automation\":",
+          "+ strong: Radarr",
+          "+ text: Automation",
+          "+ cell \"0 of the last 30 checks failed\":",
+          "+ img \"0 of the last 30 checks failed\"",
+          "+ cell \"Running\""
+        ],
+        "more": 19
+      },
+      "element": {
+        "label": "table (table.aerie-system-table) in region \"Services\"",
+        "x": 120,
+        "y": 477,
+        "width": 890,
+        "height": 423
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 50176,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 121,
+        "width": 354,
+        "height": 668,
+        "share": 71.8
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ button \"Radarr Running\":",
+          "+ strong: Radarr",
+          "+ text: Running",
+          "+ listitem:",
+          "- button \"Radarr Running\":",
+          "- strong: Radarr",
+          "- text: Running",
+          "- listitem:"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "list (ul.aerie-problems)",
+        "x": 18,
+        "y": 166,
+        "width": 354,
+        "height": 562
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 33426,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 121,
+        "width": 342,
+        "height": 668,
+        "share": 69.4
+      },
+      "text": {
+        "lines": [
+          "+ 'button \"Dismiss: qBittorrent isn’t responding\"'",
+          "+ 'button \"Dismiss: /mnt/media is 91% full\"'",
+          "+ 'button \"Dismiss: Sonarr reports a warning\"'",
+          "+ button \"1 dismissed\"",
+          "+ button \"Radarr Running\":",
+          "+ strong: Radarr",
+          "+ text: Running",
+          "+ listitem:",
+          "- button \"Radarr Running\":",
+          "- strong: Radarr",
+          "- text: Running",
+          "- listitem:"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "listitem \"warning /mnt/media is 91% full 4.3 TB o…\"",
+        "x": 18,
+        "y": 343,
+        "width": 354,
+        "height": 195
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.dark.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 9127,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 68,
+        "width": 801,
+        "height": 770,
+        "share": 47.6
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-actions",
+        "x": 128,
+        "y": 78,
+        "width": 734,
+        "height": 36
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.desktop.light.png",
+      "scene": "title-movie",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 8427,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 146,
+        "y": 68,
+        "width": 783,
+        "height": 770,
+        "share": 46.5
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.title-actions",
+        "x": 128,
+        "y": 78,
+        "width": 734,
+        "height": 36
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.dark.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2090,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 642,
+        "width": 354,
+        "height": 147,
+        "share": 15.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "button \"Get subtitles in German\" (button.btn)",
+        "x": 231,
+        "y": 642,
+        "width": 141,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-movie.phone.light.png",
+      "scene": "title-movie",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2060,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 642,
+        "width": 354,
+        "height": 147,
+        "share": 15.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.aerie-shell-body",
+        "x": 0,
+        "y": 57,
+        "width": 390,
+        "height": 728
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.desktop.dark.png",
+      "scene": "title-remove-files",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 15258,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 132,
+        "y": 91,
+        "width": 848,
+        "height": 622,
+        "share": 40.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 128,
+        "y": 597,
+        "width": 1272,
+        "height": 131
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.desktop.light.png",
+      "scene": "title-remove-files",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 24026,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 131,
+        "y": 91,
+        "width": 849,
+        "height": 622,
+        "share": 40.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 128,
+        "y": 597,
+        "width": 1272,
+        "height": 131
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.phone.dark.png",
+      "scene": "title-remove-files",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 1998,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 37,
+        "y": 591,
+        "width": 313,
+        "height": 220,
+        "share": 20.9
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 18,
+        "y": 722,
+        "width": 354,
+        "height": 122
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove-files.phone.light.png",
+      "scene": "title-remove-files",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1630,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 37,
+        "y": 591,
+        "width": 268,
+        "height": 220,
+        "share": 17.9
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 18,
+        "y": 722,
+        "width": 354,
+        "height": 122
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.desktop.dark.png",
+      "scene": "title-remove",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 15747,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 132,
+        "y": 91,
+        "width": 848,
+        "height": 585,
+        "share": 38.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 128,
+        "y": 597,
+        "width": 1272,
+        "height": 131
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.desktop.light.png",
+      "scene": "title-remove",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 24197,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 131,
+        "y": 91,
+        "width": 849,
+        "height": 585,
+        "share": 38.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 128,
+        "y": 597,
+        "width": 1272,
+        "height": 131
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.phone.dark.png",
+      "scene": "title-remove",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2412,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 37,
+        "y": 645,
+        "width": 313,
+        "height": 169,
+        "share": 16.1
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 18,
+        "y": 722,
+        "width": 354,
+        "height": 122
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-remove.phone.light.png",
+      "scene": "title-remove",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 1644,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 37,
+        "y": 649,
+        "width": 268,
+        "height": 165,
+        "share": 13.4
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "dl.title-rows in region \"File\"",
+        "x": 18,
+        "y": 722,
+        "width": 354,
+        "height": 122
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.dark.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 13623,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 338,
+        "y": 237,
+        "width": 1050,
+        "height": 663,
+        "share": 53.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 128,
+        "y": 276,
+        "width": 1272,
+        "height": 624
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.desktop.light.png",
+      "scene": "title-series",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 13369,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 338,
+        "y": 237,
+        "width": 1050,
+        "height": 663,
+        "share": 53.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 128,
+        "y": 276,
+        "width": 1272,
+        "height": 624
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.dark.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 3240,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 57,
+        "width": 354,
+        "height": 732,
+        "share": 78.7
+      },
+      "text": {
+        "lines": [
+          "- listitem:",
+          "- strong: Added to the library",
+          "- time",
+          "- listitem:",
+          "- strong: Download started",
+          "- text: Harbour Lights (demo)",
+          "- time",
+          "- listitem:",
+          "- strong: Added to the library",
+          "- time",
+          "- listitem:",
+          "- strong: Download started"
+        ],
+        "more": 18
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 18,
+        "y": 139,
+        "width": 354,
+        "height": 705
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "title-series.phone.light.png",
+      "scene": "title-series",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3210,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 57,
+        "width": 354,
+        "height": 732,
+        "share": 78.7
+      },
+      "text": {
+        "lines": [
+          "+ listitem:",
+          "+ strong: Added to the library",
+          "+ time",
+          "+ listitem:",
+          "+ strong: Download started",
+          "+ text: Harbour Lights (demo)",
+          "+ time",
+          "+ listitem:",
+          "+ strong: Added to the library",
+          "+ time",
+          "+ listitem:",
+          "+ strong: Download started"
+        ],
+        "more": 18
+      },
+      "element": {
+        "label": "list \"Episodes of Season 3\"",
+        "x": 18,
+        "y": 139,
+        "width": 354,
+        "height": 705
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.desktop.dark.png",
+      "scene": "unwatched",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 13577,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 387,
+        "width": 1288,
+        "height": 501,
+        "share": 49.8
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"The Understudies Leaving soon, until 27…\"",
+        "x": 120,
+        "y": 829,
+        "width": 1288,
+        "height": 45
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.desktop.light.png",
+      "scene": "unwatched",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3310,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 120,
+        "y": 844,
+        "width": 1272,
+        "height": 44,
+        "share": 4.3
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.unw-actions in tabpanel \"deleteNot watched for long\"",
+        "x": 1102,
+        "y": 852,
+        "width": 290,
+        "height": 36
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.phone.dark.png",
+      "scene": "unwatched",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4842,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 19,
+        "y": 518,
+        "width": 352,
+        "height": 271,
+        "share": 29
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.unw-when in listitem \"The Far Quay Movie, 2023 Last watched S…\"",
+        "x": 126,
+        "y": 663,
+        "width": 246,
+        "height": 102
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "unwatched.phone.light.png",
+      "scene": "unwatched",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 3817,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 36,
+        "y": 669,
+        "width": 320,
+        "height": 120,
+        "share": 11.7
+      },
+      "text": {
+        "lines": [
+          "+ status",
+          "+ list"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.unw-actions in tabpanel \"deleteNot watched for long\"",
+        "x": 34,
+        "y": 721,
+        "width": 322,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.desktop.dark.png",
+      "scene": "watched-here",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.desktop.light.png",
+      "scene": "watched-here",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.phone.dark.png",
+      "scene": "watched-here",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "watched-here.phone.light.png",
+      "scene": "watched-here",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    }
+  ]
+}

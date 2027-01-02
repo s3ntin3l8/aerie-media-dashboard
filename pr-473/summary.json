@@ -1,0 +1,1482 @@
+{
+  "total": 38,
+  "changed": 33,
+  "new": 4,
+  "removed": 0,
+  "same": 1,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 9,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 459,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 190,
+        "y": 24,
+        "width": 74,
+        "height": 11,
+        "share": 0.2
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 176,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 186,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 176,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 188,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 176,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.dark.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status",
+          "- text: live CPU load all nodes 22.3%",
+          "+ text: live CPU load all nodes 23.5%",
+          "- text: Memory of 64.0 GB 37.3 GB",
+          "+ text: Memory of 64.0 GB 37.8 GB",
+          "- text: Network out transmit 61.2 Mbps",
+          "+ text: Network out transmit 54.9 Mbps",
+          "- text: Network in receive 167.9 Mbps",
+          "+ text: Network in receive 174.3 Mbps",
+          "- text: System load 1.70 · 1.50 (5m·15m) 1.30",
+          "+ text: System load 1.70 · 1.50 (5m·15m) 1.68"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "status.desktop.light.png",
+      "scene": "status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status",
+          "- text: live CPU load all nodes 21.7%",
+          "+ text: live CPU load all nodes 22.8%",
+          "- text: Memory of 64.0 GB 37.2 GB",
+          "+ text: Memory of 64.0 GB 37.4 GB",
+          "- text: Network out transmit 60.6 Mbps",
+          "+ text: Network out transmit 61.2 Mbps",
+          "- text: Network in receive 165.5 Mbps",
+          "+ text: Network in receive 170.1 Mbps",
+          "- text: System load 1.70 · 1.50 (5m·15m) 1.26",
+          "+ text: System load 1.70 · 1.50 (5m·15m) 1.36"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 388,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1171,
+        "y": 27,
+        "width": 86,
+        "height": 14,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 355,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 1173,
+        "y": 28,
+        "width": 84,
+        "height": 13,
+        "share": 0.1
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 1157,
+        "y": 12,
+        "width": 115,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 343,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 152,
+        "y": 21,
+        "width": 79,
+        "height": 14,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 321,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 154,
+        "y": 22,
+        "width": 77,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 1 problem\"':",
+          "+ /url: /status"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 1 problem Status: 1 problem\" (a.aerie-status-chip)",
+        "x": 142,
+        "y": 6,
+        "width": 100,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    }
+  ]
+}

@@ -1,0 +1,2166 @@
+{
+  "total": 62,
+  "changed": 37,
+  "new": 24,
+  "removed": 0,
+  "same": 1,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2796,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2631,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2433,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2320,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2796,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2631,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2433,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2320,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"bookmark 2 waiting Requests\":",
+          "+ link \"bookmark 3 waiting Requests\":",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.dark.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.desktop.light.png",
+      "scene": "announcement",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.dark.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "announcement.phone.light.png",
+      "scene": "announcement",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.dark.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 166621,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 137
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 128,
+        "y": 255,
+        "width": 1272,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.desktop.light.png",
+      "scene": "approvals",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 155530,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 137
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 128,
+        "y": 255,
+        "width": 1272,
+        "height": 501
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.dark.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 71770,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 21,
+        "width": 354,
+        "height": 815,
+        "share": 87.7
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\""
+        ],
+        "more": 135
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 18,
+        "y": 235,
+        "width": 354,
+        "height": 585
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "approvals.phone.light.png",
+      "scene": "approvals",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 71433,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 22,
+        "width": 355,
+        "height": 814,
+        "share": 87.8
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\""
+        ],
+        "more": 135
+      },
+      "element": {
+        "label": "list in region \"Would like to watch\"",
+        "x": 18,
+        "y": 235,
+        "width": 354,
+        "height": 585
+      },
+      "health": [
+        "axe `color-contrast` fixed (4 nodes)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 9,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 513,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 180,
+        "y": 24,
+        "width": 84,
+        "height": 11,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 problems Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 166,
+        "y": 6,
+        "width": 110,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2808,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 13
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2653,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2433,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: 2 pending see all arrow_right_alt movie",
+          "+ text: 3 pending see all arrow_right_alt movie",
+          "+ text: live_tv",
+          "+ img \"Little Orbit\"",
+          "+ text: Little Orbit 2024",
+          "+ img \"Ada Lind\"",
+          "+ text: Ada Lind · 13 Oct",
+          "+ button \"Approve\"",
+          "+ button \"Decline\"",
+          "- link \"bookmark 2 waiting Requests\":"
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2320,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: 2 pending see all arrow_right_alt movie",
+          "+ text: 3 pending see all arrow_right_alt movie",
+          "+ text: live_tv",
+          "+ img \"Little Orbit\"",
+          "+ text: Little Orbit 2024",
+          "+ img \"Ada Lind\"",
+          "+ text: Ada Lind · 13 Oct",
+          "+ button \"Approve\"",
+          "+ button \"Decline\"",
+          "- link \"bookmark 2 waiting Requests\":"
+        ],
+        "more": 7
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 160526,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 14,
+        "width": 1272,
+        "height": 886,
+        "share": 87
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 15
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 88,
+        "y": 508,
+        "width": 1352,
+        "height": 392
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 160537,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 128,
+        "y": 14,
+        "width": 1272,
+        "height": 886,
+        "share": 87
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 15
+      },
+      "element": {
+        "label": "div.disc-sections",
+        "x": 88,
+        "y": 508,
+        "width": 1352,
+        "height": 392
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 28055,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 21,
+        "width": 353,
+        "height": 815,
+        "share": 87.4
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "+ region \"You're watching\":",
+          "+ list:",
+          "+ listitem:",
+          "+ text: You're watching Harbour Lights",
+          "+ 'progressbar \"Harbour Lights: progress\"'",
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 18,
+        "y": 577,
+        "width": 354,
+        "height": 267
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 28810,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 22,
+        "width": 353,
+        "height": 814,
+        "share": 87.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "+ region \"You're watching\":",
+          "+ list:",
+          "+ listitem:",
+          "+ text: You're watching Harbour Lights",
+          "+ 'progressbar \"Harbour Lights: progress\"'",
+          "- /url: /requests",
+          "+ /url: /requests?view=yours",
+          "- listitem: Under the Tin Moon Movie, 2026 Waiting for approval",
+          "- listitem: Brightwater Station Season 1 On its way",
+          "- listitem: Night Tram to Veldt Movie, 2025 On its way"
+        ],
+        "more": 11
+      },
+      "element": {
+        "label": "list (ul.disc-requests) in region \"Your requests\"",
+        "x": 18,
+        "y": 577,
+        "width": 354,
+        "height": 267
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2808,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2653,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 379,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 176,
+        "y": 21,
+        "width": 89,
+        "height": 14,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 problems Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 166,
+        "y": 6,
+        "width": 110,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 357,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 178,
+        "y": 22,
+        "width": 87,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 problems Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 166,
+        "y": 6,
+        "width": 110,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 157615,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 157
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 128,
+        "y": 518,
+        "width": 1272,
+        "height": 382
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 142916,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 157
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 128,
+        "y": 518,
+        "width": 1272,
+        "height": 382
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 72696,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 21,
+        "width": 355,
+        "height": 815,
+        "share": 87.9
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\""
+        ],
+        "more": 149
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 403,
+        "width": 354,
+        "height": 441
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 70849,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 22,
+        "width": 354,
+        "height": 814,
+        "share": 87.5
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- text: All members",
+          "- heading \"Requests\" [level=1]",
+          "- text: Pending 3 pending Approved 13 check_circle Avail. 6 task_alt Issues 2 report",
+          "- button \"All 19\"",
+          "- button \"Pending 3\"",
+          "- button \"Approved 13\"",
+          "- button \"Available 6\"",
+          "- button \"Processing 7\"",
+          "- button \"Failed 0\"",
+          "- button \"swap_vert Date\""
+        ],
+        "more": 149
+      },
+      "element": {
+        "label": "region \"On their way\" (section.myreq-group)",
+        "x": 18,
+        "y": 403,
+        "width": 354,
+        "height": 441
+      },
+      "health": [
+        "axe `color-contrast` fixed (4 nodes)"
+      ],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.dark.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 423858,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 187
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.desktop.light.png",
+      "scene": "streams-details",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 530940,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 187
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.dark.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 44447,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 21,
+        "width": 354,
+        "height": 815,
+        "share": 87.7
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- heading \"Streams\" [level=1]",
+          "- button \"Live\"",
+          "- button \"History\"",
+          "+ link \"Who's watching\":",
+          "+ /url: /streams",
+          "- img \"Harbour Lights\"",
+          "- text: play_arrow Harbour Lights Paper Boats · Living Room TV S2 · E5 2024 TV-14 Drama",
+          "- img \"Demo Admin\"",
+          "- text: Demo Admin 28:04 52:00 DIRECT 4k · Dolby Vision · 24p 22.0 → 20.4 Mbps Video HEVC Audio EAC3 5.1 Container mkv …",
+          "- text: play_arrow Midnight Ledger Low Water · iPad S1 · E7 2023 TV-14 Crime"
+        ],
+        "more": 51
+      },
+      "element": {
+        "label": "dl.aerie-watch-rows",
+        "x": 18,
+        "y": 301,
+        "width": 354,
+        "height": 543
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams-details.phone.light.png",
+      "scene": "streams-details",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 46333,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 22,
+        "width": 354,
+        "height": 814,
+        "share": 87.5
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- heading \"Streams\" [level=1]",
+          "- button \"Live\"",
+          "- button \"History\"",
+          "+ link \"Who's watching\":",
+          "+ /url: /streams",
+          "- img \"Harbour Lights\"",
+          "- text: play_arrow Harbour Lights Paper Boats · Living Room TV S2 · E5 2024 TV-14 Drama",
+          "- img \"Demo Admin\"",
+          "- text: Demo Admin 28:04 52:00 DIRECT 4k · Dolby Vision · 24p 22.0 → 20.4 Mbps Video HEVC Audio EAC3 5.1 Container mkv …",
+          "- text: play_arrow Midnight Ledger Low Water · iPad S1 · E7 2023 TV-14 Crime"
+        ],
+        "more": 51
+      },
+      "element": {
+        "label": "dl.aerie-watch-rows",
+        "x": 18,
+        "y": 301,
+        "width": 354,
+        "height": 543
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 445746,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 107
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 541222,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 88,
+        "y": 14,
+        "width": 1352,
+        "height": 886,
+        "share": 92.4
+      },
+      "text": {
+        "lines": [
+          "- link \"Requests 2 waiting\":",
+          "+ link \"Requests 3 waiting\":",
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 107
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 120,
+        "y": 243,
+        "width": 1288,
+        "height": 657
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 47749,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 21,
+        "width": 354,
+        "height": 815,
+        "share": 87.7
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- heading \"Streams\" [level=1]",
+          "- button \"Live\"",
+          "- button \"History\"",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ heading \"Four people are watching.\" [level=1]",
+          "+ paragraph:",
+          "+ strong: 46 Mbps",
+          "+ text: 26 Mbps over the internet",
+          "+ list:"
+        ],
+        "more": 95
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 18,
+        "y": 293,
+        "width": 354,
+        "height": 551
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 52458,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 18,
+        "y": 22,
+        "width": 354,
+        "height": 814,
+        "share": 87.5
+      },
+      "text": {
+        "lines": [
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- heading \"Streams\" [level=1]",
+          "- button \"Live\"",
+          "- button \"History\"",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ heading \"Four people are watching.\" [level=1]",
+          "+ paragraph:",
+          "+ strong: 46 Mbps",
+          "+ text: 26 Mbps over the internet",
+          "+ list:"
+        ],
+        "more": 95
+      },
+      "element": {
+        "label": "list (ul.aerie-watch-list)",
+        "x": 18,
+        "y": 293,
+        "width": 354,
+        "height": 551
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    }
+  ]
+}

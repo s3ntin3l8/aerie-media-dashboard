@@ -1,0 +1,2271 @@
+{
+  "total": 50,
+  "changed": 42,
+  "new": 4,
+  "removed": 0,
+  "same": 4,
+  "health": {
+    "ok": true,
+    "console": 0,
+    "axe": 0,
+    "entries": []
+  },
+  "entries": [
+    {
+      "file": "admin-permissions.desktop.dark.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2872,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.desktop.light.png",
+      "scene": "admin-permissions",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2712,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.dark.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2498,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin-permissions.phone.light.png",
+      "scene": "admin-permissions",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2374,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.dark.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2872,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.desktop.light.png",
+      "scene": "admin",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2712,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.dark.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2498,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "admin.phone.light.png",
+      "scene": "admin",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2374,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.dark.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "apps-sheet.phone.light.png",
+      "scene": "apps-sheet",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 5,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.dark.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2884,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.desktop.light.png",
+      "scene": "dashboard",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2734,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.dark.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2498,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "dashboard.phone.light.png",
+      "scene": "dashboard",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2374,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.dark.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6176,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 512,
+        "y": 14,
+        "width": 855,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.desktop.light.png",
+      "scene": "discover",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5953,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 512,
+        "y": 14,
+        "width": 855,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.dark.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2690,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 21,
+        "width": 328,
+        "height": 815,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "discover.phone.light.png",
+      "scene": "discover",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2568,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 22,
+        "width": 328,
+        "height": 814,
+        "share": 81.1
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2884,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.desktop.light.png",
+      "scene": "embed-sonarr",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2734,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.dark.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 445,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 176,
+        "y": 21,
+        "width": 89,
+        "height": 14,
+        "share": 0.4
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 problems Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 166,
+        "y": 6,
+        "width": 110,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "embed-sonarr.phone.light.png",
+      "scene": "embed-sonarr",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 414,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 177,
+        "y": 22,
+        "width": 88,
+        "height": 13,
+        "share": 0.3
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "link \"warning 3 problems Status: 3 problems\" (a.aerie-status-chip)",
+        "x": 166,
+        "y": 6,
+        "width": 110,
+        "height": 44
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.dark.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2872,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.desktop.light.png",
+      "scene": "members",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2712,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 15,
+        "width": 837,
+        "height": 27,
+        "share": 1.7
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.dark.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2498,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "members.phone.light.png",
+      "scene": "members",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2374,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.dark.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 4721,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 510,
+        "y": 12,
+        "width": 858,
+        "height": 44,
+        "share": 2.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.desktop.light.png",
+      "scene": "request-dialog",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 6181,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 509,
+        "y": 12,
+        "width": 861,
+        "height": 44,
+        "share": 2.9
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.dark.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "same",
+      "pixels": 0,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "request-dialog.phone.light.png",
+      "scene": "request-dialog",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "same",
+      "pixels": 5,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.dark.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6053,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.desktop.light.png",
+      "scene": "requests",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5853,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.dark.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2675,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"The Long Thaw Season 1 check 6 of 10 ep…\" (li.myreq-row)",
+        "x": 18,
+        "y": 806,
+        "width": 354,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "requests.phone.light.png",
+      "scene": "requests",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2596,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "listitem \"The Long Thaw Season 1 check 6 of 10 ep…\" (li.myreq-row)",
+        "x": 18,
+        "y": 806,
+        "width": 354,
+        "height": 38
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.dark.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 6176,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 512,
+        "y": 14,
+        "width": 855,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.desktop.light.png",
+      "scene": "search",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5953,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 512,
+        "y": 14,
+        "width": 855,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.dark.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2690,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 21,
+        "width": 328,
+        "height": 815,
+        "share": 81.2
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "search.phone.light.png",
+      "scene": "search",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2568,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 30,
+        "y": 22,
+        "width": 328,
+        "height": 814,
+        "share": 81.1
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.dark.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5462,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.desktop.light.png",
+      "scene": "simple-status",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5237,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.dark.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2586,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "simple-status.phone.light.png",
+      "scene": "simple-status",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2455,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-bottom-nav)",
+        "x": 0,
+        "y": 785,
+        "width": 390,
+        "height": 59
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.dark.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 5547,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.desktop.light.png",
+      "scene": "streams",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 5289,
+      "resized": false,
+      "size": {
+        "base": [
+          1440,
+          900
+        ],
+        "head": [
+          1440,
+          900
+        ]
+      },
+      "region": {
+        "x": 530,
+        "y": 14,
+        "width": 837,
+        "height": 40,
+        "share": 2.6
+      },
+      "text": {
+        "lines": [
+          "- link \"Services\":",
+          "- /url: /status",
+          "- link \"Streams\":",
+          "- /url: /streams",
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ link \"System\":",
+          "+ /url: /system",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"Settings, 1 services down\":",
+          "+ link \"Settings\":"
+        ],
+        "more": 2
+      },
+      "element": {
+        "label": "navigation \"Primary\" (nav.aerie-top-nav)",
+        "x": 559,
+        "y": 10,
+        "width": 322,
+        "height": 48
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.dark.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "changed",
+      "pixels": 2607,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 21,
+        "width": 327,
+        "height": 815,
+        "share": 81
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.card",
+        "x": 18,
+        "y": 799,
+        "width": 354,
+        "height": 45
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "streams.phone.light.png",
+      "scene": "streams",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "changed",
+      "pixels": 2470,
+      "resized": false,
+      "size": {
+        "base": [
+          390,
+          844
+        ],
+        "head": [
+          390,
+          844
+        ]
+      },
+      "region": {
+        "x": 31,
+        "y": 22,
+        "width": 327,
+        "height": 814,
+        "share": 80.9
+      },
+      "text": {
+        "lines": [
+          "- 'link \"Status: 1 problem\"':",
+          "- /url: /status",
+          "+ 'link \"Status: 3 problems\"':",
+          "+ /url: /system",
+          "- link \"monitor_heart Services\":",
+          "- /url: /status",
+          "- link \"play_circle Streams\":",
+          "- /url: /streams",
+          "+ link \"monitor_heart System\":",
+          "+ /url: /system"
+        ],
+        "more": 0
+      },
+      "element": {
+        "label": "div.card",
+        "x": 18,
+        "y": 799,
+        "width": 354,
+        "height": 45
+      },
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.dark.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.desktop.light.png",
+      "scene": "system",
+      "vp": "desktop",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.dark.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "dark",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    },
+    {
+      "file": "system.phone.light.png",
+      "scene": "system",
+      "vp": "phone",
+      "scheme": "light",
+      "result": "new",
+      "pixels": 0,
+      "health": [],
+      "gate": []
+    }
+  ]
+}
