@@ -329,6 +329,16 @@ describe("where everyone's stand", () => {
     expect((await call("?scope=all&status=ready")).body).toMatchObject({ items: [], uncertain: true });
   });
 
+  it("says nothing of a service that isn't set up, or of a request that failed", async () => {
+    facts.movies = false;
+    downloads.mockResolvedValue({ items: [], sources: [], importedToday: 0 });
+    all = [raw(1, 3, { media: 3 })];
+    expect((await call("?scope=all")).body).not.toHaveProperty("uncertain");
+    downloads.mockResolvedValue(queue([], false));
+    all = [raw(1, 3, { status: 4, media: 2 })];
+    expect((await call("?scope=all")).body).not.toHaveProperty("uncertain");
+  });
+
   it("is certain of what Overseerr itself calls available", async () => {
     facts.movies = false;
     all = [raw(1, 3)];

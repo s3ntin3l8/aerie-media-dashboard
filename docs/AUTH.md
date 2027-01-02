@@ -110,7 +110,7 @@ another person's request, or cancelling one that still waits, stays admin-only a
 
 A title removed through Aerie with its files takes its requests out of the request system (removing it
 and keeping the files leaves them there). Aerie keeps them (title, seasons,
-dates, and the requester's name and id there, never an address) and lists them under "Earlier" and "Everyone" as "Removed since".
+dates, and the requester's name and id there, never an address) and lists them under "Earlier" and "Everyone" (there only under "All") as "Removed since".
 "Remove request" under "Everyone" needs `approvals` read and `library` write: it removes anyone's approved
 request, also without `requests` write, as long as none of it is here yet. It doesn't stop a download or delete
 anything from the library.

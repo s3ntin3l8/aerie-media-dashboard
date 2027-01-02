@@ -97,11 +97,17 @@ function statusOf(r: MediaRequest, facts: Facts, { state }: Standing): EarlierSt
   return state === "ready" || state === "declined" ? state : "way";
 }
 
-/** Whether what Radarr or Sonarr say of an approved request could not be read. */
+/**
+ * Whether what Radarr or Sonarr say of an approved request could not be read just now. One that
+ * isn't set up or is switched off is not among the queue's sources: nothing failed there.
+ */
 function unread(r: MediaRequest, facts: Facts): boolean {
-  if (r.status === "declined" || r.status === "available") return false;
+  // These three are said without asking either.
+  if (r.status === "declined" || r.status === "available" || r.status === "failed") return false;
   const [files, service] = r.kind === "movie" ? [facts.movies, "radarr"] : [facts.series, "sonarr"];
-  return files == null || !facts.downloads?.sources.find((s) => s.id === service)?.ok;
+  if (!facts.downloads) return true;
+  const source = facts.downloads.sources.find((s) => s.id === service);
+  return source != null && (!source.ok || files == null);
 }
 
 async function people(): Promise<EarlierList["people"]> {

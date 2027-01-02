@@ -7,7 +7,7 @@ import type { MyRequest } from "@/lib/media/requestStatusTypes";
 import type { MediaKind } from "@/lib/types";
 
 /** What everyone's list can be narrowed to; without one it holds all. */
-export const EARLIER_STATUSES = ["way", "ready", "declined"] as const;
+const EARLIER_STATUSES = ["way", "ready", "declined"] as const;
 export type EarlierStatus = (typeof EARLIER_STATUSES)[number];
 
 export const earlierStatusOf = (value: unknown): EarlierStatus | undefined => EARLIER_STATUSES.find((s) => s === value);

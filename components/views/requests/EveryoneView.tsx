@@ -90,7 +90,7 @@ export function EveryoneView({ status }: { status?: EarlierStatus }) {
             <input type="search" value={typed} maxLength={MAX_TITLE_FILTER} onChange={(e) => setTyped(e.target.value)} />
           </label>
         </div>
-        {earlier.data?.uncertain && <p className="myreq-note">Radarr or Sonarr can’t be read right now, so the status isn’t certain.</p>}
+        {earlier.data?.uncertain && <p className="myreq-note">The status isn’t certain right now: not everything could be read.</p>}
         {nothing && (
           <p className="myreq-note">
             {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : emptied ? "Nothing left here." : "Nothing has been decided yet."}

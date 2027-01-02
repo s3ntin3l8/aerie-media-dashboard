@@ -220,7 +220,7 @@ describe("where everyone's requests stand", () => {
     expect(screen.queryByText(/Asked by/)).toBeNull();
     expect(screen.queryByText(/isn’t certain/)).toBeNull();
     await act(async () => fireEvent.click(screen.getByRole("button", { name: "Show more" })));
-    expect(screen.getByText(/the status isn’t certain/)).toBeInTheDocument();
+    expect(screen.getByText(/status isn’t certain/)).toBeInTheDocument();
   });
 
   it("has chips that keep the status in the address, with the current one marked", async () => {
