@@ -12,6 +12,7 @@ vi.mock("@/components/portal/DataProvider", () => ({
 vi.mock("next/navigation", () => ({ useRouter: () => ({ push: vi.fn() }) }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => ({ toggleRole: vi.fn(), user: { id: "u1", role: "admin" }, keptAliveIds: [], setModalOpen: vi.fn() }) }));
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => false }));
+vi.mock("@/app/(portal)/admin/account-actions", () => ({ setWatchAccounts: vi.fn() }));
 vi.mock("@/app/(portal)/admin/actions", () => ({}));
 vi.mock("@/components/views/admin/AdminServices", () => ({
   AdminServices: () => <div>services content</div>,

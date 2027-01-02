@@ -10,17 +10,22 @@ import { Icon, Avatar } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { APPROVAL_KINDS, ApprovalChoice, ApprovalsLoading, ApprovalSaveError, approvalNote, approvalSummary, useApprovals, type Approvals } from "@/components/views/admin/MemberApproval";
 import { LimitFields, LimitSaveError, limitLines, useLimits, type Limits } from "@/components/views/admin/MemberLimits";
+import { useWatchAccounts, WatchesCell, WatchFields, WatchSaveError, type Watches } from "@/components/views/admin/MemberWatches";
 import type { User } from "@/lib/types";
 import "@/styles/request-dialog.css";
 import "@/styles/members.css";
+
+/** What of a person's settings the dialog shows. */
+type Part = "all" | "limit" | "watches";
 
 interface ListProps {
   users: User[];
   approvals: Approvals;
   limits: Limits;
+  watches: Watches;
   /** The person whose dialog is open. */
   openId: string | null;
-  open: (id: string) => void;
+  open: (id: string, part: Part) => void;
   groupsOf: (u: User) => string;
 }
 
@@ -45,14 +50,14 @@ function LimitCell({ u, approvals, limits, open }: { u: User } & Pick<ListProps,
         {first}
         {second && <span className="perm-muted">{second}</span>}
       </span>
-      <button type="button" className="btn btn-sm btn-secondary" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id)}>
+      <button type="button" className="btn btn-sm btn-secondary" aria-label={`Change the limit for ${u.name}`} onClick={() => open(u.id, "limit")}>
         Change
       </button>
     </div>
   );
 }
 
-function MemberTable({ users, approvals, limits, openId, open, groupsOf }: ListProps) {
+function MemberTable({ users, approvals, limits, watches, openId, open, groupsOf }: ListProps) {
   return (
     <div className="aerie-x-scroll">
       <table className="perm-table member-table">
@@ -63,6 +68,7 @@ function MemberTable({ users, approvals, limits, openId, open, groupsOf }: ListP
               <th scope="col" key={kind}>{label}</th>
             ))}
             <th scope="col" className="member-limit-col">Limit</th>
+            {watches.shown && <th scope="col" className="member-limit-col">Watches on</th>}
           </tr>
         </thead>
         <tbody>
@@ -101,6 +107,12 @@ function MemberTable({ users, approvals, limits, openId, open, groupsOf }: ListP
                   <LimitCell u={u} approvals={approvals} limits={limits} open={open} />
                   {openId !== u.id && <LimitSaveError limits={limits} userId={u.id} />}
                 </td>
+                {watches.shown && (
+                  <td className="member-limit-col">
+                    <WatchesCell u={u} watches={watches} open={() => open(u.id, "watches")} />
+                    {openId !== u.id && <WatchSaveError watches={watches} userId={u.id} />}
+                  </td>
+                )}
               </tr>
             );
           })}
@@ -110,12 +122,12 @@ function MemberTable({ users, approvals, limits, openId, open, groupsOf }: ListP
   );
 }
 
-function MemberList({ users, approvals, limits, openId, open }: ListProps) {
+function MemberList({ users, approvals, limits, watches, openId, open }: ListProps) {
   return (
     <ul className="member-list">
       {users.map((u) => (
         <li key={u.id}>
-          <button type="button" aria-haspopup="dialog" onClick={() => open(u.id)}>
+          <button type="button" aria-haspopup="dialog" onClick={() => open(u.id, "all")}>
             <span aria-hidden="true">{face(u, 40)}</span>
             <span className="member-list-text">
               <strong>{u.name}</strong>
@@ -129,6 +141,7 @@ function MemberList({ users, approvals, limits, openId, open }: ListProps) {
             <>
               <ApprovalSaveError approvals={approvals} userId={u.id} />
               <LimitSaveError limits={limits} userId={u.id} />
+              <WatchSaveError watches={watches} userId={u.id} />
             </>
           )}
         </li>
@@ -137,14 +150,14 @@ function MemberList({ users, approvals, limits, openId, open }: ListProps) {
   );
 }
 
-/** A person's settings: on a phone all of them, on a desktop the limit (the choices are in the table). */
-function PersonDialog({ u, choices, approvals, limits, groups, onClose }: { u: User; choices: boolean; approvals: Approvals; limits: Limits; groups: string; onClose: () => void }) {
+/** A person's settings: on a phone all of them, on a desktop the limit or the accounts (the choices are in the table). */
+function PersonDialog({ u, part, approvals, limits, watches, groups, onClose }: { u: User; part: Part; approvals: Approvals; limits: Limits; watches: Watches; groups: string; onClose: () => void }) {
   const note = approvalNote(approvals, u.id);
   const unlinked = approvals.people?.[u.id]?.status === "unlinked" || (!limits.of(u) && !u.linked);
   return (
     <ModalShell open sheet onClose={onClose} width={460} title={u.name} sub={groups} lead={face(u, 40)}>
       <div className="member-dialog">
-        {choices &&
+        {part === "all" &&
           (note ?? (
             <>
               {APPROVAL_KINDS.map(({ kind, label }) => (
@@ -156,7 +169,8 @@ function PersonDialog({ u, choices, approvals, limits, groups, onClose }: { u: U
               <ApprovalSaveError approvals={approvals} userId={u.id} />
             </>
           ))}
-        {!unlinked && (exempt(approvals, u.id) ? <p className="perm-muted">No limit applies to them.</p> : <LimitFields u={u} limits={limits} />)}
+        {part !== "watches" && !unlinked && (exempt(approvals, u.id) ? <p className="perm-muted">No limit applies to them.</p> : <LimitFields u={u} limits={limits} />)}
+        {part !== "limit" && <WatchFields u={u} watches={watches} />}
       </div>
     </ModalShell>
   );
@@ -168,8 +182,11 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
   const { user } = usePortal();
   const approvals = useApprovals();
   const limits = useLimits();
-  const [openId, setOpenId] = useState<string | null>(null);
-  const close = useCallback(() => setOpenId(null), []);
+  const watches = useWatchAccounts();
+  const [dialog, setDialog] = useState<{ id: string; part: Part } | null>(null);
+  const openId = dialog?.id ?? null;
+  const open = useCallback((id: string, part: Part) => setDialog({ id, part }), []);
+  const close = useCallback(() => setDialog(null), []);
 
   // The people with something to choose come first, then those without an account, then admins.
   const rank = (u: User) => (u.role === "admin" ? 2 : u.linked ? 0 : 1);
@@ -189,16 +206,24 @@ export function AdminMembers({ isMobile }: { isMobile: boolean }) {
           </button>
         </p>
       )}
+      {watches.loadError && (
+        <p role="alert" className="member-note">
+          <span>The accounts people watch with couldn&apos;t be read.</span>
+          <button type="button" className="btn btn-sm btn-secondary" onClick={watches.reload}>
+            Try again
+          </button>
+        </p>
+      )}
       <ApprovalsLoading approvals={approvals} />
-      <List users={ordered} approvals={approvals} limits={limits} openId={openId} open={setOpenId} groupsOf={groupsOf} />
+      <List users={ordered} approvals={approvals} limits={limits} watches={watches} openId={openId} open={open} groupsOf={groupsOf} />
       <p className="member-note">
         <Icon name="info" size={15} />
         <span>
-          Saved in Overseerr, so it applies there too. People appear here after they first sign in. What they can open depends on their{" "}
+          Who needs an OK and the limits are saved in Overseerr, so they apply there too. People appear here after they first sign in. What they can open depends on their{" "}
           <Link href="/admin/permissions">group</Link>.
         </span>
       </p>
-      {opened && <PersonDialog key={opened.id} u={opened} choices={isMobile} approvals={approvals} limits={limits} groups={groupsOf(opened)} onClose={close} />}
+      {opened && <PersonDialog key={opened.id} u={opened} part={isMobile ? "all" : dialog!.part} approvals={approvals} limits={limits} watches={watches} groups={groupsOf(opened)} onClose={close} />}
     </div>
   );
 }

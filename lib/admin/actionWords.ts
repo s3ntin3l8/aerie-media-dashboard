@@ -17,6 +17,7 @@ const WORDS = new Map<string, string>(
     "Reopen report": "reopened a report",
     "Approve requests automatically": "turned on automatic approval",
     "Require an OK for requests": "turned off automatic approval",
+    "Choose the account a person watches with": "chose the account a person watches with",
     // Library
     Add: "added a title",
     Search: "started a search",

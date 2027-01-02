@@ -35,4 +35,11 @@ export function jellyfinItems(params: Record<string, string | number>): Promise<
   return jellyfin(`/Items?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`);
 }
 
-export const jellyfinUsers = () => jellyfin<{ Id: string }[]>("/Users");
+export interface JellyfinUser {
+  Id: string;
+  Name?: string;
+  /** `IsDisabled`: switched off, so nobody can sign in with it. */
+  Policy?: { IsDisabled?: boolean };
+}
+
+export const jellyfinUsers = () => jellyfin<JellyfinUser[]>("/Users");

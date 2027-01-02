@@ -393,6 +393,16 @@
       "settle": "text=No Overseerr account"
     },
     {
+      "name": "admin-people",
+      "path": "/admin/people",
+      "tags": ["check", "audit"],
+      "settle": "text=No Overseerr account",
+      "steps": [
+        { "click": "role=button[name=/^Cleo Hart|the accounts of Cleo Hart$/]" },
+        { "waitFor": "role=combobox[name=\"Jellyfin account\"]" }
+      ]
+    },
+    {
       "name": "admin-permissions",
       "path": "/admin/permissions",
       "tags": ["check", "audit"],

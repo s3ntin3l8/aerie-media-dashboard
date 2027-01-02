@@ -29,6 +29,7 @@ import { HALTED_QUEUE, createQueueControl } from "./queue.mjs";
 import { createNzbget } from "./nzbget.mjs";
 import { traefikSnapshot } from "./traefik.mjs";
 import { plex } from "./plex.mjs";
+import { jellyfin } from "./jellyfin.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
@@ -888,6 +889,8 @@ export async function startUpstream({ port = 0, clock = Date.now, appClock = clo
             return res.end(text);
           }
         }
+      } else if (svc === "jellyfin") {
+        data = jellyfin(req.method, parts.join("/"));
       } else if (svc === "prometheus") {
         data = prometheus(parts, q, ctx);
       } else if (svc === "traefik" && parts.join("/") === "api/snapshot") {

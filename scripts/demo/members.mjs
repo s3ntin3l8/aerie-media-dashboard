@@ -5,6 +5,7 @@
  */
 import { createClient } from "@libsql/client";
 import { USERS } from "./catalog.mjs";
+import { JELLYFIN_ACCOUNTS } from "./jellyfin.mjs";
 
 // In the order Admin → People lists them.
 const MEMBERS = ["noah", "cleo", "milo", "ada", "jonas"];
@@ -13,12 +14,19 @@ const MEMBERS = ["noah", "cleo", "milo", "ada", "jonas"];
 export async function createDemoMembers({ databaseUrl }) {
   const client = createClient({ url: databaseUrl });
   try {
+    const members = MEMBERS.map((name) => USERS.find((u) => u.username === name));
     await client.batch(
-      MEMBERS.map((name) => USERS.find((u) => u.username === name)).map((u, i) => ({
-        sql: "INSERT OR IGNORE INTO users (id, name, email, role, created_at) VALUES (?, ?, ?, 'user', ?)",
-        // Fixed join dates, so the list keeps its order.
-        args: [u.email, u.name, u.email, 1_750_000_000 + i],
-      })),
+      [
+        ...members.map((u, i) => ({
+          sql: "INSERT OR IGNORE INTO users (id, name, email, role, created_at) VALUES (?, ?, ?, 'user', ?)",
+          // Fixed join dates, so the list keeps its order.
+          args: [u.email, u.name, u.email, 1_750_000_000 + i],
+        })),
+        ...JELLYFIN_ACCOUNTS.map((a) => ({
+          sql: "INSERT OR IGNORE INTO account_links (portal_user_id, jellyfin_user_id, linked) VALUES (?, ?, 0)",
+          args: [members.find((u) => u.username === a.username).email, a.id],
+        })),
+      ],
       "write",
     );
   } finally {

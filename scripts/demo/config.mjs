@@ -24,6 +24,8 @@ export const SERVICES = [
   { id: "prometheus", name: "Prometheus", cat: "monitor", icon: "query_stats", logoSlug: "prometheus", version: "3.2.1", note: "Metrics · admin" },
   // Last, so the other services keep their place in the seeded status history.
   { id: "bazarr", name: "Bazarr", cat: "automation", icon: "subtitles", logoSlug: "bazarr", version: "1.5.6", note: "Subtitles", apiKey: "demo-bazarr-key" }, // pragma: allowlist secret
+  // Accounts only (./jellyfin.mjs).
+  { id: "jellyfin", name: "Jellyfin", cat: "stream", icon: "smart_display", logoSlug: "jellyfin", version: "10.10.6", note: "Second media server", apiKey: "demo-jellyfin-key" }, // pragma: allowlist secret
   // The Traefik dashboard aggregator (./traefik.mjs). Gatus doesn't check it.
   { id: "traefik", name: "Traefik", cat: "infra", icon: "alt_route", logoSlug: "traefik", version: "3.3.4", note: "Reverse proxy" },
 ];

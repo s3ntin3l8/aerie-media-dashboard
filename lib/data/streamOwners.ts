@@ -16,6 +16,7 @@ export interface AccountLink {
   tautulliUserId: string | null;
   jellyfinUserId: string | null;
 }
+export type WatchServer = "plex" | "jellyfin";
 type Member = { id: string; email: string };
 type PlexUser = { userId?: string; email?: string };
 
@@ -45,6 +46,29 @@ function ownerOf(stream: Pick<NowPlaying, "src" | "sourceUserId">, members: Memb
   return links.some((l) => l.portalUserId === matches[0].id && idsOf(l, "plex").length > 0) ? undefined : matches[0].id;
 }
 
+const without = (links: AccountLink[], memberId: string) => links.filter((l) => l.portalUserId !== memberId);
+
+/** The member, other than `memberId`, this account belongs to: linked to it by hand, or (Plex) found by e-mail. */
+export function otherOwner(src: WatchServer, accountId: string, memberId: string, members: Member[], plexUsers: PlexUser[], links: AccountLink[]): string | undefined {
+  const others = without(links, memberId);
+  const linked = others.find((l) => idsOf(l, src).includes(clean(accountId)));
+  if (linked) return linked.portalUserId;
+  const owner = ownerOf({ src, sourceUserId: accountId }, members, plexUsers, others);
+  return owner === memberId ? undefined : owner;
+}
+
+/** The id of the Plex account that is a member's by e-mail while none is linked to them by hand. */
+export function plexAccountByEmail(memberId: string, members: Member[], plexUsers: PlexUser[], links: AccountLink[]): string | undefined {
+  const others = without(links, memberId);
+  return plexUsers.find((u) => ownerOf({ src: "plex", sourceUserId: u.userId }, members, plexUsers, others) === memberId)?.userId;
+}
+
+/** The account linked by hand, as it is stored. */
+export const linkedAccount = (link: AccountLink | undefined, src: WatchServer): string | null =>
+  (src === "plex" ? link?.tautulliUserId?.trim() || link?.plexUserId?.trim() : link?.jellyfinUserId?.trim()) || null;
+
+export const sameAccount = (a: string, b: string) => clean(a) !== "" && clean(a) === clean(b);
+
 /** `links` is null when they could not be read: an e-mail match might then overrule one, so there is none. */
 export function matchStreamOwners(
   streams: NowPlaying[],
@@ -58,17 +82,22 @@ export function matchStreamOwners(
   });
 }
 
+/** Every account link, read from the database or within a transaction. Throws when it can't. */
+export async function selectLinks(from: Pick<typeof db, "select">): Promise<AccountLink[]> {
+  return from
+    .select({
+      portalUserId: schema.accountLinks.portalUserId,
+      plexUserId: schema.accountLinks.plexUserId,
+      tautulliUserId: schema.accountLinks.tautulliUserId,
+      jellyfinUserId: schema.accountLinks.jellyfinUserId,
+    })
+    .from(schema.accountLinks);
+}
+
 async function readLinks(): Promise<AccountLink[] | null> {
   try {
     await ensureDb();
-    return await db
-      .select({
-        portalUserId: schema.accountLinks.portalUserId,
-        plexUserId: schema.accountLinks.plexUserId,
-        tautulliUserId: schema.accountLinks.tautulliUserId,
-        jellyfinUserId: schema.accountLinks.jellyfinUserId,
-      })
-      .from(schema.accountLinks);
+    return await selectLinks(db);
   } catch {
     return null;
   }
