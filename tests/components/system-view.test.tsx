@@ -23,6 +23,7 @@ const portal = vi.hoisted(() => ({ value: {} as Record<string, unknown> }));
 vi.mock("@/components/portal/PortalProvider", () => ({ usePortal: () => portal.value }));
 
 import { SystemView } from "@/components/views/system/SystemView";
+import { originFor } from "@/lib/embed/origin";
 import { CHANGING } from "@/lib/offline/guard";
 
 const TB = 1_099_511_627_776;
@@ -205,6 +206,63 @@ describe("System on desktop", () => {
     data.value = { ...world(), arrHealth: [{ svc: "radarr", type: "warning", message: "Indexer slow", wikiUrl: "https://wiki.test/x" }] };
     render(<SystemView />);
     expect(screen.getByRole("link", { name: "How to fix it" })).toHaveAttribute("href", "https://wiki.test/x");
+  });
+
+  describe("the way into the app from a card", () => {
+    const warning = (source: string, svcId = "radarr") => ({ svc: svcId, type: "warning", source, message: `${source} says`, wikiUrl: "https://wiki.test/x" });
+
+    beforeEach(() => window.sessionStorage.clear());
+
+    it.each([
+      ["UpdateCheck", "/system/updates"],
+      ["IndexerStatusCheck", "/system/status"],
+    ])("opens the page that deals with a %s warning", (source, page) => {
+      data.value = { ...world(), services: [svc("radarr")], metrics: null, arrHealth: [warning(source)] };
+      render(<SystemView />);
+      const open = screen.getByRole("link", { name: "Open Radarr" });
+      expect(open).toHaveAttribute("href", `/s/radarr?at=${encodeURIComponent(page)}`);
+      expect(open).toHaveClass("btn-primary");
+      expect(screen.getByRole("link", { name: "How to fix it" })).toHaveClass("btn-secondary");
+    });
+
+    it("opens an app whose pages aren't known at its start", () => {
+      data.value = { ...world(), services: [svc("listenarr")], metrics: null, arrHealth: [warning("DiskCheck", "listenarr")] };
+      render(<SystemView />);
+      expect(screen.getByRole("link", { name: "Open Listenarr" })).toHaveAttribute("href", "/s/listenarr");
+    });
+
+    it("remembers System as the place to go back to", () => {
+      window.history.pushState({}, "", "/system");
+      data.value = { ...world(), services: [svc("radarr")], metrics: null, arrHealth: [warning("UpdateCheck")] };
+      render(<SystemView />);
+      fireEvent.click(screen.getByRole("link", { name: "Open Radarr" }));
+      expect(originFor("radarr")).toEqual({ href: "/system", label: "System" });
+    });
+
+    it("offers none for a service the person can't see", () => {
+      data.value = { ...world(), services: [svc("plex")], metrics: null, arrHealth: [warning("UpdateCheck")] };
+      render(<SystemView />);
+      expect(screen.getByRole("link", { name: "How to fix it" })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Open / })).toBeNull();
+    });
+
+    it("comes second on the card of a service that isn't responding, after Restart", () => {
+      render(<SystemView />);
+      const card = within(screen.getByRole("heading", { name: "Radarr isn’t responding" }).closest("li")!);
+      const restart = card.getByRole("button", { name: "Restart" });
+      const open = card.getByRole("link", { name: "Open Radarr" });
+      expect(restart.nextElementSibling).toBe(open);
+      expect(open).toHaveAttribute("href", "/s/radarr");
+      expect(open).toHaveClass("btn-secondary");
+    });
+
+    it("is not on the cards for a full disk or a refused key", () => {
+      data.value = { ...world(), services: [svc("sonarr", { keyRefused: true })] };
+      render(<SystemView />);
+      expect(screen.getByRole("heading", { name: "/data is 91% full" })).toBeInTheDocument();
+      expect(screen.getByRole("heading", { name: "Sonarr refuses its key" })).toBeInTheDocument();
+      expect(screen.queryByRole("link", { name: /^Open / })).toBeNull();
+    });
   });
 
   it("shows the server's figures and sends an admin to Settings to change the source", () => {
