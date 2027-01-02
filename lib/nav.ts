@@ -46,7 +46,7 @@ export const NAV_ITEMS: NavItem[] = [
     icon: "explore",
     label: "Discover",
     gKey: "h",
-    isActive: (p) => p === "/",
+    isActive: (p) => p === "/" || under(p, "/discover"),
   },
   {
     id: "library",

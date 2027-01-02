@@ -11,6 +11,7 @@ import { hiddenServices, neutralArtwork, tagFor } from "@/lib/data/redact";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
+import { countGenres, genreKey, genresOf, type Genre } from "@/lib/media/genres";
 import { libraryKey } from "@/lib/media/libraryCache";
 import {
   LIBRARY_DIRS,
@@ -57,12 +58,13 @@ export function parseLibraryQuery(params: URLSearchParams): LibraryQuery | null 
   const sort = params.get("sort") ?? "title";
   const dir = params.get("dir") ?? (sort === "title" ? "asc" : "desc");
   const q = params.get("q")?.trim() ?? "";
+  const genre = genreKey(params.get("genre") ?? "");
   const page = count(params.get("page") ?? "1", 1_000_000);
   const pageSize = count(params.get("pageSize") ?? String(PAGE_SIZE), MAX_PAGE_SIZE);
   if (kind !== null && !oneOf(LIBRARY_KINDS, kind)) return null;
   if (filter !== null && !oneOf(LIBRARY_FILTERS, filter)) return null;
-  if (!oneOf(LIBRARY_SORTS, sort) || !oneOf(LIBRARY_DIRS, dir) || page === null || pageSize === null || q.length > MAX_QUERY) return null;
-  return { ...(kind ? { kind } : {}), ...(filter ? { filter } : {}), ...(q ? { q } : {}), sort, dir, page, pageSize };
+  if (!oneOf(LIBRARY_SORTS, sort) || !oneOf(LIBRARY_DIRS, dir) || page === null || pageSize === null || q.length > MAX_QUERY || genre.length > MAX_QUERY) return null;
+  return { ...(kind ? { kind } : {}), ...(filter ? { filter } : {}), ...(q ? { q } : {}), ...(genre ? { genre } : {}), sort, dir, page, pageSize };
 }
 
 /** What needs `library` write: it would tell what a reader's entries leave out. */
@@ -132,6 +134,7 @@ interface Indexed extends LibraryEntry {
   sortKey: string;
   search: string;
   hasFiles: boolean;
+  genres: Genre[];
 }
 
 interface ArrTitle {
@@ -145,6 +148,7 @@ interface ArrTitle {
   added?: string;
   monitored?: boolean;
   qualityProfileId?: number;
+  genres?: string[];
   images?: { coverType: string; remoteUrl?: string; url?: string }[];
 }
 
@@ -177,6 +181,7 @@ function baseEntry(kind: LibraryKind, r: ArrTitle & { id: number }, profiles: Re
     year: r.year || undefined,
     poster: art?.startsWith("/api/artwork?") ? `${art}&size=small` : undefined,
     added: r.added,
+    genres: genresOf(r.genres),
     monitored: Boolean(r.monitored),
     qualityProfile: r.qualityProfileId == null ? undefined : profiles[r.qualityProfileId],
     sortKey: plain(sortTitle),
@@ -344,10 +349,12 @@ function sorted(entries: Indexed[], { sort, dir }: LibraryQuery): Indexed[] {
   });
 }
 
-function matching(entries: Indexed[], { kind, q, filter }: LibraryQuery): Indexed[] {
+const inGenre = (entries: Indexed[], genre: string | undefined) => (genre ? entries.filter((e) => e.genres.some((g) => g.key === genre)) : entries);
+
+function matching(entries: Indexed[], { kind, q, filter, genre }: LibraryQuery): Indexed[] {
   // A query of punctuation alone folds to nothing: then it is looked for as typed.
   const needle = q ? plain(q) || q.toLowerCase() : "";
-  return entries.filter((e) => (!kind || e.kind === kind) && (!filter || FILTERS[filter](e)) && (!needle || e.search.includes(needle)));
+  return inGenre(entries, genre).filter((e) => (!kind || e.kind === kind) && (!filter || FILTERS[filter](e)) && (!needle || e.search.includes(needle)));
 }
 
 type Configs = Awaited<ReturnType<typeof getServiceConfigs>>;
@@ -378,11 +385,12 @@ export async function getLibrary(query: LibraryQuery, user: Pick<AppUser, "role"
   await addResolutions(shown);
 
   const page: LibraryPage = {
-    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, ...entry }) => entry),
+    items: shown.map(({ recordId: _id, sortKey: _key, search: _search, hasFiles: _files, genres: _genres, ...entry }) => entry),
     total: found.length,
     page: query.page,
     pageSize: query.pageSize,
-    counts: { movie: countsOf(all.movie, write), series: countsOf(all.series, write) },
+    counts: { movie: countsOf(inGenre(all.movie, query.genre), write), series: countsOf(inGenre(all.series, query.genre), write) },
+    genres: countGenres(query.kind ? all[query.kind] : [...all.movie, ...all.series]),
     sources: reads.map(({ id, kind, name, ok }): LibrarySource => ({ id, kind, name, ok })),
   };
   return user.role === "admin" ? page : forMember(page, configs, user);

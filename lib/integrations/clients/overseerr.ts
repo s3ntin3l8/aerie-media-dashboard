@@ -250,7 +250,7 @@ interface OverseerrMediaDetails {
   mediaInfo?: { status?: number; mediaUrl?: string; plexUrl?: string; jellyfinMediaId?: string; ratingKey?: string; serviceUrl?: string; externalServiceId?: number };
 }
 
-interface OverseerrSearchResult {
+export interface OverseerrSearchResult {
   id: number;
   mediaType: "movie" | "tv" | "person";
   title?: string;
@@ -277,7 +277,7 @@ function mediaStatusToState(type: "movie" | "tv", status?: number): DiscoverStat
 
 const backdropUrl = (path: string) => `/api/artwork?svc=overseerr&kind=backdrop&ref=${encodeURIComponent(path)}`;
 
-function mapDiscoverResult(r: OverseerrSearchResult): DiscoverItem {
+export function mapDiscoverResult(r: OverseerrSearchResult): DiscoverItem {
   const date = r.releaseDate || r.firstAirDate || "";
   return {
     ...(r.backdropPath ? { backdrop: backdropUrl(r.backdropPath) } : {}),
@@ -285,6 +285,7 @@ function mapDiscoverResult(r: OverseerrSearchResult): DiscoverItem {
     title: r.title || r.name || `#${r.id}`,
     kind: r.mediaType === "tv" ? "series" : "movie",
     year: date ? Number(date.slice(0, 4)) : 0,
+    ...(date ? { releaseDate: date } : {}),
     rating: r.voteAverage ? Math.round(r.voteAverage * 10) / 10 : 0,
     state: mediaStatusToState(r.mediaType === "tv" ? "tv" : "movie", r.mediaInfo?.status),
     overview: r.overview || "",

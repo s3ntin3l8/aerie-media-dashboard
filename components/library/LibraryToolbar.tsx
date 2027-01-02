@@ -1,9 +1,10 @@
 "use client";
-// The search field, the chips with their counts and the order of the list.
+// The search field, the chips with their counts, the genre and the order of the list.
 import React from "react";
 import { Icon } from "@/components/primitives";
 import { SlideMark } from "@/components/portal/SlideMark";
 import { MAX_SEARCH, type LibraryState, type LibraryView } from "@/components/library/libraryUrl";
+import { genreLabel, type GenreCount } from "@/lib/media/genres";
 import type { LibraryKind, LibraryPage, LibrarySort } from "@/lib/media/libraryTypes";
 
 const SORTS: [LibrarySort, string][] = [["added", "Recently added"], ["title", "Title"], ["year", "Newest first"], ["size", "Largest first"]];
@@ -72,5 +73,63 @@ export function LibrarySortControl({ sort, write, phone, onSort }: { sort: Libra
         ))}
       </select>
     </label>
+  );
+}
+
+/** A native select, shown as a button that names the chosen genre. */
+function GenreSelect({ genre, genres, cross, onGenre }: { genre: string; genres?: GenreCount[]; cross?: boolean; onGenre: (key: string) => void }) {
+  const known = genres?.find((g) => g.key === genre);
+  // A genre from a link or another kind is still named, and stays chosen.
+  const name = genre ? (known?.name ?? genreLabel(genre)) : "All genres";
+  return (
+    <label className="aerie-lib-sort aerie-lib-genre">
+      <span aria-hidden="true">{name}</span>
+      {!(genre && cross) && (
+        <span aria-hidden="true">
+          <Icon name="expand_more" size={20} />
+        </span>
+      )}
+      <select aria-label="Genre" value={genre} onChange={(e) => onGenre(e.target.value)}>
+        <option value="">All genres</option>
+        {genre && !known && <option value={genre}>{name}</option>}
+        {genres?.map((g) => (
+          <option key={g.key} value={g.key}>
+            {g.name} ({figure(g.count)})
+          </option>
+        ))}
+      </select>
+    </label>
+  );
+}
+
+/** On a desktop beside the order. */
+export function LibraryGenreControl(props: React.ComponentProps<typeof GenreSelect>) {
+  return (
+    <div className="aerie-lib-genrebox" data-chosen={props.genre ? true : undefined}>
+      <GenreSelect {...props} />
+    </div>
+  );
+}
+
+/** A phone's own line: the genre, a cross that clears it, and how many titles are listed. */
+export function LibraryGenreLine({ total, ...props }: React.ComponentProps<typeof GenreSelect> & { total?: number }) {
+  return (
+    <div className="aerie-lib-genreline">
+      <div className="aerie-lib-genrebox" data-chosen={props.genre ? true : undefined}>
+        <GenreSelect {...props} cross />
+        {props.genre && (
+          <button type="button" className="aerie-lib-genreclear" aria-label="Clear genre" data-offline-ok onClick={() => props.onGenre("")}>
+            <span aria-hidden="true">
+              <Icon name="close" size={20} />
+            </span>
+          </button>
+        )}
+      </div>
+      {total !== undefined && (
+        <p aria-live="polite">
+          {figure(total)} {total === 1 ? "title" : "titles"}
+        </p>
+      )}
+    </div>
   );
 }
