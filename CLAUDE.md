@@ -124,6 +124,11 @@ OIDC config lives here too (`oidcProviderId/Name/Icon`, `oidcScopes`, `oidcGroup
 trace of them (`lib/data/redact.ts`). Anything new that sends a service's id, host or artwork to a
 non-admin has to go through these; neutral tags are in `lib/sourceAlias.ts`.
 
+**Preview as a member**: every `GET` whose answer depends on the person uses `viewerFor(request, user)`
+(`lib/auth/previewViewer.ts`; `tests/unit/preview-routes.test.ts` checks it), and the browser builds its address with
+`useViewerUrl()`. Nothing that changes data looks at `?as=friend`. Switching draws the page anew (`MobileShell`); what a
+module keeps beyond its page is dropped in `components/portal/forgetRead.ts`.
+
 ### Data flow: server snapshot → client polling
 
 1. `lib/data/snapshot.ts` — `getSnapshot()` is the **data facade**. It aggregates every

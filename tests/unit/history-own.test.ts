@@ -37,7 +37,7 @@ function signIn(member: Member) {
   vi.mocked(getSessionUser).mockResolvedValue({ ...member, name: "sam", role: "user", groups: [], levels: { ...NO_LEVELS } });
 }
 async function ids(): Promise<number[]> {
-  const res = await GET();
+  const res = await GET(new Request("http://aerie.example/api"));
   expect(res.status).toBe(200);
   const { history } = (await res.json()) as { history: Record<string, unknown>[] };
   for (const h of history) expect(h).not.toHaveProperty("userId");
@@ -60,7 +60,7 @@ beforeEach(() => {
 describe("GET /api/history without `streams` read", () => {
   it("401s someone not signed in", async () => {
     vi.mocked(auth).mockResolvedValueOnce(null as never);
-    expect((await GET()).status).toBe(401);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(401);
     expect(tautulliStreamHistory).not.toHaveBeenCalled();
   });
 

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { surprise } from "@/lib/media/surprise";
@@ -16,7 +17,7 @@ const ID = /^[ab]-[A-Za-z0-9-]{1,64}$/;
 export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
-  const user = await getSessionUser();
+  const user = await viewerFor(request, await getSessionUser());
   if (!atLeast(user.levels, "library", "read")) return reply({ error: "forbidden" }, 403);
 
   const params = new URL(request.url).searchParams;

@@ -1,6 +1,7 @@
 import "server-only";
 import { NextResponse, type NextRequest } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { atLeast } from "@/lib/auth/sections";
 import { getEarlier } from "@/lib/media/earlier";
@@ -19,7 +20,7 @@ const whole = (value: string | null) => (value && /^\d{1,9}$/.test(value) ? Numb
 export async function GET(req: NextRequest) {
   const session = await auth();
   if (!session?.user) return reply({ error: "unauthorized" }, 401);
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
   const query = req.nextUrl.searchParams;
   const everyone = query.get("scope") === "all";
   if (!atLeast(user.levels, everyone ? "approvals" : "requests", "read")) return reply({ error: "forbidden" }, 403);

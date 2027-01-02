@@ -13,6 +13,7 @@ import { Icon } from "@/components/primitives";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { useSimpleStatus } from "@/components/hooks/useSimpleStatus";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { useSystemProblems } from "@/components/hooks/useSystemProblems";
 import { plannedChip, usePlannedBreak } from "@/components/announcements/usePlannedBreak";
 import { SimpleStatusAnswers, TONE_ICON } from "@/components/status/SimpleStatusAnswers";
@@ -51,9 +52,7 @@ function ManagerChip({ phone }: { phone: boolean }) {
 }
 
 function PlainChip({ phone }: { phone: boolean }) {
-  const { role, realRole } = usePortal();
-  const previewing = realRole === "admin" && role !== "admin";
-  const status = useSimpleStatus(previewing ? "/api/status/simple?as=friend" : "/api/status/simple", true);
+  const status = useSimpleStatus(useViewerUrl()("/api/status/simple"), true);
   const pathname = usePathname();
   // Open on the page it was opened on: going elsewhere closes it.
   const [openOn, setOpenOn] = useState<string | null>(null);

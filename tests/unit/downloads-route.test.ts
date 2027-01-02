@@ -17,6 +17,8 @@ import { downloadsSlowed } from "@/lib/background/slowdown";
 import { GET } from "@/app/api/downloads/route";
 import type { Downloads } from "@/lib/media/downloadTypes";
 
+const ask = () => new Request("http://aerie.example/api");
+
 const item = (serviceId: "sonarr" | "radarr", over = {}) => ({
   key: `${serviceId}:abc`,
   serviceId,
@@ -67,7 +69,7 @@ beforeEach(() => {
 describe("GET /api/downloads", () => {
   it("answers 401 without a session and reads nothing", async () => {
     vi.mocked(auth).mockResolvedValue(null as never);
-    const res = await GET();
+    const res = await GET(ask());
     expect(res.status).toBe(401);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(getDownloads).not.toHaveBeenCalled();
@@ -75,14 +77,14 @@ describe("GET /api/downloads", () => {
 
   it("answers 403 without `downloads` read and reads nothing", async () => {
     signIn("user");
-    const res = await GET();
+    const res = await GET(ask());
     expect(res.status).toBe(403);
     expect(getDownloads).not.toHaveBeenCalled();
   });
 
   it("gives an admin the queue as it is", async () => {
     signIn("admin");
-    const res = await GET();
+    const res = await GET(ask());
     expect(res.status).toBe(200);
     expect(res.headers.get("Cache-Control")).toBe("no-store");
     expect(await res.json()).toEqual(downloads);
@@ -92,13 +94,13 @@ describe("GET /api/downloads", () => {
     signIn("user", mayRead);
     vi.mocked(getServiceAccess).mockResolvedValue(() => false);
     vi.mocked(downloadsSlowed).mockResolvedValueOnce(true);
-    expect((await (await GET()).json()).slowed).toBe(true);
+    expect((await (await GET(ask())).json()).slowed).toBe(true);
   });
 
   it("names no hidden service to someone else", async () => {
     signIn("user", mayRead);
     vi.mocked(getServiceAccess).mockResolvedValue((s) => ["radarr", "nzbget"].includes(s.id));
-    const res = await GET();
+    const res = await GET(ask());
     expect(res.status).toBe(200);
     const body = await res.json();
     expect(body.items[0]).toMatchObject({ key: "s5:q1", serviceId: "s5", problem: "Needs a look by an admin" });

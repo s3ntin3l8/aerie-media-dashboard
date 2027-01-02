@@ -8,7 +8,8 @@ export const dynamic = "force-dynamic";
 
 const noStore = { "Cache-Control": "private, no-store" };
 
-/** The four plain answers (`system` read). `?as=friend` shows an admin what a friend gets. */
+/** The four plain answers (`system` read). `?as=friend` shows an admin what a friend gets
+ *  (statusFor); whether they may ask follows their own level, as /status/simple always shows admins that view. */
 export async function GET(request: Request) {
   const session = await auth();
   if (!session?.user) return NextResponse.json({ error: "unauthorized" }, { status: 401, headers: noStore });

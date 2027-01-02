@@ -33,7 +33,8 @@ async function getJson<T>(url: string): Promise<T | null> {
   }
 }
 
-/** Reads the person's own requests and the simple status and stores what a page without a connection shows. */
+/** Reads the person's own requests and the simple status and stores what a page without a connection shows.
+ *  Always as themselves, not through useViewerUrl(): that page outlives the browser tab, a preview doesn't. */
 export async function saveLastKnown(userId: string, may: { requests: boolean; status: boolean }): Promise<void> {
   const token = ticket(userId);
   if (!token) return;

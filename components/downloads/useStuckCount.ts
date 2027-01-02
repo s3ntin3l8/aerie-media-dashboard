@@ -6,6 +6,7 @@
 // number follows the page at once while it is open.
 // ============================================================
 import { useEffect, useSyncExternalStore } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 
 export const STUCK_POLL_MS = 60_000;
 
@@ -25,6 +26,7 @@ const subscribe = (listener: () => void) => {
 
 /** 0 for anyone without `downloads` read, who is never asked for. A failed read keeps the last number. */
 export function useStuckCount(enabled: boolean): number {
+  const viewerUrl = useViewerUrl();
   const value = useSyncExternalStore(subscribe, () => count, () => 0);
   useEffect(() => {
     if (!enabled) return;
@@ -32,7 +34,7 @@ export function useStuckCount(enabled: boolean): number {
     const read = async () => {
       if (document.hidden) return;
       try {
-        const res = await fetch("/api/downloads/stuck", { cache: "no-store", signal: ctrl.signal });
+        const res = await fetch(viewerUrl("/api/downloads/stuck"), { cache: "no-store", signal: ctrl.signal });
         if (!res.ok) return;
         const body = (await res.json()) as { stuck?: unknown };
         if (!ctrl.signal.aborted && typeof body.stuck === "number") reportStuck(body.stuck);
@@ -48,6 +50,6 @@ export function useStuckCount(enabled: boolean): number {
       clearInterval(timer);
       document.removeEventListener("visibilitychange", read);
     };
-  }, [enabled]);
+  }, [enabled, viewerUrl]);
   return enabled ? value : 0;
 }

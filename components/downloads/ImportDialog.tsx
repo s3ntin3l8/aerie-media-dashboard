@@ -6,6 +6,7 @@
 // screen on a phone (styles/downloads-import.css).
 // ============================================================
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { ImportFileLine } from "@/components/downloads/ImportFileLine";
 import { filesUrl, readImportFiles } from "@/components/downloads/importFiles";
@@ -38,7 +39,7 @@ export function ImportDialog({
   const [sending, setSending] = useState(false);
   const [refused, setRefused] = useState<string>();
   const [version, setVersion] = useState(0);
-  const url = filesUrl(item);
+  const url = useViewerUrl()(filesUrl(item));
   const season = item.seasons?.length === 1 ? item.seasons[0] : undefined;
 
   // `url` and `season` stay the same while the queue is polled; `item` doesn't.

@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { auth } from "@/auth";
+import { viewerFor } from "@/lib/auth/previewViewer";
 import { getSessionUser } from "@/lib/session";
 import { tautulliStreamHistory, tautulliUsers } from "@/lib/integrations/clients";
 import { getMembers } from "@/lib/integrations/registry";
@@ -10,12 +11,12 @@ import type { StreamHistoryItem } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-export async function GET() {
+export async function GET(req: Request) {
   // Real auth gate: getSessionUser() never returns null (it falls back to a guest), so it can't
   // be used as the auth signal. Check the live session first, then resolve the normalized user.
   const session = await auth();
   if (!session?.user) return new NextResponse("Unauthorized", { status: 401 });
-  const user = await getSessionUser();
+  const user = await viewerFor(req, await getSessionUser());
 
   // Everybody's history needs `streams` read; without it a person gets their own entries only.
   let history: StreamHistoryItem[];

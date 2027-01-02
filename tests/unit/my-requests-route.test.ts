@@ -15,10 +15,10 @@ beforeEach(() => vi.clearAllMocks());
 describe("GET /api/requests/mine", () => {
   it("needs a session and `requests` read", async () => {
     auth.mockResolvedValue(null);
-    expect((await GET()).status).toBe(401);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(401);
     auth.mockResolvedValue({ user: {} });
     session.mockResolvedValue({ levels: NO_LEVELS });
-    expect((await GET()).status).toBe(403);
+    expect((await GET(new Request("http://aerie.example/api"))).status).toBe(403);
     expect(read).not.toHaveBeenCalled();
   });
 
@@ -26,7 +26,7 @@ describe("GET /api/requests/mine", () => {
     auth.mockResolvedValue({ user: {} });
     const user = { id: "u", levels: ADMIN_LEVELS };
     session.mockResolvedValue(user);
-    const res = await GET();
+    const res = await GET(new Request("http://aerie.example/api"));
     expect(res.headers.get("Cache-Control")).toContain("no-store");
     expect(read).toHaveBeenCalledWith(user);
   });

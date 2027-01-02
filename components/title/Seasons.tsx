@@ -4,6 +4,7 @@
 // and again whenever the title is, so a download shows up.
 // ============================================================
 import React, { useEffect, useState } from "react";
+import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { Loading, SkeletonLine } from "@/components/Skeleton";
 import { EpisodeSlot, SeasonSlot } from "@/components/title/slots";
@@ -15,13 +16,14 @@ import type { SeasonEpisodes, TitleEpisode } from "@/lib/media/episodeTypes";
 import type { TitleDetail, TitleSeason } from "@/lib/media/titleTypes";
 
 function useEpisodes(tvdbId: number, season: number, open: boolean, version: number): SeasonEpisodes | null {
+  const viewerUrl = useViewerUrl();
   const [answer, setAnswer] = useState<SeasonEpisodes | null>(null);
   useEffect(() => {
     if (!open) return;
     const ctrl = new AbortController();
     // A failed re-read keeps the list that is there.
     const failed = () => setAnswer((a) => (a?.ok ? a : { episodes: [], ok: false }));
-    fetch(`/api/media/episodes?seriesId=${tvdbId}&season=${season}`, { cache: "no-store", signal: ctrl.signal })
+    fetch(viewerUrl(`/api/media/episodes?seriesId=${tvdbId}&season=${season}`), { cache: "no-store", signal: ctrl.signal })
       .then(async (res) => {
         const body = res.ok ? ((await res.json()) as SeasonEpisodes) : null;
         if (body?.ok) setAnswer(body);
@@ -31,7 +33,7 @@ function useEpisodes(tvdbId: number, season: number, open: boolean, version: num
         if (!ctrl.signal.aborted) failed();
       });
     return () => ctrl.abort();
-  }, [tvdbId, season, open, version]);
+  }, [tvdbId, season, open, version, viewerUrl]);
   return answer;
 }
 

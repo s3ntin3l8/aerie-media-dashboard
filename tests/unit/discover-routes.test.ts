@@ -23,6 +23,8 @@ import { GET as newGET } from "@/app/api/discover/new/route";
 import { withEpisodeCounts } from "@/lib/data/episodes";
 import { ADMIN_LEVELS, NO_LEVELS, type SectionLevels } from "@/lib/auth/sections";
 
+const ask = () => new Request("http://aerie.example/api");
+
 function as(id: string, levels: Partial<SectionLevels> = { requests: "write", library: "read" }, role: "admin" | "user" = "user") {
   vi.mocked(getSessionUser).mockResolvedValue({ id, name: id, email: `${id}@x`, role, groups: [], levels: role === "admin" ? ADMIN_LEVELS : { ...NO_LEVELS, ...levels } });
 }
@@ -45,9 +47,9 @@ afterEach(() => vi.restoreAllMocks());
 describe("GET /api/discover/watchlist", () => {
   it("gives two people their own watchlists", async () => {
     as("mia");
-    const mia = await read(await watchlistGET());
+    const mia = await read(await watchlistGET(ask()));
     as("sam");
-    const sam = await read(await watchlistGET());
+    const sam = await read(await watchlistGET(ask()));
     expect(mia).toEqual([{ id: "w4", title: "list of 4", kind: "movie" }]);
     expect(sam).toEqual([{ id: "w5", title: "list of 5", kind: "movie" }]);
     expect(vi.mocked(C.overseerrWatchlist).mock.calls.map((c) => c[0])).toEqual([4, 5]);
@@ -55,24 +57,24 @@ describe("GET /api/discover/watchlist", () => {
 
   it("is empty without a linked account, when the lookup fails, and without Overseerr", async () => {
     as("nobody");
-    expect(await read(await watchlistGET())).toEqual([]);
+    expect(await read(await watchlistGET(ask()))).toEqual([]);
     as("admin", undefined, "admin");
-    expect(await read(await watchlistGET())).toEqual([]);
+    expect(await read(await watchlistGET(ask()))).toEqual([]);
     as("mia");
     vi.mocked(resolveOverseerrUserId).mockResolvedValueOnce({ id: 1, failed: true });
-    expect(await read(await watchlistGET())).toEqual([]);
+    expect(await read(await watchlistGET(ask()))).toEqual([]);
     vi.mocked(getServiceSecret).mockResolvedValueOnce(null);
-    expect(await read(await watchlistGET())).toEqual([]);
+    expect(await read(await watchlistGET(ask()))).toEqual([]);
     expect(C.overseerrWatchlist).not.toHaveBeenCalled();
     vi.mocked(C.overseerrWatchlist).mockRejectedValueOnce(new Error("down"));
-    expect(await read(await watchlistGET())).toEqual([]);
+    expect(await read(await watchlistGET(ask()))).toEqual([]);
   });
 
   it("needs a session and `requests` read", async () => {
     as("mia", { library: "write", approvals: "write" });
-    expect((await watchlistGET()).status).toBe(403);
+    expect((await watchlistGET(ask())).status).toBe(403);
     vi.mocked(auth).mockResolvedValueOnce(null as never);
-    expect((await watchlistGET()).status).toBe(401);
+    expect((await watchlistGET(ask())).status).toBe(401);
     expect(C.overseerrWatchlist).not.toHaveBeenCalled();
   });
 });
@@ -80,29 +82,29 @@ describe("GET /api/discover/watchlist", () => {
 describe("GET /api/discover/new", () => {
   it("needs a session and `library` read", async () => {
     as("mia", { requests: "write" });
-    expect((await newGET()).status).toBe(403);
+    expect((await newGET(ask())).status).toBe(403);
     vi.mocked(auth).mockResolvedValueOnce(null as never);
-    expect((await newGET()).status).toBe(401);
+    expect((await newGET(ask())).status).toBe(401);
     expect(C.tautulliAddedSince).not.toHaveBeenCalled();
   });
 
   it("sends a member entries that don't name the library server", async () => {
     as("mia");
-    const items = await read(await newGET());
+    const items = await read(await newGET(ask()));
     expect(items).toMatchObject([{ id: "new-0", title: "Plex film", art: "/api/artwork?svc=s1&ref=%2Fx" }]);
     expect(C.jellyfinAddedSince).not.toHaveBeenCalled();
     as("boss", undefined, "admin");
-    expect((await read(await newGET()))[0].art).toContain("svc=tautulli");
+    expect((await read(await newGET(ask())))[0].art).toContain("svc=tautulli");
   });
 
   it("falls back to Jellyfin, and is empty when neither answers", async () => {
     as("mia");
     vi.mocked(C.tautulliAddedSince).mockRejectedValue(new Error("down"));
-    expect((await read(await newGET()))[0].title).toBe("Jellyfin film");
+    expect((await read(await newGET(ask())))[0].title).toBe("Jellyfin film");
     vi.mocked(getServiceConfigs).mockResolvedValue([{ id: "jellyfin", active: false }] as never);
-    expect(await read(await newGET())).toEqual([]);
+    expect(await read(await newGET(ask()))).toEqual([]);
     vi.mocked(getServiceConfigs).mockRejectedValue(new Error("db"));
-    expect(await read(await newGET())).toEqual([]);
+    expect(await read(await newGET(ask()))).toEqual([]);
   });
 });
 
