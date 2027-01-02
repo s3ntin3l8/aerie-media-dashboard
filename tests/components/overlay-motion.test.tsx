@@ -174,6 +174,8 @@ describe("a dialog that closes", () => {
     const opener = press("Open");
     fireEvent.click(screen.getByText("Save"));
     expect(pictures()).toHaveLength(0);
+    // jsdom may have a frame of its own waiting; a picture's timer would be there much longer.
+    pass(OVERLAY_LEAVE_MS / 2);
     expect(vi.getTimerCount()).toBe(0);
     expect(opener).toHaveFocus();
   });

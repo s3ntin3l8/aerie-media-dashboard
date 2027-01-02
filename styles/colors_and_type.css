@@ -122,6 +122,11 @@
   --control-h:    36px; /* buttons and the fields next to them; 44px on phones and touch, see below */
   --control-h-sm: 30px;
 
+  /* ── PAGE FRAME ───────────────────────────────────── */
+  --page-max: 1600px; /* a page's content, with the space at its sides */
+  --page-pad: 32px;   /* at each side; 16px on phones, see below */
+  --page-top: 24px;   /* from the top bar to a plain heading */
+
   /* ── MOTION ───────────────────────────────────────── */
   --dur-fast: 120ms; /* hover, press */
   --dur-base: 200ms; /* menus, small panels */
@@ -145,6 +150,10 @@
     --control-h:    44px;
     --control-h-sm: 44px;
   }
+}
+
+@media (max-width: 768px) {
+  :root { --page-pad: 16px; }
 }
 
 /* ════════════════════════════════════════════════════════
