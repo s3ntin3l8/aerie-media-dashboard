@@ -15,6 +15,7 @@ import { AnnouncementBanner } from "@/components/announcements/AnnouncementBanne
 import { RequestDialog } from "@/components/requests/RequestDialog";
 import { Hero } from "@/components/views/discover/Hero";
 import { YoureWatching } from "@/components/views/discover/YoureWatching";
+import { CarryOn } from "@/components/views/discover/CarryOn";
 import { YourRequests } from "@/components/views/discover/YourRequests";
 import { useMyRequests } from "@/components/views/requests/useMyRequests";
 import { NewHere } from "@/components/views/discover/NewHere";
@@ -68,6 +69,7 @@ export function Discover() {
           {library && <Surprise />}
           <div className="disc-sections">
             <YoureWatching userId={user.id} />
+            {library && <CarryOn />}
             {read && (mine.loading ? <RequestsPlaceholder /> : <YourRequests requests={mine.data?.items ?? []} />)}
             {library && (newHere.loading ? <PosterRowPlaceholder id="new" title="New here" /> : <NewHere items={newHere.items} />)}
             {library && <ComingSoon upcoming={upcoming} />}

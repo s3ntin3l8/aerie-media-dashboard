@@ -34,6 +34,7 @@ import { jellyfin } from "./jellyfin.mjs";
 import { createImports } from "./imports.mjs";
 import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
+import { carryOnTautulli } from "./carryon.mjs";
 import { leavingRequests } from "./leaving.mjs";
 import { browseLists } from "./browse.mjs";
 import { seerrCollection } from "./collections.mjs";
@@ -241,6 +242,8 @@ function recentlyAdded({ tmdbId, ageDays, grain }, now) {
 }
 
 function tautulli(cmd, q, ctx) {
+  const carry = carryOnTautulli(cmd, q, ctx.now);
+  if (carry !== undefined) return carry;
   const surprise = spaceTautulli(cmd, q, ctx.now, surpriseTautulli(cmd, q, ctx.now));
   if (surprise !== undefined) return surprise;
   const unwatched = unwatchedTautulli(cmd, q, ctx.now);

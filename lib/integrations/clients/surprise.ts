@@ -22,17 +22,23 @@ export interface JellyfinLibraryItem {
   Overview?: string;
   Genres?: string[];
   SeriesId?: string;
+  /** "Movie", "Episode", "Series" */
+  Type?: string;
+  SeriesName?: string;
+  /** of an episode: its season and number */
+  ParentIndexNumber?: number;
+  IndexNumber?: number;
   ProviderIds?: { Tmdb?: string };
   UserData?: { Played?: boolean; PlayedPercentage?: number; PlaybackPositionTicks?: number; LastPlayedDate?: string };
 }
 
-async function jellyfin<T>(path: string): Promise<T> {
+export async function jellyfinGet<T>(path: string): Promise<T> {
   const { apiKey, json } = await serviceClient("jellyfin");
   return json<T>(path, { headers: { Authorization: `MediaBrowser Token="${apiKey}"` }, timeoutMs: 10_000 });
 }
 
 export function jellyfinItems(params: Record<string, string | number>): Promise<{ Items?: JellyfinLibraryItem[]; TotalRecordCount?: number }> {
-  return jellyfin(`/Items?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`);
+  return jellyfinGet(`/Items?${new URLSearchParams(Object.entries(params).map(([k, v]) => [k, String(v)]))}`);
 }
 
 export interface JellyfinUser {
@@ -42,4 +48,4 @@ export interface JellyfinUser {
   Policy?: { IsDisabled?: boolean };
 }
 
-export const jellyfinUsers = () => jellyfin<JellyfinUser[]>("/Users");
+export const jellyfinUsers = () => jellyfinGet<JellyfinUser[]>("/Users");
