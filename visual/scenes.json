@@ -24,6 +24,12 @@
       "settle": "text=Your watchlist"
     },
     {
+      "name": "discover-genre",
+      "path": "/discover/genre/movie/9648",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street"
+    },
+    {
       "name": "home-watching",
       "path": "/",
       "tags": ["check", "audit"],

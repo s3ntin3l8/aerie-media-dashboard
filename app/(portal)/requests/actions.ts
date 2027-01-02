@@ -25,6 +25,7 @@ import { refusal, type RequestOptions } from "@/lib/requests/dialog";
 import { readQuota, readTitle, type OwnRequest } from "@/lib/requests/options";
 import { MAX_REASON } from "@/lib/requests/waitingTypes";
 import { QUALITY_PROFILES } from "@/lib/categories";
+import { bustBrowseLists } from "@/lib/integrations/clients/overseerr-discover";
 import type { OverseerrRequestDetails } from "@/lib/integrations/clients";
 import type { AppUser, DiscoverItem, MediaKind, QualityProfile } from "@/lib/types";
 
@@ -200,6 +201,7 @@ export async function submitRequest(pick: Pick<DiscoverItem, "id" | "kind">, sea
       });
       bustRequests();
       for (const key of DISCOVER_CACHES) bustCache(key);
+      bustBrowseLists();
       if (userId) {
         bustCache(watchlistCacheKey(userId));
         bustCache(`overseerr:quota:${userId}`);
@@ -267,6 +269,7 @@ export async function reviewRequest(id: string, action: "approve" | "decline", r
       await runOperation({ action: `${action} request`, serviceId: "overseerr", target: knownTitle(request.kind, request.tmdbId) ?? `request ${numeric}`, section: "approvals" }, () => overseerrReview(numeric, action));
       bustRequests();
       for (const key of DISCOVER_CACHES) bustCache(key);
+      bustBrowseLists();
       if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);
       const saved = await saveDecision(numeric, action === "approve" ? "approved" : "declined", why || null, user.id);
       return { ok: true, message: !saved && why ? "Request declined, but the reason wasn’t saved." : done };
@@ -334,6 +337,7 @@ export async function deleteRequest(id: string): Promise<SubmitResult> {
       }
       bustRequests();
       for (const key of DISCOVER_CACHES) bustCache(key);
+      bustBrowseLists();
       if (request.requesterId) bustCache(`overseerr:quota:${request.requesterId}`);
       return { ok: true, message: approved ? "Request removed" : "Request cancelled" };
     });
