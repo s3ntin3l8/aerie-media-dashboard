@@ -43,6 +43,19 @@
 .aerie-lib-sort select { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: pointer; font-size: 16px; }
 .aerie-lib-sort:focus-within { outline: 2px solid var(--primary); outline-offset: 2px; }
 
+/* The genre: a button like the order, in the accent colour once one is chosen. */
+.aerie-lib-genrebox { display: flex; flex-shrink: 0; align-items: center; border-radius: 9999px; }
+.aerie-lib-genrebox .aerie-lib-genre { white-space: nowrap; }
+.aerie-lib-genrebox[data-chosen] { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.aerie-lib-genrebox[data-chosen] .aerie-lib-genre { background: none; color: var(--primary); }
+/* On a phone its own line, and a label, not an icon like the order. */
+.aerie-lib-genreline { display: flex; align-items: center; gap: 12px; min-width: 0; font-size: 14px; color: var(--on-surface-variant); }
+.aerie-lib-genreline .aerie-lib-genrebox { min-width: 0; background: color-mix(in srgb, var(--on-surface) 10%, transparent); }
+.aerie-lib-genreline .aerie-lib-genrebox[data-chosen] { background: color-mix(in srgb, var(--primary) 16%, transparent); }
+.aerie-lib[data-phone] .aerie-lib-genreline .aerie-lib-genre { padding: 0 16px; }
+.aerie-lib[data-phone] .aerie-lib-genreline [data-chosen] .aerie-lib-genre { padding-right: 4px; }
+.aerie-lib-genreclear { display: inline-flex; align-items: center; justify-content: center; width: var(--control-h); min-width: 44px; height: var(--control-h); min-height: 44px; padding: 0; border: none; border-radius: 9999px; background: none; color: var(--primary); cursor: pointer; }
+
 .aerie-lib-list { display: flex; flex-direction: column; gap: 24px; }
 .aerie-lib-list[aria-busy="true"] { opacity: 0.55; }
 .aerie-lib-grid { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 30px 22px; }

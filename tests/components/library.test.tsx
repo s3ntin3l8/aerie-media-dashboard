@@ -73,6 +73,7 @@ const page = (items: LibraryEntry[], over: Partial<LibraryPage> = {}): LibraryPa
   page: 1,
   pageSize: 50,
   counts: { movie: { all: 1200, missing: 30, cutoff: 100 }, series: { all: 84, missing: 7, cutoff: 12 } },
+  genres: [],
   sources: [
     { id: "radarr", kind: "movie", name: "Radarr", ok: true },
     { id: "sonarr", kind: "series", name: "Sonarr", ok: true },

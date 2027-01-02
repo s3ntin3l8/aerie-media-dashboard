@@ -36,6 +36,9 @@ import {
   overseerrPopularMovies,
   overseerrPopularTv,
   overseerrWatchlist,
+  overseerrUpcoming,
+  overseerrGenres,
+  overseerrByGenre,
   tautulliAddedSince,
   sonarrEpisodeCounts,
   arrDiskSpace,
@@ -232,6 +235,17 @@ describe("overseerr", () => {
       const items = await feed();
       expect(items.length).toBeGreaterThan(0);
       expect(items[0].art).toContain("/api/artwork?svc=overseerr");
+    }
+    for (const kind of ["movie", "series"] as const) {
+      const soon = (await overseerrUpcoming(kind)).results;
+      expect(soon.length).toBeGreaterThan(0);
+      expect(soon.every((i) => i.kind === kind && Date.parse(i.releaseDate!) > now)).toBe(true);
+      const genres = await overseerrGenres(kind);
+      expect(genres.length).toBeGreaterThanOrEqual(6);
+      expect(genres[0].backdrop).toContain("/api/artwork?svc=overseerr");
+      const titles = (await overseerrByGenre(kind, genres[0].id)).results;
+      expect(titles.length).toBeGreaterThan(0);
+      expect(titles.every((i) => i.kind === kind)).toBe(true);
     }
   });
 });

@@ -46,11 +46,16 @@ export function NotSetUp({ admin }: { admin: boolean }) {
   );
 }
 
-export function NoMatch({ q, mayRequest, onClear }: { q: string; mayRequest: boolean; onClear: () => void }) {
+export function NoMatch({ q, mayRequest, onClear, onAllGenres }: { q: string; mayRequest: boolean; onClear: () => void; onAllGenres?: () => void }) {
   return (
     <div className="aerie-lib-empty">
       <p>Nothing in the library matches.</p>
       <div>
+        {onAllGenres && (
+          <button type="button" className="btn btn-tonal" onClick={onAllGenres}>
+            Show all genres
+          </button>
+        )}
         <button type="button" className="btn btn-tonal" onClick={onClear}>
           Clear filters
         </button>

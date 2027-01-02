@@ -183,7 +183,7 @@ describe("Discover", () => {
     await screen.findByRole("region", { name: "Your watchlist" });
     expect(region("New here")).toBeNull();
     expect(region("Coming soon")).toBeNull();
-    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/watchlist", "/api/requests/mine"]);
+    expect(fetchMock.mock.calls.map((c) => c[0]).filter((u) => u !== "/api/announcements")).toEqual(["/api/discover/soon", "/api/discover/genres", "/api/discover/watchlist", "/api/requests/mine"]);
   });
 
   it("stays usable when a route fails", async () => {
