@@ -17,11 +17,13 @@ export async function tautulliCommand<T>(cmd: string, params: Record<string, str
 export interface JellyfinLibraryItem {
   Id: string;
   Name?: string;
+  Type?: string;
   ProductionYear?: number;
   RunTimeTicks?: number;
   Overview?: string;
   Genres?: string[];
   SeriesId?: string;
+  SeriesName?: string;
   ProviderIds?: { Tmdb?: string };
   UserData?: { Played?: boolean; PlayedPercentage?: number; PlaybackPositionTicks?: number; LastPlayedDate?: string };
 }

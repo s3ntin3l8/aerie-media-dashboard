@@ -1,0 +1,3 @@
+/* "More like this" on a title's page: Discover's row of posters. It brings the frame's own side padding,
+   so it reaches out over the title's by as much, and its posters start where the title's text does. */
+.disc-sections.title-similar { margin: 0 calc(-1 * var(--page-pad)); padding-block: 0; }

@@ -60,6 +60,26 @@ export function overseerrCollection(tmdbId: number): Promise<DiscoverItem[]> {
   );
 }
 
+/**
+ * What Seerr names as going with a title, kept a day per title. Under the lists' key, so a request made
+ * here empties it, and after the day a failure shows rather than an old state. Nobody's history is in it.
+ */
+export function overseerrRecommendations(kind: MediaKind, tmdbId: number): Promise<DiscoverItem[]> {
+  const id = Math.trunc(tmdbId);
+  return cached(
+    `${TITLES}recommendations:${upstream(kind)}:${id}`,
+    24 * TTL,
+    async () => {
+      const data = await ask<{ results?: OverseerrSearchResult[] }>(`${upstream(kind)}/${id}/recommendations?language=en`);
+      return (data.results ?? [])
+        .map((r) => ({ ...r, mediaType: r.mediaType ?? (upstream(kind) as "movie" | "tv") }))
+        .filter((r) => r.mediaType === "movie" || r.mediaType === "tv")
+        .map(mapDiscoverResult);
+    },
+    { stale: false },
+  );
+}
+
 export function overseerrGenres(kind: MediaKind): Promise<Genre[]> {
   return cached(`overseerr:genres:${kind}`, TTL, async () => {
     const data = await ask<{ id: number; name?: string; backdrops?: string[] }[]>(`discover/genreslider/${upstream(kind)}?language=en`);

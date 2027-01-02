@@ -15,6 +15,7 @@ import { Cast } from "@/components/title/Cast";
 import { ReleaseProvider } from "@/components/title/ReleaseProvider";
 import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
+import { Similar } from "@/components/title/Similar";
 import { ExtraSections } from "@/components/title/slots";
 import { TitleActions } from "@/components/title/TitleActions";
 import { TitleBack } from "@/components/title/TitleBack";
@@ -88,6 +89,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
               <ExtraSections title={title} />
               {/* On a phone it is the last thing on the page. */}
               {phone && <TitleLeaving key={`${kind}:${id}`} title={title} />}
+              <Similar key={`similar:${kind}:${id}`} kind={kind} id={id} />
             </div>
             {phone && <div className="title-footer btn-foot"><TitleActions title={title} part="main" /></div>}
           </div>

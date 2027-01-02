@@ -52,7 +52,8 @@ const unescaped = (text: string) =>
     return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
 
-const nameOf = (title: string | undefined) => plain(unescaped(title ?? "").replace(/\s*\(\d{4}\)\s*$/, ""));
+/** A title as a play and a list can be compared: unescaped, without its year, plain. */
+export const nameOf = (title: string | undefined) => plain(unescaped(title ?? "").replace(/\s*\(\d{4}\)\s*$/, ""));
 
 /** Null when the title can't be told apart by name and year. */
 function matchKey(kind: LibraryKind, title: string | undefined, year: unknown): string | null {
