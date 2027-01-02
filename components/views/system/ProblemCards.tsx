@@ -11,6 +11,7 @@ import { Icon } from "@/components/primitives";
 import { useDismissProblem } from "@/components/hooks/useDismissProblem";
 import { useListMotion } from "@/components/hooks/useListMotion";
 import { LogsModal } from "@/components/modals/LogsModal";
+import { AppLink } from "@/components/portal/AppLink";
 import { useRefresh, useSnapshot } from "@/components/portal/DataProvider";
 import { useDialogFocus } from "@/components/portal/AllApps";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -72,7 +73,10 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
       {/* Stays when empty (system.css), so that the last card can fade too. */}
       <ul ref={listMotion} className="aerie-problems">
         {problems.map((p) => {
-          const service = p.kind === "service" ? services.find((s) => s.id === p.serviceId) : undefined;
+          // Found only among what this person may see: nothing opens a hidden app.
+          const about = services.find((s) => s.id === p.serviceId);
+          const service = p.kind === "service" ? about : undefined;
+          const warned = p.kind === "warning" ? about : undefined;
           const canLogs = Boolean(service && lokiConfigured);
           const canSpace = p.kind === "disk" && canFreeSpace;
           return (
@@ -83,12 +87,22 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
               <div>
                 <h2>{p.title}</h2>
                 <p>{p.text}</p>
-                {(service?.canRestart || canLogs || canSpace || p.href || p.kind === "key") && (
+                {(service || warned || canSpace || p.href || p.kind === "key") && (
                   <div className="aerie-problem-actions">
                     {service?.canRestart && (
                       <button data-changes type="button" className="btn btn-primary" onClick={() => setRestartFor(service)}>
                         Restart
                       </button>
+                    )}
+                    {service && (
+                      <AppLink app={service.id} className="btn btn-secondary">
+                        Open {service.name}
+                      </AppLink>
+                    )}
+                    {warned && (
+                      <AppLink app={warned.id} at={p.openAt} className="btn btn-primary aerie-problem-open">
+                        Open {warned.name}
+                      </AppLink>
                     )}
                     {canLogs && (
                       <button type="button" className="btn btn-secondary" data-offline-ok onClick={() => setLogsFor(service!)}>
@@ -108,6 +122,7 @@ export function ProblemCards({ problems, dismissed, services, phone }: { problem
                     {p.href && (
                       <a className="btn btn-secondary" href={p.href} target="_blank" rel="noopener noreferrer">
                         How to fix it
+                        <span aria-hidden="true"><Icon name="open_in_new" size={16} /></span>
                       </a>
                     )}
                   </div>

@@ -4,7 +4,7 @@
    the shell's breakpoint.
    ============================================================ */
 .myreq { flex: 1; min-height: 0; overflow-y: auto; background: var(--surface); }
-.myreq-page { max-width: 1440px; margin: 0 auto; padding: 40px 40px 56px; display: flex; flex-direction: column; gap: 40px; }
+.myreq-page { max-width: var(--page-max); margin: 0 auto; padding: var(--page-top) var(--page-pad) 56px; display: flex; flex-direction: column; gap: 40px; }
 .myreq ul { list-style: none; margin: 0; padding: 0; }
 .myreq-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: flex-end; gap: 12px 24px; }
 .myreq-head h1 { margin: 0 auto 0 0; font-family: var(--font-headline); font-size: clamp(30px, 4.4vw, 56px); font-weight: 800; line-height: 1.05; letter-spacing: -0.03em; color: var(--on-surface); }
@@ -26,11 +26,11 @@
 @media (max-width: 768px) {
   /* The phone's page area scrolls itself. */
   .myreq { overflow-y: visible; flex: none; }
-  .myreq-page { padding: 16px 18px 24px; gap: 20px; }
+  .myreq-page { padding: var(--page-top) var(--page-pad) 24px; gap: 20px; }
   .myreq-head { flex-direction: column; align-items: flex-start; gap: 8px; }
   .myreq-head h1 { margin: 0; }
   /* The main action stays within thumb reach. */
-  .myreq .myreq-ask { position: fixed; right: 18px; bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; box-shadow: var(--shadow-lg); }
+  .myreq .myreq-ask { position: fixed; right: var(--page-pad); bottom: calc(80px + env(safe-area-inset-bottom)); z-index: 20; box-shadow: var(--shadow-lg); }
   .myreq-page { padding-bottom: 80px; }
   /* The list runs through without headings; screen readers keep them. */
   .myreq-group h2 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }

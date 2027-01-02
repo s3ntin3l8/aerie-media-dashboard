@@ -76,6 +76,8 @@ export interface Problem {
   serviceId?: string;
   /** Where to read how to fix it. */
   href?: string;
+  /** The page inside the service's app where a warning is dealt with. */
+  openAt?: string;
 }
 
 type Unlined = Omit<Problem, "line"> & { line?: string };
@@ -157,6 +159,14 @@ export function warningKey({ svc, source = "", message }: HealthIssue): string {
   return `warning:${svc}:${source}:${said}`;
 }
 
+/** Radarr and Sonarr have these pages. Of any other app the paths aren't known: it opens at its start. */
+const HAS_SYSTEM_PAGES = ["radarr", "sonarr"];
+
+function warningPage({ svc, source }: HealthIssue): string | undefined {
+  if (!HAS_SYSTEM_PAGES.includes(svc)) return undefined;
+  return source === "UpdateCheck" ? "/system/updates" : "/system/status";
+}
+
 /** Two that say the same are one; the worse of them counts. */
 function warningProblems(issues: HealthIssue[], services: Service[]): Unlined[] {
   const byKey = new Map<string, Unlined>();
@@ -174,6 +184,7 @@ function warningProblems(issues: HealthIssue[], services: Service[]): Unlined[] 
       line: h.message ? `${name}: ${h.message}` : undefined,
       serviceId: h.svc,
       href: h.wikiUrl,
+      openAt: warningPage(h),
     });
   }
   return [...byKey.values()];

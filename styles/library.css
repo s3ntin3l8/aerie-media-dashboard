@@ -2,9 +2,9 @@
    AERIE — Library
    ============================================================ */
 
-.aerie-lib { flex: 1; min-height: 0; overflow-y: auto; padding: 24px 32px 40px; display: flex; flex-direction: column; gap: 18px; }
+.aerie-lib { flex: 1; min-height: 0; overflow-y: auto; padding: var(--page-top) var(--page-side) 40px; display: flex; flex-direction: column; gap: 18px; }
 .aerie-lib > * { flex-shrink: 0; }
-.aerie-lib[data-phone] { padding: 8px 16px 24px; gap: 12px; overflow: visible; }
+.aerie-lib[data-phone] { padding: var(--page-top) var(--page-side) 24px; gap: 12px; overflow: visible; }
 .aerie-lib p { margin: 0; }
 
 .aerie-lib-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px 32px; }
@@ -30,8 +30,8 @@
 }
 .aerie-lib-chips button[aria-pressed="true"] { background: var(--surface-container-highest); color: var(--on-surface); }
 /* On a phone the chips run to the screen's edges, so that it shows there are more. */
-.aerie-lib[data-phone] .aerie-lib-bar { margin: 0 -16px; }
-.aerie-lib[data-phone] .aerie-lib-chips { margin: 0; padding: 3px 16px; }
+.aerie-lib[data-phone] .aerie-lib-bar { margin: 0 calc(-1 * var(--page-pad)); }
+.aerie-lib[data-phone] .aerie-lib-chips { margin: 0; padding: 3px var(--page-pad); }
 
 .aerie-lib-sort {
   position: relative; flex-shrink: 0; display: inline-flex; align-items: center; justify-content: center; gap: 8px;

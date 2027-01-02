@@ -126,6 +126,9 @@
   --page-max: 1600px; /* a page's content, with the space at its sides */
   --page-pad: 32px;   /* at each side; 16px on phones, see below */
   --page-top: 24px;   /* from the top bar to a plain heading */
+  /* The side padding of a page that scrolls itself: it keeps its full width, so the scroll bar stays
+     at the window's edge, and only what is in it is framed. */
+  --page-side: max(var(--page-pad), calc((100% - var(--page-max)) / 2 + var(--page-pad)));
 
   /* ── MOTION ───────────────────────────────────────── */
   --dur-fast: 120ms; /* hover, press */

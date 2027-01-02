@@ -68,8 +68,9 @@
 .aerie-status-watching { display: inline-flex; align-items: center; gap: 8px; min-height: 44px; margin-top: 12px; color: var(--primary); font-weight: 700; font-size: 14px; }
 .aerie-status-checked { margin: 16px 0 0; font-size: 12px; color: var(--on-surface-variant); }
 
-.aerie-status-page { flex: 1; min-height: 0; overflow-y: auto; }
-.aerie-status-column { max-width: 560px; margin: 0 auto; padding: 16px 20px 32px; }
+/* The page is framed like the others; its narrow column starts at the frame's left edge. */
+.aerie-status-page { flex: 1; min-height: 0; overflow-y: auto; padding: 16px var(--page-side) 32px; }
+.aerie-status-column { max-width: 560px; }
 .aerie-status-back {
   display: inline-flex; align-items: center; gap: 4px; min-height: 44px; margin-bottom: 8px;
   color: var(--primary); font-weight: 700; font-size: 14px;
