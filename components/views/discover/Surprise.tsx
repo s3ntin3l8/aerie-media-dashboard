@@ -4,11 +4,13 @@
 // Movie or series first, then one suggestion. A full page on a
 // phone, with Watch at the bottom (styles/surprise.css).
 // ============================================================
+import Link from "next/link";
 import React, { useEffect, useRef, useState } from "react";
 import { useViewerUrl } from "@/components/hooks/useViewerUrl";
 import { Icon } from "@/components/primitives";
 import { ModalShell } from "@/components/modals/ModalShell";
 import { AppLink } from "@/components/portal/AppLink";
+import { usePortal } from "@/components/portal/PortalProvider";
 import { TitleLink } from "@/components/title/TitleLink";
 import { Loading, Skeleton, SkeletonLine } from "@/components/Skeleton";
 import { useLinkCtx } from "@/components/hooks/useLinkCtx";
@@ -131,12 +133,32 @@ export function Surprise() {
             ) : found ? (
               <Suggestion key={found.title.id} title={found.title} unwatched={found.unwatched} />
             ) : (
-              <p className="surp-note" role="status">
-                {answer?.status === "none" ? "There’s nothing left to suggest here." : "Nothing can be suggested right now."}
-              </p>
+              <NoSuggestion answer={answer} />
             )}
           </div>
         </ModalShell>
+      )}
+    </div>
+  );
+}
+
+const SERVER_NAMES = { plex: "Plex", jellyfin: "Jellyfin" };
+
+/** Why there is no suggestion. */
+function NoSuggestion({ answer }: { answer: Answer | undefined }) {
+  const { role } = usePortal();
+  // Only servers the person may see are named; without one there is nothing to say about accounts.
+  const servers = answer?.status === "no-account" ? answer.servers.map((s) => SERVER_NAMES[s]).join(" or ") : "";
+  let text = "Nothing can be suggested right now.";
+  if (answer?.status === "none") text = "There’s nothing left to suggest here.";
+  else if (servers) text = `Aerie doesn’t know your ${servers} account yet.`;
+  return (
+    <div className="surp-note">
+      <p role="status">{text}</p>
+      {servers && role === "admin" && (
+        <Link href="/admin/people" className="btn btn-tonal">
+          Choose it under People
+        </Link>
       )}
     </div>
   );
