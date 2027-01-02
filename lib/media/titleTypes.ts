@@ -117,6 +117,14 @@ export interface TitleLinks {
   arrDeepPath?: string;
 }
 
+export interface TitleCastMember {
+  name: string;
+  /** Who they play. */
+  role?: string;
+  /** A small picture, through /api/artwork. */
+  art?: string;
+}
+
 export interface TitleDetail {
   kind: TitleKind;
   tmdbId?: number;
@@ -138,6 +146,12 @@ export interface TitleDetail {
   poster?: string;
   background?: string;
   releaseDates: TitleReleaseDates;
+  /** A YouTube address, built by the server. */
+  trailer?: string;
+  /** At most 8, the leading parts first. */
+  cast?: TitleCastMember[];
+  /** At most 3: a movie's directors, a series' creators. */
+  by?: string[];
   /** "s6" (Radarr) and "s5" (Sonarr) for someone who may not see that service. */
   serviceId: "radarr" | "sonarr" | "s6" | "s5";
   library: TitleLibrary | null;

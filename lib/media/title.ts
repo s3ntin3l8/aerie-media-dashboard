@@ -13,6 +13,7 @@ import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clie
 import { getDownloads } from "@/lib/media/downloads";
 import { hasCollectionPage } from "@/lib/media/collections";
 import { languagesOf } from "@/lib/media/fileFacts";
+import { extrasOf, type OverseerrExtras, type TitleExtras } from "@/lib/media/titleExtras";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
 import type {
   LibraryState,
@@ -42,7 +43,7 @@ export interface TitleRequestRecord {
   is4k: boolean;
 }
 
-export interface FullTitle extends Facts {
+export interface FullTitle extends Facts, TitleExtras {
   kind: TitleKind;
   tmdbId?: number;
   tvdbId?: number;
@@ -355,7 +356,7 @@ async function readHistory(kind: TitleKind, recordId: number): Promise<TitleEven
 
 // ── Overseerr ───────────────────────────────────────────────
 
-interface OverseerrMedia {
+interface OverseerrMedia extends OverseerrExtras {
   title?: string;
   releaseDate?: string;
   runtime?: number;
@@ -413,7 +414,7 @@ const requestsOf = (media: OverseerrMedia): TitleRequestRecord[] =>
       : [],
   );
 
-/** Overseerr's words for a movie, for when Radarr can't say. */
+/** Overseerr's words for a movie, for when Radarr can't say (trailer and cast: extrasOf(), for every title). */
 function overseerrFacts(media: OverseerrMedia): Facts {
   const art = (path: string | undefined, extra = "") =>
     path ? `/api/artwork?svc=overseerr&ref=${encodeURIComponent(path)}${extra}` : undefined;
@@ -486,6 +487,8 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
   return {
     ...facts,
     ...(collection ? { collection } : {}),
+    // Only Overseerr has these, also where Radarr or Sonarr supplied the facts above.
+    ...(media ? extrasOf(kind, media) : {}),
     kind,
     tmdbId,
     ...(kind === "series" ? { tvdbId: id } : {}),

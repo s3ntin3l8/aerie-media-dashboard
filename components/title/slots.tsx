@@ -7,6 +7,7 @@
 import React from "react";
 import { TitleReport } from "@/components/issues/TitleReport";
 import { FollowButton } from "@/components/title/FollowButton";
+import { TrailerButton } from "@/components/title/TrailerButton";
 import { ReplacementStatus } from "@/components/title/ReplacementStatus";
 import { EpisodeRelease, SeasonRelease } from "@/components/title/ReleaseButtons";
 import { EpisodeControls, SeasonControls, TitleSearch } from "@/components/title/MonitoringControls";
@@ -23,6 +24,11 @@ export function ExtraActions({ title, search = true }: { title: TitleDetail; sea
       <TitleReport title={title} />
     </>
   );
+}
+
+/** After every other action, the links into the apps too. */
+export function LastActions({ title }: { title: TitleDetail }): React.ReactNode {
+  return <TrailerButton title={title} />;
 }
 
 /** Sections below the title's own. */

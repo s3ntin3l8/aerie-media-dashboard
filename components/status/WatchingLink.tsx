@@ -7,13 +7,13 @@
 import React from "react";
 import Link from "next/link";
 import { Icon } from "@/components/primitives";
-import { useSnapshot } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
+import { useWatchingCount } from "@/components/status/WatchingChip";
 import { atLeast, NO_LEVELS } from "@/lib/auth/sections";
 
 export function WatchingLink({ onNavigate }: { onNavigate?: () => void }) {
   const { levels = NO_LEVELS } = usePortal();
-  const people = useSnapshot((s) => new Set((s.nowPlaying ?? []).map((np) => np.portalUser ?? np.user)).size);
+  const people = useWatchingCount();
   if (!atLeast(levels, "streams", "read") || atLeast(levels, "system", "write")) return null;
   return (
     <Link href="/streams" className="aerie-status-watching" onClick={onNavigate}>

@@ -11,6 +11,7 @@ import { Icon } from "@/components/primitives";
 import { TitleLeaving } from "@/components/leaving/TitleLeaving";
 import { usePortal } from "@/components/portal/PortalProvider";
 import { useIsMobile } from "@/components/mobile/useIsMobile";
+import { Cast } from "@/components/title/Cast";
 import { ReleaseProvider } from "@/components/title/ReleaseProvider";
 import { SearchProvider } from "@/components/title/SearchProvider";
 import { Seasons } from "@/components/title/Seasons";
@@ -82,6 +83,7 @@ export function TitlePage({ kind, id }: { kind: TitleKind; id: number }) {
                 </p>
               )}
               {kind === "series" && <Seasons title={title} manages={manages} />}
+              <Cast key={`cast:${kind}:${id}:${phone}`} title={title} />
               <TitleInfo title={title} manages={manages} />
               <ExtraSections title={title} />
               {/* On a phone it is the last thing on the page. */}

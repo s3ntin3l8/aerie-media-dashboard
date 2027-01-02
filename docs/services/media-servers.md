@@ -29,6 +29,13 @@ plays, and stream history. Add **both** services:
 Set **Host** and paste an **API key** (Jellyfin → Dashboard → API Keys). Emby is treated as
 Jellyfin-compatible. Surfaces now-playing sessions and recently added titles.
 
+## Whose account is whose
+
+Aerie finds a person's Plex account by e-mail address, through Tautulli's user list. A Jellyfin account has no
+address, so an admin chooses it in **Settings → People**, column **Watches on** (on a phone, in the person's
+dialog). There a Plex account can be chosen by hand too, which then counts instead of the one found by e-mail. One
+account belongs to one person at most, and names are never compared. Tautulli's list is read again every 30 minutes.
+
 ## Audiobookshelf
 
 Set **Host** and paste an **API token** (ABS → Settings → Users → your user → API Token), sent as a

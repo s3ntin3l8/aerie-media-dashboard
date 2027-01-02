@@ -12,7 +12,6 @@
   line-height: 1.1; letter-spacing: -0.02em; color: var(--on-surface);
 }
 .aerie-system-sub { margin: 0; font-size: 14px; color: var(--on-surface-variant); }
-.aerie-system-sub a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); text-decoration: underline; }
 
 .aerie-problems { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr)); gap: 16px; }
 .aerie-problems:empty { display: none; }
@@ -114,12 +113,17 @@
 .aerie-system-network { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
 .aerie-system-network .aerie-system-figure > div:first-child { flex-direction: column; gap: 2px; }
 
-.aerie-system-watching {
-  display: flex; align-items: center; gap: 12px; min-height: 56px; padding: 0 20px; border-radius: 16px;
-  background: var(--surface-container-low); color: var(--on-surface); font-size: 14.5px;
-}
-.aerie-system-watching strong { flex: 1; }
-.aerie-system-watching > span:last-child:not(:first-child) { color: var(--on-surface-variant); }
+/* Watching now (components/views/system/WatchingNow.tsx). */
+.aerie-system-now { display: flex; flex-direction: column; gap: 8px; }
+.aerie-system-now .aerie-system-section-head a { display: inline-flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 14px; }
+.aerie-system-now ul { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 260px), 1fr)); gap: 16px; }
+.aerie-system-now li { display: flex; align-items: center; gap: 12px; min-width: 0; padding: 16px; border-radius: 16px; background: var(--surface-container-low); }
+.aerie-system-now li > div:first-child { flex: none; }
+.aerie-system-now li > div:last-child { flex: 1; min-width: 0; font-size: 13px; line-height: 1.35; overflow-wrap: anywhere; }
+.aerie-system-now h3 { margin: 0; font-size: 14px; font-weight: 800; color: var(--on-surface); }
+.aerie-system-now p { margin: 2px 0 0; color: var(--on-surface-variant); }
+.aerie-system-now .aerie-watch-progress { margin-top: 8px; }
+.aerie-system-now .aerie-watch-progress p { margin-top: 4px; }
 .aerie-system-glance { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px; }
 .aerie-system-glance .aerie-system-figure > div:first-child { flex-direction: column; gap: 2px; }
 .aerie-system-more summary { display: flex; align-items: center; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 13.5px; cursor: pointer; }

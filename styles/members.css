@@ -34,3 +34,8 @@
 .member-error { margin-top: 8px; }
 .member-note { display: flex; align-items: flex-start; gap: 10px; max-width: 830px; color: var(--on-surface-variant); line-height: 1.6; }
 .member-note button { flex-shrink: 0; }
+
+.member-watches { display: flex; flex-direction: column; gap: 12px; }
+.member-watches h3 { margin: 0; font-size: 14px; }
+.member-watches label { display: flex; flex-direction: column; gap: 6px; }
+.member-watches select { min-height: 44px; font-size: 16px; color: var(--on-surface); }

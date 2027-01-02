@@ -21,6 +21,7 @@ import { createDemoLeaving } from "./leaving.mjs";
 import { createDemoReplacements } from "./replacements.mjs";
 import { createDemoFriend } from "./friend.mjs";
 import { createDemoGroups } from "./groups.mjs";
+import { switchDemoService } from "./jellyfin.mjs";
 import { createDemoMembers } from "./members.mjs";
 import { keepNextEnv, preparePreviewDist, previewPort } from "./preview.mjs";
 import { FRIEND } from "./catalog.mjs";
@@ -503,6 +504,8 @@ export async function startDemo({
     upstream = await startUpstream({
       port: preview ? 0 : Number(DEMO_UPSTREAM_PORT),
       ...(demoClock && { clock: demoClock.now, control: demoClock, appClock: () => anchor + (Date.now() - clockBase) }),
+      // For a capture only, as the clock: see visual/hooks.mjs.
+      ...(demoClock && { switchService: (id, on) => switchDemoService({ databaseUrl: `file:${path.join(demoDir, "aerie.db")}`, id, on }) }),
     });
     upstreamUrl = upstream.url;
     if (preview) {

@@ -423,6 +423,53 @@ describe("what a person gets", () => {
   });
 });
 
+describe("trailer and cast", () => {
+  const extras = {
+    relatedVideos: [{ site: "YouTube", type: "Trailer", key: "trailer-1", url: "https://youtu.example/upstream" }],
+    credits: { cast: [{ name: "Edda", character: "Vale", order: 0, profilePath: "/e.jpg" }], crew: [{ name: "Marit", job: "Director" }] },
+    createdBy: [{ name: "Arne" }],
+  };
+  const expected = { trailer: "https://www.youtube.com/watch?v=trailer-1", by: ["Marit"] };
+  beforeEach(() => {
+    up.overseerr.mockResolvedValue({ ...seerr, ...extras });
+  });
+
+  it("are there when Radarr knows the title, for a member too, with no more calls", async () => {
+    const title = await movieFor(member("write"));
+    expect(title).toMatchObject({ ...expected, title: "Film", cast: [{ name: "Edda", role: "Vale" }] });
+    // A member gets the neutral tag in place of the service's name (lib/sourceAlias.ts).
+    expect(title.cast![0].art).toBe("/api/artwork?svc=s4&kind=profile&ref=%2Fe.jpg");
+    expect(JSON.stringify(title)).not.toContain("upstream");
+    expect(up.overseerr).toHaveBeenCalledTimes(1);
+    expect(await movieFor(member())).toMatchObject(expected);
+  });
+
+  it("don't name a hidden Overseerr in the picture's address", async () => {
+    sees("overseerr");
+    expect((await movieFor(member())).cast![0].art).not.toContain("overseerr");
+  });
+
+  it("are there for a title that isn't in the library yet, and when Radarr is down", async () => {
+    arr["/api/v3/movie?"] = [];
+    expect(await movieFor()).toMatchObject({ ...expected, library: null });
+    clearTtlCache();
+    arr = { "/api/v3/movie": new Error("down") };
+    expect(await movieFor()).toMatchObject({ ...expected, libraryKnown: false });
+  });
+
+  it("name a series' creators", async () => {
+    expect(await seriesFor()).toMatchObject({ trailer: expected.trailer, by: ["Arne"] });
+  });
+
+  it("are absent when Overseerr doesn't answer", async () => {
+    up.overseerr.mockRejectedValue(new Error("timeout"));
+    const title = await movieFor();
+    expect(title).not.toHaveProperty("trailer");
+    expect(title).not.toHaveProperty("cast");
+    expect(title).not.toHaveProperty("by");
+  });
+});
+
 describe("sharing reads", () => {
   it("keeps them briefly under keys with the title's id, until busted", async () => {
     expect(titleCacheKeys("movie", 100).library).toBe("title:movie:100:library");
