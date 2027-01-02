@@ -1,5 +1,62 @@
 # Changelog
 
+## [1.4.0](https://github.com/s3ntin3l8/aerie-media-dashboard/compare/aerie-v1.3.0...aerie-v1.4.0) (2027-01-02)
+
+
+### Features
+
+* **admin:** record operations that change other services ([2aa1a85](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/2aa1a858b1244d99628c5070005b5363a570b758))
+* **admin:** rework the Admin screen ([b86b03b](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b86b03b86583a8123d834f2c3fd5a3f318fe5da3))
+* **artwork:** small posters and backgrounds from Radarr and Sonarr ([ebbcb5e](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/ebbcb5ef8181869df88217052a8b53015819659c))
+* **demo:** create the admin automatically; follow the audit demo contract ([#273](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/273)) ([7121f8a](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/7121f8a87e7a5c6aa571dc4f8c73de2dde6c43e4))
+* **demo:** drawn covers and the titles from the mockups ([#445](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/445)) ([01d9231](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/01d923151aa765ae607a97ff2a3978b034f9ce91))
+* **demo:** reproducible screenshot pipeline (make screenshots-landing) ([#268](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/268)) ([febc62f](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/febc62f2d531d84cd4c5116a27e3c0d498b477fd))
+* **demo:** run the demo as a branch preview, with a friend login ([ae4c30d](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/ae4c30d90be4ab7d0855456dd3eb6121017f181a))
+* **demo:** sign in to a preview with one click ([f798ab5](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/f798ab5e8962228dd06c07310f47f52f8aa4fcb7))
+* **media:** free up space without losing quality ([3391746](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/3391746ab27a5cc2b15c5e9ee6d671e308fd5e68))
+* **media:** manage movies and series from Aerie ([2c83d1e](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/2c83d1ea9bf693a6acaa2d59abf10e826938387e))
+* **portal:** follow-up fixes, and more ways to look around ([5de6ec2](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/5de6ec2ad2ab423a116a9ff1fb4b09da9cde5d47))
+* **portal:** foundation, navigation and start page ([b30b495](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b30b495b98fd9843f4decf6f2d7a464c83d2ff0b))
+* **portal:** improvements from everyday use ([d84af18](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/d84af1891d77c4970555bf0757e0380e361ecab9))
+* **portal:** pages for requests, status and streams ([6f1022a](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/6f1022a6ba76d284197e98573929471f7b98df96))
+* **portal:** polish the new design ([ac44097](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/ac44097ac1bb84c5541541723042a1862d254b02))
+* **portal:** title pages, downloads, notifications and problem reports ([b411718](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b4117186b40b45f6e492a820bad981a4ee5364de))
+* **pwa:** iOS splash screens and manifest screenshots; opt in to detect-secrets ([#285](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/285)) ([8f004a8](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/8f004a87b5254d2b104328829322e605f6c1f658))
+* **requests:** keep requests in the history when Aerie removes the title ([a5d203f](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/a5d203f09f8fd54d3201fb82871417ce9be2477d))
+
+
+### Bug Fixes
+
+* **a11y:** audit backlog: palette, focus, motion, landmarks, admin table, mobile 404, phone polish ([#283](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/283)) ([9efecf3](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/9efecf343385abc6b3a307d2e5e9ecc8a49696ce))
+* **a11y:** portal UI/UX audit: P1 fixes, report, axe in the capture ([#282](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/282)) ([25b97c2](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/25b97c2436013c87e618b5c1d284d5a3d0022d1d))
+* **admin:** the admin group is listed twice when it has another name ([187ad7c](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/187ad7cc5c25e02f2ae46bec91756b46b3d91238))
+* dev CSP allows eval for React; Sparkline draws no path for &lt;2 points ([#269](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/269)) ([2d0e626](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/2d0e626bdb83d3672bf002af10f611371fbb10a2))
+* **downloads:** a refused speed limit fills the operations log ([69e37af](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/69e37af3d877b0781bde70adde90f43064ff681b))
+* **downloads:** a successful import by hand says it's still stuck ([28d5ab7](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/28d5ab714685dda63abf3428cc9e7df619eab1df))
+* **downloads:** Aerie locks itself out of qBittorrent after a wrong password ([475b1d8](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/475b1d8a8ef063ff8756eff6de1655c8cb969de3)), refs [#521](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/521)
+* **downloads:** progress stands still for up to a minute ([7bf25c6](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/7bf25c61e401a320791a353060abfc172b6be9db)), refs [#523](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/523)
+* **eslint:** ignore .wt/ worktrees ([#360](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/360)) ([e6a7a56](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/e6a7a56c5733ac432748a074db5bb076eb7abf18)), refs [#359](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/359)
+* **gatus:** count errored results as down instead of trusting Gatus's success flag ([#318](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/318)) ([11e05f7](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/11e05f78ed2a1c44cc70f469728c83b5bf2b2558))
+* **integrations:** API keys end up in the server log when a call fails ([30b2d3d](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/30b2d3d07ffab25939085da499a07991c57d2b5a))
+* **portal:** send members only their own streams and requests ([bfe124e](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/bfe124e3a1a6c0af2e89a82b4caa5e4f934022f7))
+* **requests:** a member's cancelled last request stays on screen ([27a087b](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/27a087b9558469ee98fa15d72edf8d1993e048b2))
+* **requests:** an old waiting request is missing from the inbox ([4778984](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/4778984800bafdee54333dd098715f8d0638af3f))
+* **requests:** asking for a title fails because Overseerr refuses the format ([c9b742c](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/c9b742ce01ae46164f62131bab38c881f427ca53))
+* **requests:** cancelling a request reports an error after it succeeded ([1a9c7ae](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/1a9c7ae0c86f7eb4ce5e5e817c579642407c7fbb))
+* **requests:** reporting a problem fails because Overseerr refuses the filter ([bae7d08](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/bae7d08904a10d3dc1788ea7230df1f0ee83321a))
+* **system:** a disk's path can name a service hidden from the viewer ([64c4ba8](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/64c4ba819a193738442f9ee6b765eab5e66378ca))
+* **tests:** pin Date.now in the demo-upstream history test ([#293](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/293)) ([e041d35](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/e041d35b5eb12d39f748c2a9d3d8e6c5daee02fe))
+
+
+### Documentation
+
+* **media:** confirm that a hand-picked release can replace a file ([#541](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/541)) ([f752ae8](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/f752ae8d316ad27dc7ce15bddb15e1b1cb05926e))
+* **mockups:** add pictures for the design refinements ([#601](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/601)) ([ea6ccc1](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/ea6ccc1ae7ea27afda94b1575f89b64b44fd5b12))
+* **mockups:** add pictures for the follow-up fixes ([#650](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/650)) ([29a9b8c](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/29a9b8c1c0662f17efff17b5288a27058b670878))
+* **mockups:** add pictures for the new Admin ([#568](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/568)) ([16425a2](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/16425a2957b7f04b5363df387ae4a331fa75f61a))
+* **mockups:** add reference pictures for the new interface ([#444](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/444)) ([b3914d7](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b3914d787238fe2f1ee52d308cdb001deb5dbc4e))
+* state copyright and the AGPL "or any later version" grant in the README ([#265](https://github.com/s3ntin3l8/aerie-media-dashboard/issues/265)) ([b844b1c](https://github.com/s3ntin3l8/aerie-media-dashboard/commit/b844b1cbc68e8914b2a0bf13f29eaeda2614588c))
+
 ## [1.3.0](https://github.com/s3ntin3l8/aerie-media-dashboard/compare/aerie-v1.2.1...aerie-v1.3.0) (2026-10-12)
 
 
