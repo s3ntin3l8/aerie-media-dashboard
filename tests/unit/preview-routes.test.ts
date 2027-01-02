@@ -27,15 +27,19 @@ const files = (dir: string): string[] =>
     .map((e) => join(e.parentPath, e.name));
 const source = (file: string) => readFileSync(file, "utf8");
 
+/** The person, from getSessionUser() or straight from the session. */
+const READS_PERSON = /getSessionUser\(\)|session\??\.user\??\.(role|groups)/;
+
 /** Routes that read the person but not through viewerFor(), and why. */
 const OTHERWISE: Record<string, string> = {
+  "app/api/artwork/route.ts": "pictures only, and a friend's answers link them by alias, which is open to everyone",
   "app/api/snapshot/route.ts": "the browser filters it for the preview",
   "app/api/status/simple/route.ts": "statusFor() does it",
 };
 
 describe("who looks at ?as=friend", () => {
   it("is every route whose answer depends on the person", () => {
-    const without = files("app/api").filter((f) => source(f).includes("getSessionUser()") && !source(f).includes("await viewerFor(")).sort();
+    const without = files("app/api").filter((f) => READS_PERSON.test(source(f)) && !source(f).includes("await viewerFor(")).sort();
     expect(without).toEqual(Object.keys(OTHERWISE).sort());
   });
 
