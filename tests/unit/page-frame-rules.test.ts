@@ -3,9 +3,10 @@ import { readdirSync, readFileSync } from "node:fs";
 
 // Every page starts at the same left edge: a page container takes its side padding and its width from
 // the frame's tokens (styles/colors_and_type.css), in every rule that styles it, on phones too.
+// A new page container has to be added to one of the two lists.
 
 /** Containers that scroll themselves: full width, the content framed by the padding. */
-const SCROLLING = [".aerie-lib", ".aerie-system", ".aerie-dl", ".space", ".aerie-watch", ".follows", ".aerie-notify", ".title-page--empty"];
+const SCROLLING = [".aerie-lib", ".aerie-system", ".aerie-dl", ".space", ".aerie-watch", ".follows", ".aerie-notify", ".title-page--empty", ".aerie-status-page"];
 /** Centred blocks inside whatever scrolls. */
 const CENTRED = [
   ".disc-hero-body", ".disc-sections", ".disc-results-area", ".surp-entry", ".myreq-page",
@@ -56,4 +57,10 @@ describe.each([
     const widths = all.filter((d) => d.property === "max-width" || d.property === "max-inline-size").map((d) => d.value);
     expect([...new Set(widths)]).toEqual(CENTRED.includes(name) ? ["var(--page-max)"] : []);
   });
+});
+
+it("page frame: the narrow column of /status/simple starts at the frame's left edge", () => {
+  const own = rules.filter((r) => r.selectors.split(",").some((s) => styles(s, ".aerie-status-column")));
+  const set = own.flatMap((r) => declarations(r.body)).map(([property]) => property);
+  expect(set.filter((p) => /^(margin|padding)/.test(p))).toEqual([]);
 });
