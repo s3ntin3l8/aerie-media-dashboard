@@ -122,6 +122,9 @@ without `system` read. A path that names a service the person may not see is lef
 sentence on a waiting request about how much space the asker's titles use, also need `approvals` read, as does
 the line saying who asked for a title under "Not watched for long".
 
+Film series (the library's "Collections" and `/library/collection/{id}`) need `library` read. Whether a missing movie
+was asked for shows only with `requests` read, and the Request button needs `requests` write.
+
 "What happened" on a title's page (grabs, imports, removals) is for admins only, whatever the level of `library`.
 
 "Leaving soon": marking a title and taking it off need `library` write; `library` read sees the marked titles and dates on Discover and the title page (on the Requests page, one's own, also with `requests` read); "Please keep" needs `requests` write and `library` read.

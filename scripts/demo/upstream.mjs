@@ -36,6 +36,7 @@ import { avatarForUser, posterForRef } from "./posters.mjs";
 import { surpriseTautulli } from "./surprise.mjs";
 import { leavingRequests } from "./leaving.mjs";
 import { browseLists } from "./browse.mjs";
+import { seerrCollection } from "./collections.mjs";
 import { LONG_AGO } from "./history.mjs";
 import { spaceRequests, spaceSizes, spaceTautulli } from "./space.mjs";
 import { unwatchedMovies, unwatchedTautulli, unwatchedUsers } from "./unwatched.mjs";
@@ -416,7 +417,7 @@ function overseerr(parts, q, ctx, asUser, requesting, quotas) {
       return feed(Object.hasOwn(ALSO_FOUND, needle) ? ALSO_FOUND[needle].map(titleById) : CATALOG.filter((t) => t.title.toLowerCase().includes(needle)));
     }
     default:
-      return browseLists(path, ctx.now, overseerrResult);
+      return seerrCollection(path, overseerrResult) ?? browseLists(path, ctx.now, overseerrResult);
   }
 }
 

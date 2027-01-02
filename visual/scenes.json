@@ -181,6 +181,19 @@
       "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
     },
     {
+      "name": "library-collections",
+      "path": "/library?view=collections",
+      "tags": ["check", "audit"],
+      "settle": "text=The Quay Mysteries"
+    },
+    {
+      "name": "library-collection",
+      "path": "/library/collection/8801",
+      "tags": ["check", "audit"],
+      "settle": "text=Fourth Ferry",
+      "steps": [{ "waitFor": "role=button[name=\"Request Fourth Ferry\"]" }]
+    },
+    {
       "name": "library-select",
       "path": "/library",
       "tags": ["check", "audit"],

@@ -11,6 +11,7 @@ import { serviceClient } from "@/lib/integrations/serviceClient";
 import { bustCache, cached } from "@/lib/integrations/clients/cache";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { getDownloads } from "@/lib/media/downloads";
+import { hasCollectionPage } from "@/lib/media/collections";
 import { languagesOf } from "@/lib/media/fileFacts";
 import { extrasOf, type OverseerrExtras, type TitleExtras } from "@/lib/media/titleExtras";
 import type { DownloadItem } from "@/lib/media/downloadTypes";
@@ -52,6 +53,8 @@ export interface FullTitle extends Facts, TitleExtras {
   /** The *arr's address part of the record. */
   slug?: string;
   download?: DownloadItem;
+  /** The film series a movie belongs to, only when it has a page here. */
+  collection?: { tmdbId: number; name: string };
   requests: TitleRequestRecord[];
   history: TitleEvent[];
   plexUrl?: string;
@@ -145,6 +148,7 @@ interface ArrRecord {
   genres?: string[];
   studio?: string;
   network?: string;
+  collection?: { tmdbId?: number; title?: string };
   images?: { coverType: string; remoteUrl?: string; url?: string }[];
   inCinemas?: string;
   digitalRelease?: string;
@@ -453,10 +457,12 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
 
   const tmdbId = kind === "movie" ? id : record?.tmdbId || undefined;
   const recordId = found?.record.id;
-  const [asked, history, downloads] = await Promise.all([
+  const series = record?.collection;
+  const [asked, history, downloads, paged] = await Promise.all([
     overseerrOn && tmdbId ? answer("overseerr", share(keys.request, () => readOverseerr(kind, tmdbId))) : null,
     recordId ? answer(service, share(keys.history, () => readHistory(kind, recordId))) : null,
     found ? answer(service, getDownloads()) : null,
+    series?.tmdbId && series.title ? hasCollectionPage(series.tmdbId) : false,
   ]);
   if (asked?.ok === false) failed.add("overseerr");
   if (history?.ok === false) failed.add(service);
@@ -476,9 +482,11 @@ async function read(kind: TitleKind, id: number): Promise<FullTitle | null> {
     ? downloads.value.items.find((i) => i.serviceId === service && (kind === "movie" ? i.tmdbId === id : i.tvdbId === id))
     : undefined;
   const library = found?.library ?? null;
+  const collection = paged && series?.tmdbId && series.title ? { tmdbId: series.tmdbId, name: series.title } : undefined;
 
   return {
     ...facts,
+    ...(collection ? { collection } : {}),
     // Only Overseerr has these, also where Radarr or Sonarr supplied the facts above.
     ...(media ? extrasOf(kind, media) : {}),
     kind,

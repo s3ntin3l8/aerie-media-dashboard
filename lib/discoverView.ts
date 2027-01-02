@@ -15,7 +15,7 @@ export function partialText(item: Pick<DiscoverItem, "episodes">): string {
 export type TitleState = { kind: "library" | "partial" | "way" | "requestable"; text: string };
 
 /** `sent` is the state of a request made on this page a moment ago. */
-export function titleState(item: DiscoverItem, sent?: RequestStatus): TitleState {
+export function titleState(item: Pick<DiscoverItem, "state" | "episodes">, sent?: RequestStatus): TitleState {
   if (item.state === "partial") return { kind: "partial", text: partialText(item) };
   const state: DiscoverState | null = sent ?? item.state;
   if (state === "available") return { kind: "library", text: "In the library" };

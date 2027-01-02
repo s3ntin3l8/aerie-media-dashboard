@@ -6,6 +6,7 @@
  * Sonarr hold the same titles. Everything is a pure function of the clock.
  */
 import { CATALOG, PARTIAL, RECENTLY_ADDED, REQUESTS, titleById, titleByTvdbId, tvdbIdOf, userById } from "./catalog.mjs";
+import { collectionOf, radarrCollections } from "./collections.mjs";
 import { episodeDetails, episodeFile } from "./episodes.mjs";
 
 const HOUR = 3_600_000;
@@ -84,6 +85,7 @@ function movieRecord(t, status, now) {
   return {
     ...facts(t, now),
     id: t.tmdbId,
+    ...(collectionOf(t.tmdbId) ? { collection: collectionOf(t.tmdbId) } : {}),
     monitored: t.tmdbId !== LEFT_AS_IS,
     hasFile: here,
     qualityProfileId: t.year >= 2024 ? 2 : 1,
@@ -216,6 +218,7 @@ export function createLibrary(statusOf) {
     /** The reads of one title and the whole lists; undefined for any other request. */
     arr(svc, path, q, now) {
       if (svc === "radarr") {
+        if (path === "api/v3/collection") return radarrCollections();
         if (path === "api/v3/movie" && !q.has("tmdbId")) return all("movie", listedMovie, now);
         if (path === "api/v3/movie" && q.has("tmdbId")) {
           const t = titleById(q.get("tmdbId"));
