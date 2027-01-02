@@ -2,8 +2,8 @@
 // ============================================================
 // AERIE — Library: every movie and series, as posters
 // One tree for desktop and phone (styles/library.css). The titles come
-// from /api/library, which checks `library`; the search, the chip and
-// the order are in the address. The order is also remembered on the device.
+// from /api/library, which checks `library`; the search, the chip, the
+// genre and the order are in the address. The order is also remembered on the device.
 // ============================================================
 import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -11,7 +11,7 @@ import { useSearchParams } from "next/navigation";
 import { useDownloads } from "@/components/downloads/useDownloads";
 import { LibraryGrid, LoadMore } from "@/components/library/LibraryGrid";
 import { MissingSources, NoMatch, NotSetUp, Unreadable } from "@/components/library/LibraryNotices";
-import { LibraryChips, LibrarySearch, LibrarySortControl } from "@/components/library/LibraryToolbar";
+import { LibraryChips, LibraryGenreControl, LibraryGenreLine, LibrarySearch, LibrarySortControl } from "@/components/library/LibraryToolbar";
 import { DEFAULT_SORT, pageHref, readState, type LibraryState } from "@/components/library/libraryUrl";
 import { leaveLibrary, placeFor } from "@/components/library/memory";
 import { SelectionBar } from "@/components/library/SelectionBar";
@@ -106,10 +106,10 @@ export function Library() {
   const down = data !== null && data.sources.some((s) => !s.ok);
   // Like the chips: no total when a part of it can't be read.
   const total = counts && !down ? counts.movie.all + counts.series.all : undefined;
-  const narrowed = state.view !== "all" || state.q !== "";
+  const narrowed = state.view !== "all" || state.q !== "" || state.genre !== "";
   const clear = () => {
     setText("");
-    go({ view: "all", q: "" });
+    go({ view: "all", q: "", genre: "" });
   };
 
   const searchField = <LibrarySearch value={text} total={total} phone={phone} onChange={setText} onSubmit={() => go({})} />;
@@ -126,6 +126,8 @@ export function Library() {
   );
   const sort = <LibrarySortControl sort={state.sort} write={write} phone={phone} onSort={(s) => go({ sort: s })} />;
 
+  const genre = { genre: state.genre, genres: data?.genres, onGenre: (key: string) => go({ genre: key }) };
+
   return (
     <div ref={root} className="aerie-lib custom-scrollbar" data-phone={phone || undefined} data-selecting={selection.on || undefined} onClickCapture={remember}>
       <header className="aerie-lib-head">
@@ -141,10 +143,12 @@ export function Library() {
           <div className="aerie-lib-tools">
             {space}
             {select}
+            {!unconfigured && <LibraryGenreControl {...genre} />}
             {sort}
           </div>
         )}
       </div>
+      {phone && !unconfigured && <LibraryGenreLine {...genre} total={list.current && !down ? data?.total : undefined} />}
 
       {data && <MissingSources sources={data.sources} />}
       {list.failed && <Unreadable onRetry={list.retry} />}
@@ -165,7 +169,7 @@ export function Library() {
         <p className="aerie-lib-empty">Nothing in the library yet.</p>
       )}
       {data && !unconfigured && data.total === 0 && list.current && narrowed && (
-        <NoMatch q={state.q} mayRequest={atLeast(levels, "requests", "write")} onClear={clear} />
+        <NoMatch q={state.q} mayRequest={atLeast(levels, "requests", "write")} onClear={clear} onAllGenres={state.genre ? () => go({ genre: "" }) : undefined} />
       )}
 
       {data && data.items.length > 0 && !(list.failed && !list.current) && (

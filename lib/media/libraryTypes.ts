@@ -3,6 +3,8 @@
 // The answer of GET /api/library and the values its query takes.
 // ============================================================
 
+import type { GenreCount } from "@/lib/media/genres";
+
 export const LIBRARY_KINDS = ["movie", "series"] as const;
 export type LibraryKind = (typeof LIBRARY_KINDS)[number];
 
@@ -49,7 +51,7 @@ export interface LibraryEntry {
   belowCutoff?: boolean;
 }
 
-/** How many titles of one kind each filter holds, whatever the search. */
+/** How many titles of one kind each filter holds, within the chosen genre, whatever the search. */
 export interface LibraryCounts {
   all: number;
   missing: number;
@@ -70,11 +72,13 @@ export interface LibrarySource {
 
 export interface LibraryPage {
   items: LibraryEntry[];
-  /** Titles matching kind, search and filter, across all pages. */
+  /** Titles matching kind, search, genre and filter, across all pages. */
   total: number;
   page: number;
   pageSize: number;
   counts: Record<LibraryKind, LibraryCounts>;
+  /** The genres of the chosen kind, most titles first, whatever the search, chip and genre. */
+  genres: GenreCount[];
   /** One per configured service. */
   sources: LibrarySource[];
 }
@@ -84,6 +88,8 @@ export interface LibraryQuery {
   kind?: LibraryKind;
   q?: string;
   filter?: LibraryFilter;
+  /** A genre's key (lib/media/genres.ts). One nothing has gives an empty list. */
+  genre?: string;
   sort: LibrarySort;
   dir: LibraryDir;
   page: number;

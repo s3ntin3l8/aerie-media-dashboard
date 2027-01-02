@@ -37,7 +37,7 @@ let usual: number | undefined;
 const fetchMock = vi.fn(async (url: string) => {
   if (url.startsWith("/api/media/add-options")) return { ok: true, json: async () => ({ profiles: [{ id: 1, name: "HD" }, { id: 2, name: "Ultra" }], profileId: usual }) };
   if (url === "/api/downloads") return { ok: true, json: async () => ({ items: [] }) };
-  const page: LibraryPage = { items, total: items.length, page: 1, pageSize: 50, counts: { movie: { all: 0, missing: 0 }, series: { all: 0, missing: 0 } }, sources: [{ id: "radarr", kind: "movie", name: "Radarr", ok: true }] };
+  const page: LibraryPage = { items, total: items.length, page: 1, pageSize: 50, counts: { movie: { all: 0, missing: 0 }, series: { all: 0, missing: 0 } }, genres: [], sources: [{ id: "radarr", kind: "movie", name: "Radarr", ok: true }] };
   return { ok: true, json: async () => page };
 });
 
