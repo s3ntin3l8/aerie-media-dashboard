@@ -5,12 +5,14 @@
 // section doesn't appear. A section without rows isn't shown either, except
 // "File" for `library` write, which holds the monitoring switch.
 import React from "react";
+import Link from "next/link";
 import { TitleMonitoring } from "@/components/title/MonitoringControls";
 import { fmtBytes } from "@/lib/format";
+import { genreHref, genresOf } from "@/lib/media/genres";
 import { dateText, eventText, sharpness, whenText } from "@/lib/media/titleText";
 import type { TitleDetail } from "@/lib/media/titleTypes";
 
-type Row = [label: string, value: string | undefined];
+type Row = [label: string, value: React.ReactNode];
 
 function Rows({ rows }: { rows: Row[] }) {
   return (
@@ -47,6 +49,21 @@ function fileRows(t: TitleDetail): Row[] {
   ];
 }
 
+/** Each genre leads to the library narrowed to it. */
+function genreLinks(names: string[]): React.ReactNode {
+  const genres = genresOf(names);
+  if (genres.length === 0) return undefined;
+  return (
+    <span className="title-genres">
+      {genres.map((g) => (
+        <Link key={g.key} href={genreHref(g.key)}>
+          {g.name}
+        </Link>
+      ))}
+    </span>
+  );
+}
+
 function detailRows(t: TitleDetail): Row[] {
   const { releaseDates: d, request } = t;
   return [
@@ -58,7 +75,7 @@ function detailRows(t: TitleDetail): Row[] {
     ["Next episode", dateText(d.nextAiring)],
     ["Studio", t.studio],
     ["Network", t.network],
-    ["Genres", t.genres.join(", ") || undefined],
+    ["Genres", genreLinks(t.genres)],
   ];
 }
 

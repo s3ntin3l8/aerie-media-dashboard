@@ -183,6 +183,15 @@ describe("TitlePage file and details for a friend", () => {
   });
 });
 
+describe("TitlePage genres", () => {
+  it("links each to the library narrowed to it, in one spelling", async () => {
+    answer = movie({ genres: ["Science Fiction", "Drama"] });
+    render(<TitlePage kind="movie" id={9104} />);
+    expect(await screen.findByRole("link", { name: "Sci-Fi" })).toHaveAttribute("href", "/library?genre=sci-fi");
+    expect(screen.getByRole("link", { name: "Drama" })).toHaveAttribute("href", "/library?genre=drama");
+  });
+});
+
 describe("TitlePage with `library` write", () => {
   it("adds the file, who asked, the history and Open in Radarr", async () => {
     write();

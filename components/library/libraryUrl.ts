@@ -1,4 +1,4 @@
-// The library's search, chip and order, as the page's address and the API's query say them (client-safe).
+// The library's search, chip, genre and order, as the page's address and the API's query say them (client-safe).
 import { LIBRARY_SORTS, PAGE_SIZE, type LibrarySort } from "@/lib/media/libraryTypes";
 
 export type LibraryView = "all" | "movie" | "series" | "missing" | "cutoff";
@@ -7,6 +7,8 @@ export interface LibraryState {
   view: LibraryView;
   sort: LibrarySort;
   q: string;
+  /** A genre's key; "" for all. */
+  genre: string;
 }
 
 export const DEFAULT_SORT: LibrarySort = "added";
@@ -20,14 +22,15 @@ export function readState(params: URLSearchParams, write: boolean, remembered?: 
     write && (filter === "missing" || filter === "cutoff") ? filter : kind === "movie" || kind === "series" ? kind : "all";
   const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? remembered ?? DEFAULT_SORT;
   const sort = asked === "size" && !write ? DEFAULT_SORT : asked;
-  return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH) };
+  return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH), genre: (params.get("genre") ?? "").trim().toLowerCase().slice(0, MAX_SEARCH) };
 }
 
-function viewParams({ view, q }: LibraryState): URLSearchParams {
+function viewParams({ view, q, genre }: LibraryState): URLSearchParams {
   const params = new URLSearchParams();
   if (view === "movie" || view === "series") params.set("kind", view);
   if (view === "missing" || view === "cutoff") params.set("filter", view);
   if (q.trim()) params.set("q", q.trim());
+  if (genre) params.set("genre", genre);
   return params;
 }
 

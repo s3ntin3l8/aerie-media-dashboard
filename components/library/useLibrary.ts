@@ -10,7 +10,7 @@ import { forgetPlace, placeFor } from "@/components/library/memory";
 import type { LibraryEntry, LibraryPage } from "@/lib/media/libraryTypes";
 
 /** Every page loaded so far; `page` is the last one. */
-export type LibraryData = Pick<LibraryPage, "items" | "total" | "page" | "counts" | "sources">;
+export type LibraryData = Pick<LibraryPage, "items" | "total" | "page" | "counts" | "genres" | "sources">;
 
 export const entryKey = (e: LibraryEntry): string => `${e.kind}:${e.tmdbId ?? e.tvdbId}`;
 

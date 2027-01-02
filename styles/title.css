@@ -53,6 +53,9 @@
 .title-rows dt { flex-shrink: 0; color: var(--on-surface-variant); }
 .title-rows dd { margin: 0; min-width: 0; text-align: right; font-weight: 700; color: var(--on-surface); overflow-wrap: anywhere; }
 
+.title-genres { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 0 14px; }
+.title-genres a { display: inline-flex; align-items: center; color: var(--primary); text-decoration: underline; }
+
 .title-history li { display: flex; justify-content: space-between; gap: 16px; padding: 10px 0; }
 .title-history li > div { display: flex; flex-direction: column; min-width: 0; overflow-wrap: anywhere; font-size: 13px; color: var(--on-surface-variant); }
 .title-history strong { font-size: 14.5px; color: var(--on-surface); }
@@ -98,6 +101,7 @@
   .title-body { width: 100%; padding: 12px 18px 24px; gap: 28px; }
   .title-section h2 { font-size: 21px; }
   .title-columns, .title-rows { grid-template-columns: minmax(0, 1fr); }
+  .title-genres a { min-width: 44px; min-height: 44px; justify-content: flex-end; }
   .title-season h3 button { grid-template-columns: 24px minmax(0, 1fr) auto; grid-template-areas: "icon name state" "icon count state"; }
   .title-season h3 button > :first-child { grid-area: icon; }
   .title-season-name { grid-area: name; }

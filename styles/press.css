@@ -149,6 +149,7 @@ label:active:has(:disabled) { box-shadow: none; scale: none; }
   .aerie-dl-pause,
   .aerie-dl-rowmenu > button,
   .aerie-lib-dismiss,
+  .aerie-lib-genreclear,
   .aerie-message-close,
   .ann-banner button
 ):active:not(:disabled, [aria-disabled="true"], [aria-busy="true"], [data-dragging]) {
@@ -238,6 +239,7 @@ li:has(.title-link:active):not(:where(:has(li .title-link:active))) {
   .aerie-dl-pause,
   .aerie-dl-rowmenu > button,
   .aerie-lib-dismiss,
+  .aerie-lib-genreclear,
   .aerie-message-close,
   .ann-banner button,
   .sm-app,

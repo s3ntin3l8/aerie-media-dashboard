@@ -168,6 +168,13 @@
       "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
     },
     {
+      "name": "library-genre",
+      "path": "/library?genre=drama",
+      "tags": ["check", "audit"],
+      "settle": "text=Lantern Street",
+      "steps": [{ "waitFor": "css=.aerie-lib-state--way" }]
+    },
+    {
       "name": "library-select",
       "path": "/library",
       "tags": ["check", "audit"],
