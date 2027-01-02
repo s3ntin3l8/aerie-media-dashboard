@@ -14,6 +14,7 @@ import { useSnapshot } from "@/components/portal/DataProvider";
 import { AppTools } from "@/components/portal/AppTools";
 import { SlideMark } from "@/components/portal/SlideMark";
 import { SimpleStatusChip } from "@/components/status/SimpleStatusChip";
+import { WatchingChip } from "@/components/status/WatchingChip";
 import { NowPlayingChip } from "@/components/views/NowPlayingChip";
 import { useNavSections, useCurrentApp, useHasRail } from "@/components/portal/useShellNav";
 import { canOpen, SETTINGS_ITEM } from "@/lib/nav";
@@ -63,7 +64,7 @@ export function TopBar({ onApps }: { onApps: () => void }) {
         ))}
       </nav>
       <div className="aerie-top-actions">
-        {app && <AppPlaying appId={app.id} />}
+        {app ? <AppPlaying appId={app.id} /> : <WatchingChip />}
         <SimpleStatusChip />
         {!hasRail && (
           <button type="button" className="aerie-shell-btn" aria-label="Apps" title="All apps" onClick={onApps}>

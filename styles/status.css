@@ -16,6 +16,7 @@
 .aerie-status-chip[data-tone="unknown"] > .aerie-status-glyph { color: var(--on-surface-variant); }
 .aerie-status-chip[data-tone="planned"] > .aerie-status-glyph { color: var(--primary); }
 .aerie-phone-bar .aerie-status-chip { padding: 0 10px; font-size: 12px; gap: 5px; }
+.aerie-status-chip.aerie-watching-chip > .aerie-status-glyph { color: var(--primary); }
 
 .aerie-status-scrim {
   position: fixed; inset: 0; z-index: 300; display: flex; align-items: flex-end;

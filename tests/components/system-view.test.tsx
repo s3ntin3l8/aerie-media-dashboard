@@ -53,7 +53,7 @@ const world = () => ({
   ],
   visibility: [], metrics, storage: [], arrHealth: [], metricsSource: "prometheus",
   prometheusConfigured: true, beszelConfigured: true, beszelSystemId: null, lokiConfigured: true,
-  nowPlaying: [{ id: "1", user: "Milo" }, { id: "2", user: "Ada" }, { id: "3", user: "Ada" }],
+  nowPlaying: [{ id: "1", user: "Milo", title: "Dune", kind: "movie", dur: 0, pos: 0, device: "TV" }],
   bandwidth: { totalMbps: 48, wanMbps: 20 },
 });
 
@@ -81,13 +81,14 @@ describe("System on desktop", () => {
     expect(screen.getAllByText("Full in about 3 months at the current pace")).toHaveLength(1);
   });
 
-  it("starts with what needs attention, then the running count and who is watching", () => {
+  it("starts with what needs attention, then the running count", () => {
     render(<SystemView />);
     expect(heading()).toHaveTextContent("Two things need you.");
     expect(screen.getByRole("heading", { name: "Radarr isn’t responding" })).toBeInTheDocument();
     expect(screen.getByRole("heading", { name: "/data is 91% full" })).toBeInTheDocument();
     expect(screen.getByText(/1 of 2 services running/)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: "2 people watching" })).toHaveAttribute("href", "/streams");
+    expect(screen.getByRole("link", { name: "Who's watching" })).toHaveAttribute("href", "/streams");
+    expect(screen.queryByText(/people watching/)).toBeNull();
   });
 
   it("says everything works when nothing is wrong", () => {
@@ -95,13 +96,13 @@ describe("System on desktop", () => {
     render(<SystemView />);
     expect(heading()).toHaveTextContent("Everything works.");
     expect(screen.queryByRole("button", { name: "Restart" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Nobody is watching" })).toBeInTheDocument();
+    expect(screen.queryByRole("heading", { name: "Watching now" })).toBeNull();
   });
 
-  it("counts no viewers for someone without `streams` read", () => {
+  it("shows no viewers to someone without `streams` read", () => {
     portal.value = admin({ role: "user", levels: { ...NO_LEVELS, system: "write" } });
     render(<SystemView />);
-    expect(screen.queryByText(/watching$/)).toBeNull();
+    expect(screen.queryByRole("heading", { name: "Watching now" })).toBeNull();
   });
 
   it("shows infrastructure services to a member with `system` write too", () => {
@@ -350,11 +351,11 @@ describe("System on a phone", () => {
     phone.value = true;
   });
 
-  it("shows the cards, the viewers, three figures and the services as a list", () => {
+  it("shows the cards, who is watching, three figures and the services as a list", () => {
     const { container } = render(<SystemView />);
     expect(heading()).toHaveTextContent("Two things need you.");
     expect(screen.queryByRole("table")).toBeNull();
-    expect(screen.getByRole("link", { name: /2 people watching/ })).toHaveTextContent("48 Mbps");
+    expect(screen.getByRole("heading", { name: "Watching now" })).toBeInTheDocument();
     const glance = container.querySelector<HTMLElement>(".aerie-system-glance")!;
     expect(glance.textContent).toBe("Processor34%Memory50%/data91%");
     expect(screen.getByText("All server figures")).toBeInTheDocument();
