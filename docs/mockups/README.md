@@ -56,6 +56,11 @@ Titles, people and addresses are invented, and the posters are drawn placeholder
 | [library-collections.png](library-collections.png) | Library: collections |
 | [library-collection.png](library-collection.png) | Library: one collection |
 | [library-numbers.png](library-numbers.png) | Library in numbers |
+| [library-numbers-space.png](library-numbers-space.png) | Library in numbers: the space it takes |
+| [requests-everyone.png](requests-everyone.png) | Requests: everyone's, by status |
+| [discover-carry-on.png](discover-carry-on.png) | Discover: carry on watching |
+| [title-cast.png](title-cast.png) | Title page: trailer and cast |
+| [admin-accounts.png](admin-accounts.png) | Admin: the accounts a person watches with |
 
 ## Phone
 
@@ -111,3 +116,8 @@ Phone screens are rendered at 390 × 844 with double pixel density. The before a
 | [phone-library-collections.png](phone-library-collections.png) | Library: collections |
 | [phone-library-collection.png](phone-library-collection.png) | Library: one collection |
 | [phone-library-numbers.png](phone-library-numbers.png) | Library in numbers |
+| [phone-library-numbers-space.png](phone-library-numbers-space.png) | Library in numbers: the space it takes |
+| [phone-requests-everyone.png](phone-requests-everyone.png) | Requests: everyone's, by status |
+| [phone-discover-carry-on.png](phone-discover-carry-on.png) | Discover: carry on watching |
+| [phone-title-cast.png](phone-title-cast.png) | Title page: trailer and cast |
+| [phone-admin-accounts.png](phone-admin-accounts.png) | Admin: the accounts a person watches with |
