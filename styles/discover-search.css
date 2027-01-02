@@ -7,7 +7,7 @@
 .disc-hero.disc-hero--searching h1 { max-width: none; font-size: 32px; }
 .disc-hero--searching .disc-search { margin-top: 16px; }
 
-.disc-results-area { max-width: 1440px; margin: 0 auto; padding: 8px 40px 56px; }
+.disc-results-area { max-width: var(--page-max); margin: 0 auto; padding: 8px var(--page-pad) 56px; }
 .disc-note { margin: 8px 0; font-size: 15px; color: var(--on-surface-variant); }
 .disc-results { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 28px 32px; }
 .disc-results li { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
@@ -20,7 +20,7 @@
 
 @media (max-width: 768px) {
   .disc-hero--searching .disc-hero-body { padding-top: 20px; }
-  .disc-results-area { padding: 8px 18px 32px; }
+  .disc-results-area { padding: 8px var(--page-pad) 32px; }
   .disc-results { grid-template-columns: minmax(0, 1fr); gap: 20px; }
   .disc-results .disc-cover { width: 92px; }
 }

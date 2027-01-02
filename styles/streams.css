@@ -2,9 +2,9 @@
    AERIE — Who's watching
    ============================================================ */
 
-.aerie-watch { flex: 1; min-height: 0; overflow-y: auto; padding: 16px 32px 40px; display: flex; flex-direction: column; gap: 16px; }
+.aerie-watch { flex: 1; min-height: 0; overflow-y: auto; padding: 16px var(--page-side) 40px; display: flex; flex-direction: column; gap: 16px; }
 .aerie-watch > * { flex-shrink: 0; }
-.aerie-watch[data-phone] { padding: 8px 18px 24px; }
+.aerie-watch[data-phone] { padding: 8px var(--page-side) 24px; }
 .aerie-watch p { margin: 0; }
 
 .aerie-watch-back { display: inline-flex; align-self: flex-start; align-items: center; gap: 4px; min-height: 44px; color: var(--primary); font-weight: 700; font-size: 14px; }
