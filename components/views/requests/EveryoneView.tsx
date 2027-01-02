@@ -1,6 +1,8 @@
 "use client";
-// Everyone's decided requests, for people with `approvals` read, filtered by person and title.
+// Everyone's decided requests, for people with `approvals` read, filtered by status (in the address),
+// person and title.
 import React, { useEffect, useState } from "react";
+import Link from "next/link";
 import { useMessage } from "@/components/portal/MessageProvider";
 import { useRefresh } from "@/components/portal/DataProvider";
 import { usePortal } from "@/components/portal/PortalProvider";
@@ -9,11 +11,18 @@ import { RemoveRequestDialog } from "@/components/views/requests/RemoveRequestDi
 import { RequestsSwitch } from "@/components/views/requests/RequestsSwitch";
 import { useEarlier } from "@/components/views/requests/useEarlier";
 import { atLeast } from "@/lib/auth/sections";
-import { MAX_TITLE_FILTER, type EarlierList as List, type EarlierRequest } from "@/lib/media/earlierTypes";
+import { MAX_TITLE_FILTER, type EarlierList as List, type EarlierRequest, type EarlierStatus } from "@/lib/media/earlierTypes";
 
 export const TITLE_WAIT_MS = 300;
 
-export function EarlierView() {
+const CHIPS: [EarlierStatus | undefined, string][] = [
+  [undefined, "All"],
+  ["way", "On their way"],
+  ["ready", "Ready"],
+  ["declined", "Declined"],
+];
+
+export function EveryoneView({ status }: { status?: EarlierStatus }) {
   const [person, setPerson] = useState<number | undefined>();
   const [typed, setTyped] = useState("");
   const [title, setTitle] = useState("");
@@ -21,13 +30,13 @@ export function EarlierView() {
     const timer = setTimeout(() => setTitle(typed.trim()), TITLE_WAIT_MS);
     return () => clearTimeout(timer);
   }, [typed]);
-  const earlier = useEarlier(true, { everyone: true, person, title: title || undefined });
+  const earlier = useEarlier(true, { everyone: true, person, title: title || undefined, status });
   // The people come with a first page; they stay while the next one is read.
   const [people, setPeople] = useState<NonNullable<List["people"]>>([]);
   const found = earlier.data?.people;
   if (found && found !== people) setPeople(found);
   const nothing = earlier.data?.ok && earlier.data.items.length === 0;
-  const filtered = person !== undefined || title !== "";
+  const filtered = status !== undefined || person !== undefined || title !== "";
 
   const { levels } = usePortal();
   const refresh = useRefresh();
@@ -54,9 +63,16 @@ export function EarlierView() {
     <div className="myreq inbox custom-scrollbar">
       <div className="myreq-page">
         <header className="myreq-head">
-          <h1>Earlier requests</h1>
-          <RequestsSwitch view="earlier" />
+          <h1>Everyone’s requests</h1>
+          <RequestsSwitch view="everyone" />
         </header>
+        <nav className="everyone-chips" aria-label="Status">
+          {CHIPS.map(([value, text]) => (
+            <Link key={text} href={value ? `/requests?view=everyone&status=${value}` : "/requests?view=everyone"} aria-current={value === status ? "page" : undefined} scroll={false}>
+              {text}
+            </Link>
+          ))}
+        </nav>
         <div className="earlier-filters">
           <label>
             <span>Person</span>
@@ -74,14 +90,16 @@ export function EarlierView() {
             <input type="search" value={typed} maxLength={MAX_TITLE_FILTER} onChange={(e) => setTyped(e.target.value)} />
           </label>
         </div>
+        {earlier.data?.uncertain && <p className="myreq-note">The status isn’t certain right now: not everything could be read.</p>}
         {nothing && (
           <p className="myreq-note">
             {earlier.data?.next !== undefined ? "Nothing found so far." : filtered ? "Nothing found." : emptied ? "Nothing left here." : "Nothing has been decided yet."}
           </p>
         )}
-        <section className="myreq-group" aria-labelledby="earlier-decided">
-          <h2 id="earlier-decided">Decided</h2>
-          <EarlierList earlier={earlier} action={remove} />
+        <section className="myreq-group everyone-group" aria-labelledby="everyone-list">
+          {/* Not shown: the rows' headings need one above them. */}
+          <h2 id="everyone-list" className="sr-only">Requests</h2>
+          <EarlierList earlier={earlier} action={remove} everyone />
         </section>
       </div>
       {removing && <RemoveRequestDialog request={removing} onClose={() => setRemoving(null)} onRemoved={(message) => removed(removing.id, message)} />}

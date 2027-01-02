@@ -20,6 +20,8 @@ vi.mock("@/components/portal/DataProvider", () => ({ useData: () => data, useSna
 vi.mock("@/components/mobile/useIsMobile", () => ({ useIsMobile: () => viewer.phone }));
 // Covered in subtitles.test.tsx; they read from their own route.
 vi.mock("@/components/title/Subtitles", () => ({ MovieSubtitles: () => null, EpisodeSubtitles: () => null, SeasonSubtitles: () => null }));
+// It reads a route of its own (tests/components/because.test.tsx); here only its place counts.
+vi.mock("@/components/title/Similar", () => ({ Similar: ({ kind, id }: { kind: string; id: number }) => <div data-testid="similar">{`${kind}-${id}`}</div> }));
 vi.mock("@/components/requests/RequestDialog", () => ({
   RequestDialog: ({ target, onSent, onClose }: { target: { tmdbId: number }; onSent: (r: unknown) => void; onClose: () => void }) => (
     <div role="dialog" aria-label="request">
@@ -296,6 +298,13 @@ describe("TitlePage layouts", () => {
     const { container } = await show_();
     expect(container.querySelector(".title-hero .title-actions")).not.toBeNull();
     expect(container.querySelector(".title-footer")).toBeNull();
+  });
+
+  it.each([false, true])("ends with more like this (phone: %s), by the page's own id", async (phone) => {
+    viewer.phone = phone;
+    answer = show();
+    const { container } = await show_("series");
+    expect(container.querySelector(".title-body")!.lastElementChild).toHaveTextContent("series-79201");
   });
 
   const buttons = (container: HTMLElement, at: string) =>

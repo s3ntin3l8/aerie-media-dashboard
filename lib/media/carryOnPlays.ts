@@ -10,6 +10,7 @@ import { jellyfinGet, jellyfinItems, tautulliCommand, type JellyfinLibraryItem }
 import { tmdbFromGuids } from "@/lib/integrations/clients/ui-helpers";
 import { sameAccount, type WatchServer } from "@/lib/data/streamOwners";
 import { plexServerId, plexWebUrl } from "@/lib/media/surpriseSources";
+import { unescaped } from "@/lib/media/watchHistory";
 import type { CarryOnItem } from "@/lib/media/carryOnTypes";
 import type { KnownAccount } from "@/lib/media/watchAccounts";
 
@@ -109,15 +110,16 @@ async function plexPlay(row: Row, play: Play, percent: number, libraries: string
   const title = play.kind === "movie" ? own : await metadata(play.key);
   const length = Number(own.duration);
   if (!title.title || !length) return null;
+  const name = unescaped(title.title);
   const tmdbId = tmdbFromGuids(title.guids);
   return {
     ...play,
-    name: title.title,
+    name,
     tmdbId,
     item: {
       id: `plex-${key}`,
       kind: play.kind,
-      title: title.title,
+      title: name,
       ...(play.kind === "movie"
         ? { year: play.year, tmdbId }
         : { season: Number(row.parent_media_index) || 0, episode: Number(row.media_index) || undefined, tvdbId: tvdbFromGuids(title.guids), tmdbId }),
@@ -141,7 +143,7 @@ async function plexPlays({ accountId, libraries }: KnownAccount): Promise<Play[]
         server: "plex",
         kind,
         key: String(kind === "movie" ? row.rating_key : row.grandparent_rating_key),
-        name: (kind === "movie" ? row.title : row.grandparent_title) ?? "",
+        name: unescaped((kind === "movie" ? row.title : row.grandparent_title) ?? ""),
         year: kind === "movie" ? Number(row.year) || undefined : undefined,
         at: row.date! * 1000,
       };
@@ -182,7 +184,7 @@ async function plexPlaying({ accountId }: KnownAccount): Promise<Play[]> {
         server: "plex",
         kind: movie ? "movie" : "series",
         key: String(movie ? s.rating_key : s.grandparent_rating_key),
-        name: (movie ? s.title : s.grandparent_title) ?? "",
+        name: unescaped((movie ? s.title : s.grandparent_title) ?? ""),
         year: movie ? Number(s.year) || undefined : undefined,
         tmdbId: movie ? tmdbFromGuids(s.guids) : undefined,
         at: Infinity,

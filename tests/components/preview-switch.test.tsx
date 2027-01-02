@@ -18,6 +18,7 @@ vi.mock("@/components/portal/Rail", () => ({ Rail: () => null }));
 vi.mock("@/components/portal/EmbedHost", () => ({ EmbedHost: () => null }));
 vi.mock("@/components/offline/OfflineSupport", () => ({ OfflineSupport: () => null }));
 vi.mock("@/components/title/slots", () => ({ ExtraSections: () => null, SeasonSlot: () => null, EpisodeSlot: () => null }));
+vi.mock("@/components/title/Similar", () => ({ Similar: () => null }));
 vi.mock("@/components/title/TitleActions", () => ({ TitleActions: () => null }));
 vi.mock("@/components/title/RemoveTitle", () => ({ TitleMenu: () => null }));
 vi.mock("@/components/title/MonitoringControls", () => ({ TitleMonitoring: () => null }));

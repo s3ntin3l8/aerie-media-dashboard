@@ -17,13 +17,13 @@ export async function tautulliCommand<T>(cmd: string, params: Record<string, str
 export interface JellyfinLibraryItem {
   Id: string;
   Name?: string;
+  /** "Movie", "Episode", "Series" */
+  Type?: string;
   ProductionYear?: number;
   RunTimeTicks?: number;
   Overview?: string;
   Genres?: string[];
   SeriesId?: string;
-  /** "Movie", "Episode", "Series" */
-  Type?: string;
   SeriesName?: string;
   /** of an episode: its season and number */
   ParentIndexNumber?: number;

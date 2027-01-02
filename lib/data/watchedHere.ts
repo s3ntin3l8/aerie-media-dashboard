@@ -45,7 +45,7 @@ const name = (title: string) => {
 };
 
 /** The library's titles this row may mean. */
-function candidates(row: WatchedCount, titles: WatchedLibrary["titles"]): WatchedLibrary["titles"] {
+export function libraryMatches<T extends WatchedLibrary["titles"][number]>(row: Pick<WatchedCount, "title" | "kind" | "year">, titles: T[]): T[] {
   const wanted = name(row.title);
   const named = titles.filter((t) => name(t.title) === wanted || (t.originalTitle && name(t.originalTitle) === wanted));
   const { year } = row;
@@ -64,7 +64,7 @@ export function watchedItems(rows: WatchedCount[], library: Partial<Record<Watch
   return sharedTitles(rows)
     .flatMap((row, i): WatchedItem[] => {
       const { titles, ok } = library[row.kind] ?? { titles: [], ok: false };
-      const found = candidates(row, titles);
+      const found = libraryMatches(row, titles);
       if (found.length === 0 && ok) return [];
       const match = found.length === 1 ? found[0] : undefined;
       const year = match?.year ?? row.year;

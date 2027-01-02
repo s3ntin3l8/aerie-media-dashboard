@@ -37,6 +37,7 @@ import {
   overseerrPopularTv,
   overseerrWatchlist,
   overseerrUpcoming,
+  overseerrRecommendations,
   overseerrGenres,
   overseerrByGenre,
   tautulliAddedSince,
@@ -192,6 +193,13 @@ describe("tautulli", () => {
 });
 
 describe("overseerr", () => {
+  it("names what goes with Harbour Lights and with the movie 9104, and nothing for another title", async () => {
+    const names = async (kind: "movie" | "series", id: number) => (await overseerrRecommendations(kind, id)).map((t) => t.title);
+    expect(await names("series", 9201)).toEqual(["The Paper Harbour", "The Long Thaw", "The Far Quay", "Fourth Ferry", "Copper Hollow", "Brightwater Station"]);
+    expect(await names("movie", 9104)).toContain("Winter Signal");
+    expect(await names("movie", 9101)).toEqual([]);
+  });
+
   it("keeps a user's permissions as written, and refuses to change the owner", async () => {
     expect(await overseerrPermissions(3)).toBe(32 + 256);
     await overseerrSetPermissions(3, 32 + 512);

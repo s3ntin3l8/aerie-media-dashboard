@@ -194,6 +194,12 @@ describe("GET /api/discover/carry-on", () => {
     expect(await titles()).toEqual(["Private Movie"]);
   });
 
+  it("reads the names Tautulli sends escaped", async () => {
+    TITLES["4"] = "Ember &amp; Static";
+    plays = [{ user: 11, key: "4", hoursAgo: 1, percent: 40 }];
+    expect(await titles()).toEqual(["Ember & Static"]);
+  });
+
   it("leaves out what was finished, only tried, older than 30 days or outside the shared libraries", async () => {
     plays = [
       { user: 11, key: "1", hoursAgo: 1, percent: 95, watched: 1 },
