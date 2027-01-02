@@ -6,7 +6,9 @@
 // ============================================================
 import "server-only";
 import { DAY_MS } from "@/lib/days";
+import { seasonSharpness } from "@/lib/media/fileWords";
 import type { MovieFacts, SeasonFacts, SeriesFacts } from "@/lib/media/requestFacts";
+import type { EpisodeSharpness } from "@/lib/media/requestQuality";
 import type { Downloads } from "@/lib/media/downloadTypes";
 import { requestGroup, type MyRequest, type RequestState, type SeasonProgress } from "@/lib/media/requestStatusTypes";
 import type { MediaRequest } from "@/lib/types";
@@ -18,6 +20,8 @@ export interface Facts {
   movies: Map<number, MovieFacts> | null;
   series: SeriesFacts[] | null;
   downloads: Downloads | null;
+  /** Episode files by Sonarr's series id; a series not in it wasn't read. */
+  files?: Map<number, EpisodeSharpness[]>;
 }
 
 export interface Decision {
@@ -49,9 +53,12 @@ const latest = (...isos: (string | undefined)[]) => Math.max(...isos.map(time).f
 const earliest = (isos: (string | undefined)[]) =>
   isos.filter((i): i is string => !Number.isNaN(time(i))).sort((a, b) => time(a) - time(b))[0];
 
+const seriesOf = (r: Pick<MediaRequest, "arrId" | "tmdbId">, list: SeriesFacts[] | null): SeriesFacts | undefined =>
+  list?.find((s) => s.id === r.arrId) ?? list?.find((s) => r.tmdbId != null && s.tmdbId === r.tmdbId);
+
 /** The requested seasons as Sonarr has them; all of them when the request names none. */
 function seasonsOf(r: Pick<MediaRequest, "arrId" | "tmdbId" | "seasons">, list: SeriesFacts[] | null): SeasonFacts[] | null {
-  const found = list?.find((s) => s.id === r.arrId) ?? list?.find((s) => r.tmdbId != null && s.tmdbId === r.tmdbId);
+  const found = seriesOf(r, list);
   if (!found) return null;
   return r.seasons?.length ? found.seasons.filter((s) => r.seasons!.includes(s.season)) : found.seasons;
 }
@@ -152,6 +159,31 @@ function expired(r: MediaRequest, state: RequestState, facts: Facts, decision: D
   return now - since > SHOWN_FOR_MS;
 }
 
+const here = (state: RequestState) => state === "ready" || state === "partial";
+
+/** Sonarr's ids of the series whose files say in which quality a listed request is here. */
+export function seriesToRead(requests: MediaRequest[], listed: Pick<MyRequest, "id" | "state">[], list: SeriesFacts[] | null): number[] {
+  const wanted = new Set(listed.filter((i) => here(i.state)).map((i) => i.id));
+  const ids = requests.filter((r) => r.kind === "series" && wanted.has(r.id)).map((r) => seriesOf(r, list)?.id);
+  return [...new Set(ids.filter((id): id is number => id != null))];
+}
+
+/**
+ * In which quality the request is here. Apart from the standing, which is remembered: this is
+ * only what the files say now.
+ */
+function qualityOf(r: MediaRequest, state: RequestState, facts: Facts): string | undefined {
+  if (!here(state)) return undefined;
+  if (r.kind === "movie") return r.tmdbId != null ? facts.movies?.get(r.tmdbId)?.quality : undefined;
+  const series = seriesOf(r, facts.series);
+  const files = series && facts.files?.get(series.id);
+  if (!files) return undefined;
+  const seasons = new Set(seasonsOf(r, facts.series)?.map((s) => s.season));
+  const words = seasonSharpness(files.filter((f) => seasons.has(f.season)).map((f) => f.sharpness));
+  // It begins the line.
+  return words && words[0].toUpperCase() + words.slice(1);
+}
+
 const ORDER = { ready: 0, way: 1, off: 2 } as const;
 
 /**
@@ -197,6 +229,7 @@ export function myRequestList(requests: MediaRequest[], facts: Facts, decisions:
       plexUrl: r.plexUrl,
       jellyfinItemId: r.jellyfinItemId,
       ...standing,
+      quality: qualityOf(r, standing.state, facts),
       reason: standing.state === "declined" ? decision?.reason || undefined : undefined,
     }));
 }

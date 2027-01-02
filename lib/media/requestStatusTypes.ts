@@ -50,6 +50,8 @@ export interface MyRequest {
   /** Episodes of the requested seasons, when known. */
   episodes?: { have: number; total: number };
   seasonDetails?: SeasonProgress[];
+  /** With `ready` and `partial`: in which picture (and for a movie sound) it is here. */
+  quality?: string;
   /** Why it was declined. */
   reason?: string;
   /** Watch links of a media server the person may see. */

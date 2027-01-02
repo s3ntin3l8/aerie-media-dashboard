@@ -259,8 +259,9 @@ export function createLibrary(statusOf) {
       if (path === "api/v3/episodefile") {
         const t = titleById(q.get("seriesId"));
         if (!held(t, "tv")) return [];
-        const count = seriesRecord(t, statusOf(t.tmdbId), now).seasons.reduce((n, s) => n + s.statistics.episodeFileCount, 0);
-        return Array.from({ length: count }, (_, i) => file(t, `${dotted(t.title)}.E${pad(i + 1)}`));
+        // Numbered through, each with the season it is in.
+        const seasonOf = seriesRecord(t, statusOf(t.tmdbId), now).seasons.flatMap((s) => Array(s.statistics.episodeFileCount).fill(s.seasonNumber));
+        return seasonOf.map((seasonNumber, i) => ({ seasonNumber, ...file(t, `${dotted(t.title)}.E${pad(i + 1)}`) }));
       }
       if (path === "api/v3/history/series") {
         const t = titleById(q.get("seriesId"));
