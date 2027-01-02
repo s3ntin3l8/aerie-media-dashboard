@@ -11,7 +11,7 @@ import { hiddenServices, neutralArtwork, tagFor } from "@/lib/data/redact";
 import { arrGet, arrPoster, arrQualityProfileMap } from "@/lib/integrations/clients/arr";
 import { cached } from "@/lib/integrations/clients/cache";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
-import { countGenres, genresOf, type Genre } from "@/lib/media/genres";
+import { countGenres, genreKey, genresOf, type Genre } from "@/lib/media/genres";
 import { libraryKey } from "@/lib/media/libraryCache";
 import {
   LIBRARY_DIRS,
@@ -58,7 +58,7 @@ export function parseLibraryQuery(params: URLSearchParams): LibraryQuery | null 
   const sort = params.get("sort") ?? "title";
   const dir = params.get("dir") ?? (sort === "title" ? "asc" : "desc");
   const q = params.get("q")?.trim() ?? "";
-  const genre = params.get("genre")?.trim().toLowerCase() ?? "";
+  const genre = genreKey(params.get("genre") ?? "");
   const page = count(params.get("page") ?? "1", 1_000_000);
   const pageSize = count(params.get("pageSize") ?? String(PAGE_SIZE), MAX_PAGE_SIZE);
   if (kind !== null && !oneOf(LIBRARY_KINDS, kind)) return null;

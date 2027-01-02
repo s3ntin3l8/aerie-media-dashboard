@@ -20,7 +20,7 @@ import { ADMIN_LEVELS } from "@/lib/auth/sections";
 import { ensureDb } from "@/lib/db/bootstrap";
 import { getServiceConfigs, getServiceSecret } from "@/lib/integrations/registry";
 import { clearTtlCache } from "@/lib/integrations/clients/cache";
-import { countGenres, genreLabel, genresOf } from "@/lib/media/genres";
+import { countGenres, genreKey, genreLabel, genresOf } from "@/lib/media/genres";
 import type { LibraryPage } from "@/lib/media/libraryTypes";
 
 // Radarr and Sonarr spell science fiction differently; Sonarr also joins it with fantasy.
@@ -111,6 +111,12 @@ describe("genres", () => {
     expect(genresOf(["Science Fiction", "Sci-Fi", "SciFi"])).toEqual([{ key: "sci-fi", name: "Sci-Fi" }]);
     expect(genresOf(["Action & Adventure", "Game Show", " "]).map((g) => g.key)).toEqual(["action", "adventure", "game-show"]);
     expect(genresOf(undefined)).toEqual([]);
+  });
+
+  it("takes a genre typed by hand, and any name a service may send", () => {
+    expect(genreKey("Science Fiction")).toBe("sci-fi");
+    expect(genreKey(" Drama ")).toBe("drama");
+    expect(genresOf(["constructor"])).toEqual([{ key: "constructor", name: "constructor" }]);
   });
 
   it("names a key nothing has, and counts", () => {

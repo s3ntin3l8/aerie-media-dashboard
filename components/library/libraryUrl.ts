@@ -1,4 +1,5 @@
 // The library's search, chip, genre and order, as the page's address and the API's query say them (client-safe).
+import { genreKey } from "@/lib/media/genres";
 import { LIBRARY_SORTS, PAGE_SIZE, type LibrarySort } from "@/lib/media/libraryTypes";
 
 export type LibraryView = "all" | "movie" | "series" | "missing" | "cutoff";
@@ -22,7 +23,7 @@ export function readState(params: URLSearchParams, write: boolean, remembered?: 
     write && (filter === "missing" || filter === "cutoff") ? filter : kind === "movie" || kind === "series" ? kind : "all";
   const asked = LIBRARY_SORTS.find((s) => s === params.get("sort")) ?? remembered ?? DEFAULT_SORT;
   const sort = asked === "size" && !write ? DEFAULT_SORT : asked;
-  return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH), genre: (params.get("genre") ?? "").trim().toLowerCase().slice(0, MAX_SEARCH) };
+  return { view, sort, q: (params.get("q") ?? "").slice(0, MAX_SEARCH), genre: genreKey(params.get("genre") ?? "").slice(0, MAX_SEARCH) };
 }
 
 function viewParams({ view, q, genre }: LibraryState): URLSearchParams {
