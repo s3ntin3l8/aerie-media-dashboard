@@ -460,6 +460,14 @@ describe("CommandPalette", () => {
       outside.remove();
     });
 
+    it("has a list that can take the focus, as it scrolls, without being a Tab stop", () => {
+      render(<CommandPalette />);
+      const body = screen.getByRole("listbox").parentElement!;
+      expect(body.tabIndex).toBe(0);
+      fireEvent.keyDown(input(), { key: "Tab" });
+      expect(document.activeElement).not.toBe(body);
+    });
+
     it("has no active descendant and is collapsed when nothing matches; Enter does nothing", () => {
       portalState.levels = NO_LEVELS;
       render(<CommandPalette />);

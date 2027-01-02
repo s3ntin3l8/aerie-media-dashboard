@@ -203,7 +203,8 @@ export function SearchMenu({ leaving }: { leaving: boolean }) {
         </div>
         <span className="sr-only" role="status">{waiting ? "Searching the library" : ""}</span>
         {/* A press in the list leaves the focus, and a phone's keyboard, with the field. */}
-        <div className="sm-body custom-scrollbar" onMouseDown={(e) => e.preventDefault()}>
+        {/* Focusable because it scrolls; the arrow keys of the field do that, so Tab's stops above leave it out. */}
+        <div className="sm-body custom-scrollbar" tabIndex={0} onMouseDown={(e) => e.preventDefault()}>
           {shown.length === 0 ? (
             // Outside any listbox: a listbox may only contain options and groups.
             <p className="sm-none">No matches.</p>
