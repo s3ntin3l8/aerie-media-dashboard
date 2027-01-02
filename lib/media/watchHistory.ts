@@ -45,14 +45,15 @@ const without = (why: NoHistory): WatchHistory => ({ state: { known: false, why 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'" };
 
 /** Tautulli escapes some of its answers as HTML. */
-const unescaped = (text: string) =>
+export const unescaped = (text: string) =>
   text.replace(/&(#x?[0-9a-f]+|[a-z]+);/gi, (whole, what: string) => {
     if (what[0] !== "#") return ENTITIES[what.toLowerCase()] ?? whole;
     const code = what[1] === "x" || what[1] === "X" ? parseInt(what.slice(2), 16) : Number(what.slice(1));
     return code <= 0x10ffff ? String.fromCodePoint(code) : whole;
   });
 
-const nameOf = (title: string | undefined) => plain(unescaped(title ?? "").replace(/\s*\(\d{4}\)\s*$/, ""));
+/** A title as a play and a list can be compared: unescaped, without its year, plain. */
+export const nameOf = (title: string | undefined) => plain(unescaped(title ?? "").replace(/\s*\(\d{4}\)\s*$/, ""));
 
 /** Null when the title can't be told apart by name and year. */
 function matchKey(kind: LibraryKind, title: string | undefined, year: unknown): string | null {

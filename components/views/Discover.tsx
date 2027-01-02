@@ -21,6 +21,7 @@ import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { WatchedHere } from "@/components/views/discover/WatchedHere";
 import { TitleRow } from "@/components/views/discover/TitleRow";
+import { Because } from "@/components/views/discover/Because";
 import { OutSoon } from "@/components/views/discover/OutSoon";
 import { GenreRow } from "@/components/views/discover/GenreRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
@@ -71,6 +72,7 @@ export function Discover() {
             {read && (mine.loading ? <RequestsPlaceholder /> : <YourRequests requests={mine.data?.items ?? []} />)}
             {library && (newHere.loading ? <PosterRowPlaceholder id="new" title="New here" /> : <NewHere items={newHere.items} />)}
             {library && <ComingSoon upcoming={upcoming} />}
+            {library && read && <Because sent={sent} onRequest={onRequest} />}
             {library && (watched.loading ? <PosterRowPlaceholder id="watched" title="Watched here this week" /> : <WatchedHere items={watched.items} />)}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
             {read && <OutSoon sent={sent} onRequest={onRequest} />}
