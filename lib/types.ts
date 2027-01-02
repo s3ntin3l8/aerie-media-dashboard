@@ -484,6 +484,8 @@ export interface DiscoverItem {
   title: string;
   kind: MediaKind;
   year: number;
+  /** "2026-01-15": the day a movie is released or a series first airs. */
+  releaseDate?: string;
   rating: number;
   seasons?: number;
   state: DiscoverState | null;

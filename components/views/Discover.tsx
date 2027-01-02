@@ -21,6 +21,8 @@ import { NewHere } from "@/components/views/discover/NewHere";
 import { ComingSoon } from "@/components/views/discover/ComingSoon";
 import { WatchedHere } from "@/components/views/discover/WatchedHere";
 import { TitleRow } from "@/components/views/discover/TitleRow";
+import { OutSoon } from "@/components/views/discover/OutSoon";
+import { GenreRow } from "@/components/views/discover/GenreRow";
 import { SearchResults } from "@/components/views/discover/SearchResults";
 import { useSearch, useSearchQuery } from "@/components/views/discover/useSearch";
 import { Surprise } from "@/components/views/discover/Surprise";
@@ -71,6 +73,8 @@ export function Discover() {
             {library && <ComingSoon upcoming={upcoming} />}
             {library && (watched.loading ? <PosterRowPlaceholder id="watched" title="Watched here this week" /> : <WatchedHere items={watched.items} />)}
             <TitleRow id="popular" title="Popular right now" items={popular} sent={sent} onRequest={onRequest} />
+            {read && <OutSoon sent={sent} onRequest={onRequest} />}
+            {read && <GenreRow />}
             {read &&
               (watchlist.loading ? (
                 <PosterRowPlaceholder id="watchlist" title="Your watchlist" answer />
